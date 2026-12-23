@@ -1,22 +1,24 @@
 // New certificate (list based): template cards, people
 // rows with shared fields ("Spread over people"), optional sending, a live PDF preview on the right and the
-// progress window that can carry on in the background. Styled by the plugin's admin.css.
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+// progress window that can carry on in the background.
+import { useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
 import { FlxCertificateAttachFiles, FlxCertificateCreate, FlxCertificateCreateConfig, FlxCertificateOne, FlxCertificatePeople, FlxCertificateRecords, FlxCertificateSend, FlxCertificateUpdate } from '@fluxwp/graphql/operations';
 import type { FlxCertificateChannel, FlxCertificateCreateConfigQuery, FlxCertificateOneQuery } from '@fluxwp/graphql/types';
+import { Award, ChevronLeft, ChevronRight, Copy, Download, FileText, IdCard, Loader2, MessageCircle, Plus, RotateCcw, Send, X } from 'lucide-react';
 import { Check, DatePicker } from '@fluxwp/ui';
-import { Button, Card, Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, Input, SelectField, SelectOption, Textarea } from '@fluxwp/ui/reui';
+import { Button, Card, Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, Field, Input, Progress, SelectField, SelectOption, Textarea } from '@fluxwp/ui/reui';
 import { useHost } from '../host';
+import { Note, Section, StatusBadge } from '../parts';
 import { msg, type Translate } from './i18n';
 import { bytesToBlob, ensureRenderer, mergePdfs, type FlxsRenderApi } from './render';
-import { Forward, HeadActions, Link, Note, Section, State, admin, ask, fmtPhone, normPhone, useHead, useShell, validEmail, type Notice, useDebounced } from './shared';
+import { ChannelIcon, Forward, HeadActions, Link, State, admin, ask, fmtPhone, normPhone, useHead, useShell, validEmail, type Notice, useDebounced } from './shared';
 import { uploadFile } from './upload';
 
 type Config = FlxCertificateCreateConfigQuery['flxCertificateCreateConfig'];
 type Tpl = Config['templates'][number];
-interface Field {
+interface TplField {
   key: string;
   label: string;
   type: string;
@@ -26,7 +28,7 @@ interface Field {
   options?: string;
 }
 interface TplConfig {
-  fields?: Field[];
+  fields?: TplField[];
   page?: { w?: number; h?: number };
 }
 interface Made {
@@ -554,13 +556,13 @@ function Form({ t, config, edit, onNotice, onNew }: { t: Translate; config: Conf
     }
     const errs = validate();
     if (errs.length) {
-      onNotice({ kind: 'err', text: errs.slice(0, 3).join(' · ') });
+      onNotice({ kind: 'bad', text: errs.slice(0, 3).join(' · ') });
       return;
     }
     if (channels.length && !edit && !(await ask(t('%1$s people will get it by %2$s. Continue?', rows.length, channels.map(chLabel).join(' + '))))) return;
     const todo = rows.filter((r) => !r.result || !!edit);
     if (!todo.length) {
-      onNotice({ kind: 'err', text: t('The certificates in this list are already made. Clear for a new list.') });
+      onNotice({ kind: 'bad', text: t('The certificates in this list are already made. Clear for a new list.') });
       return;
     }
     if (isBack && !(await ask(t('These certificates will be dated %s. Continue?', issued.split('-').reverse().join('.'))))) return;
@@ -662,7 +664,7 @@ function Form({ t, config, edit, onNotice, onNew }: { t: Translate; config: Conf
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   };
 
-  const input = (f: Field, value: string, onChange: (v: string) => void, extra: { placeholder?: string; dataV?: string } = {}): ReactNode => {
+  const input = (f: TplField, value: string, onChange: (v: string) => void, extra: { placeholder?: string; dataV?: string } = {}): ReactElement => {
     const ph = extra.placeholder ?? f.placeholder ?? '';
     if (f.type === 'textarea') return <Textarea rows={2} placeholder={ph} value={value} onChange={(e) => onChange(e.target.value)} data-v={extra.dataV} />;
     if (f.type === 'select') {
@@ -681,7 +683,8 @@ function Form({ t, config, edit, onNotice, onNew }: { t: Translate; config: Conf
         </SelectField>
       );
     }
-    const type = f.type === 'date' ? 'date' : f.type === 'number' ? 'number' : 'text';
+    if (f.type === 'date') return <DatePicker value={value} quick={false} onChange={onChange} />;
+    const type = f.type === 'number' ? 'number' : 'text';
     return <Input type={type} value={value} placeholder={ph} onChange={(e) => onChange(e.target.value)} data-v={extra.dataV} {...(type === 'number' ? { min: 0, inputMode: 'numeric' as const } : {})} />;
   };
   const distMaps = useMemo(() => Object.fromEntries(fields.map((f) => [f.key, distMap(f.key)])), [fields, rows, common, dist]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -695,7 +698,7 @@ function Form({ t, config, edit, onNotice, onNew }: { t: Translate; config: Conf
 
   return (
     <div className="flxs-create" id="flxs-create">
-      <div className="flxs-create__form">
+      <div className="flxpt-stack">
         <Section
           title={
             <>
@@ -723,7 +726,7 @@ function Form({ t, config, edit, onNotice, onNew }: { t: Translate; config: Conf
                     save('flxs_tpl', Number(e.currentTarget.dataset.tpl) || 0);
                   }}
                 >
-                  {x.thumb ? <img src={x.thumb} alt="" /> : <span className="flxs-tpl__ph dashicons dashicons-awards"></span>}
+                  {x.thumb ? <img src={x.thumb} alt="" /> : <span className="flxs-tpl__ph"><Award size={30} aria-hidden="true" /></span>}
                   <span>{x.name}</span>
                 </Button>
               );
@@ -734,78 +737,76 @@ function Form({ t, config, edit, onNotice, onNew }: { t: Translate; config: Conf
         <Section
           title={
             <>
-              <span className="flxs-step">2</span> {t('People')} {rows.length > 1 ? <State of="count">{t('%d people', rows.length)}</State> : null}
+              <span className="flxs-step">2</span> {t('People')} {rows.length > 1 ? <StatusBadge>{t('%d people', rows.length)}</StatusBadge> : null}
             </>
           }
-          end={
+          actions={
             edit ? null : (
-              <span className="flxs-card__acts">
+              <>
                 <Button variant="outline" size="sm" type="button" title={t('Clear the form')} onClick={() => void askReset()}>
                   {t('Clear')}
-                </Button>{' '}
-                <Button variant="outline" size="sm" type="button" onClick={() => setShowPaste((v) => !v)}>
+                </Button>
+                <Button variant="outline" size="sm" type="button" aria-expanded={showPaste} onClick={() => setShowPaste((v) => !v)}>
                   {t('Paste from a list')}
                 </Button>
-              </span>
+              </>
             )
           }
         >
-          <div className="flxs-paste" hidden={!showPaste}>
-            <p className="description">
+          <div className="flxs-box-soft" hidden={!showPaste}>
+            <p className="flxpt-muted">
               {t('One person per line:')} <code>{t('Full name; phone; e-mail')}</code> {t('(tab-separated rows copied from Excel work too). Extra template fields follow in order, e.g. the sapling count.')}
             </p>
-            <Textarea rows={5} value={paste} placeholder={'Seyfullah Doğan; 0532 111 22 33; seyfullah@ornek.com; 1\nRefika Doğan; 0533 444 55 66'} onChange={(e) => setPaste(e.target.value)} />
-            <p>
+            <Textarea aria-label={t('Paste from a list')} rows={5} value={paste} placeholder={'Seyfullah Doğan; 0532 111 22 33; seyfullah@ornek.com; 1\nRefika Doğan; 0533 444 55 66'} onChange={(e) => setPaste(e.target.value)} />
+            <div>
               <Button variant="outline" type="button" onClick={applyPaste}>
                 {t('Add to the list')}
               </Button>
-            </p>
+            </div>
           </div>
-          <label className="flxs-ref flxs-ref--event">
-            <span>{t('Event')}</span>
-            <SelectField
-              value={eventId}
-              onValueChange={(value) => {
-                setEventId(Number(value));
-                if (!edit) save('flxs_event', value);
-              }}
-            >
-              <SelectOption value={0}>{t('— Without event —')}</SelectOption>
-              {events.map((ev) => (
-                <SelectOption key={ev.id} value={ev.id} disabled={ev.status === 'CLOSED' && ev.id !== (edit?.eventId ?? 0)}>
-                  {ev.name}
-                  {ev.status === 'CLOSED' ? ' (' + t('archive') + ')' : ''}
-                </SelectOption>
-              ))}
-            </SelectField>
-            <small>
-              {events.length ? (
-                t('Saplings are collected for this event; the Dashboard and the list show them by event.')
-              ) : (
-                <>
-                  {t('No open event.')} {!config.canManage ? null : shell?.eventsUrl ? <a href={shell.eventsUrl + '&add=1'}>{t('Create an event')}</a> : <Link to="events/new">{t('Create an event')}</Link>}
-                </>
-              )}
-            </small>
-          </label>
-          <label className="flxs-ref">
-            <span>{t('Referrer')}</span>
-            <SelectField
-              value={referrerId}
-              onValueChange={(value) => {
-                setReferrerId(Number(value));
-                if (!edit) save('flxs_ref', value);
-              }}
-            >
-              <SelectOption value={0}>{t('— No referrer —')}</SelectOption>
-              {config.referrers.map((u) => (
-                <SelectOption key={u.id} value={u.id}>
-                  {u.name}
-                </SelectOption>
-              ))}
-            </SelectField>
-            <small>{t('On whose behalf or through whom the certificates in this list are given; used in reports.')}</small>
-          </label>
+          <div className="flxpt-fields">
+            <Field label={t('Event')} help={
+  events.length ? (
+                  t('Saplings are collected for this event; the Dashboard and the list show them by event.')
+                ) : (
+                  <>
+                    {t('No open event.')} {!config.canManage ? null : shell?.eventsUrl ? <a href={shell.eventsUrl + '&add=1'}>{t('Create an event')}</a> : <Link to="events/new">{t('Create an event')}</Link>}
+                  </>
+                )
+              }>
+              <SelectField
+                value={eventId}
+                onValueChange={(value) => {
+                  setEventId(Number(value));
+                  if (!edit) save('flxs_event', value);
+                }}
+              >
+                <SelectOption value={0}>{t('— Without event —')}</SelectOption>
+                {events.map((ev) => (
+                  <SelectOption key={ev.id} value={ev.id} disabled={ev.status === 'CLOSED' && ev.id !== (edit?.eventId ?? 0)}>
+                    {ev.name}
+                    {ev.status === 'CLOSED' ? ' (' + t('archive') + ')' : ''}
+                  </SelectOption>
+                ))}
+              </SelectField>
+            </Field>
+            <Field label={t('Referrer')} help={t('On whose behalf or through whom the certificates in this list are given; used in reports.')}>
+              <SelectField
+                value={referrerId}
+                onValueChange={(value) => {
+                  setReferrerId(Number(value));
+                  if (!edit) save('flxs_ref', value);
+                }}
+              >
+                <SelectOption value={0}>{t('— No referrer —')}</SelectOption>
+                {config.referrers.map((u) => (
+                  <SelectOption key={u.id} value={u.id}>
+                    {u.name}
+                  </SelectOption>
+                ))}
+              </SelectField>
+            </Field>
+          </div>
           {!edit && config.canManage && (
             <details className={'flxs-backdate' + (isBack ? ' is-on' : '')} open={backOpen} onToggle={(e) => setBackOpen((e.currentTarget as HTMLDetailsElement).open)}>
               <summary>
@@ -814,45 +815,37 @@ function Form({ t, config, edit, onNotice, onNew }: { t: Translate; config: Conf
               <Check checked={backdate} onChange={setBackdate}>
                 {t('Create this list backdated')}
               </Check>
-              <DatePicker value={issuedDate} max={today} min="2015-01-01" disabled={!backdate} onChange={(v) => setIssuedDate(v)} />
+              <DatePicker value={issuedDate} max={today} min="2015-01-01" disabled={!backdate} aria-label={t('Create backdated')} onChange={(v) => setIssuedDate(v)} />
               <small>{t('The date on the certificate, the year in the number, the list and the Dashboard reports use this date. Sending works as usual. Clear turns it off.')}</small>
             </details>
           )}
-          <div className="flxs-common" id="flxs-common">
+          <div className="flxs-box-soft" id="flxs-common" hidden={!fields.length}>
             {fields.length ? (
               <>
-                <div className="flxs-common__title">
-                  {t('Shared details')} <small>{rows.length > 1 ? t('applies to everyone; a different value in a person row wins') : ''}</small>
+                <div>
+                  <strong>{t('Shared details')}</strong> <small>{rows.length > 1 ? t('applies to everyone; a different value in a person row wins') : ''}</small>
                 </div>
-                <div className="flxs-grid">
+                <div className="flxpt-fields">
                   {fields.map((f) => {
                     const isDist = multi && f.type === 'number';
                     const info = isDist ? distInfo(f.key) : null;
                     return (
-                      <div key={f.key} className={'flxs-field' + (isDist ? ' flxs-field--dist' : '')}>
-                        <label>
-                          <span>
-                            {f.label}
-                            {f.required ? ' *' : ''}
-                          </span>
+                      <div key={f.key} className="flxpt-stack is-tight">
+                        <Field label={f.label} required={!!f.required} help={info ? <span className={info.warn ? 'flxs-warn' : undefined}>{info.text}</span> : undefined}>
                           {input(f, common[f.key] || '', (v) => setCommon((c) => ({ ...c, [f.key]: v })))}
-                        </label>
+                        </Field>
                         {isDist ? (
-                          <>
-                            <Check
-                              className="flxs-dist"
-                              value={f.key}
-                              checked={!!dist[f.key]}
-                              onChange={(on) => {
-                                const next = { ...dist, [f.key]: on };
-                                setDist(next);
-                                save('flxs_dist', next);
-                              }}
-                            >
-                              {t('Spread over people')}
-                            </Check>
-                            <small className={'flxs-dist__info' + (info?.warn ? ' is-warn' : '')}>{info?.text}</small>
-                          </>
+                          <Check
+                            value={f.key}
+                            checked={!!dist[f.key]}
+                            onChange={(on) => {
+                              const next = { ...dist, [f.key]: on };
+                              setDist(next);
+                              save('flxs_dist', next);
+                            }}
+                          >
+                            {t('Spread over people')}
+                          </Check>
                         ) : null}
                       </div>
                     );
@@ -874,41 +867,40 @@ function Form({ t, config, edit, onNotice, onNew }: { t: Translate; config: Conf
               const hp = hints[hintKey(r.uid, 'phone')];
               const he = hints[hintKey(r.uid, 'email')];
               const hint = (h: typeof hp) =>
-                h ? (
-                  <small className={'flxs-hint ' + h.cls}>
-                    {h.text}
-                    {h.person ? (
-                      <>
-                        {' · '}
-                        {t('Registered:')}{' '}
-                        <Button variant="link" size={null} type="button" title={t('Use the registered person')} onClick={() => usePerson(r, h.person as Person)}>
-                          {h.person.name}
-                        </Button>
-                      </>
-                    ) : null}
-                  </small>
-                ) : (
-                  <small className="flxs-hint"></small>
-                );
+                !h
+                  ? {}
+                  : h.cls === 'is-err'
+                    ? { error: h.text }
+                    : {
+                        help: (
+                          <>
+                            {h.text}
+                            {h.person ? (
+                              <>
+                                {' · '}
+                                {t('Registered:')}{' '}
+                                <Button variant="link" size={null} type="button" title={t('Use the registered person')} onClick={() => usePerson(r, h.person as Person)}>
+                                  {h.person.name}
+                                </Button>
+                              </>
+                            ) : null}
+                          </>
+                        ),
+                      };
               return (
                 <div key={r.uid} className={'flxs-row' + (i === active ? ' is-active' : '') + (r.result ? ' is-done' : '')} data-row={r.uid}>
                   <div className="flxs-row__num">{i + 1}</div>
-                  <div className="flxs-row__body">
+                  <div className="flxpt-stack is-tight">
                     <div className="flxs-row__main">
-                      <label className="flxs-field flxs-field--name">
-                        <span>{(nameField?.label || t('Full name')) + ' *'}</span>
+                      <Field label={nameField?.label || t('Full name')} required>
                         <Input type="text" data-k="name" value={r.name} placeholder={nameField?.placeholder || t('Full name')} autoComplete="off" onChange={(e) => onField(r, 'name', e.target.value)} />
-                      </label>
-                      <label className="flxs-field">
-                        <span>{t('Phone')}</span>
+                      </Field>
+                      <Field label={t('Phone')} {...hint(hp)}>
                         <Input type="tel" value={r.phone} placeholder="0532 123 45 67" autoComplete="off" inputMode="tel" onChange={(e) => onField(r, 'phone', e.target.value)} />
-                        {hint(hp)}
-                      </label>
-                      <label className="flxs-field">
-                        <span>{t('E-mail')}</span>
+                      </Field>
+                      <Field label={t('E-mail')} {...hint(he)}>
                         <Input type="email" value={r.email} placeholder="ornek@eposta.com" autoComplete="off" inputMode="email" onChange={(e) => onField(r, 'email', e.target.value)} />
-                        {hint(he)}
-                      </label>
+                      </Field>
                     </div>
                     {fields.length && (rows.length > 1 || edit) ? (
                       <div className="flxs-row__extra">
@@ -916,17 +908,16 @@ function Form({ t, config, edit, onNotice, onNew }: { t: Translate; config: Conf
                           const dm = distMaps[f.key];
                           const ph = f.type === 'date' ? undefined : dm && dm.map[r.uid] !== undefined ? t('spread: %s', dm.map[r.uid] ?? '') : common[f.key] ? t('shared: %s', common[f.key] ?? '') : '';
                           return (
-                            <label key={f.key} className="flxs-field flxs-field--sm">
-                              <span>{f.label}</span>
+                            <Field key={f.key} label={f.label}>
                               {input(f, r.values[f.key] || '', (v) => setRow(r.uid, { values: { ...r.values, [f.key]: v } }), { placeholder: ph, dataV: f.key })}
-                            </label>
+                            </Field>
                           );
                         })}
                       </div>
                     ) : null}
                     {r.personId ? (
-                      <div className="flxs-row__person">
-                        <span className="dashicons dashicons-id"></span> {t('Registered person #%d', r.personId)}{' '}
+                      <div className="flxs-inline">
+                        <IdCard size={16} aria-hidden="true" /> {t('Registered person #%d', r.personId)}{' '}
                         <Button variant="link" size={null} type="button" onClick={() => setRow(r.uid, { personId: 0 })}>
                           {t('unlink')}
                         </Button>
@@ -935,10 +926,11 @@ function Form({ t, config, edit, onNotice, onNew }: { t: Translate; config: Conf
                     <div className="flxs-suggest" hidden={suggest?.uid !== r.uid}>
                       {suggest?.uid === r.uid ? (
                         <>
-                          <div className="flxs-suggest__title">{t('Registered people')}</div>
+                          <small>{t('Registered people')}</small>
                           {suggest.list.map((p) => (
                             <Button variant="ghost" size={null} className="flxs-suggest__item" type="button" key={p.databaseId} onClick={() => usePerson(r, p)}>
-                              <strong>{p.name}</strong> <span>{[p.phone?.display, p.email].filter(Boolean).join(' · ')}</span>
+                              <strong>{p.name}</strong>
+                              <small>{[p.phone?.display, p.email].filter(Boolean).join(' · ')}</small>
                             </Button>
                           ))}
                         </>
@@ -947,7 +939,7 @@ function Form({ t, config, edit, onNotice, onNew }: { t: Translate; config: Conf
                   </div>
                   {edit ? null : (
                     <Button variant="ghost" size="icon-sm" type="button" className="flxs-row__del" title={t('Delete the row')} aria-label={t('Delete the row')} onClick={() => delRow(r.uid)}>
-                      <span className="dashicons dashicons-no-alt"></span>
+                      <X aria-hidden="true" />
                     </Button>
                   )}
                 </div>
@@ -956,7 +948,8 @@ function Form({ t, config, edit, onNotice, onNew }: { t: Translate; config: Conf
           </div>
           {!edit && (
             <Button variant="outline" size="lg" type="button" className="flxs-add-row" onClick={addRow}>
-              <span className="dashicons dashicons-plus-alt2"></span> {t('Add person')}
+              <Plus aria-hidden="true" />
+              {t('Add person')}
             </Button>
           )}
         </Section>
@@ -987,7 +980,9 @@ function Form({ t, config, edit, onNotice, onNew }: { t: Translate; config: Conf
                       );
                     }}
                   >
-                    <span className={'flxs-ch flxs-ch--' + ch.toLowerCase()}></span> {chLabel(ch)}
+                    <span className="flxs-inline">
+                      <ChannelIcon of={ch} /> {chLabel(ch)}
+                    </span>
                   </Check>
                   {none ? (
                     <small>
@@ -1023,63 +1018,64 @@ function Form({ t, config, edit, onNotice, onNew }: { t: Translate; config: Conf
               );
             })}
           </div>
-          <p className="description">
+          <p className="flxpt-muted">
             {queueText[0]}
             <Link to="queue">{t('Send queue')}</Link>
             {queueText[1]}
           </p>
         </Section>
 
-        <div className="flxs-submit">
+        <div className="flxpt-row">
           <Button size="lg" type="button" onClick={() => void submit()}>
             {submitLabel}
-          </Button>{' '}
-          <Button variant="outline" type="button" className="flxs-reset" onClick={() => void askReset()}>
-            <span className="dashicons dashicons-update"></span> {edit ? t('Go to a new certificate') : t('Clear')}
           </Button>
-          <span className="flxs-progress" aria-live="polite">
+          <Button variant="outline" size="lg" type="button" onClick={() => void askReset()}>
+            <RotateCcw aria-hidden="true" />
+            {edit ? t('Go to a new certificate') : t('Clear')}
+          </Button>
+          <span aria-live="polite">
             {progress}
           </span>
         </div>
 
         {results.length ? (
           <Section
-            className="flxs-results"
             title={t('Created')}
-            end={
-              <div className="flxs-results__actions">
-                <Button variant="outline" type="button" onClick={() => void navigator.clipboard.writeText(results.map((r) => r.name + ': ' + r.url).join('\n')).then(() => onNotice({ kind: 'ok', text: t('Copied.') }))}>
+            actions={
+              <>
+                <Button variant="outline" size="sm" type="button" onClick={() => void navigator.clipboard.writeText(results.map((r) => r.name + ': ' + r.url).join('\n')).then(() => onNotice({ kind: 'ok', text: t('Copied.') }))}>
                   {t('Copy links')}
-                </Button>{' '}
+                </Button>
                 {results.length > 1 ? (
                   <Button
+                    size="sm"
                     type="button"
                     onClick={() =>
                       void mergePdfs(results.map((r) => r.bytes))
                         .then((blob) => download(blob, 'sertifikalar-' + today + '.pdf'))
-                        .catch((e: unknown) => onNotice({ kind: 'err', text: e instanceof Error ? e.message : String(e) }))
+                        .catch((e: unknown) => onNotice({ kind: 'bad', text: e instanceof Error ? e.message : String(e) }))
                     }
                   >
                     {t('Download one PDF')}
                   </Button>
-                ) : null}{' '}
-                <Button variant="outline" type="button" onClick={resetAll}>
+                ) : null}
+                <Button variant="outline" size="sm" type="button" onClick={resetAll}>
                   {t('New list')}
                 </Button>
-              </div>
+              </>
             }
           >
             <div>
               {results.map((r) => (
                 <div className="flxs-res" key={r.id}>
                   {r.image ? <img src={r.image} alt="" /> : null}
-                  <div className="flxs-res__info">
+                  <div className="flxpt-cell">
                     <strong>{r.name}</strong>
-                    <span>{r.number}</span>
-                    <a href={r.url} target="_blank" rel="noreferrer" className="flxs-res__link">
+                    <small>{r.number}</small>
+                    <a href={r.url} target="_blank" rel="noreferrer">
                       {r.url.replace(/^https?:\/\//, '')}
                     </a>
-                    <div className="flxs-res__msgs">
+                    <div className="flxpt-row is-tight">
                       {r.msgs.map((m) => (
                         <State key={m.channel} of={m.ok ? 'queued' : 'failed'} title={m.message}>
                           {chLabel(m.channel.toUpperCase())}: {m.ok ? t('Queued') : t('Failed')}
@@ -1087,23 +1083,23 @@ function Form({ t, config, edit, onNotice, onNew }: { t: Translate; config: Conf
                       ))}
                     </div>
                   </div>
-                  <div className="flxs-res__actions">
-                    <Button variant="outline" type="button" onClick={() => void navigator.clipboard.writeText(r.url).then(() => onNotice({ kind: 'ok', text: t('Copied.') }))}>
+                  <div className="flxpt-row">
+                    <Button variant="outline" size="sm" type="button" onClick={() => void navigator.clipboard.writeText(r.url).then(() => onNotice({ kind: 'ok', text: t('Copied.') }))}>
                       {t('Copy')}
-                    </Button>{' '}
+                    </Button>
                     {r.phone ? (
-                      <Button asChild variant="outline">
+                      <Button asChild variant="outline" size="sm">
                         <a target="_blank" rel="noopener noreferrer" href={waLink(r)}>
                           {t('Open in WhatsApp')}
                         </a>
                       </Button>
-                    ) : null}{' '}
-                    <Button asChild variant="outline">
+                    ) : null}
+                    <Button asChild variant="outline" size="sm">
                       <a target="_blank" rel="noreferrer" href={r.pdf}>
                         {t('PDF')}
                       </a>
-                    </Button>{' '}
-                    <Button variant="outline" type="button" onClick={() => setForward(r.id)}>
+                    </Button>
+                    <Button variant="outline" size="sm" type="button" onClick={() => setForward(r.id)}>
                       {t('Send to someone else')}
                     </Button>
                   </div>
@@ -1115,30 +1111,31 @@ function Form({ t, config, edit, onNotice, onNew }: { t: Translate; config: Conf
       </div>
 
       <div className="flxs-create__preview">
-        <Card className="flxs-preview" id="flxs-preview">
-          <div className="flxs-preview__bar">
+        <Card className="flxs-paper">
+          <div className="flxs-topbar">
             <strong>{t('Live preview')}</strong>
-            <span className="flxs-preview__nav">
-              <Button variant="outline" size="sm" type="button" aria-label={t('Previous')} onClick={() => active > 0 && setActive(active - 1)}>
-                ‹
+            <span className="flxpt-row is-tight">
+              <Button variant="outline" size="icon-sm" type="button" aria-label={t('Previous')} disabled={active < 1} onClick={() => setActive(active - 1)}>
+                <ChevronLeft aria-hidden="true" className="flxpt-flip" />
               </Button>
               <span>
                 {active + 1} / {rows.length}
               </span>
-              <Button variant="outline" size="sm" type="button" aria-label={t('Next')} onClick={() => active < rows.length - 1 && setActive(active + 1)}>
-                ›
+              <Button variant="outline" size="icon-sm" type="button" aria-label={t('Next')} disabled={active >= rows.length - 1} onClick={() => setActive(active + 1)}>
+                <ChevronRight aria-hidden="true" className="flxpt-flip" />
               </Button>
             </span>
             <Button variant="outline" size="sm" type="button" onClick={() => lastBytes.current && download(bytesToBlob(lastBytes.current, 'application/pdf'), 'onizleme.pdf')}>
+              <Download aria-hidden="true" />
               PDF
             </Button>
           </div>
-          <div className="flxs-preview__stage" ref={stage}>
+          <div className="flxs-stage" ref={stage}>
             <canvas ref={canvas} id="flxs-canvas"></canvas>
-            <div className={'flxs-preview__spin' + (spin ? ' is-on' : '')}></div>
+            <span className={'flxs-spin' + (spin ? ' is-on' : '')} />
           </div>
           {previewErr ? (
-            <Note kind="err" className="flxs-preview__err">
+            <Note kind="bad" className="flxs-stage__err">
               {previewErr}
             </Note>
           ) : null}
@@ -1147,25 +1144,22 @@ function Form({ t, config, edit, onNotice, onNew }: { t: Translate; config: Conf
 
       {job && jc ? (
         <Dialog open onOpenChange={(open) => !open && leaveJob(job)}>
-          <DialogContent aria-describedby={undefined} showCloseButton={false} className={'flxs-job' + (job.finished ? ' is-done' : '')} onInteractOutside={(e) => e.preventDefault()}>
-            <DialogHeader className="flxs-job__head">
-              {job.finished ? null : <span className="flxs-job__spin"></span>}
+          <DialogContent aria-describedby={undefined} showCloseButton={false} className="flxpt-dialog is-md flxs-job" onInteractOutside={(e) => e.preventDefault()}>
+            <DialogHeader>
               <DialogTitle>{job.finished ? readyText(jc) : t('Preparing certificates · %1$s / %2$s', jc.finished, jc.total)}</DialogTitle>
             </DialogHeader>
-            <div className="flxs-job__bar">
-              <span style={{ width: Math.round((jc.finished / jc.total) * 100) + '%' }}></span>
-            </div>
-            <ol className="flxs-job__list">
+            <Progress value={jc.finished} max={jc.total} aria-label={t('Preparing certificates · %1$s / %2$s', jc.finished, jc.total)} />
+            <ol className="flxs-list flxs-job__list">
               {job.rows.map((r) => (
                 <li key={r.uid} className={'is-' + (r.step ?? 'wait')}>
-                  <span className="flxs-job__dot"></span>
+                  <span className="flxs-dot-state" />
                   <strong>{r.name}</strong>
                   <em>{t(STEP[r.step ?? 'wait']) + (r.error ? ': ' + r.error : '')}</em>
                 </li>
               ))}
             </ol>
-            <p className="flxs-job__note">{t('Do not close this tab while it carries on in the background. Messages are sent from the server once they are queued.')}</p>
-            <DialogFooter className="flxs-job__foot">
+            <p className="flxpt-muted">{t('Do not close this tab while it carries on in the background. Messages are sent from the server once they are queued.')}</p>
+            <DialogFooter>
               {!job.finished && !job.edit && !job.detached ? (
                 <Button
                   type="button"
@@ -1198,13 +1192,12 @@ function Form({ t, config, edit, onNotice, onNew }: { t: Translate; config: Conf
           {tray.map((j) => {
             const c = counts(j);
             return (
-              <Card size="sm" key={j.id} className={'flxs-tray__item' + (j.finished ? ' is-done' : '') + (c.err && j.finished ? ' has-err' : '')}>
-                {j.finished ? null : <span className="flxs-job__spin"></span>}
+              <Card size="sm" key={j.id} className={'flxs-tray__item' + (c.err && j.finished ? ' flxs-err' : '')}>
+                {j.finished ? null : <Loader2 size={18} className="spin" aria-hidden="true" />}
                 <Button
                   variant="ghost"
                   size="sm"
                   type="button"
-                  className="flxs-tray__open"
                   onClick={() => {
                     if (j.finished && j.detached) {
                       jobs.current = jobs.current.filter((k) => k !== j);
@@ -1222,14 +1215,13 @@ function Form({ t, config, edit, onNotice, onNew }: { t: Translate; config: Conf
                     variant="ghost"
                     size="icon-sm"
                     type="button"
-                    className="flxs-tray__x"
                     aria-label={t('Close')}
                     onClick={() => {
                       jobs.current = jobs.current.filter((k) => k !== j);
                       refreshJobs();
                     }}
                   >
-                    ×
+                    <X aria-hidden="true" />
                   </Button>
                 ) : null}
               </Card>

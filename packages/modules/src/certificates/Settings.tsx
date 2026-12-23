@@ -1,15 +1,17 @@
 // Certificate settings (page-settings.php): one form, and the fonts added for the templates below it.
 import { useEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { Check } from '@fluxwp/ui';
-import { Button, Input, Textarea } from '@fluxwp/ui/reui';
+import { Trash2, Upload } from 'lucide-react';
+import { Check, Loading } from '@fluxwp/ui';
+import { Button, Field, Input, SaveBar, Textarea } from '@fluxwp/ui/reui';
 import { flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
 import { FlxCertificateFontAdd, FlxCertificateFontDelete, FlxCertificateSettings, FlxCertificateSettingsSave } from '@fluxwp/graphql/operations';
 import type { FlxCertificateChannel, FlxCertificateSettingsQuery } from '@fluxwp/graphql/types';
 import { useHost } from '../host';
 import { guardNavigation } from '../leaveGuard';
+import { Section } from '../parts';
 import { msg, type Translate } from './i18n';
-import { LoadError, Rich, Section, Skeleton, ask, errText, useCurrent, useHead, type Notice } from './shared';
+import { LoadError, Rich, ask, errText, useCurrent, useHead, type Notice } from './shared';
 import { uploadFile } from './upload';
 
 type Data = FlxCertificateSettingsQuery['flxCertificateSettings'];
@@ -30,7 +32,7 @@ export function Settings({ t, onNotice }: Props) {
   const q = useFlxQuery(FlxCertificateSettings, {});
   const current = useCurrent(q);
   useHead(t('Certificate settings'));
-  if (!current && q.isFetching) return <Skeleton t={t} rows={8} />;
+  if (!current && q.isFetching) return <Loading />;
   if (!current || !q.data) return <LoadError t={t} error={q.error ?? new Error(t('Something went wrong.'))} onRetry={() => void q.refetch()} />;
   return <SettingsForm t={t} data={q.data.flxCertificateSettings} onNotice={onNotice} />;
 }
@@ -41,6 +43,7 @@ function SettingsForm({ t, data, onNotice }: Props & { data: Data }) {
   const save = useFlxMutation(FlxCertificateSettingsSave);
   const [saved, setSaved] = useState<Form>(() => formOf(data));
   const [form, setForm] = useState<Form>(saved);
+  const formEl = useRef<HTMLFormElement>(null);
   const dirty = useRef(false);
   dirty.current = JSON.stringify(form) !== JSON.stringify(saved);
   useEffect(() => guardNavigation(() => dirty.current), []);
@@ -68,7 +71,7 @@ function SettingsForm({ t, data, onNotice }: Props & { data: Data }) {
     try {
       const res = (await save.mutateAsync({ input: form })).flxCertificateSettingsSave;
       if (!res?.settings || res.errors.length) {
-        onNotice({ kind: 'err', text: errText(res?.errors) || t('Something went wrong.') });
+        onNotice({ kind: 'bad', text: errText(res?.errors) || t('Something went wrong.') });
         return;
       }
       // The server keeps the numbers inside their limits and cleans the address: show what was stored.
@@ -77,7 +80,7 @@ function SettingsForm({ t, data, onNotice }: Props & { data: Data }) {
       store(res.settings);
       onNotice({ kind: 'ok', text: t('Settings saved.') });
     } catch (e) {
-      onNotice({ kind: 'err', text: e instanceof Error ? e.message : t('Something went wrong.') });
+      onNotice({ kind: 'bad', text: e instanceof Error ? e.message : t('Something went wrong.') });
     }
     window.scrollTo?.({ top: 0, behavior: 'smooth' });
   };
@@ -85,66 +88,59 @@ function SettingsForm({ t, data, onNotice }: Props & { data: Data }) {
   return (
     <>
       <form
-        className="flxs-settings"
+        ref={formEl}
+        className="flxpt-stack flxs-form"
         onSubmit={(e) => {
           e.preventDefault();
           void submit();
         }}
       >
         <Section title={t('General')}>
-          <div className="flxs-grid">
-            <label className="flxs-field">
-              <span>{t('Link address')}</span>
+          <div className="flxpt-fields">
+            <Field label={t('Link address')} group>
               <span className="flxs-prefix">
                 <span>{data.homeUrl}</span>
-                <Input {...text('slug')} style={{ width: 110 }} />/{t('code')}
+                <Input {...text('slug')} aria-label={t('Link address')} />
+                <span>/{t('code')}</span>
               </span>
-            </label>
-            <label className="flxs-field">
-              <span>{t('Code length')}</span>
+            </Field>
+            <Field label={t('Code length')}>
               <Input {...num('codeLength', 8, 32)} />
-            </label>
-            <label className="flxs-field">
-              <span>{t('Certificate number format')}</span>
+            </Field>
+            <Field label={t('Certificate number format')} help={'{yil} {sira} {id} {kod}'}>
               <Input {...text('numberFormat')} />
-              <small className="flxs-muted">{'{yil} {sira} {id} {kod}'}</small>
-            </label>
+            </Field>
           </div>
-          <label className="flxs-field">
-            <span>{t('Issuing organization (on the certificate page and LinkedIn)')}</span>
+          <Field label={t('Issuing organization (on the certificate page and LinkedIn)')}>
             <Input {...text('orgName')} />
-          </label>
+          </Field>
           {check('noindex', t('Hide certificate pages from search engines (noindex, recommended for personal data)'))}
         </Section>
 
         <Section title={t('Default messages')}>
-          <p className="description">
+          <p className="flxpt-muted">
             <Rich
               text={t(
                 'Used when the template has no message of its own. Placeholders: `{ad}` `{ad_soyad}` `{soyad}` `{link}` `{sertifika}` `{sertifika_no}` `{tarih}` `{site}` `{kurum}`, the template fields (e.g. `{fidan_sayisi}`), and `{buton}` in e-mails.',
               )}
             />
           </p>
-          <label className="flxs-field">
-            <span>SMS</span>
+          <Field label="SMS">
             <Textarea rows={3} {...area('messageSms')} />
-          </label>
-          <label className="flxs-field">
-            <span>{t('WhatsApp (*bold*, _italic_)')}</span>
+          </Field>
+          <Field label={t('WhatsApp (*bold*, _italic_)')}>
             <Textarea rows={5} {...area('messageWhatsapp')} />
-          </label>
-          <label className="flxs-field">
-            <span>{t('Email subject')}</span>
+          </Field>
+          <Field label={t('Email subject')}>
             <Input {...text('emailSubject')} />
-          </label>
-          <label className="flxs-field">
-            <span>{t('Email body')}</span>
+          </Field>
+          <Field label={t('Email body')}>
             <Textarea rows={6} {...area('emailBody')} />
-          </label>
+          </Field>
         </Section>
 
         <Section title={t('Staff permissions')}>
-          <p className="description">
+          <p className="flxpt-muted">
             <Rich text={t('For staff: Users › Add New › Role: **Certificate Staff**. This role only creates certificates, sees people and sends; it cannot see templates, connections, settings or logs.')} />
           </p>
           {check('staffBulk', t('Allow staff to send in bulk'))}
@@ -152,31 +148,30 @@ function SettingsForm({ t, data, onNotice }: Props & { data: Data }) {
         </Section>
 
         <Section title={t('Queue')}>
-          <div className="flxs-grid">
-            <label className="flxs-field">
-              <span>{t('Maximum messages per run')}</span>
+          <div className="flxpt-fields">
+            <Field label={t('Maximum messages per run')}>
               <Input {...num('queueBatch', 1, 200)} />
-            </label>
-            <label className="flxs-field">
-              <span>{t('Maximum retry attempts')}</span>
+            </Field>
+            <Field label={t('Maximum retry attempts')}>
               <Input {...num('maxAttempts', 1, 10)} />
-            </label>
+            </Field>
           </div>
-          <p className="description">
-            <Rich text={t('Handler: **%s**. On a live server a server cron job is recommended so that it runs regularly:', data.runner)} /> <code className="flxs-cron">{`* * * * * wget -q -O - ${data.cronUrl} >/dev/null 2>&1`}</code>
+          <p className="flxpt-muted">
+            <Rich text={t('Handler: **%s**. On a live server a server cron job is recommended so that it runs regularly:', data.runner)} />
           </p>
+          <pre className="flxs-pre">{`* * * * * wget -q -O - ${data.cronUrl} >/dev/null 2>&1`}</pre>
         </Section>
 
         <Section title={t('“Find my certificate” page')}>
           {check('lookupEnabled', t('Enabled'))}
-          <p className="description">
+          <p className="flxpt-muted">
             <Rich
               text={t(
                 'Add the `[flx_sertifika_sorgula]` shortcode to a page. The person enters a phone number or e-mail; certificate links are sent only to that number or address and nothing is shown on the page. 10 requests per hour per IP, 1 request per 15 minutes for the same number.',
               )}
             />
           </p>
-          <div className="flxs-checks">
+          <div className="flxpt-row flxs-checks">
             {CHANNELS.map(([key, label]) => (
               <Check
                 key={key}
@@ -195,23 +190,18 @@ function SettingsForm({ t, data, onNotice }: Props & { data: Data }) {
         </Section>
 
         <Section title={t('Data')}>
-          <label className="flxs-field flxs-field--inline">
-            <span>{t('Keep logs (days, 0 = indefinitely)')}</span>
+          <Field label={t('Keep logs (days, 0 = indefinitely)')} className="flxs-narrow">
             <Input {...num('logRetentionDays', 0)} />
-          </label>
+          </Field>
           {check('deleteOnUninstall', t('Delete all certificate data when uninstalling the plugin'))}
-          <p className="description">
+          <p className="flxpt-muted">
             <Rich text={t('All data is in the `%s*` tables and the files are in the `wp-content/uploads/flx-certificates/` folder. A full site migration (All-in-One WP Migration, Duplicator) moves both.', data.tablePrefix)} />
           </p>
         </Section>
 
-        <p>
-          <Button size="lg" type="submit" disabled={save.isPending}>
-            {save.isPending ? t('Saving…') : t('Save settings')}
-          </Button>
-        </p>
       </form>
       <Fonts t={t} fonts={data.fonts} onNotice={onNotice} onSaved={store} />
+      <SaveBar label={t('Save settings')} busyLabel={t('Saving…')} busy={save.isPending} dirty={dirty.current} dirtyLabel={t('Unsaved changes')} onSave={() => formEl.current?.requestSubmit()} />
     </>
   );
 }
@@ -228,14 +218,14 @@ function Fonts({ t, fonts, onNotice, onSaved }: Props & { fonts: Data['fonts']; 
     onNotice(null);
     try {
       const res = await work();
-      if (!res?.settings || res.errors.length) onNotice({ kind: 'err', text: errText(res?.errors) || t('Something went wrong.') });
+      if (!res?.settings || res.errors.length) onNotice({ kind: 'bad', text: errText(res?.errors) || t('Something went wrong.') });
       else {
         onSaved(res.settings);
         setLabel('');
         onNotice({ kind: 'ok', text: done });
       }
     } catch (e) {
-      onNotice({ kind: 'err', text: e instanceof Error ? e.message : t('Something went wrong.') });
+      onNotice({ kind: 'bad', text: e instanceof Error ? e.message : t('Something went wrong.') });
     }
     setBusy(false);
     window.scrollTo?.({ top: 0, behavior: 'smooth' });
@@ -243,7 +233,7 @@ function Fonts({ t, fonts, onNotice, onSaved }: Props & { fonts: Data['fonts']; 
   const pick = (file: File | undefined) => {
     if (!file) return;
     if (!/\.(ttf|otf)$/i.test(file.name)) {
-      onNotice({ kind: 'err', text: t('Choose a TTF or OTF font file.') });
+      onNotice({ kind: 'bad', text: t('Choose a TTF or OTF font file.') });
       return;
     }
     void run(async () => {
@@ -251,28 +241,29 @@ function Fonts({ t, fonts, onNotice, onSaved }: Props & { fonts: Data['fonts']; 
       return (await add.mutateAsync({ input: { uploadId, label: label.trim() || file.name.replace(/\.[^.]+$/, '') } })).flxCertificateFontAdd;
     }, t('Font added; you can choose it in the template editor.'));
   };
+  const remove = async (f: Data['fonts'][number]) => {
+    if (!(await ask(t('Remove the font “%s”? Templates that use it fall back to Nunito.', f.label), true))) return;
+    await run(async () => (await del.mutateAsync({ input: { id: f.databaseId } })).flxCertificateFontDelete, t('Font removed.'));
+  };
   return (
     <Section title={t('Additional fonts')}>
-      <p className="description">{t('Built-in fonts: Nunito, Montserrat, Playfair Display, Cinzel, EB Garamond, Great Vibes, Dancing Script. You can add your own TTF/OTF font (it must contain Turkish characters).')}</p>
-      {fonts.map((f) => (
-        <div className="flxs-li" key={f.databaseId}>
-          <strong>{f.label}</strong>{' '}
-          <Button
-            variant="destructive"
-            size="sm"
-            type="button"
-            disabled={busy}
-            onClick={async () => {
-              if (await ask(t('Remove the font “%s”? Templates that use it fall back to Nunito.', f.label), true)) void run(async () => (await del.mutateAsync({ input: { id: f.databaseId } })).flxCertificateFontDelete, t('Font removed.'));
-            }}
-          >
-            {t('remove')}
-          </Button>
-        </div>
-      ))}
-      <div className="flxs-fontadd">
+      <p className="flxpt-muted">{t('Built-in fonts: Nunito, Montserrat, Playfair Display, Cinzel, EB Garamond, Great Vibes, Dancing Script. You can add your own TTF/OTF font (it must contain Turkish characters).')}</p>
+      {fonts.length ? (
+        <ul className="flxs-list">
+          {fonts.map((f) => (
+            <li key={f.databaseId}>
+              <strong>{f.label}</strong>
+              <Button variant="ghost" size="icon-sm" type="button" className="is-last" disabled={busy} title={t('remove')} aria-label={t('remove') + ': ' + f.label} onClick={() => void remove(f)}>
+                <Trash2 aria-hidden="true" />
+              </Button>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      <div className="flxpt-row flxs-import">
         <Input type="text" value={label} placeholder={t('Font name')} aria-label={t('Font name')} onChange={(e) => setLabel(e.target.value)} />
         <Button variant="outline" type="button" disabled={busy} onClick={() => input.current?.click()}>
+          <Upload aria-hidden="true" />
           {busy ? t('Uploading…') : t('Choose a font file (TTF/OTF)')}
         </Button>
         <input

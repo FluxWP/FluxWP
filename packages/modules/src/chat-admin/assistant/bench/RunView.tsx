@@ -81,11 +81,11 @@ export function RunView({ run: listed, onBack }: { run: Run; onBack: () => void 
       <Section
         title={<Button type="button" variant="ghost" size="sm" onClick={onBack}><ArrowLeft size={16} aria-hidden="true" />{t('Runs')}</Button>}
         actions={
-          <div className="flxpt-row">
+          <>
             <span className="flxpt-muted">{r.at?.label} · {runStatus(r.status, t)[0]}</span>
             <Button type="button" variant="outline" size="sm" title={t('All chats, tool calls and judge log')} onClick={() => void report(r)}><Download size={14} aria-hidden="true" />{t('Download report (.md)')}</Button>
             <Button type="button" variant="ghost" size="sm" onClick={() => void report(r, true)}>JSON</Button>
-          </div>
+          </>
         }
       >
         {problem !== null && <Note kind="bad">{errorText(problem, t)} <Button type="button" variant="link" size={null} onClick={() => void load(0).catch(fail)}>{t('Reload')}</Button></Note>}

@@ -77,16 +77,6 @@ add_action(
 	80
 );
 
-/* The pages are one React screen with the classic markup: it brings its own script, this is the style sheet. */
-add_action( 'admin_enqueue_scripts', 'flxs_admin_assets' );
-
-function flxs_admin_assets() {
-	$page = isset( $_GET['page'] ) ? sanitize_key( $_GET['page'] ) : ''; // phpcs:ignore
-	if ( 0 === strpos( $page, 'flxs' ) ) {
-		wp_enqueue_style( 'flxs-admin', FLXS_URL . 'assets/css/admin.css', array(), FLXS_VERSION );
-	}
-}
-
 function flxs_redirect( $page, $args = array() ) {
 	wp_safe_redirect( add_query_arg( array_merge( array( 'page' => $page ), $args ), admin_url( 'admin.php' ) ) );
 	exit;

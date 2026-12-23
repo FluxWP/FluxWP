@@ -1,14 +1,16 @@
 // Dashboard: saplings, certificates, people and deliveries of a period.
 import { useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { DatePicker, Tabs } from '@fluxwp/ui';
-import { Button, Card, CardContent, SelectField, SelectGroup, SelectLabel, SelectOption, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@fluxwp/ui/reui';
+import { Download, Plus } from 'lucide-react';
+import { DatePicker, Loading } from '@fluxwp/ui';
+import { Button, Progress, Segmented, SelectField, SelectGroup, SelectLabel, SelectOption, Stat, StatGroup, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@fluxwp/ui/reui';
 import { useFlxQuery } from '@fluxwp/graphql/react';
 import { FlxCertificateStats, FlxCertificateStatsMeta } from '@fluxwp/graphql/operations';
 import type { FlxCertificateStatsQuery } from '@fluxwp/graphql/types';
+import { Section } from '../parts';
 import { msg, type Translate } from './i18n';
 import { Bars, useTip, type Tip } from './chart';
-import { HeadActions, Link, LoadError, Section, Skeleton, useHead } from './shared';
+import { HeadActions, Link, LoadError, useHead } from './shared';
 
 type Stats = FlxCertificateStatsQuery['flxCertificateStats'];
 type Metric = 'fidan' | 'certs' | 'cum';
@@ -129,12 +131,13 @@ export function Dashboard({ t, q }: { t: Translate; q: URLSearchParams }) {
     <>
       <HeadActions>
         <Link variant="default" to="new">
+          <Plus aria-hidden="true" />
           {t('New certificate')}
         </Link>
       </HeadActions>
-      <div className={'flxs-dash' + (stats.isFetching ? ' is-busy' : '')} ref={box} aria-busy={stats.isFetching}>
-        <div className="flxs-dash__filters">
-          <Tabs size="seg" items={PRESETS.map(([p, label]) => ({ id: p, label: t(label) }))} current={f.preset} onChange={(preset) => set({ preset })} />
+      <div className={'flxpt-stack flxs-dash' + (stats.isFetching ? ' is-busy' : '')} ref={box} aria-busy={stats.isFetching}>
+        <div className="flxpt-row flxs-dash__filters">
+          <Segmented aria-label={t('Period')} value={f.preset} onValueChange={(preset) => set({ preset })} options={PRESETS.map(([p, label]) => ({ value: p, label: t(label) }))} />
           <span className="flxs-dash__dates">
             <DatePicker value={shownFrom} max={to || undefined} quick={false} placeholder={t('Start date')} aria-label={t('Start date')} onChange={(v) => set({ preset: 'custom', from: v, to })} />
             <span aria-hidden="true">–</span>
@@ -181,12 +184,13 @@ export function Dashboard({ t, q }: { t: Translate; q: URLSearchParams }) {
             </SelectField>
           ) : null}
           <Button variant="outline" type="button" disabled={!s} onClick={() => s && download(t, s)}>
-            <span className="dashicons dashicons-download" aria-hidden="true" /> CSV
+            <Download aria-hidden="true" />
+            CSV
           </Button>
         </div>
         {stats.isError ? <LoadError t={t} error={new Error(t('Could not load data:') + ' ' + stats.error.message)} onRetry={() => void stats.refetch()} /> : null}
         {s ? (
-          <div className="flxs-dash__body">
+          <div className="flxpt-stack flxs-dash__body">
             <Top t={t} fmt={fmt} s={s} />
             <Main t={t} fmt={fmt} s={s} tip={tip} metric={f.metric} onMetric={(metric) => set({ metric })} table={table} onTable={() => setTable(!table)} />
             <div className="flxs-dash__grid">
@@ -224,7 +228,7 @@ export function Dashboard({ t, q }: { t: Translate; q: URLSearchParams }) {
             </Panel>
           </div>
         ) : stats.isError ? null : (
-          <Skeleton t={t} rows={8} />
+          <Loading />
         )}
         {node}
       </div>
@@ -246,7 +250,7 @@ function Panel({ title, sub, children }: { title: string; sub?: string; children
   );
 }
 
-const Empty = ({ text }: { text: string }) => <div className="flxs-empty-chart">{text}</div>;
+const Empty = ({ text }: { text: string }) => <p className="flxpt-muted flxs-nodata">{text}</p>;
 
 function PointTip({ t, fmt, title, p, total }: { t: Translate; fmt: Fmt; title: string; p: { saplings: number; certificates: number }; total?: number }) {
   return (
@@ -279,18 +283,6 @@ function Delta({ t, fmt, now, before }: { t: Translate; fmt: Fmt; now: number; b
   );
 }
 
-function Kpi({ label, value, children }: { label: string; value: ReactNode; children?: ReactNode }) {
-  return (
-    <Card size="sm" className="flxs-kpi">
-      <CardContent>
-        <div className="flxs-kpi__label">{label}</div>
-        <div className="flxs-kpi__value">{value}</div>
-        <div className="flxs-kpi__sub">{children ?? '\u00a0'}</div>
-      </CardContent>
-    </Card>
-  );
-}
-
 const period = (fmt: Fmt, s: Stats) => (s.from === s.to ? fmt.day(s.from) : fmt.day(s.from) + ' – ' + fmt.day(s.to));
 
 function Top({ t, fmt, s }: { t: Translate; fmt: Fmt; s: Stats }) {
@@ -307,9 +299,7 @@ function Top({ t, fmt, s }: { t: Translate; fmt: Fmt; s: Stats }) {
         <div className="flxs-hero__sub">{t('%2$s saplings during %1$s', period(fmt, s), fmt.n(s.saplings))}</div>
         {s.event?.target ? (
           <div className="flxs-hero__goal">
-            <div className="flxs-event__bar">
-              <span style={{ width: Math.min(100, (s.allSaplings / s.event.target) * 100) + '%' }} />
-            </div>
+            <Progress value={s.allSaplings} max={s.event.target} aria-label={t('Sapling goal')} />
             <small>
               {t('Sapling goal')}: {fmt.n(s.event.target)} · {fmt.percent(s.allSaplings / s.event.target)}
             </small>
@@ -317,20 +307,36 @@ function Top({ t, fmt, s }: { t: Translate; fmt: Fmt; s: Stats }) {
         ) : null}
         <span className="flxs-hero__leaf" aria-hidden="true" />
       </div>
-      <div className="flxs-kpis">
-        <Kpi label={t('Saplings')} value={fmt.n(s.saplings)}>
-          <Delta t={t} fmt={fmt} now={s.saplings} before={s.previousSaplings} /> <small>{t('Compared with the previous %s days', fmt.n(s.days))}</small>
-        </Kpi>
-        <Kpi label={t('Certificates')} value={fmt.n(s.certificates)}>
-          <Delta t={t} fmt={fmt} now={s.certificates} before={s.previousCertificates} /> {s.revoked ? <small>{t('Excluding %s revoked', fmt.n(s.revoked))}</small> : '\u00a0'}
-        </Kpi>
-        <Kpi label={t('People')} value={fmt.n(s.people)}>
-          {s.newPeople ? t('%s first-time recipients', fmt.n(s.newPeople)) : t('No new people')}
-        </Kpi>
-        <Kpi label={t('Per certificate')} value={s.certificates ? fmt.one(s.saplings / s.certificates) : '–'}>
-          {t('Average saplings')}
-        </Kpi>
-        <Kpi
+      <StatGroup>
+        <Stat
+          label={t('Saplings')}
+          value={fmt.n(s.saplings)}
+          note={
+            <>
+              <Delta t={t} fmt={fmt} now={s.saplings} before={s.previousSaplings} /> <small>{t('Compared with the previous %s days', fmt.n(s.days))}</small>
+            </>
+          }
+        />
+        <Stat
+          label={t('Certificates')}
+          value={fmt.n(s.certificates)}
+          note={
+            <>
+              <Delta t={t} fmt={fmt} now={s.certificates} before={s.previousCertificates} /> {s.revoked ? <small>{t('Excluding %s revoked', fmt.n(s.revoked))}</small> : null}
+            </>
+          }
+        />
+        <Stat
+          label={t('People')}
+          value={fmt.n(s.people)}
+          note={s.newPeople ? t('%s first-time recipients', fmt.n(s.newPeople)) : t('No new people')}
+        />
+        <Stat
+          label={t('Per certificate')}
+          value={s.certificates ? fmt.one(s.saplings / s.certificates) : '–'}
+          note={t('Average saplings')}
+        />
+        <Stat
           label={month ? t('Busiest month') : t('Busiest day')}
           value={
             s.busiest ? (
@@ -341,20 +347,25 @@ function Top({ t, fmt, s }: { t: Translate; fmt: Fmt; s: Stats }) {
               '–'
             )
           }
-        >
-          {s.busiest ? fmt.best(s.busiest.key, month) : undefined}
-        </Kpi>
-        <Kpi label={t('Delivery')} value={sent + failed ? fmt.percent(Math.round((sent / (sent + failed)) * 100) / 100) : '–'}>
-          {t('%s sent', fmt.n(sent))}
-          {failed ? (
+          note={s.busiest ? fmt.best(s.busiest.key, month) : undefined}
+        />
+        <Stat
+          label={t('Delivery')}
+          value={sent + failed ? fmt.percent(Math.round((sent / (sent + failed)) * 100) / 100) : '–'}
+          note={
             <>
-              {' · '}
-              <span className="flxs-danger">{t('%s failed', fmt.n(failed))}</span>
+              {t('%s sent', fmt.n(sent))}
+              {failed ? (
+                <>
+                  {' · '}
+                  <span className="flxs-err">{t('%s failed', fmt.n(failed))}</span>
+                </>
+              ) : null}
+              {waiting ? ' · ' + t('%s waiting', fmt.n(waiting)) : null}
             </>
-          ) : null}
-          {waiting ? ' · ' + t('%s waiting', fmt.n(waiting)) : null}
-        </Kpi>
-      </div>
+          }
+        />
+      </StatGroup>
     </div>
   );
 }
@@ -382,39 +393,38 @@ function Main({ t, fmt, s, tip, metric, onMetric, table, onTable }: MainProps) {
   ];
   return (
     <Section
-      className="flxs-dash__main"
       title={
         <>
           {metric === 'cum' ? t('Total saplings') : title} <small>{period(fmt, s)}</small>
         </>
       }
-      end={
-        <div className="flxs-card__acts">
-          <Tabs size="seg" items={metrics.map(([m, label]) => ({ id: m, label: t(label) }))} current={metric} onChange={onMetric} />
+      actions={
+        <>
+          <Segmented size="sm" aria-label={title} value={metric} onValueChange={onMetric} options={metrics.map(([m, label]) => ({ value: m, label: t(label) }))} />
           <Button variant="outline" size="sm" type="button" onClick={onTable}>
             {table ? t('Chart') : t('Table')}
           </Button>
-        </div>
+        </>
       }
     >
       {table ? (
-        <div className="flxs-dash__tablewrap">
-          <Table className="flxs-dtable">
+        <div className="flxpt-scroll">
+          <Table>
             <TableHeader>
               <TableRow>
                 <TableHead>{month ? t('Month') : t('Day')}</TableHead>
-                <TableHead className="num">{t('Saplings')}</TableHead>
-                <TableHead className="num">{t('Certificates')}</TableHead>
-                <TableHead className="num">{t('Total saplings')}</TableHead>
+                <TableHead className="flxpt-num">{t('Saplings')}</TableHead>
+                <TableHead className="flxpt-num">{t('Certificates')}</TableHead>
+                <TableHead className="flxpt-num">{t('Total saplings')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {rows.map((r) => (
                 <TableRow key={r.key}>
                   <TableCell>{fmt.long(r.key, month)}</TableCell>
-                  <TableCell className="num">{fmt.n(r.saplings)}</TableCell>
-                  <TableCell className="num">{fmt.n(r.certificates)}</TableCell>
-                  <TableCell className="num">{fmt.n(r.total)}</TableCell>
+                  <TableCell className="flxpt-num">{fmt.n(r.saplings)}</TableCell>
+                  <TableCell className="flxpt-num">{fmt.n(r.certificates)}</TableCell>
+                  <TableCell className="flxpt-num">{fmt.n(r.total)}</TableCell>
                 </TableRow>
               ))}
             </TableBody>
@@ -498,14 +508,14 @@ function Deliveries({ t, fmt, s, tip }: { t: Translate; fmt: Fmt; s: Stats; tip:
 function TopPeople({ t, fmt, s }: { t: Translate; fmt: Fmt; s: Stats }) {
   if (!s.top.length) return <Empty text={t('No people registered in this period.')} />;
   return (
-    <Table className="flxs-dtable flxs-top">
+    <Table>
       <TableHeader>
         <TableRow>
           <TableHead>#</TableHead>
           <TableHead>{t('People')}</TableHead>
-          <TableHead className="ph">{t('Phone')}</TableHead>
-          <TableHead className="num">{t('Certificates')}</TableHead>
-          <TableHead className="num">{t('Saplings')}</TableHead>
+          <TableHead className="flxs-wide-only">{t('Phone')}</TableHead>
+          <TableHead className="flxpt-num">{t('Certificates')}</TableHead>
+          <TableHead className="flxpt-num">{t('Saplings')}</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -515,9 +525,9 @@ function TopPeople({ t, fmt, s }: { t: Translate; fmt: Fmt; s: Stats }) {
             <TableCell>
               <Link to={'person/' + p.id}>{p.name}</Link>
             </TableCell>
-            <TableCell className="flxs-muted ph">{p.phone}</TableCell>
-            <TableCell className="num">{fmt.n(p.certificates)}</TableCell>
-            <TableCell className="num">
+            <TableCell className="flxs-wide-only">{p.phone}</TableCell>
+            <TableCell className="flxpt-num">{fmt.n(p.certificates)}</TableCell>
+            <TableCell className="flxpt-num">
               <b>{fmt.n(p.saplings)}</b>
             </TableCell>
           </TableRow>
