@@ -3,12 +3,15 @@ import { useState } from 'react';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { FlxFilesLog, FlxFilesTrashList, FlxFilesTrashPurge, FlxFilesTrashRestore } from '@fluxwp/graphql/operations';
 import type { FlxFilesVia } from '@fluxwp/graphql/types';
+import { Loading } from '@fluxwp/ui';
+import { Badge, Button, Progress, Segmented, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@fluxwp/ui/reui';
+import { Note } from '../parts';
 import { Ic } from './icons';
 import type { Translate } from './i18n';
-import { useDialogs } from './ui';
+import { Blank, IconBtn, useDialogs } from './ui';
 import { errText, FileIcon, ok, useEnv } from './data';
 import { ViaBadge } from './FilesDialogs';
-import { dir, extOf, lower } from './util';
+import { dir, extOf, lower, size } from './util';
 
 export function TrashView({ t, onChanged, onCount }: { t: Translate; onChanged: () => void; onCount: (n: number) => void }) {
   const { client, scope, cfg } = useEnv();
@@ -57,55 +60,68 @@ export function TrashView({ t, onChanged, onCount }: { t: Translate; onChanged: 
       d.toast(t('removed_n', r.removed ?? 0));
     });
   };
-  if (q.isPending) return <p className="flxfm-muted" style={{ padding: 16 }}>{t('loading')}</p>;
-  if (q.isError) return <p className="flxfm-err" style={{ padding: 16 }}>{errText(q.error, t('error'))}</p>;
+  if (q.isPending) return <Loading />;
+  if (q.isError) return <Note tone="destructive">{errText(q.error, t('error'))}</Note>;
   const { days, items } = q.data;
   return (
     <>
       <div className="flxfm-subhead">
         <p>{days ? t('trash_days', days) : t('trash_forever')}</p>
         {items.length && cfg.writable ? (
-          <button type="button" className="flxfm-btn is-danger" disabled={busy} onClick={empty}>
+          <Button type="button" variant="destructive" size="sm" disabled={busy} onClick={empty}>
             <Ic n="trash" />
-            <span>{t('empty_trash')}</span>
-          </button>
+            {t('empty_trash')}
+          </Button>
         ) : null}
       </div>
       {!items.length ? (
-        <div className="flxfm-empty">
-          <Ic n="trash" />
-          <p>{t('trash_empty')}</p>
-        </div>
+        <Blank icon="trash" title={t('trash_empty')} />
       ) : (
-        <div className="flxfm-table flxfm-table--trash">
-          <div className="flxfm-thead">
-            <span className="flxfm-c-name">{t('col_name')}</span>
-            <span className="flxfm-c-where">{t('col_origin')}</span>
-            <span className="flxfm-c-mod">{t('col_deleted')}</span>
-            <span className="flxfm-c-act" />
-          </div>
-          {items.map((it) => (
-            <div className="flxfm-row" key={it.id}>
-              <span className="flxfm-c-name">
-                <FileIcon it={{ name: it.name, extension: extOf(it.name), kind: it.kind, isDir: it.isDir, shared: false }} />
-                <span className="flxfm-nm"><span className="flxfm-nm-t" title={it.name}>{it.name}</span></span>
-              </span>
-              <span className="flxfm-c-where" title={it.path}>{dir(it.path) || '/'}</span>
-              <span className="flxfm-c-mod" title={it.deleted.label}>
-                {it.deleted.relative} · {it.user} <ViaBadge via={it.via} t={t} />
-                {it.until ? <small>{t('until', it.until)}</small> : null}
-              </span>
-              <span className="flxfm-c-act">
-                {cfg.writable ? (
-                  <>
-                    <button type="button" className="flxfm-btn" disabled={busy} onClick={() => void restore(it.id)}><Ic n="restore" /><span>{t('restore')}</span></button>
-                    <button type="button" className="flxfm-btn is-danger" disabled={busy} onClick={() => void purge(it.id)}><Ic n="trash" /><span>{t('delete_forever')}</span></button>
-                  </>
-                ) : null}
-              </span>
-            </div>
-          ))}
-        </div>
+        <Table className="flxfm-trash" aria-label={t('trash')}>
+          <TableHeader>
+            <TableRow>
+              <TableHead scope="col">{t('col_name')}</TableHead>
+              <TableHead scope="col">{t('col_origin')}</TableHead>
+              <TableHead scope="col">{t('col_deleted')}</TableHead>
+              <TableHead scope="col" aria-label={t('actions')} />
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {items.map((it) => (
+              <TableRow key={it.id}>
+                <TableCell>
+                  <span className="flxfm-name">
+                    <FileIcon it={{ name: it.name, extension: extOf(it.name), kind: it.kind, isDir: it.isDir, shared: false }} />
+                    <strong>{it.name}</strong>
+                  </span>
+                </TableCell>
+                <TableCell data-label={t('col_origin')} title={it.path}>
+                  {dir(it.path) || '/'}
+                </TableCell>
+                <TableCell data-label={t('col_deleted')} title={it.deleted.label}>
+                  <span className="flxfm-tags">
+                    {it.deleted.relative} · {it.user} <ViaBadge via={it.via} t={t} />
+                  </span>
+                  {it.until ? <small>{t('until', it.until)}</small> : null}
+                </TableCell>
+                <TableCell>
+                  {cfg.writable ? (
+                    <div className="flx-acts">
+                      <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => void restore(it.id)}>
+                        <Ic n="restore" />
+                        {t('restore')}
+                      </Button>
+                      <Button type="button" variant="destructive" size="sm" disabled={busy} onClick={() => void purge(it.id)}>
+                        <Ic n="trash" />
+                        {t('delete_forever')}
+                      </Button>
+                    </div>
+                  ) : null}
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
       )}
     </>
   );
@@ -128,55 +144,41 @@ export function LogView({ t, path, onClearPath, onGo, onCount }: { t: Translate;
   });
   const rows = q.data?.pages.flatMap((p) => p.nodes) ?? [];
   const link = (p: string) => (
-    <button type="button" className="flxfm-link" onClick={() => onGo(p)}>
+    <Button type="button" variant="link" size={null} className="flxfm-path" onClick={() => onGo(p)}>
       {p}
-    </button>
+    </Button>
   );
   return (
     <>
       <div className="flxfm-subhead">
-        <div className="flxfm-chips">
-          {VIAS.map((v) => (
-            <button type="button" key={v || 'all'} className={'flxfm-chipbtn' + (via === v ? ' is-on' : '')} onClick={() => setVia(v)}>
-              {v ? t('via_' + lower(v)) : t('all')}
-            </button>
-          ))}
-        </div>
+        <Segmented size="sm" aria-label={t('activity')} value={via} onValueChange={setVia} options={VIAS.map((v) => ({ value: v, label: v ? t('via_' + lower(v)) : t('all') }))} />
         {path ? (
-          <span className="flxfm-tag">
-            {path}{' '}
-            <button type="button" className="flxfm-link" onClick={onClearPath}>
-              <Ic n="x" cls="flxfm-i-sm" />
-            </button>
-          </span>
+          <Badge variant="secondary" className="flxfm-filter">
+            {path}
+            <IconBtn icon="x" size="icon-xs" label={t('close')} onClick={onClearPath} />
+          </Badge>
         ) : null}
       </div>
-      {q.isPending ? <p className="flxfm-muted" style={{ padding: 16 }}>{t('loading')}</p> : null}
-      {q.isError ? <p className="flxfm-err" style={{ padding: 16 }}>{errText(q.error, t('error'))}</p> : null}
-      {q.data && !rows.length ? (
-        <div className="flxfm-empty">
-          <Ic n="activity" />
-          <p>{t('log_empty')}</p>
-        </div>
-      ) : null}
+      {q.isPending ? <Loading /> : null}
+      {q.isError ? <Note tone="destructive">{errText(q.error, t('error'))}</Note> : null}
+      {q.data && !rows.length ? <Blank icon="activity" title={t('log_empty')} /> : null}
       {rows.length ? (
         <ol className="flxfm-log">
           {rows.map((e, i) => {
             const a = e.action ? lower(e.action) : '';
             return (
-              <li key={i}>
-                <span className={'flxfm-log-dot flxfm-log-' + a} />
+              <li key={i} data-action={a}>
                 <div>
-                  <div className="flxfm-log-line">
+                  <div>
                     <b>{t('a_' + a)}</b> {e.path ? link(e.path) : null}
                     {e.to ? (
                       <>
                         {' '}
-                        <span className="flxfm-muted">→</span> {a === 'chmod' ? <code>{e.to}</code> : link(e.to)}
+                        → {a === 'chmod' ? <code>{e.to}</code> : link(e.to)}
                       </>
                     ) : null}
                   </div>
-                  <div className="flxfm-log-meta">
+                  <div className="flxfm-tags flxfm-muted">
                     <span title={e.when.label}>{e.when.relative}</span> · {e.user} · <ViaBadge via={e.via} t={t} />
                   </div>
                 </div>
@@ -187,9 +189,9 @@ export function LogView({ t, path, onClearPath, onGo, onCount }: { t: Translate;
       ) : null}
       {q.hasNextPage ? (
         <div className="flxfm-more">
-          <button type="button" className="flxfm-btn" disabled={q.isFetchingNextPage} onClick={() => void q.fetchNextPage()}>
+          <Button type="button" variant="outline" disabled={q.isFetchingNextPage} onClick={() => void q.fetchNextPage()}>
             {t('load_more')}
-          </button>
+          </Button>
         </div>
       ) : null}
     </>
@@ -209,23 +211,20 @@ export function UploadPanel({ jobs, onClose, t }: { jobs: UpJob[]; onClose: () =
   if (!jobs.length) return null;
   const done = jobs.filter((j) => j.state === 'ok' || j.state === 'skip' || j.state === 'bad').length;
   return (
-    <div className="flxfm-uploads">
-      <div className="flxfm-up-head">
-        <b>{done < jobs.length ? t('uploading_n', done, jobs.length) : t('uploaded_n', jobs.length)}</b>
-        <button type="button" className="flxfm-ib" onClick={onClose} aria-label={t('close')}>
-          <Ic n="x" />
-        </button>
-      </div>
+    <section className="flxfm-float flxfm-uploads" aria-label={t('upload')}>
+      <header>
+        <strong role="status">{done < jobs.length ? t('uploading_n', done, jobs.length) : t('uploaded_n', jobs.length)}</strong>
+        <IconBtn icon="x" size="icon-sm" label={t('close')} onClick={onClose} />
+      </header>
       <ul>
         {jobs.map((j) => (
-          <li key={j.id} className={j.state === 'ok' ? 'is-ok' : j.state === 'skip' ? 'is-skip' : j.state === 'bad' ? 'is-bad' : undefined}>
-            <span className="flxfm-up-n" title={j.name}>{j.name}</span>
-            <span className="flxfm-up-s">{j.state === 'skip' ? t('skipped') : j.state === 'bad' ? j.msg : j.size >= 0 ? sizeText(j.size) : ''}</span>
-            <span className="flxfm-up-bar"><i style={{ width: j.pct + '%' }} /></span>
+          <li key={j.id} data-state={j.state}>
+            <span title={j.name}>{j.name}</span>
+            <small>{j.state === 'skip' ? t('skipped') : j.state === 'bad' ? j.msg : j.size >= 0 ? size(j.size) : ''}</small>
+            <Progress value={j.pct} tone={j.state === 'ok' ? 'success' : j.state === 'bad' ? 'danger' : 'default'} aria-label={j.name} />
           </li>
         ))}
       </ul>
-    </div>
+    </section>
   );
 }
-import { size as sizeText } from './util';

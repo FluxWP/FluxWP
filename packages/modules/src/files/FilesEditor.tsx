@@ -1,15 +1,18 @@
 // Flux Files editor: file tree, tabs, CodeMirror (WordPress's bundled one; a plain textarea without it),
 // find and replace, versions, AI explain / edit. Reads and writes through the Flux Files GraphQL operations.
 import { guardNavigation } from '../leaveGuard';
-import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState, type ReactNode } from 'react';
+import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { FlxFilesAiEdit, FlxFilesAiExplain, FlxFilesFile, FlxFilesWrite } from '@fluxwp/graphql/operations';
+import { Loading } from '@fluxwp/ui';
+import { Button, Input, Textarea } from '@fluxwp/ui/reui';
+import { Note } from '../parts';
 import { Ic } from './icons';
 import type { Translate } from './i18n';
-import { useDialogs, type MenuAt, type MenuItem } from './ui';
-import { copyText, download, errCode, errText, FileIcon, loadFolder, ok, useEnv, type Cfg } from './data';
+import { Blank, IconBtn, useDialogs, type MenuAt, type MenuItem } from './ui';
+import { copyText, download, errCode, errText, FileIcon, loadFolder, ok, useEnv } from './data';
 import { DiffView, VersionsDialog } from './FilesDialogs';
-import { base, dir, extOf, mdLite, size, type Item } from './util';
+import { base, extOf, mdLite, size, type Item } from './util';
 
 /* -------------------------------------------------------------- CodeMirror */
 interface Pos { line: number; ch: number }
@@ -290,11 +293,13 @@ export const FilesEditor = forwardRef<EditorApi, Props>(function FilesEditor(p, 
 
   const aiMenu = (e: React.MouseEvent) => {
     if (!cur || !cm) return;
-    const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+    const opener = e.currentTarget as HTMLElement;
+    const r = opener.getBoundingClientRect();
     p.onMenu({
       x: r.right,
-      y: r.bottom + 6,
+      y: r.bottom,
       right: true,
+      opener,
       items: [
         { icon: 'info', label: cm.getSelection() ? t('ai_explain_sel') : t('ai_explain'), run: () => setAi('explain') },
         writable ? { icon: 'pencil', label: t('ai_edit'), run: () => setAi('edit') } : null,
@@ -303,68 +308,44 @@ export const FilesEditor = forwardRef<EditorApi, Props>(function FilesEditor(p, 
   };
 
   return (
-    <section className={'flxfm-card flxfm-editor'} hidden={!p.active}>
-      <div className="flxfm-ebar">
-        <button type="button" className="flxfm-ib" onClick={() => p.onTreeOff(!p.treeOff)} aria-label={t('toggle_tree')}>
-          <Ic n="sidebar" />
-        </button>
+    <section className="flxfm-card flxfm-editor" hidden={!p.active}>
+      <div className="flxfm-bar">
+        <IconBtn icon="sidebar" label={t('toggle_tree')} aria-pressed={!p.treeOff} onClick={() => p.onTreeOff(!p.treeOff)} />
         <div className="flxfm-tabs" role="tablist">
           {tabs.map((tb) => (
-            <div
-              key={tb.id}
-              className={'flxfm-tab' + (tb.id === activeId ? ' is-on' : '') + (tb.dirty ? ' is-dirty' : '')}
-              role="tab"
-              aria-selected={tb.id === activeId}
-              title={tb.path}
-              onClick={() => setActiveId(tb.id)}
-              onAuxClick={(e) => e.button === 1 && void closeTab(tb)}
-            >
-              <FileIcon it={{ name: tb.name, extension: extOf(tb.name), kind: 'CODE', isDir: false, shared: false }} />
-              <span>{tb.name}</span>
-              <button
-                type="button"
-                className="flxfm-tab-x"
-                aria-label={t('close')}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  void closeTab(tb);
-                }}
-              >
-                {tb.dirty ? <i className="flxfm-dot" /> : null}
-                <Ic n="x" cls="flxfm-i-sm" />
-              </button>
+            <div key={tb.id} role="presentation" className="flxfm-tab" data-on={tb.id === activeId || undefined} onAuxClick={(e) => e.button === 1 && void closeTab(tb)}>
+              <Button type="button" variant="ghost" size={null} role="tab" aria-selected={tb.id === activeId} title={tb.path} onClick={() => setActiveId(tb.id)}>
+                <FileIcon it={{ name: tb.name, extension: extOf(tb.name), kind: 'CODE', isDir: false, shared: false }} />
+                {tb.name}
+                {tb.dirty ? <i className="flxfm-dot" title={t('unsaved')} /> : null}
+              </Button>
+              <IconBtn icon="x" size="icon-xs" label={t('close')} onClick={() => void closeTab(tb)} />
             </div>
           ))}
         </div>
-        <div className="flxfm-etools">
+        <div className="flxfm-tools">
           {cur && !cur.loading && !cur.error ? (
             <>
-              <span className="flxfm-esize">{size(cur.info?.size ?? null)}</span>
-              <button type="button" className="flxfm-btn flxfm-btn--ghost" onClick={() => setFind(true)}>
+              <span className="flxfm-muted flxfm-wide">{size(cur.info?.size ?? null)}</span>
+              <Button type="button" variant="ghost" title={t('find')} aria-label={t('find')} onClick={() => setFind(true)}>
                 <Ic n="search" />
-                <span>{t('find')}</span>
-              </button>
+                <span className="flxfm-wide">{t('find')}</span>
+              </Button>
               {cfg.aiReady && cur.info && !cur.info.sensitive ? (
-                <button type="button" className="flxfm-btn flxfm-btn--ghost flxfm-btn--ai" onClick={aiMenu}>
+                <Button type="button" variant="ghost" aria-haspopup="menu" onClick={aiMenu}>
                   <Ic n="ai" />
-                  <span>AI</span>
-                  <Ic n="down" cls="flxfm-i-sm" />
-                </button>
+                  AI
+                  <Ic n="down" />
+                </Button>
               ) : null}
-              <button type="button" className="flxfm-ib" aria-label={t('versions')} title={t('versions')} onClick={() => setVersions(cur.path)}>
-                <Ic n="history" />
-              </button>
-              <button type="button" className="flxfm-ib" aria-label={t('download')} title={t('download')} onClick={() => download(cfg, [cur.path])}>
-                <Ic n="download" />
-              </button>
-              <button type="button" className="flxfm-ib" aria-label={t('copy_content')} title={t('copy_content')} onClick={() => copyText(cm?.getValue() ?? '', () => d.toast(t('copied')))}>
-                <Ic n="copy" />
-              </button>
+              <IconBtn icon="history" label={t('versions')} onClick={() => setVersions(cur.path)} />
+              <IconBtn icon="download" label={t('download')} onClick={() => download(cfg, [cur.path])} />
+              <IconBtn icon="copy" label={t('copy_content')} onClick={() => copyText(cm?.getValue() ?? '', () => d.toast(t('copied')))} />
               {writable ? (
-                <button type="button" className="flxfm-btn flxfm-btn--pri" disabled={!cur.dirty} onClick={() => void save(cur)}>
+                <Button type="button" disabled={!cur.dirty || cur.saving} onClick={() => void save(cur)}>
                   <Ic n="save" />
-                  <span>{t('save')}</span>
-                </button>
+                  {t('save')}
+                </Button>
               ) : null}
             </>
           ) : null}
@@ -373,7 +354,7 @@ export const FilesEditor = forwardRef<EditorApi, Props>(function FilesEditor(p, 
       <div className="flxfm-ewrap">
         <aside className="flxfm-tree">
           <div className="flxfm-tree-head">
-            <b>{cfg.rootName}</b>
+            <strong>{cfg.rootName}</strong>
             <RefreshButton t={t} />
           </div>
           <div className="flxfm-tree-body">
@@ -391,6 +372,7 @@ export const FilesEditor = forwardRef<EditorApi, Props>(function FilesEditor(p, 
                 p.onMenu({
                   x: e.clientX,
                   y: e.clientY,
+                  opener: e.currentTarget.querySelector<HTMLElement>('button'),
                   items: [
                     it.isDir ? null : { icon: 'code', label: t('edit'), run: () => open(it.path) },
                     it.isDir && cfg.writable ? { icon: 'plus', label: t('new'), sub: p.newItems(it.path) } : null,
@@ -404,27 +386,28 @@ export const FilesEditor = forwardRef<EditorApi, Props>(function FilesEditor(p, 
           </div>
         </aside>
         <div className="flxfm-emain">
-          {!tabs.length ? (
-            <div className="flxfm-empty-editor">
-              <Ic n="code" />
-              <p>{t('editor_empty')}</p>
-            </div>
-          ) : null}
-          {cur?.loading ? <div className="flxfm-emsg">{t('loading')}</div> : null}
+          {!tabs.length ? <Blank icon="code" title={t('editor_empty')} /> : null}
+          {cur?.loading ? <Loading /> : null}
           {cur?.error ? (
-            <div className="flxfm-emsg is-err">
-              <Ic n="info" />
-              <p>{cur.error}</p>
-              <button type="button" className="flxfm-btn" onClick={() => download(cfg, [cur.path])}>
-                <Ic n="download" />
-                {t('download')}
-              </button>
+            <div className="flxfm-pad">
+              <Note
+                tone="destructive"
+                action={
+                  <Button type="button" variant="outline" size="sm" onClick={() => download(cfg, [cur.path])}>
+                    <Ic n="download" />
+                    {t('download')}
+                  </Button>
+                }
+              >
+                {cur.error}
+              </Note>
             </div>
           ) : null}
           {banners.length ? (
-            <div className="flxfm-ebanner">
-              <Ic n="shield" />
-              <span>{banners.join(' ')}</span>
+            <div className="flxfm-pad">
+              <Note tone="warning" role="note">
+                {banners.join(' ')}
+              </Note>
             </div>
           ) : null}
           {find && cm ? <FindBar cm={cm} writable={writable} t={t} onClose={() => { setFind(false); cm.focus(); }} /> : null}
@@ -456,7 +439,7 @@ export const FilesEditor = forwardRef<EditorApi, Props>(function FilesEditor(p, 
               <span>{cur.cursor || t('line_col', 1, 1)}</span>
               <span>{extOf(cur.name).toUpperCase() || t('kind_text')}</span>
               <span>{t('lines_n', cm.lineCount())}</span>
-              <span className={cur.dirty ? 'is-dirty' : 'is-ok'}>{cur.dirty ? t('unsaved') : t('saved_state')}</span>
+              <span data-dirty={cur.dirty}>{cur.dirty ? t('unsaved') : t('saved_state')}</span>
             </>
           ) : null}
         </div>
@@ -485,17 +468,16 @@ function RefreshButton({ t }: { t: Translate }) {
   const qc = useQueryClient();
   const [spin, setSpin] = useState(false);
   return (
-    <button
-      type="button"
-      className={'flxfm-ib' + (spin ? ' is-spin' : '')}
-      aria-label={t('refresh')}
+    <IconBtn
+      icon="refresh"
+      size="icon-sm"
+      spin={spin}
+      label={t('refresh')}
       onClick={() => {
         setSpin(true);
         void qc.invalidateQueries({ queryKey: [scope, 'files-tree'] }).then(() => setSpin(false));
       }}
-    >
-      <Ic n="refresh" />
-    </button>
+    />
   );
 }
 
@@ -507,8 +489,6 @@ function Pane({ tab, visible, ro, register, onDirty, onCursor, onSave, onFind }:
   const cbs = useRef({ onDirty, onCursor, onSave, onFind });
   cbs.current = { onDirty, onCursor, onSave, onFind };
   const dirty = useRef(false);
-  const { t } = { t: (k: string) => k };
-  void t;
   useEffect(() => {
     const el = host.current;
     if (!el) return;
@@ -598,10 +578,10 @@ function FindBar({ cm, writable, t, onClose }: { cm: CM; writable: boolean; t: T
   };
   return (
     <div className="flxfm-find">
-      <input
+      <Input
         ref={input}
         type="text"
-        className="flxfm-f-q"
+        aria-label={t('find')}
         placeholder={t('find')}
         value={q}
         onChange={(e) => setQ(e.target.value)}
@@ -613,17 +593,30 @@ function FindBar({ cm, writable, t, onClose }: { cm: CM; writable: boolean; t: T
           if (e.key === 'Escape') onClose();
         }}
       />
-      <span className="flxfm-f-n">{q ? (state.n ? `${Math.max(0, state.cur) + 1}/${state.n}` : t('no_results')) : ''}</span>
-      <button type="button" className="flxfm-ib" aria-label={t('previous')} onClick={() => jump(-1)}><Ic n="up" /></button>
-      <button type="button" className="flxfm-ib" aria-label={t('next')} onClick={() => jump(1)}><Ic n="down" /></button>
+      <span className="flxfm-muted" role="status">
+        {q ? (state.n ? `${Math.max(0, state.cur) + 1}/${state.n}` : t('no_results')) : ''}
+      </span>
+      <IconBtn icon="up" label={t('previous')} onClick={() => jump(-1)} />
+      <IconBtn icon="down" label={t('next')} onClick={() => jump(1)} />
       {writable ? (
         <>
-          <input type="text" className="flxfm-f-r" placeholder={t('replace_with')} value={r} onChange={(e) => setR(e.target.value)} />
-          <button type="button" className="flxfm-btn" onClick={() => { if (q && cm.getSelection().toLowerCase() === q.toLowerCase()) cm.replaceSelection(r); jump(1); }}>{t('replace')}</button>
-          <button type="button" className="flxfm-btn" onClick={replaceAll}>{t('replace_all')}</button>
+          <Input type="text" aria-label={t('replace_with')} placeholder={t('replace_with')} value={r} onChange={(e) => setR(e.target.value)} />
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => {
+              if (q && cm.getSelection().toLowerCase() === q.toLowerCase()) cm.replaceSelection(r);
+              jump(1);
+            }}
+          >
+            {t('replace')}
+          </Button>
+          <Button type="button" variant="outline" onClick={replaceAll}>
+            {t('replace_all')}
+          </Button>
         </>
       ) : null}
-      <button type="button" className="flxfm-ib" aria-label={t('close')} onClick={onClose}><Ic n="x" /></button>
+      <IconBtn icon="x" label={t('close')} onClick={onClose} />
     </div>
   );
 }
@@ -671,18 +664,17 @@ function AiPanel({ kind, tab, cm, t, onClose }: { kind: 'explain' | 'edit'; tab:
   };
   return (
     <section className="flxfm-aip" aria-label={title} onKeyDown={(e) => e.key === 'Escape' && (e.stopPropagation(), onClose())}>
-      <header className="flxfm-aip-head">
+      <header>
         <Ic n="ai" />
-        <b>{title}</b>
-        <button type="button" className="flxfm-ib" onClick={onClose} aria-label={t('close')}><Ic n="x" /></button>
+        <strong>{title}</strong>
+        <IconBtn icon="x" size="icon-sm" label={t('close')} onClick={onClose} />
       </header>
       <div className="flxfm-aip-body">
         {kind === 'edit' ? (
           <>
             <div className="flxfm-aip-ask">
-              <textarea
+              <Textarea
                 rows={2}
-                className="flxfm-ai-q"
                 placeholder={t('ai_edit_ph')}
                 aria-label={t('ai_edit_q')}
                 value={q}
@@ -692,25 +684,38 @@ function AiPanel({ kind, tab, cm, t, onClose }: { kind: 'explain' | 'edit'; tab:
                   if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) suggest();
                 }}
               />
-              <button type="button" className="flxfm-btn flxfm-btn--ai" disabled={busy} onClick={suggest}><Ic n="ai" />{t('ai_suggest')}</button>
+              <Button type="button" disabled={busy} onClick={suggest}>
+                <Ic n="ai" />
+                {t('ai_suggest')}
+              </Button>
             </div>
-            <p className="flxfm-muted flxfm-aip-hint">{t('ai_edit_hint')}</p>
+            <p className="flxfm-muted">{t('ai_edit_hint')}</p>
           </>
         ) : null}
-        {busy ? <div className="flxfm-ai-wait"><Ic n="ai" />{t('ai_thinking')}</div> : null}
-        {err ? <p className="flxfm-err">{err}</p> : null}
-        {answer != null ? <div className="flxfm-md" dangerouslySetInnerHTML={{ __html: mdLite(answer) }} /> : null}
-        {prop ? (
-          <div className="flxfm-ai-out">
-            {prop.note ? <p className="flxfm-ai-note"><Ic n="ai" />{prop.note}</p> : null}
-            {prop.content != null ? <DiffView a={prop.base} b={prop.content} t={t} /> : null}
-          </div>
+        {busy ? (
+          <p className="flxfm-tags flxfm-muted" role="status">
+            <Ic n="refresh" cls="flxfm-spin" />
+            {t('ai_thinking')}
+          </p>
         ) : null}
+        {err ? <Note tone="destructive">{err}</Note> : null}
+        {answer != null ? <div className="flxfm-md" dangerouslySetInnerHTML={{ __html: mdLite(answer) }} /> : null}
+        {prop?.note ? (
+          <Note tone="default" role="note">
+            {prop.note}
+          </Note>
+        ) : null}
+        {prop?.content != null ? <DiffView a={prop.base} b={prop.content} t={t} /> : null}
       </div>
       {kind === 'edit' && prop && prop.content != null && prop.content !== prop.base ? (
-        <footer className="flxfm-aip-foot">
-          <button type="button" className="flxfm-btn" onClick={onClose}>{t('cancel')}</button>
-          <button type="button" className="flxfm-btn flxfm-btn--pri" onClick={apply}><Ic n="check" />{t('ai_apply')}</button>
+        <footer>
+          <Button type="button" variant="outline" onClick={onClose}>
+            {t('cancel')}
+          </Button>
+          <Button type="button" onClick={apply}>
+            <Ic n="check" />
+            {t('ai_apply')}
+          </Button>
         </footer>
       ) : null}
     </section>
@@ -721,9 +726,9 @@ function AiPanel({ kind, tab, cm, t, onClose }: { kind: 'explain' | 'edit'; tab:
 function TreeLevel({ path, depth, active, t, onOpen, onMenu }: { path: string; depth: number; active: string | null; t: Translate; onOpen: (it: Item) => void; onMenu: (e: React.MouseEvent, it: Item) => void }) {
   const { client, scope, settings } = useEnv();
   const q = useQuery({ queryKey: [scope, 'files-tree', path], queryFn: ({ signal }) => loadFolder(client, path, { hidden: settings.showHidden }, signal) });
-  if (q.isPending) return <div className="flxfm-tree-loading">{t('loading')}</div>;
-  if (q.isError) return <div className="flxfm-tree-loading">{errText(q.error, t('error'))}</div>;
-  if (!q.data.items.length) return <div className="flxfm-tree-loading">{t('empty_folder')}</div>;
+  if (q.isPending) return <div className="flxfm-tree-note">{t('loading')}</div>;
+  if (q.isError) return <div className="flxfm-tree-note">{errText(q.error, t('error'))}</div>;
+  if (!q.data.items.length) return <div className="flxfm-tree-note">{t('empty_folder')}</div>;
   return (
     <>
       {q.data.items.map((it) => (
@@ -736,25 +741,24 @@ function TreeLevel({ path, depth, active, t, onOpen, onMenu }: { path: string; d
 function TreeNode({ it, depth, active, t, onOpen, onMenu }: { it: Item; depth: number; active: string | null; t: Translate; onOpen: (it: Item) => void; onMenu: (e: React.MouseEvent, it: Item) => void }): ReactNode {
   const [open, setOpen] = useState(false);
   return (
-    <div className={'flxfm-tn' + (it.isDir ? ' is-dir' : '') + (open ? ' is-open' : '')} onContextMenu={(e) => { e.stopPropagation(); onMenu(e, it); }}>
-      <button
+    <div onContextMenu={(e) => { e.stopPropagation(); onMenu(e, it); }}>
+      <Button
         type="button"
-        className={'flxfm-tn-row' + (active === it.path ? ' is-on' : '')}
-        style={{ '--d': depth } as React.CSSProperties}
+        variant="ghost"
+        size={null}
+        className="flxfm-node"
+        style={{ '--d': depth } as CSSProperties}
+        aria-current={active === it.path || undefined}
+        aria-expanded={it.isDir ? open : undefined}
         onClick={() => (it.isDir ? setOpen(!open) : onOpen(it))}
       >
-        {it.isDir ? <span className="flxfm-tn-caret"><Ic n="right" cls="flxfm-i-sm" /></span> : <span className="flxfm-tn-caret" />}
+        <span className="flxfm-caret">{it.isDir ? <Ic n="right" size={14} /> : null}</span>
         <FileIcon it={it} />
-        <span className="flxfm-tn-name">{it.name}</span>
-      </button>
+        <span className="flxfm-cut">{it.name}</span>
+      </Button>
       {it.isDir && open ? (
-        <div className="flxfm-tn-kids">
-          <TreeLevel path={it.path} depth={depth + 1} active={active} t={t} onOpen={onOpen} onMenu={onMenu} />
-        </div>
+        <TreeLevel path={it.path} depth={depth + 1} active={active} t={t} onOpen={onOpen} onMenu={onMenu} />
       ) : null}
     </div>
   );
 }
-
-export type { Cfg };
-export { dir as _dir };
