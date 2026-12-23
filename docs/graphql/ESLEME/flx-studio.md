@@ -29,6 +29,11 @@ Paket sürümü: 0.5.0 · Önek: `flxst_` · Sahip thread: Faz 1 / flx-studio ·
 | POST `/settings` | `flxStudioSettingsUpdate` |
 | (bütçe) | `flxStudioBudget` |
 
+## Ekranın kaynakları
+
+- Bileşenler `@fluxwp/ui/reui`; menü, pencere, bildirim ve tam ekran görüntüleyici sarmaları `packages/modules/src/studio/ui.tsx`, yerleşim `packages/modules/src/studio/studio.css` (elle yazılır, yalnız `--flux-*` ve adlı özel değişkenler).
+- Ekranın kendi açık / koyu seçimi `useStudioTheme` ile köke `data-theme` olarak yazılır; CSS'te `[data-theme]` kuralı yoktur.
+
 ## İstisnalar
 
 - Dosya yükleme GraphQL'de değil: ortak `/flx/v1/upload` (bağlamlar `flx-studio/reference`, `flx-studio/mask`), dönen `uploadId` mutation'a verilir. GraphQL yüklemesi yalnız görsel kabul eder; klasik REST ayrıca video/ses referansı kabul eder.

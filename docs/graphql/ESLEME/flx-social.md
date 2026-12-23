@@ -75,6 +75,11 @@ Paket sürümü: 0.3.0 · Önek: `flxsm_` · Sahip thread: Geçir Flux Social'ı
 
 Sorgular kullanıcıya özeldir ve değişkendir; yanıtlar `no-store` kalır (REST'teki gibi).
 
+## Ekranın kaynakları
+
+- Bileşenler `@fluxwp/ui/reui`; ekranın ortak küçük parçaları `packages/modules/src/social/parts.tsx`, yerleşimi `packages/modules/src/social/social.css` (elle yazılır, yalnız `--flux-*` renkleri; ağ renkleri adlı özel değişken).
+- Metin: `packages/modules/src/social/i18n/*.json` elle güncellenir.
+
 ## Açık sorular
 
 - Klasik ekran ne zaman kaldırılacak (pilotla aynı karar: bir süre erişilebilir).

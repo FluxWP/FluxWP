@@ -404,5 +404,9 @@
   "{n} posts with errors": "{n} gönderide hata",
   "{n} problems": "{n} sorun",
   "{n} records updated.": "{n} kayıt güncellendi.",
-  "{n} selected": "{n} seçili"
+  "{n} selected": "{n} seçili",
+  "Pick a date": "Tarih seç",
+  "Previous page": "Önceki sayfa",
+  "Next page": "Sonraki sayfa",
+  "Hashtags": "Hashtag'ler"
 }
