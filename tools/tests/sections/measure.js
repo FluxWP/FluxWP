@@ -7,7 +7,7 @@ window.flxGate = (() => {
     return `${s ? s.dataset.type || n.join(' ') : 'page'} › ${el.tagName.toLowerCase()}${el.classList.length ? '.' + [...el.classList].join('.') : ''}`;
   };
   const shown = (el) => el.checkVisibility({ opacityProperty: true, visibilityProperty: true, contentVisibilityAuto: true }) && el.getClientRects().length > 0;
-  // Drawn by another package (a form of Flux Forms).
+  // Drawn by another package (a form of Flux Forms): the size of its controls and its transitions are its own.
   const foreign = (el) => !!el.closest('form,.efb,[id*=efb]');
   const words = (el) => (el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 40);
   // Text hidden for the eye only.
@@ -43,8 +43,7 @@ window.flxGate = (() => {
     }
     return out;
   };
-  // A form of another package brings its own colours: it must be readable on our box, its details are its own.
-  const need = (el) => { if (foreign(el)) return 3; const s = getComputedStyle(el), px = parseFloat(s.fontSize); return px >= 24 || (px >= 18.66 && +s.fontWeight >= 700) ? 3 : 4.5; };
+  const need = (el) => { const s = getComputedStyle(el), px = parseFloat(s.fontSize); return px >= 24 || (px >= 18.66 && +s.fontWeight >= 700) ? 3 : 4.5; };
 
   return {
     count: () => sections().length,
@@ -72,7 +71,7 @@ window.flxGate = (() => {
     },
 
     headings() {
-      const hs = [...document.querySelectorAll('h1,h2,h3,h4,h5,h6')].filter((h) => h.closest('.flx-s') && !foreign(h)), out = [];
+      const hs = [...document.querySelectorAll('h1,h2,h3,h4,h5,h6')].filter((h) => h.closest('.flx-s') && (!foreign(h) || shown(h)) && h.getAttribute('role') !== 'presentation'), out = [];
       const h1 = [...document.querySelectorAll('h1')].filter(shown);
       if (h1.length !== 1) out.push(`${h1.length} H1`);
       let last = 0;
@@ -82,7 +81,7 @@ window.flxGate = (() => {
 
     html() {
       const out = [], seen = new Map();
-      for (const el of document.querySelectorAll('.flx-s, .flx-s [id]')) if (el.id && !foreign(el)) { if (document.querySelectorAll('#' + CSS.escape(el.id)).length > 1 && !seen.has(el.id)) out.push(`id twice: ${el.id}`); seen.set(el.id, 1); }
+      for (const el of document.querySelectorAll('.flx-s, .flx-s [id]')) if (el.id) { if (document.querySelectorAll('#' + CSS.escape(el.id)).length > 1 && !seen.has(el.id)) out.push(`id twice: ${el.id}`); seen.set(el.id, 1); }
       for (const s of sections()) {
         for (const i of s.querySelectorAll('img')) { if (!i.hasAttribute('alt')) out.push(`${where(i)} no alt`); if (!i.getAttribute('width') || !i.getAttribute('height')) out.push(`${where(i)} no size`); }
         for (const a of s.querySelectorAll('a,button,summary')) { if (a.querySelector('a,button,input,select')) out.push(`${where(a)} control in a control`); if (!(a.textContent.trim() || a.getAttribute('aria-label') || a.querySelector('img[alt]:not([alt=""])'))) out.push(`${where(a)} no name`); }

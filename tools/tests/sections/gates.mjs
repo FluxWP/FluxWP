@@ -29,8 +29,6 @@ const open = async (slug, opt = {}) => {
   p.flxErrors = [];
   p.on('pageerror', (e) => p.flxErrors.push(e.message));
   p.on('console', (m) => { if (m.type() === 'error' && !/ERR_PROXY|ERR_CONNECTION|Failed to load resource/.test(m.text())) p.flxErrors.push(m.text()); });
-  // Flux Forms shows script errors of the page in a floating badge of its own.
-  await p.addInitScript(() => new MutationObserver(() => document.getElementById('efb-error-badge')?.remove()).observe(document, { childList: true, subtree: true }));
   if (opt.before) await p.addInitScript(opt.before);
   await p.goto(`${o.url}/sections-${slug}/`, { waitUntil: 'load', timeout: 90000 });
   if (opt.rtl) await p.evaluate(() => { document.documentElement.dir = 'rtl'; document.body.classList.add('rtl'); });
