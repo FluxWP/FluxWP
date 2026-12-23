@@ -6,7 +6,7 @@
  *   add_filter( 'flx_hesap_satiri_auto', '__return_true' ).
  * - Hesabım'dan giriş/kayıt sonrası geldiği sayfaya dönüş (?flx_donus=/bagis/).
  * - Boş sepetteki "Mağazaya geri dön" → "Bağışlar Sayfasına dön" (bağış sayfasına gider).
- * Giriş/Kayıt sekmeleri ve Google butonunun yeri: assets/js/main.js + theme.css.
+ * Giriş/Kayıt sekmeleri ve Google butonunun yeri: assets/js/account.js + parts/login.css.
  *
  * @package fluxwp
  */
@@ -17,13 +17,18 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /** Bağış sayfasının adresi. */
 function flx_bagis_url() {
-	foreach ( array( 'bagis', 'bagis-yap', 'fidan-bagisi' ) as $slug ) {
-		$p = get_page_by_path( $slug );
-		if ( $p && 'publish' === $p->post_status ) {
-			return get_permalink( $p );
+	return flx_page_url(
+		'donate',
+		static function () {
+			foreach ( array( 'bagis', 'bagis-yap', 'fidan-bagisi' ) as $slug ) {
+				$p = get_page_by_path( $slug );
+				if ( $p && 'publish' === $p->post_status ) {
+					return (string) get_permalink( $p );
+				}
+			}
+			return home_url( '/bagis/' );
 		}
-	}
-	return home_url( '/bagis/' );
+	);
 }
 
 /** Hesabım adresi (WooCommerce yoksa WP girişi). */
@@ -170,10 +175,15 @@ add_filter(
 
 /* ---------- Giriş penceresi: Hesabım'ın giriş/kayıt formu sayfanın ortasında (siteden ayrılmadan) ---------- */
 /*
- * Header'daki "Giriş yap" (Hesabım bağlantısı ya da WordPress giriş bağlantısı) tıklanınca main.js bir pencere açar
+ * Header'daki "Giriş yap" (Hesabım bağlantısı ya da WordPress giriş bağlantısı) tıklanınca main.js + auth.js bir pencere açar
  * ve içine Hesabım'ı ?flx_auth=1 ile yükler. Bu adreste sayfa yalnız WooCommerce giriş/kayıt formunu basar: aynı
  * form, aynı Google butonu, aynı e-posta doğrulaması. Giriş/kayıt başka bir adrese yönlenince pencere o adrese gider.
  */
+
+/** Giriş penceresi: yalnız giriş yapmamış ziyaretçide ve Hesabım sayfası varken. */
+function flx_auth_window_active(): bool {
+	return ! is_user_logged_in() && function_exists( 'wc_get_page_id' ) && wc_get_page_id( 'myaccount' ) > 0 && ! ( function_exists( 'is_account_page' ) && is_account_page() );
+}
 
 /** Hesabım ?flx_auth=1 ile, pencere içinde açılıyor. */
 function flx_auth_frame_mi() {
@@ -201,6 +211,9 @@ add_action(
 				return array_merge( $c, array( 'flx-auth-frame', 'woocommerce-account', 'woocommerce-page' ) );
 			}
 		);
+		// Form <head>'den önce çizilir (blok şablonlarındaki gibi): inc/assets.php yalnız formun stillerini yükler.
+		$form = do_shortcode( '[woocommerce_my_account]' );
+		$GLOBALS['template_html'] = $form; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
 		?>
 <!doctype html>
 <html <?php language_attributes(); ?>>
@@ -232,7 +245,7 @@ add_action(
 	} catch ( e ) {}
 } )();
 </script>
-<main class="flx-auth-frame__main"><?php echo do_shortcode( '[woocommerce_my_account]' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></main>
+<main class="flx-auth-frame__main"><?php echo $form; // phpcs:ignore WordPress.Security.EscapeOutput ?></main>
 <script>
 ( function () {
 	var send = function () { if ( window.parent !== window ) { window.parent.postMessage( { flxAuthH: document.querySelector( '.flx-auth-frame__main' ).scrollHeight }, location.origin ); } };
@@ -348,7 +361,7 @@ function flx_auth_title_default(): string {
 }
 
 /**
- * Pencerenin düzeni ve metinleri (main.js pencereyi bununla çizer). Metinler Flux Lang ile dile göre gelir.
+ * Pencerenin düzeni ve metinleri (auth.js pencereyi bununla çizer). Metinler Flux Lang ile dile göre gelir.
  *
  * @return array<string,mixed>
  */
@@ -423,8 +436,7 @@ add_action(
 			'tabReg'     => __( 'Sign Up', 'fluxwp' ),
 			'or'         => __( 'or', 'fluxwp' ),
 		);
-		// Giriş penceresi: yalnız giriş yapmamış ziyaretçide ve Hesabım sayfası varken.
-		if ( ! is_user_logged_in() && function_exists( 'wc_get_page_id' ) && wc_get_page_id( 'myaccount' ) > 0 && ! ( function_exists( 'is_account_page' ) && is_account_page() ) ) {
+		if ( flx_auth_window_active() ) {
 			$acc = (string) wc_get_page_permalink( 'myaccount' );
 			if ( function_exists( 'flxl_current_language' ) && function_exists( 'flxl_url_for_language' ) ) {
 				$acc = (string) flxl_url_for_language( $acc, flxl_current_language() );
@@ -440,7 +452,7 @@ add_action(
 			$d['authGoogleTop'] = 'split' !== flx_ayar( 'auth_style' ); // Kart düzeninde Google butonu formun üstünde.
 			$d['orEmail']       = __( 'or with email', 'fluxwp' );
 		}
-		// Google ile giriş sürerken formun üstündeki bilgi katmanı (main.js).
+		// Google ile giriş sürerken formun üstündeki bilgi katmanı (account.js).
 		$d['gWait'] = array(
 			'popup'  => __( 'Choose your account in the Google window. If it does not open, allow pop-ups for this site.', 'fluxwp' ),
 			'auth'   => __( 'Signing you in with Google. If you have no account yet, we are creating one.', 'fluxwp' ),

@@ -142,20 +142,29 @@ msgstr "Отобранные изменения уже не могут быть 
 msgid "Also select the required items: %s"
 msgstr "Выбирает также требуемые предметы: %s"
 
+msgid "An earlier change was interrupted. Continue it or undo it first."
+msgstr "Предыдущее изменение было прервано. Сначала продолжите или отмените его."
+
+msgid "Another change is being applied right now. Try again in a few minutes."
+msgstr "Сейчас применяется другое изменение. Повторите попытку через несколько минут."
+
+msgid "Record not found."
+msgstr "Запись не найдена."
+
 msgid "Preset not found."
 msgstr "Предустановка не найдена."
 
 msgid "Migration not found."
 msgstr "Миграция не обнаружена."
 
+msgid "This update needs the following, active and up to date: %s. Update them in FluxWP Panel › Packages, then try again."
+msgstr "Для этого обновления должны быть включены и обновлены: %s. Обновите их в FluxWP Panel › Пакеты и повторите попытку."
+
 msgid "%s activated."
 msgstr "%s активирован."
 
 msgid "Settings synced (%s)"
 msgstr "Настройки синхронизированы (%s)"
-
-msgid "Record not found."
-msgstr "Запись не найдена."
 
 msgid "Exported from %1$s on %2$s."
 msgstr "Экспортировано из %1$s в %2$s."
@@ -535,14 +544,26 @@ msgstr "Патчи сайта"
 msgid "theme %s"
 msgstr "тема %s"
 
+msgid "Added"
+msgstr "Добавлено"
+
+msgid "Changed"
+msgstr "Изменено"
+
+msgid "Same"
+msgstr "То же самое"
+
+msgid "Already filled, kept"
+msgstr "Уже заполнено, сохранено"
+
+msgid "Changed by hand, kept"
+msgstr "Изменено вручную, сохранено"
+
 msgid "Will be added"
 msgstr "Будет добавлено"
 
 msgid "Will change"
 msgstr "изменится"
-
-msgid "Same"
-msgstr "То же самое"
 
 msgid "Filled, kept"
 msgstr "Заполнено, сохранено"
@@ -643,11 +664,35 @@ msgstr "«%s» должен быть списком."
 msgid "content[%d]: \"type\" and \"key\" are required."
 msgstr "content[%d]: требуются «тип» и «ключ»."
 
+msgid "variants.%s: a name is required, and its key uses lowercase letters, digits, - and _."
+msgstr "variants.%s: нужно название, а ключ состоит из строчных букв, цифр, - и _."
+
 msgid "%s: secret fields (password, key, token) cannot be in a preset."
 msgstr "%s: секретные поля (пароль, ключ, токен) не могут быть в предустановке."
 
 msgid "The \"%s\" option cannot be written by a preset."
 msgstr "Опция «%s» не может быть записана с помощью предустановки."
+
+msgid "%1$s: \"purpose\" must be one of: %2$s."
+msgstr "%1$s: «purpose» должно быть одним из: %2$s."
+
+msgid "%s: only a page or a post can have \"sections\"."
+msgstr "%s: \"sections\" может быть только у страницы или записи."
+
+msgid "%s: use \"sections\" or \"body\", not both."
+msgstr "%s: используйте \"sections\" или \"body\", но не оба сразу."
+
+msgid "%s: \"sections\" must be a list of at most 60 sections."
+msgstr "%s: \"sections\" должен быть списком не более чем из 60 разделов."
+
+msgid "%s: \"key\" is required, uses lowercase letters, digits, - and _, and is used once on a page."
+msgstr "%s: \"key\" обязателен, состоит из строчных букв, цифр, - и _ и встречается на странице один раз."
+
+msgid "%s: \"data\" must be an object with field names."
+msgstr "%s: \"data\" должен быть объектом с именами полей."
+
+msgid "%1$s: unknown fields: %2$s. The texts and pictures of a section go in \"data\"."
+msgstr "%1$s: неизвестные поля: %2$s. Тексты и изображения раздела указываются в \"data\"."
 
 msgid "%1$s: \"%2$s\" is not in the settings schema; it is written but the plugin may not use it."
 msgstr "%1$s: «%2$s» отсутствует в схеме настроек; написано, но плагин может его не использовать."
@@ -850,6 +895,12 @@ msgstr "Обновленная информация о резервном уде
 msgid "Enter 1 to 365 days."
 msgstr "До 1-365 дней."
 
+msgid "A page you chose is no longer on the site. Choose another one."
+msgstr "Выбранной страницы больше нет на сайте. Выберите другую."
+
+msgid "Pages"
+msgstr "Страницы"
+
 msgid "Admin"
 msgstr "Админка"
 
@@ -874,9 +925,6 @@ msgstr "Настройки темы"
 msgid "%s settings"
 msgstr "Настройки %s"
 
-msgid "Pages"
-msgstr "Страницы"
-
 msgid "Menus"
 msgstr "Меню"
 
@@ -892,8 +940,14 @@ msgstr "Записи и другое содержимое"
 msgid "Colour palette, fonts and block styles"
 msgstr "Палитра, шрифты и стили блоков"
 
+msgid "shown in place of the menu you have now; yours is not deleted"
+msgstr "показывается вместо вашего нынешнего меню; ваше не удаляется"
+
 msgid "The text is the same; the layout or other details differ."
 msgstr "Текст тот же; отличаются макет или другие детали."
+
+msgid "With the layout of the home page. Your home page changes only when this is selected."
+msgstr "Вместе с макетом главной страницы. Главная страница изменится, только если это выбрано."
 
 msgid "A page"
 msgstr "Страница"
@@ -906,6 +960,36 @@ msgstr "Значение предустановки %s. После примен�
 
 msgid "Conflict: %s also writes this value; the last one applied wins."
 msgstr "Конфликт: %s также записывает это значение; побеждает тот, кто применил последний."
+
+msgid "From your site: %s"
+msgstr "С вашего сайта: %s"
+
+msgid "You deleted this section; it does not come back by itself."
+msgstr "Вы удалили этот раздел; сам он не вернётся."
+
+msgid "The preset no longer has this section."
+msgstr "В пресете больше нет этого раздела."
+
+msgid "You changed this text or setting yourself."
+msgstr "Вы сами изменили этот текст или настройку."
+
+msgid "new page"
+msgstr "новая страница"
+
+msgid "added below what is on your page"
+msgstr "добавляется под содержимым вашей страницы"
+
+msgid "replaces the content of your page; the old one stays in its revisions"
+msgstr "заменяет содержимое вашей страницы; прежнее остаётся в её редакциях"
+
+msgid "your own page stays as it is"
+msgstr "ваша страница остаётся как есть"
+
+msgid "you deleted this page; it is not made again"
+msgstr "вы удалили эту страницу; заново она не создаётся"
+
+msgid "you changed this page yourself"
+msgstr "вы сами изменили эту страницу"
 
 msgid "Site name"
 msgstr "Название сайта"
@@ -1027,6 +1111,9 @@ msgstr "Не удалось установить недостающие плаг
 msgid "Done."
 msgstr "Готово."
 
+msgid "Step %1$d of %2$d is done."
+msgstr "Шаг %1$d из %2$d выполнен."
+
 msgid "Applied: %d changes."
 msgstr "Применено: изменения %d."
 
@@ -1096,6 +1183,105 @@ msgstr "Не удалось сохранить пресет: папка загр
 msgid "\"%s\" imported. You can preview and apply it."
 msgstr "«%s» импортирован. Вы можете просмотреть и применить его."
 
+msgid "Only pages and posts have a preview."
+msgstr "Предпросмотр есть только у страниц и записей."
+
+msgid "This preview has expired, was already opened, or belongs to someone else. Ask for a new one."
+msgstr "Срок предпросмотра истёк, он уже был открыт или принадлежит другому человеку. Запросите новый."
+
+msgid "Preview"
+msgstr "Предварительный просмотр"
+
+msgid "Preview: nothing is applied yet. The link worked once; open it again from the Presets screen."
+msgstr "Предпросмотр: пока ничего не применено. Ссылка действовала один раз; откройте её снова на экране пресетов."
+
+msgid "Look"
+msgstr "Вид"
+
+msgid "Background"
+msgstr "Фон"
+
+msgid "Spacing"
+msgstr "Отступы"
+
+msgid "Visibility"
+msgstr "Видимость"
+
+msgid "Link name"
+msgstr "Имя ссылки"
+
+msgid "Change of the page \"%s\""
+msgstr "Изменение страницы \"%s\""
+
+msgid "The page of this change is no longer there. Reject the change."
+msgstr "Страницы этого изменения больше нет. Отклоните изменение."
+
+msgid "You are not allowed to edit the page of this change."
+msgstr "У вас нет прав редактировать страницу этого изменения."
+
+msgid "Page sections need Flux Blocks, which is not active."
+msgstr "Для разделов страниц нужен Flux Blocks, а он не активен."
+
+msgid "The page was changed after this was proposed. What you see is the difference to the page as it is now."
+msgstr "Страница изменилась после этого предложения. Показано отличие от её текущего вида."
+
+msgid "A part of this change no longer fits the page:"
+msgstr "Часть этого изменения больше не подходит к странице:"
+
+msgid "New section"
+msgstr "Новый раздел"
+
+msgid "Section changes"
+msgstr "Раздел изменяется"
+
+msgid "Section moves"
+msgstr "Раздел перемещается"
+
+msgid "Section is removed"
+msgstr "Раздел удаляется"
+
+msgid "Everything on the page is replaced"
+msgstr "Всё на странице заменяется"
+
+msgid "Place %s"
+msgstr "Место %s"
+
+msgid "Whole page"
+msgstr "Вся страница"
+
+msgid "The page has been changed in the meantime. Look at the difference again before you approve."
+msgstr "Страница за это время изменилась. Посмотрите отличия ещё раз, прежде чем одобрить."
+
+msgid "These parts do not work without the others:"
+msgstr "Эти части не работают без остальных:"
+
+msgid "%s: its sections need Flux Blocks, which is not active; the page was left out."
+msgstr "%s: для разделов нужен неактивный Flux Blocks; страница пропущена."
+
+msgid "Summary"
+msgstr "Краткое описание"
+
+msgid "Parent page"
+msgstr "Родительская страница"
+
+msgid "Page layout"
+msgstr "Макет страницы"
+
+msgid "Featured image"
+msgstr "Изображение записи"
+
+msgid "the section type \"%s\" does not exist on this site, skipped."
+msgstr "типа раздела \"%s\" на этом сайте нет, пропущено."
+
+msgid "cannot be read, skipped."
+msgstr "не удалось прочитать, пропущено."
+
+msgid "the section on the page belongs to a plugin that is off, skipped."
+msgstr "раздел на странице относится к отключённому плагину, пропущено."
+
+msgid "Order of the sections"
+msgstr "Порядок разделов"
+
 msgid "Connected · %d package"
 msgid_plural "Connected · %d packages"
 msgstr[0] "Подключено · Пакет %d"
@@ -1104,6 +1290,78 @@ msgstr[2] "Подключено · Пакеты %d"
 
 msgid "Leave empty to use the default server. https only."
 msgstr "Оставьте пустым, чтобы использовать сервер по умолчанию. только https."
+
+msgid "chosen in the site's settings"
+msgstr "выбрана в настройках сайта"
+
+msgid "by its name"
+msgstr "по названию"
+
+msgid "by its address"
+msgstr "по адресу"
+
+msgid "by its layout"
+msgstr "по макету"
+
+msgid "by what is on it"
+msgstr "по содержимому"
+
+msgid "About page"
+msgstr "Страница «О нас»"
+
+msgid "Contact page"
+msgstr "Страница контактов"
+
+msgid "Donation page"
+msgstr "Страница пожертвований"
+
+msgid "Privacy page"
+msgstr "Страница конфиденциальности"
+
+msgid "Cookie page"
+msgstr "Страница о cookie"
+
+msgid "Shop page"
+msgstr "Страница магазина"
+
+msgid "you kept your own page last time"
+msgstr "в прошлый раз вы оставили свою страницу"
+
+msgid "this preset made or filled it"
+msgstr "создана или заполнена этим пресетом"
+
+msgid "(no title)"
+msgstr "(без названия)"
+
+msgid "site name"
+msgstr "название сайта"
+
+msgid "tagline"
+msgstr "краткое описание"
+
+msgid "site logo"
+msgstr "логотип сайта"
+
+msgid "site icon"
+msgstr "значок сайта"
+
+msgid "shop address"
+msgstr "адрес магазина"
+
+msgid "sender of the shop emails"
+msgstr "отправитель писем магазина"
+
+msgid "page \"%s\""
+msgstr "страница \"%s\""
+
+msgid "header and footer"
+msgstr "шапка и подвал"
+
+msgid "menu"
+msgstr "меню"
+
+msgid "widgets"
+msgstr "виджеты"
 
 msgid "Upload a PNG, JPG, WebP or GIF."
 msgstr "Загрузите PNG, JPG, WebP или GIF."
@@ -1957,17 +2215,11 @@ msgstr "Заполняйте только пустые значения"
 msgid "Compare again"
 msgstr "Сравнить еще раз"
 
-msgid "Remove the preset? Settings it wrote go back to their old values (your manual changes stay), pages it created become drafts."
-msgstr "Удалить предустановку? Записанные им настройки возвращаются к своим старым значениям (внесенные вами вручную изменения остаются), созданные им страницы становятся черновиками."
-
 msgid "Remove preset"
 msgstr "Удалить предустановку"
 
 msgid "Pending updates"
 msgstr "Ожидаемые обновления"
-
-msgid "Preview"
-msgstr "Предварительный просмотр"
 
 msgid "Skip"
 msgstr "Пропустить"
@@ -2004,9 +2256,6 @@ msgstr "Пока ничего не применялось."
 
 msgid "Time"
 msgstr "Время"
-
-msgid "Undo this change?"
-msgstr "Отменить это изменение?"
 
 msgid "Export this site as a preset"
 msgstr "Экспортировать этот сайт как предустановку"

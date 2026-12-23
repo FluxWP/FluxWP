@@ -1,0 +1,27 @@
+.flx-s-hero-slider.flx-s-hero-slider{padding:0}
+.flx-slides{position:relative}
+.flx-slides .flx-slides__track{display:flex;padding:0;list-style:none;overflow:auto hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.flx-slides__item{flex:none;position:relative;width:100%;display:grid;scroll-snap-align:start;scroll-snap-stop:always}
+.flx-slides__words{position:relative;padding:var(--s-pad) var(--_x) calc(var(--s-pad) + 3.5rem)}
+.flx-slides__text{max-width:var(--wp--style--global--wide-size,1240px);margin-inline:auto}
+.flx-slides__text>*{max-width:44rem}
+.flx-slides__text>.flx-s__intro{max-width:36rem}
+.flx-look-image .flx-slides__item{min-height:clamp(32rem,80svh,48rem);align-items:end}
+.flx-look-image .flx-slides__words{padding-block:clamp(6rem,14vw,11rem) clamp(6rem,5rem + 2vw,7rem)}
+.flx-s-hero-slider.flx-look-split .flx-media{height:clamp(17rem,66vw,24rem);border-radius:0}
+.flx-look-split .flx-slides__item{align-content:start}
+.flx-slides__bar{position:absolute;inset-inline:var(--_x);inset-block-end:1.5rem;max-width:var(--wp--style--global--wide-size,1240px);margin-inline:auto;display:flex;align-items:center;gap:.5rem;color:var(--s-head);pointer-events:none}
+.flx-slides__bar[hidden]{display:none}
+.flx-slides__at{margin-inline-end:.5rem;font-size:.9375rem;font-variant-numeric:tabular-nums}
+.flx-slides__bar button{display:grid;place-items:center;width:3rem;height:3rem;padding:0;border:1px solid currentColor;border-radius:50%;background:none;color:inherit;cursor:pointer;pointer-events:auto}
+.flx-slides__bar button:hover{background:var(--s-head);color:var(--s-bg)}
+[dir=rtl] .flx-slides__bar [data-do="1"] svg,[dir=rtl] .flx-slides__bar [data-do="-1"] svg{scale:-1 1}
+.flx-slides__bar [data-do=pause]:not(.is-off) svg+svg,.flx-slides__bar .is-off svg:first-child{display:none}
+.is-over>.flx-slides__bar{color:#fff}
+.is-over>.flx-slides__bar button:hover{background:#fff;color:#16181d}
+@media (min-width:960px){
+	.flx-look-split .flx-slides__item{grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:clamp(34rem,78svh,46rem);align-content:stretch}
+	.flx-s-hero-slider.flx-look-split .flx-media{order:2;height:100%}
+	.flx-look-split .flx-slides__words{align-self:center;justify-self:end;width:100%;max-width:calc(var(--wp--style--global--wide-size,1240px)/2 + var(--_x));padding-inline-end:clamp(2.5rem,5vw,5rem)}
+}
+@media (max-width:959px){.flx-s-hero-slider.flx-look-split .flx-media{order:-1}}

@@ -1,0 +1,401 @@
+[
+	{
+		"type": "page",
+		"key": "ana-sayfa",
+		"title": "Ana Sayfa",
+		"purpose": "home",
+		"template": "page-full",
+		"sections": [
+			{
+				"key": "karsilama",
+				"type": "hero",
+				"look": "split",
+				"tone": "base",
+				"data": {
+					"eyebrow": "Birlikte daha güçlüyüz",
+					"heading": "Komşusunu yalnız bırakmayanların yeri",
+					"intro": "Gıda, eğitim ve sağlık alanında ihtiyaç sahiplerinin yanındayız. Bu metin bir örnektir; kendi cümlenizle değiştirin.",
+					"link": { "page": "@page:bagis", "label": "Bağış yap" },
+					"link2": { "page": "@page:calismalar", "label": "Çalışmalarımız" },
+					"image": "@media:ornek-4",
+					"side": "end"
+				}
+			},
+			{
+				"key": "alanlar",
+				"type": "cards",
+				"look": "icon",
+				"tone": "soft",
+				"data": {
+					"heading": "Neler yapıyoruz",
+					"intro": "Her çalışma bir ihtiyaçla başlar, bir sorumluyla sürer.",
+					"items": [
+						{
+							"icon": "utensils",
+							"title": "Gıda desteği",
+							"text": "Ailelere aylık temel gıda kolisi ulaştırıyoruz.",
+							"link": { "page": "@page:calismalar", "label": "Ayrıntılar" }
+						},
+						{
+							"icon": "graduation-cap",
+							"title": "Eğitim desteği",
+							"text": "Öğrencilerin kırtasiye, ulaşım ve burs ihtiyacını karşılıyoruz.",
+							"link": { "page": "@page:calismalar", "label": "Ayrıntılar" }
+						},
+						{
+							"icon": "heart-pulse",
+							"title": "Sağlık desteği",
+							"text": "Tedavi ve ilaç masraflarında ailelerin yükünü paylaşıyoruz.",
+							"link": { "page": "@page:calismalar", "label": "Ayrıntılar" }
+						}
+					]
+				}
+			},
+			{
+				"key": "biz",
+				"type": "split",
+				"look": "image",
+				"tone": "base",
+				"data": {
+					"heading": "Bir mutfak masasında başladı",
+					"body": "Birkaç komşunun küçük yardımı zamanla bir derneğe dönüştü. Bugün de aynı ilkeyle çalışıyoruz: önce dinle, sonra yardım et.",
+					"points": [
+						{ "text": "Her başvuru yerinde görülür" },
+						{ "text": "Kararları yönetim kurulu birlikte alır" },
+						{ "text": "Gelir ve giderler düzenli paylaşılır" }
+					],
+					"link": { "page": "@page:hakkimizda", "label": "Bizi tanıyın" },
+					"image": "@media:ornek-1",
+					"side": "start"
+				}
+			},
+			{
+				"key": "yol",
+				"type": "steps",
+				"look": "row",
+				"tone": "soft",
+				"data": {
+					"heading": "Bağışınız nasıl ulaşır",
+					"items": [
+						{ "title": "Seçersiniz", "text": "Bağış türünü ve tutarı siz belirlersiniz." },
+						{ "title": "Hazırlarız", "text": "Ekibimiz ihtiyacı doğrular ve desteği hazırlar." },
+						{ "title": "Ulaştırırız", "text": "Destek ihtiyaç sahibine teslim edilir." },
+						{ "title": "Bilgi veririz", "text": "Yapılanları haberlerimizde paylaşırız." }
+					]
+				}
+			},
+			{
+				"key": "haberler",
+				"type": "posts",
+				"look": "grid",
+				"tone": "base",
+				"data": {
+					"heading": "Haberler",
+					"query": { "type": "post", "count": 3, "order": "newest" },
+					"date": true,
+					"excerpt": true,
+					"link": { "page": "@page:blog", "label": "Bütün haberler" }
+				}
+			},
+			{
+				"key": "cagri",
+				"type": "cta",
+				"look": "band",
+				"tone": "primary",
+				"data": {
+					"heading": "Bugün bir sofraya ortak olun",
+					"intro": "Küçük bir destek de bir ailenin gününü değiştirir.",
+					"link": { "page": "@page:bagis", "label": "Bağış yap" },
+					"link2": { "page": "@page:iletisim", "label": "Gönüllü olun" }
+				}
+			}
+		]
+	},
+	{
+		"type": "page",
+		"key": "hakkimizda",
+		"title": "Hakkımızda",
+		"purpose": "about",
+		"template": "page-full",
+		"sections": [
+			{
+				"key": "baslik",
+				"type": "page-head",
+				"look": "band",
+				"tone": "soft",
+				"data": { "crumbs": true, "heading": "Hakkımızda", "intro": "Kim olduğumuz, nasıl çalıştığımız ve neye söz verdiğimiz." }
+			},
+			{
+				"key": "hikaye",
+				"type": "split",
+				"look": "image",
+				"tone": "base",
+				"data": {
+					"heading": "Hikâyemiz",
+					"body": "Bu bölümde derneğinizin nasıl kurulduğunu ve kimlerle yola çıktığını anlatın. Kısa ve somut yazın: ilk yaptığınız iş, ilk ulaştığınız aile, bugün geldiğiniz yer.",
+					"image": "@media:ornek-1",
+					"side": "end"
+				}
+			},
+			{
+				"key": "ilkeler",
+				"type": "list",
+				"look": "icon",
+				"tone": "soft",
+				"data": {
+					"heading": "Sözümüz",
+					"items": [
+						{ "icon": "eye", "title": "Açıklık", "text": "Gelir ve giderlerimizi düzenli yayımlarız." },
+						{ "icon": "shield-check", "title": "Saygı", "text": "Kimsenin yüzünü ve hikâyesini izinsiz paylaşmayız." },
+						{ "icon": "target", "title": "Yerindelik", "text": "Bağış, bağışçının seçtiği amaç için kullanılır." },
+						{ "icon": "users", "title": "Birliktelik", "text": "Gönüllülerimiz her adımda işin içindedir." }
+					]
+				}
+			},
+			{
+				"key": "kunye",
+				"type": "facts",
+				"look": "table",
+				"tone": "base",
+				"data": {
+					"heading": "Dernek bilgileri",
+					"fields": [ "legal_name", "founded", "tax_office", "tax_no", "address" ],
+					"items": [
+						{ "label": "Yönetim", "text": "Yönetim kurulunuzu ve görev süresini buraya yazın." }
+					]
+				}
+			},
+			{
+				"key": "cagri",
+				"type": "cta",
+				"look": "box",
+				"tone": "soft",
+				"data": {
+					"heading": "Siz de katılın",
+					"intro": "Zamanınız, mesleğiniz ya da bağışınızla destek olabilirsiniz.",
+					"link": { "page": "@page:iletisim", "label": "Bize yazın" },
+					"link2": { "page": "@page:bagis", "label": "Bağış yap" }
+				}
+			}
+		]
+	},
+	{
+		"type": "page",
+		"key": "calismalar",
+		"title": "Çalışmalar",
+		"template": "page-full",
+		"sections": [
+			{
+				"key": "baslik",
+				"type": "page-head",
+				"look": "band",
+				"tone": "soft",
+				"data": { "crumbs": true, "heading": "Çalışmalar", "intro": "Süren çalışmalarımız ve nasıl destek olabileceğiniz." }
+			},
+			{
+				"key": "liste",
+				"type": "cards",
+				"look": "image",
+				"tone": "base",
+				"data": {
+					"items": [
+						{
+							"title": "Gıda desteği",
+							"text": "Kolinin içeriği ailenin kalabalığına göre hazırlanır.",
+							"image": "@media:ornek-3",
+							"link": { "page": "@page:bagis", "label": "Destek ol" }
+						},
+						{
+							"title": "Eğitim desteği",
+							"text": "Öğrencinin ihtiyacı okuluyla birlikte belirlenir.",
+							"image": "@media:ornek-5",
+							"link": { "page": "@page:bagis", "label": "Destek ol" }
+						},
+						{
+							"title": "Sağlık desteği",
+							"text": "Tedavi masrafı doğrudan sağlık kurumuna ödenir.",
+							"image": "@media:ornek-4",
+							"link": { "page": "@page:bagis", "label": "Destek ol" }
+						}
+					]
+				}
+			},
+			{
+				"key": "surec",
+				"type": "steps",
+				"look": "timeline",
+				"tone": "soft",
+				"data": {
+					"heading": "Bir başvuru nasıl ilerler",
+					"items": [
+						{ "title": "Başvuru", "text": "İhtiyaç sahibi ya da bir yakını bize yazar." },
+						{ "title": "Ziyaret", "text": "Gönüllülerimiz aileyi yerinde dinler." },
+						{ "title": "Karar", "text": "Yönetim kurulu desteğin türünü belirler." },
+						{ "title": "Teslim", "text": "Destek ulaştırılır ve kaydı tutulur." }
+					]
+				}
+			},
+			{
+				"key": "cagri",
+				"type": "cta",
+				"look": "band",
+				"tone": "primary",
+				"data": {
+					"heading": "Bir çalışmaya ortak olun",
+					"intro": "Hangi alana destek vereceğinizi siz seçersiniz.",
+					"link": { "page": "@page:bagis", "label": "Bağış yap" }
+				}
+			}
+		]
+	},
+	{
+		"type": "page",
+		"key": "bagis",
+		"title": "Bağış yap",
+		"purpose": "donate",
+		"template": "page-full",
+		"sections": [
+			{
+				"key": "baslik",
+				"type": "page-head",
+				"look": "band",
+				"tone": "soft",
+				"data": { "crumbs": true, "heading": "Bağış yap", "intro": "Türü ve tutarı seçin, kalanını biz yapalım." }
+			},
+			{
+				"key": "form",
+				"type": "donate",
+				"look": "form",
+				"tone": "base",
+				"data": {
+					"heading": "Güvenli bağış",
+					"intro": "Kart bilgileriniz bizde saklanmaz.",
+					"points": [
+						{ "icon": "receipt", "text": "Bağış belgeniz e-postanıza gelir" },
+						{ "icon": "target", "text": "Bağış seçtiğiniz amaç için kullanılır" }
+					]
+				}
+			},
+			{
+				"key": "banka",
+				"type": "bank",
+				"look": "card",
+				"tone": "soft",
+				"data": { "heading": "Havale ya da EFT", "note": "Açıklamaya adınızı ve bağış türünü yazın." }
+			},
+			{
+				"key": "diger",
+				"type": "cards",
+				"look": "plain",
+				"tone": "base",
+				"data": {
+					"heading": "Başka yollarla destek",
+					"items": [
+						{
+							"title": "Gönüllü olun",
+							"text": "Koli hazırlığı, ziyaret ya da ders desteği için ekibe katılın.",
+							"link": { "page": "@page:iletisim", "label": "Bize yazın" }
+						},
+						{
+							"title": "Ayni destek",
+							"text": "Gıda, kırtasiye ve giysi desteği için önce bize danışın.",
+							"link": { "page": "@page:iletisim", "label": "Bize yazın" }
+						},
+						{
+							"title": "Kurumsal destek",
+							"text": "İşyeriniz bir çalışmanın yükünü üstlenebilir.",
+							"link": { "page": "@page:iletisim", "label": "Bize yazın" }
+						}
+					]
+				}
+			},
+			{
+				"key": "sorular",
+				"type": "faq",
+				"look": "boxed",
+				"tone": "soft",
+				"data": {
+					"heading": "Sık sorulanlar",
+					"items": [
+						{ "question": "Bağışımın yerine ulaştığını nasıl bilirim?", "answer": "Yapılan çalışmaları haberler sayfamızda paylaşırız. Sorunuz olursa bize yazabilirsiniz." },
+						{ "question": "Düzenli bağış yapabilir miyim?", "answer": "Evet. Bağış türünü ve tutarı seçerken düzenli desteği işaretleyebilir ya da bankanıza talimat verebilirsiniz." },
+						{ "question": "Bağışımdan vazgeçebilir miyim?", "answer": "Bağıştan kısa süre sonra bize yazın; henüz kullanılmadıysa birlikte çözeriz." }
+					]
+				}
+			}
+		]
+	},
+	{
+		"type": "page",
+		"key": "iletisim",
+		"title": "İletişim",
+		"purpose": "contact",
+		"template": "page-full",
+		"sections": [
+			{
+				"key": "baslik",
+				"type": "page-head",
+				"look": "band",
+				"tone": "soft",
+				"data": { "crumbs": true, "heading": "Bize yazın", "intro": "Bağış, gönüllülük ya da yardım başvurusu: hepsi için bize ulaşabilirsiniz." }
+			},
+			{
+				"key": "iletisim",
+				"type": "contact",
+				"look": "split",
+				"tone": "base",
+				"data": {
+					"heading": "İletişim bilgileri",
+					"intro": "En hızlı cevabı e-posta ile alırsınız.",
+					"fields": [ "address", "phone", "whatsapp", "email" ]
+				}
+			},
+			{
+				"key": "sorular",
+				"type": "faq",
+				"look": "plain",
+				"tone": "soft",
+				"data": {
+					"heading": "Yazmadan önce",
+					"items": [
+						{ "question": "Yardım başvurusu nasıl yapılır?", "answer": "Kısaca durumunuzu ve size nasıl ulaşacağımızı yazın. Ekibimiz sizi arar." },
+						{ "question": "Gönüllü olmak için ne gerekir?", "answer": "Haftada birkaç saatiniz yeterli. İlk görüşmede size uygun işi birlikte seçeriz." }
+					]
+				}
+			}
+		]
+	},
+	{ "type": "page", "key": "blog", "title": "Haberler", "slug": "haberler", "purpose": "blog", "body": "" },
+	{
+		"type": "post",
+		"key": "hos-geldiniz",
+		"title": "Yeni sitemiz yayında",
+		"excerpt": "Çalışmalarımızı artık buradan paylaşacağız.",
+		"sections": [
+			{
+				"key": "yazi",
+				"type": "text",
+				"look": "narrow",
+				"tone": "base",
+				"data": {
+					"items": [
+						{ "body": "Çalışmalarımızı, çağrılarımızı ve teşekkürlerimizi artık buradan paylaşacağız. Bu yazı bir örnektir; ilk haberinizi yazınca silebilirsiniz." }
+					]
+				}
+			}
+		]
+	},
+	{
+		"type": "navigation",
+		"key": "ana-menu",
+		"title": "Ana menü",
+		"items": [
+			{ "label": "Ana Sayfa", "page": "@page:ana-sayfa" },
+			{ "label": "Hakkımızda", "page": "@page:hakkimizda" },
+			{ "label": "Çalışmalar", "page": "@page:calismalar" },
+			{ "label": "Haberler", "page": "@page:blog" },
+			{ "label": "İletişim", "page": "@page:iletisim" },
+			{ "label": "Bağış yap", "page": "@page:bagis" }
+		]
+	}
+]

@@ -21,7 +21,7 @@ function flxseo_audit_post( $post ) {
 	$add     = function ( $level, $code, $msg ) use ( &$issues ) {
 		$issues[] = compact( 'level', 'code', 'msg' );
 	};
-	$content = $post->post_content;
+	$content = flxseo_readable( $post );
 	$text    = trim( preg_replace( '/\s+/u', ' ', wp_strip_all_tags( strip_shortcodes( $content ) ) ) );
 	$words   = $text ? count( preg_split( '/\s+/u', $text ) ) : 0;
 	$title   = flxseo_get( $post->ID, 'title' );
@@ -67,9 +67,10 @@ function flxseo_audit_post( $post ) {
 			}
 		}
 	}
-	// Tam genişlik şablonu sayfa başlığını göstermez; başlık içerikteki H1'dir.
-	$h1       = preg_match_all( '/<h1[\s>]/i', $content );
-	$own_head = 'page-full' === get_page_template_slug( $post );
+	// Tam genişlik şablonu ve bölümle başlayan sayfa kendi başlığını yazar; H1 içeriktedir.
+	$h1 = preg_match_all( '/<h1[\s>]/i', $content );
+	/** This filter is documented in Flux Blocks (does the template print the title?). */
+	$own_head = ! apply_filters( 'flx_section_title_in_template', 'page-full' !== get_page_template_slug( $post ), $post );
 	if ( $own_head && $h1 > 1 ) {
 		/* translators: %d: H1 count */
 		$add( 'error', 'h1', sprintf( __( 'The page has %d H1 headings; there must be only one.', 'flx-seo' ), $h1 ) );

@@ -37,10 +37,20 @@ mutation { flxSetupPresetApply(input: { kind: PRESET, id: "flux-demo", mode: APP
 mutation { flxSetupPresetRevert(input: { run: "…" }) { message restored skipped } }
 ```
 
+```graphql
+query { flxSetupPresetPreview(kind: PRESET, id: "flux-demo", mode: APPLY, variant: "dernek", siteData: true, pages: [{ key: "iletisim", mode: APPEND, pageId: 12 }]) { base pages { key title purpose mode pageId page reason } sitePages { id title } details { label value source } } }
+mutation { flxSetupPresetPreviewLink(input: { kind: PRESET, id: "flux-demo", variant: "dernek", selected: ["content:page:iletisim"], target: "content:page:iletisim" }) { after before } }
+mutation { flxSetupPresetContinue(input: { run: "…" }) { finished done total message } }
+```
+
+- Sayfa seçimi (1.11.0): `pages[].mode` `NEW`, `APPEND`, `REPLACE`, `SKIP`, `UPDATE`. Önizleme öneriyi (`pages`) ve gerekçesini verir; uygulama aynı seçimle çağrılır. `siteData: true` sitede bulunan kurum bilgilerini de önerir. `variant` ön ayarın başlangıcıdır.
+- `base`: onay bekleyen bölüm değişikliğinin önizlemesinde sayfanın parmak izi; uygulamaya geri verilir. Sayfa arada değiştiyse `CONFLICT` (`base`) döner. Ön ayarda boştur: uygulama sitenin o anki haliyle yeniden karşılaştırır, elle değişen yine korunur.
+- Uygulama uzun sürerse `finished: false` döner; ekran `flxSetupPresetContinue` ile sürdürür. Yarıda kalan `flxSetupPresets.unfinished` alanındadır.
+- `flxSetupPresetPreviewLink`: gerçek ön yüzde önizleme; yalnız isteyen kullanıcı, 1 saat, bir kez. `before` sayfanın şimdiki adresidir.
 - Okuma: `flxSetupPresets`, `flxSetupPresetPreview`, `flxSetupPresetHistory(page)`, `flxSetupPresetTools`, `flxSetupProfile`.
-- Yazma: `flxSetupPresetApply`, `flxSetupPresetRevert`, `flxSetupPresetRemove`, `flxSetupPresetUpdateSkip`, `flxSetupPresetPatchReject`, `flxSetupPresetRequirements`, `flxSetupPresetImport`, `flxSetupPresetSettingsSave`, `flxSetupProfileSave`.
+- Yazma: `flxSetupPresetApply`, `flxSetupPresetContinue`, `flxSetupPresetPreviewLink`, `flxSetupPresetRevert`, `flxSetupPresetRemove`, `flxSetupPresetUpdateSkip`, `flxSetupPresetPatchReject`, `flxSetupPresetRequirements`, `flxSetupPresetImport`, `flxSetupPresetSettingsSave`, `flxSetupProfileSave`.
 - `kind`: `PRESET`, `UPDATE` (`update` = migration kimliği), `PATCH`. `mode`: `APPLY`, `FILL` (yalnız boşlar).
-- Satır anahtarı `target` motorun hedefidir (`profile:name`, `wp:page_on_front`, `option:…`). `#` sonrası varsa satır, `parent` hedefinin alt satırıdır (`page:ana-sayfa#giris`).
+- Satır anahtarı `target` motorun hedefidir (`profile:name`, `wp:page_on_front`, `option:…`). `#` sonrası varsa satır, `parent` hedefinin alt satırıdır (`content:page:ana-sayfa#giris`).
 - Önizleme sayfalanmaz: seçim, sayaçlar ve "bunlar da gerekli" uyarısı bütün satırları birlikte ister. Uzun değerler kısaltılır, değişmeyen satırlar yalnız `same: true` ile gelir.
 - Gizli ayar değerleri dönmez; yerinde `••••` yazar.
 - Dışa aktarma dosyası GraphQL ile değil, imzalı `admin-post.php?action=flxk_export` adresiyle iner (`flxSetupPresetTools`).

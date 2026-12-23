@@ -142,20 +142,29 @@ msgstr "所选择的改动已不复存在。"
 msgid "Also select the required items: %s"
 msgstr "并选择所需项目: %s"
 
+msgid "An earlier change was interrupted. Continue it or undo it first."
+msgstr "之前的一项更改被中断。请先继续或撤销它。"
+
+msgid "Another change is being applied right now. Try again in a few minutes."
+msgstr "正在应用另一项更改。请几分钟后重试。"
+
+msgid "Record not found."
+msgstr "未找到记录。"
+
 msgid "Preset not found."
 msgstr "未找到预设。"
 
 msgid "Migration not found."
 msgstr "未找到迁移。"
 
+msgid "This update needs the following, active and up to date: %s. Update them in FluxWP Panel › Packages, then try again."
+msgstr "此更新需要以下组件已启用并为最新版本：%s。请在 FluxWP 面板 › 软件包 中更新后重试。"
+
 msgid "%s activated."
 msgstr "%s已激活。"
 
 msgid "Settings synced (%s)"
 msgstr "设置已同步 (%s)"
-
-msgid "Record not found."
-msgstr "未找到记录。"
 
 msgid "Exported from %1$s on %2$s."
 msgstr "从%2$s上的%1$s导出。"
@@ -535,14 +544,26 @@ msgstr "网站补丁"
 msgid "theme %s"
 msgstr "主题%s"
 
+msgid "Added"
+msgstr "已添加"
+
+msgid "Changed"
+msgstr "已更改"
+
+msgid "Same"
+msgstr "一样"
+
+msgid "Already filled, kept"
+msgstr "已有内容，已保留"
+
+msgid "Changed by hand, kept"
+msgstr "已手动更改，已保留"
+
 msgid "Will be added"
 msgstr "将会添加"
 
 msgid "Will change"
 msgstr "会改变"
-
-msgid "Same"
-msgstr "一样"
 
 msgid "Filled, kept"
 msgstr "填满,保留"
@@ -643,11 +664,35 @@ msgstr "“%s”必须是一个列表。"
 msgid "content[%d]: \"type\" and \"key\" are required."
 msgstr "内容[%d]:“类型”和“密钥”是必需的。"
 
+msgid "variants.%s: a name is required, and its key uses lowercase letters, digits, - and _."
+msgstr "variants.%s：必须有名称，其键使用小写字母、数字、- 和 _。"
+
 msgid "%s: secret fields (password, key, token) cannot be in a preset."
 msgstr "%s:秘密字段(密码、密钥、令牌)不能位于预设中。"
 
 msgid "The \"%s\" option cannot be written by a preset."
 msgstr "“%s”选项不能由预设写入。"
+
+msgid "%1$s: \"purpose\" must be one of: %2$s."
+msgstr "%1$s：“purpose”必须是以下之一：%2$s。"
+
+msgid "%s: only a page or a post can have \"sections\"."
+msgstr "%s：只有页面或文章可以有 \"sections\"。"
+
+msgid "%s: use \"sections\" or \"body\", not both."
+msgstr "%s：请使用 \"sections\" 或 \"body\"，不要同时使用。"
+
+msgid "%s: \"sections\" must be a list of at most 60 sections."
+msgstr "%s：\"sections\" 必须是最多 60 个区块的列表。"
+
+msgid "%s: \"key\" is required, uses lowercase letters, digits, - and _, and is used once on a page."
+msgstr "%s：必须有 \"key\"，使用小写字母、数字、- 和 _，且每页只能出现一次。"
+
+msgid "%s: \"data\" must be an object with field names."
+msgstr "%s：\"data\" 必须是带字段名的对象。"
+
+msgid "%1$s: unknown fields: %2$s. The texts and pictures of a section go in \"data\"."
+msgstr "%1$s：未知字段：%2$s。区块的文字和图片应放在 \"data\" 中。"
 
 msgid "%1$s: \"%2$s\" is not in the settings schema; it is written but the plugin may not use it."
 msgstr "%1$s:“%2$s”不在设置架构中;它已被写入,但插件可能不会使用它。"
@@ -838,6 +883,12 @@ msgstr "备份更新保留在Flux备用设施网页上。"
 msgid "Enter 1 to 365 days."
 msgstr "1至365天。"
 
+msgid "A page you chose is no longer on the site. Choose another one."
+msgstr "您选择的页面已不在网站上。请选择其他页面。"
+
+msgid "Pages"
+msgstr "页数"
+
 msgid "Admin"
 msgstr "后台"
 
@@ -862,9 +913,6 @@ msgstr "主题设置"
 msgid "%s settings"
 msgstr "%s 设置"
 
-msgid "Pages"
-msgstr "页数"
-
 msgid "Menus"
 msgstr "菜单"
 
@@ -880,8 +928,14 @@ msgstr "文章和其他内容"
 msgid "Colour palette, fonts and block styles"
 msgstr "调色板、字体和区块样式"
 
+msgid "shown in place of the menu you have now; yours is not deleted"
+msgstr "将代替您当前的菜单显示；您的菜单不会被删除"
+
 msgid "The text is the same; the layout or other details differ."
 msgstr "文字相同；布局或其他细节不同。"
+
+msgid "With the layout of the home page. Your home page changes only when this is selected."
+msgstr "连同首页布局。只有选中此项时，您的首页才会改变。"
 
 msgid "A page"
 msgstr "一个页面"
@@ -894,6 +948,36 @@ msgstr "%s预设值。应用后,该预设的更新将不会覆盖它。"
 
 msgid "Conflict: %s also writes this value; the last one applied wins."
 msgstr "冲突:%s也写入这个值;最后应用的获胜。"
+
+msgid "From your site: %s"
+msgstr "来自您的网站：%s"
+
+msgid "You deleted this section; it does not come back by itself."
+msgstr "您删除了此区块；它不会自动恢复。"
+
+msgid "The preset no longer has this section."
+msgstr "预设中已不再有此区块。"
+
+msgid "You changed this text or setting yourself."
+msgstr "此文字或设置是您自己修改的。"
+
+msgid "new page"
+msgstr "新页面"
+
+msgid "added below what is on your page"
+msgstr "添加到您页面现有内容的下方"
+
+msgid "replaces the content of your page; the old one stays in its revisions"
+msgstr "替换您页面的内容；旧内容保留在修订版本中"
+
+msgid "your own page stays as it is"
+msgstr "您自己的页面保持不变"
+
+msgid "you deleted this page; it is not made again"
+msgstr "您删除了此页面；不会重新创建"
+
+msgid "you changed this page yourself"
+msgstr "此页面是您自己修改的"
 
 msgid "Site name"
 msgstr "站点名称"
@@ -1015,6 +1099,9 @@ msgstr "无法安装缺少的插件。从 FluxWP 面板 › 软件包安装它�
 msgid "Done."
 msgstr "完成。"
 
+msgid "Step %1$d of %2$d is done."
+msgstr "已完成第 %1$d 步，共 %2$d 步。"
+
 msgid "Applied: %d changes."
 msgstr "应用:%d更改。"
 
@@ -1084,12 +1171,183 @@ msgstr "无法保存预设：上传文件夹不可写。"
 msgid "\"%s\" imported. You can preview and apply it."
 msgstr "已导入“%s”。您可以预览并应用它。"
 
+msgid "Only pages and posts have a preview."
+msgstr "只有页面和文章可以预览。"
+
+msgid "This preview has expired, was already opened, or belongs to someone else. Ask for a new one."
+msgstr "此预览已过期、已被打开或属于他人。请重新获取。"
+
+msgid "Preview"
+msgstr "预览"
+
+msgid "Preview: nothing is applied yet. The link worked once; open it again from the Presets screen."
+msgstr "预览：尚未应用任何内容。该链接只能使用一次；请从“预设”页面重新打开。"
+
+msgid "Look"
+msgstr "外观"
+
+msgid "Background"
+msgstr "背景"
+
+msgid "Spacing"
+msgstr "间距"
+
+msgid "Visibility"
+msgstr "可见性"
+
+msgid "Link name"
+msgstr "链接名称"
+
+msgid "Change of the page \"%s\""
+msgstr "页面“%s”的更改"
+
+msgid "The page of this change is no longer there. Reject the change."
+msgstr "此更改所涉及的页面已不存在。请拒绝该更改。"
+
+msgid "You are not allowed to edit the page of this change."
+msgstr "您无权编辑此更改所涉及的页面。"
+
+msgid "Page sections need Flux Blocks, which is not active."
+msgstr "页面区块需要 Flux Blocks，但它未启用。"
+
+msgid "The page was changed after this was proposed. What you see is the difference to the page as it is now."
+msgstr "此提议之后页面已被修改。您看到的是与当前页面的差异。"
+
+msgid "A part of this change no longer fits the page:"
+msgstr "此更改的一部分已不适用于该页面："
+
+msgid "New section"
+msgstr "新区块"
+
+msgid "Section changes"
+msgstr "区块更改"
+
+msgid "Section moves"
+msgstr "区块移动"
+
+msgid "Section is removed"
+msgstr "区块移除"
+
+msgid "Everything on the page is replaced"
+msgstr "页面上的全部内容将被替换"
+
+msgid "Place %s"
+msgstr "第 %s 位"
+
+msgid "Whole page"
+msgstr "整个页面"
+
+msgid "The page has been changed in the meantime. Look at the difference again before you approve."
+msgstr "页面在此期间已被修改。批准前请再次查看差异。"
+
+msgid "These parts do not work without the others:"
+msgstr "这些部分离开其他部分无法使用："
+
+msgid "%s: its sections need Flux Blocks, which is not active; the page was left out."
+msgstr "%s：其区块需要未启用的 Flux Blocks；该页面已跳过。"
+
+msgid "Summary"
+msgstr "摘要"
+
+msgid "Parent page"
+msgstr "上级页面"
+
+msgid "Page layout"
+msgstr "页面布局"
+
+msgid "Featured image"
+msgstr "特色图片"
+
+msgid "the section type \"%s\" does not exist on this site, skipped."
+msgstr "此网站没有区块类型“%s”，已跳过。"
+
+msgid "cannot be read, skipped."
+msgstr "无法读取，已跳过。"
+
+msgid "the section on the page belongs to a plugin that is off, skipped."
+msgstr "页面上的区块属于已停用的插件，已跳过。"
+
+msgid "Order of the sections"
+msgstr "区块顺序"
+
 msgid "Connected · %d package"
 msgid_plural "Connected · %d packages"
 msgstr[0] "已连接·%d包"
 
 msgid "Leave empty to use the default server. https only."
 msgstr "留空以使用默认服务器。仅限 https。"
+
+msgid "chosen in the site's settings"
+msgstr "在网站设置中选定"
+
+msgid "by its name"
+msgstr "根据名称"
+
+msgid "by its address"
+msgstr "根据地址"
+
+msgid "by its layout"
+msgstr "根据布局"
+
+msgid "by what is on it"
+msgstr "根据内容"
+
+msgid "About page"
+msgstr "关于页面"
+
+msgid "Contact page"
+msgstr "联系页面"
+
+msgid "Donation page"
+msgstr "捐赠页面"
+
+msgid "Privacy page"
+msgstr "隐私页面"
+
+msgid "Cookie page"
+msgstr "Cookie 页面"
+
+msgid "Shop page"
+msgstr "商店页面"
+
+msgid "you kept your own page last time"
+msgstr "上次您保留了自己的页面"
+
+msgid "this preset made or filled it"
+msgstr "由此预设创建或填充"
+
+msgid "(no title)"
+msgstr "（无标题）"
+
+msgid "site name"
+msgstr "网站名称"
+
+msgid "tagline"
+msgstr "副标题"
+
+msgid "site logo"
+msgstr "网站徽标"
+
+msgid "site icon"
+msgstr "网站图标"
+
+msgid "shop address"
+msgstr "商店地址"
+
+msgid "sender of the shop emails"
+msgstr "商店邮件的发件人"
+
+msgid "page \"%s\""
+msgstr "页面“%s”"
+
+msgid "header and footer"
+msgstr "页眉和页脚"
+
+msgid "menu"
+msgstr "菜单"
+
+msgid "widgets"
+msgstr "小工具"
 
 msgid "Upload a PNG, JPG, WebP or GIF."
 msgstr "上传 PNG、JPG、WebP 或 GIF。"
@@ -1931,17 +2189,11 @@ msgstr "仅填充空值"
 msgid "Compare again"
 msgstr "再比较一下"
 
-msgid "Remove the preset? Settings it wrote go back to their old values (your manual changes stay), pages it created become drafts."
-msgstr "删除预设?它编写的设置会返回到原来的值(您的手动更改保留),它创建的页面会变成草稿。"
-
 msgid "Remove preset"
 msgstr "删除预设"
 
 msgid "Pending updates"
 msgstr "待更新"
-
-msgid "Preview"
-msgstr "预览"
 
 msgid "Skip"
 msgstr "跳过"
@@ -1978,9 +2230,6 @@ msgstr "尚未应用任何内容。"
 
 msgid "Time"
 msgstr "时间"
-
-msgid "Undo this change?"
-msgstr "撤消此更改?"
 
 msgid "Export this site as a preset"
 msgstr "将此网站导出为预设"

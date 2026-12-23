@@ -1,6 +1,6 @@
 # Flux Block Editor (flx-blocks): REST/AJAX → GraphQL eşlemesi
 
-Paket sürümü: 0.3.0 · Önek: `flxbk_` · Sahip thread: Faz 4 / flx-blocks · Durum: bitti (PR `gql/flx-blocks-1`)
+Paket sürümü: 0.6.0 · Önek: `flxbk_` · Sahip thread: Faz 4 / flx-blocks · Durum: bitti (PR `gql/flx-blocks-1`)
 
 ## Özet
 
@@ -8,7 +8,7 @@ Paket sürümü: 0.3.0 · Önek: `flxbk_` · Sahip thread: Faz 4 / flx-blocks ·
   kütüphanesi ve Block Editor panosu. Blok editörünün iç kodu (fork) kapsam dışı.
 - REST: tasarım kütüphanesi 4 yol (6 yöntem) → GraphQL; editör içi 9 ad alanı kalıcı istisna. AJAX: 5 action
   (3 pano → GraphQL, 2 form gönderimi geçici istisna). Admin sayfası: 2 (pano → React ekranı; Stil Kütüphanesi
-  kendi uygulaması, editör içi). MCP/AI aracı: 0.
+  kendi uygulaması, editör içi). MCP/AI aracı: 4 (sayfa bölümleri).
 - İstisna: `ISTISNALAR.md` → editör içi REST uçları, siteler arası kütüphane protokolü (kalıcı); form gönderimi
   AJAX (geçici, flx-forms).
 - Servisler: `includes/services/` → `FLXBK_Render_Service`, `FLXBK_Library_Service`, `FLXBK_Dashboard_Service`,
@@ -29,6 +29,24 @@ giren stil/betik/modüller, yazı tipleri ve FAQ şeması toplanır; WordPress'i
 `footerHtml` üretilir. Durum her işlemeden önce saklanıp sonra geri yüklenir, aynı istekte birden çok sayfa tam CSS
 alır. Sözleşme testi canlı sayfa çıktısıyla karşılaştırır (aynı CSS ve aynı stil dosyaları).
 
+## Sayfa bölümleri (0.6.0)
+
+| Alan | cap | Dönüş | Not |
+|---|---|---|---|
+| `flxSectionTypes(slug)` | `edit_posts` | `[FlxSectionType!]!` | Kısa, sabit liste |
+| `flxPageSections(postId)` | `edit_posts` + `edit_post` | `FlxPageSections!` | `base` + `items` |
+| `flxPageSectionsPatch(postId, base, dry, preview, ops)` | `edit_posts` + `edit_post` | payload | `dry` varsayılan true; `INVALID_INPUT`, `CONFLICT`, `NOT_FOUND`, `FORBIDDEN` |
+
+| Tip | Alanlar (kısa) | Nullable alanlar ve nedeni |
+|---|---|---|
+| `FlxSectionType` | slug, title, description, icon, category, source, keywords, looks, tones, fields, jsonSchema, example, inner, note | — |
+| `FlxPageSections` | postId, title, status, postType, url, base, items | — |
+| `FlxPageItem` | kind, index, key, name, type, title, known, look, tone, pad, hide, anchor, data, summary | — (bölüm değilse boş dizgi) |
+| `FlxSectionChange` | kind, key, path, message, before, after | — |
+
+Servis: `includes/services/class-flxbk-section-service.php`; MCP araçları `includes/sections/mcp.php`
+(`flxbk_section_types`, `_read`, `_preview`, `_patch`).
+
 ## REST uçları
 
 | Yöntem | Yol | cap | → GraphQL | Not |
@@ -38,6 +56,10 @@ alır. Sözleşme testi canlı sayfa çıktısıyla karşılaştırır (aynı CS
 | POST | `/flx-blocks/v1/library/sources` (add/remove) | `manage_options` | `flxBlocksLibrarySourceAdd`, `flxBlocksLibrarySourceRemove` | REST servisi çağırır |
 | GET | `/flx-blocks/v1/library/remote` | `edit_posts` | `flxBlocksLibrary(source:)` | |
 | GET/POST | `/flx-blocks/v1/library/share` | `manage_options` | `flxBlocksLibraryShare`, `flxBlocksLibraryShareUpdate` | |
+| GET | `/flx-blocks/v1/sections/types` | `edit_posts` | `flxSectionTypes` | Düzenleyici; aynı servis |
+| GET/POST | `/flx-blocks/v1/sections/pages/<id>` | `edit_post` | `flxPageSections`, `flxPageSectionsPatch` | Aynı servis |
+| POST | `/flx-blocks/v1/sections/pages/<id>/preview` | `edit_post` | `flxPageSectionsPatch(dry, preview)` | |
+| POST | `/flx-blocks/v1/sections/render` | `edit_posts` (+ `edit_post`) | İSTİSNA | Düzenleyici tuvali: tek bölümün HTML'i, her tuş vuruşundan sonra |
 | * | `fxb-design-tokens/v1/*` (presets, palettes, documents, feed, schema, projected-css, active-library, user primitives) | editör | İSTİSNA | Stil Kütüphanesi uygulaması ve editör içi (fork) |
 | * | `kbp/v1/*`, `fxb-lottieanimation/v1`, `fxb-vector/v1` | editör | İSTİSNA | Editör içi |
 | * | `fxb-mailerlite/v1`, `fxb-fluentcrm/v1`, `fxb-activecampaign/v1`, `fxb-getresponse/v1` | editör | İSTİSNA | Form bloğu entegrasyon ayarları, editör içi |

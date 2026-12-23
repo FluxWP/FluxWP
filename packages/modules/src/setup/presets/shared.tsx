@@ -1,8 +1,8 @@
 // Pieces of the presets panels: what every panel gets, requests with their error text, and running package steps.
 import { createContext, useCallback, useContext, useState } from 'react';
 import type { FlxOperation } from '@fluxwp/graphql';
-import { FlxSetupPlan, FlxSetupStepRun } from '@fluxwp/graphql/operations';
-import type { FlxSetupPlanQuery } from '@fluxwp/graphql/types';
+import { FlxSetupPlan, FlxSetupPresetContinue, FlxSetupStepRun } from '@fluxwp/graphql/operations';
+import type { FlxSetupPlanQuery, FlxSetupPresetContinueMutation } from '@fluxwp/graphql/types';
 import type { Toast } from '@fluxwp/ui/reui';
 import { errorText, useSetup } from '../shared';
 
@@ -50,6 +50,41 @@ export function useSend() {
     },
     [client, t],
   );
+}
+
+export type RunAnswer = NonNullable<FlxSetupPresetContinueMutation['flxSetupPresetContinue']>;
+export interface RunState {
+  done: number;
+  total: number;
+}
+
+/** Follows a change that needs several requests (a shared host stops long ones) until its last step is done. */
+export function useFollow(): [RunState | null, (first: () => Promise<RunAnswer>) => Promise<RunAnswer>] {
+  const send = useSend();
+  const { t } = useSetup();
+  const [state, setState] = useState<RunState | null>(null);
+  const follow = useCallback(
+    async (first: () => Promise<RunAnswer>) => {
+      setState({ done: 0, total: 0 });
+      try {
+        let r = await first();
+        let idle = 0;
+        while (r.finished === false && r.run) {
+          const run = r.run;
+          const done = r.done ?? 0;
+          setState({ done, total: r.total ?? 0 });
+          r = await send(FlxSetupPresetContinue, { input: { run } }, (x) => x.flxSetupPresetContinue);
+          idle = r.finished === false && (r.done ?? 0) <= done ? idle + 1 : 0;
+          if (idle > 3) throw new Refused(t('The change does not get any further. Undo it and try again.'), '');
+        }
+        return r;
+      } finally {
+        setState(null);
+      }
+    },
+    [send, t],
+  );
+  return [state, follow];
 }
 
 type PlanStep = FlxSetupPlanQuery['flxSetupPlan'][number];

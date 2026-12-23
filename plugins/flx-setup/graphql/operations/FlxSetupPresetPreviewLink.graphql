@@ -1,0 +1,9 @@
+mutation FlxSetupPresetPreviewLink($input: FlxSetupPresetPreviewLinkInput!) {
+  flxSetupPresetPreviewLink(input: $input) {
+    after
+    before
+    errors {
+      ...FlxSetupErrors
+    }
+  }
+}

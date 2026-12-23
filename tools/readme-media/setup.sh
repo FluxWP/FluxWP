@@ -19,7 +19,7 @@ if [ ! -d "$S/wp-content/plugins/woocommerce" ]; then
   curl -sSL -o wc.zip https://github.com/woocommerce/woocommerce/releases/download/10.4.3/woocommerce.zip && unzip -q wc.zip -d "$S/wp-content/plugins/"
 fi
 cp "$H/env/wp-config.php" "$S/wp-config.php"
-mkdir -p "$S/wp-content/mu-plugins"; cp "$H"/env/mu-plugins/*.php "$S/wp-content/mu-plugins/"
+mkdir -p "$S/wp-content/mu-plugins"; cp "$H"/env/mu-plugins/*.php "$S/wp-content/mu-plugins/"; cp -R "$H/env/mu-plugins/demo-logo" "$S/wp-content/mu-plugins/"
 for d in "$REPO"/plugins/*/; do ln -sfn "${d%/}" "$S/wp-content/plugins/$(basename "$d")"; done
 for d in "$REPO"/themes/*/; do ln -sfn "${d%/}" "$S/wp-content/themes/$(basename "$d")"; done
 python3 "$H/env/demo-certificates/gen.py" "$S/wp-content/uploads/demo-certs"

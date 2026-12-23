@@ -29,6 +29,25 @@ The existing `flxu_package_preview` filter remains an explicit integration overr
 
 Ahmet Yılmaz ([@sharkpaw](https://github.com/sharkpaw)).
 
+## Pages as sections, page choices and previews (1.11.0)
+
+Page and post items may carry `sections` instead of `body` ([FORMAT.md](FORMAT.md)). Their plan targets are `content:page:<key>` for the page and `content:page:<key>#<section>` for a section; a field that was changed by hand is its own row (`#<section>:<field>`, status `manual`).
+
+Options of `flxk_plan()` / `flxk_execute()` / `flxk_apply_preset()`:
+
+| Option | Meaning |
+|---|---|
+| `pages` | `[ key => [ 'mode' => new\|append\|replace\|skip\|update, 'id' => page ID ] ]` |
+| `variant` | start of the preset (`flxk_apply_preset()`) |
+| `whole` | compare with the whole preset: sections and order that a new version dropped or moved are offered too |
+| `budget` | seconds one call may work; an unfinished run returns `finished: false`, `done`, `total` |
+
+`flxk_run_continue( $run )` does the next steps, `flxk_revert_run( $run )` takes a finished or half-finished run back, `flxk_unfinished()` lists the ones that stopped. While one is unfinished nothing else is applied. A lock (`flxk_lock()`, 10 minutes at most) keeps two processes apart.
+
+Services: `FLXK_Sections_Service` (plan, write, undo, export of section pages), `FLXK_Section_Merge` (field-by-field comparison), `FLXK_Site_Service` (same-purpose pages, details found on the site, gaps), `FLXK_Preview_Service` (one-time front-end preview), `FLXK_Section_Patches_Service` (section changes of Flux Blocks waiting for approval).
+
+MCP: `flxk_site_gaps` reads only. Section changes that `flxbk_section_patch` / `flxbk_section_set` receive from a client outside the site are queued through the Flux Blocks approval filter and are approved on the Presets screen; with "apply without approval" on, Flux Blocks writes them itself.
+
 ## Selected preset operations
 
 `flxk_apply_preset($id, $mode = 'apply', $force = [], $only = null)` accepts an optional fourth argument containing exact plan target strings. The same `only` option is accepted by `flxk_execute()`, `flxk_apply_migration()` and `flxk_patch_apply()`. `null` preserves full-apply behaviour for onboarding, synchronisation and existing callers; an empty array is rejected. The panel submits the explicit selected target list, with protected overwrites also present in `force`.

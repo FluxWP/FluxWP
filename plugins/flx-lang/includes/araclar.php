@@ -3,7 +3,7 @@
  * Yapay zekâ araçları (MCP: Flux AI & MCP, sohbet: Flux AI; Flux AI MCP araçlarını kendiliğinden alır).
  *
  * - Kendi araçları: flxl_languages, flxl_translations, flxl_save_translation, flxl_set_language,
- *   flxl_untranslated, flxl_image_language, flxl_term_translation, flxl_site_texts.
+ *   flxl_untranslated, flxl_image_language, flxl_term_translation, flxl_site_texts, flxl_shared_texts.
  * - Flux SEO çekirdek araçlarına "lang" eklenir: flxseo_list_content (süzgeç), flxseo_get_content (lang + translations),
  *   flxseo_create_content (lang + translation_of), flxseo_update_content (lang); eski öneksiz adlar da desteklenir. Flux SEO koduna dokunulmaz.
  *
@@ -366,6 +366,42 @@ function flxl_tools() {
 					$out[ $k ] = array( 'label' => $f['label'], 'value' => flxl_text( $k, $code ) );
 				}
 				return array( 'lang' => $code, 'texts' => $out );
+			},
+		),
+		'flxl_shared_texts'     => array(
+			'title'       => 'Paylaşılan sayfanın çeviri metinleri',
+			'description' => 'Her dilde aynı kayıt olan sayfaların (flxl_translations: lang boş) bölüm metinleri, header / footer metinleri ve menü adları ile verilen dildeki karşılıkları. post_id verilmezse header, footer ve menüler. Metin varsayılan dilde yazılır; karşılığı olmayan metin (translation boş) o dilde de yazıldığı gibi görünür. texts ile karşılık yazılır: { "varsayılan dildeki metin": "karşılığı" }, boş değer siler. Aynı metin sitenin her yerinde aynı karşılığı alır.',
+			'cap'         => 'manage_options',
+			'schema'      => array(
+				'type'       => 'object',
+				'properties' => array(
+					'lang'         => $lang,
+					'post_id'      => array( 'type' => 'integer' ),
+					'missing_only' => array( 'type' => 'boolean', 'description' => 'Yalnız karşılığı olmayanlar.' ),
+					'texts'        => array( 'type' => 'object', 'description' => 'metin => karşılığı' ),
+				),
+				'required'   => array( 'lang' ),
+			),
+			'run'         => function ( $a ) {
+				$code = (string) $a['lang'];
+				$id   = (int) ( $a['post_id'] ?? 0 );
+				if ( ! flxl_is_language( $code ) || $code === flxl_default_language() ) {
+					throw new Exception( 'Varsayılan dil dışında etkin bir dil verin.' );
+				}
+				if ( $id && ! flxl_is_shared( $id ) ) {
+					throw new Exception( 'Bu sayfa paylaşılan bir sayfa değil; çevirisi ayrı bir kayıttır (flxl_save_translation).' );
+				}
+				if ( ! empty( $a['texts'] ) && is_array( $a['texts'] ) ) {
+					flxl_save_words( $code, $a['texts'] );
+				}
+				$rows = flxl_shared_texts( $id, $code );
+				$miss = array_values( array_filter( $rows, static fn( $r ) => '' === $r['translation'] ) );
+				return array(
+					'lang'    => $code,
+					'post_id' => $id,
+					'missing' => count( $miss ),
+					'texts'   => empty( $a['missing_only'] ) ? $rows : $miss,
+				);
 			},
 		),
 	);

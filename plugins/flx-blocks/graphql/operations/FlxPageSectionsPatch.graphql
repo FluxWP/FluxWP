@@ -1,0 +1,37 @@
+mutation FlxPageSectionsPatch($input: FlxPageSectionsPatchInput!) {
+  flxPageSectionsPatch(input: $input) {
+    written
+    base
+    changes {
+      kind
+      key
+      path
+      message
+      before
+      after
+    }
+    warnings
+    items {
+      kind
+      index
+      key
+      name
+      type
+      title
+      known
+      look
+      tone
+      pad
+      hide
+      anchor
+      data
+      summary
+    }
+    previewUrl
+    errors {
+      code
+      message
+      field
+    }
+  }
+}

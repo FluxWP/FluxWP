@@ -8,6 +8,9 @@ mutation FlxSetupPresetApply($input: FlxSetupPresetApplyInput!) {
     skipped
     run
     problems
+    finished
+    done
+    total
     errors {
       ...FlxSetupErrors
     }

@@ -682,16 +682,28 @@ type FlxSetupPreset {
   missingPlugins: [String!]!
   """Name."""
   name: String!
+  """The preset file is newer than what was applied."""
+  newContent: Boolean!
   """Its plugin was activated and it waits to be previewed."""
   queued: Boolean!
   """Pending updates, oldest first."""
   updates: [FlxSetupPresetUpdate!]!
+  """
+  Start that was applied, or else the one that fits this site; empty without starts.
+  """
+  variant: String!
+  """Starts to choose from; empty when the preset has only one."""
+  variants: [FlxSetupPresetVariant!]!
   """Version of the preset file."""
   version: String!
 }
 
 """Input for the flxSetupPresetApply mutation."""
 input FlxSetupPresetApplyInput {
+  """
+  State from the preview of a waiting change of sections; the change is refused when the page is different by now.
+  """
+  base: String
   """
   This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
   """
@@ -704,10 +716,20 @@ input FlxSetupPresetApplyInput {
   kind: FlxSetupPresetKind!
   """Mode for a preset (default: APPLY)."""
   mode: FlxSetupPresetMode
+  """
+  What to do with each page of the preset; pages left out get what fits the site.
+  """
+  pages: [FlxSetupPresetPageInput!]
   """Keys of the changes to write."""
   selected: [String!]!
+  """
+  Fill empty organisation details with the ones of this site (its name, logo, menu links) instead of the examples of the preset.
+  """
+  siteData: Boolean
   """Update id when applying an update."""
   update: String
+  """Start of the preset; empty picks the one that fits."""
+  variant: String
 }
 
 """The payload for the flxSetupPresetApply mutation."""
@@ -716,10 +738,14 @@ type FlxSetupPresetApplyPayload {
   If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
   """
   clientMutationId: String
+  """Steps done."""
+  done: Int
   """
   Input problems to show next to the form fields. Empty when the mutation succeeded.
   """
   errors: [FlxUserError!]!
+  """All steps are done. When false, go on with flxSetupPresetContinue."""
+  finished: Boolean
   """Values changed by hand that were kept."""
   kept: Int
   """Result in one line."""
@@ -734,6 +760,8 @@ type FlxSetupPresetApplyPayload {
   run: String
   """Values left alone because they changed later."""
   skipped: Int
+  """All steps of this change; 0 when it was done at once."""
+  total: Int
   """Values written."""
   written: Int
 }
@@ -744,6 +772,50 @@ type FlxSetupPresetColor {
   name: String!
   """CSS colour."""
   value: String!
+}
+
+"""Input for the flxSetupPresetContinue mutation."""
+input FlxSetupPresetContinueInput {
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Id of the change."""
+  run: String!
+}
+
+"""The payload for the flxSetupPresetContinue mutation."""
+type FlxSetupPresetContinuePayload {
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Steps done."""
+  done: Int
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """All steps are done. When false, go on with flxSetupPresetContinue."""
+  finished: Boolean
+  """Values changed by hand that were kept."""
+  kept: Int
+  """Result in one line."""
+  message: String
+  """What could not be written."""
+  problems: [String!]
+  """Changes that were not selected; the update or patch stays pending."""
+  remaining: Int
+  """Values put back."""
+  restored: Int
+  """Id to undo this change with; null when there is nothing to undo."""
+  run: String
+  """Values left alone because they changed later."""
+  skipped: Int
+  """All steps of this change; 0 when it was done at once."""
+  total: Int
+  """Values written."""
+  written: Int
 }
 
 """A status and how often it occurred."""
@@ -768,6 +840,18 @@ type FlxSetupPresetCounts {
   manual: Int!
   """Already the same."""
   same: Int!
+}
+
+"""
+A detail of the organisation found on this site while the profile is empty there.
+"""
+type FlxSetupPresetDetail {
+  """Field."""
+  label: String!
+  """Where, in the user&#039;s language."""
+  source: String!
+  """What was found."""
+  value: String!
 }
 
 """A record of the preset history."""
@@ -868,14 +952,78 @@ type FlxSetupPresetOverview {
   patches: [FlxSetupPresetPatch!]!
   """Presets the theme and plugins bring, and imported ones."""
   presets: [FlxSetupPreset!]!
+  """
+  The site already has its own content; start with filling only what is empty.
+  """
+  siteFilled: Boolean!
+  """Change that was interrupted; null when there is none."""
+  unfinished: FlxSetupPresetUnfinished
+}
+
+"""A page of a preset and where it goes on this site."""
+type FlxSetupPresetPage {
+  """Key of the page in the preset."""
+  key: String!
+  """What happens to it."""
+  mode: FlxSetupPresetPageMode!
+  """Title of that page."""
+  page: String!
+  """
+  Page of the site it goes to or that has the same use; 0 when there is none.
+  """
+  pageId: Int!
+  """
+  What it is for (home, contact, donation page…), in the user&#039;s language; empty when it has no special use.
+  """
+  purpose: String!
+  """How that page was found, in the user&#039;s language."""
+  reason: String!
+  """Its title."""
+  title: String!
+}
+
+"""What to do with a page of a preset."""
+input FlxSetupPresetPageInput {
+  """Key of the page in the preset."""
+  key: String!
+  """What happens to it."""
+  mode: FlxSetupPresetPageMode!
+  """
+  Page of the site it goes to; needed for APPEND and REPLACE when none was found.
+  """
+  pageId: Int
+}
+
+"""What happens to a page of a preset."""
+enum FlxSetupPresetPageMode {
+  """Its sections go below what a page of the site already has."""
+  APPEND
+  """A new page is made."""
+  NEW
+  """
+  Its sections take the place of the content of a page of the site; the old content stays in its revisions.
+  """
+  REPLACE
+  """The page of the site stays as it is."""
+  SKIP
+  """
+  The page the preset made before is brought up to date; what was changed by hand stays.
+  """
+  UPDATE
 }
 
 """A proposed change that waits for approval."""
 type FlxSetupPresetPatch {
   """When, in the user&#039;s language."""
   at: String!
+  """
+  Name of the access key an outside client used; empty when there is none.
+  """
+  client: String!
   """Patch id."""
   id: String!
+  """Page whose sections change; empty for other changes."""
+  page: String!
   """Who proposed it: AI, MCP or PANEL."""
   source: String!
   """Its note."""
@@ -910,16 +1058,80 @@ type FlxSetupPresetPatchRejectPayload {
 
 """What applying would do."""
 type FlxSetupPresetPreview {
+  """
+  State of the page a waiting change of sections was compared with; send it back when applying.
+  """
+  base: String!
   """Number of changes by status."""
   counts: FlxSetupPresetCounts!
+  """What siteData would use."""
+  details: [FlxSetupPresetDetail!]!
   """Changes, grouped."""
   groups: [FlxSetupPresetGroup!]!
   """Mode the plan was made with."""
   mode: FlxSetupPresetMode!
+  """
+  Pages of the preset that are made of sections, with where each goes; empty for updates and patches.
+  """
+  pages: [FlxSetupPresetPage!]!
+  """Pages of the site to choose from (at most 100)."""
+  sitePages: [FlxSetupPresetSitePage!]!
   """Preset, update or patch."""
   title: String!
   """What the site cannot take."""
   warnings: [String!]!
+}
+
+"""Input for the flxSetupPresetPreviewLink mutation."""
+input FlxSetupPresetPreviewLinkInput {
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Keys of kept values to show overwritten."""
+  force: [String!]
+  """
+  For a small picture inside the admin: without the admin bar and the line that says it is a preview.
+  """
+  frame: Boolean
+  """Preset id, or the patch id for a patch."""
+  id: String!
+  """What to preview."""
+  kind: FlxSetupPresetKind!
+  """Mode for a preset (default: APPLY)."""
+  mode: FlxSetupPresetMode
+  """
+  What to do with each page of the preset; pages left out get what fits the site.
+  """
+  pages: [FlxSetupPresetPageInput!]
+  """Keys of the changes to show."""
+  selected: [String!]!
+  """
+  Fill empty organisation details with the ones of this site (its name, logo, menu links) instead of the examples of the preset.
+  """
+  siteData: Boolean
+  """Key of the page (a row with canPreview)."""
+  target: String!
+  """Update id when previewing an update."""
+  update: String
+  """Start of the preset; empty picks the one that fits."""
+  variant: String
+}
+
+"""The payload for the flxSetupPresetPreviewLink mutation."""
+type FlxSetupPresetPreviewLinkPayload {
+  """Address of the page after applying."""
+  after: String
+  """Address of the page now; empty when it does not exist yet."""
+  before: String
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
 }
 
 """Input for the flxSetupPresetRemove mutation."""
@@ -938,10 +1150,14 @@ type FlxSetupPresetRemovePayload {
   If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
   """
   clientMutationId: String
+  """Steps done."""
+  done: Int
   """
   Input problems to show next to the form fields. Empty when the mutation succeeded.
   """
   errors: [FlxUserError!]!
+  """All steps are done. When false, go on with flxSetupPresetContinue."""
+  finished: Boolean
   """Values changed by hand that were kept."""
   kept: Int
   """Result in one line."""
@@ -956,6 +1172,8 @@ type FlxSetupPresetRemovePayload {
   run: String
   """Values left alone because they changed later."""
   skipped: Int
+  """All steps of this change; 0 when it was done at once."""
+  total: Int
   """Values written."""
   written: Int
 }
@@ -968,6 +1186,8 @@ input FlxSetupPresetRequirementsInput {
   clientMutationId: String
   """Preset id."""
   id: String!
+  """Start of the preset; empty picks the one that fits."""
+  variant: String
 }
 
 """The payload for the flxSetupPresetRequirements mutation."""
@@ -1000,10 +1220,14 @@ type FlxSetupPresetRevertPayload {
   If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
   """
   clientMutationId: String
+  """Steps done."""
+  done: Int
   """
   Input problems to show next to the form fields. Empty when the mutation succeeded.
   """
   errors: [FlxUserError!]!
+  """All steps are done. When false, go on with flxSetupPresetContinue."""
+  finished: Boolean
   """Values changed by hand that were kept."""
   kept: Int
   """Result in one line."""
@@ -1018,12 +1242,16 @@ type FlxSetupPresetRevertPayload {
   run: String
   """Values left alone because they changed later."""
   skipped: Int
+  """All steps of this change; 0 when it was done at once."""
+  total: Int
   """Values written."""
   written: Int
 }
 
 """One change of a preview."""
 type FlxSetupPresetRow {
+  """flxSetupPresetPreviewLink shows it on the real site."""
+  canPreview: Boolean!
   """Second line: type, address or what the setting does."""
   detail: String!
   """Value after applying."""
@@ -1076,6 +1304,18 @@ type FlxSetupPresetSettingsSavePayload {
   mcpDirect: Boolean
 }
 
+"""A page of this site a page of the preset can go to."""
+type FlxSetupPresetSitePage {
+  """Page ID."""
+  id: Int!
+  """Address on the site."""
+  path: String!
+  """Status in WordPress (publish, draft…)."""
+  status: String!
+  """Title."""
+  title: String!
+}
+
 """What applying does to one value."""
 enum FlxSetupPresetStatus {
   """New: the site has nothing there."""
@@ -1098,6 +1338,22 @@ type FlxSetupPresetTools {
   mcpDirect: Boolean!
   """Parts to choose from."""
   sections: [FlxSetupPresetSection!]!
+}
+
+"""
+A change that was interrupted. Go on with it or undo it before anything else is applied.
+"""
+type FlxSetupPresetUnfinished {
+  """When it last wrote something, in the user&#039;s language."""
+  at: String!
+  """Steps done."""
+  done: Int!
+  """Id of the change."""
+  run: String!
+  """Preset, update or patch."""
+  title: String!
+  """All steps."""
+  total: Int!
 }
 
 """A pending update of an applied preset."""
@@ -1166,6 +1422,22 @@ enum FlxSetupPresetValueKind {
   IMAGE
   """Text, may have several lines."""
   TEXT
+}
+
+"""A start of a preset: the same look with the pages of one sector."""
+type FlxSetupPresetVariant {
+  """It needs plugins this user may not install."""
+  blocked: Boolean!
+  """What it sets up."""
+  description: String!
+  """Id of the start."""
+  id: String!
+  """
+  Plugins to install or activate first; empty when the user may not install plugins.
+  """
+  missingPlugins: [String!]!
+  """Name."""
+  name: String!
 }
 
 """A field of the organisation profile."""
@@ -2090,6 +2362,13 @@ extend type RootMutation {
     """Input for the flxSetupPresetApply mutation"""
     input: FlxSetupPresetApplyInput!
   ): FlxSetupPresetApplyPayload
+  """
+  Goes on with a change that needs several requests or that was interrupted. Repeat until finished is true.
+  """
+  flxSetupPresetContinue(
+    """Input for the flxSetupPresetContinue mutation"""
+    input: FlxSetupPresetContinueInput!
+  ): FlxSetupPresetContinuePayload
   """Adds a preset from its JSON to the list. Nothing is applied."""
   flxSetupPresetImport(
     """Input for the flxSetupPresetImport mutation"""
@@ -2101,7 +2380,14 @@ extend type RootMutation {
     input: FlxSetupPresetPatchRejectInput!
   ): FlxSetupPresetPatchRejectPayload
   """
-  Takes a preset back: values it wrote return to what they were, values changed by hand stay, pages it made become drafts.
+  Makes a link that shows a page the way applying would leave it. It works once, for an hour, and only for this user. The site does not change.
+  """
+  flxSetupPresetPreviewLink(
+    """Input for the flxSetupPresetPreviewLink mutation"""
+    input: FlxSetupPresetPreviewLinkInput!
+  ): FlxSetupPresetPreviewLinkPayload
+  """
+  Takes a preset back: values it wrote return to what they were, values changed by hand stay, pages it made go to the trash.
   """
   flxSetupPresetRemove(
     """Input for the flxSetupPresetRemove mutation"""
@@ -2276,10 +2562,20 @@ extend type RootQuery {
     kind: FlxSetupPresetKind!
     """Mode for a preset (default: APPLY)."""
     mode: FlxSetupPresetMode
+    """
+    What to do with each page of the preset; pages left out get what fits the site.
+    """
+    pages: [FlxSetupPresetPageInput!]
     """Also list the values that are already the same."""
     same: Boolean
+    """
+    Fill empty organisation details with the ones of this site (its name, logo, menu links) instead of the examples of the preset.
+    """
+    siteData: Boolean
     """Update id when previewing an update."""
     update: String
+    """Start of the preset; empty picks the one that fits."""
+    variant: String
   ): FlxSetupPresetPreview!
   """Export options and the setting for outside clients."""
   flxSetupPresetTools: FlxSetupPresetTools!

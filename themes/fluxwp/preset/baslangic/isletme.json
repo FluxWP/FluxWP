@@ -1,0 +1,312 @@
+[
+	{
+		"type": "page",
+		"key": "ana-sayfa",
+		"title": "Ana Sayfa",
+		"purpose": "home",
+		"template": "page-full",
+		"sections": [
+			{
+				"key": "karsilama",
+				"type": "hero",
+				"look": "split",
+				"tone": "base",
+				"data": {
+					"eyebrow": "Güvenilir hizmet",
+					"heading": "İşinizi zamanında ve sade biçimde çözüyoruz",
+					"intro": "Ne yaptığınızı ve kime yaptığınızı bir iki cümleyle anlatın. Bu metin bir örnektir.",
+					"link": { "page": "@page:iletisim", "label": "Teklif isteyin" },
+					"link2": { "page": "@page:hizmetler", "label": "Hizmetlerimiz" },
+					"image": "@media:ornek-2",
+					"side": "end"
+				}
+			},
+			{
+				"key": "hizmetler",
+				"type": "cards",
+				"look": "icon",
+				"tone": "soft",
+				"data": {
+					"heading": "Hizmetlerimiz",
+					"items": [
+						{
+							"icon": "messages-square",
+							"title": "Danışmanlık",
+							"text": "İhtiyacınızı dinler, size uygun yolu birlikte seçeriz.",
+							"link": { "page": "@page:hizmetler", "label": "Ayrıntılar" }
+						},
+						{
+							"icon": "wrench",
+							"title": "Uygulama",
+							"text": "İşi planlar, sorumlusunu belirler ve takvime uyarız.",
+							"link": { "page": "@page:hizmetler", "label": "Ayrıntılar" }
+						},
+						{
+							"icon": "headphones",
+							"title": "Destek",
+							"text": "İş bittikten sonra da sorularınıza cevap veririz.",
+							"link": { "page": "@page:hizmetler", "label": "Ayrıntılar" }
+						}
+					]
+				}
+			},
+			{
+				"key": "neden",
+				"type": "split",
+				"look": "image",
+				"tone": "base",
+				"data": {
+					"heading": "Neden bizimle çalışmalısınız",
+					"body": "Müşterinizin en çok sorduğu soruyu burada cevaplayın: sizi benzerlerinizden ayıran nedir?",
+					"points": [
+						{ "text": "Baştan yazılı ve net teklif" },
+						{ "text": "Tek bir muhatap" },
+						{ "text": "Söz verilen günde teslim" }
+					],
+					"link": { "page": "@page:hakkimizda", "label": "Bizi tanıyın" },
+					"image": "@media:ornek-5",
+					"side": "start"
+				}
+			},
+			{
+				"key": "surec",
+				"type": "steps",
+				"look": "row",
+				"tone": "soft",
+				"data": {
+					"heading": "Nasıl çalışıyoruz",
+					"items": [
+						{ "title": "Görüşme", "text": "İhtiyacınızı dinleriz." },
+						{ "title": "Teklif", "text": "Kapsamı, süreyi ve fiyatı yazarız." },
+						{ "title": "Uygulama", "text": "İşi birlikte belirlenen takvimle yaparız." },
+						{ "title": "Teslim", "text": "Sonucu gösterir, eksik varsa tamamlarız." }
+					]
+				}
+			},
+			{
+				"key": "yazilar",
+				"type": "posts",
+				"look": "grid",
+				"tone": "base",
+				"data": {
+					"heading": "Blog",
+					"query": { "type": "post", "count": 3, "order": "newest" },
+					"date": true,
+					"excerpt": true,
+					"link": { "page": "@page:blog", "label": "Bütün yazılar" }
+				}
+			},
+			{
+				"key": "cagri",
+				"type": "cta",
+				"look": "band",
+				"tone": "primary",
+				"data": {
+					"heading": "Projenizi konuşalım",
+					"intro": "Kısaca anlatın, size dönelim.",
+					"link": { "page": "@page:iletisim", "label": "Bize yazın" }
+				}
+			}
+		]
+	},
+	{
+		"type": "page",
+		"key": "hizmetler",
+		"title": "Hizmetler",
+		"template": "page-full",
+		"sections": [
+			{
+				"key": "baslik",
+				"type": "page-head",
+				"look": "band",
+				"tone": "soft",
+				"data": { "crumbs": true, "heading": "Hizmetler", "intro": "Size nasıl yardımcı olabileceğimiz." }
+			},
+			{
+				"key": "danismanlik",
+				"type": "split",
+				"look": "image",
+				"tone": "base",
+				"data": {
+					"heading": "Danışmanlık",
+					"body": "Bu hizmetin kime uygun olduğunu, neleri kapsadığını ve sonunda müşterinin eline ne geçtiğini yazın.",
+					"points": [
+						{ "text": "İhtiyaç görüşmesi" },
+						{ "text": "Yazılı öneri" }
+					],
+					"image": "@media:ornek-5",
+					"side": "end"
+				}
+			},
+			{
+				"key": "uygulama",
+				"type": "split",
+				"look": "image",
+				"tone": "soft",
+				"data": {
+					"heading": "Uygulama",
+					"body": "İşin adımlarını ve ne kadar sürdüğünü anlatın. Kapsam dışında kalanları da açıkça belirtin.",
+					"points": [
+						{ "text": "Belirlenmiş takvim" },
+						{ "text": "Düzenli bilgilendirme" }
+					],
+					"image": "@media:ornek-2",
+					"side": "start"
+				}
+			},
+			{
+				"key": "sorular",
+				"type": "faq",
+				"look": "plain",
+				"tone": "base",
+				"data": {
+					"heading": "Sık sorulanlar",
+					"items": [
+						{ "question": "Fiyat nasıl belirleniyor?", "answer": "Kapsamı birlikte netleştirir, işe başlamadan önce yazılı teklif veririz." },
+						{ "question": "Ne kadar sürer?", "answer": "İşin büyüklüğüne göre değişir; teklifte bitiş tarihini de yazarız." }
+					]
+				}
+			},
+			{
+				"key": "cagri",
+				"type": "cta",
+				"look": "box",
+				"tone": "soft",
+				"data": {
+					"heading": "Hangisi size uygun?",
+					"intro": "Emin değilseniz yazın, birlikte bakalım.",
+					"link": { "page": "@page:iletisim", "label": "Bize yazın" }
+				}
+			}
+		]
+	},
+	{
+		"type": "page",
+		"key": "hakkimizda",
+		"title": "Hakkımızda",
+		"purpose": "about",
+		"template": "page-full",
+		"sections": [
+			{
+				"key": "baslik",
+				"type": "page-head",
+				"look": "band",
+				"tone": "soft",
+				"data": { "crumbs": true, "heading": "Hakkımızda", "intro": "Kim olduğumuz ve işimize nasıl baktığımız." }
+			},
+			{
+				"key": "hikaye",
+				"type": "split",
+				"look": "image",
+				"tone": "base",
+				"data": { "heading": "Hikâyemiz", "body": "İşletmenizin nasıl kurulduğunu, ne iş yaptığınızı ve bugün kimlere hizmet verdiğinizi anlatın.", "image": "@media:ornek-4", "side": "end" }
+			},
+			{
+				"key": "ilkeler",
+				"type": "list",
+				"look": "icon",
+				"tone": "soft",
+				"data": {
+					"heading": "Nasıl çalışırız",
+					"items": [
+						{ "icon": "message-circle", "title": "Açık iletişim", "text": "Ne yaptığımızı ve neden yaptığımızı anlatırız." },
+						{ "icon": "calendar-check", "title": "Söz", "text": "Veremeyeceğimiz tarihi söylemeyiz." },
+						{ "icon": "sparkles", "title": "Özen", "text": "Küçük işe de büyük iş gibi bakarız." }
+					]
+				}
+			},
+			{
+				"key": "kunye",
+				"type": "facts",
+				"look": "table",
+				"tone": "base",
+				"data": {
+					"heading": "Şirket bilgileri",
+					"fields": [ "legal_name", "founded", "tax_office", "tax_no", "address" ]
+				}
+			},
+			{
+				"key": "cagri",
+				"type": "cta",
+				"look": "band",
+				"tone": "primary",
+				"data": {
+					"heading": "Tanışalım",
+					"link": { "page": "@page:iletisim", "label": "Bize yazın" }
+				}
+			}
+		]
+	},
+	{
+		"type": "page",
+		"key": "iletisim",
+		"title": "İletişim",
+		"purpose": "contact",
+		"template": "page-full",
+		"sections": [
+			{
+				"key": "baslik",
+				"type": "page-head",
+				"look": "band",
+				"tone": "soft",
+				"data": { "crumbs": true, "heading": "Bize yazın", "intro": "Sorunuz, teklif isteğiniz ya da randevu için bize ulaşın." }
+			},
+			{
+				"key": "iletisim",
+				"type": "contact",
+				"look": "split",
+				"tone": "base",
+				"data": {
+					"heading": "İletişim bilgileri",
+					"intro": "En hızlı cevabı e-posta ile alırsınız.",
+					"fields": [ "address", "phone", "whatsapp", "email" ]
+				}
+			},
+			{
+				"key": "sorular",
+				"type": "faq",
+				"look": "plain",
+				"tone": "soft",
+				"data": {
+					"heading": "Yazmadan önce",
+					"items": [
+						{ "question": "Teklif için ne yazmalıyım?", "answer": "Ne istediğinizi, varsa tarihinizi ve size nasıl ulaşacağımızı yazmanız yeterli." },
+						{ "question": "Ne zaman dönersiniz?", "answer": "İş günlerinde kısa sürede cevap veririz." }
+					]
+				}
+			}
+		]
+	},
+	{ "type": "page", "key": "blog", "title": "Blog", "purpose": "blog", "body": "" },
+	{
+		"type": "post",
+		"key": "hos-geldiniz",
+		"title": "Yeni sitemiz yayında",
+		"excerpt": "İşimizle ilgili yazıları artık buradan paylaşacağız.",
+		"sections": [
+			{
+				"key": "yazi",
+				"type": "text",
+				"look": "narrow",
+				"tone": "base",
+				"data": {
+					"items": [
+						{ "body": "İşimizle ilgili kısa ve işe yarar yazıları artık buradan paylaşacağız. Bu yazı bir örnektir; ilk yazınızı ekleyince silebilirsiniz." }
+					]
+				}
+			}
+		]
+	},
+	{
+		"type": "navigation",
+		"key": "ana-menu",
+		"title": "Ana menü",
+		"items": [
+			{ "label": "Ana Sayfa", "page": "@page:ana-sayfa" },
+			{ "label": "Hizmetler", "page": "@page:hizmetler" },
+			{ "label": "Hakkımızda", "page": "@page:hakkimizda" },
+			{ "label": "Blog", "page": "@page:blog" },
+			{ "label": "İletişim", "page": "@page:iletisim" }
+		]
+	}
+]
