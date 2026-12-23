@@ -11,6 +11,7 @@ on:
       - 'themes/**.php'
       - 'tools/brand/**.php'
       - 'tools/phpstan/**'
+      - 'tools/lazy/**'
       - 'tools/tests/admin-functions.php'
       - '.github/workflows/phpstan.yml'
   push:
@@ -20,6 +21,7 @@ on:
       - 'themes/**.php'
       - 'tools/brand/**.php'
       - 'tools/phpstan/**'
+      - 'tools/lazy/**'
   workflow_dispatch:
 
 permissions:
@@ -52,6 +54,10 @@ jobs:
       - name: Hooks name a method or function that exists
         if: matrix.config == 'legacy'
         run: php tools/tests/hook-callbacks.php
+      # plugins/*/includes/flx-autoload.php is generated: which file each class and lazy hook lives in.
+      - name: Class maps are up to date
+        if: matrix.config == 'legacy'
+        run: php -d memory_limit=1G tools/lazy/build.php --check
       - name: Install PHPStan
         working-directory: tools/phpstan
         run: composer install --no-interaction --no-progress
