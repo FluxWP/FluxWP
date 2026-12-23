@@ -584,7 +584,7 @@ function FunnelPanel({ d, filter, onRc }: { d: Report; filter: FlxAnalyticsFilte
                   </TableCell>
                   {g.counts.map((c, i) => (
                     <TableCell key={i} className="flxpt-num flxpt-tabular">
-                      <span className="flxan-heat" style={cssVar({ '--share': (6 + (g.counts[0] ? c / g.counts[0] : 0) * 30).toFixed(1) + '%' })}>
+                      <span className="flxan-heat" style={cssVar({ '--share': (6 + (g.counts[0] ? c / g.counts[0] : 0) * 25).toFixed(1) + '%' })}>
                         {n(c)}
                       </span>
                     </TableCell>

@@ -34,6 +34,8 @@
 .flxan-share{position:relative;display:flex;align-items:center;flex:1;min-width:0;min-height:26px;padding:2px 8px}
 .flxan-share::before{content:"";position:absolute;inset-block:0;inset-inline-start:0;width:var(--share);border-radius:var(--flux-radius-sm,6px);background:var(--chart-share)}
 .flxan-share>span{position:relative;min-width:0}
+/* Small words on the share bar and on a lit box: the plain text colour, the quiet one is too faint there. */
+.flxan-app .flxan-share small,.flxan-app .flxan-node:is(:hover,:active,:focus-visible)>small{color:var(--flux-text)}
 .flxan-app .cn-button.flxan-go{display:inline;height:auto;padding:0;color:var(--flux-text);font-size:inherit;font-weight:500;text-align:start;white-space:normal}
 .flxan-app .cn-button.flxan-go:hover{color:var(--flux-link-hover)}
 .flxan-app .flxan-open{cursor:pointer}

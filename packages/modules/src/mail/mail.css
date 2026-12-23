@@ -43,6 +43,7 @@
 .flxmail-server__head>.flxpt-cell{flex:1 1 180px}
 .flxmail-server>.flxmail-list{padding-inline:12px}
 .flxmail-app .flxmail-sender .cn-stat-value{font-size:15px}
+.flxmail-app .flxmail-sender:active .cn-stat-note{color:var(--flux-text)}
 /* The whole row opens the message; the button in it is what the keyboard reaches. */
 .flxmail-app .flxmail-clickable{position:relative;cursor:pointer}
 .flxmail-app .flxmail-open::after{content:"";position:absolute;inset:0}
