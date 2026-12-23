@@ -179,6 +179,9 @@ final class FLXB_Admin_Partners_Service {
 	 * @return array<string,mixed>
 	 */
 	public static function settlement( string $kind, string $period, int $pid ): array {
+		if ( ! class_exists( 'FLXB_Page_Track' ) ) {
+			require_once dirname( __DIR__ ) . '/admin/class-flxb-admin.php';
+		}
 		$kind    = 'source' === $kind ? 'source' : 'service';
 		$service = 'service' === $kind;
 		$period  = self::period( $period );

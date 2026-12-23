@@ -1247,6 +1247,7 @@ final class FLXB_Admin_Detail_Service {
 		if ( ! is_user_logged_in() ) {
 			return false;
 		}
+		self::boot();
 		$clean = static fn( array $l ): array => array_slice( array_values( array_unique( array_filter( array_map( static fn( $v ): string => self::s( FLXB_Boxes::key( $v ) ), $l ) ) ) ), 0, 60 );
 		$all   = get_user_meta( get_current_user_id(), FLXB_Boxes::META, true );
 		$all   = is_array( $all ) ? $all : array();
