@@ -691,6 +691,7 @@ function flxai_skill_zip( array $s ) {
 	if ( ! class_exists( 'ZipArchive' ) ) {
 		return new WP_Error( 'flxai_zip', __( 'The zip PHP extension is not available on this server.', 'flx-ai' ) );
 	}
+	require_once ABSPATH . 'wp-admin/includes/file.php'; // wp_tempnam(): only the panel's own pages load it.
 	$tmp = wp_tempnam( $s['slug'] . '.zip' );
 	$zip = new ZipArchive();
 	if ( true !== $zip->open( $tmp, ZipArchive::OVERWRITE ) ) {

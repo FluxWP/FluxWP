@@ -722,6 +722,7 @@ function flxc_sq_file_load( array $h, $chat ) {
 		if ( ! $b64 ) {
 			return new WP_Error( 'flxc_sq', 'Test dosyasının süresi doldu; yeniden ekleyin.' );
 		}
+		require_once ABSPATH . 'wp-admin/includes/file.php'; // wp_tempnam(): only the panel's own pages load it.
 		$tmp = wp_tempnam( 'flxc-sq' );
 		file_put_contents( $tmp, base64_decode( $b64 ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions
 		$r = flxc_sq_parse( $tmp, (string) $h['name'] );
@@ -1167,6 +1168,7 @@ function flxc_sq_xlsx( array $head, array $rows, $sheet = 'Rapor' ) {
 		}
 		$xml .= '</row>';
 	}
+	require_once ABSPATH . 'wp-admin/includes/file.php'; // wp_tempnam(): only the panel's own pages load it.
 	$tmp = wp_tempnam( 'flxc-sq.xlsx' );
 	$zip = new ZipArchive();
 	if ( true !== $zip->open( $tmp, ZipArchive::OVERWRITE ) ) {
@@ -1553,6 +1555,7 @@ function flxc_sq_flush_ctx( $chat, array $ctx ) {
 			continue;
 		}
 		$bin = base64_decode( $dm[1], true );
+		require_once ABSPATH . 'wp-admin/includes/file.php'; // wp_tempnam(): only the panel's own pages load it.
 		$tmp = false !== $bin ? wp_tempnam( sanitize_file_name( (string) $f['name'] ) ) : '';
 		if ( ! $tmp || false === file_put_contents( $tmp, $bin ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions
 			continue;

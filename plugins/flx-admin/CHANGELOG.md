@@ -19,6 +19,7 @@
 - Kullanıcılar ekranı telefon alanının dosyasını beklemeden açılır.
 - Giriş, profil, eklenti ayrıntısı ve uygulama değiştirici de aynı renk ve odak kurallarına uyar.
 - Sayfalar daha az iş yükler: ayarlar tek sorguda okunur, eklentinin dosyaları her açılışta yeniden taranmaz, ekranın verisi yalnız gereken GraphQL şemasıyla hazırlanır (Flux GraphQL 0.10.0 ile).
+- **"Kullanıcıları indir" ve içe aktarma şablonu yeniden çalışıyor**; Excel dosyası hazırlanırken sunucu hatası oluşuyordu.
 
 ## 1.23.5
 
