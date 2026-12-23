@@ -3933,8 +3933,8 @@ msgstr "部分"
 msgid "Subheading"
 msgstr "小标题"
 
-msgid "An empty line starts a new paragraph. Lines starting with \"- \" make a list."
-msgstr "空行开始新段落。以 \"- \" 开头的行会成为列表。"
+msgid "An empty line starts a new paragraph. Lines starting with \"- \" make a list, lines like \"| a | b |\" a table."
+msgstr "空行开始新段落。以 \"- \" 开头的行会成为列表，形如 \"| a | b |\" 的行会成为表格。"
 
 msgid "Link below the text"
 msgstr "文字下方的链接"

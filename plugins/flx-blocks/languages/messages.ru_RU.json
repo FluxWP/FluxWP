@@ -1309,7 +1309,7 @@
     "Parts": "Части",
     "Part": "Часть",
     "Subheading": "Подзаголовок",
-    "An empty line starts a new paragraph. Lines starting with \"- \" make a list.": "Пустая строка начинает новый абзац. Строки, начинающиеся с \"- \", становятся списком.",
+    "An empty line starts a new paragraph. Lines starting with \"- \" make a list, lines like \"| a | b |\" a table.": "Пустая строка начинает новый абзац. Строки, начинающиеся с \"- \", становятся списком, строки вида \"| a | b |\" — таблицей.",
     "Link below the text": "Ссылка под текстом",
     "Last changed": "Последнее изменение",
     "A date, as visitors should read it.": "Дата в том виде, в каком её прочтёт посетитель.",

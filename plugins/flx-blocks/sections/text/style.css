@@ -13,6 +13,10 @@
 .flx-text__toc a{display:inline-block;padding-block:.6rem;line-height:1.35;text-decoration:none}
 .flx-text__toc a:hover{text-decoration:underline}
 .flx-s-text.flx-look-legal .flx-text__part{scroll-margin-block-start:7rem}
+.flx-prose__table{overflow-x:auto}
+.flx-prose__table table{width:100%;min-width:calc(var(--_n)*8.5rem);border-collapse:collapse;line-height:1.5}
+.flx-prose__table :is(th,td){padding:.75rem 1rem .75rem 0;border:0;border-block-end:1px solid var(--s-line);text-align:start;vertical-align:top}
+.flx-prose__table th{border-block-end:2px solid var(--s-head);color:var(--s-head);font-weight:700}
 @media (min-width:960px){
 	.flx-s-text.flx-look-wide .flx-s__in{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(2.5rem,6vw,6rem)}
 	.flx-s-text.flx-look-wide .flx-s__head{margin:0}
