@@ -7,11 +7,12 @@ import { keepPreviousData, useQueryClient } from '@tanstack/react-query';
 import { flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
 import { FlxDonateDashboard, FlxDonateTypes, FlxDonationTypeMove, FlxDonationTypeSamples, FlxDonationTypeSetStatus } from '@fluxwp/graphql/operations';
 import type { FlxDonateTypesQuery, FlxDonationTypeStatus } from '@fluxwp/graphql/types';
-import { Check, Loading, Screen } from '@fluxwp/ui';
-import { Badge, Button, Card, CardDescription, Label, SelectField, SelectOption, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@fluxwp/ui/reui';
+import { Check, DataTable, Loading, Screen, type DataTableColumn } from '@fluxwp/ui';
+import { Badge, Button, Progress, Segmented, SelectField, SelectOption } from '@fluxwp/ui/reui';
+import { Archive, ChevronDown, ChevronUp, Flag, Undo2 } from 'lucide-react';
 import { useHost } from '../host';
-import { donationBadgeVariant, Go, Ico, useDonate } from './shared';
-import { Failed } from './Subscriptions';
+import { EmptyBox, Section } from '../parts';
+import { Failed, Go, Ico, Pill, useDonate } from './shared';
 
 type Row = FlxDonateTypesQuery['flxDonationTypeAdminList']['items'][number];
 type Res = { message?: string | null; errors?: { message: string }[] | null } | null | undefined;
@@ -68,12 +69,122 @@ export function Types({ query, notice }: { query: string; notice: ReactNode }) {
   const order = !!d?.canManage && !archived && show === 'all';
   const dates = shown.some((r) => !r.openEnded);
   const forms = shown.some((r) => r.forms);
-  const seg = (on: boolean, label: string, n: number | null, go: () => void) => (
-    <Button variant="ghost" size="sm" type="button" className={on ? 'is-on' : ''} aria-pressed={on} onClick={go}>
+  type View = 'all' | 'open' | 'closed' | 'archived';
+  const view: View = archived ? 'archived' : show;
+  const seen = (label: string, n: number) => (
+    <>
       {label}
-      {n !== null ? <span className="flxdn-seg__n">{n}</span> : null}
-    </Button>
+      {archived || !d ? null : <small>{n}</small>}
+    </>
   );
+  const manage = !!d?.canManage;
+  const columns: DataTableColumn<Row>[] = [
+    {
+      id: 'type',
+      label: t('Donation type'),
+      render: (r) => (
+        <div className="flxdn-typecell">
+          {order ? (
+            <span className="flxdn-order">
+              <Button variant="ghost" size="icon-xs" type="button" disabled={busy || r === shown[0]} onClick={() => move.mutate({ id: r.databaseId, up: true })} title={t('Move up')} aria-label={t('Move up') + ' · ' + r.title}>
+                <ChevronUp aria-hidden="true" />
+              </Button>
+              <Button variant="ghost" size="icon-xs" type="button" disabled={busy || r === shown[shown.length - 1]} onClick={() => move.mutate({ id: r.databaseId, up: false })} title={t('Move down')} aria-label={t('Move down') + ' · ' + r.title}>
+                <ChevronDown aria-hidden="true" />
+              </Button>
+            </span>
+          ) : null}
+          <span className="flxdn-thumb" aria-hidden="true">
+            {r.imageUrl ? <img alt="" src={r.imageUrl} loading="lazy" /> : (r.title.trim()[0] ?? '·').toLocaleUpperCase()}
+          </span>
+          <span className="flxpt-cell">
+            {r.editUrl ? <Go href={r.editUrl}>{r.title}</Go> : <strong>{r.title}</strong>}
+            <small>{r.category}</small>
+          </span>
+        </div>
+      ),
+    },
+    {
+      id: 'prices',
+      label: t('Prices'),
+      className: 'flxpt-block',
+      render: (r) =>
+        r.priceChips.length ? (
+          <span className="flxdn-chips">
+            {r.priceChips.map((c, i) => (
+              <Badge key={i} variant={c.muted ? 'outline' : 'secondary'} className="flxdn-price">
+                <span>{c.labels}</span>
+                {c.amount ? <b>{c.amount}</b> : null}
+              </Badge>
+            ))}
+          </span>
+        ) : (
+          '—'
+        ),
+    },
+    {
+      id: 'raised',
+      label: t('Raised'),
+      className: 'flxpt-num',
+      render: (r) => (
+        <Go className="flxdn-raised" href={r.listUrl}>
+          {r.hasGoal ? (
+            <>
+              <Progress value={Math.min(100, Math.round(r.percent))} aria-label={t('Raised')} />
+              <small>{r.progress}</small>
+            </>
+          ) : (
+            <>
+              <strong className="flxpt-amount">{r.progress}</strong>
+              <small>{r.donors}</small>
+            </>
+          )}
+        </Go>
+      ),
+    },
+    ...(dates ? [{ id: 'dates', label: t('Dates'), render: (r: Row) => (r.openEnded ? '—' : r.dates) }] : []),
+    ...(forms ? [{ id: 'forms', label: t('Forms'), render: (r: Row) => r.forms || '—' }] : []),
+    {
+      id: 'state',
+      label: t('Status'),
+      render: (r) => {
+        const open = r.status === 'ACTIVE';
+        return manage && r.status !== 'ARCHIVED' ? (
+          <Check switch checked={open} disabled={busy} aria-label={open ? t('Close') : t('Open')} onChange={(on: boolean) => status.mutate({ id: r.databaseId, status: (on ? 'ACTIVE' : 'CLOSED') as FlxDonationTypeStatus })}>
+            {r.stateLabel}
+          </Check>
+        ) : (
+          <Pill tone={r.tone}>{r.stateLabel}</Pill>
+        );
+      },
+    },
+  ];
+  if (manage) {
+    columns.push({
+      id: 'actions',
+      label: t('Actions'),
+      locked: true,
+      render: (r) => (
+        <div className="flxpt-row is-tight is-end">
+          {r.editUrl ? (
+            <Button variant="outline" size="sm" asChild>
+              <Go href={r.editUrl}>{t('Edit')}</Go>
+            </Button>
+          ) : null}
+          {r.status === 'ARCHIVED' ? (
+            <Button variant="outline" size="sm" type="button" disabled={busy} onClick={() => status.mutate({ id: r.databaseId, status: 'CLOSED' as FlxDonationTypeStatus })}>
+              <Undo2 aria-hidden="true" />
+              {t('Restore')}
+            </Button>
+          ) : (
+            <Button variant="ghost" size="icon-sm" type="button" disabled={busy} onClick={() => status.mutate({ id: r.databaseId, status: 'ARCHIVED' as FlxDonationTypeStatus })} title={t('Archive')} aria-label={t('Archive') + ' · ' + r.title}>
+              <Archive aria-hidden="true" />
+            </Button>
+          )}
+        </div>
+      ),
+    });
+  }
 
   return (
     <Screen
@@ -85,201 +196,46 @@ export function Types({ query, notice }: { query: string; notice: ReactNode }) {
       actions={actions}
       notice={notice}
     >
-      <div className="flxdn-filters">
-        <div className="flxdn-seg" role="group" aria-label={t('View')}>
-          {seg(!archived && show === 'all', t('All'), archived || !d ? null : all.length, () => (setArchived(false), setShow('all')))}
-          {seg(!archived && show === 'open', t('Open'), archived || !d ? null : count('ACTIVE'), () => (setArchived(false), setShow('open')))}
-          {seg(!archived && show === 'closed', t('Closed'), archived || !d ? null : count('CLOSED'), () => (setArchived(false), setShow('closed')))}
-          {seg(archived, t('Archive'), null, () => setArchived(true))}
-        </div>
-      </div>
-      <Card aria-busy={q.isFetching || busy} className={'flxdn-panel' + ((q.isFetching && d) || busy ? ' is-busy' : '')}>
-        {!d ? (
-          q.isError ? (
-            <Failed retry={() => void q.refetch()} />
-          ) : (
-            <Loading />
-          )
-        ) : !shown.length ? (
-          <div className="flxdn-emptystate">
-            <Ico name="flag" size={32} />
-            <h2>{archived ? t('The archive is empty') : all.length ? t('No donation types in this view') : t('No donation types yet')}</h2>
-            {!archived && !all.length ? <p>{t('Create a type such as a general donation, a sapling or a kurban share, set its prices, and link the forms that collect for it.')}</p> : null}
-          </div>
-        ) : (
-          <div className="flxdn-tablewrap">
-            <Table className="flxdn-table flxdn-table--types">
-              <TableHeader>
-                <TableRow>
-                  {order ? (
-                    <TableHead scope="col" className="flxdn-order">
-                      <span className="screen-reader-text">{t('Order')}</span>
-                    </TableHead>
-                  ) : null}
-                  <TableHead scope="col">{t('Donation type')}</TableHead>
-                  <TableHead scope="col">{t('Prices')}</TableHead>
-                  <TableHead scope="col" className="num">{t('Raised')}</TableHead>
-                  {dates ? <TableHead scope="col">{t('Dates')}</TableHead> : null}
-                  {forms ? <TableHead scope="col">{t('Forms')}</TableHead> : null}
-                  <TableHead scope="col">{t('Status')}</TableHead>
-                  {d.canManage ? (
-                    <TableHead scope="col">
-                      <span className="screen-reader-text">{t('Actions')}</span>
-                    </TableHead>
-                  ) : null}
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {shown.map((r, i) => (
-                  <TypeRow
-                    key={r.databaseId}
-                    r={r}
-                    order={order}
-                    dates={dates}
-                    forms={forms}
-                    manage={d.canManage}
-                    first={i === 0}
-                    last={i === shown.length - 1}
-                    busy={busy}
-                    onMove={(up) => move.mutate({ id: r.databaseId, up })}
-                    onStatus={(s) => status.mutate({ id: r.databaseId, status: s })}
-                  />
-                ))}
-              </TableBody>
-            </Table>
-          </div>
-        )}
-      </Card>
+      <Segmented<View>
+        value={view}
+        onValueChange={(v) => {
+          setArchived(v === 'archived');
+          if (v !== 'archived') setShow(v);
+        }}
+        options={[
+          { value: 'all', label: seen(t('All'), all.length) },
+          { value: 'open', label: seen(t('Open'), count('ACTIVE')) },
+          { value: 'closed', label: seen(t('Closed'), count('CLOSED')) },
+          { value: 'archived', label: t('Archive') },
+        ]}
+        aria-label={t('View')}
+      />
+      <DataTable
+        id="flxb-types"
+        label={t('Donation types and campaigns')}
+        rows={shown}
+        rowId={(r) => String(r.databaseId)}
+        columns={columns}
+        busy={q.isFetching || busy}
+        rowClassName={(r) => (r.status === 'ACTIVE' ? '' : 'is-off')}
+        status={
+          !d ? (
+            q.isError ? (
+              <Failed retry={() => void q.refetch()} />
+            ) : (
+              <Loading />
+            )
+          ) : !shown.length ? (
+            <EmptyBox
+              icon={Flag}
+              title={archived ? t('The archive is empty') : all.length ? t('No donation types in this view') : t('No donation types yet')}
+              body={!archived && !all.length ? t('Create a type such as a general donation, a sapling or a kurban share, set its prices, and link the forms that collect for it.') : ''}
+            />
+          ) : undefined
+        }
+      />
       {d?.canManage && !archived && d.samples.length ? <Samples samples={d.samples} onDone={done} onFail={fail} /> : null}
     </Screen>
-  );
-}
-
-function TypeRow({
-  r,
-  order,
-  dates,
-  forms,
-  manage,
-  first,
-  last,
-  busy,
-  onMove,
-  onStatus,
-}: {
-  r: Row;
-  order: boolean;
-  dates: boolean;
-  forms: boolean;
-  manage: boolean;
-  first: boolean;
-  last: boolean;
-  busy: boolean;
-  onMove: (up: boolean) => void;
-  onStatus: (s: FlxDonationTypeStatus) => void;
-}) {
-  const { t } = useDonate();
-  const open = r.status === 'ACTIVE';
-  const archived = r.status === 'ARCHIVED';
-  return (
-    <TableRow className={open ? 'is-open' : 'is-closed'}>
-      {order ? (
-        <TableCell className="flxdn-order">
-          <span className="flxdn-orderbtns">
-            <Button variant="ghost" size="icon" type="button" className="flxdn-iconbtn" disabled={busy || first} onClick={() => onMove(true)} title={t('Move up')}>
-              <Ico name="up" size={14} />
-              <span className="screen-reader-text">{t('Move up')}</span>
-            </Button>
-            <Button variant="ghost" size="icon" type="button" className="flxdn-iconbtn" disabled={busy || last} onClick={() => onMove(false)} title={t('Move down')}>
-              <Ico name="down" size={14} />
-              <span className="screen-reader-text">{t('Move down')}</span>
-            </Button>
-          </span>
-        </TableCell>
-      ) : null}
-      <TableCell className="flxdn-col-main">
-        <div className="flxdn-typecell">
-          <span className="flxdn-typethumb" aria-hidden="true">
-            {r.imageUrl ? <img alt="" src={r.imageUrl} loading="lazy" /> : (r.title.trim()[0] ?? '·').toLocaleUpperCase()}
-          </span>
-          <span className="flxdn-typecell__txt">
-            {r.editUrl ? <Go href={r.editUrl}>{r.title}</Go> : <strong>{r.title}</strong>}
-            <span className="flxdn-sub2">{r.category}</span>
-          </span>
-        </div>
-      </TableCell>
-      <TableCell className="flxdn-c-prices" data-label={t('Prices')}>
-        <span className="flxdn-pricechips">
-          {r.priceChips.length ? (
-            r.priceChips.map((c, i) => (
-              <span key={i} className={'flxdn-pricechip' + (c.muted ? ' is-muted' : '')}>
-                <span className="flxdn-pricechip__l">{c.labels}</span>
-                {c.amount ? <b>{c.amount}</b> : null}
-              </span>
-            ))
-          ) : (
-            <span className="flxdn-muted">—</span>
-          )}
-        </span>
-      </TableCell>
-      <TableCell className="flxdn-c-raised num" data-label={t('Raised')}>
-        <Go className="flxdn-raised" href={r.listUrl}>
-          {r.hasGoal ? (
-            <>
-              <span className="flxdn-progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(r.percent)}>
-                <span style={{ width: Math.min(100, r.percent) + '%' }} />
-              </span>
-              <small>{r.progress}</small>
-            </>
-          ) : (
-            <>
-              <strong>{r.progress}</strong>
-              <small>{r.donors}</small>
-            </>
-          )}
-        </Go>
-      </TableCell>
-      {dates ? (
-        <TableCell className="flxdn-col-date" data-label={t('Dates')}>
-          <span>{r.openEnded ? '—' : r.dates}</span>
-        </TableCell>
-      ) : null}
-      {forms ? (
-        <TableCell className="flxdn-c-forms" data-label={t('Forms')}>
-          <span>{r.forms || '—'}</span>
-        </TableCell>
-      ) : null}
-      <TableCell className="flxdn-c-state" data-label={t('Status')}>
-        {manage && !archived ? (
-          <Check switch className="flxdn-stateswitch" checked={open} disabled={busy} aria-label={open ? t('Close') : t('Open')} onChange={(on: boolean) => onStatus(on ? 'ACTIVE' : 'CLOSED')}>
-            <span className={'flxdn-state' + (open ? ' flxdn-state--' + r.tone.toLowerCase() : '')}>{r.stateLabel}</span>
-          </Check>
-        ) : (
-          <Badge variant={donationBadgeVariant(r.tone)} radius="full">{r.stateLabel}</Badge>
-        )}
-      </TableCell>
-      {manage ? (
-        <TableCell className="flxdn-col-act">
-          <div className="flxdn-actions">
-            {r.editUrl ? (
-              <Button variant="outline" size="sm" asChild>
-                <Go href={r.editUrl}>{t('Edit')}</Go>
-              </Button>
-            ) : null}
-            {archived ? (
-              <Button variant="outline" size="sm" type="button" disabled={busy} onClick={() => onStatus('CLOSED')}>
-                <Ico name="undo" size={14} />
-                {t('Restore')}
-              </Button>
-            ) : (
-              <Button variant="ghost" size="icon" type="button" className="flxdn-iconbtn flxdn-iconbtn--lg" disabled={busy} onClick={() => onStatus('ARCHIVED')} title={t('Archive')} aria-label={t('Archive')}>
-                <Ico name="archive" size={15} />
-              </Button>
-            )}
-          </div>
-        </TableCell>
-      ) : null}
-    </TableRow>
   );
 }
 
@@ -292,14 +248,9 @@ function Samples({ samples, onDone, onFail }: { samples: { value: string; label:
     if (key) load.mutate({ key });
   };
   return (
-    <details className="flxdn-card flxdn-card--samples">
-      <summary className="flxdn-card__title">{t('Load sample types')}</summary>
-      <CardDescription className="flxdn-card__hint">{t('Adds ready-made types and categories that you can edit. Types whose sample price is 0 start closed until you set their prices.')}</CardDescription>
-      <form className="flxdn-filters flxdn-filters--flat" onSubmit={submit}>
-        <Label className="screen-reader-text" htmlFor="flxdn-sample">
-          {t('Sample set')}
-        </Label>
-        <SelectField id="flxdn-sample" value={key} onValueChange={setKey}>
+    <Section title={t('Load sample types')} description={t('Adds ready-made types and categories that you can edit. Types whose sample price is 0 start closed until you set their prices.')}>
+      <form className="flxpt-row" onSubmit={submit}>
+        <SelectField value={key} onValueChange={setKey} aria-label={t('Sample set')} className="flxdn-pick">
           {samples.map((s) => (
             <SelectOption key={s.value} value={s.value}>
               {s.label}
@@ -311,6 +262,6 @@ function Samples({ samples, onDone, onFail }: { samples: { value: string; label:
           {t('Load')}
         </Button>
       </form>
-    </details>
+    </Section>
   );
 }

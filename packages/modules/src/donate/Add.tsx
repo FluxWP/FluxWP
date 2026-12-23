@@ -6,11 +6,12 @@ import { useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react
 import { useFlxMutation, useFlxQuery } from '@fluxwp/graphql/react';
 import { FlxDonateAdd, FlxDonationAdd, FlxDonationRequest } from '@fluxwp/graphql/operations';
 import type { FlxDonateAddQuery } from '@fluxwp/graphql/types';
-import { Check, DatePicker, Loading, Screen } from '@fluxwp/ui';
-import { Button, Card, CardHeader, CardTitle, Input, Label, SelectField, SelectOption, Textarea } from '@fluxwp/ui/reui';
+import { Check, DatePicker, Loading, PhoneField, readPhone, Screen } from '@fluxwp/ui';
+import { Badge, Button, Field, Input, Segmented, SelectField, SelectOption, Textarea } from '@fluxwp/ui/reui';
+import { Minus, Plus, X } from 'lucide-react';
 import { useHost } from '../host';
-import { useBackButton, useDonate } from './shared';
-import { Failed } from './Subscriptions';
+import { EmptyBox, Note, Section } from '../parts';
+import { Failed, useBackButton, useDonate } from './shared';
 
 type F = NonNullable<FlxDonateAddQuery['flxDonationAddForm']>;
 type T = F['types'][number];
@@ -58,64 +59,31 @@ function useMoney(lang: string) {
   }, [lang]);
 }
 
-/**
- * The flx-brand phone widget (flx_phone_field): phone.js turns it into a country picker and keeps the E.164
- * number in the hidden input. Without the script the visible input is a plain phone field.
- */
+/** A phone field of a form with several: `k` finds its number again when the form is sent. */
 export function Phone({ id, k, value, label, placeholder, onType }: { id?: string; k: string; value?: string; label: string; placeholder?: string; onType?: (v: string) => void }) {
   const { t } = useDonate();
   return (
-    <div className="flx-ph" data-flx-phone="" data-flxdn-phone={k} data-placeholder={placeholder ? '' : undefined} onInput={(e) => onType?.((e.target as HTMLInputElement).value)}>
-      <Button variant="ghost" size="sm" type="button" className="flx-ph__cc" aria-haspopup="listbox" aria-expanded="false" aria-label={t('Country')}>
-        <span className="flx-ph__flag" aria-hidden="true" />
-        <span className="flx-ph__dial" />
-        <svg className="flx-ph__chev" viewBox="0 0 12 12" aria-hidden="true">
-          <path d="M3 4.5l3 3 3-3" />
-        </svg>
-      </Button>
-      <span className="flx-ph__box">
-        <Input type="tel" className="flx-ph__num" id={id} defaultValue={value} inputMode="tel" autoComplete="tel-national" aria-label={label} placeholder={placeholder} maxLength={32} />
-        <span className="flx-ph__state" aria-hidden="true" />
-      </span>
-      <input type="hidden" className="flx-ph__val" defaultValue={value} />
+    <div data-flxdn-phone={k} onInput={(e) => onType?.((e.target as HTMLInputElement).value)}>
+      <PhoneField id={id} value={value} label={label} placeholder={placeholder} country={t('Country')} />
     </div>
   );
 }
 
 /** The number of a phone field: the widget's E.164 value, or what was typed without the widget. */
-export function phoneOf(root: HTMLElement | null, k: string): string {
-  const el = root?.querySelector<HTMLElement>(`[data-flxdn-phone="${k}"]`);
-  if (!el) return '';
-  const num = el.querySelector<HTMLInputElement>('.flx-ph__num')?.value.trim() ?? '';
-  const val = el.querySelector<HTMLInputElement>('.flx-ph__val')?.value.trim() ?? '';
-  return el.hasAttribute('data-flx-phone-on') ? val || num : num;
-}
+export const phoneOf = (root: HTMLElement | null, k: string): string => readPhone(root?.querySelector<HTMLElement>(`[data-flxdn-phone="${k}"] .flx-ph`) ?? null).value;
 
-function Stepper({ id, value, onChange }: { id: string; value: number; onChange: (n: number) => void }) {
+function Stepper({ id, value, onChange }: { id?: string; value: number; onChange: (n: number) => void }) {
   const { t } = useDonate();
   const set = (n: number) => onChange(Math.min(1000, Math.max(1, n || 1)));
   return (
     <div className="flxdn-stepper">
-      <Button variant="ghost" size="icon" type="button" className="flxdn-stepper__btn" data-flxb-step="-1" aria-label={t('Decrease')} onClick={() => set(value - 1)}>
-        −
+      <Button variant="outline" size="icon" type="button" aria-label={t('Decrease')} onClick={() => set(value - 1)}>
+        <Minus aria-hidden="true" />
       </Button>
       <Input type="number" id={id} min={1} max={1000} step={1} value={value} inputMode="numeric" onChange={(e) => set(parseInt(e.target.value, 10))} />
-      <Button variant="ghost" size="icon" type="button" className="flxdn-stepper__btn" data-flxb-step="1" aria-label={t('Increase')} onClick={() => set(value + 1)}>
-        +
+      <Button variant="outline" size="icon" type="button" aria-label={t('Increase')} onClick={() => set(value + 1)}>
+        <Plus aria-hidden="true" />
       </Button>
-    </div>
-  );
-}
-
-function Seg({ name, value, opts, onChange }: { name: string; value: string; opts: { value: string; label: string }[]; onChange: (v: string) => void }) {
-  return (
-    <div className="flxdn-seg flxdn-seg--radio" role="radiogroup">
-      {opts.map((o) => (
-        <Label key={o.value}>
-          <input type="radio" name={name} value={o.value} checked={value === o.value} onChange={() => onChange(o.value)} />
-          <span>{o.label}</span>
-        </Label>
-      ))}
     </div>
   );
 }
@@ -160,6 +128,7 @@ function Record({ f, notice }: { f: F; notice: ReactNode }) {
   const [reference, setReference] = useState(NONE);
   const [ref, setRef] = useState('0');
   const [note, setNote] = useState(NONE);
+  const [more, setMore] = useState(false);
 
   const [tid, okey] = pick.split('|');
   const d: T | null = f.types.find((x) => String(x.databaseId) === tid) ?? null;
@@ -248,226 +217,194 @@ function Record({ f, notice }: { f: F; notice: ReactNode }) {
       backButton={back}
       notice={notice}
     >
-      <form ref={root} className="flxdn-form flxdn-add2" onSubmit={submit}>
-        <div className="flxdn-add2__grid">
-          <div className="flxdn-add2__main">
-            <Card className="flxdn-card">
-              <div className="flxdn-add2__head">
-                <CardTitle role="heading" aria-level={2} className="flxdn-card__title">{t('Donation')}</CardTitle>
-              </div>
-              <div className="flxdn-add2__gift">
-                <div className="flxdn-field">
-                  <Label htmlFor="flxdn-a-pick">{t('Donation type')}</Label>
-                  <SelectField id="flxdn-a-pick" value={pick} onValueChange={setPick}>
-                    {picks.map((p) => (
-                      <SelectOption key={p.value} value={p.value}>
-                        {p.label}
-                      </SelectOption>
-                    ))}
-                  </SelectField>
-                  {!free ? (
-                    <Button variant="link" size="sm" type="button" className="flxdn-linkbtn flxdn-add2__more" onClick={togglePrice} aria-expanded={priceOpen}>
+      <form ref={root} className="flxdn-grid is-wide" onSubmit={submit}>
+        <div className="flxpt-stack">
+          <Section title={t('Donation')}>
+            <div className="flxdn-gift">
+              <Field
+                label={t('Donation type')}
+                aside={
+                  !free ? (
+                    <Button variant="link" size={null} type="button" onClick={togglePrice} aria-expanded={priceOpen}>
                       {t('Different unit price')}
                     </Button>
-                  ) : null}
-                </div>
-                {!free ? (
-                  <div className="flxdn-field">
-                    <Label htmlFor="flxdn-a-qty">{t('Quantity')}</Label>
-                    <Stepper id="flxdn-a-qty" value={qty} onChange={setQty} />
-                  </div>
-                ) : null}
-              </div>
-              {!free && priceOpen ? (
-                <div className="flxdn-add2__price">
-                  <div className="flxdn-field">
-                    <Label htmlFor="flxdn-a-unit">{t('Unit price')}</Label>
-                    <Input type="number" id="flxdn-a-unit" min={0} step="0.01" value={unitIn} placeholder={o ? String(o.price) : undefined} onChange={(e) => setUnitIn(e.target.value)} autoFocus />
-                  </div>
-                  <div className="flxdn-field">
-                    <Label htmlFor="flxdn-a-reason">{t('Reason for a different price')}</Label>
-                    <Input type="text" id="flxdn-a-reason" maxLength={190} value={reason} onChange={(e) => setReason(e.target.value)} />
-                  </div>
-                </div>
+                  ) : null
+                }
+              >
+                <SelectField value={pick} onValueChange={setPick}>
+                  {picks.map((p) => (
+                    <SelectOption key={p.value} value={p.value}>
+                      {p.label}
+                    </SelectOption>
+                  ))}
+                </SelectField>
+              </Field>
+              {!free ? (
+                <Field label={t('Quantity')}>
+                  <Stepper value={qty} onChange={setQty} />
+                </Field>
               ) : null}
-              {free ? (
-                <div className="flxdn-add2__price">
-                  <div className="flxdn-field">
-                    <Label htmlFor="flxdn-a-amount">{t('Amount')}</Label>
-                    <Input type="number" id="flxdn-a-amount" min={0} step="0.01" value={amount} onChange={(e) => setAmount(e.target.value)} />
-                  </div>
-                  <div className="flxdn-field">
-                    <Label htmlFor="flxdn-a-cur">{t('Currency')}</Label>
-                    <SelectField id="flxdn-a-cur" value={currency} onValueChange={setCurrency}>
-                      {f.currencies.map((c) => (
-                        <SelectOption key={c.value} value={c.value}>
-                          {c.label}
-                        </SelectOption>
-                      ))}
-                    </SelectField>
-                  </div>
-                </div>
-              ) : null}
-              {proxy ? (
-                <div className="flxdn-field flxdn-add2__proxy">
-                  <Label htmlFor="flxdn-a-ben">{t('On behalf of')}</Label>
-                  <Textarea id="flxdn-a-ben" rows={3} value={ben} onChange={(e) => setBen(e.target.value)} />
-                  <p className="flxdn-help">{t('One name per line, one per unit. Units without a name are given on behalf of the donor.')}</p>
-                  {f.proxyVersion != null ? (
-                    <Check checked={proxyOk} onChange={setProxyOk} note={t('Not yet? Save without it: the record opens and the proxy is added later on the board or the donation page, or the WhatsApp assistant asks the donor.')}>
-                      {t('The donor accepted the proxy (vekâlet) text, version %s', f.proxyVersion.toLocaleString())}
-                    </Check>
-                  ) : null}
-                </div>
-              ) : null}
-
-              <hr className="flxdn-add2__hr" />
-              <div className="flxdn-add2__head">
-                <CardTitle role="heading" aria-level={2} className="flxdn-card__title">{t('Donor')}</CardTitle>
-                <span className="flxdn-tag">{t('Matched on phone or e-mail')}</span>
+            </div>
+            {!free && priceOpen ? (
+              <div className="flxpt-fields">
+                <Field label={t('Unit price')}>
+                  <Input type="number" min={0} step="0.01" value={unitIn} placeholder={o ? String(o.price) : undefined} onChange={(e) => setUnitIn(e.target.value)} autoFocus />
+                </Field>
+                <Field label={t('Reason for a different price')}>
+                  <Input type="text" maxLength={190} value={reason} onChange={(e) => setReason(e.target.value)} />
+                </Field>
               </div>
-              <div className="flxdn-field">
-                <Label htmlFor="flxdn-a-name">{t('Full name')}</Label>
-                <Input type="text" id="flxdn-a-name" maxLength={190} value={name} onChange={(e) => setName(e.target.value)} />
-              </div>
-              <div className="flxdn-fields-2">
-                <div className="flxdn-field">
-                  <Label htmlFor="flxdn-a-phone">{t('Phone')}</Label>
-                  <Phone id="flxdn-a-phone" k="donor" value={f.donor.phone} label={t('Phone')} />
-                </div>
-                <div className="flxdn-field">
-                  <Label htmlFor="flxdn-a-mail">{t('E-mail')}</Label>
-                  <Input type="email" id="flxdn-a-mail" maxLength={190} value={email} onChange={(e) => setEmail(e.target.value)} />
-                </div>
-              </div>
-              <div className="flxdn-chips flxdn-add2__consents">
-                <Label className="flxdn-chipcheck">
-                  <input type="checkbox" checked={consent.kvkk} onChange={(e) => setConsent({ ...consent, kvkk: e.target.checked })} />
-                  <span>{t('Privacy notice (KVKK) accepted')}</span>
-                </Label>
-                <Label className="flxdn-chipcheck">
-                  <input type="checkbox" checked={consent.email} onChange={(e) => setConsent({ ...consent, email: e.target.checked })} />
-                  <span>{t('E-mail allowed')}</span>
-                </Label>
-                <Label className="flxdn-chipcheck">
-                  <input type="checkbox" checked={consent.sms} onChange={(e) => setConsent({ ...consent, sms: e.target.checked })} />
-                  <span>{t('SMS allowed')}</span>
-                </Label>
-              </div>
-            </Card>
-
-            {!proxy ? (
-              <Card className="flxdn-card">
-                <div className="flxdn-add2__head">
-                  <CardTitle role="heading" aria-level={2} className="flxdn-card__title">{t('On behalf of')}</CardTitle>
-                  {on ? <span className="flxdn-tag">{t('%1$s / %2$s', (n * per).toLocaleString(), unitWord(n * per))}</span> : null}
-                </div>
-                <Check checked={forOther} onChange={setForOther}>
-                  {t('This donation is on behalf of other people (one certificate each)')}
-                </Check>
-                {on ? (
-                  <div className="flxdn-people">
-                    <div>
-                      {rows.map((p, i) => (
-                        <div className="flxdn-ppl-row" key={p.id}>
-                          <span className="flxdn-ppl-row__n">{i + 1}</span>
-                          <div className="flxdn-ppl-row__f">
-                            <Input type="text" maxLength={80} placeholder={t('Full name')} aria-label={t('Full name')} value={p.name} onChange={(e) => setPerson(p.id, 'name', e.target.value)} />
-                          </div>
-                          <div className="flxdn-ppl-row__f">
-                            <Phone k={'p-' + p.id} label={t('WhatsApp')} placeholder={t('WhatsApp')} onType={(v) => setPerson(p.id, 'phone', v.trim())} />
-                          </div>
-                          <div className="flxdn-ppl-row__f">
-                            <Input type="email" maxLength={190} placeholder={t('E-mail')} aria-label={t('E-mail')} value={p.email} onChange={(e) => setPerson(p.id, 'email', e.target.value)} />
-                          </div>
-                          <span className="flxdn-ppl-row__end">
-                            <span className="flxdn-tag">{unitWord(share(i))}</span>
-                            {i > 0 ? (
-                              <Button variant="ghost" size="icon" type="button" className="flxdn-ppl-row__x" aria-label={t('Remove')} onClick={() => setPeople((ps) => ps.filter((x) => x.id !== p.id))}>
-                                ×
-                              </Button>
-                            ) : null}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                    <div className="flxdn-people__foot">
-                      {rows.length < n ? (
-                        <Button variant="outline" size="sm" type="button" onClick={addPerson}>
-                          {t('+ Add person')}
-                        </Button>
-                      ) : null}
-                      <p className="flxdn-help">{t('Each person gets one unit and their own certificate; the remaining units go to the first person. A certificate without WhatsApp or e-mail goes to the donor.')}</p>
-                    </div>
-                  </div>
-                ) : null}
-              </Card>
             ) : null}
-          </div>
-
-          <aside className="flxdn-add2__side">
-            <Card className="flxdn-card">
-              <div className="flxdn-add2__sum" aria-live="polite">
-                <span className="flxdn-add2__sumlbl">{t('Total')}</span>
-                <div className="flxdn-add2__total">{total > 0 ? money(total, cur) : '—'}</div>
-                <dl className="flxdn-add2__line">
-                  <dt>{sumType}</dt>
-                  <dd>{o ? t('%1$s × %2$s', n.toLocaleString(), money(unit, cur)) : ''}</dd>
-                </dl>
-                {showCerts ? (
-                  <ul className="flxdn-add2__certs">
-                    {certs.map((c, i) => (
-                      <li key={i}>
-                        <span>{c.name}</span>
-                        <small>{c.note}</small>
-                      </li>
-                    ))}
-                  </ul>
-                ) : null}
-              </div>
-              <div className="flxdn-field">
-                <span className="flxdn-label">{t('Payment method')}</span>
-                <Seg name="flxdn-method" value={method} opts={f.methods} onChange={setMethod} />
-              </div>
-              {f.accounts.length && method === 'bank_transfer' ? (
-                <div className="flxdn-field">
-                  <Label htmlFor="flxdn-a-acc">{t('Account')}</Label>
-                  <SelectField id="flxdn-a-acc" value={account} onValueChange={setAccount}>
-                    <SelectOption value="">—</SelectOption>
-                    {f.accounts.map((a) => (
-                      <SelectOption key={a.value} value={a.value}>
-                        {a.label}
+            {free ? (
+              <div className="flxpt-fields">
+                <Field label={t('Amount')}>
+                  <Input type="number" min={0} step="0.01" value={amount} onChange={(e) => setAmount(e.target.value)} />
+                </Field>
+                <Field label={t('Currency')}>
+                  <SelectField value={currency} onValueChange={setCurrency}>
+                    {f.currencies.map((c) => (
+                      <SelectOption key={c.value} value={c.value}>
+                        {c.label}
                       </SelectOption>
                     ))}
                   </SelectField>
-                </div>
+                </Field>
+              </div>
+            ) : null}
+            {proxy ? (
+              <>
+                <Field label={t('On behalf of')} help={t('One name per line, one per unit. Units without a name are given on behalf of the donor.')}>
+                  <Textarea rows={3} value={ben} onChange={(e) => setBen(e.target.value)} />
+                </Field>
+                {f.proxyVersion != null ? (
+                  <Check checked={proxyOk} onChange={setProxyOk} note={t('Not yet? Save without it: the record opens and the proxy is added later on the board or the donation page, or the WhatsApp assistant asks the donor.')}>
+                    {t('The donor accepted the proxy (vekâlet) text, version %s', f.proxyVersion.toLocaleString())}
+                  </Check>
+                ) : null}
+              </>
+            ) : null}
+          </Section>
+
+          <Section title={t('Donor')} actions={<Badge variant="secondary">{t('Matched on phone or e-mail')}</Badge>}>
+            <Field label={t('Full name')}>
+              <Input type="text" maxLength={190} value={name} onChange={(e) => setName(e.target.value)} />
+            </Field>
+            <div className="flxpt-fields">
+              <Field label={t('Phone')}>
+                <Phone k="donor" value={f.donor.phone} label={t('Phone')} />
+              </Field>
+              <Field label={t('E-mail')}>
+                <Input type="email" maxLength={190} value={email} onChange={(e) => setEmail(e.target.value)} />
+              </Field>
+            </div>
+            <div className="flxpt-row flxdn-checks">
+              <Check checked={consent.kvkk} onChange={(on) => setConsent({ ...consent, kvkk: on })}>
+                {t('Privacy notice (KVKK) accepted')}
+              </Check>
+              <Check checked={consent.email} onChange={(on) => setConsent({ ...consent, email: on })}>
+                {t('E-mail allowed')}
+              </Check>
+              <Check checked={consent.sms} onChange={(on) => setConsent({ ...consent, sms: on })}>
+                {t('SMS allowed')}
+              </Check>
+            </div>
+          </Section>
+
+          {!proxy ? (
+            <Section title={t('On behalf of')} actions={on ? <Badge variant="secondary">{t('%1$s / %2$s', (n * per).toLocaleString(), unitWord(n * per))}</Badge> : undefined}>
+              <Check checked={forOther} onChange={setForOther}>
+                {t('This donation is on behalf of other people (one certificate each)')}
+              </Check>
+              {on ? (
+                <>
+                  <ol className="flxdn-people">
+                    {rows.map((p, i) => (
+                      <li key={p.id}>
+                        <span className="flxdn-people__n">{i + 1}</span>
+                        <Input type="text" maxLength={80} placeholder={t('Full name')} aria-label={t('Full name')} value={p.name} onChange={(e) => setPerson(p.id, 'name', e.target.value)} />
+                        <Phone k={'p-' + p.id} label={t('WhatsApp')} placeholder={t('WhatsApp')} onType={(v) => setPerson(p.id, 'phone', v.trim())} />
+                        <Input type="email" maxLength={190} placeholder={t('E-mail')} aria-label={t('E-mail')} value={p.email} onChange={(e) => setPerson(p.id, 'email', e.target.value)} />
+                        <span className="flxpt-row is-tight is-end">
+                          <Badge variant="secondary">{unitWord(share(i))}</Badge>
+                          {i > 0 ? (
+                            <Button variant="ghost" size="icon-sm" type="button" aria-label={t('Remove')} title={t('Remove')} onClick={() => setPeople((ps) => ps.filter((x) => x.id !== p.id))}>
+                              <X aria-hidden="true" />
+                            </Button>
+                          ) : null}
+                        </span>
+                      </li>
+                    ))}
+                  </ol>
+                  {rows.length < n ? (
+                    <Button variant="outline" size="sm" type="button" className="flxdn-start" onClick={addPerson}>
+                      {t('+ Add person')}
+                    </Button>
+                  ) : null}
+                  <p className="flxpt-muted">{t('Each person gets one unit and their own certificate; the remaining units go to the first person. A certificate without WhatsApp or e-mail goes to the donor.')}</p>
+                </>
               ) : null}
-              <div className="flxdn-field">
-                <span className="flxdn-label">{t('Status')}</span>
-                <Seg
-                  name="flxdn-status"
-                  value={paid}
-                  opts={[
-                    { value: 'completed', label: t('Paid') },
-                    { value: 'pending', label: t('Awaiting payment') },
-                  ]}
-                  onChange={setPaid}
-                />
+            </Section>
+          ) : null}
+        </div>
+
+        <aside className="flxdn-side">
+          <Section>
+            <div className="flxdn-sum" aria-live="polite">
+              <small>{t('Total')}</small>
+              <strong className="flxpt-amount">{total > 0 ? money(total, cur) : '—'}</strong>
+              <div className="flxdn-pair">
+                <span>{sumType}</span>
+                <span className="flxpt-amount">{o ? t('%1$s × %2$s', n.toLocaleString(), money(unit, cur)) : ''}</span>
               </div>
-              <div className="flxdn-field">
-                <Label htmlFor="flxdn-a-date">{t('Date')}</Label>
-                <DatePicker time id="flxdn-a-date" value={date} onChange={setDate} />
-              </div>
-              <div className="flxdn-field">
-                <Label htmlFor="flxdn-a-ref">{t('Receipt or transaction no.')}</Label>
-                <Input type="text" id="flxdn-a-ref" maxLength={120} placeholder={t('Optional')} value={reference} onChange={(e) => setReference(e.target.value)} />
-              </div>
-              <details className="flxdn-add2__extra">
-                <summary>{f.referrals.length ? t('+ Add referral and note') : t('+ Add note')}</summary>
+              {showCerts ? (
+                <ul className="flxdn-lines">
+                  {certs.map((c, i) => (
+                    <li key={i}>
+                      <span>{c.name}</span>
+                      <small>{c.note}</small>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+            </div>
+            <Field label={t('Payment method')} group>
+              <Segmented value={method} onValueChange={setMethod} options={f.methods} aria-label={t('Payment method')} />
+            </Field>
+            {f.accounts.length && method === 'bank_transfer' ? (
+              <Field label={t('Account')}>
+                <SelectField value={account} onValueChange={setAccount}>
+                  <SelectOption value="">—</SelectOption>
+                  {f.accounts.map((a) => (
+                    <SelectOption key={a.value} value={a.value}>
+                      {a.label}
+                    </SelectOption>
+                  ))}
+                </SelectField>
+              </Field>
+            ) : null}
+            <Field label={t('Status')} group>
+              <Segmented
+                full
+                value={paid}
+                onValueChange={setPaid}
+                options={[
+                  { value: 'completed', label: t('Paid') },
+                  { value: 'pending', label: t('Awaiting payment') },
+                ]}
+                aria-label={t('Status')}
+              />
+            </Field>
+            <Field label={t('Date')}>
+              <DatePicker time value={date} onChange={setDate} />
+            </Field>
+            <Field label={t('Receipt or transaction no.')}>
+              <Input type="text" maxLength={120} placeholder={t('Optional')} value={reference} onChange={(e) => setReference(e.target.value)} />
+            </Field>
+            {more ? (
+              <>
                 {f.referrals.length ? (
-                  <div className="flxdn-field">
-                    <Label htmlFor="flxdn-a-refuser">{t('Referral')}</Label>
-                    <SelectField id="flxdn-a-refuser" value={ref} onValueChange={setRef}>
+                  <Field label={t('Referral')} help={t('The staff member who brought this donation. They see it under their referrals.')}>
+                    <SelectField value={ref} onValueChange={setRef}>
                       <SelectOption value="0">{t('None')}</SelectOption>
                       {f.referrals.map((r) => (
                         <SelectOption key={r.value} value={r.value}>
@@ -475,20 +412,22 @@ function Record({ f, notice }: { f: F; notice: ReactNode }) {
                         </SelectOption>
                       ))}
                     </SelectField>
-                    <p className="flxdn-help">{t('The staff member who brought this donation. They see it under their referrals.')}</p>
-                  </div>
+                  </Field>
                 ) : null}
-                <div className="flxdn-field">
-                  <Label htmlFor="flxdn-a-note">{t('Notes')}</Label>
-                  <Textarea id="flxdn-a-note" rows={3} value={note} onChange={(e) => setNote(e.target.value)} />
-                </div>
-              </details>
-              <Button type="submit" className="flxdn-add2__save" disabled={save.isPending}>
-                {t('Save donation')}
+                <Field label={t('Notes')}>
+                  <Textarea rows={3} value={note} onChange={(e) => setNote(e.target.value)} />
+                </Field>
+              </>
+            ) : (
+              <Button variant="link" size={null} type="button" className="flxdn-start" aria-expanded={false} onClick={() => setMore(true)}>
+                {f.referrals.length ? t('+ Add referral and note') : t('+ Add note')}
               </Button>
-            </Card>
-          </aside>
-        </div>
+            )}
+            <Button type="submit" size="lg" disabled={save.isPending}>
+              {t('Save donation')}
+            </Button>
+          </Section>
+        </aside>
       </form>
     </Screen>
   );
@@ -573,125 +512,94 @@ function Request({ f, notice }: { f: F; notice: ReactNode }) {
       notice={notice}
     >
       {done ? (
-        <Card className="flxdn-card flxdn-reqdone">
-          <CardHeader className="flxdn-card__head">
-            <CardTitle role="heading" aria-level={2} className="flxdn-card__title">{t('Request created')}</CardTitle>
-          </CardHeader>
-          <div className="flxdn-form">
-            <div className="flxdn-field">
-              <Label htmlFor="flxdn-req-url">{t('Payment link')}</Label>
-              <Input type="text" id="flxdn-req-url" className="flxdn-input code" readOnly value={done.payUrl} onFocus={(e) => e.target.select()} />
-            </div>
-            <div className="flxdn-formactions">
-              <Button variant="outline" type="button" onClick={copy}>
-                {copied ? t('Copied') : t('Copy link')}
+        <Section title={t('Request created')}>
+          <Field label={t('Payment link')}>
+            <Input type="text" readOnly value={done.payUrl} onFocus={(e) => e.target.select()} />
+          </Field>
+          <div className="flxpt-row">
+            <Button variant="outline" type="button" onClick={copy}>
+              {copied ? t('Copied') : t('Copy link')}
+            </Button>
+            {done.whatsappUrl ? (
+              <Button asChild>
+                <a target="_blank" rel="noopener noreferrer" href={done.whatsappUrl}>{t('Send on WhatsApp')}</a>
               </Button>
-              {done.whatsappUrl ? (
-                <Button asChild>
-                  <a target="_blank" rel="noopener noreferrer" href={done.whatsappUrl}>{t('Send on WhatsApp')}</a>
-                </Button>
-              ) : null}
-            </div>
-            {done.emailed ? <p className="flxdn-help">{t('The payment link was also e-mailed to the donor.')}</p> : null}
+            ) : null}
           </div>
-        </Card>
+          {done.emailed ? <p className="flxpt-muted">{t('The payment link was also e-mailed to the donor.')}</p> : null}
+        </Section>
       ) : null}
       {!f.types.length ? (
-        <Card className="flxdn-panel">
-          <p className="flxdn-empty">{t('There is no open donation type yet.')}</p>
-        </Card>
+        <Section>
+          <EmptyBox title={t('There is no open donation type yet.')} />
+        </Section>
       ) : (
-        <form ref={root} key={round} className="flxdn-form flxdn-addform" onSubmit={submit}>
-          <div className="flxdn-grid flxdn-grid--2-1">
-            <div className="flxdn-stack">
-              <Card className="flxdn-card">
-                <CardHeader className="flxdn-card__head">
-                  <CardTitle role="heading" aria-level={2} className="flxdn-card__title">{t('Donation')}</CardTitle>
-                </CardHeader>
-                <div className="flxdn-form">
-                  <div className="flxdn-fields-2">
-                    <div className="flxdn-field">
-                      <Label htmlFor="flxdn-r-type">{t('Donation type')}</Label>
-                      <SelectField id="flxdn-r-type" value={tid} onValueChange={pickType}>
-                        {f.types.map((ty) => (
-                          <SelectOption key={ty.databaseId} value={String(ty.databaseId)}>
-                            {ty.title}
-                          </SelectOption>
-                        ))}
-                      </SelectField>
-                    </div>
-                    <div className="flxdn-field">
-                      <Label htmlFor="flxdn-r-opt">{t('Option')}</Label>
-                      <SelectField id="flxdn-r-opt" value={okey} onValueChange={setOkey}>
-                        {!d || d.free || !opts.length ? <SelectOption value="">{t('Free amount')}</SelectOption> : null}
-                        {opts.map((o) => (
-                          <SelectOption key={o.key} value={o.key}>
-                            {o.label + (o.price > 0 && d ? ' — ' + money(o.price, d.currency) : '')}
-                          </SelectOption>
-                        ))}
-                      </SelectField>
-                    </div>
-                  </div>
-                  <div className="flxdn-fields-2">
-                    <div className="flxdn-field">
-                      <Label htmlFor="flxdn-r-qty">{t('Quantity')}</Label>
-                      <Stepper id="flxdn-r-qty" value={qty} onChange={setQty} />
-                    </div>
-                    <div className="flxdn-field">
-                      <Label htmlFor="flxdn-r-amount">{t('Amount')}</Label>
-                      <Input type="number" id="flxdn-r-amount" min={0} step="0.01" value={amount} disabled={!!okey} onChange={(e) => setAmount(e.target.value)} />
-                      <p className="flxdn-help">{t('Only for a free amount.')}</p>
-                    </div>
-                  </div>
-                  <div className="flxdn-field">
-                    <Label htmlFor="flxdn-r-ben">{t('On behalf of')}</Label>
-                    <Textarea id="flxdn-r-ben" rows={3} value={ben} onChange={(e) => setBen(e.target.value)} />
-                    <p className="flxdn-help">{t("One name per line, one per unit; this name goes on the certificate. Empty = the donor's name.")}</p>
-                  </div>
-                </div>
-              </Card>
-              <Card className="flxdn-card">
-                <CardHeader className="flxdn-card__head">
-                  <CardTitle role="heading" aria-level={2} className="flxdn-card__title">{t('Donor')}</CardTitle>
-                </CardHeader>
-                <div className="flxdn-form">
-                  <div className="flxdn-field">
-                    <Label htmlFor="flxdn-r-name">{t('Name')}</Label>
-                    <Input type="text" id="flxdn-r-name" maxLength={190} required value={name} onChange={(e) => setName(e.target.value)} />
-                  </div>
-                  <div className="flxdn-fields-2">
-                    <div className="flxdn-field">
-                      <Label htmlFor="flxdn-r-phone">{t('Phone')}</Label>
-                      <Phone id="flxdn-r-phone" k="donor" label={t('Phone')} />
-                    </div>
-                    <div className="flxdn-field">
-                      <Label htmlFor="flxdn-r-mail">{t('E-mail')}</Label>
-                      <Input type="email" id="flxdn-r-mail" maxLength={190} value={email} onChange={(e) => setEmail(e.target.value)} />
-                    </div>
-                  </div>
-                  <p className="flxdn-help">{t('Phone or e-mail is required: the payment link goes there.')}</p>
-                  <Check checked={mail} onChange={setMail}>
-                    {t('E-mail the payment link to the donor')}
-                  </Check>
-                </div>
-              </Card>
-            </div>
-            <div className="flxdn-stack">
-              <Card className="flxdn-card">
-                <div className="flxdn-form">
-                  <div className="flxdn-field">
-                    <Label htmlFor="flxdn-r-note">{t('Notes')}</Label>
-                    <Textarea id="flxdn-r-note" rows={3} value={note} onChange={(e) => setNote(e.target.value)} />
-                  </div>
-                  <p className="flxdn-help">{t('The donor pays by card or bank transfer on the payment page. You are told when the donation is paid or cancelled.')}</p>
-                  <div className="flxdn-formactions">
-                    <Button type="submit" disabled={send.isPending}>
-                      {t('Create request')}
-                    </Button>
-                  </div>
-                </div>
-              </Card>
-            </div>
+        <form ref={root} key={round} className="flxdn-grid is-wide" onSubmit={submit}>
+          <div className="flxpt-stack">
+            <Section title={t('Donation')}>
+              <div className="flxpt-fields">
+                <Field label={t('Donation type')}>
+                  <SelectField value={tid} onValueChange={pickType}>
+                    {f.types.map((ty) => (
+                      <SelectOption key={ty.databaseId} value={String(ty.databaseId)}>
+                        {ty.title}
+                      </SelectOption>
+                    ))}
+                  </SelectField>
+                </Field>
+                <Field label={t('Option')}>
+                  <SelectField value={okey} onValueChange={setOkey}>
+                    {!d || d.free || !opts.length ? <SelectOption value="">{t('Free amount')}</SelectOption> : null}
+                    {opts.map((o) => (
+                      <SelectOption key={o.key} value={o.key}>
+                        {o.label + (o.price > 0 && d ? ' — ' + money(o.price, d.currency) : '')}
+                      </SelectOption>
+                    ))}
+                  </SelectField>
+                </Field>
+              </div>
+              <div className="flxpt-fields">
+                <Field label={t('Quantity')}>
+                  <Stepper value={qty} onChange={setQty} />
+                </Field>
+                <Field label={t('Amount')} help={t('Only for a free amount.')}>
+                  <Input type="number" min={0} step="0.01" value={amount} disabled={!!okey} onChange={(e) => setAmount(e.target.value)} />
+                </Field>
+              </div>
+              <Field label={t('On behalf of')} help={t("One name per line, one per unit; this name goes on the certificate. Empty = the donor's name.")}>
+                <Textarea rows={3} value={ben} onChange={(e) => setBen(e.target.value)} />
+              </Field>
+            </Section>
+            <Section title={t('Donor')}>
+              <Field label={t('Name')}>
+                <Input type="text" maxLength={190} required value={name} onChange={(e) => setName(e.target.value)} />
+              </Field>
+              <div className="flxpt-fields">
+                <Field label={t('Phone')}>
+                  <Phone k="donor" label={t('Phone')} />
+                </Field>
+                <Field label={t('E-mail')}>
+                  <Input type="email" maxLength={190} value={email} onChange={(e) => setEmail(e.target.value)} />
+                </Field>
+              </div>
+              <p className="flxpt-muted">{t('Phone or e-mail is required: the payment link goes there.')}</p>
+              <Check checked={mail} onChange={setMail}>
+                {t('E-mail the payment link to the donor')}
+              </Check>
+            </Section>
+          </div>
+          <div className="flxpt-stack">
+            <Section>
+              <Field label={t('Notes')}>
+                <Textarea rows={3} value={note} onChange={(e) => setNote(e.target.value)} />
+              </Field>
+              <p className="flxpt-muted">{t('The donor pays by card or bank transfer on the payment page. You are told when the donation is paid or cancelled.')}</p>
+              <div className="flxpt-row">
+                <Button type="submit" disabled={send.isPending}>
+                  {t('Create request')}
+                </Button>
+              </div>
+            </Section>
           </div>
         </form>
       )}

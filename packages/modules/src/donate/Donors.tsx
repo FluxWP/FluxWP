@@ -1,16 +1,17 @@
 // Donor list: search, kind (recurring / may be contacted) and sort, kept in the address bar; the whole row
 // opens the donor card. Staff with flxb_donors_own see "My donors" with only their referrals' figures.
 // PHP preloads the first page of the filter in the address (FLXB_Admin::preload_donors()).
-import { useEffect, useMemo, useState, type MouseEvent, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { keepPreviousData } from '@tanstack/react-query';
 import { useFlxQuery } from '@fluxwp/graphql/react';
 import { FlxDonateDonors } from '@fluxwp/graphql/operations';
 import type { FlxDonateDonorsQuery, FlxDonorListFilter } from '@fluxwp/graphql/types';
-import { ListBar, Loading, Screen, listPerPage } from '@fluxwp/ui';
-import { Badge, Button, Card, Input, Label, SelectField, SelectOption, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@fluxwp/ui/reui';
+import { DataTable, ListFilters, Loading, Screen, listPerPage, type DataTableColumn } from '@fluxwp/ui';
+import { Badge, Button, Label, SelectField, SelectOption } from '@fluxwp/ui/reui';
+import { Repeat, Users } from 'lucide-react';
 import { useHost } from '../host';
-import { cursorAt, Go, Ico, Pager, useDonate } from './shared';
-import { Failed } from './Subscriptions';
+import { EmptyBox } from '../parts';
+import { cursorAt, Failed, Go, useDonate } from './shared';
 
 type Row = FlxDonateDonorsQuery['flxDonorList']['nodes'][number];
 type Draft = { s: string; kind: string; orderby: string };
@@ -36,7 +37,7 @@ export function donorFilter(d: Draft): FlxDonorListFilter {
 
 export function Donors({ query, notice }: { query: string; notice: ReactNode }) {
   const host = useHost();
-  const { t, tn } = useDonate();
+  const { t, tn, open } = useDonate();
   const start = new URLSearchParams(query);
   const [applied, setApplied] = useState<Draft>({ s: start.get('s') ?? '', kind: start.get('kind') ?? '', orderby: start.get('orderby') ?? '' });
   const [draft, setDraft] = useState<Draft>(applied);
@@ -82,6 +83,45 @@ export function Donors({ query, notice }: { query: string; notice: ReactNode }) 
   ];
   const rows = list?.nodes ?? [];
   const total = list?.totalCount ?? 0;
+  const columns: DataTableColumn<Row>[] = [
+    {
+      id: 'donor',
+      label: t('Donor'),
+      className: 'flxdn-who',
+      render: (d) => (
+        <div className="flxpt-cell">
+          <Go href={d.url}>{d.name}</Go>
+          {d.email ? <small>{d.email}</small> : null}
+        </div>
+      ),
+    },
+    { id: 'phone', label: t('Phone'), className: 'flxpt-nowrap', render: (d) => <bdi dir="ltr">{d.phone || '—'}</bdi> },
+    { id: 'total', label: t('Total given'), className: 'flxpt-num', render: (d) => <span className="flxpt-amount">{d.totalLabel}</span> },
+    { id: 'gifts', label: t('Gifts'), className: 'flxpt-num', render: (d) => d.gifts.toLocaleString() },
+    { id: 'last', label: t('Latest gift'), className: 'flxpt-nowrap', render: (d) => d.lastGift?.day ?? '—' },
+    {
+      id: 'recurring',
+      label: t('Recurring'),
+      render: (d) =>
+        d.recurring ? (
+          <Badge variant="info-light">
+            <Repeat aria-hidden="true" />
+            {t('Active')}
+          </Badge>
+        ) : (
+          '—'
+        ),
+    },
+    {
+      id: 'actions',
+      label: t('Actions'),
+      render: (d) => (
+        <Button variant="outline" size="sm" asChild>
+          <Go href={d.url}>{t('Open card')}</Go>
+        </Button>
+      ),
+    },
+  ];
 
   return (
     <Screen
@@ -92,131 +132,62 @@ export function Donors({ query, notice }: { query: string; notice: ReactNode }) 
       subtitle={own ? t('People who gave through you. Totals count only the gifts you referred.') : t('One card per person, matched on phone number or e-mail address.')}
       notice={notice}
     >
-      <ListBar
+      <DataTable
         id="flxb-donors"
-        className="flxdn-filters flxdn-filters--lib"
-        onSubmit={() => go(draft)}
-        search={<Input type="search" value={draft.s} onChange={(e) => setDraft({ ...draft, s: e.target.value })} placeholder={t('Name, e-mail or phone…')} aria-label={t('Search')} />}
-        primary={
-          <>
-            <Label>
-              <span>{t('Show')}</span>
-              <SelectField value={draft.kind} onValueChange={(next) => go({ ...draft, kind: next })}>
-                {kinds.map((o) => (
-                  <SelectOption key={o.value} value={o.value}>
-                    {o.label}
-                  </SelectOption>
-                ))}
-              </SelectField>
-            </Label>
-            <Label>
-              <span>{t('Sort by')}</span>
-              <SelectField value={draft.orderby || 'last_donation_at'} onValueChange={(next) => go({ ...draft, orderby: next })}>
-                {sorts.map((o) => (
-                  <SelectOption key={o.value} value={o.value}>
-                    {o.label}
-                  </SelectOption>
-                ))}
-              </SelectField>
-            </Label>
-          </>
-        }
-      />
-      <Card aria-busy={q.isFetching} className={'flxdn-panel' + (q.isFetching && list ? ' is-busy' : '')}>
-        {!q.data ? (
-          q.isError ? (
-            <Failed retry={() => void q.refetch()} />
-          ) : (
-            <Loading />
-          )
-        ) : !rows.length ? (
-          <div className="flxdn-emptystate">
-            <Ico name="users" size={32} />
-            <h2>{t('No donors found')}</h2>
-          </div>
-        ) : (
-          <>
-            <DonorTable rows={rows} />
-            <div className="flxdn-tablefoot">
-              <span>{tn('%s donor', '%s donors', total, total.toLocaleString())}</span>
-              <Pager id="flxb-donors" offset={offset} per={per} total={total} onGo={setOffset} onPer={(v) => (setPer(v), setOffset(0))} />
-            </div>
-          </>
+        label={own ? t('My donors') : t('Donors')}
+        rows={rows}
+        rowId={(d) => String(d.databaseId)}
+        columns={columns}
+        busy={q.isFetching}
+        onRowClick={(d, e) => (e.metaKey || e.ctrlKey ? window.open(d.url, '_blank', 'noopener') : open(d.url))}
+        header={rows.length ? <span>{tn('%s donor', '%s donors', total, total.toLocaleString())}</span> : undefined}
+        status={!q.data ? q.isError ? <Failed retry={() => void q.refetch()} /> : <Loading /> : !rows.length ? <EmptyBox icon={Users} title={t('No donors found')} /> : undefined}
+        searchActive={applied.s !== ''}
+        filtersActive={applied.kind !== ''}
+        toolbar={({ search, filters }) => (
+          <ListFilters
+            id="flxb-donors"
+            active={applied.kind ? 1 : 0}
+            onClear={applied.kind ? () => go({ ...draft, kind: '' }) : undefined}
+            search={
+              search && {
+                label: t('Search'),
+                placeholder: t('Name, e-mail or phone…'),
+                value: draft.s,
+                onChange: (s) => setDraft({ ...draft, s }),
+                onSubmit: () => go(draft),
+                onClear: applied.s ? () => go({ ...draft, s: '' }) : undefined,
+              }
+            }
+          >
+            {filters && (
+              <>
+                <Label>
+                  {t('Show')}
+                  <SelectField value={draft.kind} onValueChange={(next) => go({ ...draft, kind: next })} aria-label={t('Show')}>
+                    {kinds.map((o) => (
+                      <SelectOption key={o.value} value={o.value}>
+                        {o.label}
+                      </SelectOption>
+                    ))}
+                  </SelectField>
+                </Label>
+                <Label>
+                  {t('Sort by')}
+                  <SelectField value={draft.orderby || 'last_donation_at'} onValueChange={(next) => go({ ...draft, orderby: next })} aria-label={t('Sort by')}>
+                    {sorts.map((o) => (
+                      <SelectOption key={o.value} value={o.value}>
+                        {o.label}
+                      </SelectOption>
+                    ))}
+                  </SelectField>
+                </Label>
+              </>
+            )}
+          </ListFilters>
         )}
-      </Card>
+        pagination={{ total, per, page: Math.floor(offset / per) + 1, onPage: (n) => setOffset((n - 1) * per), onPer: (v) => (setPer(v), setOffset(0)) }}
+      />
     </Screen>
-  );
-}
-
-function DonorTable({ rows }: { rows: Row[] }) {
-  const { t, open } = useDonate();
-  const rowClick = (e: MouseEvent<HTMLTableRowElement>, url: string) => {
-    if ((e.target as HTMLElement).closest('a, button, input, label, select')) return;
-    if (e.metaKey || e.ctrlKey) window.open(url, '_blank', 'noopener');
-    else open(url);
-  };
-  return (
-    <div className="flxdn-tablewrap">
-      <Table className="flxdn-table flxdn-table--donors">
-        <TableHeader>
-          <TableRow>
-            <TableHead scope="col">{t('Donor')}</TableHead>
-            <TableHead scope="col">{t('Phone')}</TableHead>
-            <TableHead scope="col" className="num">
-              {t('Total given')}
-            </TableHead>
-            <TableHead scope="col" className="num">
-              {t('Gifts')}
-            </TableHead>
-            <TableHead scope="col">{t('Latest gift')}</TableHead>
-            <TableHead scope="col">{t('Recurring')}</TableHead>
-            <TableHead scope="col">
-              <span className="screen-reader-text">{t('Actions')}</span>
-            </TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {rows.map((d) => (
-            <TableRow key={d.databaseId} className="flxdn-row-link" onClick={(e) => rowClick(e, d.url)}>
-              <TableCell className="flxdn-col-main">
-                <Go className="flxdn-row-main" href={d.url}>
-                  {d.name}
-                </Go>
-                {d.email ? <span className="flxdn-sub2">{d.email}</span> : null}
-              </TableCell>
-              <TableCell data-label={t('Phone')}>
-                <span className="flxdn-nowrap">{d.phone || '—'}</span>
-              </TableCell>
-              <TableCell className="num" data-label={t('Total given')}>
-                <span>{d.totalLabel}</span>
-              </TableCell>
-              <TableCell className="num" data-label={t('Gifts')}>
-                <span>{d.gifts.toLocaleString()}</span>
-              </TableCell>
-              <TableCell className="flxdn-col-date" data-label={t('Latest gift')}>
-                <span>{d.lastGift?.day ?? '—'}</span>
-              </TableCell>
-              <TableCell data-label={t('Recurring')}>
-                <span>
-                  {d.recurring ? (
-                    <Badge variant="info-light" radius="full">
-                      <Ico name="repeat" size={12} />
-                      {t('Active')}
-                    </Badge>
-                  ) : (
-                    <span className="flxdn-muted">—</span>
-                  )}
-                </span>
-              </TableCell>
-              <TableCell className="flxdn-col-act">
-                <Button variant="outline" size="sm" asChild className="flxdn-row-go">
-                  <Go href={d.url}>{t('Open card')}</Go>
-                </Button>
-              </TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-    </div>
   );
 }

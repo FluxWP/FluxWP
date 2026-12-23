@@ -1,5 +1,14 @@
 # Değişiklikler
 
+## 2.71.0
+
+- Bağış ekranlarının tamamı panelin ortak görünümüne geçti: liste, bağış kartı, bağışçılar, bağış ekleme, içe aktarma, bağış türleri, takip panosu, iş ortakları, raporlar ve ayarlar aynı düğme, alan, tablo, sekme ve pencereleri kullanır. Koyu temada ve telefonda da aynı düzen geçerlidir.
+- Bağış listesi: filtreler tek düğmede toplanır, sütunlar "Görünüm" ile seçilir ve sıralanır, satırın herhangi bir yerine basınca bağış yandan açılır. Onay kodu tarihin altında durur; liste yana kaymadan ekrana sığar.
+- İş ortakları, hesaplaşma, kurumlar, bağışçılar ve düzenli bağışlar da aynı tablo ve filtrelerle açılır.
+- Takip: liste görünümü, yıl ve "yalnız gecikenler" seçimi sayfa yenilenince korunur.
+- Bağış kartındaki kutuların sırası ve katlanmış hali yeniden kaydedilir. Bağış ayarları panel içinden sayfa yenilenmeden açıldığında da yüklenir.
+- Kaydedilmemiş değişiklik varken sayfadan ayrılırken uyarı verilir (tür, iş ortağı ve ayar formları).
+
 ## 2.70.0
 
 - Bağış, bağışçı, tür ve ayar sayfaları medya kütüphanesini ve telefon alanını beklemeden, sayfa yenilenmeden açılır.

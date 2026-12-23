@@ -5,11 +5,11 @@ import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { keepPreviousData, useQueryClient } from '@tanstack/react-query';
 import { flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
 import { FlxDonateReport, FlxDonateReportSource, FlxDonationReportDelete, FlxDonationReportSave } from '@fluxwp/graphql/operations';
-import { DatePicker, Loading, Modal, Screen } from '@fluxwp/ui';
-import { Button, Card, CardHeader, CardTitle, Label, SelectField, SelectOption, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Textarea } from '@fluxwp/ui/reui';
+import { DataTable, DatePicker, Loading, Screen } from '@fluxwp/ui';
+import { Button, Field, Progress, SelectField, SelectOption, Stat, StatGroup, Textarea } from '@fluxwp/ui/reui';
 import { useHost } from '../host';
-import { Ico, useDonate } from './shared';
-import { Failed } from './Subscriptions';
+import { ConfirmDialog, EmptyBox, Section } from '../parts';
+import { Failed, Ico, Save, useDirty, useDonate } from './shared';
 import { useStartNotice } from './Partners';
 
 type View = { page: 'reports'; id: string; period: string; from: string; to: string } | { page: 'edit'; id: string };
@@ -83,38 +83,35 @@ function Report({ v, go, notice }: { v: Extract<View, { page: 'reports' }>; go: 
     e.preventDefault();
     go(period === 'custom' ? { ...v, id: r?.id ?? v.id, period, from, to } : { ...v, id: r?.id ?? v.id, period, from: '', to: '' });
   };
+  const firstNum = r?.columns.findIndex((c) => c.num) ?? -1;
   let body: ReactNode;
   if (!r) body = q.isError ? <Failed retry={() => void q.refetch()} /> : <Loading />;
   else if (!r.id)
     body = (
-      <Card className="flxdn-panel">
-        <div className="flxdn-emptystate">
-          <h2>{t('No reports')}</h2>
-        </div>
-      </Card>
+      <Section>
+        <EmptyBox title={t('No reports')} />
+      </Section>
     );
   else
     body = (
-      <div className={q.isFetching ? 'is-busy' : undefined}>
-        <nav className="flxdn-chipnav" aria-label={t('Reports')}>
+      <div className="flxpt-stack">
+        <nav className="flxpt-row" aria-label={t('Reports')}>
           {r.reports.map((x) => (
             <Button variant={x.value === r.id ? 'default' : 'outline'} size="sm" key={x.value} type="button" aria-pressed={x.value === r.id} onClick={() => go({ page: 'reports', id: x.value, period: '', from: '', to: '' })}>
               {x.label}
             </Button>
           ))}
         </nav>
-        <form className="flxdn-filters" onSubmit={show}>
-          <Label>
-            <SelectField value={period} onValueChange={setPeriod} aria-label={t('Period')}>
-              {r.periods.map((p) => (
-                <SelectOption key={p.value} value={p.value}>
-                  {p.label}
-                </SelectOption>
-              ))}
-            </SelectField>
-          </Label>
-          <Label>
-            {t('From')}{' '}
+        <form className="flxpt-row flxdn-dates" onSubmit={show}>
+          <SelectField value={period} onValueChange={setPeriod} aria-label={t('Period')}>
+            {r.periods.map((p) => (
+              <SelectOption key={p.value} value={p.value}>
+                {p.label}
+              </SelectOption>
+            ))}
+          </SelectField>
+          <label>
+            {t('From')}
             <DatePicker
               value={from}
               onChange={(x: string) => {
@@ -123,9 +120,9 @@ function Report({ v, go, notice }: { v: Extract<View, { page: 'reports' }>; go: 
               }}
               aria-label={t('From')}
             />
-          </Label>
-          <Label>
-            {t('To')}{' '}
+          </label>
+          <label>
+            {t('To')}
             <DatePicker
               value={to}
               onChange={(x: string) => {
@@ -134,68 +131,44 @@ function Report({ v, go, notice }: { v: Extract<View, { page: 'reports' }>; go: 
               }}
               aria-label={t('To')}
             />
-          </Label>
-          <div className="flxdn-filters__end">
-            <Button type="submit">
-              {t('Show')}
-            </Button>{' '}
-            <Button variant="outline" asChild>
-              <a href={r.csvUrl}><Ico name="download" /> {t('CSV')}</a>
-            </Button>
-          </div>
+          </label>
+          <Button type="submit">{t('Show')}</Button>
+          <Button variant="outline" asChild className="is-last">
+            <a href={r.csvUrl}>
+              <Ico name="download" />
+              {t('CSV')}
+            </a>
+          </Button>
         </form>
-        {r.description ? <p className="flxdn-muted">{r.description}</p> : null}
+        {r.description ? <p className="flxpt-muted">{r.description}</p> : null}
         {r.kpis.length ? (
-          <div className="flxdn-kpis">
+          <StatGroup>
             {r.kpis.map((k) => (
-              <Card key={k.label} className="flxdn-kpi">
-                <div className="flxdn-kpi__label">{k.label}</div>
-                <div className="flxdn-kpi__value">{k.value}</div>
-                {k.sub ? <div className="flxdn-kpi__sub">{k.sub}</div> : null}
-              </Card>
+              <Stat key={k.label} label={k.label} value={k.value} note={k.sub} />
             ))}
-          </div>
+          </StatGroup>
         ) : null}
-        <Card className="flxdn-panel">
-          {!r.rows.length ? (
-            <div className="flxdn-emptystate">
-              <h2>{t('Nothing in this period')}</h2>
-            </div>
-          ) : (
-            <div className="flxdn-tablewrap">
-              <Table className="flxdn-table flxdn-report">
-                <TableHeader>
-                  <TableRow>
-                    {r.columns.map((c) => (
-                      <TableHead key={c.label} scope="col" className={c.num ? 'num' : undefined}>
-                        {c.label}
-                      </TableHead>
-                    ))}
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {r.rows.map((row, i) => {
-                    const firstNum = r.columns.findIndex((c) => c.num);
-                    return (
-                      <TableRow key={i}>
-                        {row.cells.map((cell, j) => {
-                          const c = r.columns[j];
-                          return (
-                            <TableCell key={j} className={c?.num ? 'num' : j === 0 ? 'flxdn-col-main' : undefined} data-label={c?.label}>
-                              <span>{cell}</span>
-                              {row.bar > 0 && j === firstNum ? <span className="flxdn-rbar" style={{ width: row.bar + '%' }} /> : null}
-                            </TableCell>
-                          );
-                        })}
-                      </TableRow>
-                    );
-                  })}
-                </TableBody>
-              </Table>
-            </div>
-          )}
-          {r.note ? <p className="flxdn-muted">{r.note}</p> : null}
-        </Card>
+        <DataTable
+          key={r.id}
+          id={'flxb-report-' + r.id}
+          label={r.reports.find((x) => x.value === r.id)?.label ?? t('Reports')}
+          rows={r.rows}
+          rowId={(row) => String(r.rows.indexOf(row))}
+          busy={q.isFetching}
+          columns={r.columns.map((c, j) => ({
+            id: 'c' + j,
+            label: c.label,
+            ...(c.num ? { className: 'flxpt-num' } : {}),
+            render: (row: (typeof r.rows)[number]) => (
+              <span className="flxpt-cell">
+                {row.cells[j]}
+                {row.bar > 0 && j === firstNum ? <Progress value={row.bar} aria-label={c.label} className="flxdn-rbar" /> : null}
+              </span>
+            ),
+          }))}
+          status={!r.rows.length ? <EmptyBox title={t('Nothing in this period')} /> : undefined}
+        />
+        {r.note ? <p className="flxpt-muted">{r.note}</p> : null}
       </div>
     );
   return (
@@ -229,6 +202,7 @@ function Editor({ id, go, notice }: { id: string; go: (v: View) => void; notice:
         return;
       }
       told({ kind: 'ok', text: res.message || t('Saved.') });
+      saved();
       reload();
       go({ page: 'reports', id: res.id, period: '', from: '', to: '' });
     },
@@ -243,84 +217,72 @@ function Editor({ id, go, notice }: { id: string; go: (v: View) => void; notice:
     },
     onError: fail,
   });
-  const back = (
-    <Button variant="link" size="sm" type="button" className="flxdn-back flxdn-linkbtn" onClick={() => go({ page: 'reports', id, period: '', from: '', to: '' })}>
-      <span aria-hidden="true">‹</span> {t('Reports')}
-    </Button>
-  );
+  const back = { label: t('Reports'), onClick: () => go({ page: 'reports', id, period: '', from: '', to: '' }) };
+  const [dirty, saved] = useDirty(json !== null && json !== s?.json);
   if (!s) {
     return (
-      <Screen className="flxdn" width="wide" icon={host.appIcon} title={t('Reports')} actions={back} notice={notice}>
+      <Screen className="flxdn" width="wide" icon={host.appIcon} title={t('Reports')} backButton={back} notice={notice}>
         {q.isError ? <Failed retry={() => void q.refetch()} /> : <Loading />}
       </Screen>
     );
   }
   const busy = save.isPending || del.isPending;
   return (
-    <Screen className="flxdn" width="wide" icon={host.appIcon} title={s.title || t('New report')} actions={back} notice={notice}>
-      <div className="flxdn-grid flxdn-grid--2-1">
-        <Card className="flxdn-card">
+    <Screen className="flxdn" width="wide" icon={host.appIcon} title={s.title || t('New report')} backButton={back} notice={notice}>
+      <div className="flxdn-grid is-wide">
+        <Section>
           <form
-            className="flxdn-form"
+            className="flxpt-stack"
             onSubmit={(e) => {
               e.preventDefault();
               save.mutate({ input: { json: text, old: s.id } });
             }}
           >
-            <div className="flxdn-field">
-              <Label htmlFor="flxdn-rj">{t('Report (JSON)')}</Label>
-              <Textarea id="flxdn-rj" rows={22} className="flxdn-code" spellCheck={false} value={text} onChange={(e) => setJson(e.target.value)} />
-            </div>
-            <div className="flxdn-actions">
-              <Button type="submit" disabled={busy}>
-                {t('Save')}
-              </Button>
+            <Field label={t('Report (JSON)')}>
+              <Textarea rows={22} className="flxdn-code" spellCheck={false} value={text} onChange={(e) => setJson(e.target.value)} />
+            </Field>
+            <Save label={t('Save')} busy={busy} dirty={dirty}>
               {s.edited ? (
                 <Button variant="destructive" type="button" disabled={busy} onClick={() => setAsk(true)}>
                   {s.builtin ? t('Put back the original') : t('Delete')}
                 </Button>
               ) : null}
-            </div>
+            </Save>
           </form>
-        </Card>
-        <Card role="complementary" className="flxdn-card">
-          <CardHeader className="flxdn-card__head">
-            <CardTitle role="heading" aria-level={2} className="flxdn-card__title">{t('What you can use')}</CardTitle>
-          </CardHeader>
+        </Section>
+        <Section title={t('What you can use')}>
           {s.help.map((h) => (
             <div key={h.source}>
-              <h3 className="flxdn-h3">
+              <h3 className="flxpt-head">
                 <code>"source": "{h.source}"</code> {h.label}
               </h3>
-              <p className="flxdn-help">
+              <p className="flxpt-muted">
                 <b>group</b> {h.group.join(', ')}
               </p>
-              <p className="flxdn-help">
+              <p className="flxpt-muted">
                 <b>metrics</b> {h.metrics.join(', ')}
               </p>
             </div>
           ))}
-          <p className="flxdn-help">
+          <p className="flxpt-muted">
             <b>filter</b> <code>paid</code>, <code>type_slugs</code>, <code>type_ids</code>, <code>status</code>, <code>currency</code>, <code>partner_ids</code>, <code>source_ids</code>, <code>tracked</code>
           </p>
-          <p className="flxdn-help">
+          <p className="flxpt-muted">
             <b>period</b> {s.periods} · <b>date</b> created, done, target · <b>sort</b> "-amount" · <b>chart</b> "bar" · <b>limit</b>
           </p>
-          <p className="flxdn-help">{t('Titles can be one text or {"tr": "...", "en": "..."}.')}</p>
-        </Card>
+          <p className="flxpt-muted">{t('Titles can be one text or {"tr": "...", "en": "..."}.')}</p>
+        </Section>
       </div>
       {ask ? (
-        <Modal title={s.builtin ? t('Put back the original') : t('Delete')} onClose={() => !busy && setAsk(false)}>
-          <p>{t('Are you sure?')}</p>
-          <div className="flxdn-actions">
-            <Button variant="outline" type="button" disabled={busy} onClick={() => setAsk(false)}>
-              {t('Close')}
-            </Button>
-            <Button variant="destructive" type="button" disabled={busy} onClick={() => del.mutate({ input: { id: s.id } })}>
-              {s.builtin ? t('Put back the original') : t('Delete')}
-            </Button>
-          </div>
-        </Modal>
+        <ConfirmDialog
+          title={s.builtin ? t('Put back the original') : t('Delete')}
+          text={t('Are you sure?')}
+          cancel={t('Close')}
+          action={s.builtin ? t('Put back the original') : t('Delete')}
+          busy={busy}
+          onConfirm={() => del.mutate({ input: { id: s.id } })}
+          onClose={() => setAsk(false)}
+        />
       ) : null}
     </Screen>
   );

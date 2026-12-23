@@ -233,7 +233,7 @@ export function FormDialog({ title, text, busy, size = 'sm', className, footer, 
 }
 
 /** Side panel for a longer form or the details of a record; the buttons stay in view. */
-export function FormSheet({ title, text, busy, size = 'md', className, footer, onClose, children }: PanelProps & { size?: 'sm' | 'md' | 'lg' | 'xl' }) {
+export function FormSheet({ title, text, busy, size = 'md', className, actions, footer, onClose, children }: PanelProps & { size?: 'sm' | 'md' | 'lg' | 'xl'; /** Icon buttons next to the close button. */ actions?: ReactNode }) {
   const opener = useWindow();
   return (
     <Sheet open onOpenChange={(open) => !open && !busy && onClose()}>
@@ -241,6 +241,7 @@ export function FormSheet({ title, text, busy, size = 'md', className, footer, o
         <SheetHeader>
           <SheetTitle>{title}</SheetTitle>
           {text && <SheetDescription>{text}</SheetDescription>}
+          {actions && <div className="flxpt-sheet__acts">{actions}</div>}
         </SheetHeader>
         <div className="flxpt-sheet__body flxpt-stack">{children}</div>
         {footer && <SheetFooter className="flxpt-sheet__foot">{footer}</SheetFooter>}
@@ -292,13 +293,28 @@ export function ConfirmDialog({ title, text, cancel, action, icon: Icon, safe, b
   );
 }
 
-/** A file from the computer: click, or drop it on the box. */
-export function FileDrop({ label, accept, disabled, onFile }: { label: string; accept: string; disabled?: boolean; onFile: (file: File | undefined) => void }) {
+/** A file from the computer: click, or drop it on the box. With `onFiles`, several at once. */
+export function FileDrop({ label, hint, accept, disabled, icon: Icon = FileSpreadsheet, onFile, onFiles }: { label: string; hint?: string; accept: string; disabled?: boolean; icon?: LucideIcon; onFile?: (file: File | undefined) => void; onFiles?: (files: File[]) => void }) {
   return (
     <label className="flxpt-drop">
-      <FileSpreadsheet size={22} aria-hidden="true" />
-      <span>{label}</span>
-      <Input type="file" accept={accept} disabled={disabled} onChange={(e) => onFile(e.currentTarget.files?.[0])} />
+      <Icon size={22} aria-hidden="true" />
+      <span className="flxpt-cell">
+        {label}
+        {hint && <small>{hint}</small>}
+      </span>
+      <Input
+        type="file"
+        accept={accept}
+        multiple={!!onFiles}
+        disabled={disabled}
+        onChange={(e) => {
+          const input = e.currentTarget;
+          onFile?.(input.files?.[0]);
+          if (!onFiles || !input.files?.length) return;
+          onFiles(Array.from(input.files));
+          input.value = '';
+        }}
+      />
     </label>
   );
 }

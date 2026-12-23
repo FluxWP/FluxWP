@@ -2,9 +2,9 @@
 // history, donor, referral, manage, order notes) in the person's order. Boxes of other plugins (the
 // WooCommerce order boxes, Flux POS…) are printed by PHP as hidden "islands" and moved into their place
 // here, so their own forms and scripts keep working. Every write of this page is a GraphQL mutation.
-import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type DragEvent, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type DragEvent, type FormEvent, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowDown, ArrowUp, ArrowUpDown, ArrowUpRight, ChevronDown, ChevronUp, Ellipsis, Eye, GripVertical, Heart, Minus, Plus, ReceiptText, Trash2, Undo2 } from 'lucide-react';
 import { flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
 import {
   FlxDonateDashboard,
@@ -23,13 +23,37 @@ import {
   FlxDonationsBulk,
 } from '@fluxwp/graphql/operations';
 import type { FlxDonateDetailQuery } from '@fluxwp/graphql/types';
-import { Check, Loading, Modal, sanitizeHtml, Screen } from '@fluxwp/ui';
-import { Badge, Button, Card as ReuiCard, CardContent, CardHeader, CardTitle, DialogClose, Input, Label, SelectField, SelectOption,
-  Sheet, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle,
-  Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Textarea } from '@fluxwp/ui/reui';
+import { Avatar, Check, Loading, sanitizeHtml, Screen } from '@fluxwp/ui';
+import {
+  Badge,
+  Button,
+  DialogClose,
+  Field,
+  Input,
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+  SelectField,
+  SelectOption,
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+  Textarea,
+} from '@fluxwp/ui/reui';
 import { FlxStoreRecording } from '@fluxwp/graphql/screen';
 import { useHost } from '../host';
-import { DonateCtx, Go, Ico, donationBadgeVariant, useDonate, type Notice } from './shared';
+import { ConfirmDialog, EmptyBox, FieldGroup, Note, Section } from '../parts';
+import { DonateCtx, Facts, Failed, Go, Pill, useBackButton, useDonate, type Notice } from './shared';
 import { ProxyLater } from './ProxyLater';
 import { PrintReceipt, ReceiptPreview, receiptKind } from './ReceiptPreview';
 
@@ -59,6 +83,7 @@ export function Detail({ id, notice }: { id: number; notice: ReactNode }) {
   const { t } = useDonate();
   const q = useFlxQuery(FlxDonateDetail, { id });
   const d = q.data?.flxDonationDetail;
+  const back = useBackButton('admin.php?page=flxb-donations', t('Donations'));
   // The islands are printed with the page only: keep the first list (a refetch has none).
   const islands = useRef<Island[] | null>(null);
   if (d && islands.current === null) islands.current = d.islands;
@@ -66,41 +91,18 @@ export function Detail({ id, notice }: { id: number; notice: ReactNode }) {
   if (!q.data) {
     return (
       <Screen className="flxdn" width="wide" icon={host.appIcon} title={t('Donations')} notice={notice}>
-        {q.isError ? (
-          <div className="flxdn-empty">
-            <p>{t('The data could not be loaded.')}</p>
-            <Button type="button" variant="outline" onClick={() => void q.refetch()}>
-              {t('Try again')}
-            </Button>
-          </div>
-        ) : (
-          <Loading />
-        )}
+        {q.isError ? <Failed retry={() => void q.refetch()} /> : <Loading />}
       </Screen>
     );
   }
   if (!d) {
     return (
-      <Screen className="flxdn" width="wide" icon={host.appIcon} title={t('Donation not found')} notice={notice} actions={<Back />}>
-        <div className="flxdn-emptystate">
-          <Ico name="heart" size={32} />
-          <p>{t('Donation not found')}</p>
-        </div>
+      <Screen className="flxdn" width="wide" icon={host.appIcon} title={t('Donation not found')} notice={notice} backButton={back}>
+        <EmptyBox icon={Heart} title={t('Donation not found')} />
       </Screen>
     );
   }
   return <Page d={d} islands={islands.current ?? []} notice={notice} busy={q.isFetching} />;
-}
-
-function Back({ url }: { url?: string }) {
-  const { t } = useDonate();
-  return (
-    <Button variant="outline" asChild>
-      <Go href={url || 'admin.php?page=flxb-donations'}>
-        {'‹ '}{t('Donations')}
-      </Go>
-    </Button>
-  );
 }
 
 /** Mutations of this page: the notice, then the page (and the list / dashboard) read again. */
@@ -139,12 +141,7 @@ function Page({ d, islands, notice, busy }: { d: D; islands: Island[]; notice: R
 
   const approve = useFlxMutation(FlxDonationApprove, { onSuccess: (r) => done.ok(r.flxDonationApprove), onError: done.fail, onSettled: () => setAsk(null) });
 
-  const actions = (
-    <>
-      <Back url={d.listUrl} />
-      {d.receiptUrl ? <PrintReceipt url={d.receiptUrl} /> : null}
-    </>
-  );
+  const back = useBackButton(d.listUrl || 'admin.php?page=flxb-donations', t('Donations'));
   const askApprove = () =>
     setAsk({
       title: t('Approve'),
@@ -154,74 +151,72 @@ function Page({ d, islands, notice, busy }: { d: D; islands: Island[]; notice: R
     });
 
   return (
-    <Screen className={'flxdn flxdn-detailscreen' + (busy ? ' is-busy' : '')} width="wide" icon={host.appIcon} title={d.title} subtitle={d.date} actions={actions} notice={notice}>
-      <section className="flxdn-hero" aria-label={t('Summary')}>
-        {d.hero.map((f) => (
-          <div className="flxdn-hero__fact" key={f.label}>
-            <span className="flxdn-hero__k">{f.label}</span>
-            <span className="flxdn-hero__v">
-              <FactView f={f} />
-            </span>
-          </div>
-        ))}
+    <Screen className="flxdn" width="wide" icon={host.appIcon} title={d.title} subtitle={d.date} backButton={back} actions={d.receiptUrl ? <PrintReceipt url={d.receiptUrl} /> : null} notice={notice}>
+      <section className="flxdn-hero" aria-label={t('Summary')} aria-busy={busy}>
+        <HeroFacts facts={d.hero} />
       </section>
 
       {d.approval ? (
-        <section className="flxdn-card flxdn-card--gap flxdn-approve" aria-labelledby="flxdn-approve-title">
-          <div className="flxdn-card__head">
-            <div>
-              <h2 className="flxdn-card__title" id="flxdn-approve-title">
-                {d.approval.title}
-              </h2>
-              <p className="flxdn-card__hint">{d.approval.hint}</p>
-            </div>
-            {d.approval.canAct ? (
-              <div className="flxdn-approve__actions">
-                <Button type="button" variant="default" onClick={askApprove}>
-                  {t('Approve')}
-                </Button>
-                <Button type="button" variant="destructive" onClick={() => setRejecting(true)}>
+        <Section
+          title={d.approval.title}
+          description={d.approval.hint}
+          actions={
+            d.approval.canAct ? (
+              <>
+                <Button type="button" variant="outline" onClick={() => setRejecting(true)}>
                   {t('Reject')}
                 </Button>
-              </div>
-            ) : null}
-          </div>
+                <Button type="button" onClick={askApprove}>
+                  {t('Approve')}
+                </Button>
+              </>
+            ) : null
+          }
+        >
           {d.approval.receipts.length ? (
-            <ul className="flxdn-approve__files">
+            <ul className="flxdn-receipts">
               {d.approval.receipts.map((r) => (
                 <li key={r.url}>
                   <ReceiptPreview
                     file={r}
-                    actions={d.approval?.canAct ? (
-                      <>
-                        <DialogClose asChild>
-                          <Button type="button" variant="destructive" onClick={() => setRejecting(true)}>{t('Reject')}</Button>
-                        </DialogClose>
-                        <DialogClose asChild>
-                          <Button type="button" onClick={askApprove}>{t('Approve')}</Button>
-                        </DialogClose>
-                      </>
-                    ) : null}
+                    actions={
+                      d.approval?.canAct ? (
+                        <>
+                          <DialogClose asChild>
+                            <Button type="button" variant="outline" onClick={() => setRejecting(true)}>
+                              {t('Reject')}
+                            </Button>
+                          </DialogClose>
+                          <DialogClose asChild>
+                            <Button type="button" onClick={askApprove}>
+                              {t('Approve')}
+                            </Button>
+                          </DialogClose>
+                        </>
+                      ) : null
+                    }
                   >
-                    <button type="button" className="flxdn-approve__file">
-                      <span className="flxdn-approve__icon" aria-hidden="true">
+                    <Button type="button" variant="outline" size={null} className="flxdn-receipts__file">
+                      <Badge variant="secondary" aria-hidden="true">
                         {{ pdf: 'PDF', image: 'IMG', video: 'VID', audio: 'AUD', file: 'DOC' }[receiptKind(r)]}
-                      </span>
-                      <span className="flxdn-approve__name">
-                        <strong>{r.name}</strong>
+                      </Badge>
+                      <span className="flxpt-cell">
+                        <b>{r.name}</b>
                         {r.meta ? <small>{r.meta}</small> : null}
                       </span>
-                      <span className="flxdn-approve__go">{t('Preview')}</span>
-                    </button>
+                      <span className="flxdn-receipts__go">
+                        <Eye size={16} aria-hidden="true" /> {t('Preview')}
+                      </span>
+                    </Button>
                   </ReceiptPreview>
-                  {r.warn ? <p className="flxdn-notice flxdn-notice--warn">{r.warn}</p> : null}
+                  {r.warn ? <Note kind="warn">{r.warn}</Note> : null}
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="flxdn-muted">{t('No receipt uploaded yet. Check the bank account before approving.')}</p>
+            <p className="flxpt-muted">{t('No receipt uploaded yet. Check the bank account before approving.')}</p>
           )}
-        </section>
+        </Section>
       ) : null}
 
       <Boxes d={d} islands={islands} setAsk={setAsk} />
@@ -242,27 +237,20 @@ function Page({ d, islands, notice, busy }: { d: D; islands: Island[]; notice: R
 function Confirm({ ask, onClose, busy }: { ask: Ask; onClose: () => void; busy?: boolean }) {
   const { t } = useDonate();
   const [sent, setSent] = useState(false);
-  const wait = busy || sent;
   return (
-    <Modal title={ask.title} onClose={() => !wait && onClose()}>
-      <p>{ask.text}</p>
-      <div className="flxdn-actions">
-        <Button type="button" variant="outline" disabled={wait} onClick={onClose}>
-          {t('Cancel')}
-        </Button>
-        <Button
-          type="button"
-          variant={ask.danger ? 'destructive' : 'default'}
-          disabled={wait}
-          onClick={() => {
-            setSent(true);
-            ask.run();
-          }}
-        >
-          {ask.label}
-        </Button>
-      </div>
-    </Modal>
+    <ConfirmDialog
+      title={ask.title}
+      text={ask.text}
+      cancel={t('Cancel')}
+      action={ask.label}
+      safe={!ask.danger}
+      busy={!!busy || sent}
+      onConfirm={() => {
+        setSent(true);
+        ask.run();
+      }}
+      onClose={onClose}
+    />
   );
 }
 
@@ -273,50 +261,47 @@ function Reject({ d, onClose }: { d: D; onClose: () => void }) {
   const [notify, setNotify] = useState(true);
   const m = useFlxMutation(FlxDonationReject, { onSuccess: (r) => done.ok(r.flxDonationReject, onClose), onError: done.fail });
   const to = d.approval?.notifyTo ?? '';
-  const submit = (e: FormEvent) => {
-    e.preventDefault();
-    if (reason.trim()) m.mutate({ id: d.databaseId, reason: reason.trim(), notify: to ? notify : false });
-  };
   return (
-    <Modal title={t('Reject the payment')} onClose={() => !m.isPending && onClose()}>
-      <form className="flxdn-modal__body--form" onSubmit={submit}>
-        <label className="flxdn-field">
-          <span>{t('Reason (sent to the donor)')}</span>
-          <Textarea rows={4} required maxLength={600} value={reason} onChange={(e) => setReason(e.target.value)} placeholder={t('e.g. The recipient name on the receipt does not match our account.')} />
-        </label>
-        {to ? (
-          <Check checked={notify} onChange={setNotify}>
-            {t('Tell the donor (%s)', to)}
-          </Check>
-        ) : (
-          <p className="flxdn-muted">{t('The donor has no phone or e-mail; the reason is only kept on the order.')}</p>
-        )}
-        <p className="flxdn-muted">{t('The donation is canceled. The donor can make a new one.')}</p>
-        <div className="flxdn-actions">
-          <Button type="button" variant="outline" disabled={m.isPending} onClick={onClose}>
-            {t('Cancel')}
-          </Button>
-          <Button type="submit" variant="destructive" disabled={m.isPending || !reason.trim()}>
-            {t('Reject')}
-          </Button>
-        </div>
-      </form>
-    </Modal>
+    <ConfirmDialog
+      title={t('Reject the payment')}
+      text={t('The donation is canceled. The donor can make a new one.')}
+      cancel={t('Cancel')}
+      action={t('Reject')}
+      busy={m.isPending}
+      disabled={!reason.trim()}
+      onConfirm={() => m.mutate({ id: d.databaseId, reason: reason.trim(), notify: to ? notify : false })}
+      onClose={onClose}
+    >
+      <Field label={t('Reason (sent to the donor)')}>
+        <Textarea rows={4} required maxLength={600} value={reason} onChange={(e) => setReason(e.target.value)} placeholder={t('e.g. The recipient name on the receipt does not match our account.')} />
+      </Field>
+      {to ? (
+        <Check checked={notify} onChange={setNotify}>
+          {t('Tell the donor (%s)', to)}
+        </Check>
+      ) : (
+        <p className="flxpt-muted">{t('The donor has no phone or e-mail; the reason is only kept on the order.')}</p>
+      )}
+    </ConfirmDialog>
   );
+}
+
+function HeroFacts({ facts }: { facts: Fact[] }) {
+  return <Facts className="is-tiles" rows={facts.map((f) => ({ label: f.label, value: <FactView f={f} /> }))} />;
 }
 
 /** One fact: plain text, code, a pill or a chip, with its link. */
 function FactView({ f }: { f: Fact }) {
   let body: ReactNode = f.text;
-  if (f.look === 'pill') body = <StatusBadge tone={f.tone}>{f.text}</StatusBadge>;
+  if (f.look === 'pill') body = <Pill tone={f.tone}>{f.text}</Pill>;
   else if (f.look === 'code') body = <code>{f.text}</code>;
   else if (f.look === 'strong') body = <strong>{f.text}</strong>;
-  else if (f.look === 'muted') body = <span className="flxdn-muted">{f.text}</span>;
+  else if (f.look === 'muted') body = <span className="flxpt-muted">{f.text}</span>;
   else if (f.look === 'chip' || f.look === 'chip-donor')
     body = (
-      <span className={'flxdn-ref-chip' + (f.look === 'chip-donor' ? ' flxdn-ref-chip--donor' : '')} title={f.hint || undefined}>
+      <Badge variant={f.look === 'chip-donor' ? 'primary-light' : 'info-light'} title={f.hint || undefined}>
         {f.text}
-      </span>
+      </Badge>
     );
   if (f.url) {
     return /^https?:/i.test(f.url) && !f.url.includes('/wp-admin/') ? (
@@ -455,9 +440,9 @@ function Boxes({ d, islands, setAsk }: { d: D; islands: Island[]; setAsk: (a: As
   };
 
   return (
-    <div className={'flxdn-detail flxdn-boxes' + (drag ? ' is-dragging' : '')}>
+    <div className={'flxdn-grid is-wide flxdn-boxes' + (drag ? ' is-dragging' : '')}>
       {(['main', 'side'] as Col[]).map((col) => (
-        <div key={col} className={`flxdn-detail__${col} flxdn-boxes__col`} data-col={col} onDragOver={(e) => drag && e.preventDefault()} onDrop={dropOn(col)}>
+        <div key={col} className="flxpt-stack" data-col={col} onDragOver={(e) => drag && e.preventDefault()} onDrop={dropOn(col)}>
           {cols[col].map((id, i) => (
             <div
               key={id}
@@ -467,28 +452,18 @@ function Boxes({ d, islands, setAsk }: { d: D; islands: Island[]; setAsk: (a: As
               onDragEnd={() => setDrag(null)}
             >
               <div className="flxdn-box__tools" role="group" aria-label={t('Box: %s', titles[id] ?? id)}>
-                <button type="button" className="flxdn-box__btn flxdn-box__grip" aria-hidden="true" tabIndex={-1} title={t('Drag to move')} onMouseDown={() => setDrag(id)} onMouseUp={() => setDrag(null)}>
-                  <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
-                    {[6, 12, 18].map((y) => (
-                      <g key={y}>
-                        <circle cx="9" cy={y} r="1.3" />
-                        <circle cx="15" cy={y} r="1.3" />
-                      </g>
-                    ))}
-                  </svg>
-                </button>
-                <button type="button" className="flxdn-box__btn" disabled={i === 0} aria-label={t('Move up')} title={t('Move up')} onClick={() => move(id, -1)}>
-                  <Svg d="m18 15-6-6-6 6" />
-                </button>
-                <button type="button" className="flxdn-box__btn" disabled={i === cols[col].length - 1} aria-label={t('Move down')} title={t('Move down')} onClick={() => move(id, 1)}>
-                  <Svg d="m6 9 6 6 6-6" />
-                </button>
-                <button type="button" className="flxdn-box__btn flxdn-box__fold" aria-expanded={!closed.has(id)} aria-label={t('Fold or unfold')} title={t('Fold or unfold')} onClick={() => fold(id)}>
-                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" aria-hidden="true">
-                    <path d="M5 12h14" />
-                    <path className="flxdn-box__v" d="M12 5v14" />
-                  </svg>
-                </button>
+                <Button variant="ghost" size="icon-xs" type="button" className="flxdn-box__grip" aria-hidden="true" tabIndex={-1} title={t('Drag to move')} onMouseDown={() => setDrag(id)} onMouseUp={() => setDrag(null)}>
+                  <GripVertical />
+                </Button>
+                <Button variant="ghost" size="icon-xs" type="button" disabled={i === 0} aria-label={t('Move up')} title={t('Move up')} onClick={() => move(id, -1)}>
+                  <ChevronUp aria-hidden="true" />
+                </Button>
+                <Button variant="ghost" size="icon-xs" type="button" disabled={i === cols[col].length - 1} aria-label={t('Move down')} title={t('Move down')} onClick={() => move(id, 1)}>
+                  <ChevronDown aria-hidden="true" />
+                </Button>
+                <Button variant="ghost" size="icon-xs" type="button" aria-expanded={!closed.has(id)} aria-label={t('Fold or unfold')} title={t('Fold or unfold')} onClick={() => fold(id)}>
+                  {closed.has(id) ? <Plus aria-hidden="true" /> : <Minus aria-hidden="true" />}
+                </Button>
               </div>
               {body(id)}
             </div>
@@ -498,12 +473,6 @@ function Boxes({ d, islands, setAsk }: { d: D; islands: Island[]; setAsk: (a: As
     </div>
   );
 }
-
-const Svg = ({ d }: { d: string }) => (
-  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
-    <path d={d} />
-  </svg>
-);
 
 /** Moves the island printed by PHP into this box; it goes back to the hidden container when the box goes. */
 export function IslandNode({ id }: { id: string }) {
@@ -521,21 +490,6 @@ export function IslandNode({ id }: { id: string }) {
   return <div ref={ref} className="flxdn-islandslot" />;
 }
 
-function Card({ title, hint, chips, className, children }: { title: string; hint?: string; chips?: ReactNode; className?: string; children: ReactNode }) {
-  return (
-    <section className={'flxdn-card flxdn-card--gap ' + (className ?? '')}>
-      <div className="flxdn-card__head">
-        <div>
-          <h2 className="flxdn-card__title">{title}</h2>
-          {hint ? <p className="flxdn-card__hint">{hint}</p> : null}
-        </div>
-        {chips ? <div className="flxdn-chips">{chips}</div> : null}
-      </div>
-      {children}
-    </section>
-  );
-}
-
 /* ---------- Items ---------- */
 
 type SortKey = 'name' | 'unit' | 'qty' | 'total';
@@ -548,124 +502,103 @@ function LinesCard({ d }: { d: D }) {
     if (sort) r.sort((a, b) => (sort.k === 'name' ? a.name.localeCompare(b.name) : a[sort.k] - b[sort.k]) * sort.dir);
     return r;
   }, [d.lines.rows, sort]);
-  const th = (k: SortKey, label: string, cls: string) => {
+  const th = (k: SortKey, label: string, num?: boolean) => {
     const on = sort?.k === k;
+    const Icon = !on ? ArrowUpDown : sort.dir === 1 ? ArrowUp : ArrowDown;
     return (
-      <TableHead scope="col" className={'flxdn-sortable ' + cls} aria-sort={on ? (sort.dir === 1 ? 'ascending' : 'descending') : 'none'}>
-        <button type="button" onClick={() => setSort(on && sort.dir === 1 ? { k, dir: -1 } : { k, dir: 1 })}>
+      <TableHead scope="col" className={num ? 'flxpt-num' : undefined} aria-sort={on ? (sort.dir === 1 ? 'ascending' : 'descending') : 'none'}>
+        <Button variant="ghost" size={null} type="button" className="flxdn-sort" onClick={() => setSort(on && sort.dir === 1 ? { k, dir: -1 } : { k, dir: 1 })}>
           {label}
-          <span className="flxdn-sort-ic" aria-hidden="true" />
-        </button>
+          <Icon size={13} aria-hidden="true" />
+        </Button>
       </TableHead>
     );
   };
+  const [names, setNames] = useState(false);
   return (
-    <Card title={t('Items')} hint={d.lines.hint} className="flxdn-lines">
-      <div className="flxdn-tablewrap">
-        <Table className="flxdn-table flxdn-lines__table">
-          <TableHeader>
-            <TableRow>
-              {th('name', t('Item'), 'flxdn-lines__item')}
-              {th('unit', t('Unit price'), 'num')}
-              {th('qty', t('Quantity'), 'num')}
-              {th('total', t('Total'), 'num')}
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {rows.map((r, i) => (
-              <TableRow key={i} className={r.current ? 'is-current' : undefined}>
-                <TableCell className="flxdn-lines__item">
-                  <div className="flxdn-lines__cell">
-                    {r.image ? (
-                      <img className="flxdn-lines__img" src={r.image} alt="" width={52} height={52} loading="lazy" />
-                    ) : (
-                      <span className="flxdn-lines__img flxdn-lines__img--none" aria-hidden="true">
-                        <Ico name="heart" size={20} />
+    <Section title={t('Items')} description={d.lines.hint}>
+      <Table className="flxdn-items">
+        <TableHeader>
+          <TableRow>
+            {th('name', t('Item'))}
+            {th('unit', t('Unit price'), true)}
+            {th('qty', t('Quantity'), true)}
+            {th('total', t('Total'), true)}
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {rows.map((r, i) => (
+            <TableRow key={i} data-state={r.current && rows.length > 1 ? 'selected' : undefined}>
+              <TableCell>
+                <div className="flxpt-person">
+                  {r.image ? (
+                    <img className="flxdn-thumb" src={r.image} alt="" loading="lazy" />
+                  ) : (
+                    <span className="flxdn-thumb" aria-hidden="true">
+                      <Heart size={18} />
+                    </span>
+                  )}
+                  <div className="flxpt-cell">
+                    <span className="flxpt-row">
+                      {r.current ? <b>{r.name}</b> : r.url ? <Go href={r.url}>{r.name}</Go> : r.name}
+                      {r.current && rows.length > 1 ? <Badge variant="outline">{t('this page')}</Badge> : null}
+                      {r.statusLabel ? <Pill tone={r.tone}>{r.statusLabel}</Pill> : null}
+                    </span>
+                    {r.bits.map((b, j) => (
+                      <small key={j}>
+                        {b.label.replace(/:$/, '')}: <b>{b.text}</b>
+                      </small>
+                    ))}
+                    {r.share ? (
+                      <span className="flxpt-row">
+                        <small>{t('Kurban share')}</small>
+                        <Go href={r.share.url}>
+                          <code>{r.share.code}</code>
+                        </Go>
+                        <Pill tone={r.share.tone}>{r.share.statusLabel}</Pill>
+                        {r.share.place ? <small>{r.share.place}</small> : null}
                       </span>
-                    )}
-                    <div className="flxdn-lines__body">
-                      <div className="flxdn-lines__name">
-                        {r.current ? (
-                          <>
-                            <strong>{r.name}</strong> <span className="flxdn-lines__here">{t('this page')}</span>
-                          </>
-                        ) : r.url ? (
-                          <Go href={r.url}>{r.name}</Go>
-                        ) : (
-                          r.name
-                        )}
-                        {r.statusLabel ? (
-                          <>
-                            {' '}
-                            <StatusBadge tone={r.tone}>{r.statusLabel}</StatusBadge>
-                          </>
-                        ) : null}
-                      </div>
-                      {r.bits.length ? (
-                        <dl className="flxdn-lines__meta">
-                          {r.bits.map((b, j) => (
-                            <span key={j} style={{ display: 'contents' }}>
-                              <dt>{b.label.replace(/:$/, '')}</dt>
-                              <dd>{b.text}</dd>
-                            </span>
-                          ))}
-                        </dl>
-                      ) : null}
-                      {r.share ? (
-                        <div className="flxdn-lines__extra">
-                          <span className="flxdn-lines__code">
-                            {t('Kurban share')}:{' '}
-                            <Go className="flxdn-mono" href={r.share.url}>
-                              {r.share.code}
-                            </Go>{' '}
-                            <span className={'flxdn-pill flxdn-pill--' + (r.share.tone || 'muted')}>{r.share.statusLabel}</span>
-                            {r.share.place ? <span className="flxdn-muted"> {r.share.place}</span> : null}
-                          </span>
-                        </div>
-                      ) : null}
-                    </div>
+                    ) : null}
                   </div>
-                </TableCell>
-                <TableCell className="num" data-label={t('Unit price')}>
-                  <span>{r.unitLabel}</span>
-                </TableCell>
-                <TableCell className="num flxdn-lines__qty" data-label={t('Quantity')}>
-                  <span>{r.qtyLabel}</span>
-                </TableCell>
-                <TableCell className="num" data-label={t('Total')}>
-                  <span>{r.totalLabel}</span>
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </div>
-      <div className="flxdn-lines__totals">
-        <dl>
-          {d.lines.totals.lines.map((l, i) => (
-            <div key={i} className={l.look ? 'is-' + l.look : undefined}>
-              <dt>{l.label}</dt>
-              <dd>{l.value}</dd>
-            </div>
+                </div>
+              </TableCell>
+              <TableCell className="flxpt-num flxpt-nowrap">{r.unitLabel}</TableCell>
+              <TableCell className="flxpt-num flxpt-nowrap">{r.qtyLabel}</TableCell>
+              <TableCell className="flxpt-num">
+                <span className="flxpt-amount">{r.totalLabel}</span>
+              </TableCell>
+            </TableRow>
           ))}
-        </dl>
-        <dl className="flxdn-lines__paid">
-          {d.lines.totals.paid.map((l, i) => (
-            <div key={i} className={l.look ? 'is-' + l.look : undefined}>
-              <dt>{l.label}</dt>
-              <dd>{l.value}</dd>
-            </div>
-          ))}
-          {d.lines.totals.via ? <p className="flxdn-lines__via">{d.lines.totals.via}</p> : null}
-        </dl>
+        </TableBody>
+      </Table>
+      <div className="flxdn-totals">
+        <Totals rows={d.lines.totals.lines} />
+        <Totals rows={d.lines.totals.paid} />
+        {d.lines.totals.via ? <small>{d.lines.totals.via}</small> : null}
       </div>
       {d.lines.names?.length ? (
-        <details className="flxdn-lines__names">
-          <summary>{t('Edit names')}</summary>
-          <NameEditor d={d} names={d.lines.names} />
-        </details>
+        <>
+          <Button variant="outline" size="sm" type="button" className="flxdn-start" aria-expanded={names} onClick={() => setNames((v) => !v)}>
+            {names ? <ChevronUp aria-hidden="true" /> : <ChevronDown aria-hidden="true" />} {t('Edit names')}
+          </Button>
+          {names ? <NameEditor d={d} names={d.lines.names} /> : null}
+        </>
       ) : null}
-    </Card>
+    </Section>
+  );
+}
+
+function Totals({ rows }: { rows: { label: string; value: string; look: string }[] }) {
+  if (!rows.length) return null;
+  return (
+    <dl>
+      {rows.map((l, i) => (
+        <div key={i} data-look={l.look || undefined}>
+          <dt>{l.label}</dt>
+          <dd>{l.value}</dd>
+        </div>
+      ))}
+    </dl>
   );
 }
 
@@ -682,74 +615,60 @@ function PaymentCard({ d, islands, setAsk }: { d: D; islands: Island[]; setAsk: 
   const menu = p.menu;
   const more =
     menu || money ? (
-      <details className="flxdn-more">
-        <summary className="flxdn-more__btn" aria-label={t('More actions')} title={t('More actions')}>
-          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-            <circle cx="5" cy="12" r="1.8" />
-            <circle cx="12" cy="12" r="1.8" />
-            <circle cx="19" cy="12" r="1.8" />
-          </svg>
-        </summary>
-        <div className="flxdn-more__menu" role="menu">
+      <Popover>
+        <PopoverTrigger asChild>
+          <Button variant="outline" size="icon-sm" type="button" aria-label={t('More actions')} title={t('More actions')}>
+            <Ellipsis aria-hidden="true" />
+          </Button>
+        </PopoverTrigger>
+        <PopoverContent align="end" className="flxdn-more">
           {menu ? (
-            <a className="flxdn-more__item" href={menu.orderUrl} role="menuitem">
-              <span>{menu.orderLabel}</span>
-            </a>
+            <Button variant="ghost" size="sm" asChild>
+              <a href={menu.orderUrl}>
+                <ReceiptText aria-hidden="true" /> {menu.orderLabel}
+              </a>
+            </Button>
           ) : null}
           {menu?.refund ? (
-            <button type="button" className="flxdn-more__item flxdn-more__item--danger" role="menuitem" onClick={() => setRefund(true)}>
-              <Ico name="repeat" />
-              <span>{menu.refund.label}…</span>
-            </button>
+            <Button variant="ghost" size="sm" type="button" onClick={() => setRefund(true)}>
+              <Undo2 aria-hidden="true" /> {menu.refund.label}…
+            </Button>
           ) : null}
-          {money ? (
-            <div className="flxdn-more__form">
-              <IslandNode id="money" />
-            </div>
-          ) : null}
-        </div>
-      </details>
+          {money ? <IslandNode id="money" /> : null}
+        </PopoverContent>
+      </Popover>
     ) : null;
   return (
-    <Card
+    <Section
       title={p.title}
-      className="flxdn-paycard"
-      chips={
+      actions={
         <>
-          <span className={'flxdn-pill ' + (p.recurring ? 'flxdn-pill--recurring' : 'flxdn-pill--muted')}>{p.kindLabel}</span>
-          <span className={'flxdn-pill flxdn-pill--' + (p.tone || 'muted')}>{p.statusLabel}</span>
+          <Pill tone={p.recurring ? 'recurring' : 'muted'}>{p.kindLabel}</Pill>
+          <Pill tone={p.tone}>{p.statusLabel}</Pill>
           {more}
         </>
       }
     >
-      <dl className="flxdn-facts">
-        {p.facts.filter((f) => f.text !== "" && f.text !== "—").map((f, i) => (
-          <div key={i}>
-            <dt>{f.label}</dt>
-            <dd>
-              <FactView f={f} />
-            </dd>
-          </div>
-        ))}
-      </dl>
+      <Facts rows={p.facts.filter((f) => f.text !== '' && f.text !== '—').map((f) => ({ label: f.label, value: <FactView f={f} /> }))} />
       {p.proxyMissing && p.canProxy ? (
-        <div className="flxdn-paycard__row">
-          {proxy ? (
-            <ProxyLater donationId={d.databaseId} onCancel={() => setProxy(false)} onSaved={() => (setProxy(false), done.ok({}))} />
-          ) : (
-            <p className="flxdn-notice flxdn-notice--warn flxdn-plater__ask">
-              <span>{t('The proxy (vekâlet) is not given yet. Items cannot go to a partner without it.')}</span>
+        proxy ? (
+          <ProxyLater donationId={d.databaseId} onCancel={() => setProxy(false)} onSaved={() => (setProxy(false), done.ok({}))} />
+        ) : (
+          <Note
+            kind="warn"
+            action={
               <Button type="button" variant="outline" size="sm" onClick={() => setProxy(true)}>
                 {t('I took the proxy')}
               </Button>
-            </p>
-          )}
-        </div>
+            }
+          >
+            {t('The proxy (vekâlet) is not given yet. Items cannot go to a partner without it.')}
+          </Note>
+        )
       ) : null}
       {p.certificates.length ? (
-        <div className="flxdn-paycard__row">
-          <h3 className="flxdn-paycard__h">{p.certificates.length > 1 ? t('Certificates') : t('Certificate')}</h3>
-          <ul className="flxdn-paycard__certs">
+        <FieldGroup title={p.certificates.length > 1 ? t('Certificates') : t('Certificate')}>
+          <ul className="flxdn-lines">
             {p.certificates.map((c) => (
               <li key={c.label}>
                 {c.url ? (
@@ -759,15 +678,16 @@ function PaymentCard({ d, islands, setAsk }: { d: D; islands: Island[]; setAsk: 
                 ) : (
                   <code>{c.label}</code>
                 )}
-                {c.revoked ? <span className="flxdn-muted"> ({t('revoked')})</span> : null}
+                {c.revoked ? <Badge variant="secondary">{t('revoked')}</Badge> : null}
               </li>
             ))}
           </ul>
           {p.canCertificates ? (
-            <div className="flxdn-cert-actions">
+            <div className="flxpt-row">
               <Button
                 type="button"
                 variant="outline"
+                size="sm"
                 onClick={() =>
                   setAsk({
                     title: t('Make the certificates again'),
@@ -781,7 +701,8 @@ function PaymentCard({ d, islands, setAsk }: { d: D; islands: Island[]; setAsk: 
               </Button>
               <Button
                 type="button"
-                variant="ghost"
+                variant="outline"
+                size="sm"
                 onClick={() =>
                   setAsk({
                     title: t('Send the certificates'),
@@ -795,18 +716,15 @@ function PaymentCard({ d, islands, setAsk }: { d: D; islands: Island[]; setAsk: 
               </Button>
             </div>
           ) : null}
-        </div>
+        </FieldGroup>
       ) : null}
       {p.note ? (
-        <div className="flxdn-paycard__row">
-          <h3 className="flxdn-paycard__h">{t('Notes')}</h3>
-          <p className="flxdn-paycard__note" style={{ whiteSpace: 'pre-line' }}>
-            {p.note}
-          </p>
-        </div>
+        <FieldGroup title={t('Notes')}>
+          <p className="flxdn-pre">{p.note}</p>
+        </FieldGroup>
       ) : null}
       {refund && menu?.refund ? <Refund d={d} offer={menu.refund} onClose={() => setRefund(false)} /> : null}
-    </Card>
+    </Section>
   );
 }
 
@@ -818,29 +736,11 @@ function Refund({ d, offer, onClose }: { d: D; offer: NonNullable<NonNullable<D[
   const n = Number(amount.replace(',', '.'));
   const valid = Number.isFinite(n) && n > 0 && n <= offer.max + 0.004;
   return (
-    <Modal title={offer.label} onClose={() => !m.isPending && onClose()}>
-      <form
-        className="flxdn-modal__body--form"
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (valid) m.mutate({ id: d.databaseId, amount: n });
-        }}
-      >
-        <p>{offer.help}</p>
-        <label className="flxdn-field">
-          <span>{offer.field}</span>
-          <Input type="number" className="flxdn-input" min={0.01} max={offer.max} step="0.01" required value={amount} onChange={(e) => setAmount(e.target.value)} />
-        </label>
-        <div className="flxdn-actions">
-          <Button type="button" variant="outline" disabled={m.isPending} onClick={onClose}>
-            {t('Cancel')}
-          </Button>
-          <Button type="submit" variant="destructive" disabled={m.isPending || !valid}>
-            {offer.label}
-          </Button>
-        </div>
-      </form>
-    </Modal>
+    <ConfirmDialog title={offer.label} text={offer.help} cancel={t('Cancel')} action={offer.label} busy={m.isPending} disabled={!valid} onConfirm={() => m.mutate({ id: d.databaseId, amount: n })} onClose={onClose}>
+      <Field label={offer.field}>
+        <Input type="number" min={0.01} max={offer.max} step="0.01" required value={amount} onChange={(e) => setAmount(e.target.value)} />
+      </Field>
+    </ConfirmDialog>
   );
 }
 
@@ -849,75 +749,70 @@ function Refund({ d, offer, onClose }: { d: D; offer: NonNullable<NonNullable<D[
 function ContactsCard({ d }: { d: D }) {
   const { t } = useDonate();
   return (
-    <Card title={t('Contacts of the people on whose behalf')} hint={t('Given to the call center so they can be told when the donation is carried out.')} className="flxdn-contacts">
-      <div className="flxdn-tablewrap">
-        <Table className="flxdn-table flxdn-table--compact">
-          <TableHeader>
-            <TableRow>
-              <TableHead scope="col">{t('Name')}</TableHead>
-              <TableHead scope="col">{t('Phone')}</TableHead>
-              <TableHead scope="col">{t('E-mail')}</TableHead>
+    <Section title={t('Contacts of the people on whose behalf')} description={t('Given to the call center so they can be told when the donation is carried out.')}>
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead scope="col">{t('Name')}</TableHead>
+            <TableHead scope="col">{t('Phone')}</TableHead>
+            <TableHead scope="col">{t('E-mail')}</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {d.contacts.map((c, i) => (
+            <TableRow key={i}>
+              <TableCell>{c.name || '—'}</TableCell>
+              <TableCell>{c.phone ? <a href={c.phoneUrl}>{c.phone}</a> : '—'}</TableCell>
+              <TableCell>{c.email ? <a href={'mailto:' + c.email}>{c.email}</a> : '—'}</TableCell>
             </TableRow>
-          </TableHeader>
-          <TableBody>
-            {d.contacts.map((c, i) => (
-              <TableRow key={i}>
-                <TableCell className="flxdn-col-main">{c.name || '—'}</TableCell>
-                <TableCell data-label={t('Phone')}>
-                  <span>{c.phone ? <a href={c.phoneUrl}>{c.phone}</a> : '—'}</span>
-                </TableCell>
-                <TableCell data-label={t('E-mail')}>
-                  <span>{c.email ? <a href={'mailto:' + c.email}>{c.email}</a> : '—'}</span>
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </div>
-    </Card>
+          ))}
+        </TableBody>
+      </Table>
+    </Section>
   );
 }
 
 function HistoryCard({ d }: { d: D }) {
   const { t } = useDonate();
   return (
-    <Card title={t('History')} className="flxdn-history">
+    <Section title={t('History')}>
       {d.receipts.length ? (
-        <>
-          <h3 className="flxdn-paycard__h">{t('Receipts')}</h3>
-          <ul className="flxdn-list flxdn-receipts">
+        <FieldGroup title={t('Receipts')}>
+          <ul className="flxdn-lines">
             {d.receipts.map((r, i) => (
               <li key={i}>
                 <ReceiptPreview file={r} />
-                {r.meta ? <span className="flxdn-muted"> · {r.meta}</span> : null}
+                {r.meta ? <small>{r.meta}</small> : null}
               </li>
             ))}
           </ul>
-        </>
+        </FieldGroup>
       ) : null}
       {d.history.length ? (
-        <ul className="flxdn-list flxdn-audit">
+        <ol className="flxdn-time">
           {d.history.map((h, i) => (
             <li key={i}>
-              <span className="flxdn-muted">{h.date}</span> · {h.text} <span className="flxdn-muted">· {h.user}</span>
+              <time>{h.date}</time>
+              <div className="flxpt-cell">
+                <span>{h.text}</span>
+                <small>{h.user}</small>
+              </div>
             </li>
           ))}
-        </ul>
+        </ol>
       ) : null}
-    </Card>
+    </Section>
   );
 }
 
 /* ---------- Side column ---------- */
 
-function Person({ name, initial, contact, refLook }: { name: string; initial: string; contact: string[]; refLook?: boolean }) {
+function Person({ name, contact }: { name: string; contact: string[] }) {
   return (
-    <div className="flxdn-pcard__id">
-      <span className={'flxdn-pcard__av' + (refLook ? ' flxdn-pcard__av--ref' : '')} aria-hidden="true">
-        {initial}
-      </span>
-      <div>
-        <strong>{name}</strong>
+    <div className="flxpt-person">
+      <Avatar name={name} size={40} />
+      <div className="flxpt-cell">
+        <b>{name}</b>
         {contact.map((c) => (
           <small key={c}>{c}</small>
         ))}
@@ -930,35 +825,29 @@ function DonorCard({ d }: { d: D }) {
   const { t } = useDonate();
   const p = d.donor;
   return (
-    <Card title={t('Donor')} className="flxdn-pcard">
+    <Section title={t('Donor')}>
       {!p ? (
-        <p className="flxdn-muted">{t('No contact details were given with this gift.')}</p>
+        <p className="flxpt-muted">{t('No contact details were given with this gift.')}</p>
       ) : (
         <>
-          <Person name={p.name} initial={p.initial} contact={p.contact} />
-          <dl className="flxdn-pcard__stats">
-            <div>
-              <dt>{t('Paid gifts')}</dt>
-              <dd>{p.paid}</dd>
-            </div>
-            <div>
-              <dt>{t('Total')}</dt>
-              <dd>{p.total}</dd>
-            </div>
-            <div>
-              <dt>{t('Waiting')}</dt>
-              <dd>{p.waiting}</dd>
-            </div>
-          </dl>
+          <Person name={p.name} contact={p.contact} />
+          <Facts
+            className="is-tiles"
+            rows={[
+              { label: t('Paid gifts'), value: p.paid },
+              { label: t('Total'), value: p.total },
+              { label: t('Waiting'), value: p.waiting },
+            ]}
+          />
           {p.cardUrl || p.chatUrl ? (
-            <div className="flxdn-pcard__links">
+            <div className="flxpt-row">
               {p.cardUrl ? (
                 <Button variant="outline" size="sm" asChild>
                   <Go href={p.cardUrl}>{t('Donor card')}</Go>
                 </Button>
               ) : null}
               {p.chatUrl ? (
-                <Button variant="ghost" size="sm" asChild>
+                <Button variant="outline" size="sm" asChild>
                   <Go href={p.chatUrl}>{t('Open chat')}</Go>
                 </Button>
               ) : null}
@@ -966,7 +855,7 @@ function DonorCard({ d }: { d: D }) {
           ) : null}
         </>
       )}
-    </Card>
+    </Section>
   );
 }
 
@@ -975,17 +864,17 @@ function RefCard({ d }: { d: D }) {
   const r = d.referral;
   if (!r) return null;
   return (
-    <Card title={t('Referral')} className="flxdn-pcard">
+    <Section title={t('Referral')}>
       {r.person ? (
-        <Person name={r.person.name} initial={r.person.initial} contact={r.person.contact} refLook />
+        <Person name={r.person.name} contact={r.person.contact} />
       ) : (
         <>
-          <p className="flxdn-muted">{t('This gift has no referral.')}</p>
-          {r.hint ? <p className="flxdn-notice flxdn-notice--info">{r.hint}</p> : null}
+          <p className="flxpt-muted">{t('This gift has no referral.')}</p>
+          {r.hint ? <Note>{r.hint}</Note> : null}
         </>
       )}
       {r.canEdit ? <ReferralEditor d={d} referral={r} /> : null}
-    </Card>
+    </Section>
   );
 }
 
@@ -1002,29 +891,30 @@ function ManageCard({ d, setAsk }: { d: D; setAsk: (a: Ask | null) => void }) {
   if (!m) return null;
   const run = (action: 'TRASH' | 'RESTORE' | 'DELETE') => bulk.mutate({ ids: [d.databaseId], action });
   return (
-    <Card title={t('Manage')} hint={m.multi ? t('This gift is one basket: every item in it changes together.') : undefined} className="flxdn-manage">
-      <div className="flxdn-manage__row">
-        {m.statuses.length ? <StatusEditor d={d} manage={m} setAsk={setAsk} /> : null}
+    <Section title={t('Manage')} description={m.multi ? t('This gift is one basket: every item in it changes together.') : undefined}>
+      {m.statuses.length ? <StatusEditor d={d} manage={m} setAsk={setAsk} /> : null}
+      <div className="flxpt-row">
         {m.trashed ? (
           <Button type="button" variant="outline" size="sm" disabled={bulk.isPending} onClick={() => run('RESTORE')}>
-            {t('Restore')}
+            <Undo2 aria-hidden="true" /> {t('Restore')}
           </Button>
         ) : (
-          <Button type="button" variant="ghost" size="sm" onClick={() => setAsk({ title: t('Move to trash'), text: m.trashConfirm, label: t('Move to trash'), run: () => run('TRASH') })}>
-            {t('Move to trash')}
+          <Button type="button" variant="outline" size="sm" onClick={() => setAsk({ title: t('Move to trash'), text: m.trashConfirm, label: t('Move to trash'), run: () => run('TRASH') })}>
+            <Trash2 aria-hidden="true" /> {t('Move to trash')}
           </Button>
         )}
         {m.canDelete ? (
           <Button
             type="button"
-            variant="destructive" size="sm"
+            variant="destructive"
+            size="sm"
             onClick={() => setAsk({ title: t('Delete permanently'), text: t('Delete this gift permanently? This cannot be undone.'), label: t('Delete permanently'), danger: true, run: () => run('DELETE') })}
           >
             {t('Delete permanently')}
           </Button>
         ) : null}
       </div>
-    </Card>
+    </Section>
   );
 }
 
@@ -1044,59 +934,52 @@ function NotesCard({ d, setAsk }: { d: D; setAsk: (a: Ask | null) => void }) {
   const del = useFlxMutation(FlxDonationNoteDelete, { onSuccess: (r) => done.ok(r.flxDonationNoteDelete), onError: done.fail, onSettled: () => setAsk(null) });
   if (!d.notes) return null;
   return (
-    <Card title={t('Order notes')} className="flxdn-xbox flxdn-xbox--notes">
-      <ul className="flxdn-notes">
-        {!d.notes.items.length ? <li className="flxdn-muted">{t('No notes yet.')}</li> : null}
-        {d.notes.items.map((n) => (
-          <li key={n.id} className={'flxdn-note' + (n.customer ? ' is-customer' : n.system ? ' is-system' : '')}>
-            <div className="flxdn-note__text" dangerouslySetInnerHTML={{ __html: sanitizeHtml(n.html) }} />
-            <div className="flxdn-note__meta">
-              <span>
+    <Section title={t('Order notes')}>
+      {d.notes.items.length ? (
+        <ul className="flxdn-notes">
+          {d.notes.items.map((n) => (
+            <li key={n.id} data-kind={n.customer ? 'customer' : n.system ? 'system' : undefined}>
+              <div dangerouslySetInnerHTML={{ __html: sanitizeHtml(n.html) }} />
+              <small>
                 {n.meta}
                 {n.customer ? ' · ' + t('to the donor') : ''}
-              </span>
-              <button
+              </small>
+              <Button
+                variant="ghost"
+                size="icon-xs"
                 type="button"
-                className="flxdn-linkbtn flxdn-linkbtn--danger"
+                title={t('Delete')}
+                aria-label={t('Delete') + ' · ' + n.meta}
                 onClick={() => setAsk({ title: t('Delete'), text: t('Delete this note?'), label: t('Delete'), danger: true, run: () => del.mutate({ id: d.databaseId, noteId: n.id }) })}
               >
-                {t('Delete')}
-              </button>
-            </div>
-          </li>
-        ))}
-      </ul>
+                <Trash2 aria-hidden="true" />
+              </Button>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="flxpt-muted">{t('No notes yet.')}</p>
+      )}
       <form
-        className="flxdn-noteform"
+        className="flxpt-stack"
         onSubmit={(e) => {
           e.preventDefault();
           if (text.trim()) add.mutate({ id: d.databaseId, text: text.trim(), customer: kind === 'customer' });
         }}
       >
-        <label className="screen-reader-text" htmlFor="flxdn-note-text">
-          {t('Add note')}
-        </label>
-        <Textarea id="flxdn-note-text" rows={3} required value={text} placeholder={t('Add a note…')} onChange={(e) => setText(e.target.value)} />
-        <div className="flxdn-noteform__row">
-          <label className="screen-reader-text" htmlFor="flxdn-note-type">
-            {t('Note type')}
-          </label>
-          <SelectField id="flxdn-note-type" value={kind} onValueChange={(next) => setKind(next === 'customer' ? 'customer' : 'private')}>
+        <Textarea rows={3} required aria-label={t('Add note')} value={text} placeholder={t('Add a note…')} onChange={(e) => setText(e.target.value)} />
+        <div className="flxdn-inline">
+          <SelectField aria-label={t('Note type')} value={kind} onValueChange={(next) => setKind(next === 'customer' ? 'customer' : 'private')}>
             <SelectOption value="private">{t('Private note')}</SelectOption>
             <SelectOption value="customer">{t('Note to the donor (sent by e-mail)')}</SelectOption>
           </SelectField>
-          <Button type="submit" variant="outline" size="sm" disabled={add.isPending || !text.trim()}>
+          <Button type="submit" variant="outline" disabled={add.isPending || !text.trim()}>
             {t('Add')}
           </Button>
         </div>
       </form>
-    </Card>
+    </Section>
   );
-}
-
-/** The list and the full page use the same server status tones. */
-export function StatusBadge({ tone, children }: { tone: string; children: ReactNode }) {
-  return <Badge variant={donationBadgeVariant(tone)} radius="full">{children}</Badge>;
 }
 
 export type DonationTarget = { id: number; url: string; trigger: HTMLElement | null };
@@ -1110,7 +993,8 @@ export function DonationSheet({ target, onClose }: { target: DonationTarget; onC
     <Sheet defaultOpen>
       <SheetContent
         side="right"
-        className="flxdn-sheet"
+        panelSize="lg"
+        className="flxpt-sheet"
         onOpenAutoFocus={(e) => {
           e.preventDefault();
           title.current?.focus({ preventScroll: true });
@@ -1118,7 +1002,7 @@ export function DonationSheet({ target, onClose }: { target: DonationTarget; onC
         onCloseAutoFocus={(e) => {
           e.preventDefault();
           if (target.trigger?.isConnected) target.trigger.focus({ preventScroll: true });
-          else document.querySelector<HTMLElement>('.flxdn-list-screen input[type=search]')?.focus({ preventScroll: true });
+          else document.querySelector<HTMLElement>('.flxdn-listscreen input[type=search]')?.focus({ preventScroll: true });
           onClose();
         }}
       >
@@ -1143,85 +1027,93 @@ function SheetDetail({ target, notice, title }: { target: DonationTarget; notice
         <SheetTitle ref={title} tabIndex={-1}>{d?.title || t('Donation')}</SheetTitle>
         <SheetDescription>#{target.id}{d ? ' · ' + d.date + ' · ' + d.kindLabel : ''}</SheetDescription>
       </SheetHeader>
-      <div className="flxdn-sheet-body" aria-busy={q.isFetching}>
+      <div className="flxpt-sheet__body flxpt-stack" aria-busy={q.isFetching}>
         {q.isError ? (
-          <div role="alert">
-            <p>{t('The data could not be loaded.')}</p>
-            <Button variant="outline" onClick={() => void q.refetch()}>{t('Try again')}</Button>
-          </div>
-        ) : !q.data ? <Loading /> : !d ? <p role="status">{t('Donation not found')}</p> : (
+          <Failed retry={() => void q.refetch()} />
+        ) : !q.data ? (
+          <Loading />
+        ) : !d ? (
+          <p role="status">{t('Donation not found')}</p>
+        ) : (
           <>
-            <dl className="flxdn-sheet-facts">
-              {d.hero.map((f) => <div key={f.label}><dt>{f.label}</dt><dd><FactView f={f} /></dd></div>)}
-            </dl>
+            <HeroFacts facts={d.hero} />
             {d.approval ? (
-              <ReuiCard size="sm">
-                <CardHeader><CardTitle>{d.approval.title}</CardTitle></CardHeader>
-                <CardContent>
-                  <p>{d.approval.hint}</p>
-                  {d.approval.receipts.map((r) => (
-                    <p key={r.url}>
-                      <ReceiptPreview file={r} /> {r.meta}
-                      {r.warn ? <strong> {r.warn}</strong> : null}
-                    </p>
-                  ))}
-                  {d.approval.canAct ? <Go href={target.url}>{t('Review')}</Go> : null}
-                </CardContent>
-              </ReuiCard>
+              <Section title={d.approval.title} description={d.approval.hint} actions={d.approval.canAct ? <Go href={target.url}>{t('Review')}</Go> : null}>
+                {d.approval.receipts.length ? <Receipts items={d.approval.receipts} /> : <p className="flxpt-muted">{t('No receipt uploaded yet. Check the bank account before approving.')}</p>}
+              </Section>
             ) : null}
             {d.receipts.length ? (
-              <ReuiCard size="sm">
-                <CardHeader><CardTitle>{t('Receipts')}</CardTitle></CardHeader>
-                <CardContent>
-                  {d.receipts.map((r, i) => (
-                    <p key={i}><ReceiptPreview file={r} /> {r.meta}</p>
-                  ))}
-                </CardContent>
-              </ReuiCard>
+              <Section title={t('Receipts')}>
+                <Receipts items={d.receipts} />
+              </Section>
             ) : null}
             {d.lines.rows.length ? (
               <Table aria-label={t('Items')}>
                 <TableHeader>
                   <TableRow>
                     <TableHead scope="col">{t('Item')}</TableHead>
-                    <TableHead scope="col">{t('Quantity')}</TableHead>
-                    <TableHead scope="col">{t('Total')}</TableHead>
+                    <TableHead scope="col" className="flxpt-num">
+                      {t('Quantity')}
+                    </TableHead>
+                    <TableHead scope="col" className="flxpt-num">
+                      {t('Total')}
+                    </TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {d.lines.rows.map((r, i) => (
                     <TableRow key={i}>
                       <TableCell>{r.name}</TableCell>
-                      <TableCell>{r.qtyLabel}</TableCell>
-                      <TableCell>{r.totalLabel}</TableCell>
+                      <TableCell className="flxpt-num">{r.qtyLabel}</TableCell>
+                      <TableCell className="flxpt-num">
+                        <span className="flxpt-amount">{r.totalLabel}</span>
+                      </TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
               </Table>
             ) : null}
             {m?.statuses.length || d.referral?.canEdit || d.lines.names?.length ? (
-              <fieldset disabled={q.isFetching} className="flxdn-sheet-edit">
-                <legend>{t('Manage')}</legend>
-                {m?.statuses.length ? (
-                  <>
-                    {m.multi ? <p>{t('This gift is one basket: every item in it changes together.')}</p> : null}
-                    <StatusEditor d={d} manage={m} />
-                  </>
-                ) : null}
-                {d.referral?.canEdit ? <ReferralEditor d={d} referral={d.referral} /> : null}
-                {d.lines.names?.length ? <NameEditor d={d} names={d.lines.names} /> : null}
-              </fieldset>
+              <Section title={t('Manage')} description={m?.statuses.length && m.multi ? t('This gift is one basket: every item in it changes together.') : undefined}>
+                <fieldset disabled={q.isFetching} className="flxpt-stack flxdn-fieldset">
+                  {m?.statuses.length ? <StatusEditor d={d} manage={m} /> : null}
+                  {d.referral?.canEdit ? <ReferralEditor d={d} referral={d.referral} /> : null}
+                  {d.lines.names?.length ? <NameEditor d={d} names={d.lines.names} /> : null}
+                </fieldset>
+              </Section>
             ) : null}
           </>
         )}
       </div>
-      {notice ? <div className="flxdn-sheet-notice" role={notice.kind === 'error' ? 'alert' : 'status'}>{notice.text}</div> : null}
-      <SheetFooter>
-        <SheetClose asChild><Button type="button" variant="outline">{t('Close')}</Button></SheetClose>
+      {notice ? <Note kind={notice.kind === 'error' ? 'bad' : 'ok'}>{notice.text}</Note> : null}
+      <SheetFooter className="flxpt-sheet__foot">
+        <SheetClose asChild>
+          <Button type="button" variant="outline">
+            {t('Close')}
+          </Button>
+        </SheetClose>
         {d?.receiptUrl ? <PrintReceipt url={d.receiptUrl} /> : null}
-        <Button asChild><Go href={target.url}>{t('Donation page')} <ArrowUpRight size={15} aria-hidden="true" /></Go></Button>
+        <Button asChild>
+          <Go href={target.url}>
+            {t('Donation page')} <ArrowUpRight size={15} aria-hidden="true" />
+          </Go>
+        </Button>
       </SheetFooter>
     </>
+  );
+}
+
+function Receipts({ items }: { items: { name: string; url: string; meta: string; warn?: string | null }[] }) {
+  return (
+    <ul className="flxdn-lines">
+      {items.map((r, i) => (
+        <li key={r.url + i}>
+          <ReceiptPreview file={r} />
+          {r.meta ? <small>{r.meta}</small> : null}
+          {r.warn ? <Note kind="warn">{r.warn}</Note> : null}
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -1229,7 +1121,6 @@ function SheetDetail({ target, notice, title }: { target: DonationTarget; notice
 function StatusEditor({ d, manage, setAsk }: { d: D; manage: NonNullable<D['manage']>; setAsk?: (a: Ask | null) => void }) {
   const { t } = useDonate();
   const done = useDone();
-  const id = useId();
   const [status, setStatus] = useState('');
   const [confirm, setConfirm] = useState(false);
   const st = useFlxMutation(FlxDonationSetStatus, {
@@ -1246,19 +1137,46 @@ function StatusEditor({ d, manage, setAsk }: { d: D; manage: NonNullable<D['mana
     else setConfirm(true);
   };
   return (
-    <form className="flxdn-quick-edit" onSubmit={submit}>
-      <Label htmlFor={id}>{t('Status')}</Label>
-      <SelectField id={id} value={choice?.value || ''} required disabled={st.isPending} onValueChange={(next) => { setConfirm(false); setStatus(next); }}>
-        <SelectOption value="" disabled>{d.statusLabel}</SelectOption>
-        {manage.statuses.map((s) => <SelectOption key={s.value} value={s.value}>{s.label}</SelectOption>)}
-      </SelectField>
+    <form className="flxdn-inline" onSubmit={submit}>
+      <Field label={t('Status')}>
+        <SelectField
+          value={choice?.value || ''}
+          required
+          disabled={st.isPending}
+          onValueChange={(next) => {
+            setConfirm(false);
+            setStatus(next);
+          }}
+        >
+          <SelectOption value="" disabled>
+            {d.statusLabel}
+          </SelectOption>
+          {manage.statuses.map((s) => (
+            <SelectOption key={s.value} value={s.value}>
+              {s.label}
+            </SelectOption>
+          ))}
+        </SelectField>
+      </Field>
       {confirm && choice ? (
-        <div className="flxdn-quick-confirm">
-          <p role="alert"><strong>{choice.label}</strong> · {manage.statusConfirm}</p>
-          <Button type="button" variant="outline" disabled={st.isPending} onClick={() => setConfirm(false)}>{t('Cancel')}</Button>
-          <Button type="button" disabled={st.isPending} onClick={save}>{t('Change status')}</Button>
-        </div>
-      ) : <Button type="submit" disabled={!choice || st.isPending}>{t('Change status')}</Button>}
+        <Note kind="warn" role="alert" className="flxdn-inline__ask">
+          <p>
+            <b>{choice.label}</b> · {manage.statusConfirm}
+          </p>
+          <div className="flxpt-row">
+            <Button type="button" variant="outline" size="sm" disabled={st.isPending} onClick={() => setConfirm(false)}>
+              {t('Cancel')}
+            </Button>
+            <Button type="button" size="sm" disabled={st.isPending} onClick={save}>
+              {t('Change status')}
+            </Button>
+          </div>
+        </Note>
+      ) : (
+        <Button type="submit" disabled={!choice || st.isPending}>
+          {t('Change status')}
+        </Button>
+      )}
     </form>
   );
 }
@@ -1266,22 +1184,31 @@ function StatusEditor({ d, manage, setAsk }: { d: D; manage: NonNullable<D['mana
 function ReferralEditor({ d, referral }: { d: D; referral: NonNullable<D['referral']> }) {
   const { t } = useDonate();
   const done = useDone();
-  const id = useId();
   const [pick, setPick] = useState(String(referral.current));
   useEffect(() => setPick(String(referral.current)), [referral.current]);
   const m = useFlxMutation(FlxDonationSetReferral, { onSuccess: (r) => done.ok(r.flxDonationSetReferral), onError: done.fail });
   const changed = pick !== String(referral.current) && (pick === '0' || referral.choices.some((c) => c.value === pick));
   return (
-    <form className="flxdn-quick-edit" onSubmit={(e) => {
-      e.preventDefault();
-      if (changed && !m.isPending) m.mutate({ id: d.databaseId, referralId: Number(pick) });
-    }}>
-      <Label htmlFor={id}>{t('Referral')}</Label>
-      <SelectField id={id} disabled={m.isPending} value={pick} onValueChange={setPick}>
-        <SelectOption value="0">{t('None')}</SelectOption>
-        {referral.choices.map((c) => <SelectOption key={c.value} value={c.value}>{c.label}</SelectOption>)}
-      </SelectField>
-      <Button type="submit" variant="outline" disabled={m.isPending || !changed}>{t('Change')}</Button>
+    <form
+      className="flxdn-inline"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (changed && !m.isPending) m.mutate({ id: d.databaseId, referralId: Number(pick) });
+      }}
+    >
+      <Field label={t('Referral')}>
+        <SelectField disabled={m.isPending} value={pick} onValueChange={setPick}>
+          <SelectOption value="0">{t('None')}</SelectOption>
+          {referral.choices.map((c) => (
+            <SelectOption key={c.value} value={c.value}>
+              {c.label}
+            </SelectOption>
+          ))}
+        </SelectField>
+      </Field>
+      <Button type="submit" variant="outline" disabled={m.isPending || !changed}>
+        {t('Change')}
+      </Button>
     </form>
   );
 }
@@ -1289,22 +1216,25 @@ function ReferralEditor({ d, referral }: { d: D; referral: NonNullable<D['referr
 function NameEditor({ d, names }: { d: D; names: NonNullable<D['lines']['names']> }) {
   const { t } = useDonate();
   const done = useDone();
-  const id = useId();
   const [draft, setDraft] = useState<Record<number, string>>({});
   const save = useFlxMutation(FlxDonationSaveNames, { onSuccess: (r) => done.ok(r.flxDonationSaveNames), onError: done.fail });
   const dirty = names.some((n) => (draft[n.itemId] ?? n.value) !== n.value);
   return (
-    <form className="flxdn-quick-names" onSubmit={(e) => {
-      e.preventDefault();
-      if (dirty && !save.isPending) save.mutate({ id: d.databaseId, names: names.map((n) => ({ itemId: n.itemId, name: draft[n.itemId] ?? n.value })) });
-    }}>
+    <form
+      className="flxpt-stack"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (dirty && !save.isPending) save.mutate({ id: d.databaseId, names: names.map((n) => ({ itemId: n.itemId, name: draft[n.itemId] ?? n.value })) });
+      }}
+    >
       {names.map((n) => (
-        <div key={n.itemId}>
-          <Label htmlFor={id + n.itemId}>{n.label}</Label>
-          <Input id={id + n.itemId} type="text" maxLength={190} disabled={save.isPending} value={draft[n.itemId] ?? n.value} placeholder={t('On behalf of')} onChange={(e) => setDraft({ ...draft, [n.itemId]: e.target.value })} />
-        </div>
+        <Field key={n.itemId} label={n.label}>
+          <Input type="text" maxLength={190} disabled={save.isPending} value={draft[n.itemId] ?? n.value} placeholder={t('On behalf of')} onChange={(e) => setDraft({ ...draft, [n.itemId]: e.target.value })} />
+        </Field>
       ))}
-      <Button type="submit" variant="outline" disabled={save.isPending || !dirty}>{t('Save names')}</Button>
+      <Button type="submit" variant="outline" className="flxdn-start" disabled={save.isPending || !dirty}>
+        {t('Save names')}
+      </Button>
     </form>
   );
 }

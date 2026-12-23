@@ -15,19 +15,20 @@
 // timer ticks by itself, so hundreds of cards stay smooth. Drag and drop is @dnd-kit/core (mouse, pen, touch;
 // the column under the pointer scrolls while dragging). No sideways scrolling: columns share the width, and
 // below about 940 px of board width the columns turn into tabs.
-import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type MouseEvent, type ReactNode } from 'react';
+import { memo, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type MouseEvent, type ReactNode } from 'react';
 import { DndContext, DragOverlay, PointerSensor, TouchSensor, useDraggable, useDroppable, useSensor, useSensors, type DragEndEvent, type DragStartEvent } from '@dnd-kit/core';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { keepPreviousData, useQueryClient } from '@tanstack/react-query';
 import { flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
 import { FlxDonateTrack, FlxDonateTrackBoard, FlxDonationTrackApply, FlxDonationTrackMove } from '@fluxwp/graphql/operations';
 import type { FlxDonateTrackBoardQuery, FlxDonationTrackBoardFilter } from '@fluxwp/graphql/types';
-import { Check, DatePicker, Loading, Modal, Screen, Select, type TabItem } from '@fluxwp/ui';
-import { Badge, Button, Input, Label, SelectField, SelectOption, Textarea } from '@fluxwp/ui/reui';
+import { Check, DatePicker, Loading, Screen, Select, type TabItem } from '@fluxwp/ui';
+import { Badge, Button, Field, Input, SelectField, SelectOption, Textarea } from '@fluxwp/ui/reui';
+import { ChevronLeft, File as FileIcon, Play, Search, Timer as Clock, TriangleAlert, X } from 'lucide-react';
 import { feedPoll } from '@fluxwp/runtime/src/feed';
 import { useHost } from '../host';
-import { donationBadgeVariant, Go, Ico, useDonate } from './shared';
-import { Failed } from './Subscriptions';
+import { FormDialog, Note } from '../parts';
+import { Failed, Go, Pill, useDonate, useTold } from './shared';
 import { ProxyLater } from './ProxyLater';
 import { FileViewer, type MediaFile } from './FileSend';
 
@@ -133,9 +134,10 @@ function Timer({ since, skew, late }: { since: number; skew: number; late: boole
   const now = useSyncExternalStore(tick.sub, tick.get) + skew;
   const age = now - since;
   return (
-    <span className={'flxdn-timer' + (late ? ' is-late' : age > 86400 ? ' is-slow' : '')} title={t('Time in this step')}>
-      ⏱ {clock(age, (n, hms) => t('%1$dd %2$s', n, hms))}
-    </span>
+    <Badge variant={late ? 'destructive-light' : age > 86400 ? 'warning-light' : 'secondary'} className="flxdn-timer" title={t('Time in this step')}>
+      <Clock aria-hidden="true" />
+      {clock(age, (n, hms) => t('%1$dd %2$s', n, hms))}
+    </Badge>
   );
 }
 
@@ -353,15 +355,7 @@ export function Board({ query, notice, tabs, onTab, openId = 0, onOpenItem }: { 
     void qc.invalidateQueries({ queryKey: flxQueryKey(scope, FlxDonateTrackBoard) });
     void qc.invalidateQueries({ queryKey: flxQueryKey(scope, FlxDonateTrack) });
   };
-  const result = (r: { message?: string | null; warning?: boolean | null; errors?: { message: string }[] | null } | null | undefined): boolean => {
-    const err = r?.errors?.[0]?.message;
-    if (err || !r?.message) {
-      told({ kind: 'error', text: err || t('The action could not be completed.') });
-      return false;
-    }
-    told({ kind: r.warning ? 'error' : 'ok', text: r.message });
-    return true;
-  };
+  const result = useTold();
   const mv = useFlxMutation(FlxDonationTrackMove, {
     onMutate: (v) => v.input.ids.forEach((id) => mine.current.add(id)),
     onSuccess: (r) => {
@@ -490,7 +484,7 @@ export function Board({ query, notice, tabs, onTab, openId = 0, onOpenItem }: { 
   const selCols = Array.from(new Set(sel.map(colOf))).filter(Boolean) as Col[];
 
   return screen(
-    <div ref={setRootEl} className={'flxdn-board' + (q.isPlaceholderData ? ' is-busy' : '') + (picking ? ' is-picking' : '') + (narrow ? ' is-narrow' : '')}>
+    <div ref={setRootEl} aria-busy={q.isPlaceholderData} className={'flxdn-board' + (picking ? ' is-picking' : '') + (narrow ? ' is-narrow' : '')}>
       <form
         className="flxdn-bfilters"
         onSubmit={(e) => {
@@ -498,10 +492,10 @@ export function Board({ query, notice, tabs, onTab, openId = 0, onOpenItem }: { 
           patch('search', search.trim());
         }}
       >
-        <Label className="flxdn-bfilters__search">
-          <Ico name="search" />
+        <div className="flxdn-bfilters__search">
+          <Search size={16} aria-hidden="true" />
           <Input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t('Code, name, phone, donation no…')} aria-label={t('Search')} />
-        </Label>
+        </div>
         {d.types.length ? (
           <Select value={String(filter.typeId ?? '')} onChange={(x) => patch('typeId', Number(x) || undefined)} options={[{ value: '', label: t('All types') }, ...d.types]} aria-label={t('Donation type')} />
         ) : null}
@@ -520,21 +514,25 @@ export function Board({ query, notice, tabs, onTab, openId = 0, onOpenItem }: { 
       </form>
 
       {fresh.length ? (
-        <div className="flxdn-bfresh" role="status" aria-live="polite">
-          <b>{t('Just arrived')}</b>
-          <div className="flxdn-bfresh__list">
+        <Note
+          className="flxdn-bfresh"
+          action={
+            <Button variant="ghost" size="icon-xs" type="button" onClick={() => setFresh([])} aria-label={t('Close')}>
+              <X aria-hidden="true" />
+            </Button>
+          }
+        >
+          <div className="flxpt-row">
+            <b>{t('Just arrived')}</b>
             {fresh.slice(0, 6).map((f) => (
-              <Button variant="ghost" size="sm" key={f.id} type="button" className={'flxdn-bfresh__item flxdn-bfresh__item--' + f.col} onClick={() => show(f)}>
-                <i aria-hidden="true" /> {f.code}
+              <Button variant="outline" size="xs" key={f.id} type="button" data-stage={f.col} onClick={() => show(f)}>
+                <i className="flxdn-dot" aria-hidden="true" /> {f.code}
                 {f.name ? ' · ' + f.name : ''} → {d.columns.find((c) => c.key === f.col)?.label}
               </Button>
             ))}
-            {fresh.length > 6 ? <span className="flxdn-muted">{t('+ %d more', fresh.length - 6)}</span> : null}
+            {fresh.length > 6 ? <span className="flxpt-muted">{t('+ %d more', fresh.length - 6)}</span> : null}
           </div>
-          <Button variant="ghost" size="icon" type="button" className="flxdn-bfresh__x" onClick={() => setFresh([])} aria-label={t('Close')}>
-            ×
-          </Button>
-        </div>
+        </Note>
       ) : null}
 
       <div ref={setWideEl} className={narrow ? 'flxdn-bnarrow' : 'flxdn-bwide'} style={fill ? { height: fill } : undefined}>
@@ -543,11 +541,15 @@ export function Board({ query, notice, tabs, onTab, openId = 0, onOpenItem }: { 
             {d.columns.map((c) => {
               const n = fresh.filter((f) => f.col === c.key).length;
               return (
-                <Button variant="ghost" size="sm" key={c.key} type="button" role="tab" aria-selected={tab === c.key} className={'flxdn-btab flxdn-btab--' + c.key + (tab === c.key ? ' is-on' : '')} onClick={() => setTab(c.key as Col)}>
-                  <i aria-hidden="true" />
+                <Button variant={tab === c.key ? 'secondary' : 'ghost'} size={null} key={c.key} type="button" role="tab" aria-selected={tab === c.key} className="flxdn-btab" data-stage={c.key} onClick={() => setTab(c.key as Col)}>
+                  <i className="flxdn-dot" aria-hidden="true" />
                   <span>{c.label}</span>
                   <b>{c.count}</b>
-                  {n ? <em title={t('Just arrived')}>+{n}</em> : null}
+                  {n ? (
+                    <Badge variant="info-light" size="sm" title={t('Just arrived')}>
+                      +{n}
+                    </Badge>
+                  ) : null}
                 </Button>
               );
             })}
@@ -560,15 +562,15 @@ export function Board({ query, notice, tabs, onTab, openId = 0, onOpenItem }: { 
               const col = c.key as Col;
               const from = drag;
               const ok = from ? path(from, col) !== null && from !== col : false;
-              const cls = 'flxdn-bcol flxdn-bcol--' + c.key + (from && from !== col ? (ok ? ' is-target' : ' is-blocked') : '');
+              const cls = 'flxdn-bcol' + (from && from !== col ? (ok ? ' is-target' : ' is-blocked') : '');
               if (!narrow && folded.includes(col)) {
                 const n = fresh.filter((f) => f.col === col).length;
                 return (
                   <Zone key={c.key} col={col} ok={ok} className={cls + ' is-folded'} label={c.label}>
-                    <Button variant="ghost" size="sm" type="button" className="flxdn-bcol__strip" onClick={() => fold(col)} title={t('Show the column')} aria-expanded="false">
-                      <span className="flxdn-count">{c.count}</span>
-                      {n ? <em>+{n}</em> : null}
-                      <i aria-hidden="true" />
+                    <Button variant="ghost" size={null} type="button" className="flxdn-bcol__strip" onClick={() => fold(col)} title={t('Show the column')} aria-expanded="false">
+                      <Badge variant="secondary">{c.count}</Badge>
+                      {n ? <Badge variant="info-light">+{n}</Badge> : null}
+                      <i className="flxdn-dot" aria-hidden="true" />
                       <span className="flxdn-bcol__vlabel">{c.label}</span>
                     </Button>
                   </Zone>
@@ -585,15 +587,17 @@ export function Board({ query, notice, tabs, onTab, openId = 0, onOpenItem }: { 
                 <Zone key={c.key} col={col} ok={ok} className={cls} label={c.label}>
                   <header className="flxdn-bcol__head">
                     <h3>
-                      <i aria-hidden="true" /> {c.label} <span className="flxdn-count">{c.count}</span>
+                      <i className="flxdn-dot" aria-hidden="true" />
+                      <span title={c.label}>{c.label}</span>
+                      <Badge variant="secondary">{c.count}</Badge>
                     </h3>
-                    <div className="flxdn-bcol__tools">
-                      <Button variant="ghost" size="icon" type="button" className={'flxdn-bcol__tool' + (searching ? ' is-on' : '')} onClick={() => (searching ? (setColOpen(null), setColQ((o) => ({ ...o, [col]: '' }))) : setColOpen(col))} title={t('Search in this column')} aria-label={t('Search in this column')}>
-                        <Ico name="search" />
+                    <div className={'flxdn-bcol__tools' + (searching ? ' is-on' : '')}>
+                      <Button variant={searching ? 'secondary' : 'ghost'} size="icon-xs" type="button" aria-expanded={searching} onClick={() => (searching ? (setColOpen(null), setColQ((o) => ({ ...o, [col]: '' }))) : setColOpen(col))} title={t('Search in this column')} aria-label={t('Search in this column')}>
+                        <Search aria-hidden="true" />
                       </Button>
                       {!narrow ? (
-                        <Button variant="ghost" size="icon" type="button" className="flxdn-bcol__tool" onClick={() => fold(col)} title={t('Fold the column')} aria-label={t('Fold the column')} aria-expanded="true">
-                          ‹
+                        <Button variant="ghost" size="icon-xs" type="button" onClick={() => fold(col)} title={t('Fold the column')} aria-label={t('Fold the column')} aria-expanded="true">
+                          <ChevronLeft className="flxpt-flip" aria-hidden="true" />
                         </Button>
                       ) : null}
                     </div>
@@ -635,17 +639,17 @@ export function Board({ query, notice, tabs, onTab, openId = 0, onOpenItem }: { 
                   >
                     {!list.length ? <p className="flxdn-bcol__empty">{from && ok ? t('Drop here') : qv.trim() ? (q.isFetching ? t('Searching…') : t('No match')) : t('Nothing here')}</p> : null}
                     {fut.length ? (
-                      <Button variant="ghost" size="sm" type="button" className="flxdn-bcol__more" aria-expanded={futOpen} onClick={() => setLater((o) => (o.includes(col) ? o.filter((k) => k !== col) : [...o, col]))}>
+                      <Button variant="ghost" size="sm" type="button" aria-expanded={futOpen} onClick={() => setLater((o) => (o.includes(col) ? o.filter((k) => k !== col) : [...o, col]))}>
                         {futOpen ? t('Hide later-dated (%d)', fut.length) : t('Later-dated (%d)', fut.length)}
                       </Button>
                     ) : null}
                     {c.more ? (
                       col === 'closed' ? (
-                        <Go className="flxdn-bcol__more" href={PAGE + '&view=list&status=delivered'}>
-                          {t('+ %d more in the list', c.more)}
-                        </Go>
+                        <Button variant="ghost" size="sm" asChild>
+                          <Go href={PAGE + '&view=list&status=delivered'}>{t('+ %d more in the list', c.more)}</Go>
+                        </Button>
                       ) : (
-                        <Button variant="ghost" size="sm" type="button" className="flxdn-bcol__more" onClick={() => setExpand((x) => [...x, c.key])}>
+                        <Button variant="ghost" size="sm" type="button" onClick={() => setExpand((x) => [...x, c.key])}>
                           {t('+ %d more', c.more)}
                         </Button>
                       )
@@ -659,8 +663,8 @@ export function Board({ query, notice, tabs, onTab, openId = 0, onOpenItem }: { 
             {dragIds.length && cards.get(dragIds[0]!) ? (
               <div className="flxdn-bcard is-drag">
                 <div className="flxdn-bcard__top">
-                  <span className="flxdn-bcard__code">{cards.get(dragIds[0]!)!.code}</span>
-                  {dragIds.length > 1 ? <span className="flxdn-count">{dragIds.length}</span> : null}
+                  <code>{cards.get(dragIds[0]!)!.code}</code>
+                  {dragIds.length > 1 ? <Badge variant="secondary">{dragIds.length}</Badge> : null}
                 </div>
                 <h4 className="flxdn-bcard__name">{cards.get(dragIds[0]!)!.beneficiary || cards.get(dragIds[0]!)!.donor || '—'}</h4>
               </div>
@@ -693,9 +697,9 @@ export function Board({ query, notice, tabs, onTab, openId = 0, onOpenItem }: { 
 
       {picker ? <Picker d={d} ids={sel} colOf={colOf} cards={cards} onClose={() => setPicker(false)} onPick={(to) => (setPicker(false), setMove({ ids: sel.filter((id) => colOf(id) !== to), to }))} /> : null}
       {proxyFor ? (
-        <Modal title={tn('Proxy of %d item', 'Proxy of %d items', proxyFor.length, proxyFor.length)} onClose={() => setProxyFor(null)}>
+        <FormDialog title={tn('Proxy of %d item', 'Proxy of %d items', proxyFor.length, proxyFor.length)} onClose={() => setProxyFor(null)}>
           <ProxyLater ids={proxyFor} onCancel={() => setProxyFor(null)} onSaved={() => (setProxyFor(null), refresh())} />
-        </Modal>
+        </FormDialog>
       ) : null}
       {viewer ? <FileViewer itemId={viewer.id} file={viewer.f} canSend={d.canSend} myPhone={d.myPhone} onClose={() => setViewer(null)} /> : null}
       {move ? <MoveForm d={d} move={move} cards={cards} busy={mv.isPending} onClose={() => !mv.isPending && setMove(null)} onRefresh={refresh} onSend={(input) => mv.mutate({ input })} /> : null}
@@ -717,7 +721,7 @@ type CardApi = {
 function Zone({ col, ok, className, label, children }: { col: Col; ok: boolean; className: string; label: string; children: ReactNode }) {
   const { setNodeRef } = useDroppable({ id: col, disabled: !ok });
   return (
-    <section ref={setNodeRef} className={className} aria-label={label}>
+    <section ref={setNodeRef} className={className} data-stage={col} aria-label={label}>
       {children}
     </section>
   );
@@ -778,7 +782,6 @@ const BoardCard = memo(function BoardCard({ x, col, on, open, fresh, can, narrow
       <div className="flxdn-bcard__top">
         {can ? <Check checked={on} onChange={() => api.toggle(x.databaseId)} aria-label={x.code} /> : null}
         <a
-          className="flxdn-bcard__code"
           href={PAGE + '&item=' + x.databaseId}
           onClick={(e) => {
             if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -786,9 +789,9 @@ const BoardCard = memo(function BoardCard({ x, col, on, open, fresh, can, narrow
             api.open(x.databaseId);
           }}
         >
-          {x.code}
+          <code>{x.code}</code>
         </a>
-        <span className="flxdn-bcard__opt">{x.option}</span>
+        <small title={x.option}>{x.option}</small>
       </div>
       <h4 className="flxdn-bcard__name">{x.beneficiary || x.donor || '—'}</h4>
       <p className="flxdn-bcard__sub">
@@ -797,47 +800,46 @@ const BoardCard = memo(function BoardCard({ x, col, on, open, fresh, can, narrow
       <div className="flxdn-bcard__pills">
         {x.consentMissing ? (
           can ? (
-            <Button variant="ghost" size="sm" type="button" className="flxdn-pill flxdn-pill--failed flxdn-pill--btn" title={t('I took the proxy')} onClick={() => api.proxy(x.databaseId)}>
-              ⚠ {t('No proxy consent')}
+            <Button variant="destructive" size={null} type="button" className="flxdn-bcard__warn" title={t('I took the proxy')} onClick={() => api.proxy(x.databaseId)}>
+              <TriangleAlert aria-hidden="true" /> {t('No proxy consent')}
             </Button>
           ) : (
-            <Badge variant="destructive-light" radius="full">⚠ {t('No proxy consent')}</Badge>
+            <Badge variant="destructive-light">
+              <TriangleAlert aria-hidden="true" /> {t('No proxy consent')}
+            </Badge>
           )
         ) : null}
-        {x.pay && (col === 'pre' || (col !== 'paid' && x.pay.tone !== 'ok')) ? <Badge variant={donationBadgeVariant(x.pay.tone)} radius="full">{x.pay.label}</Badge> : null}
+        {x.pay && (col === 'pre' || (col !== 'paid' && x.pay.tone !== 'ok')) ? <Pill tone={x.pay.tone}>{x.pay.label}</Pill> : null}
         {col !== 'closed' ? <Timer since={x.since} skew={skew} late={!!x.late} /> : null}
         {x.target.date ? (
-          <Badge variant={x.target.state === 'late' ? 'destructive-light' : x.target.state === 'window' ? 'warning-light' : 'secondary'} radius="full">
+          <Badge variant={x.target.state === 'late' ? 'destructive-light' : x.target.state === 'window' ? 'warning-light' : 'secondary'}>
             {x.target.state === 'late' ? t('Past target %s', x.target.date) : t('Target %s', x.target.date)}
           </Badge>
         ) : null}
         {x.files ? (
-          <Badge variant="success-light" radius="full">{x.filesSent ? t('%1$d files · %2$d sent', x.files, x.filesSent) : t('%d files', x.files)}</Badge>
+          <Badge variant="success-light">{x.filesSent ? t('%1$d files · %2$d sent', x.files, x.filesSent) : t('%d files', x.files)}</Badge>
         ) : col === 'delivered' || col === 'closed' ? (
-          <Badge variant="secondary" radius="full">{t('No file')}</Badge>
+          <Badge variant="secondary">{t('No file')}</Badge>
         ) : null}
       </div>
       {next || x.media.length ? (
         <div className="flxdn-bcard__foot">
-          {x.media.length ? (
-            <div className="flxdn-bcard__media">
-              {x.media.map((f) => (
-                <Button variant="ghost" size="sm"
-                  key={f.key || f.att}
-                  type="button"
-                  className={'flxdn-bcard__ico is-' + f.kind}
-                  title={(f.kind === 'video' ? t('Video') : t('PDF')) + ': ' + f.name}
-                  aria-label={(f.kind === 'video' ? t('Preview the video') : t('Preview the PDF')) + ': ' + f.name}
-                  onClick={() => api.media(x.databaseId, f)}
-                >
-                  <Ico name={f.kind === 'video' ? 'play' : 'file'} size={15} />
-                  <span>{f.kind === 'video' ? t('Video') : t('PDF')}</span>
-                </Button>
-              ))}
-            </div>
-          ) : null}
+          {x.media.map((f) => (
+            <Button
+              variant="outline"
+              size="xs"
+              key={f.key || f.att}
+              type="button"
+              title={(f.kind === 'video' ? t('Video') : t('PDF')) + ': ' + f.name}
+              aria-label={(f.kind === 'video' ? t('Preview the video') : t('Preview the PDF')) + ': ' + f.name}
+              onClick={() => api.media(x.databaseId, f)}
+            >
+              {f.kind === 'video' ? <Play aria-hidden="true" /> : <FileIcon aria-hidden="true" />}
+              {f.kind === 'video' ? t('Video') : t('PDF')}
+            </Button>
+          ))}
           {next ? (
-            <Button size="sm" type="button" disabled={busy} onClick={() => api.next(x)}>
+            <Button size="xs" type="button" className="flxdn-bcard__next" disabled={busy} onClick={() => api.next(x)}>
               {next}
               {count > 1 ? ' (' + count + ')' : ''}
             </Button>
@@ -872,9 +874,22 @@ function Picker({ d, ids, colOf, cards, onClose, onPick }: { d: B; ids: number[]
   const miss = ids.filter((id) => cards.get(id)?.consentMissing).length;
   const label = (step: string) => d.steps.find((s) => s.value === step)?.label ?? step;
   return (
-    <Modal title={tn('Move %d item', 'Move %d items', ids.length, ids.length)} onClose={onClose}>
-      <div className="flxdn-bpick">
-        {froms.length === 1 ? <p className="flxdn-muted">{t('Now: %s', d.columns.find((c) => c.key === froms[0])?.label ?? '')}</p> : null}
+    <FormDialog
+      title={tn('Move %d item', 'Move %d items', ids.length, ids.length)}
+      text={froms.length === 1 ? t('Now: %s', d.columns.find((c) => c.key === froms[0])?.label ?? '') : undefined}
+      onClose={onClose}
+      footer={
+        <>
+          <Button variant="outline" type="button" onClick={onClose}>
+            {t('Cancel')}
+          </Button>
+          <Button type="button" disabled={!to} onClick={() => to && onPick(to)}>
+            {t('Continue')}
+          </Button>
+        </>
+      }
+    >
+      <div className="flxdn-choices" role="radiogroup" aria-label={t('Move…')}>
         {d.columns.map((c) => {
           const col = c.key as Col;
           const ways = froms.map((f) => path(f, col));
@@ -882,26 +897,14 @@ function Picker({ d, ids, colOf, cards, onClose, onPick }: { d: B; ids: number[]
           const off = same || ways.every((w) => w === null || w.length === 0);
           const steps = Array.from(new Set(ways.flatMap((w) => w ?? [])));
           return (
-            <Label key={c.key} className={'flxdn-bpick__row' + (off ? ' is-off' : '') + (to === col ? ' is-on' : '')}>
-              <input type="radio" name="flxdn-bpick" disabled={off} checked={to === col} onChange={() => setTo(col)} />
-              <span>
-                <b>{c.label}</b>
-                <small>{same ? t('Here now') : off ? t('Not possible from here') : steps.map(label).join(' + ')}</small>
-              </span>
-            </Label>
+            <Check key={c.key} radio name="flxdn-bpick" disabled={off} checked={to === col} onChange={() => setTo(col)} note={same ? t('Here now') : off ? t('Not possible from here') : steps.map(label).join(' + ')}>
+              {c.label}
+            </Check>
           );
         })}
-        {miss && d.consentLock ? <p className="flxdn-notice flxdn-notice--warn">{tn('%d item has no proxy consent: it cannot go to a partner until the consent is recorded.', '%d items have no proxy consent: they cannot go to a partner until the consent is recorded.', miss, miss)}</p> : null}
       </div>
-      <div className="flxdn-actions">
-        <Button variant="outline" type="button" onClick={onClose}>
-          {t('Cancel')}
-        </Button>
-        <Button type="button" disabled={!to} onClick={() => to && onPick(to)}>
-          {t('Continue')}
-        </Button>
-      </div>
-    </Modal>
+      {miss && d.consentLock ? <Note kind="warn">{tn('%d item has no proxy consent: it cannot go to a partner until the consent is recorded.', '%d items have no proxy consent: they cannot go to a partner until the consent is recorded.', miss, miss)}</Note> : null}
+    </FormDialog>
   );
 }
 
@@ -937,6 +940,7 @@ function MoveForm({
   onSend: (input: { ids: number[]; to: string; place?: string; targetDate?: string; note?: string; cost?: number; costCurrency?: string }) => void;
 }) {
   const { t, tn } = useDonate();
+  const formId = useId();
   const items = move.ids.map((id) => cards.get(id)).filter(Boolean) as Card[];
   const froms = Array.from(new Set(items.map((x) => x.column as Col)));
   const steps = Array.from(new Set(froms.flatMap((f) => path(f, move.to) ?? [])));
@@ -978,57 +982,82 @@ function MoveForm({
   };
   const title = (froms.length === 1 ? colLabel(froms[0]!) + ' → ' : '→ ') + colLabel(move.to);
   return (
-    <Modal title={title} onClose={onClose}>
+    <FormDialog
+      size="md"
+      title={title}
+      text={
+        <>
+          {tn('%d item', '%d items', items.length, items.length)}: {items.slice(0, 4).map((x) => x.code).join(', ')}
+          {items.length > 4 ? '…' : ''}
+          {steps.length > 1 ? ' · ' + steps.map(label).join(' → ') : ''}
+        </>
+      }
+      busy={busy}
+      onClose={onClose}
+      footer={
+        <>
+          <Button variant="outline" type="button" disabled={busy} onClick={onClose}>
+            {t('Cancel')}
+          </Button>
+          <Button type="submit" form={formId} disabled={busy || (assign && !place) || (assign && own && price.trim() === '' && types.length === 1 && !!a)}>
+            {label(steps[steps.length - 1] ?? '')}
+            {items.length > 1 ? ' (' + items.length + ')' : ''}
+          </Button>
+        </>
+      }
+    >
       <form
-        className="flxdn-form flxdn-bform"
+        id={formId}
+        className="flxpt-stack"
         onSubmit={(e) => {
           e.preventDefault();
           send();
         }}
       >
-        <p className="flxdn-muted">
-          {tn('%d item', '%d items', items.length, items.length)}: {items.slice(0, 4).map((x) => x.code).join(', ')}
-          {items.length > 4 ? '…' : ''}
-          {steps.length > 1 ? ' · ' + steps.map(label).join(' → ') : ''}
-        </p>
         {missing && assign && d.consentLock ? (
           taking ? (
             <ProxyLater ids={items.filter((x) => x.consentMissing).map((x) => x.databaseId)} onCancel={() => setTaking(false)} onSaved={() => (setTaking(false), onRefresh())} />
           ) : (
-            <p className="flxdn-notice flxdn-notice--warn flxdn-plater__ask">
-              <span>{tn('%d item has no proxy (vekâlet) yet: it stays where it is until the proxy is recorded.', '%d items have no proxy (vekâlet) yet: they stay where they are until the proxy is recorded.', missing, missing)}</span>
-              {d.canEdit ? (
-                <Button variant="outline" size="sm" type="button" onClick={() => setTaking(true)}>
-                  {t('I took the proxy')}
-                </Button>
-              ) : null}
-            </p>
+            <Note
+              kind="warn"
+              action={
+                d.canEdit ? (
+                  <Button variant="outline" size="sm" type="button" onClick={() => setTaking(true)}>
+                    {t('I took the proxy')}
+                  </Button>
+                ) : null
+              }
+            >
+              {tn('%d item has no proxy (vekâlet) yet: it stays where it is until the proxy is recorded.', '%d items have no proxy (vekâlet) yet: they stay where they are until the proxy is recorded.', missing, missing)}
+            </Note>
           )
         ) : null}
         {assign ? (
           <>
-            <fieldset className="flxdn-field">
-              <legend>{d.partnerLabel}</legend>
-              <div className="flxdn-bplaces">
+            <Field label={d.partnerLabel} group>
+              <div className="flxdn-choices">
                 {d.places.map((p) => (
-                  <Label key={p.value} className={'flxdn-bpick__row' + (place === p.value ? ' is-on' : '')}>
-                    <input type="radio" name="flxdn-bplace" checked={place === p.value} onChange={() => setPlace(p.value)} />
-                    <span>
-                      <b>{p.label}</b>
-                      {p.value === remember(LAST_PLACE) ? <small>{t('last used')}</small> : null}
+                  <Check key={p.value} radio name="flxdn-bplace" checked={place === p.value} onChange={() => setPlace(p.value)} note={p.value === remember(LAST_PLACE) ? t('last used') : undefined}>
+                    <span className="flxdn-choices__line">
+                      {p.label}
+                      {agreed(p.value) ? (
+                        <Badge variant="secondary" title={t('Agreed price')}>
+                          {agreed(p.value)!.text}
+                        </Badge>
+                      ) : types.length > 1 ? (
+                        <small>{t('by type')}</small>
+                      ) : null}
                     </span>
-                    {agreed(p.value) ? <em className="flxdn-bplace__price" title={t('Agreed price')}>{agreed(p.value)!.text}</em> : types.length > 1 ? <em className="flxdn-bplace__price is-muted">{t('by type')}</em> : null}
-                  </Label>
+                  </Check>
                 ))}
-                {!d.places.length ? <p className="flxdn-muted">{t('Add one under Donations › Partners first.')}</p> : null}
+                {!d.places.length ? <p className="flxpt-muted">{t('Add one under Donations › Partners first.')}</p> : null}
               </div>
-            </fieldset>
+            </Field>
             {place ? (
-              <div className="flxdn-field">
-                <Label htmlFor="flxdn-bprice">{t('Price paid to %s', placeName)}</Label>
-                <div className="flxdn-bprice">
+              <Field label={t('Price paid to %s', placeName)} help={changed ? t('Sent with this price; the agreement does not change and the history keeps both.') : t('The agreed price is used. Type another one to send this item with it.')} group>
+                <div className="flxpt-row flxdn-bprice">
                   <Input
-                    id="flxdn-bprice"
+                    aria-label={t('Price')}
                     type="text"
                     inputMode="decimal"
                     value={price}
@@ -1048,50 +1077,35 @@ function MoveForm({
                     </Button>
                   ) : null}
                 </div>
-                <p className="flxdn-help">{changed ? t('Sent with this price; the agreement does not change and the history keeps both.') : t('The agreed price is used. Type another one to send this item with it.')}</p>
-              </div>
+              </Field>
             ) : null}
-            {place ? <p className="flxdn-notice">{t('The proxy is given and the item is marked as forwarded to %s.', placeName)}</p> : null}
-            <div className="flxdn-field">
-              <Label htmlFor="flxdn-btarget">{t('Target date')}</Label>
-              <DatePicker id="flxdn-btarget" value={date} onChange={setDate} />
-            </div>
+            {place ? <Note kind="info">{t('The proxy is given and the item is marked as forwarded to %s.', placeName)}</Note> : null}
+            <Field label={t('Target date')}>
+              <DatePicker value={date} onChange={setDate} />
+            </Field>
           </>
         ) : null}
         {steps.includes('done') ? (
-          <p className="flxdn-notice">
-            {noFile ? tn('%d item has no video or file: it is completed without one (the history says so).', '%d items have no video or file: they are completed without one (the history says so).', noFile, noFile) + ' ' : ''}
-            {t('Files (videos, photos) are added on the item page or come over WhatsApp with the code.')}
-          </p>
+          <Note kind="info">{noFile ? tn('%d item has no video or file: it is completed without one (the history says so).', '%d items have no video or file: they are completed without one (the history says so).', noFile, noFile) + ' ' : ''}
+            {t('Files (videos, photos) are added on the item page or come over WhatsApp with the code.')}</Note>
         ) : null}
         {back ? (
-          <div className="flxdn-field">
-            <span className="flxdn-label">{t('Reason')}</span>
-            <div className="flxdn-chips">
+          <Field label={t('Reason')} group>
+            <div className="flxpt-row">
               {reasons.map((r) => (
-                <Button variant="ghost" size="sm" key={r} type="button" className={'flxdn-chip' + (reason === r ? ' is-on' : '')} onClick={() => setReason(reason === r ? '' : r)}>
+                <Button variant={reason === r ? 'secondary' : 'outline'} size="sm" key={r} type="button" aria-pressed={reason === r} onClick={() => setReason(reason === r ? '' : r)}>
                   {r}
                 </Button>
               ))}
             </div>
-            {steps.includes('revoke') ? <p className="flxdn-help is-warn">{t('The agreed cost and the settlement line are taken back; the history keeps it.')}</p> : null}
-          </div>
+            {steps.includes('revoke') ? <p className="flxpt-muted">{t('The agreed cost and the settlement line are taken back; the history keeps it.')}</p> : null}
+          </Field>
         ) : null}
-        <div className="flxdn-field">
-          <Label htmlFor="flxdn-bnote">{steps.includes('close') ? t('Last word (optional)') : t('Note (optional)')}</Label>
-          <Textarea id="flxdn-bnote" rows={2} maxLength={300} value={note} onChange={(e) => setNote(e.target.value)} />
-        </div>
-        {steps.includes('close') && d.closeDays ? <p className="flxdn-notice">{tn('If not closed by hand, it closes by itself %d day after the file went to the owner.', 'If not closed by hand, it closes by itself %d days after the file went to the owner.', d.closeDays, d.closeDays)}</p> : null}
-        <div className="flxdn-actions">
-          <Button variant="outline" type="button" disabled={busy} onClick={onClose}>
-            {t('Cancel')}
-          </Button>
-          <Button type="submit" disabled={busy || (assign && !place) || (assign && own && price.trim() === '' && types.length === 1 && !!a)}>
-            {label(steps[steps.length - 1] ?? '')}
-            {items.length > 1 ? ' (' + items.length + ')' : ''}
-          </Button>
-        </div>
+        <Field label={steps.includes('close') ? t('Last word (optional)') : t('Note (optional)')}>
+          <Textarea rows={2} maxLength={300} value={note} onChange={(e) => setNote(e.target.value)} />
+        </Field>
+        {steps.includes('close') && d.closeDays ? <Note kind="info">{tn('If not closed by hand, it closes by itself %d day after the file went to the owner.', 'If not closed by hand, it closes by itself %d days after the file went to the owner.', d.closeDays, d.closeDays)}</Note> : null}
       </form>
-    </Modal>
+    </FormDialog>
   );
 }

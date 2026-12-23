@@ -188,7 +188,6 @@
   "Receipts awaiting approval": "إيصالات بانتظار الموافقة",
   "The donor sent a receipt. Open it, check the bank account, then approve or reject.": "أرسل المتبرع إيصالاً. افتحه وتحقق من الحساب البنكي ثم وافق أو ارفض.",
   "Show in the list": "عرض في القائمة",
-  "Select all": "حدد الكل",
   "Donation type / form": "نوع/نموذج التبرع",
   "Confirmation code": "رمز التأكيد",
   "Actions": "الإجراءات",
@@ -573,5 +572,6 @@
   "Raised": "المبلغ المجموع",
   "No donation types in this view": "لا توجد أنواع تبرع في هذا العرض",
   "Every option uses this unless you choose another one in its details.": "يستخدم كل خيار هذا ما لم تختر غيره في تفاصيله.",
-  "As the type: %s": "كما في النوع: %s"
+  "As the type: %s": "كما في النوع: %s",
+  "Unsaved changes": "تغييرات غير محفوظة"
 }

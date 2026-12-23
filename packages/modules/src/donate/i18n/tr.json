@@ -189,7 +189,6 @@
   "Receipts awaiting approval": "Dekont onayı bekleyenler",
   "The donor sent a receipt. Open it, check the bank account, then approve or reject.": "Bağışçı dekont gönderdi. Açın, banka hesabını kontrol edin, sonra onaylayın ya da reddedin.",
   "Show in the list": "Listede göster",
-  "Select all": "Tümünü seç",
   "Donation type / form": "Bağış türü / form",
   "Confirmation code": "Onay kodu",
   "Actions": "İşlemler",
@@ -622,5 +621,6 @@
   "Add the offices and organizations that bring gifts in, and the places that carry the work out.": "Bağış getiren ofis ve kurumları, işi yapan uygulama yerlerini ekleyin.",
   "Organization": "Kurum",
   "Service place": "Uygulama yeri",
-  "Kind": "Tür"
+  "Kind": "Tür",
+  "Unsaved changes": "Kaydedilmemiş değişiklikler"
 }

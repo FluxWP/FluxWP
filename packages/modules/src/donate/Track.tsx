@@ -2,7 +2,7 @@
 // bulk steps, and one item's page (?item=N): flow strip, details, donation and payment, status buttons,
 // files and history. PHP preloads the page of the address (FLXB_Admin::preload_track()). A file upload stays
 // a form post (the file goes with it); the extra detail tabs are printed by PHP as an island.
-import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { keepPreviousData, useQueryClient } from '@tanstack/react-query';
 import { flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
 import {
@@ -15,13 +15,14 @@ import {
   FlxDonationTrackNote,
 } from '@fluxwp/graphql/operations';
 import type { FlxDonateTrackItemQuery, FlxDonateTrackQuery, FlxDonationTrackFilter } from '@fluxwp/graphql/types';
-import { Check, DatePicker, ListBar, Loading, Modal, Screen, Select } from '@fluxwp/ui';
-import { Badge, Button, Card, CardDescription, CardHeader, CardTitle, Input, Label, SelectField, SelectOption, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@fluxwp/ui/reui';
+import { Check, DataTable, DatePicker, ListFilters, Loading, Screen, Select, Tabs, type DataTableColumn } from '@fluxwp/ui';
+import { Badge, Button, Field, Input, Label, SelectField, SelectOption } from '@fluxwp/ui/reui';
+import { Download, ExternalLink, Eye, File as FileIcon, Heart, LoaderCircle, Play, Plus, Trash2, Upload } from 'lucide-react';
 import { useHost } from '../host';
 import { deferred } from '../deferred';
+import { ConfirmDialog, EmptyBox, FieldGroup, FileDrop, FormSheet, Note, Section, useLeaveGuard } from '../parts';
 import { IslandNode } from './Detail';
-import { donationBadgeVariant, Go, Ico, Pager, useDonate } from './shared';
-import { Failed } from './Subscriptions';
+import { Facts, Failed, Go, Pill, useBackButton, useDonate, useTold } from './shared';
 import { FileViewer, SendButtons, useSendFile, type MediaFile } from './FileSend';
 import { useStartNotice } from './Partners';
 
@@ -73,22 +74,6 @@ function trackQuery(f: FlxDonationTrackFilter, page: number): string {
   return '?' + q.toString();
 }
 
-const Pill = ({ tone, children }: { tone: string; children: ReactNode }) => <Badge variant={donationBadgeVariant(tone)} radius="full">{children}</Badge>;
-
-/** Mutation result → notice; true when it went through. */
-function useDone() {
-  const { t, told } = useDonate();
-  return (res: { message?: string | null; warning?: boolean | null; errors?: { message: string }[] | null } | null | undefined): boolean => {
-    const err = res?.errors?.[0]?.message;
-    if (err || !res?.message) {
-      told({ kind: 'error', text: err || t('The action could not be completed.') });
-      return false;
-    }
-    told({ kind: res.warning ? 'error' : 'ok', text: res.message });
-    return true;
-  };
-}
-
 export function Track({ query, notice }: { query: string; notice: ReactNode }) {
   const { t } = useDonate();
   const [view, setView] = useState(() => trackView(new URLSearchParams(query)));
@@ -115,7 +100,7 @@ function TrackList({ query, notice, tabs, onTab, onOpenItem }: { query: string; 
   const { t, told } = useDonate();
   const { scope } = useGraphQL();
   const qc = useQueryClient();
-  const done = useDone();
+  const done = useTold();
   useStartNotice(query);
   const [filter, setFilter] = useState<FlxDonationTrackFilter>(() => trackFilter(new URLSearchParams(query)));
   const [page, setPage] = useState(() => Math.max(1, Number(new URLSearchParams(query).get('paged')) || 1));
@@ -160,7 +145,7 @@ function TrackList({ query, notice, tabs, onTab, onOpenItem }: { query: string; 
   const body = !d ? (
     q.isError ? <Failed retry={() => void q.refetch()} /> : <Loading />
   ) : (
-    <List d={d} filter={filter} search={search} setSearch={setSearch} patch={patch} sel={sel} setSel={setSel} bulk={bulk} setBulk={setBulk} apply={() => apply.mutate({ input: { ids: sel, ...bulk } })} busy={apply.isPending} onPage={(p) => setPage(p)} fetching={q.isFetching} onOpenItem={onOpenItem} />
+    <List d={d} filter={filter} search={search} setSearch={setSearch} patch={patch} clear={() => set({ ...(filter.status ? { status: filter.status } : {}), ...(filter.search ? { search: filter.search } : {}) })} sel={sel} setSel={setSel} bulk={bulk} setBulk={setBulk} apply={() => apply.mutate({ input: { ids: sel, ...bulk } })} busy={apply.isPending} onPage={(p) => setPage(p)} fetching={q.isFetching} onOpenItem={onOpenItem} />
   );
   return (
     <Screen
@@ -174,7 +159,9 @@ function TrackList({ query, notice, tabs, onTab, onOpenItem }: { query: string; 
           <>
             {d.actions.map((a) => (
               <Button key={a.url} variant={a.primary ? 'default' : 'outline'} asChild>
-                <Go href={a.url}>{a.primary ? <Ico name="plus" size={15} /> : null} {a.label}</Go>
+                <Go href={a.url}>
+                  {a.primary ? <Plus aria-hidden="true" /> : null} {a.label}
+                </Go>
               </Button>
             ))}
           </>
@@ -196,6 +183,7 @@ function List(p: {
   search: string;
   setSearch: (s: string) => void;
   patch: (k: keyof FlxDonationTrackFilter, v: string | number | boolean | undefined) => void;
+  clear: () => void;
   sel: number[];
   setSel: (s: number[]) => void;
   bulk: { step: string; place: string; note: string };
@@ -208,228 +196,161 @@ function List(p: {
 }) {
   const { t } = useDonate();
   const { d, filter, sel, setSel, bulk, setBulk } = p;
-  const can = d.canEdit;
-  const ids = d.items.map((x) => x.databaseId);
-  const all = ids.length > 0 && ids.every((x) => sel.includes(x));
-  return (
-    <div className={p.fetching ? 'is-busy' : undefined}>
-      <div className="flxdn-seg flxdn-kseg">
-        {d.tabs.map((x) => (
-          <Button variant="ghost" size="sm" key={x.value} type="button" className={(filter.status ?? '') === x.value ? 'is-on' : undefined} onClick={() => p.patch('status', x.value)}>
-            {x.label} <b>{x.count}</b>
-          </Button>
-        ))}
-      </div>
-      {/* Classic list library: the first two selects stay visible, the rest go under "Filters". */}
-      <ListBar
-        id="flxb-track"
-        className="flxdn-filters flxdn-filters--lib"
-        onSubmit={() => p.patch('search', p.search.trim())}
-        moreActive={(d.types.length ? [filter.paid ?? '', filter.due ? '1' : ''] : [filter.due ? '1' : '']).filter(Boolean).length}
-        search={<Input type="search" value={p.search} onChange={(e) => p.setSearch(e.target.value)} placeholder={t('Code, name, phone, donation no…')} aria-label={t('Search')} />}
-        primary={
-          d.types.length ? (
-            <>
-            <Label>
-              <span className="screen-reader-text">{t('Donation type')}</span>
-              <Select value={String(filter.typeId ?? '')} onChange={(x) => p.patch('typeId', Number(x) || undefined)} options={[{ value: '', label: t('All types') }, ...d.types]} aria-label={t('Donation type')} />
-            </Label>
-            <Label>
-              <span className="screen-reader-text">{d.partnerLabel}</span>
-              <Select value={filter.place ?? ''} onChange={(x) => p.patch('place', x)} options={[{ value: '', label: `— ${d.partnerLabel} —` }, ...d.places]} aria-label={d.partnerLabel} />
-            </Label>
-            </>
-          ) : (
-            <>
-            <Label>
-              <span className="screen-reader-text">{d.partnerLabel}</span>
-              <Select value={filter.place ?? ''} onChange={(x) => p.patch('place', x)} options={[{ value: '', label: `— ${d.partnerLabel} —` }, ...d.places]} aria-label={d.partnerLabel} />
-            </Label>
-            <Label>
-              <span className="screen-reader-text">{t('Payment')}</span>
-              <SelectField value={filter.paid ?? ''} onValueChange={(next) => p.patch('paid', next)}>
-                <SelectOption value="">{t('Any payment')}</SelectOption>
-                <SelectOption value="1">{t('Paid')}</SelectOption>
-                <SelectOption value="0">{t('Not paid')}</SelectOption>
-              </SelectField>
-            </Label>
-            </>
-          )
-        }
-        more={
-          d.types.length ? (
-            <>
-            <Label>
-              <span className="screen-reader-text">{t('Payment')}</span>
-              <SelectField value={filter.paid ?? ''} onValueChange={(next) => p.patch('paid', next)}>
-                <SelectOption value="">{t('Any payment')}</SelectOption>
-                <SelectOption value="1">{t('Paid')}</SelectOption>
-                <SelectOption value="0">{t('Not paid')}</SelectOption>
-              </SelectField>
-            </Label>
-            <Check checked={!!filter.due} onChange={(x) => p.patch('due', x)}>
-              {t('Due now')}
-            </Check>
-            </>
-          ) : (
-            <Check checked={!!filter.due} onChange={(x) => p.patch('due', x)}>
-              {t('Due now')}
-            </Check>
-          )
-        }
-      >
-        <div className="flxdn-filters__end">
-          <Button type="submit">
-            <Ico name="search" /> {t('Search')}
-          </Button>
+  const columns: DataTableColumn<L['items'][number]>[] = [
+    {
+      id: 'code',
+      label: t('Code'),
+      className: 'flxpt-nowrap',
+      render: (it) => (
+        <div className="flxpt-cell">
+          <a
+            href={PAGE + '&item=' + it.databaseId}
+            onClick={(e) => {
+              if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+              e.preventDefault();
+              p.onOpenItem(it.databaseId);
+            }}
+          >
+            <code>{it.code}</code>
+          </a>
+          {it.option ? <small>{it.option}</small> : null}
         </div>
-      </ListBar>
-      <Card className="flxdn-panel">
-        {!d.items.length ? (
-          <div className="flxdn-emptystate">
-            <Ico name="heart" size={32} />
-            <h2>{t('Nothing to track yet')}</h2>
-            <p>{t('An item is created for every unit of a donation type that is tracked one by one (Donation types › Tracking).')}</p>
-          </div>
-        ) : (
-          <>
-            {can ? (
-              <div className="flxdn-kbulk">
-                <Label>
-                  <span>{t('Selected')}</span>
-                  <SelectField value={bulk.step} onValueChange={(next) => setBulk({ ...bulk, step: next })}>
-                    {d.steps.map((x) => (
-                      <SelectOption key={x.value} value={x.value}>
-                        {x.label}
-                      </SelectOption>
-                    ))}
-                  </SelectField>
-                </Label>
-                {bulk.step === 'assign' ? (
+      ),
+    },
+    {
+      id: 'who',
+      label: t('On behalf of'),
+      className: 'flxdn-who',
+      render: (it) => (
+        <div className="flxpt-cell">
+          <span>{it.beneficiary || '—'}</span>
+          {it.phone ? (
+            <small>
+              <bdi dir="ltr">{it.phone}</bdi>
+            </small>
+          ) : null}
+        </div>
+      ),
+    },
+    {
+      id: 'donation',
+      label: t('Donation'),
+      render: (it) => (
+        <div className="flxpt-cell">
+          <Go href={it.donationUrl}>#{it.donationId}</Go>
+          {it.donor ? <small>{it.donor}</small> : null}
+        </div>
+      ),
+    },
+    { id: 'payment', label: t('Payment'), render: (it) => (it.pay ? <Pill tone={it.pay.tone}>{it.pay.label}</Pill> : '—') },
+    { id: 'target', label: t('Target date'), render: (it) => <Target t={it.target} /> },
+    { id: 'place', label: d.partnerLabel, render: (it) => it.place || '—' },
+    { id: 'status', label: t('Status'), render: (it) => <Pill tone={it.tone}>{it.status}</Pill> },
+    { id: 'files', label: d.filesLabel, className: 'flxpt-num', render: (it) => it.files || '—' },
+    ...d.columns.map((c, i): DataTableColumn<L['items'][number]> => ({ id: 'x' + i, label: c, render: (it) => <span dangerouslySetInnerHTML={{ __html: it.cells[i] ?? '' }} /> })),
+  ];
+  const used = [filter.typeId ? 1 : 0, filter.place ? 1 : 0, filter.paid ? 1 : 0, filter.due ? 1 : 0].reduce((a, b) => a + b, 0);
+  const bar = (
+    <div className="flxdn-bulk">
+      <SelectField value={bulk.step} onValueChange={(next) => setBulk({ ...bulk, step: next })} aria-label={t('Selected')}>
+        {d.steps.map((x) => (
+          <SelectOption key={x.value} value={x.value}>
+            {x.label}
+          </SelectOption>
+        ))}
+      </SelectField>
+      {bulk.step === 'assign' ? (
+        <SelectField value={bulk.place} onValueChange={(next) => setBulk({ ...bulk, place: next })} aria-label={d.partnerLabel}>
+          <SelectOption value="">— {d.partnerLabel} —</SelectOption>
+          {d.places.map((x) => (
+            <SelectOption key={x.value} value={x.value}>
+              {x.label}
+            </SelectOption>
+          ))}
+        </SelectField>
+      ) : null}
+      <Input type="text" maxLength={300} value={bulk.note} placeholder={t('Note')} aria-label={t('Note')} onChange={(e) => setBulk({ ...bulk, note: e.target.value })} />
+      <Button type="button" disabled={p.busy} onClick={p.apply}>
+        {t('Apply')}
+      </Button>
+    </div>
+  );
+  return (
+    <>
+      <Tabs size="seg" label={t('Status')} current={filter.status ?? ''} onChange={(x) => p.patch('status', x)} items={d.tabs.map((x) => ({ id: x.value, label: x.label, badge: x.count }))} />
+      <DataTable
+        id="flxb-track"
+        label={d.title}
+        rows={d.items}
+        rowId={(it) => String(it.databaseId)}
+        columns={columns}
+        busy={p.fetching}
+        onRowClick={(it) => p.onOpenItem(it.databaseId)}
+        header={<span>{d.totalLabel}</span>}
+        status={
+          d.items.length ? undefined : (
+            <EmptyBox icon={Heart} title={t('Nothing to track yet')} body={t('An item is created for every unit of a donation type that is tracked one by one (Donation types › Tracking).')} />
+          )
+        }
+        searchActive={!!filter.search}
+        filtersActive={used > 0}
+        toolbar={({ search, filters }) => (
+          <ListFilters
+            id="flxb-track"
+            active={used}
+            onClear={used ? p.clear : undefined}
+            search={
+              search && {
+                label: t('Search'),
+                placeholder: t('Code, name, phone, donation no…'),
+                value: p.search,
+                onChange: p.setSearch,
+                onSubmit: () => p.patch('search', p.search.trim()),
+                onClear: filter.search ? () => (p.setSearch(''), p.patch('search', '')) : undefined,
+              }
+            }
+          >
+            {filters && (
+              <>
+                {d.types.length ? (
                   <Label>
-                    <span>{d.partnerLabel}</span>
-                    <SelectField value={bulk.place} onValueChange={(next) => setBulk({ ...bulk, place: next })}>
-                      <SelectOption value="">—</SelectOption>
-                      {d.places.map((x) => (
-                        <SelectOption key={x.value} value={x.value}>
-                          {x.label}
-                        </SelectOption>
-                      ))}
-                    </SelectField>
+                    {t('Donation type')}
+                    <Select value={String(filter.typeId ?? '')} onChange={(x) => p.patch('typeId', Number(x) || undefined)} options={[{ value: '', label: t('All types') }, ...d.types]} aria-label={t('Donation type')} />
                   </Label>
                 ) : null}
-                <Label className="flxdn-kbulk__note">
-                  <span>{t('Note')}</span>
-                  <Input type="text" maxLength={300} value={bulk.note} onChange={(e) => setBulk({ ...bulk, note: e.target.value })} />
+                <Label>
+                  {d.partnerLabel}
+                  <Select value={filter.place ?? ''} onChange={(x) => p.patch('place', x)} options={[{ value: '', label: t('All') }, ...d.places]} aria-label={d.partnerLabel} />
                 </Label>
-                <Button type="button" disabled={p.busy || !sel.length} onClick={p.apply}>
-                  {t('Apply')}
-                </Button>
-              </div>
-            ) : null}
-            <div className="flxdn-tablewrap">
-              <Table className="flxdn-table">
-                <TableHeader>
-                  <TableRow>
-                    {can ? (
-                      <TableHead scope="col" className="flxdn-col-cb">
-                        <Check checked={all} indeterminate={!all && sel.length > 0} onChange={(x) => setSel(x ? ids : [])} aria-label={t('Select all')} />
-                      </TableHead>
-                    ) : null}
-                    <TableHead scope="col">{t('Code')}</TableHead>
-                    <TableHead scope="col">{t('On behalf of')}</TableHead>
-                    <TableHead scope="col">{t('Donation')}</TableHead>
-                    <TableHead scope="col">{t('Payment')}</TableHead>
-                    <TableHead scope="col">{t('Target date')}</TableHead>
-                    <TableHead scope="col">{d.partnerLabel}</TableHead>
-                    <TableHead scope="col">{t('Status')}</TableHead>
-                    <TableHead scope="col">{d.filesLabel}</TableHead>
-                    {d.columns.map((c) => (
-                      <TableHead key={c} scope="col">
-                        {c}
-                      </TableHead>
-                    ))}
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {d.items.map((it) => (
-                    <TableRow key={it.databaseId}>
-                      {can ? (
-                        <TableCell className="flxdn-col-cb">
-                          <Check checked={sel.includes(it.databaseId)} onChange={(x) => setSel(x ? [...sel, it.databaseId] : sel.filter((s) => s !== it.databaseId))} aria-label={it.code} />
-                        </TableCell>
-                      ) : null}
-                      <TableCell className="flxdn-col-main">
-                        <a
-                          className="flxdn-mono"
-                          href={PAGE + '&item=' + it.databaseId}
-                          onClick={(e: MouseEvent<HTMLAnchorElement>) => {
-                            if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-                            e.preventDefault();
-                            p.onOpenItem(it.databaseId);
-                          }}
-                        >
-                          {it.code}
-                        </a>
-                        <span className="flxdn-sub2">{it.option}</span>
-                      </TableCell>
-                      <TableCell data-label={t('On behalf of')}>
-                        <span>
-                          {it.beneficiary || '—'}
-                          {it.phone ? <span className="flxdn-sub2">{it.phone}</span> : null}
-                        </span>
-                      </TableCell>
-                      <TableCell data-label={t('Donation')}>
-                        <span>
-                          <Go href={it.donationUrl}>#{it.donationId}</Go> {it.donor}
-                        </span>
-                      </TableCell>
-                      <TableCell data-label={t('Payment')}>
-                        <span>{it.pay ? <Pill tone={it.pay.tone}>{it.pay.label}</Pill> : '—'}</span>
-                      </TableCell>
-                      <TableCell data-label={t('Target date')}>
-                        <span>
-                          <Target t={it.target} />
-                        </span>
-                      </TableCell>
-                      <TableCell data-label={d.partnerLabel}>
-                        <span>{it.place || '—'}</span>
-                      </TableCell>
-                      <TableCell data-label={t('Status')}>
-                        <span>
-                          <Pill tone={it.tone}>{it.status}</Pill>
-                        </span>
-                      </TableCell>
-                      <TableCell data-label={d.filesLabel}>
-                        <span>{it.files || '—'}</span>
-                      </TableCell>
-                      {d.columns.map((c, i) => (
-                        <TableCell key={c} data-label={c}>
-                          <span dangerouslySetInnerHTML={{ __html: it.cells[i] ?? '' }} />
-                        </TableCell>
-                      ))}
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
-          </>
+                <Label>
+                  {t('Payment')}
+                  <SelectField value={filter.paid ?? ''} onValueChange={(next) => p.patch('paid', next)} aria-label={t('Payment')}>
+                    <SelectOption value="">{t('Any payment')}</SelectOption>
+                    <SelectOption value="1">{t('Paid')}</SelectOption>
+                    <SelectOption value="0">{t('Not paid')}</SelectOption>
+                  </SelectField>
+                </Label>
+                <Check checked={!!filter.due} onChange={(x) => p.patch('due', x)}>
+                  {t('Due now')}
+                </Check>
+              </>
+            )}
+          </ListFilters>
         )}
-        <div className="flxdn-tablefoot">
-          <span>{d.totalLabel}</span>
-          <Pager offset={(d.page - 1) * d.perPage} per={d.perPage} total={d.total} hasNext={d.page * d.perPage < d.total} onGo={(o) => p.onPage(o / d.perPage + 1)} />
-        </div>
-      </Card>
-    </div>
+        selection={d.canEdit ? { selected: new Set(sel.map(String)), onChange: (next) => setSel(Array.from(next, Number)), label: (it) => it.code, actions: bar } : undefined}
+        pagination={{ total: d.total, per: d.perPage, page: d.page, onPage: p.onPage }}
+      />
+    </>
   );
 }
 
 function Target({ t: x }: { t: { date: string; state: string; label: string } }) {
   if (!x.date) return <>—</>;
   return (
-    <>
-      {x.date} {x.label ? <Pill tone={x.state === 'late' ? 'failed' : 'pending'}>{x.label}</Pill> : null}
-    </>
+    <div className="flxpt-cell">
+      <span className="flxpt-nowrap">{x.date}</span>
+      {x.label ? <Pill tone={x.state === 'late' ? 'failed' : 'pending'}>{x.label}</Pill> : null}
+    </div>
   );
 }
 
@@ -443,11 +364,7 @@ export function TrackItem({ id, query, notice }: { id: number; query: string; no
   const islands = useRef<string[] | null>(null);
   if (it && islands.current === null) islands.current = it.islands;
   const isl = islands.current ?? [];
-  const back = (title: string) => (
-    <Go className="flxdn-back" href={PAGE}>
-      <span aria-hidden="true">‹</span> {title}
-    </Go>
-  );
+  const back = useBackButton(PAGE, it?.listTitle || t('Tracked items'));
   if (!q.data) {
     return (
       <Screen className="flxdn" width="wide" icon={host.appIcon} title={t('Tracked items')} notice={notice}>
@@ -457,111 +374,52 @@ export function TrackItem({ id, query, notice }: { id: number; query: string; no
   }
   if (!it) {
     return (
-      <Screen className="flxdn" width="wide" icon={host.appIcon} title={t('Item not found.')} notice={notice} actions={back(t('Tracked items'))}>
+      <Screen className="flxdn" width="wide" icon={host.appIcon} title={t('Item not found.')} notice={notice} backButton={back}>
         {null}
       </Screen>
     );
   }
   return (
-    <Screen className="flxdn" width="wide" icon={host.appIcon} title={it.title} subtitle={it.subtitle} actions={back(it.listTitle)} notice={notice}>
+    <Screen className="flxdn" width="wide" icon={host.appIcon} title={it.title} subtitle={it.subtitle} backButton={back} notice={notice}>
       <ItemPage it={it} islands={isl} busy={q.isFetching} />
     </Screen>
   );
 }
 
-export function TrackItemDrawer({ id, onClose }: { id: number; onClose: () => void }) {
+/** One item beside the list or the board. */
+function TrackItemDrawer({ id, onClose }: { id: number; onClose: () => void }) {
   const host = useHost();
-  const { t, open } = useDonate();
+  const { t } = useDonate();
   const q = useFlxQuery(FlxDonateTrackItem, { id });
   const it = q.data?.flxDonationTrackItem;
-  const [shown, setShown] = useState(false);
-
-  useEffect(() => {
-    const raf = requestAnimationFrame(() => setShown(true));
-    return () => cancelAnimationFrame(raf);
-  }, []);
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return;
-      if (document.querySelector('.overlay')) return;
-      onClose();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
-
   const href = PAGE + '&item=' + id;
   return (
-    <div
-      className={'flxdn flxdn-drawer-back' + (shown ? ' is-open' : '')}
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
-    >
-      <aside className="flxdn-drawer" role="dialog" aria-modal="true" aria-label={it?.title || t('Tracked items')}>
-        <header className="flxdn-drawer__head">
-          <div className="flxdn-drawer__titles">
-            <h2 className="flxdn-drawer__title">
-              <span>{it?.title || t('Tracked items')}</span>
-              {it ? <Pill tone={it.tone}>{it.status}</Pill> : null}
-            </h2>
-            {it?.subtitle ? <p className="flxdn-drawer__sub">{it.subtitle}</p> : null}
-          </div>
-          <div className="flxdn-drawer__actions">
-            <a
-              className="flxdn-drawer__btn"
-              href={href}
-              target={host.mode === 'wp' ? '_blank' : undefined}
-              rel={host.mode === 'wp' ? 'noopener noreferrer' : undefined}
-              title={t('Open in new page')}
-              aria-label={t('Open in new page')}
-              onClick={
-                host.mode === 'wp'
-                  ? undefined
-                  : (e: MouseEvent<HTMLAnchorElement>) => {
-                      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-                      e.preventDefault();
-                      onClose();
-                      open(href);
-                    }
-              }
-            >
-              <Ico name="external" size={16} />
+    <FormSheet
+      size="xl"
+      title={
+        <span className="flxpt-row">
+          {it?.title || t('Tracked items')}
+          {it ? <Pill tone={it.tone}>{it.status}</Pill> : null}
+        </span>
+      }
+      text={it?.subtitle}
+      actions={
+        <Button variant="ghost" size="icon-sm" asChild>
+          {host.mode === 'wp' ? (
+            <a href={href} target="_blank" rel="noopener noreferrer" title={t('Open in new page')} aria-label={t('Open in new page')}>
+              <ExternalLink aria-hidden="true" />
             </a>
-            <Button variant="ghost" size="icon" type="button" className="flxdn-drawer__btn" onClick={onClose} title={t('Close')} aria-label={t('Close')}>
-              ×
-            </Button>
-          </div>
-        </header>
-        <div className="flxdn-drawer__body">
-          {!q.data ? (
-            q.isError ? (
-              <Failed retry={() => void q.refetch()} />
-            ) : (
-              <Loading />
-            )
-          ) : !it ? (
-            <p className="flxdn-muted">{t('Item not found.')}</p>
           ) : (
-            <ItemPage key={it.databaseId} it={it} islands={[]} busy={q.isFetching} />
+            <Go href={href} title={t('Open in new page')} aria-label={t('Open in new page')} onClick={onClose}>
+              <ExternalLink aria-hidden="true" />
+            </Go>
           )}
-        </div>
-      </aside>
-    </div>
-  );
-}
-
-function Dl({ rows }: { rows: { label: string; html: string }[] }) {
-  return (
-    <dl className="flxdn-dl">
-      {rows.map((r, i) => (
-        <div key={r.label + i} style={{ display: 'contents' }}>
-          <dt>{r.label}</dt>
-          <dd dangerouslySetInnerHTML={{ __html: r.html }} />
-        </div>
-      ))}
-    </dl>
+        </Button>
+      }
+      onClose={onClose}
+    >
+      {!q.data ? q.isError ? <Failed retry={() => void q.refetch()} /> : <Loading /> : !it ? <p className="flxpt-muted">{t('Item not found.')}</p> : <ItemPage key={it.databaseId} it={it} islands={[]} busy={q.isFetching} />}
+    </FormSheet>
   );
 }
 
@@ -570,16 +428,14 @@ function ItemPage({ it, islands, busy }: { it: It; islands: string[]; busy: bool
   const { t, told } = useDonate();
   const { scope } = useGraphQL();
   const qc = useQueryClient();
-  const done = useDone();
+  const done = useTold();
   const can = it.canEdit;
   const [v, setV] = useState({ name: it.beneficiary, phone: it.phone, targetDate: it.targetDate });
   const [assign, setAssign] = useState({ place: '', note: '' });
   const [note, setNote] = useState('');
   const [ask, setAsk] = useState<{ text: string; run: () => void; danger: boolean } | null>(null);
   const [previewFile, setPreviewFile] = useState<MediaFile | null>(null);
-  const [dragOver, setDragOver] = useState(false);
   const [uploading, setUploading] = useState(false);
-  const fileIn = useRef<HTMLInputElement>(null);
   useEffect(() => setV({ name: it.beneficiary, phone: it.phone, targetDate: it.targetDate }), [it.beneficiary, it.phone, it.targetDate]);
 
   const reload = () => {
@@ -588,7 +444,7 @@ function ItemPage({ it, islands, busy }: { it: It; islands: string[]; busy: bool
     void qc.invalidateQueries({ queryKey: flxQueryKey(scope, FlxDonateTrackBoard) });
   };
   const fail = (e: Error) => told({ kind: 'error', text: e.message || t('The action could not be completed.') });
-  const after = (res: Parameters<ReturnType<typeof useDone>>[0]) => {
+  const after = (res: Parameters<ReturnType<typeof useTold>>[0]) => {
     setAsk(null);
     const ok = done(res);
     reload();
@@ -601,6 +457,8 @@ function ItemPage({ it, islands, busy }: { it: It; islands: string[]; busy: bool
     onError: fail,
   });
   const edit = useFlxMutation(FlxDonationTrackEdit, { onSuccess: (r) => void after(r.flxDonationTrackEdit), onError: fail });
+  const dirty = can && (v.name !== it.beneficiary || v.phone !== it.phone || v.targetDate !== it.targetDate);
+  useLeaveGuard(dirty);
   const addNote = useFlxMutation(FlxDonationTrackNote, {
     onSuccess: (r) => {
       if (after(r.flxDonationTrackNote)) setNote('');
@@ -612,8 +470,7 @@ function ItemPage({ it, islands, busy }: { it: It; islands: string[]; busy: bool
   const pending = apply.isPending || edit.isPending || addNote.isPending || sender.pending || remove.isPending || uploading;
   const step = (s: string, extra: { place?: string; note?: string } = {}) => apply.mutate({ input: { ids: [it.databaseId], step: s, place: extra.place ?? '', note: extra.note ?? '' } });
 
-  const uploadFiles = async (list: FileList | File[]) => {
-    const files = Array.from(list);
+  const uploadFiles = async (files: File[]) => {
     if (!files.length || !it.uploadUrl || uploading) return;
     setUploading(true);
     try {
@@ -640,88 +497,66 @@ function ItemPage({ it, islands, busy }: { it: It; islands: string[]; busy: bool
       fail(e instanceof Error ? e : new Error(String(e)));
     } finally {
       setUploading(false);
-      if (fileIn.current) fileIn.current.value = '';
     }
   };
 
+  const files = [...it.docs, ...it.files];
+
   return (
-    <div className={busy ? 'is-busy' : undefined}>
-      <ol className={'flxdn-kflow' + (it.canceled ? ' is-canceled' : '')}>
+    <div className="flxpt-stack" aria-busy={busy}>
+      <ol className={'flxdn-flow' + (it.canceled ? ' is-canceled' : '')}>
         {it.flow.map((f) => (
           <li key={f.label} className={f.state ? 'is-' + f.state : undefined}>
             <b>{f.label}</b>
-            <span>{f.date}</span>
+            <small>{f.date}</small>
           </li>
         ))}
       </ol>
-      {it.canceled ? (
-        <div className="flxdn-notice flxdn-notice--warn">
-          <p>{t('This item is canceled.')}</p>
-        </div>
-      ) : null}
-      {it.late ? (
-        <div className="flxdn-notice flxdn-notice--warn">
-          <p>{t('The target date has passed and it is not completed yet.')}</p>
-        </div>
-      ) : null}
+      {it.canceled ? <Note kind="warn">{t('This item is canceled.')}</Note> : null}
+      {it.late ? <Note kind="warn">{t('The target date has passed and it is not completed yet.')}</Note> : null}
 
-      {/* Card 1: compact main record + inline status & partner controls */}
-      <Card className="flxdn-card">
-        <CardHeader className="flxdn-card__head">
-          <CardTitle role="heading" aria-level={2} className="flxdn-card__title">{it.itemLabel}</CardTitle>
-          <Pill tone={it.tone}>{it.status}</Pill>
-        </CardHeader>
-        <Dl rows={it.details} />
+      <Section title={it.itemLabel} actions={<Pill tone={it.tone}>{it.status}</Pill>}>
+        <Facts rows={it.details} />
         {can ? (
           <form
-            className="flxdn-form flxdn-kform"
+            className="flxpt-stack"
             onSubmit={(e) => {
               e.preventDefault();
               edit.mutate({ input: { id: it.databaseId, ...v } });
             }}
           >
-            <div className="flxdn-fields-2">
-              <div className="flxdn-field">
-                <Label htmlFor="flxdn-kn">{t('On behalf of')}</Label>
-                <Input id="flxdn-kn" type="text" maxLength={190} value={v.name} onChange={(e) => setV({ ...v, name: e.target.value })} />
-              </div>
-              <div className="flxdn-field">
-                <Label htmlFor="flxdn-kp">{t('Owner phone')}</Label>
-                <Input id="flxdn-kp" type="tel" maxLength={32} value={v.phone} placeholder={t('Empty = donor phone')} onChange={(e) => setV({ ...v, phone: e.target.value })} />
-              </div>
+            <div className="flxpt-fields">
+              <Field label={t('On behalf of')}>
+                <Input type="text" maxLength={190} value={v.name} onChange={(e) => setV({ ...v, name: e.target.value })} />
+              </Field>
+              <Field label={t('Owner phone')}>
+                <Input type="tel" maxLength={32} value={v.phone} placeholder={t('Empty = donor phone')} onChange={(e) => setV({ ...v, phone: e.target.value })} />
+              </Field>
+              <Field label={t('Target date')}>
+                <DatePicker value={v.targetDate} onChange={(x: string) => setV({ ...v, targetDate: x })} />
+              </Field>
             </div>
-            <div className="flxdn-field">
-              <Label htmlFor="flxdn-kt">{t('Target date')}</Label>
-              <DatePicker id="flxdn-kt" value={v.targetDate} onChange={(x: string) => setV({ ...v, targetDate: x })} />
-            </div>
-            <div className="flxdn-formactions">
-              <Button variant="outline" size="sm" type="submit" disabled={pending}>
-                {t('Save')}
-              </Button>
-            </div>
+            <Button variant={dirty ? 'default' : 'outline'} type="submit" className="flxdn-start" disabled={pending}>
+              {t('Save')}
+            </Button>
           </form>
         ) : (
-          <dl className="flxdn-dl">
-            <dt>{t('On behalf of')}</dt>
-            <dd>{it.beneficiary}</dd>
-          </dl>
+          <Facts rows={[{ label: t('On behalf of'), value: it.beneficiary }]} />
         )}
 
         {can ? (
-          <div className="flxdn-ksub">
-            <h3 className="flxdn-ksub__title">{t('Status')}</h3>
+          <FieldGroup title={t('Status')}>
             {it.canAssign ? (
               <form
-                className="flxdn-form flxdn-kform"
+                className="flxpt-stack"
                 onSubmit={(e) => {
                   e.preventDefault();
                   step('assign', assign);
                 }}
               >
-                <div className="flxdn-fields-2">
-                  <div className="flxdn-field">
-                    <Label htmlFor="flxdn-kpl">{it.assignLabel}</Label>
-                    <SelectField id="flxdn-kpl" value={assign.place} onValueChange={(next) => setAssign({ ...assign, place: next })}>
+                <div className="flxpt-fields">
+                  <Field label={it.assignLabel}>
+                    <SelectField value={assign.place} onValueChange={(next) => setAssign({ ...assign, place: next })}>
                       <SelectOption value="">— {it.partnerLabel} —</SelectOption>
                       {it.places.map((x) => (
                         <SelectOption key={x.value} value={x.value}>
@@ -729,23 +564,21 @@ function ItemPage({ it, islands, busy }: { it: It; islands: string[]; busy: bool
                         </SelectOption>
                       ))}
                     </SelectField>
-                  </div>
-                  <div className="flxdn-field">
-                    <Label htmlFor="flxdn-kan">{t('Note')}</Label>
-                    <Input id="flxdn-kan" type="text" maxLength={300} value={assign.note} onChange={(e) => setAssign({ ...assign, note: e.target.value })} />
-                  </div>
+                  </Field>
+                  <Field label={t('Note')}>
+                    <Input type="text" maxLength={300} value={assign.note} onChange={(e) => setAssign({ ...assign, note: e.target.value })} />
+                  </Field>
                 </div>
-                <div className="flxdn-formactions">
-                  <Button size="sm" type="submit" disabled={pending}>
-                    {it.assignLabel}
-                  </Button>
-                </div>
+                <Button type="submit" className="flxdn-start" disabled={pending}>
+                  {it.assignLabel}
+                </Button>
               </form>
             ) : null}
             {it.actions.length ? (
-              <div className="flxdn-kbtns">
+              <div className="flxpt-row">
                 {it.actions.map((a) => (
-                  <Button variant={a.tone === 'primary' ? 'default' : a.tone === 'danger' ? 'destructive' : 'outline'} size="sm"
+                  <Button
+                    variant={a.tone === 'primary' ? 'default' : a.tone === 'danger' ? 'destructive' : 'outline'}
                     key={a.step}
                     type="button"
                     disabled={pending}
@@ -757,174 +590,111 @@ function ItemPage({ it, islands, busy }: { it: It; islands: string[]; busy: bool
               </div>
             ) : null}
             <form
-              className="flxdn-knote-inline"
+              className="flxdn-inline"
               onSubmit={(e) => {
                 e.preventDefault();
                 addNote.mutate({ input: { id: it.databaseId, note } });
               }}
             >
-              <Input id="flxdn-knote" type="text" maxLength={300} required value={note} placeholder={t('Add a note to the history')} aria-label={t('Add a note to the history')} onChange={(e) => setNote(e.target.value)} />
-              <Button variant="outline" size="sm" type="submit" disabled={pending}>
+              <Input type="text" maxLength={300} required value={note} placeholder={t('Add a note to the history')} aria-label={t('Add a note to the history')} onChange={(e) => setNote(e.target.value)} />
+              <Button variant="outline" type="submit" disabled={pending}>
                 {t('Add note')}
               </Button>
             </form>
-          </div>
+          </FieldGroup>
         ) : null}
-      </Card>
+      </Section>
 
-      {/* Card 2: Videos & files with clickable preview and drag-and-drop upload */}
-      <Card className="flxdn-card flxdn-card--gap">
-        <CardHeader className="flxdn-card__head">
-          <div>
-            <CardTitle role="heading" aria-level={2} className="flxdn-card__title">{it.filesLabel}</CardTitle>
-            <CardDescription className="flxdn-card__hint">{it.filesHint}</CardDescription>
-          </div>
-          {it.files.length + it.docs.length ? <Pill tone="muted">{String(it.files.length + it.docs.length)}</Pill> : null}
-        </CardHeader>
-        {it.files.length + it.docs.length ? (
-          <div className="flxdn-kmedia-grid">
-            {[...it.docs, ...it.files].map((f) => (
-              <div key={f.key || f.att} className="flxdn-kmedia-card">
-                <Button variant="ghost" size="sm"
-                  type="button"
-                  className="flxdn-kmedia-thumb"
-                  onClick={() => setPreviewFile(f)}
-                  aria-label={t('Preview') + ': ' + f.name}
-                >
+      <Section title={it.filesLabel} description={it.filesHint} actions={files.length ? <Badge variant="secondary">{files.length}</Badge> : null}>
+        {files.length ? (
+          <ul className="flxdn-files">
+            {files.map((f) => (
+              <li key={f.key || f.att}>
+                <Button variant="ghost" size={null} type="button" className="flxdn-files__thumb" onClick={() => setPreviewFile(f)} aria-label={t('Preview') + ': ' + f.name}>
                   <Thumb f={f} />
-                  <span className="flxdn-kmedia-badge">{f.kind === 'video' ? '▶' : f.kind === 'image' ? '🔍' : '📄'}</span>
+                  <span>{f.kind === 'video' ? <Play aria-hidden="true" /> : <Eye aria-hidden="true" />}</span>
                 </Button>
-                <div className="flxdn-kmedia-body">
-                  <Button variant="link" size="sm" type="button" className="flxdn-kmedia-name" onClick={() => setPreviewFile(f)}>
-                    {f.name || it.filesLabel}
-                  </Button>
-                  <span className="flxdn-kmedia-meta">{f.meta}</span>
+                <div className="flxpt-cell">
+                  <b>{f.name || it.filesLabel}</b>
+                  <small>{f.meta}</small>
                   {f.sent.length ? (
-                    <div className="flxdn-kmedia-pills">
+                    <span className="flxpt-row">
                       {f.sent.map((s) => (
                         <Pill key={s} tone="ok">
                           {s}
                         </Pill>
                       ))}
-                    </div>
+                    </span>
                   ) : null}
-                  <div className="flxdn-kbtns">
-                    <Button variant="outline" size="sm" asChild>
-                      <a href={f.downloadUrl} download={f.name}><Ico name="download" size={14} /> {t('Download')}</a>
-                    </Button>
-                    {can ? <SendButtons itemId={it.databaseId} file={f} myPhone={it.myPhone} canSend={it.canSend} send={sender.send} pending={pending} small /> : null}
-                    {can && f.att > 0 ? (
-                      <Button variant="link" size="sm"
-                        type="button"
-                        className="flxdn-linkbtn flxdn-linkbtn--danger"
-                        disabled={pending}
-                        onClick={() => setAsk({ text: t('Remove this file from the item? It stays in the media library.'), run: () => remove.mutate({ input: { id: it.databaseId, att: f.att } }), danger: true })}
-                      >
-                        {t('Remove')}
-                      </Button>
-                    ) : null}
-                  </div>
                 </div>
-              </div>
+                <div className="flxpt-row">
+                  <Button variant="outline" size="xs" asChild>
+                    <a href={f.downloadUrl} download={f.name}>
+                      <Download aria-hidden="true" /> {t('Download')}
+                    </a>
+                  </Button>
+                  {can ? <SendButtons itemId={it.databaseId} file={f} myPhone={it.myPhone} canSend={it.canSend} send={sender.send} pending={pending} small /> : null}
+                  {can && f.att > 0 ? (
+                    <Button
+                      variant="ghost"
+                      size="icon-xs"
+                      type="button"
+                      className="is-last"
+                      disabled={pending}
+                      title={t('Remove')}
+                      aria-label={t('Remove') + ' · ' + f.name}
+                      onClick={() => setAsk({ text: t('Remove this file from the item? It stays in the media library.'), run: () => remove.mutate({ input: { id: it.databaseId, att: f.att } }), danger: true })}
+                    >
+                      <Trash2 aria-hidden="true" />
+                    </Button>
+                  ) : null}
+                </div>
+              </li>
             ))}
-          </div>
+          </ul>
         ) : (
-          <p className="flxdn-muted">{t('No file yet.')}</p>
+          <p className="flxpt-muted">{t('No file yet.')}</p>
         )}
-        {can && it.sendHint ? <p className="flxdn-muted">{it.sendHint}</p> : null}
+        {can && it.sendHint ? <p className="flxpt-muted">{it.sendHint}</p> : null}
         {can && it.uploadUrl && host.mode === 'wp' ? (
-          <div
-            className={'flxdn-dropzone' + (dragOver ? ' is-over' : '') + (uploading ? ' is-busy' : '')}
-            role="button"
-            tabIndex={0}
-            onClick={() => !uploading && fileIn.current?.click()}
-            onKeyDown={(e) => {
-              if ((e.key === 'Enter' || e.key === ' ') && !uploading) {
-                e.preventDefault();
-                fileIn.current?.click();
-              }
-            }}
-            onDragOver={(e) => {
-              e.preventDefault();
-              if (!dragOver) setDragOver(true);
-            }}
-            onDragLeave={(e) => {
-              if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDragOver(false);
-            }}
-            onDrop={(e) => {
-              e.preventDefault();
-              setDragOver(false);
-              if (e.dataTransfer.files?.length) void uploadFiles(e.dataTransfer.files);
-            }}
-          >
-            <input
-              ref={fileIn}
-              id="flxdn-kfile"
-              type="file"
-              multiple
-              hidden
-              accept="video/*,image/*,audio/*,application/pdf"
-              onChange={(e) => {
-                if (e.target.files?.length) void uploadFiles(e.target.files);
-              }}
-            />
-            <span className="flxdn-dropzone__ico" aria-hidden="true">
-              {uploading ? '⏳' : '⬆'}
-            </span>
-            <strong className="flxdn-dropzone__title">
-              {uploading ? t('Uploading...') : t('Drag & drop a file here or click to choose')}
-            </strong>
-            <span className="flxdn-dropzone__hint">{t('Video, photo, audio or PDF')}</span>
-          </div>
+          <FileDrop
+            icon={uploading ? LoaderCircle : Upload}
+            label={uploading ? t('Uploading...') : t('Drag & drop a file here or click to choose')}
+            hint={t('Video, photo, audio or PDF')}
+            accept="video/*,image/*,audio/*,application/pdf"
+            disabled={uploading}
+            onFiles={(list) => void uploadFiles(list)}
+          />
         ) : null}
-      </Card>
+      </Section>
 
       {islands.includes('xtabs') ? <IslandNode id="xtabs" /> : null}
 
-      {/* Card 3: Donation & payment moved further down */}
-      <Card className="flxdn-card flxdn-card--gap">
-        <CardHeader className="flxdn-card__head">
-          <CardTitle role="heading" aria-level={2} className="flxdn-card__title">{t('Donation and payment')}</CardTitle>
-          {it.donationStatus ? <Pill tone={it.donationTone}>{it.donationStatus}</Pill> : null}
-        </CardHeader>
-        <Dl rows={it.payment} />
-        {it.unpaid ? <p className="flxdn-notice flxdn-notice--warn">{t('Payment not received yet.')}</p> : null}
-      </Card>
+      <Section title={t('Donation and payment')} actions={it.donationStatus ? <Pill tone={it.donationTone}>{it.donationStatus}</Pill> : null}>
+        <Facts rows={it.payment} />
+        {it.unpaid ? <Note kind="warn">{t('Payment not received yet.')}</Note> : null}
+      </Section>
 
-      <Card className="flxdn-card flxdn-card--gap">
-        <CardHeader className="flxdn-card__head">
-          <CardTitle role="heading" aria-level={2} className="flxdn-card__title">{t('History')}</CardTitle>
-        </CardHeader>
-        <ol className="flxdn-ktime">
+      <Section title={t('History')}>
+        <ol className="flxdn-time">
           {it.history.map((h, i) => (
-            <li key={i} className={'flxdn-ktime--' + h.event}>
+            <li key={i} className={['revoked', 'canceled', 'video_del'].includes(h.event) ? 'is-bad' : undefined}>
               <time>{h.date}</time>
-              <div>
-                <b>{h.label}</b>
-                {h.more ? ' · ' + h.more : null}
+              <div className="flxpt-cell">
+                <span>
+                  <b>{h.label}</b>
+                  {h.more ? ' · ' + h.more : null}
+                </span>
                 {h.note ? <p>{h.note}</p> : null}
-                <span className="flxdn-sub2">{h.user}</span>
+                <small>{h.user}</small>
               </div>
             </li>
           ))}
         </ol>
-      </Card>
+      </Section>
 
       {previewFile ? <FileViewer itemId={it.databaseId} file={previewFile} canSend={can && it.canSend} myPhone={it.myPhone} onClose={() => setPreviewFile(null)} /> : null}
-
-      {ask ? (
-        <Modal title={t('Are you sure?')} onClose={() => !pending && setAsk(null)}>
-          <p>{ask.text}</p>
-          <div className="flxdn-actions">
-            <Button variant="outline" type="button" disabled={pending} onClick={() => setAsk(null)}>
-              {t('Close')}
-            </Button>
-            <Button variant={ask.danger ? 'destructive' : 'default'} type="button" disabled={pending} onClick={ask.run}>
-              {t('OK')}
-            </Button>
-          </div>
-        </Modal>
-      ) : null}
+      {ask ? <ConfirmDialog title={t('Are you sure?')} text={ask.text} cancel={t('Close')} action={t('OK')} safe={!ask.danger} busy={pending} onConfirm={ask.run} onClose={() => setAsk(null)} /> : null}
     </div>
   );
 }
@@ -932,10 +702,5 @@ function ItemPage({ it, islands, busy }: { it: It; islands: string[]; busy: bool
 function Thumb({ f }: { f: MediaFile }) {
   if (f.kind === 'video') return <video preload="metadata" muted playsInline src={f.url} />;
   if (f.kind === 'image') return <img src={f.url} alt="" loading="lazy" />;
-  return (
-    <span className="flxdn-kmedia-icon">
-      <Ico name="file" size={24} />
-    </span>
-  );
+  return <FileIcon size={24} aria-hidden="true" />;
 }
-

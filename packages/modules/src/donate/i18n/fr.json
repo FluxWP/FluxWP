@@ -185,7 +185,6 @@
   "Receipts awaiting approval": "Justificatifs en attente de validation",
   "The donor sent a receipt. Open it, check the bank account, then approve or reject.": "Le donateur a envoyé un justificatif. Ouvrez-le, vérifiez le compte bancaire, puis validez ou refusez.",
   "Show in the list": "Afficher dans la liste",
-  "Select all": "Tout sélectionner",
   "Donation type / form": "Type / formulaire de don",
   "Confirmation code": "Code de confirmation",
   "Actions": "Mesures à prendre",
@@ -562,5 +561,6 @@
   "Raised": "Collecté",
   "No donation types in this view": "Aucun type de don dans cette vue",
   "Every option uses this unless you choose another one in its details.": "Chaque option utilise ceci sauf si vous en choisissez un autre dans ses détails.",
-  "As the type: %s": "Comme le type : %s"
+  "As the type: %s": "Comme le type : %s",
+  "Unsaved changes": "Modifications non enregistrées"
 }

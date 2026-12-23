@@ -2,7 +2,9 @@ import { useEffect, useState, type ReactElement, type ReactNode } from 'react';
 import { FilePreview, Loading } from '@fluxwp/ui';
 import { useHost } from '../host';
 import { Button, Dialog, DialogClose, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@fluxwp/ui/reui';
-import { Ico, useDonate } from './shared';
+import { Download, File as FileIcon, Printer } from 'lucide-react';
+import { Note } from '../parts';
+import { useDonate } from './shared';
 
 type Receipt = { name: string; url: string; kind?: string };
 
@@ -37,9 +39,9 @@ function ReceiptMedia({ file, actions }: { file: Receipt; actions: ReactNode }) 
       const blob = mode === 'app' || blobMedia
         ? await client<Blob>(file.url, { as: 'blob', signal })
         : await fetch(file.url, { signal, referrerPolicy: 'no-referrer' }).then((response) => {
-            if (!response.ok) throw new Error(String(response.status));
-            return response.blob();
-          });
+          if (!response.ok) throw new Error(String(response.status));
+          return response.blob();
+        });
       const mime = blob.type.split(';')[0];
       const isPdf = mime === 'application/pdf' && await blob.slice(0, 5).text() === '%PDF-';
       const detected = isPdf ? 'pdf' : mime?.match(/^(image|video|audio)\//)?.[1];
@@ -54,16 +56,16 @@ function ReceiptMedia({ file, actions }: { file: Receipt; actions: ReactNode }) 
       if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
   }, [file.url, kind, needsBlob, mode, blobMedia, client]);
-  if (error) return <p role="alert">{t('The data could not be loaded.')}</p>;
+  if (error) return <Note kind="bad">{t('The data could not be loaded.')}</Note>;
   const source = needsBlob ? media : { kind, url: file.url };
   if (!source) return <Loading />;
   return (
     <>
       <FilePreview inline kind={source.kind} url={source.url} name={file.name} />
-      <div className="flxdn-fp-row">
+      <div className="flxpt-row is-end">
         <DialogClose asChild><Button type="button" variant="outline">{t('Close')}</Button></DialogClose>
         <Button variant="outline" asChild>
-          <a href={source.url} download={file.name}><Ico name="download" size={14} /> {t('Download')}</a>
+          <a href={source.url} download={file.name}><Download aria-hidden="true" /> {t('Download')}</a>
         </Button>
         {actions}
       </div>
@@ -84,8 +86,8 @@ export function ReceiptPreview({ file, children, actions, printable = false }: {
     <Dialog>
       <DialogTrigger asChild>
         {children ?? (
-          <Button type="button" variant="link" className="flxdn-receipt-link" aria-label={t('Preview') + ' · ' + file.name}>
-            <Ico name="file" size={15} />
+          <Button type="button" variant="link" size={null} className="flxpt-link" aria-label={t('Preview') + ' · ' + file.name}>
+            <FileIcon aria-hidden="true" />
             {file.name}
           </Button>
         )}
@@ -107,7 +109,7 @@ export function PrintReceipt({ url }: { url: string }) {
   const { t } = useDonate();
   return (
     <ReceiptPreview file={{ url, name: t('Print receipt') }} printable>
-      <Button type="button" variant="outline"><Ico name="file" /> {t('Print receipt')}</Button>
+      <Button type="button" variant="outline"><Printer aria-hidden="true" /> {t('Print receipt')}</Button>
     </ReceiptPreview>
   );
 }
