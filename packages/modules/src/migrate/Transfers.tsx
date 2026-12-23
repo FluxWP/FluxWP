@@ -1,8 +1,10 @@
 // The transfer list: what each one moves, what happened last time, scan and start.
 import type { ResultOf } from '@fluxwp/graphql';
 import type { FlxMigrateOverview } from '@fluxwp/graphql/operations';
+import { Empty } from '@fluxwp/ui';
+import { Badge, Button, Card, CardAction, CardContent, CardHeader, CardTitle } from '@fluxwp/ui/reui';
 import type { Translate } from './i18n';
-import { Badge, counts, phaseLabel, phaseTone } from './shared';
+import { counts, PhaseBadge } from './shared';
 
 type Job = NonNullable<ResultOf<typeof FlxMigrateOverview>['flxMigrateOverview']>['jobs'][number];
 
@@ -15,35 +17,43 @@ interface Props {
 }
 
 export function Transfers({ jobs, busy, backupProblem, t, onStart }: Props) {
-  if (!jobs.length) return <p className="flxm-empty">{t('There is nothing to transfer on this site.')}</p>;
+  if (!jobs.length) return <Empty title={t('There is nothing to transfer on this site.')} />;
   return (
     <div className="flxm-jobs">
       {jobs.map((job) => {
         const blocked = job.blocked[0] ?? '';
         const last = job.lastReal ?? job.last;
         return (
-          <section key={job.id} className="flxm-card flxm-job">
-            <div className="flxm-card-head">
-              <h2>{job.title}</h2>
-              {job.group && <Badge label={job.group} />}
-            </div>
-            <p className="flxm-desc">{job.description}</p>
-            {job.pending !== null && job.pending !== undefined && <p className="flxm-sub">{t('%s records are waiting.', job.pending)}</p>}
-            {blocked && <p className="flxm-blocked">{blocked}</p>}
-            {last && (
-              <p className="flxm-sub">
-                {last.dry ? t('Last scan') : t('Last run')}: {last.finished?.label ?? last.started?.label} · <Badge label={phaseLabel(last, t)} tone={phaseTone(last)} /> · {counts(last, t)}
-              </p>
-            )}
-            <div className="flxm-actions">
-              <button type="button" className="flxm-btn" disabled={busy} onClick={() => onStart(job, true)}>
-                {t('Scan')}
-              </button>
-              <button type="button" className="flxm-btn is-primary" disabled={busy || !!blocked || !!backupProblem} title={blocked || backupProblem || undefined} onClick={() => onStart(job, false)}>
-                {t('Start')}
-              </button>
-            </div>
-          </section>
+          <Card key={job.id}>
+            <CardHeader>
+              <CardTitle role="heading" aria-level={2}>
+                {job.title}
+              </CardTitle>
+              {job.group && (
+                <CardAction>
+                  <Badge variant="secondary">{job.group}</Badge>
+                </CardAction>
+              )}
+            </CardHeader>
+            <CardContent className="flxm-stack">
+              <p>{job.description}</p>
+              {job.pending !== null && job.pending !== undefined && <p className="flxm-sub">{t('%s records are waiting.', job.pending)}</p>}
+              {blocked && <p className="flxm-blocked">{blocked}</p>}
+              {last && (
+                <p className="flxm-sub">
+                  {last.dry ? t('Last scan') : t('Last run')}: {last.finished?.label ?? last.started?.label} · <PhaseBadge run={last} t={t} /> · {counts(last, t)}
+                </p>
+              )}
+              <div className="flxm-actions">
+                <Button type="button" variant="outline" disabled={busy} onClick={() => onStart(job, true)}>
+                  {t('Scan')}
+                </Button>
+                <Button type="button" disabled={busy || !!blocked || !!backupProblem} title={blocked || backupProblem || undefined} onClick={() => onStart(job, false)}>
+                  {t('Start')}
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
         );
       })}
     </div>

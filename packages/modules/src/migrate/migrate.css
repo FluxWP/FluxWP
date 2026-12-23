@@ -1,55 +1,32 @@
-/* Flux Migrate screen on FluxWP tokens. Prefix flxm- is unique to this module. */
-.flxm-app{--flxm-bd:var(--flux-border);--flxm-mut:var(--flux-text-muted);--flxm-ac:var(--flux-primary);--flxm-card:var(--flux-surface);color:var(--flux-text);font-size:14px;line-height:1.5}
-.flxm-app h2{font-size:15px;font-weight:600;margin:0}
-.flxm-btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 16px;border:1px solid var(--flxm-bd);border-radius:6px;background:var(--flux-surface2);color:var(--flux-text);font-size:13px;white-space:nowrap;cursor:pointer;text-decoration:none!important}
-.flxm-btn{transition:background-color .14s ease,border-color .14s ease,color .14s ease}
-.flxm-btn:hover:not(:disabled){background:var(--flux-hover)}
-.flxm-btn:active:not(:disabled){background:var(--flux-press)}
-.flxm-btn.is-primary:hover:not(:disabled){background:var(--flux-primary-hover);border-color:var(--flux-primary-hover);color:var(--flux-primary-contrast,#fff)!important}
-.flxm-btn.is-primary:active:not(:disabled){background:var(--flux-primary-active);border-color:var(--flux-primary-active)}
-.flxm-btn.is-danger{background:var(--flux-danger-solid);border-color:var(--flux-danger-solid);color:var(--flux-on-danger,#fff)!important;font-weight:600}
-.flxm-btn.is-danger:hover:not(:disabled){background:var(--flux-danger-solid-hover);border-color:var(--flux-danger-solid-hover);color:var(--flux-on-danger,#fff)!important}
-.flxm-btn:disabled{opacity:.55;cursor:not-allowed}
-.flxm-btn.is-primary{background:var(--flxm-ac);border-color:var(--flxm-ac);color:var(--flux-primary-contrast,#fff)!important;font-weight:600}
-.flxm-btn.is-small{min-height:32px;padding:0 10px;font-size:12px}
-.flxm-notice{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;background:var(--flxm-card);border:1px solid var(--flxm-bd);border-left:4px solid var(--flux-success);border-radius:6px;padding:10px 12px;margin:0 0 14px}
-.flxm-notice.is-error{border-left-color:var(--flux-danger)}
-.flxm-notice.is-warn{border-left-color:var(--flux-warning)}
-.flxm-x{font-size:18px;line-height:1;color:var(--flxm-mut)}
-.flxm-card{background:var(--flxm-card);border:1px solid var(--flxm-bd);border-radius:8px;padding:16px 18px;min-width:0;margin:0 0 16px}
-.flxm-card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;flex-wrap:wrap}
-.flxm-jobs{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:16px;align-items:start}
-.flxm-jobs .flxm-card{margin:0}
-.flxm-desc{margin:0 0 8px}
-.flxm-sub{margin:4px 0 0;color:var(--flxm-mut);font-size:12.5px;overflow-wrap:anywhere}
-.flxm-blocked{margin:8px 0 0;color:var(--flux-warning);font-size:12.5px}
-.flxm-failed{color:var(--flux-danger)}
-.flxm-empty{color:var(--flxm-mut);margin:8px 0}
-.flxm-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
-.flxm-badge{display:inline-block;font-size:11px;font-weight:600;line-height:1.7;padding:0 8px;border-radius:99px;color:var(--flux-text);background:var(--flux-surface2);border:1px solid var(--flxm-bd);white-space:nowrap}
-.flxm-badge.is-ok{background:var(--flux-success);border-color:var(--flux-success);color:var(--flux-surface)}
-.flxm-badge.is-bad{background:var(--flux-danger-solid);border-color:var(--flux-danger-solid);color:var(--flux-on-danger,#fff)}
-.flxm-badge.is-warn{background:var(--flux-warning);border-color:var(--flux-warning);color:var(--flux-surface)}
-.flxm-badge.is-info{background:var(--flxm-ac);border-color:var(--flxm-ac);color:var(--flux-primary-contrast,#fff)}
-.flxm-progress{height:10px;background:var(--flux-surface2);border-radius:6px;overflow:hidden;margin:6px 0}
-.flxm-progress span{display:block;height:100%;background:var(--flxm-ac);transition:width .3s}
-.flxm-progress span.is-busy{width:35%;animation:flxm-slide 1.4s ease-in-out infinite}
-@keyframes flxm-slide{0%{margin-left:-35%}100%{margin-left:100%}}
-@media (prefers-reduced-motion:reduce){.flxm-progress span.is-busy{animation:none;width:100%;opacity:.4}}
-.flxm-log{list-style:none;margin:10px 0 0;padding:0;font-size:12.5px}
-.flxm-log li{padding:3px 0 3px 9px;border-left:3px solid var(--flxm-bd);margin-bottom:3px;overflow-wrap:anywhere}
-.flxm-log li.is-warn{border-left-color:var(--flux-warning)}
-.flxm-log li.is-error{border-left-color:var(--flux-danger)}
-.flxm-log time{color:var(--flxm-mut);margin-right:6px}
-.flxm-tablewrap{overflow:auto;padding:0}
-.flxm-table{width:100%;border-collapse:collapse}
-.flxm-table th,.flxm-table td{padding:10px 12px;border-bottom:1px solid var(--flxm-bd);text-align:left;vertical-align:top}
-.flxm-table thead th{font-weight:600;background:color-mix(in srgb,var(--flux-text) 3%,transparent);font-size:13px}
-.flxm-table .num{text-align:right;white-space:nowrap}
-.flxm-table td small{display:block;color:var(--flxm-mut);font-size:12px}
-.flxm-logrow td{background:color-mix(in srgb,var(--flux-text) 2%,transparent)}
-.flxm-group{margin:0 0 14px}
-.flxm-group h2{font-size:13px;color:var(--flxm-mut);margin:0 0 6px}
-.flxm-leftover{padding:4px 0}
-.flxm-leftover small{color:var(--flxm-mut);margin-left:6px}
-@media (max-width:782px){.flxm-jobs{grid-template-columns:1fr}.flxm-actions .flxm-btn{flex:1}}
+/* Flux Migrate screen: layout only. Controls, cards and the table come from @fluxwp/ui/reui. */
+.flxm-app.flx-reui{color:var(--flux-text);font-size:14px;line-height:1.5}
+.flxm-app>.flx-page__body,.flxm-stack{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+.flxm-app .flxm-stack{gap:10px}
+.flxm-app :where(p,ul,h2){margin:0}
+.flxm-app small{display:block;color:var(--flux-text-muted);font-size:12.5px}
+.flxm-app .flxm-title{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.flxm-app .flxm-sub{color:var(--flux-text-muted);font-size:13px;overflow-wrap:anywhere}
+.flxm-app .flxm-blocked{color:var(--flux-warning);font-size:13px}
+.flxm-jobs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(360px,100%),1fr));gap:16px;align-items:start}
+.flxm-actions,.flxm-rowacts{display:flex;flex-wrap:wrap;gap:8px}
+.flxm-actions{margin-top:4px}
+.flxm-rowacts{justify-content:flex-end}
+.flxm-app .flxm-log{padding:0;list-style:none;font-size:13px}
+.flxm-app .flxm-log li{margin:0 0 4px;padding:2px 0;padding-inline-start:10px;border-inline-start:3px solid var(--flux-border);overflow-wrap:anywhere}
+.flxm-app .flxm-log li[data-level=WARN]{border-color:var(--flux-warning)}
+.flxm-app .flxm-log li[data-level=ERROR]{border-color:var(--flux-danger)}
+.flxm-log time{margin-inline-end:6px;color:var(--flux-text-muted)}
+.flxm-app .flxm-tablecard{padding-block:0}
+.flxm-app .flxm-table td{vertical-align:top;white-space:normal}
+.flxm-group{display:grid;gap:8px}
+.flxm-app .flxm-group h2{color:var(--flux-text-muted);font-size:13px;font-weight:600}
+@media (max-width:782px){
+  .flxm-app .flxm-table>thead{display:none}
+  .flxm-app .flxm-table :is(tbody,tr,td){display:block}
+  .flxm-app .flxm-table tr{padding:10px 12px}
+  .flxm-app .flxm-table td{padding:4px 0}
+  .flxm-app .flxm-table td[data-label]{display:flex;justify-content:space-between;gap:12px;text-align:end}
+  .flxm-app .flxm-table td[data-label]::before{content:attr(data-label);color:var(--flux-text-muted);font-size:13px}
+  .flxm-actions .cn-button{flex:1}
+  .flxm-rowacts{justify-content:flex-start}
+}
