@@ -198,7 +198,6 @@ export function RowMenu({ label, name, disabled, children }: { label: string; na
   );
 }
 
-/** What had the focus when a dialog opens. A menu item is gone by the time it closes: its menu button stands in. */
 /** Dialogs open from many rows, without a trigger of their own; the page behind counts them as open windows. */
 function useWindow() {
   useEffect(() => useOverlay.getState().pushOverlay(), []);

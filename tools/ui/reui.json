@@ -3,10 +3,6 @@
     "raw": 37,
     "colors": 0
   },
-  "ads": {
-    "raw": 78,
-    "colors": 9
-  },
   "analytics": {
     "raw": 6,
     "colors": 30
@@ -30,10 +26,6 @@
   "chat-admin": {
     "raw": 5,
     "colors": 2
-  },
-  "commerce": {
-    "raw": 41,
-    "colors": 0
   },
   "crm": {
     "raw": 21,
@@ -74,10 +66,6 @@
   "panel": {
     "raw": 57,
     "colors": 1
-  },
-  "pos": {
-    "raw": 123,
-    "colors": 0
   },
   "recaptcha": {
     "raw": 12,
