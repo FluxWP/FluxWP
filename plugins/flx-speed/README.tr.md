@@ -9,8 +9,11 @@
 **WordPress sitenizin neden yavaş olduğunu, paylaşımlı sunucuda bile bulun.**<br>
 Her istek için geliştirici paneli (sorgular, PHP hataları, HTTP istekleri, kancalar), yavaş ve hatalı isteklerin kaydı, canlı sunucu durumu, veritabanı, autoload ve cron ekranları, tüm FluxWP paketlerinin ortak Sistem Kontrolü. Yapay zekâ asistanları hepsini MCP ile okuyabilir.
 
+[![flx-speed.zip indir](https://img.shields.io/badge/%C4%B0ndir-flx--speed.zip-2ea44f?style=for-the-badge&logo=wordpress&logoColor=white)](https://updater.fluxwp.com/v1/download/flx-speed/latest.zip)<br>
+[Tüm sürümler](https://github.com/FluxWP/FluxWP/releases?q=flx-speed-v0&expanded=true)
+
 [![WordPress 6.4+](https://img.shields.io/badge/WordPress-6.4%2B-21759b?logo=wordpress&logoColor=white)](https://wordpress.org)
-[![PHP 7.4+](https://img.shields.io/badge/PHP-7.4%2B-777bb4?logo=php&logoColor=white)](https://www.php.net)
+[![PHP 8.1+](https://img.shields.io/badge/PHP-8.1%2B-777bb4?logo=php&logoColor=white)](https://www.php.net)
 [![GPL v2+](https://img.shields.io/badge/lisans-GPL--2.0--or--later-blue)](https://www.gnu.org/licenses/gpl-2.0.html)
 ![Query Monitor tarzı](https://img.shields.io/badge/geliştirici%20paneli-sorgu%20%C2%B7%20hata%20%C2%B7%20HTTP-2fbf8f)
 ![MCP](https://img.shields.io/badge/yapay%20zekâ-MCP%20araçları-7d64ff)
@@ -73,11 +76,11 @@ Query Monitor baktığınız sayfada ne olduğunu söyler, gerisini unutur. Payl
 
 ## Kurulum
 
-Gereksinimler: WordPress 6.4+, PHP 7.4+.
+Gereksinimler: WordPress 6.4+, PHP 8.1+.
 
 **Zip ile**
 
-1. [Releases](https://github.com/FluxWP/fluxwp/releases) sayfasında en son `flx-speed-v*` sürümünden `flx-speed.zip`'i indirin.
+1. [flx-speed.zip](https://updater.fluxwp.com/v1/download/flx-speed/latest.zip) dosyasını indirin (hep en yeni sürüm; eskiler [Tüm sürümler](https://github.com/FluxWP/FluxWP/releases?q=flx-speed-v0&expanded=true) altında).
 2. **Eklentiler › Yeni ekle › Eklenti yükle**, zip'i seçin, sonra **Etkinleştir**.
 
 **FluxWP Panel ile** (sitelerimizde önerilen)

@@ -1,5 +1,8 @@
 # Flux reCAPTCHA
 
+[![flx-recaptcha.zip indir](https://img.shields.io/badge/%C4%B0ndir-flx--recaptcha.zip-2ea44f?style=for-the-badge&logo=wordpress&logoColor=white)](https://updater.fluxwp.com/v1/download/flx-recaptcha/latest.zip)<br>
+[Tüm sürümler](https://github.com/FluxWP/FluxWP/releases?q=flx-recaptcha-v0&expanded=true)
+
 Giriş, kayıt, şifre sıfırlama, yorum, WooCommerce hesap ve ödeme, Flux Donate bağış formu ve Flux Forms gönderimlerini
 Google reCAPTCHA v3 (görünmez) ya da v2 (kutucuk) ile botlara karşı korur. Hangi formun korunacağı panelden seçilir.
 

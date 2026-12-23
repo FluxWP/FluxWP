@@ -9,8 +9,11 @@
 **Tüm FluxWP eklentileri için tek yapay zekâ merkezi: anahtarlar, modeller, maliyet, sınır ve ortak sohbet.**<br>
 Flux AI, FluxWP paketlerinin ortak yapay zekâ katmanıdır. OpenRouter ve Anthropic anahtarları, model kataloğu ve fiyatlar, prompt önbelleği, araç kaydı, ortak MCP sunucusu, kullanım kayıtları, faturalandırma ve harcama sınırları tek yerde durur; Flux Chat, Flux Mail, Flux Social, Flux Lang, Flux Studio ve diğerleri AI sağlayıcılarıyla kendisi konuşmak yerine bunu çağırır. Yetkili kullanıcılar panelde bu araçları kullanabilen akışlı bir AI sohbeti de alır.
 
+[![flx-ai.zip indir](https://img.shields.io/badge/%C4%B0ndir-flx--ai.zip-2ea44f?style=for-the-badge&logo=wordpress&logoColor=white)](https://updater.fluxwp.com/v1/download/flx-ai/latest.zip)<br>
+[Tüm sürümler](https://github.com/FluxWP/FluxWP/releases?q=flx-ai-v0&expanded=true)
+
 [![WordPress 6.5+](https://img.shields.io/badge/WordPress-6.5%2B-21759b?logo=wordpress&logoColor=white)](https://wordpress.org)
-[![PHP 7.4+](https://img.shields.io/badge/PHP-7.4%2B-777bb4?logo=php&logoColor=white)](https://www.php.net)
+[![PHP 8.1+](https://img.shields.io/badge/PHP-8.1%2B-777bb4?logo=php&logoColor=white)](https://www.php.net)
 [![GPL v2+](https://img.shields.io/badge/lisans-GPL--2.0--or--later-blue)](https://www.gnu.org/licenses/gpl-2.0.html)
 ![Sağlayıcılar](https://img.shields.io/badge/sağlayıcı-OpenRouter%20%C2%B7%20Anthropic-7d64ff)
 ![Medya](https://img.shields.io/badge/medya-fal.ai%20%C2%B7%20OpenAI%20%C2%B7%20Gemini-2fbf8f)
@@ -70,11 +73,11 @@ Her eklenti kendi AI bağlantısını getirince anahtarlar beş ayar sayfasına 
 
 ## Kurulum
 
-Gereksinimler: WordPress 6.5+, PHP 7.4+. OpenRouter ya da Anthropic API anahtarı. İsteğe bağlı: cevapta görsel için Flux Utilities, Gotenberg ya da Imagick, Flux Studio için fal.ai / EvoLink / OpenAI / Gemini anahtarları.
+Gereksinimler: WordPress 6.5+, PHP 8.1+. OpenRouter ya da Anthropic API anahtarı. İsteğe bağlı: cevapta görsel için Flux Utilities, Gotenberg ya da Imagick, Flux Studio için fal.ai / EvoLink / OpenAI / Gemini anahtarları.
 
 **Zip ile**
 
-1. [Releases](https://github.com/FluxWP/fluxwp/releases) sayfasında en son `flx-ai-v*` sürümünden `flx-ai.zip`'i indirin.
+1. [flx-ai.zip](https://updater.fluxwp.com/v1/download/flx-ai/latest.zip) dosyasını indirin (hep en yeni sürüm; eskiler [Tüm sürümler](https://github.com/FluxWP/FluxWP/releases?q=flx-ai-v0&expanded=true) altında).
 2. **Eklentiler › Yeni ekle › Eklenti yükle**, zip'i seçin, sonra **Etkinleştir**.
 
 **FluxWP Panel ile** (sitelerimizde önerilen)

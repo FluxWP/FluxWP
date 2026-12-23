@@ -9,8 +9,11 @@
 **Donors, customers, volunteers and leads in one contact card, with a timeline, RFM scoring and segments.**<br>
 Flux CRM turns the people already on your site into contacts: every donation, order, form and WhatsApp chat lands on one card per person. It scores everyone by recency, frequency and value, shows who is drifting away, and keeps live segments you can send to from Flux Mail.
 
-[![WordPress 6.4+](https://img.shields.io/badge/WordPress-6.4%2B-21759b?logo=wordpress&logoColor=white)](https://wordpress.org)
-[![PHP 7.4+](https://img.shields.io/badge/PHP-7.4%2B-777bb4?logo=php&logoColor=white)](https://www.php.net)
+[![Download flx-crm.zip](https://img.shields.io/badge/Download-flx--crm.zip-2ea44f?style=for-the-badge&logo=wordpress&logoColor=white)](https://updater.fluxwp.com/v1/download/flx-crm/latest.zip)<br>
+[All versions](https://github.com/FluxWP/FluxWP/releases?q=flx-crm-v0&expanded=true)
+
+[![WordPress 6.5+](https://img.shields.io/badge/WordPress-6.5%2B-21759b?logo=wordpress&logoColor=white)](https://wordpress.org)
+[![PHP 8.1+](https://img.shields.io/badge/PHP-8.1%2B-777bb4?logo=php&logoColor=white)](https://www.php.net)
 [![GPL v2+](https://img.shields.io/badge/license-GPL--2.0--or--later-blue)](https://www.gnu.org/licenses/gpl-2.0.html)
 ![RFM](https://img.shields.io/badge/RFM-scoring-db2777)
 ![Segments](https://img.shields.io/badge/segments-live-db2777)
@@ -77,11 +80,11 @@ Donations live in Flux Donate, orders in WooCommerce, messages in Flux Chat and 
 
 ## Installation
 
-Requirements: WordPress 6.4+, PHP 7.4+. Optional sources: Flux Donate, WooCommerce, Flux Chat, Flux Forms. Optional: Flux Mail (sending), Flux AI, Flux Admin.
+Requirements: WordPress 6.5+, PHP 8.1+. Optional sources: Flux Donate, WooCommerce, Flux Chat, Flux Forms. Optional: Flux Mail (sending), Flux AI, Flux Admin.
 
 **From a zip**
 
-1. Download `flx-crm.zip` from the latest `flx-crm-v*` release on the [Releases](https://github.com/FluxWP/fluxwp/releases) page.
+1. Download [flx-crm.zip](https://updater.fluxwp.com/v1/download/flx-crm/latest.zip) (always the newest version; older ones are under [All versions](https://github.com/FluxWP/FluxWP/releases?q=flx-crm-v0&expanded=true)).
 2. **Plugins › Add New › Upload Plugin**, choose the zip, then **Activate**.
 
 **With FluxWP Panel** (recommended on our sites)

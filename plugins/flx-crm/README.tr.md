@@ -9,8 +9,11 @@
 **Bağışçı, müşteri, gönüllü ve adaylar tek kişi kartında: zaman tüneli, RFM skorlama ve segmentler.**<br>
 Flux CRM sitede zaten olan insanları kişiye dönüştürür: her bağış, sipariş, form ve WhatsApp sohbeti kişi başına tek karta düşer. Herkesi yenilik, sıklık ve değere göre puanlar, kimin uzaklaştığını gösterir ve Flux Mail'den gönderim yapabileceğiniz canlı segmentler tutar.
 
-[![WordPress 6.4+](https://img.shields.io/badge/WordPress-6.4%2B-21759b?logo=wordpress&logoColor=white)](https://wordpress.org)
-[![PHP 7.4+](https://img.shields.io/badge/PHP-7.4%2B-777bb4?logo=php&logoColor=white)](https://www.php.net)
+[![flx-crm.zip indir](https://img.shields.io/badge/%C4%B0ndir-flx--crm.zip-2ea44f?style=for-the-badge&logo=wordpress&logoColor=white)](https://updater.fluxwp.com/v1/download/flx-crm/latest.zip)<br>
+[Tüm sürümler](https://github.com/FluxWP/FluxWP/releases?q=flx-crm-v0&expanded=true)
+
+[![WordPress 6.5+](https://img.shields.io/badge/WordPress-6.5%2B-21759b?logo=wordpress&logoColor=white)](https://wordpress.org)
+[![PHP 8.1+](https://img.shields.io/badge/PHP-8.1%2B-777bb4?logo=php&logoColor=white)](https://www.php.net)
 [![GPL v2+](https://img.shields.io/badge/lisans-GPL--2.0--or--later-blue)](https://www.gnu.org/licenses/gpl-2.0.html)
 ![RFM](https://img.shields.io/badge/RFM-skorlama-db2777)
 ![Segment](https://img.shields.io/badge/segment-canl%C4%B1-db2777)
@@ -77,11 +80,11 @@ Bağışlar Flux Donate'te, siparişler WooCommerce'te, mesajlar Flux Chat'te, b
 
 ## Kurulum
 
-Gereksinimler: WordPress 6.4+, PHP 7.4+. İsteğe bağlı kaynaklar: Flux Donate, WooCommerce, Flux Chat, Flux Forms. İsteğe bağlı: Flux Mail (gönderim), Flux AI, Flux Admin.
+Gereksinimler: WordPress 6.5+, PHP 8.1+. İsteğe bağlı kaynaklar: Flux Donate, WooCommerce, Flux Chat, Flux Forms. İsteğe bağlı: Flux Mail (gönderim), Flux AI, Flux Admin.
 
 **Zip ile**
 
-1. [Releases](https://github.com/FluxWP/fluxwp/releases) sayfasında en son `flx-crm-v*` sürümünden `flx-crm.zip`'i indirin.
+1. [flx-crm.zip](https://updater.fluxwp.com/v1/download/flx-crm/latest.zip) dosyasını indirin (hep en yeni sürüm; eskiler [Tüm sürümler](https://github.com/FluxWP/FluxWP/releases?q=flx-crm-v0&expanded=true) altında).
 2. **Eklentiler › Yeni ekle › Eklenti yükle**, zip'i seçin, sonra **Etkinleştir**.
 
 **FluxWP Panel ile** (sitelerimizde önerilen)

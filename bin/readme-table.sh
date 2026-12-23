@@ -1,14 +1,16 @@
 #!/usr/bin/env bash
-# README.md'deki paket tablosunu tag'lerden yeniden yazar (<!-- paketler:start --> … <!-- paketler:end -->).
-# Kullanım: bin/readme-table.sh [README.md]   (önce: git fetch --tags)
-# Release workflow'u her çalışmada çağırır; elle düzenlemeye gerek yok.
+# README.md'deki paket tablosunu yeniden yazar (<!-- paketler:start --> … <!-- paketler:end -->).
+# Kullanım: bin/readme-table.sh [README.md]
+# Sürüm numarası yazılmaz: "İndir" hep en yeni zip'e, "Sürümler" paketin GitHub release'lerine gider; tablo
+# release'lerde eskimez. Paket eklenince / kaldırılınca ya da açıklaması değişince çalıştırın (release workflow'u da çağırır).
 set -euo pipefail
 
 readme="${1:-README.md}"
 # Dil: 2. argüman ya da dosya adı (*.tr.md -> tr, diğerleri en).
 lang="${2:-}"; if [ -z "$lang" ]; then case "$readme" in *.tr.md) lang=tr;; *) lang=en;; esac; fi
-repo="${GITHUB_REPOSITORY:-FluxWP/fluxwp}"
+repo="FluxWP/FluxWP"
 base="https://github.com/$repo/releases"
+updater="https://updater.fluxwp.com/v1/download"
 
 rows=""
 cells=()
@@ -16,8 +18,6 @@ for dir in plugins/*/ themes/*/; do
   dir="${dir%/}"
   [ -d "$dir" ] || continue
   eval "$(bin/package-info.sh "$dir")"
-  stable="$(git tag -l "$SLUG-v*" | sed "s/^$SLUG-v//" | grep -v -- '-' | sort -V | tail -1 || true)"
-  newest="$(git tag -l "$SLUG-v*" | sed "s/^$SLUG-v//" | sort -V | tail -1 || true)"
 
   name="${NAME:-$SLUG}"
   if [ "$lang" = en ]; then
@@ -36,17 +36,10 @@ for dir in plugins/*/ themes/*/; do
   fi
   desc="${desc//|/\\|}"
 
-  if [ -n "$stable" ]; then
-    tag="$SLUG-v$stable"
-    date="$(git log -1 --format=%cs "$tag" 2>/dev/null || true)"
-    ver="[$stable]($base/tag/$tag)"
-    dl="[$SLUG.zip]($base/download/$tag/$SLUG.zip)"
-  else
-    date=""; ver="—"; dl="—"
-  fi
-  if [ -n "$newest" ] && [ "$newest" != "$stable" ]; then
-    ver="$ver (beta: [$newest]($base/tag/$SLUG-v$newest))"
-  fi
+  # GitHub'ın release araması "<slug>-v<ana sürüm>" ile yalnız bu paketi bulur; "<slug>" tek başına başka paketleri de getirir.
+  dl="[**$SLUG.zip**]($updater/$SLUG/latest.zip)"
+  if [ "$lang" = en ]; then all="All versions"; else all="Tüm sürümler"; fi
+  all="[$all]($base?q=$SLUG-v${VERSION%%.*}&expanded=true)"
   # Galeri: paketin README'si ve küçük GIF'i (docs/thumb.gif) varsa üstteki galeride gösterilir.
   # 4 sütun: Ad | GIF | Ad | GIF (satır başına 2 paket).
   if [ -f "$dir/README.md" ]; then
@@ -55,7 +48,7 @@ for dir in plugins/*/ themes/*/; do
     fi
   fi
   name="[$name]($link)"
-  rows+="| $name | $desc | $kind | $ver | $date | $dl |"$'\n'
+  rows+="| $name | $dl | $desc | $kind | $all |"$'\n'
 done
 
 gallery=""
@@ -72,15 +65,19 @@ if [ ${#cells[@]} -gt 0 ]; then
 fi
 
 if [ "$lang" = en ]; then
-table="${gallery}| Package | Description | Type | Latest | Date | Download |
-|---|---|---|---|---|---|
+table="Every download link gives the newest version; no key or account needed. Install the zip under **Plugins › Add New › Upload Plugin** (the theme under **Appearance › Themes**).
+
+| Package | Download | Description | Type | Versions |
+|---|---|---|---|---|
 ${rows}
-All versions: [Releases]($base). This table is updated by the release workflow."
+${gallery}"
 else
-table="${gallery}| Paket | Açıklama | Tür | Son sürüm | Tarih | İndir |
-|---|---|---|---|---|---|
+table="İndirme linkleri hep en yeni sürümü verir; anahtar ya da hesap gerekmez. Zip'i **Eklentiler › Yeni ekle › Eklenti yükle** ile kurun (temayı **Görünüm › Temalar**'dan).
+
+| Paket | İndir | Açıklama | Tür | Sürümler |
+|---|---|---|---|---|
 ${rows}
-Tüm sürümler: [Releases]($base). Bu tablo release workflow'u tarafından otomatik güncellenir."
+${gallery}"
 fi
 
 python3 - "$readme" "$table" <<'PY'

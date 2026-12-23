@@ -9,8 +9,11 @@
 **WordPress içinde WhatsApp gelen kutusu; bağış alan bir yapay zekâ asistanıyla.**<br>
 Flux Chat WhatsApp hattınızın tüm sohbetlerini panelde canlı gösterir: gelen ve giden mesajlar, telefondan yazılanlar ve sertifika mesajları. Ekip hazır cevaplar, etiketler, atama ve dahili notlarla cevap verir; bağış (Flux Donate) ve sertifika (Flux Certificates) sohbetten kaydedilir. Yapay zekâ asistanı bağışçıyla konuşur, dekontu okur, gerekince bir kişiye devreder.
 
+[![flx-chat.zip indir](https://img.shields.io/badge/%C4%B0ndir-flx--chat.zip-2ea44f?style=for-the-badge&logo=wordpress&logoColor=white)](https://updater.fluxwp.com/v1/download/flx-chat/latest.zip)<br>
+[Tüm sürümler](https://github.com/FluxWP/FluxWP/releases?q=flx-chat-v1&expanded=true)
+
 [![WordPress 6.4+](https://img.shields.io/badge/WordPress-6.4%2B-21759b?logo=wordpress&logoColor=white)](https://wordpress.org)
-[![PHP 7.4+](https://img.shields.io/badge/PHP-7.4%2B-777bb4?logo=php&logoColor=white)](https://www.php.net)
+[![PHP 8.1+](https://img.shields.io/badge/PHP-8.1%2B-777bb4?logo=php&logoColor=white)](https://www.php.net)
 [![GPL v2+](https://img.shields.io/badge/lisans-GPL--2.0--or--later-blue)](https://www.gnu.org/licenses/gpl-2.0.html)
 ![WhatsApp](https://img.shields.io/badge/WhatsApp-Evolution%20%C2%B7%20YT%20WPAPI%20%C2%B7%20Cloud%20API-25d366)
 ![AI](https://img.shields.io/badge/yapay%20zekâ-bağış%20asistanı-7d64ff)
@@ -69,11 +72,11 @@ Bir derneğin en yoğun kanalı tek bir telefondaki WhatsApp'tır: "Nasıl bağ�
 
 ## Kurulum
 
-Gereksinimler: WordPress 6.4+, PHP 7.4+. Flux Mail üzerinden bir WhatsApp hattı (Evolution API 2.3+, Flux WPAPI ya da Cloud API). İsteğe bağlı: Flux Donate ve Flux Certificates (sohbetten bağış ve sertifika), Flux AI (asistan ve öneriler), Flux Roles (personel), Flux App.
+Gereksinimler: WordPress 6.4+, PHP 8.1+. Flux Mail üzerinden bir WhatsApp hattı (Evolution API 2.3+, Flux WPAPI ya da Cloud API). İsteğe bağlı: Flux Donate ve Flux Certificates (sohbetten bağış ve sertifika), Flux AI (asistan ve öneriler), Flux Roles (personel), Flux App.
 
 **Zip ile**
 
-1. [Releases](https://github.com/FluxWP/fluxwp/releases) sayfasında en son `flx-chat-v*` sürümünden `flx-chat.zip`'i indirin.
+1. [flx-chat.zip](https://updater.fluxwp.com/v1/download/flx-chat/latest.zip) dosyasını indirin (hep en yeni sürüm; eskiler [Tüm sürümler](https://github.com/FluxWP/FluxWP/releases?q=flx-chat-v1&expanded=true) altında).
 2. **Eklentiler › Yeni ekle › Eklenti yükle**, zip'i seçin, sonra **Etkinleştir**.
 
 **FluxWP Panel ile** (sitelerimizde önerilen)

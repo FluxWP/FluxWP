@@ -9,8 +9,11 @@
 **A sales dashboard, customers and a better checkout for any WooCommerce store.**<br>
 Flux Commerce sits on top of WooCommerce and adds what a small shop checks every day: revenue and orders at a glance, the customers who keep coming back, a sales report you can read, and bank transfers that customers can pay and prove on the site. It works for any store; nothing in it is about donations.
 
+[![Download flx-commerce.zip](https://img.shields.io/badge/Download-flx--commerce.zip-2ea44f?style=for-the-badge&logo=wordpress&logoColor=white)](https://updater.fluxwp.com/v1/download/flx-commerce/latest.zip)<br>
+[All versions](https://github.com/FluxWP/FluxWP/releases?q=flx-commerce-v0&expanded=true)
+
 [![WordPress 6.4+](https://img.shields.io/badge/WordPress-6.4%2B-21759b?logo=wordpress&logoColor=white)](https://wordpress.org)
-[![PHP 7.4+](https://img.shields.io/badge/PHP-7.4%2B-777bb4?logo=php&logoColor=white)](https://www.php.net)
+[![PHP 8.1+](https://img.shields.io/badge/PHP-8.1%2B-777bb4?logo=php&logoColor=white)](https://www.php.net)
 [![GPL v2+](https://img.shields.io/badge/license-GPL--2.0--or--later-blue)](https://www.gnu.org/licenses/gpl-2.0.html)
 ![WooCommerce](https://img.shields.io/badge/WooCommerce-8.0%2B-ea580c)
 ![HPOS](https://img.shields.io/badge/HPOS-compatible-ea580c)
@@ -84,11 +87,11 @@ WooCommerce's own analytics are powerful but slow to read and need background jo
 
 ## Installation
 
-Requirements: WordPress 6.4+, PHP 7.4+. WooCommerce 8.0+. Optional: Flux Mail with a WhatsApp connection, Flux Admin.
+Requirements: WordPress 6.4+, PHP 8.1+. WooCommerce 8.0+. Optional: Flux Mail with a WhatsApp connection, Flux Admin.
 
 **From a zip**
 
-1. Download `flx-commerce.zip` from the latest `flx-commerce-v*` release on the [Releases](https://github.com/FluxWP/fluxwp/releases) page.
+1. Download [flx-commerce.zip](https://updater.fluxwp.com/v1/download/flx-commerce/latest.zip) (always the newest version; older ones are under [All versions](https://github.com/FluxWP/FluxWP/releases?q=flx-commerce-v0&expanded=true)).
 2. **Plugins › Add New › Upload Plugin**, choose the zip, then **Activate**.
 
 **With FluxWP Panel** (recommended on our sites)

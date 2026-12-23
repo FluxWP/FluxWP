@@ -9,8 +9,11 @@
 **One AI hub for every FluxWP plugin: keys, models, costs, limits and a shared chat.**<br>
 Flux AI is the shared AI layer of the FluxWP packages. OpenRouter and Anthropic keys, the model catalogue and prices, prompt caching, a tool registry, the shared MCP server, usage logs, billing and spending limits live here once; Flux Call Center, Flux Contact, Flux Social, Flux Language, Flux Studio and the rest call it instead of talking to AI providers themselves. Authorised users also get a streaming AI chat in the admin that can use those tools.
 
+[![Download flx-ai.zip](https://img.shields.io/badge/Download-flx--ai.zip-2ea44f?style=for-the-badge&logo=wordpress&logoColor=white)](https://updater.fluxwp.com/v1/download/flx-ai/latest.zip)<br>
+[All versions](https://github.com/FluxWP/FluxWP/releases?q=flx-ai-v0&expanded=true)
+
 [![WordPress 6.5+](https://img.shields.io/badge/WordPress-6.5%2B-21759b?logo=wordpress&logoColor=white)](https://wordpress.org)
-[![PHP 7.4+](https://img.shields.io/badge/PHP-7.4%2B-777bb4?logo=php&logoColor=white)](https://www.php.net)
+[![PHP 8.1+](https://img.shields.io/badge/PHP-8.1%2B-777bb4?logo=php&logoColor=white)](https://www.php.net)
 [![GPL v2+](https://img.shields.io/badge/license-GPL--2.0--or--later-blue)](https://www.gnu.org/licenses/gpl-2.0.html)
 ![Providers](https://img.shields.io/badge/providers-OpenRouter%20%C2%B7%20Anthropic-7d64ff)
 ![Media](https://img.shields.io/badge/media-fal.ai%20%C2%B7%20OpenAI%20%C2%B7%20Gemini-2fbf8f)
@@ -70,11 +73,11 @@ When every plugin brings its own AI connection, you end up with keys in five set
 
 ## Installation
 
-Requirements: WordPress 6.5+, PHP 7.4+. An OpenRouter or Anthropic API key. Optional: Flux Utilities, Gotenberg or Imagick for images in answers, fal.ai / EvoLink / OpenAI / Gemini keys for Flux Studio.
+Requirements: WordPress 6.5+, PHP 8.1+. An OpenRouter or Anthropic API key. Optional: Flux Utilities, Gotenberg or Imagick for images in answers, fal.ai / EvoLink / OpenAI / Gemini keys for Flux Studio.
 
 **From a zip**
 
-1. Download `flx-ai.zip` from the latest `flx-ai-v*` release on the [Releases](https://github.com/FluxWP/fluxwp/releases) page.
+1. Download [flx-ai.zip](https://updater.fluxwp.com/v1/download/flx-ai/latest.zip) (always the newest version; older ones are under [All versions](https://github.com/FluxWP/FluxWP/releases?q=flx-ai-v0&expanded=true)).
 2. **Plugins › Add New › Upload Plugin**, choose the zip, then **Activate**.
 
 **With FluxWP Panel** (recommended on our sites)

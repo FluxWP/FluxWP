@@ -9,8 +9,11 @@
 **Hediye edilen her fidan için kişiye özel sertifika, paylaşım linki ve PDF.**<br>
 Flux PDF & Certificates kendi tasarımlarınızdan fidan bağış sertifikası, e-kart ve katılım belgesi üretir; her birine PDF'i ve paylaşım görseliyle doğrulanmış bir sayfa açar ve WhatsApp, SMS ya da e-postayla gönderir. Etkinlikler, referans personel ve canlı Dashboard her fidanın nereden geldiğini gösterir.
 
+[![flx-certificates.zip indir](https://img.shields.io/badge/%C4%B0ndir-flx--certificates.zip-2ea44f?style=for-the-badge&logo=wordpress&logoColor=white)](https://updater.fluxwp.com/v1/download/flx-certificates/latest.zip)<br>
+[Tüm sürümler](https://github.com/FluxWP/FluxWP/releases?q=flx-certificates-v2&expanded=true)
+
 [![WordPress 6.4+](https://img.shields.io/badge/WordPress-6.4%2B-21759b?logo=wordpress&logoColor=white)](https://wordpress.org)
-[![PHP 7.4+](https://img.shields.io/badge/PHP-7.4%2B-777bb4?logo=php&logoColor=white)](https://www.php.net)
+[![PHP 8.1+](https://img.shields.io/badge/PHP-8.1%2B-777bb4?logo=php&logoColor=white)](https://www.php.net)
 [![GPL v2+](https://img.shields.io/badge/lisans-GPL--2.0--or--later-blue)](https://www.gnu.org/licenses/gpl-2.0.html)
 ![PDF](https://img.shields.io/badge/PDF-sunucu%20%2B%20tarayıcı-2fbf8f)
 ![Kanallar](https://img.shields.io/badge/gönderim-WhatsApp%20%C2%B7%20SMS%20%C2%B7%20e--posta-333)
@@ -77,11 +80,11 @@ Teşekkür sertifikası çoğu zaman bağışçının sakladığı ve paylaştı
 
 ## Kurulum
 
-Gereksinimler: WordPress 6.4+, PHP 7.4+. Kalıcı bağlantılar açık. WhatsApp/SMS/e-posta gönderimi için Flux Mail.
+Gereksinimler: WordPress 6.4+, PHP 8.1+. Kalıcı bağlantılar açık. WhatsApp/SMS/e-posta gönderimi için Flux Mail.
 
 **Zip ile**
 
-1. [Releases](https://github.com/FluxWP/fluxwp/releases) sayfasında en son `flx-certificates-v*` sürümünden `flx-certificates.zip`'i indirin.
+1. [flx-certificates.zip](https://updater.fluxwp.com/v1/download/flx-certificates/latest.zip) dosyasını indirin (hep en yeni sürüm; eskiler [Tüm sürümler](https://github.com/FluxWP/FluxWP/releases?q=flx-certificates-v2&expanded=true) altında).
 2. **Eklentiler › Yeni ekle › Eklenti yükle**, zip'i seçin, sonra **Etkinleştir**.
 
 **FluxWP Panel ile** (sitelerimizde önerilen)

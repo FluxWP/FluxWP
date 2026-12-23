@@ -9,6 +9,9 @@
 **One typed GraphQL API for every FluxWP plugin, with WPGraphQL built in.**<br>
 wp-admin screens, the FluxWP desktop and mobile apps and a headless front end all read the same schema. Flux GraphQL ships a pinned, tested copy of WPGraphQL and a small kit that keeps every package's types, permissions and errors the same.
 
+[![Download flx-graphql.zip](https://img.shields.io/badge/Download-flx--graphql.zip-2ea44f?style=for-the-badge&logo=wordpress&logoColor=white)](https://updater.fluxwp.com/v1/download/flx-graphql/latest.zip)<br>
+[All versions](https://github.com/FluxWP/FluxWP/releases?q=flx-graphql-v0&expanded=true)
+
 [![WordPress 6.5+](https://img.shields.io/badge/WordPress-6.5%2B-21759b?logo=wordpress&logoColor=white)](https://wordpress.org)
 [![PHP 8.1+](https://img.shields.io/badge/PHP-8.1%E2%80%938.5-777bb4?logo=php&logoColor=white)](https://www.php.net)
 [![GPL v3+](https://img.shields.io/badge/license-GPL--3.0--or--later-blue)](LICENSE)
@@ -54,7 +57,7 @@ Every FluxWP plugin used to bring its own REST routes, response shapes and error
 
 Requirements: WordPress 6.5+, PHP 8.1+. Do not install WPGraphQL separately: it is included.
 
-1. Download `flx-graphql.zip` from the latest `flx-graphql-v*` release on the [Releases](https://github.com/FluxWP/fluxwp/releases) page, or install it from **FluxWP Panel › Packages**.
+1. Download [flx-graphql.zip](https://updater.fluxwp.com/v1/download/flx-graphql/latest.zip) (always the newest version; older ones are under [All versions](https://github.com/FluxWP/FluxWP/releases?q=flx-graphql-v0&expanded=true)), or install it from **FluxWP Panel › Packages**.
 2. **Plugins › Add New › Upload Plugin**, choose the zip, then **Activate**.
 3. **Settings › Flux GraphQL**: check the status card. The defaults suit shared hosting.
 
