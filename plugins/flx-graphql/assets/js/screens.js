@@ -1050,6 +1050,14 @@
 			var page = d.createElement('div');
 			page.className = 'wrap flx-screen-wrap';
 			from.el.appendChild(page);
+			// Where it will stand once the page has stepped aside: a screen that fills the window measures that when it mounts.
+			var area = d.getElementById('wpcontent');
+			if (area) {
+				page.style.cssText = 'position:absolute;left:0;right:0;top:0';
+				var inner = parseFloat(w.getComputedStyle(area).paddingTop) + parseFloat(w.getComputedStyle(from.el).paddingTop);
+				var now = page.getBoundingClientRect().top - parseFloat(w.getComputedStyle(page).marginTop);
+				page.style.top = area.getBoundingClientRect().top + inner - now + 'px';
+			}
 			return { wrap: page, host: isFull(route) ? from.el : page };
 		}
 		var wrap = isFull(from.route) ? d.querySelector('#wpbody-content > .flx-screen-wrap') : from.el.parentNode;
@@ -1125,10 +1133,14 @@
 				}
 				el.id = id;
 				if (spot.wrap) {
+					spot.wrap.removeAttribute('style');
 					spot.wrap.className = 'wrap flx-screen-wrap' + (m.route.wrapClass && !isFull(m.route) ? ' ' + m.route.wrapClass : '');
 				}
 				commitScreen(m, el, Promise.resolve(rt), top || 0);
 				syncSections();
+				if (from.host) {
+					w.dispatchEvent(new Event('resize')); // The page around the screen has changed.
+				}
 			});
 		});
 	}

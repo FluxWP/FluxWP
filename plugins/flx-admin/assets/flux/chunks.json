@@ -860,7 +860,7 @@
       "digest": "7da8fe4cd84b7f41edd1b6c021642d10fa5faa2d13b3348c845663ae837e8573"
     },
     "flx-blocks": {
-      "version": "0.6.1",
+      "version": "0.6.2",
       "digest": "7da8fe4cd84b7f41edd1b6c021642d10fa5faa2d13b3348c845663ae837e8573"
     },
     "flx-certificates": {
@@ -896,7 +896,7 @@
       "digest": "7da8fe4cd84b7f41edd1b6c021642d10fa5faa2d13b3348c845663ae837e8573"
     },
     "flx-graphql": {
-      "version": "0.10.1",
+      "version": "0.11.0",
       "digest": "7da8fe4cd84b7f41edd1b6c021642d10fa5faa2d13b3348c845663ae837e8573"
     },
     "flx-headless": {
@@ -936,7 +936,7 @@
       "digest": "7da8fe4cd84b7f41edd1b6c021642d10fa5faa2d13b3348c845663ae837e8573"
     },
     "flx-speed": {
-      "version": "0.13.0",
+      "version": "0.13.1",
       "digest": "7da8fe4cd84b7f41edd1b6c021642d10fa5faa2d13b3348c845663ae837e8573"
     },
     "flx-studio": {
