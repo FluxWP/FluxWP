@@ -3,9 +3,10 @@
 // Blocks, editor widths, admin bar and the design
 // library around the editor: linked libraries, sharing and a pattern browser with live previews.
 // The block editor itself is not here; it stays in WordPress.
-import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
+import { Blocks as BlocksIcon, LibraryBig, Settings2 } from 'lucide-react';
 import { createGraphQLClient } from '@fluxwp/graphql';
 import { FlxGraphQLProvider, flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
 import {
@@ -27,13 +28,15 @@ import type {
   FlxBlocksSettingsFieldsFragment,
   FlxBlocksSourceRowFragment,
 } from '@fluxwp/graphql/types';
-import { Loading, Modal, Screen } from '@fluxwp/ui';
+import { Check, Loading, Screen } from '@fluxwp/ui';
+import { Badge, Button, Card, CardContent, CardFooter, CardHeader, CardTitle, DialogFooter, Field, Input, SaveBar, Segmented, SelectField, SelectOption } from '@fluxwp/ui/reui';
 import { useHost } from '../host';
+import { Callout, ConfirmDialog, NoticeBar, PanelDialog, Section, useLeaveGuard, type PanelConfirm, type PanelNotice } from '../panelParts';
 import { translator, type Translate } from './i18n';
 import './blocks.css';
 
-type Notice = { kind: 'success' | 'error'; text: string };
-type Confirm = { text: string; action: string; run: () => void };
+type Notice = PanelNotice;
+type Confirm = PanelConfirm;
 type Tab = 'blocks' | 'library' | 'settings';
 const MODES: FlxBlocksEditorWidthMode[] = ['SMALL', 'LARGE', 'FULL_WIDTH'];
 
@@ -59,59 +62,50 @@ function Dashboard() {
   const [confirm, setConfirm] = useState<Confirm | null>(null);
 
   if (q.isLoading) return <Loading />;
-  if (q.isError || !q.data) return <div className="flxbk-app"><div className="flxbk-notice is-error">{q.error?.message || t('The action could not be completed.')}</div></div>;
+  if (q.isError || !q.data) return <div className="flxbk-app flxpp-app flx-reui"><Callout kind="error">{q.error?.message || t('The action could not be completed.')}</Callout></div>;
   const d = q.data;
   const showSettings = d.flxBlocksSettings.showAdminBarSetting || d.flxBlocksSettings.editorWidth !== null;
-  const tabs: [Tab, string][] = [
-    ['blocks', t('Blocks')],
-    ['library', t('Design library')],
-    ...(showSettings ? ([['settings', t('Settings')]] as [Tab, string][]) : []),
-  ];
+  const icon = { blocks: BlocksIcon, library: LibraryBig, settings: Settings2 };
+  const section = (id: Tab, label: string) => {
+    const I = icon[id];
+    return { id, label, icon: <I aria-hidden="true" /> };
+  };
 
   return (
     <Screen
-      className="flxbk-app"
+      className="flxbk-app flxpp-app flx-reui"
       icon={host.appIcon}
       title={t('Flux Block Editor')}
       actions={
-        <a className="flxbk-btn" href={d.flxBlocksSettings.styleLibraryUrl} onClick={(e) => { e.preventDefault(); host.openUrl(d.flxBlocksSettings.styleLibraryUrl); }}>
-          {t('Style Library')}
-        </a>
+        <Button asChild variant="outline">
+          <a href={d.flxBlocksSettings.styleLibraryUrl} onClick={(e) => { e.preventDefault(); host.openUrl(d.flxBlocksSettings.styleLibraryUrl); }}>
+            {t('Style Library')}
+          </a>
+        </Button>
       }
-      tabs={tabs.map(([id, label]) => ({ id, label }))}
-      tab={tab}
-      onTab={setTab}
+      sections={{
+        label: t('Flux Block Editor'),
+        items: [section('blocks', t('Blocks')), section('library', t('Design library')), ...(showSettings ? [section('settings', t('Settings'))] : [])],
+        current: tab,
+        onChange: setTab,
+      }}
+      notice={<NoticeBar notice={notice} onClose={() => setNotice(null)} t={t} />}
     >
-      {notice && (
-        <div className={'flxbk-notice is-' + notice.kind} role={notice.kind === 'error' ? 'alert' : 'status'}>
-          <span>{notice.text}</span>
-          <button type="button" className="flxbk-x" aria-label={t('Close')} onClick={() => setNotice(null)}>
-            ×
-          </button>
-        </div>
-      )}
       {tab === 'blocks' && <Blocks types={d.flxBlocksBlockTypes} t={t} onNotice={setNotice} />}
       {tab === 'library' && <Library data={d} t={t} onNotice={setNotice} onConfirm={setConfirm} />}
       {tab === 'settings' && <Settings settings={d.flxBlocksSettings} t={t} onNotice={setNotice} />}
       {confirm && (
-        <Modal title={confirm.action} onClose={() => setConfirm(null)}>
-          <p className="flxbk-confirm">{confirm.text}</p>
-          <div className="flxbk-modal-actions">
-            <button type="button" className="flxbk-btn" onClick={() => setConfirm(null)}>
-              {t('Cancel')}
-            </button>
-            <button
-              type="button"
-              className="flxbk-btn is-danger"
-              onClick={() => {
-                confirm.run();
-                setConfirm(null);
-              }}
-            >
-              {confirm.action}
-            </button>
-          </div>
-        </Modal>
+        <ConfirmDialog
+          confirm={{
+            ...confirm,
+            run: () => {
+              confirm.run();
+              setConfirm(null);
+            },
+          }}
+          onClose={() => setConfirm(null)}
+          t={t}
+        />
       )}
     </Screen>
   );
@@ -136,24 +130,30 @@ function Blocks({ types, t, onNotice }: { types: FlxBlocksBlockTypeRowFragment[]
   return (
     <div className="flxbk-grid">
       {types.map((b) => (
-        <div key={b.slug} className={'flxbk-card flxbk-item' + (b.active ? '' : ' is-off')}>
-          <h3>{b.name}</h3>
-          <p>{b.description}</p>
-          <div className="flxbk-item-foot">
+        <Card key={b.slug} size="sm" className="flxbk-item">
+          <CardHeader>
+            <CardTitle role="heading" aria-level={2}>
+              {b.name}
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="flxbk-item__text">{b.description}</CardContent>
+          <CardFooter className="flxpp-row">
             {b.active ? (
-              <span className="flxbk-badge is-on">{t('Active')}</span>
+              <Badge variant="success-light">{t('Active')}</Badge>
             ) : (
-              <button type="button" className="flxbk-btn is-primary" disabled={set.isPending} onClick={() => set.mutate({ input: { slug: b.slug, active: true } })}>
+              <Button type="button" size="sm" disabled={set.isPending} onClick={() => set.mutate({ input: { slug: b.slug, active: true } })}>
                 {set.isPending && set.variables?.input.slug === b.slug ? t('Activating…') : t('Activate')}
-              </button>
+              </Button>
             )}
             {b.link && b.linkText && (
-              <a className="flxbk-btn" href={b.link} onClick={(e) => { e.preventDefault(); host.openUrl(b.link ?? ''); }}>
-                {b.linkText}
-              </a>
+              <Button asChild variant="outline" size="sm">
+                <a href={b.link} onClick={(e) => { e.preventDefault(); host.openUrl(b.link ?? ''); }}>
+                  {b.linkText}
+                </a>
+              </Button>
             )}
-          </div>
-        </div>
+          </CardFooter>
+        </Card>
       ))}
     </div>
   );
@@ -164,7 +164,11 @@ function Settings({ settings, t, onNotice }: { settings: FlxBlocksSettingsFields
   const { scope } = useGraphQL();
   const w = settings.editorWidth;
   const [bar, setBar] = useState(settings.showHeadersInAdminBar);
-  const [width, setWidth] = useState({ enabled: w?.enabled ?? true, small: String(w?.small ?? 750), large: String(w?.large ?? 1140), postDefault: w?.postDefault ?? 'SMALL', pageDefault: w?.pageDefault ?? 'SMALL' });
+  const widthOf = () => ({ enabled: w?.enabled ?? true, small: String(w?.small ?? 750), large: String(w?.large ?? 1140), postDefault: w?.postDefault ?? 'SMALL', pageDefault: w?.pageDefault ?? 'SMALL' });
+  const [width, setWidth] = useState(widthOf);
+  const widthDirty = JSON.stringify(width) !== JSON.stringify(widthOf());
+  const barDirty = bar !== settings.showHeadersInAdminBar;
+  useLeaveGuard(widthDirty || barDirty);
   const save = useFlxMutation(FlxBlocksSettingsUpdate, {
     onSuccess: (r) => {
       const p = r.flxBlocksSettingsUpdate;
@@ -183,59 +187,46 @@ function Settings({ settings, t, onNotice }: { settings: FlxBlocksSettingsFields
   return (
     <>
       {w && (
-        <form className="flxbk-card" onSubmit={submitWidth}>
-          <h2>{t('Editor Max Widths')}</h2>
-          <p className="flxbk-muted">{t('Match the editor width to your sites width.')}</p>
-          {w.contentWidth > 0 && <p className="flxbk-note">{t('Note: The current active themes "content_width" is set to:') + ' ' + String(w.contentWidth) + 'px'}</p>}
-          <div className="flxbk-form">
-            <Field id="flxbk-small" label={t('Small Template')}>
-              <input id="flxbk-small" type="number" min={200} max={4000} value={width.small} onChange={(e) => setWidth({ ...width, small: e.currentTarget.value })} /> <span className="flxbk-muted">{t('px')}</span>
-            </Field>
-            <Field id="flxbk-large" label={t('Large Template')}>
-              <input id="flxbk-large" type="number" min={200} max={4000} value={width.large} onChange={(e) => setWidth({ ...width, large: e.currentTarget.value })} /> <span className="flxbk-muted">{t('px')}</span>
-            </Field>
-            {(['postDefault', 'pageDefault'] as const).map((k) => (
-              <Field key={k} id={'flxbk-' + k} label={k === 'postDefault' ? t('Post default') : t('Page Default')}>
-                <select id={'flxbk-' + k} value={width[k]} onChange={(e) => setWidth({ ...width, [k]: e.currentTarget.value as FlxBlocksEditorWidthMode })}>
-                  {MODES.map((m) => (
-                    <option key={m} value={m}>
-                      {modeLabel(m)}
-                    </option>
-                  ))}
-                </select>
+        <form onSubmit={submitWidth}>
+          <Section title={t('Editor Max Widths')}>
+            <p className="flxpp-note">{t('Match the editor width to your sites width.')}</p>
+            {w.contentWidth > 0 && <Callout kind="info">{t('Note: The current active themes "content_width" is set to:') + ' ' + String(w.contentWidth) + 'px'}</Callout>}
+            {(['small', 'large'] as const).map((k) => (
+              <Field key={k} layout="row" id={'flxbk-' + k} label={k === 'small' ? t('Small Template') : t('Large Template')} group>
+                <span className="flxpp-row">
+                  <Input className="flxpp-short" type="number" min={200} max={4000} aria-label={k === 'small' ? t('Small Template') : t('Large Template')} value={width[k]} onChange={(e) => setWidth({ ...width, [k]: e.target.value })} />
+                  <span className="flxpp-note">{t('px')}</span>
+                </span>
               </Field>
             ))}
-            <Field id="flxbk-width-on" label={t('Enable Editor Width')}>
-              <Switch id="flxbk-width-on" checked={width.enabled} label={t('Enable Editor Width')} onChange={(v) => setWidth({ ...width, enabled: v })} />
-              <p className="flxbk-desc">{t('Allows for changes to the editor width on per page/post basis with preset defaults.')}</p>
+            {(['postDefault', 'pageDefault'] as const).map((k) => {
+              const label = k === 'postDefault' ? t('Post default') : t('Page Default');
+              return (
+                <Field key={k} layout="row" label={label} group>
+                  <Segmented aria-label={label} value={width[k]} onValueChange={(v) => setWidth({ ...width, [k]: v })} options={MODES.map((m) => ({ value: m, label: modeLabel(m) }))} />
+                </Field>
+              );
+            })}
+            <Field layout="row" label={t('Enable Editor Width')} group help={t('Allows for changes to the editor width on per page/post basis with preset defaults.')}>
+              <Check switch aria-label={t('Enable Editor Width')} checked={width.enabled} onChange={(v) => setWidth({ ...width, enabled: v })} />
             </Field>
-          </div>
-          <div className="flxbk-actions">
-            <button type="submit" className="flxbk-btn is-primary" disabled={save.isPending}>
-              {t('Save Changes')}
-            </button>
-          </div>
+            <SaveBar label={t('Save Changes')} busy={save.isPending} dirty={widthDirty} />
+          </Section>
         </form>
       )}
       {settings.showAdminBarSetting && (
         <form
-          className="flxbk-card"
           onSubmit={(e) => {
             e.preventDefault();
             save.mutate({ input: { showHeadersInAdminBar: bar } });
           }}
         >
-          <h2>{t('Admin Bar')}</h2>
-          <div className="flxbk-form">
-            <Field id="flxbk-bar" label={t('Show Block Headers in Admin Bar')}>
-              <Switch id="flxbk-bar" checked={bar} label={t('Show Block Headers in Admin Bar')} onChange={setBar} />
-            </Field>
-          </div>
-          <div className="flxbk-actions">
-            <button type="submit" className="flxbk-btn is-primary" disabled={save.isPending}>
-              {t('Save Changes')}
-            </button>
-          </div>
+          <Section title={t('Admin Bar')}>
+            <Check switch checked={bar} onChange={setBar}>
+              {t('Show Block Headers in Admin Bar')}
+            </Check>
+            <SaveBar label={t('Save Changes')} busy={save.isPending} dirty={barDirty} />
+          </Section>
         </form>
       )}
     </>
@@ -289,71 +280,70 @@ function Patterns({ sources, t, onNotice }: { sources: FlxBlocksSourceRowFragmen
     }
   };
   return (
-    <div className="flxbk-card">
-      <h2>{t('Design library')}</h2>
-      <p className="flxbk-muted">{t('Patterns of this site (theme, presets, My patterns) and of linked libraries. Insert them from the Design library button in the editor.')}</p>
+    <Section title={t('Design library')}>
+      <p className="flxpp-note">{t('Patterns of this site (theme, presets, My patterns) and of linked libraries. Insert them from the Design library button in the editor.')}</p>
       <div className="flxbk-filters">
-        <label className="flxbk-sr" htmlFor="flxbk-src">
-          {t('Library')}
-        </label>
-        <select id="flxbk-src" value={source} onChange={(e) => { setSource(e.currentTarget.value); setCategory(''); }}>
-          <option value="">{t('This site')}</option>
+        <SelectField
+          aria-label={t('Library')}
+          value={source}
+          onValueChange={(v) => {
+            setSource(v);
+            setCategory('');
+          }}
+        >
+          <SelectOption value="">{t('This site')}</SelectOption>
           {sources.map((s) => (
-            <option key={s.id} value={s.id}>
+            <SelectOption key={s.id} value={s.id}>
               {s.name}
-            </option>
+            </SelectOption>
           ))}
-        </select>
-        <label className="flxbk-sr" htmlFor="flxbk-cat">
-          {t('Category')}
-        </label>
-        <select id="flxbk-cat" value={category} onChange={(e) => setCategory(e.currentTarget.value)}>
-          <option value="">{t('All categories')}</option>
+        </SelectField>
+        <SelectField aria-label={t('Category')} value={category} onValueChange={setCategory}>
+          <SelectOption value="">{t('All categories')}</SelectOption>
           {(lib?.categories ?? []).map((c) => (
-            <option key={c.slug} value={c.slug}>
+            <SelectOption key={c.slug} value={c.slug}>
               {c.label + ' (' + String(c.count) + ')'}
-            </option>
+            </SelectOption>
           ))}
-        </select>
-        <label className="flxbk-sr" htmlFor="flxbk-search">
-          {t('Search patterns')}
-        </label>
-        <input id="flxbk-search" type="search" placeholder={t('Search patterns')} value={typed} onChange={(e) => setTyped(e.currentTarget.value)} />
+        </SelectField>
+        <Input type="search" aria-label={t('Search patterns')} placeholder={t('Search patterns')} value={typed} onChange={(e) => setTyped(e.target.value)} />
         {source && (
-          <button type="button" className="flxbk-btn" disabled={q.isFetching} onClick={() => setRefresh(true)}>
+          <Button type="button" variant="outline" disabled={q.isFetching} onClick={() => setRefresh(true)}>
             {t('Refresh')}
-          </button>
+          </Button>
         )}
       </div>
       {q.isLoading ? (
         <Loading />
       ) : q.isError ? (
-        <div className="flxbk-notice is-error">{errText(q.error, t)}</div>
+        <Callout kind="error">{errText(q.error, t)}</Callout>
       ) : nodes.length === 0 ? (
-        <p className="flxbk-muted">{t('No patterns found.')}</p>
+        <p className="flxpp-note">{t('No patterns found.')}</p>
       ) : (
         <>
-          <p className="flxbk-muted flxbk-count">{t('%s patterns', String(lib?.patterns.totalCount ?? nodes.length))}</p>
+          <p className="flxpp-note">{t('%s patterns', String(lib?.patterns.totalCount ?? nodes.length))}</p>
           <ul className="flxbk-patterns">
             {nodes.map((p) => (
               <li key={p.id}>
-                <button type="button" className="flxbk-pattern" onClick={() => setOpen(p)}>
+                <Button type="button" variant="outline" size={null} className="flxbk-pattern" onClick={() => setOpen(p)}>
                   <strong>{p.title}</strong>
-                  {p.description && <span>{p.description}</span>}
-                  <code>{p.id}</code>
-                </button>
+                  {p.description && <span className="flxpp-note">{p.description}</span>}
+                  <span className="flxpp-note flxpp-mono">{p.id}</span>
+                </Button>
               </li>
             ))}
           </ul>
           {hasNext && (
-            <button type="button" className="flxbk-btn" disabled={loadingMore} onClick={() => void loadMore()}>
-              {t('Show more')}
-            </button>
+            <div className="flxpp-row">
+              <Button type="button" variant="outline" disabled={loadingMore} onClick={() => void loadMore()}>
+                {t('Show more')}
+              </Button>
+            </div>
           )}
         </>
       )}
       {open && <Preview pattern={open} t={t} onNotice={onNotice} onClose={() => setOpen(null)} />}
-    </div>
+    </Section>
   );
 }
 
@@ -374,25 +364,25 @@ function Preview({ pattern, t, onNotice, onClose }: { pattern: FlxBlocksPatternR
     );
   };
   return (
-    <Modal title={pattern.title} onClose={onClose} wide>
+    <PanelDialog title={pattern.title} className="flxbk-preview" onClose={onClose}>
       {q.isLoading ? (
         <Loading />
       ) : !p ? (
-        <div className="flxbk-notice is-error">{q.error ? errText(q.error, t) : t('Pattern not found.')}</div>
+        <Callout kind="error">{q.error ? errText(q.error, t) : t('Pattern not found.')}</Callout>
       ) : (
         <>
           <iframe className="flxbk-frame" title={pattern.title} sandbox="" srcDoc={doc} />
-          <div className="flxbk-modal-actions">
-            <button type="button" className="flxbk-btn" onClick={copy}>
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={copy}>
               {copied ? t('Copied') : t('Copy block markup')}
-            </button>
-            <button type="button" className="flxbk-btn is-primary" onClick={onClose}>
+            </Button>
+            <Button type="button" onClick={onClose}>
               {t('Close')}
-            </button>
-          </div>
+            </Button>
+          </DialogFooter>
         </>
       )}
-    </Modal>
+    </PanelDialog>
   );
 }
 
@@ -425,55 +415,61 @@ function Sources({ sources, admin, t, onNotice, onConfirm }: { sources: FlxBlock
     onError: (e) => onNotice({ kind: 'error', text: errText(e, t) }),
   });
   return (
-    <div className="flxbk-card">
-      <h2>{t('Linked libraries')}</h2>
-      <p className="flxbk-muted">{t('Add other Flux sites by address (and key) to use their patterns here.')}</p>
+    <Section title={t('Linked libraries')}>
+      <p className="flxpp-note">{t('Add other Flux sites by address (and key) to use their patterns here.')}</p>
       {sources.length ? (
-        <ul className="flxbk-list">
+        <ul className="flxpp-list">
           {sources.map((s) => (
             <li key={s.id}>
-              <div>
-                <strong>{s.name}</strong>
-                <span>{s.url}</span>
-                {s.hasKey && <span className="flxbk-badge">{t('Key saved')}</span>}
+              <div className="is-main">
+                <span className="flxpp-row">
+                  <strong>{s.name}</strong>
+                  {s.hasKey && <Badge variant="secondary">{t('Key saved')}</Badge>}
+                </span>
+                <span className="flxpp-note">{s.url}</span>
               </div>
               {admin && (
-                <button type="button" className="flxbk-remove" onClick={() => onConfirm({ text: t('Remove this library?'), action: t('Remove'), run: () => remove.mutate({ input: { id: s.id } }) })}>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  aria-label={t('Remove') + ': ' + s.name}
+                  onClick={() => onConfirm({ text: t('Remove this library?'), action: t('Remove'), run: () => remove.mutate({ input: { id: s.id } }) })}
+                >
                   {t('Remove')}
-                </button>
+                </Button>
               )}
             </li>
           ))}
         </ul>
       ) : (
-        <p className="flxbk-muted">{t('No linked libraries yet.')}</p>
+        <p className="flxpp-note">{t('No linked libraries yet.')}</p>
       )}
       {admin && (
         <form
-          className="flxbk-form"
+          className="flxpp-stack"
           onSubmit={(e) => {
             e.preventDefault();
             add.mutate({ input: { url: form.url.trim(), name: form.name.trim() || null, key: form.key.trim() || null } });
           }}
         >
-          <Field id="flxbk-url" label={t('Site address')}>
-            <input id="flxbk-url" type="url" required placeholder="https://" value={form.url} aria-invalid={fieldError ? true : undefined} onChange={(e) => setForm({ ...form, url: e.currentTarget.value })} />
-            {fieldError && <p className="flxbk-field-error">{fieldError}</p>}
+          <Field layout="row" label={t('Site address')} error={fieldError}>
+            <Input className="flxpp-medium" type="url" required placeholder="https://" value={form.url} onChange={(e) => setForm({ ...form, url: e.target.value })} />
           </Field>
-          <Field id="flxbk-name" label={t('Name (optional)')}>
-            <input id="flxbk-name" type="text" value={form.name} onChange={(e) => setForm({ ...form, name: e.currentTarget.value })} />
+          <Field layout="row" label={t('Name (optional)')}>
+            <Input className="flxpp-medium" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
           </Field>
-          <Field id="flxbk-key" label={t('Library key (optional)')}>
-            <input id="flxbk-key" type="password" autoComplete="off" value={form.key} onChange={(e) => setForm({ ...form, key: e.currentTarget.value })} />
+          <Field layout="row" label={t('Library key (optional)')}>
+            <Input className="flxpp-medium" type="password" autoComplete="off" value={form.key} onChange={(e) => setForm({ ...form, key: e.target.value })} />
           </Field>
-          <div className="flxbk-actions">
-            <button type="submit" className="flxbk-btn is-primary" disabled={add.isPending}>
+          <div className="flxpp-row">
+            <Button type="submit" disabled={add.isPending}>
               {add.isPending ? t('Checking…') : t('Add library')}
-            </button>
+            </Button>
           </div>
         </form>
       )}
-    </div>
+    </Section>
   );
 }
 
@@ -498,65 +494,45 @@ function Share({ t, onNotice, onConfirm }: { t: Translate; onNotice: (n: Notice)
       setTimeout(() => setCopied(''), 1500);
     });
   return (
-    <div className="flxbk-card">
-      <h2>{t('Share this library')}</h2>
-      <p className="flxbk-muted">{t('Other Flux sites can add this site\'s patterns with the address and key below.')}</p>
+    <Section title={t('Share this library')}>
+      <p className="flxpp-note">{t('Other Flux sites can add this site\'s patterns with the address and key below.')}</p>
       {!s ? (
         <Loading />
       ) : (
-        <div className="flxbk-form">
-          <Field id="flxbk-share" label={t('Sharing')}>
-            <Switch id="flxbk-share" checked={s.enabled} label={t('Share this library')} disabled={update.isPending} onChange={(v) => update.mutate({ input: { enabled: v } })} />
+        <>
+          <Field layout="row" label={t('Sharing')} group>
+            <Check switch aria-label={t('Share this library')} checked={s.enabled} disabled={update.isPending} onChange={(v) => update.mutate({ input: { enabled: v } })} />
           </Field>
           {s.enabled && (
             <>
-              <Field id="flxbk-share-url" label={t('Site address')}>
-                <div className="flxbk-copy">
-                  <input id="flxbk-share-url" type="text" readOnly value={s.url} onFocus={(e) => e.currentTarget.select()} />
-                  <button type="button" className="flxbk-btn" onClick={() => copy(s.url, 'url')}>
+              <Field layout="row" label={t('Site address')} group>
+                <div className="flxpp-row">
+                  <Input className="flxpp-medium" readOnly aria-label={t('Site address')} value={s.url} onFocus={(e) => e.currentTarget.select()} />
+                  <Button type="button" variant="outline" onClick={() => copy(s.url, 'url')}>
                     {copied === 'url' ? t('Copied') : t('Copy')}
-                  </button>
+                  </Button>
                 </div>
               </Field>
-              <Field id="flxbk-share-key" label={t('Library key')}>
-                <div className="flxbk-copy">
-                  <input id="flxbk-share-key" type="text" readOnly value={s.key} onFocus={(e) => e.currentTarget.select()} />
-                  <button type="button" className="flxbk-btn" onClick={() => copy(s.key, 'key')}>
+              <Field layout="row" label={t('Library key')} group>
+                <div className="flxpp-row">
+                  <Input className="flxpp-medium flxpp-mono" readOnly aria-label={t('Library key')} value={s.key} onFocus={(e) => e.currentTarget.select()} />
+                  <Button type="button" variant="outline" onClick={() => copy(s.key, 'key')}>
                     {copied === 'key' ? t('Copied') : t('Copy')}
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     type="button"
-                    className="flxbk-btn"
+                    variant="outline"
                     disabled={update.isPending}
                     onClick={() => onConfirm({ text: t('Make a new key? Sites using the old key lose access.'), action: t('New key'), run: () => update.mutate({ input: { regenerateKey: true } }) })}
                   >
                     {t('New key')}
-                  </button>
+                  </Button>
                 </div>
               </Field>
             </>
           )}
-        </div>
+        </>
       )}
-    </div>
-  );
-}
-
-function Field({ id, label, children }: { id: string; label: string; children: ReactNode }) {
-  return (
-    <div className="flxbk-field">
-      <label htmlFor={id}>{label}</label>
-      <div>{children}</div>
-    </div>
-  );
-}
-
-function Switch({ id, checked, label, disabled, onChange }: { id: string; checked: boolean; label: string; disabled?: boolean; onChange: (v: boolean) => void }) {
-  return (
-    <label className="flxbk-switch">
-      <input id={id} type="checkbox" checked={checked} disabled={disabled} onChange={(e) => onChange(e.currentTarget.checked)} />
-      <span aria-hidden="true" />
-      <span className="flxbk-sr">{label}</span>
-    </label>
+    </Section>
   );
 }
