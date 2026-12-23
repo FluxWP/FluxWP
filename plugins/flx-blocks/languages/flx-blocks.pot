@@ -21311,3 +21311,136 @@ msgstr ""
 #: sections/notice/render.php
 msgid "Warning:"
 msgstr ""
+
+#: sections/events/section.php
+msgid "Events"
+msgstr ""
+
+#: sections/events/section.php
+msgid "Events with their date, place and goal; an event that is over moves to the past ones by itself."
+msgstr ""
+
+#: sections/events/section.php
+msgid "calendar"
+msgstr ""
+
+#: sections/events/section.php
+msgid "date"
+msgstr ""
+
+#: sections/events/section.php
+msgid "meeting"
+msgstr ""
+
+#: sections/events/section.php
+msgid "Which events"
+msgstr ""
+
+#: sections/events/section.php
+msgid "Upcoming, then past"
+msgstr ""
+
+#: sections/events/section.php
+msgid "Only upcoming"
+msgstr ""
+
+#: sections/events/section.php
+msgid "Only past"
+msgstr ""
+
+#: sections/events/section.php
+msgid "Number of events"
+msgstr ""
+
+#: sections/events/section.php
+msgid "Button of an upcoming event"
+msgstr ""
+
+#: sections/events/section.php
+msgid "Such as \"Donate\" or \"Join\". A past event has no button."
+msgstr ""
+
+#: sections/events/section.php
+msgid "Show the goal and how far it is"
+msgstr ""
+
+#: sections/events/section.php
+msgid "Join us"
+msgstr ""
+
+#: sections/events/section.php
+msgid "All events"
+msgstr ""
+
+#: sections/events/render.php
+#: includes/sections/class-flxbk-section-text.php
+msgid "Past event"
+msgstr ""
+
+#: sections/events/render.php
+msgid "The place will be announced"
+msgstr ""
+
+#. translators: number, such as 2,000.
+#: sections/events/render.php
+#, php-format
+msgid "Goal: %s"
+msgstr ""
+
+#: sections/events/render.php
+msgid "Details"
+msgstr ""
+
+#: includes/sections/class-flxbk-section-sources.php
+msgid "Today"
+msgstr ""
+
+#: sections/pricing/section.php
+msgid "Take the packages from the price list of the site"
+msgstr ""
+
+#: sections/pricing/section.php
+msgid "When a plugin offers one, its names and prices are shown and follow it. Otherwise the packages below are."
+msgstr ""
+
+#: sections/pricing/section.php
+msgid "Price for a year"
+msgstr ""
+
+#: sections/pricing/section.php
+msgid "With both prices, visitors choose between monthly and yearly."
+msgstr ""
+
+#: sections/pricing/section.php
+msgid "Per, for a year"
+msgstr ""
+
+#: sections/pricing/section.php
+msgid "Such as \"a year\"."
+msgstr ""
+
+#: sections/pricing/section.php
+msgid "Words beside \"Yearly\""
+msgstr ""
+
+#: sections/pricing/section.php
+msgid "Such as \"2 months free\"."
+msgstr ""
+
+#: sections/pricing/section.php
+msgid "2 months free"
+msgstr ""
+
+#: sections/pricing/section.php
+msgid "a year"
+msgstr ""
+
+#: sections/pricing/render.php
+msgid "Payment"
+msgstr ""
+
+#. translators: Date of an event with the day of the week, as PHP writes dates.
+#: includes/sections/class-flxbk-section-sources.php
+msgctxt "date of an event"
+msgid "l, F j, Y"
+msgstr ""

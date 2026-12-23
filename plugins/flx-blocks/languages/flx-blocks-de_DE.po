@@ -4689,3 +4689,106 @@ msgstr "Anruf melden"
 
 msgid "Warning:"
 msgstr "Warnung:"
+
+msgid "Events"
+msgstr "Veranstaltungen"
+
+msgid "Events with their date, place and goal; an event that is over moves to the past ones by itself."
+msgstr "Veranstaltungen mit Datum, Ort und Ziel; was vorbei ist, rückt von selbst zu den vergangenen."
+
+msgid "calendar"
+msgstr "Kalender"
+
+msgid "date"
+msgstr "Datum"
+
+msgid "meeting"
+msgstr "Treffen"
+
+msgid "Which events"
+msgstr "Welche Veranstaltungen"
+
+msgid "Upcoming, then past"
+msgstr "Kommende, dann vergangene"
+
+msgid "Only upcoming"
+msgstr "Nur kommende"
+
+msgid "Only past"
+msgstr "Nur vergangene"
+
+msgid "Number of events"
+msgstr "Anzahl der Veranstaltungen"
+
+msgid "Button of an upcoming event"
+msgstr "Schaltfläche einer kommenden Veranstaltung"
+
+msgid "Such as \"Donate\" or \"Join\". A past event has no button."
+msgstr "Etwa „Spenden“ oder „Mitmachen“. Eine vergangene Veranstaltung hat keine Schaltfläche."
+
+msgid "Show the goal and how far it is"
+msgstr "Ziel und Stand zeigen"
+
+msgid "Join us"
+msgstr "Machen Sie mit"
+
+msgid "All events"
+msgstr "Alle Veranstaltungen"
+
+msgid "Past event"
+msgstr "Vergangene Veranstaltung"
+
+msgid "The place will be announced"
+msgstr "Der Ort wird noch bekannt gegeben"
+
+msgid "Goal: %s"
+msgstr "Ziel: %s"
+
+msgid "Details"
+msgstr "Details"
+
+msgid "Today"
+msgstr "Heute"
+
+msgid "Take the packages from the price list of the site"
+msgstr "Pakete aus der Preisliste der Website nehmen"
+
+msgid "When a plugin offers one, its names and prices are shown and follow it. Otherwise the packages below are."
+msgstr "Bietet ein Plugin eine Preisliste, kommen Namen und Preise von dort und ändern sich mit ihr. Sonst erscheinen die Pakete unten."
+
+msgid "Price for a year"
+msgstr "Preis für ein Jahr"
+
+msgid "With both prices, visitors choose between monthly and yearly."
+msgstr "Mit beiden Preisen wählen Besucher zwischen monatlich und jährlich."
+
+msgid "Per, for a year"
+msgstr "Zeitraum beim Jahrespreis"
+
+msgid "Such as \"a year\"."
+msgstr "Etwa „im Jahr“."
+
+msgid "Words beside \"Yearly\""
+msgstr "Text neben „Jährlich“"
+
+msgid "Such as \"2 months free\"."
+msgstr "Etwa „2 Monate gratis“."
+
+msgid "2 months free"
+msgstr "2 Monate gratis"
+
+msgid "a year"
+msgstr "im Jahr"
+
+msgid "Payment"
+msgstr "Zahlung"
+
+msgid "Monthly"
+msgstr "Monatlich"
+
+msgid "Yearly"
+msgstr "Jährlich"
+
+msgctxt "date of an event"
+msgid "l, F j, Y"
+msgstr "l, j. F Y"

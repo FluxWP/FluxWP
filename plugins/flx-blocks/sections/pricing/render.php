@@ -8,7 +8,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-$items = $s->items();
+$items = $s->on( 'live' ) ? $s->prices() : $s->items();
 if ( ! $items ) {
 	return;
 }
@@ -16,9 +16,17 @@ $lines = static function ( FLXBK_Section_View $item ): array {
 	$v = $item->value( 'features' );
 	return array_values( array_unique( array_filter( array_map( 'trim', explode( "\n", is_string( $v ) ? $v : '' ) ), static fn( string $l ): bool => '' !== $l ) ) );
 };
-$price = static fn( FLXBK_Section_View $item ): string => ( $item->has( 'price' ) ? '<p class="flx-price__sum"><b>' . $item->text( 'price' ) . '</b>' . ( $item->has( 'period' ) ? ' <span>' . $item->text( 'period' ) . '</span>' : '' ) . '</p>' : '' );
+$by    = array_filter( $items, static fn( FLXBK_Section_View $i ): bool => $i->has( 'price' ) && $i->has( 'price_year' ) );
+$sum   = static fn( FLXBK_Section_View $item, string $of, string $class ): string => $item->has( 'price' . $of ) ? '<p class="flx-price__sum' . $class . '"><b>' . $item->text( 'price' . $of ) . '</b>' . ( $item->has( 'period' . $of ) ? ' <span>' . $item->text( 'period' . $of ) . '</span>' : '' ) . '</p>' : '';
+// A package with one of the two prices shows it whatever is chosen.
+$price = static fn( FLXBK_Section_View $item ): string => $item->has( 'price' ) && $item->has( 'price_year' ) ? $sum( $item, '', ' is-month' ) . $sum( $item, '_year', ' is-year' ) : $sum( $item, '', '' ) . $sum( $item, '_year', '' );
 $label = static fn( FLXBK_Section_View $item ): string => ( $item->has( 'label' ) ? '<p class="flx-price__label">' . $item->text( 'label' ) . '</p>' : '' );
 echo $s->head();
+if ( $by ) { // Two radio buttons and a line of CSS: works without scripts.
+	$name = $s->uid( 'by' );
+	echo '<fieldset class="flx-price__by"><legend class="screen-reader-text">' . esc_html__( 'Payment', 'flx-blocks' ) . '</legend><label><input type="radio" name="' . esc_attr( $name ) . '" value="month" checked>' . esc_html__( 'Monthly', 'flx-blocks' ) . '</label>'
+		. '<label><input type="radio" name="' . esc_attr( $name ) . '" value="year">' . esc_html__( 'Yearly', 'flx-blocks' ) . ( $s->has( 'save' ) ? ' <small>' . $s->text( 'save' ) . '</small>' : '' ) . '</label></fieldset>';
+}
 if ( $s->is( 'cards' ) ) {
 	echo '<ul class="' . esc_attr( $s->grid( count( $items ), 4 ) ) . ' flx-price">';
 	foreach ( $items as $item ) {

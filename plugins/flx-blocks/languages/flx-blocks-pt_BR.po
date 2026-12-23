@@ -4734,3 +4734,106 @@ msgstr "Denunciar uma ligação"
 
 msgid "Warning:"
 msgstr "Atenção:"
+
+msgid "Events"
+msgstr "Eventos"
+
+msgid "Events with their date, place and goal; an event that is over moves to the past ones by itself."
+msgstr "Eventos com data, local e meta; o que termina passa sozinho para os anteriores."
+
+msgid "calendar"
+msgstr "calendário"
+
+msgid "date"
+msgstr "data"
+
+msgid "meeting"
+msgstr "reunião"
+
+msgid "Which events"
+msgstr "Quais eventos"
+
+msgid "Upcoming, then past"
+msgstr "Próximos e depois anteriores"
+
+msgid "Only upcoming"
+msgstr "Só próximos"
+
+msgid "Only past"
+msgstr "Só anteriores"
+
+msgid "Number of events"
+msgstr "Número de eventos"
+
+msgid "Button of an upcoming event"
+msgstr "Botão de um próximo evento"
+
+msgid "Such as \"Donate\" or \"Join\". A past event has no button."
+msgstr "Como “Doar” ou “Participar”. Um evento anterior não tem botão."
+
+msgid "Show the goal and how far it is"
+msgstr "Mostrar a meta e o andamento"
+
+msgid "Join us"
+msgstr "Participe conosco"
+
+msgid "All events"
+msgstr "Todos os eventos"
+
+msgid "Past event"
+msgstr "Evento anterior"
+
+msgid "The place will be announced"
+msgstr "O local será anunciado"
+
+msgid "Goal: %s"
+msgstr "Meta: %s"
+
+msgid "Details"
+msgstr "Detalhes"
+
+msgid "Today"
+msgstr "Hoje"
+
+msgid "Take the packages from the price list of the site"
+msgstr "Usar os pacotes da lista de preços do site"
+
+msgid "When a plugin offers one, its names and prices are shown and follow it. Otherwise the packages below are."
+msgstr "Se um plugin oferecer uma lista, os nomes e preços vêm dela e mudam com ela. Caso contrário, aparecem os pacotes abaixo."
+
+msgid "Price for a year"
+msgstr "Preço por um ano"
+
+msgid "With both prices, visitors choose between monthly and yearly."
+msgstr "Com os dois preços, os visitantes escolhem entre mensal e anual."
+
+msgid "Per, for a year"
+msgstr "Período do preço anual"
+
+msgid "Such as \"a year\"."
+msgstr "Como “por ano”."
+
+msgid "Words beside \"Yearly\""
+msgstr "Texto ao lado de “Anual”"
+
+msgid "Such as \"2 months free\"."
+msgstr "Como “2 meses grátis”."
+
+msgid "2 months free"
+msgstr "2 meses grátis"
+
+msgid "a year"
+msgstr "por ano"
+
+msgid "Payment"
+msgstr "Pagamento"
+
+msgid "Monthly"
+msgstr "Mensal"
+
+msgid "Yearly"
+msgstr "Anual"
+
+msgctxt "date of an event"
+msgid "l, F j, Y"
+msgstr "l, j \\d\\e F \\d\\e Y"

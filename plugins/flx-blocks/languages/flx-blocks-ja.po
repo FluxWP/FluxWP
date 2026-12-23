@@ -4755,3 +4755,106 @@ msgstr "電話を報告する"
 
 msgid "Warning:"
 msgstr "警告："
+
+msgid "Events"
+msgstr "イベント"
+
+msgid "Events with their date, place and goal; an event that is over moves to the past ones by itself."
+msgstr "日付、場所、目標つきのイベント一覧。終了したイベントは自動的に過去のイベントに移ります。"
+
+msgid "calendar"
+msgstr "カレンダー"
+
+msgid "date"
+msgstr "日付"
+
+msgid "meeting"
+msgstr "集まり"
+
+msgid "Which events"
+msgstr "表示するイベント"
+
+msgid "Upcoming, then past"
+msgstr "今後のイベント、続けて過去のイベント"
+
+msgid "Only upcoming"
+msgstr "今後のイベントのみ"
+
+msgid "Only past"
+msgstr "過去のイベントのみ"
+
+msgid "Number of events"
+msgstr "イベントの数"
+
+msgid "Button of an upcoming event"
+msgstr "今後のイベントのボタン"
+
+msgid "Such as \"Donate\" or \"Join\". A past event has no button."
+msgstr "「寄付する」「参加する」など。過去のイベントにはボタンが付きません。"
+
+msgid "Show the goal and how far it is"
+msgstr "目標と達成状況を表示"
+
+msgid "Join us"
+msgstr "ご参加ください"
+
+msgid "All events"
+msgstr "すべてのイベント"
+
+msgid "Past event"
+msgstr "過去のイベント"
+
+msgid "The place will be announced"
+msgstr "場所は追ってお知らせします"
+
+msgid "Goal: %s"
+msgstr "目標: %s"
+
+msgid "Details"
+msgstr "詳細"
+
+msgid "Today"
+msgstr "本日"
+
+msgid "Take the packages from the price list of the site"
+msgstr "サイトの料金表からプランを読み込む"
+
+msgid "When a plugin offers one, its names and prices are shown and follow it. Otherwise the packages below are."
+msgstr "プラグインが料金表を提供している場合は、その名称と価格が表示され、変更も反映されます。ない場合は下のプランが表示されます。"
+
+msgid "Price for a year"
+msgstr "年額"
+
+msgid "With both prices, visitors choose between monthly and yearly."
+msgstr "両方の価格を入れると、訪問者が月払いと年払いを切り替えられます。"
+
+msgid "Per, for a year"
+msgstr "年額の単位"
+
+msgid "Such as \"a year\"."
+msgstr "例：「年額」。"
+
+msgid "Words beside \"Yearly\""
+msgstr "「年払い」の横の文字"
+
+msgid "Such as \"2 months free\"."
+msgstr "「2か月分無料」など。"
+
+msgid "2 months free"
+msgstr "2か月分無料"
+
+msgid "a year"
+msgstr "年額"
+
+msgid "Payment"
+msgstr "お支払い"
+
+msgid "Monthly"
+msgstr "月払い"
+
+msgid "Yearly"
+msgstr "年払い"
+
+msgctxt "date of an event"
+msgid "l, F j, Y"
+msgstr "Y年n月j日 (l)"

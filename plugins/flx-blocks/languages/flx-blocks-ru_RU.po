@@ -4773,3 +4773,106 @@ msgstr "Сообщить о звонке"
 
 msgid "Warning:"
 msgstr "Внимание:"
+
+msgid "Events"
+msgstr "События"
+
+msgid "Events with their date, place and goal; an event that is over moves to the past ones by itself."
+msgstr "События с датой, местом и целью; завершённое само переходит в прошедшие."
+
+msgid "calendar"
+msgstr "календарь"
+
+msgid "date"
+msgstr "дата"
+
+msgid "meeting"
+msgstr "встреча"
+
+msgid "Which events"
+msgstr "Какие события"
+
+msgid "Upcoming, then past"
+msgstr "Предстоящие, затем прошедшие"
+
+msgid "Only upcoming"
+msgstr "Только предстоящие"
+
+msgid "Only past"
+msgstr "Только прошедшие"
+
+msgid "Number of events"
+msgstr "Количество событий"
+
+msgid "Button of an upcoming event"
+msgstr "Кнопка предстоящего события"
+
+msgid "Such as \"Donate\" or \"Join\". A past event has no button."
+msgstr "Например, «Пожертвовать» или «Участвовать». У прошедшего события кнопки нет."
+
+msgid "Show the goal and how far it is"
+msgstr "Показывать цель и ход её достижения"
+
+msgid "Join us"
+msgstr "Присоединяйтесь"
+
+msgid "All events"
+msgstr "Все события"
+
+msgid "Past event"
+msgstr "Прошедшее событие"
+
+msgid "The place will be announced"
+msgstr "Место будет объявлено"
+
+msgid "Goal: %s"
+msgstr "Цель: %s"
+
+msgid "Details"
+msgstr "Подробнее"
+
+msgid "Today"
+msgstr "Сегодня"
+
+msgid "Take the packages from the price list of the site"
+msgstr "Брать пакеты из прайс-листа сайта"
+
+msgid "When a plugin offers one, its names and prices are shown and follow it. Otherwise the packages below are."
+msgstr "Если плагин предоставляет прайс-лист, названия и цены берутся из него и меняются вместе с ним. Иначе показываются пакеты ниже."
+
+msgid "Price for a year"
+msgstr "Цена за год"
+
+msgid "With both prices, visitors choose between monthly and yearly."
+msgstr "Если указаны обе цены, посетитель выбирает: помесячно или за год."
+
+msgid "Per, for a year"
+msgstr "Период для годовой цены"
+
+msgid "Such as \"a year\"."
+msgstr "Например, «в год»."
+
+msgid "Words beside \"Yearly\""
+msgstr "Текст рядом с «За год»"
+
+msgid "Such as \"2 months free\"."
+msgstr "Например, «2 месяца бесплатно»."
+
+msgid "2 months free"
+msgstr "2 месяца бесплатно"
+
+msgid "a year"
+msgstr "в год"
+
+msgid "Payment"
+msgstr "Оплата"
+
+msgid "Monthly"
+msgstr "Помесячно"
+
+msgid "Yearly"
+msgstr "За год"
+
+msgctxt "date of an event"
+msgid "l, F j, Y"
+msgstr "l, j F Y"
