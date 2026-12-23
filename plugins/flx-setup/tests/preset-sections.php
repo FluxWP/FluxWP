@@ -489,6 +489,11 @@ if ( is_file( $file ) ) {
 	}
 }
 
+/* ---------- A picture with the slug of a page ---------- */
+$picture = wp_insert_post( array( 'post_type' => 'attachment', 'post_status' => 'inherit', 'post_name' => 'qa-muhendislik', 'post_title' => 'QA picture' ) );
+qa_same( 0, flxk_importers()['page']['find']( array( 'type' => 'page', 'key' => 'qa-no-such-page', 'slug' => 'qa-muhendislik' ) ), 'G: a picture is not taken for the page of the same slug' );
+wp_delete_post( $picture, true );
+
 /* ---------- Clean up ---------- */
 foreach ( array_merge( array_values( $fixture ), array( $menu ) ) as $id ) {
 	wp_delete_post( $id, true );
