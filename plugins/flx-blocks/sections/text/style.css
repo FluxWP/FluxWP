@@ -10,11 +10,12 @@
 .flx-text__toc{margin-block-end:2.5rem;padding-block:1.25rem;border-block:1px solid var(--s-line)}
 .flx-text__toc p{margin-block-end:.5rem;color:var(--s-head);font-weight:700}
 .flx-text__toc ol{padding-inline-start:1.5em}
-.flx-text__toc a{display:inline-block;padding-block:.6rem;line-height:1.35;text-decoration:none}
+.flx-text__toc :is(li,a){padding-block:.6rem;line-height:1.35}
+.flx-text__toc a{text-decoration:none}
 .flx-text__toc a:hover{text-decoration:underline}
 .flx-s-text.flx-look-legal .flx-text__part{scroll-margin-block-start:7rem}
 .flx-prose__table{overflow-x:auto}
-.flx-prose__table table{width:100%;min-width:calc(var(--_n)*8.5rem);border-collapse:collapse;line-height:1.5}
+.flx-prose__table table{width:100%;min-width:calc(var(--_n)*8.5rem);border-collapse:collapse;line-height:1.5;overflow-wrap:break-word}
 .flx-prose__table :is(th,td){padding:.75rem 1rem .75rem 0;border:0;border-block-end:1px solid var(--s-line);text-align:start;vertical-align:top}
 .flx-prose__table th{border-block-end:2px solid var(--s-head);color:var(--s-head);font-weight:700}
 @media (min-width:960px){
@@ -23,7 +24,7 @@
 	.flx-s-text.flx-look-legal .flx-s__in{display:grid;grid-template-columns:17rem minmax(0,1fr);column-gap:clamp(2.5rem,6vw,6rem)}
 	.flx-s-text.flx-look-legal .flx-s__head{grid-column:1/-1}
 	.flx-text__toc{align-self:start;position:sticky;top:7rem;max-height:calc(100vh - 8rem);overflow:auto;margin:0;padding-block:0;border:0}
-	.flx-text__toc a{padding-block:.35rem}
+	.flx-text__toc :is(li,a){padding-block:.35rem}
 	.flx-look-legal .flx-text__body{grid-column:1/-1}
 	.flx-look-legal .flx-text__toc+.flx-text__body{grid-column:2}
 }
