@@ -208,5 +208,9 @@ foreach ( array( 'tr_TR', 'de_DE', 'es_ES', 'fr_FR', 'pt_BR', 'ja', 'zh_CN', 'ar
 	$is( ! $gone, "names and help texts of the settings in $locale: " . implode( ' | ', $gone ) );
 }
 
+/* 7. "Cookie preferences" stays after the visitor has chosen: the cookie part only loads with the notice. */
+$base = (string) file_get_contents( get_template_directory() . '/assets/css/parts/base.min.css' );
+$is( strpos( $base, '.flx-cookie-on .flx-cookie-open{display:block}' ) > strpos( $base, '.flx-cookie-open{display:none}' ), 'the way back to the cookie choice is in the part every page loads' );
+
 echo $bad ? "$bad of $ran failed\n" : "$ran checks passed\n";
 exit( $bad ? 1 : 0 );

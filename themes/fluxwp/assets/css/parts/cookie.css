@@ -8,7 +8,6 @@
 }
 
 /* ---------- v0.3.6: Çerez banner'ı ---------- */
-.flx-cookie-on .flx-cookie-open{display:block}
 .flx-cookie{position:fixed;z-index:9990;display:flex;gap:1rem;align-items:center;background:var(--flx-surface);color:var(--flx-text);border:1.5px solid var(--flx-line);box-shadow:0 24px 60px color-mix(in srgb,var(--flx-shade) 22%,transparent);font-size:var(--wp--preset--font-size--x-small);opacity:0;transform:translateY(24px);transition:opacity .35s,transform .45s cubic-bezier(.2,.8,.2,1)}
 .flx-cookie.is-visible{opacity:1;transform:none}
 .flx-cookie[hidden]{display:none}
@@ -42,6 +41,3 @@
   body.flx-dark .flx-cookie{border-color:var(--flx-line);box-shadow:0 24px 60px rgba(0,0,0,.5)}
   body.flx-dark .flx-cookie__btn--ghost:hover{color:var(--flx-d-link)}
 }
-
-/* ---------- v0.5.42: yasal linkler İletişim sütununda; Çerez Politikası'nda tercih düğmesi ---------- */
-.flx-cookie-on .flx-cookie-open.flx-cookie-change{display:flex;margin:0 0 var(--wp--preset--spacing--40)}

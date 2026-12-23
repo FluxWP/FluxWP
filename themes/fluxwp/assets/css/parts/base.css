@@ -293,6 +293,9 @@ body.flx-decoration--leaves .flx-header .wp-block-navigation__responsive-contain
 
 /* ---------- v0.3.6: Çerez banner'ı ---------- */
 .flx-cookie-open{display:none}
+/* Not in the cookie part: that part only loads with the notice, these stay after the visitor has chosen. */
+.flx-cookie-on .flx-cookie-open{display:block}
+.flx-cookie-on .flx-cookie-open.flx-cookie-change{display:flex;margin:0 0 var(--wp--preset--spacing--40)}
 
 /* ---------- v0.4.3: Dark mode (cihaz koyu moddaysa; Tema Ayarları'ndan kapatılabilir) ---------- */
 @media (prefers-color-scheme:dark){
