@@ -95,7 +95,6 @@
  "Default layout": "Diseño predeterminado",
  "You have unsaved changes.": "Tienes cambios sin guardar.",
  "New group": "Nuevo grupo",
- "+ Add group": "+ Agregar grupo",
  "Copy from another role…": "Copiar de otro rol...",
  "Reset this role to default": "Restablecer este rol a su valor predeterminado",
  "Move up": "Subir",
@@ -117,5 +116,18 @@
  "Preview": "Vista previa",
  "Mobile bottom bar": "Barra inferior móvil",
  "Up to 4 shortcuts; the fifth button \"More\" opens the side panel.": "Hasta 4 atajos; el quinto botón \"Más\" abre el panel lateral.",
- "— empty —": "— vacío —"
+ "— empty —": "— vacío —",
+ "Add group": "Agregar grupo",
+ "Role": "Rol",
+ "The action could not be completed.": "La acción no se pudo completar.",
+ "Unsaved changes": "Cambios no guardados",
+ "Full width": "Ancho completo",
+ "Screen width": "Ancho de pantalla",
+ "Narrow (1440 px)": "Estrecho (1440 px)",
+ "Normal (1680 px)": "Normal (1680 px)",
+ "Wide (1920 px)": "Ancho (1920 px)",
+ "Open the system check": "Abrir la comprobación del sistema",
+ "All permissions: Users › Roles": "Todos los permisos: Usuarios › Roles",
+ "Largest width of the main panel of all FluxWP screens. The panel stays centered; on smaller windows the side space shrinks first, then the panel.": "Ancho máximo del panel principal de todas las pantallas de FluxWP. El panel queda centrado; en ventanas más pequeñas se reduce primero el espacio lateral y después el panel.",
+ "\"Block access\" really closes that menu for this role: it isn't shown, and opening it by URL shows a \"no permission\" page. Detailed permissions are on Users › Roles.": "«Bloquear acceso» cierra de verdad ese menú para este rol: no se muestra y, al abrirlo por URL, aparece una página de «sin permiso». Los permisos detallados están en Usuarios › Roles."
 }

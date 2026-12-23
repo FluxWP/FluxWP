@@ -410,5 +410,7 @@
   "This username is not allowed.": "Bu kullanıcı adına izin verilmiyor.",
   "This username is already taken.": "Bu kullanıcı adı zaten alınmış.",
   "All permissions: Users › Roles": "Yetkilerin tamamı: Kullanıcılar › Roller",
-  "\"Block access\" really closes that menu for this role: it isn't shown, and opening it by URL shows a \"no permission\" page. Detailed permissions are on Users › Roles.": "\"Erişimi engelle\" o menüyü bu rol için gerçekten kapatır: menüde görünmez, adresle açılırsa \"yetkiniz yok\" sayfası çıkar. Ayrıntılı yetkiler Kullanıcılar › Roller'de."
+  "\"Block access\" really closes that menu for this role: it isn't shown, and opening it by URL shows a \"no permission\" page. Detailed permissions are on Users › Roles.": "\"Erişimi engelle\" o menüyü bu rol için gerçekten kapatır: menüde görünmez, adresle açılırsa \"yetkiniz yok\" sayfası çıkar. Ayrıntılı yetkiler Kullanıcılar › Roller'de.",
+  "Role": "Rol",
+  "Add group": "Grup ekle"
 }

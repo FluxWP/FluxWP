@@ -2,10 +2,10 @@
 // goes through the Flux Admin GraphQL operations (plugins/flx-admin/graphql/operations).
 // It is the only admin page (no classic page): General, Appearance, Menu and bottom bar, Permissions,
 // Dashboard, App (PWA) and the System check link.
-import { guardNavigation } from '../leaveGuard';
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
+import { Gauge, ListTree, Palette, Settings2, ShieldCheck, Smartphone } from 'lucide-react';
 import { createGraphQLClient } from '@fluxwp/graphql';
 import { FlxGraphQLProvider, flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
 import { FlxAdminSettingsScreen, FlxAdminSettingsUpdate } from '@fluxwp/graphql/operations';
@@ -20,20 +20,25 @@ import type {
   FlxAdminSettingsScreenQuery,
   FlxAdminSettingsUpdateInput,
 } from '@fluxwp/graphql/types';
-import { Loading, Screen } from '@fluxwp/ui';
+import { Check, Loading, Screen } from '@fluxwp/ui';
+import { Button, ColorField, Field, Input, SaveBar, Segmented, SelectField, SelectOption, Textarea } from '@fluxwp/ui/reui';
 import { useHost } from '../host';
+import { Callout, NoticeBar, Section, useLeaveGuard, type PanelNotice } from '../panelParts';
 import { translator, type Translate } from './i18n';
 import { MenuEditor, type PanelProps } from './MenuEditor';
 import './admin.css';
 
 type Settings = FlxAdminSettingsScreenQuery['flxAdminSettings'];
 type Config = FlxAdminSettingsScreenQuery['flxAdminSettingsConfig'];
-type Notice = { kind: 'success' | 'error'; text: string };
+type Notice = PanelNotice;
 type Tab = 'general' | 'look' | 'menu' | 'dashboard' | 'pwa' | 'system';
 type Mode = 'light' | 'dark';
 type ColorKey = 'bg' | 'side' | 'surface' | 'text';
 
 const TABS: Tab[] = ['general', 'look', 'menu', 'dashboard', 'pwa', 'system'];
+const ICONS = { general: Settings2, look: Palette, menu: ListTree, dashboard: Gauge, pwa: Smartphone, system: ShieldCheck };
+/** The code of a colour the settings accept. */
+const HEX = '#[0-9A-Fa-f]{6}';
 /** The role × permission table moved to Users › Roles (1.20.0). */
 const rolesUrl = (adminUrl?: string) => (adminUrl ?? '/wp-admin/') + 'users.php?page=flx-roles';
 const SAVED_FLAG = 'flxad-saved';
@@ -82,10 +87,9 @@ function Admin() {
       /* private mode: no notice */
     }
   }, [t]);
-  useEffect(() => {
-    if (!anyDirty) return;
-    return guardNavigation();
-  }, [anyDirty]);
+  // Saving in wp-admin reloads the page by itself: everything typed is stored by then.
+  const leaving = useRef(false);
+  useLeaveGuard(anyDirty, leaving);
 
   const setTab = (next: Tab) => {
     setTabState(next);
@@ -106,8 +110,8 @@ function Admin() {
   if (q.isLoading) return <Loading />;
   if (q.isError || !q.data) {
     return (
-      <div className="flxad-app">
-        <div className="flxad-notice is-error">{q.error?.message || t('The action could not be completed.')}</div>
+      <div className="flxad-app flxpp-app flx-reui">
+        <Callout kind="error">{q.error?.message || t('The action could not be completed.')}</Callout>
       </div>
     );
   }
@@ -125,42 +129,39 @@ function Admin() {
   const panel: Omit<PanelProps, 'onDirty' | 'onOpenCaps'> = { t, active: true, onNotice: setNotice };
 
   return (
-    <Screen
-      className="flxad-app"
+    <Screen<Tab>
+      className="flxad-app flxpp-app flx-reui"
       icon={host.appIcon}
       title={t('Admin theme')}
-      notice={
-        notice && (
-          <div className={'flxad-notice is-' + notice.kind} role={notice.kind === 'error' ? 'alert' : 'status'}>
-            <span>{notice.text}</span>
-            <button type="button" className="flxad-x" aria-label={t('Close')} onClick={() => setNotice(null)}>
-              ×
-            </button>
-          </div>
-        )
-      }
-      tabs={tabs.map((k) => ({ id: k, label: labels[k] }))}
-      tab={tab}
-      onTab={setTab}
+      notice={<NoticeBar notice={notice} onClose={() => setNotice(null)} closeLabel={t('Close')} />}
+      sections={{
+        label: t('Admin theme'),
+        items: tabs.map((id) => {
+          const Icon = ICONS[id];
+          return { id, label: labels[id], icon: <Icon aria-hidden="true" /> };
+        }),
+        current: tab,
+        onChange: setTab,
+      }}
     >
-
-      <SettingsForm settings={settings} config={config} tab={tab} t={t} locale={i18n.language} onDirty={dirtyForm} onNotice={setNotice} />
+      <SettingsForm settings={settings} config={config} tab={tab} t={t} leaving={leaving} onDirty={dirtyForm} onNotice={setNotice} />
       {seen.has('menu') && (
         <div hidden={tab !== 'menu'}>
-          <p className="flxad-lead">{t('Each role sees its own side menu and mobile bottom bar. Drag to reorder, rename, hide, group. Hiding does not change permissions; it only removes the item from the menu.')}</p>
-          <MenuEditor {...panel} active={tab === 'menu'} onDirty={dirtyMenu} onOpenCaps={() => location.assign(rolesUrl(host.adminUrl))} />
-          <p className="flxad-desc">{t('"Block access" really closes that menu for this role: it isn\'t shown, and opening it by URL shows a "no permission" page. Detailed permissions are on Users › Roles.')}</p>
+          <div className="flxpp-stack">
+            <p className="flxad-lead">{t('Each role sees its own side menu and mobile bottom bar. Drag to reorder, rename, hide, group. Hiding does not change permissions; it only removes the item from the menu.')}</p>
+            <MenuEditor {...panel} active={tab === 'menu'} onDirty={dirtyMenu} onOpenCaps={() => location.assign(rolesUrl(host.adminUrl))} />
+            <p className="flxpp-note">{t('"Block access" really closes that menu for this role: it isn\'t shown, and opening it by URL shows a "no permission" page. Detailed permissions are on Users › Roles.')}</p>
+          </div>
         </div>
       )}
       {tab === 'system' && (
-        <div className="flxad-card">
-          <h2>{t('System check')}</h2>
-          <p className="flxad-lead">
-            <a className="flxad-btn" href={config.systemUrl || '#'}>
-              {t('Open the system check')}
-            </a>
-          </p>
-        </div>
+        <Section title={t('System check')}>
+          <div className="flxpp-row">
+            <Button asChild variant="outline">
+              <a href={config.systemUrl || '#'}>{t('Open the system check')}</a>
+            </Button>
+          </div>
+        </Section>
       )}
     </Screen>
   );
@@ -168,7 +169,7 @@ function Admin() {
 
 const clean = (v: string) => v.trim();
 
-function SettingsForm({ settings, config, tab, t, locale, onDirty, onNotice }: { settings: Settings; config: Config; tab: Tab; t: Translate; locale: string; onDirty: (v: boolean) => void; onNotice: (n: Notice) => void }) {
+function SettingsForm({ settings, config, tab, t, leaving, onDirty, onNotice }: { settings: Settings; config: Config; tab: Tab; t: Translate; leaving: RefObject<boolean>; onDirty: (v: boolean) => void; onNotice: (n: Notice) => void }) {
   const host = useHost();
   const qc = useQueryClient();
   const { scope } = useGraphQL();
@@ -263,6 +264,7 @@ function SettingsForm({ settings, config, tab, t, locale, onDirty, onNotice }: {
         } catch {
           /* no flag, no notice */
         }
+        leaving.current = true;
         location.reload();
         return;
       }
@@ -277,11 +279,11 @@ function SettingsForm({ settings, config, tab, t, locale, onDirty, onNotice }: {
   if (tab === 'menu' || tab === 'system') return null;
   const c = s.theme;
   const cd = config.colorDefaults;
-  const colorOf = (m: Mode, k: ColorKey) => c[m][k] || cd[m][k];
   const logoSrc = d.logoRemoved ? '' : d.logoPreview || s.logoUrl;
 
   return (
     <form
+      className="flxpp-stack"
       onSubmit={(e) => {
         e.preventDefault();
         void submit();
@@ -289,68 +291,73 @@ function SettingsForm({ settings, config, tab, t, locale, onDirty, onNotice }: {
     >
       {tab === 'general' && (
         <>
-          <div className="flxad-card">
-            <h2>{t('Brand')}</h2>
-            <Row label={t('Admin theme')} htmlFor="flxad-enabled">
-              <Check id="flxad-enabled" checked={s.enabled} onChange={(v) => set('enabled', v)} text={t('On (turning it off restores the standard WordPress dashboard)')} />
-            </Row>
-            <Row label={t('Name')} htmlFor="flxad-brand">
-              <input id="flxad-brand" type="text" className="flxad-wide" value={s.brand} placeholder={config.siteName} onChange={(e) => set('brand', e.currentTarget.value)} />
-            </Row>
-            <Row label={t('Subtitle')} htmlFor="flxad-subtitle">
-              <input id="flxad-subtitle" type="text" className="flxad-wide" value={s.subtitle} placeholder={t('Admin')} onChange={(e) => set('subtitle', e.currentTarget.value)} />
-            </Row>
-            <Row label={t('Logo')}>
-              <div className="flxad-logo">
+          <Section title={t('Brand')}>
+            <Field layout="row" label={t('Admin theme')} group>
+              <Check switch checked={s.enabled} onChange={(v) => set('enabled', v)}>
+                {t('On (turning it off restores the standard WordPress dashboard)')}
+              </Check>
+            </Field>
+            <Field layout="row" id="flxad-brand" label={t('Name')}>
+              <Input value={s.brand} placeholder={config.siteName} onChange={(e) => set('brand', e.currentTarget.value)} />
+            </Field>
+            <Field layout="row" id="flxad-subtitle" label={t('Subtitle')}>
+              <Input value={s.subtitle} placeholder={t('Admin')} onChange={(e) => set('subtitle', e.currentTarget.value)} />
+            </Field>
+            <Field layout="row" label={t('Logo')} group help={t('If empty, the site icon is used; if there is none, the Flux Admin icon.')}>
+              <div className="flxpp-row flxad-logo">
                 {logoSrc ? <img src={logoSrc} alt="" width={48} height={48} /> : <span className="flxad-nologo" />}
-                <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/gif,image/webp" className="flxad-sr" tabIndex={-1} onChange={(e) => pickLogo(e.currentTarget.files?.[0] ?? null)} />
-                <button type="button" className="flxad-btn" onClick={() => fileRef.current?.click()}>
+                <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/gif,image/webp" hidden onChange={(e) => pickLogo(e.currentTarget.files?.[0] ?? null)} />
+                <Button type="button" variant="outline" onClick={() => fileRef.current?.click()}>
                   {t('Choose logo')}
-                </button>
+                </Button>
                 {(s.logo || d.logoFile) && !d.logoRemoved && (
-                  <button
+                  <Button
                     type="button"
-                    className="flxad-linkbtn"
+                    variant="ghost"
                     onClick={() => {
                       setD((o) => ({ ...o, logoFile: null, logoPreview: null, logoRemoved: true }));
                       setDirty(true);
                     }}
                   >
                     {t('Remove')}
-                  </button>
+                  </Button>
                 )}
               </div>
-              <p className="flxad-desc">{t('If empty, the site icon is used; if there is none, the Flux Admin icon.')}</p>
-            </Row>
-          </div>
-          <div className="flxad-card">
-            <h2>{t('Options')}</h2>
-            <Row label={t('Features')}>
-              <Check checked={s.bottomBar} onChange={(v) => set('bottomBar', v)} text={t('Bottom bar on mobile')} block />
-              <Check checked={s.appRail} onChange={(v) => set('appRail', v)} text={t('Open WhatsApp and Tasks right next to the side menu (menu shrinks to icons)')} block />
-              <Check checked={s.appSwitcher} onChange={(v) => set('appSwitcher', v)} text={t('Show the app switcher on WhatsApp and Tasks screens on phones')} block />
-              <Check checked={s.fastNav} onChange={(v) => set('fastNav', v)} text={t('Fast navigation: the clicked menu page is prepared in advance, transitions are smooth')} block />
-              <Check checked={s.palette} onChange={(v) => set('palette', v)} text={t('Command palette (Ctrl+K / ⌘K)')} block />
-              <Check checked={s.login} onChange={(v) => set('login', v)} text={t('Style the login screen too')} block />
-            </Row>
-            <Row label={t('Live counter interval')} htmlFor="flxad-hb">
-              <select id="flxad-hb" value={s.heartbeat} onChange={(e) => set('heartbeat', Number(e.currentTarget.value))}>
+            </Field>
+          </Section>
+          <Section title={t('Options')}>
+            <Field layout="row" label={t('Features')} group>
+              {(
+                [
+                  ['bottomBar', t('Bottom bar on mobile')],
+                  ['appRail', t('Open WhatsApp and Tasks right next to the side menu (menu shrinks to icons)')],
+                  ['appSwitcher', t('Show the app switcher on WhatsApp and Tasks screens on phones')],
+                  ['fastNav', t('Fast navigation: the clicked menu page is prepared in advance, transitions are smooth')],
+                  ['palette', t('Command palette (Ctrl+K / ⌘K)')],
+                  ['login', t('Style the login screen too')],
+                ] as const
+              ).map(([k, l]) => (
+                <Check key={k} checked={s[k]} onChange={(v) => set(k, v)}>
+                  {l}
+                </Check>
+              ))}
+            </Field>
+            <Field layout="row" id="flxad-hb" label={t('Live counter interval')} help={t('Badges (WhatsApp, tasks, pending donations, updates) ride on the WordPress Heartbeat request; no extra requests. 60 s is recommended for Hostinger.')}>
+              <SelectField className="flxpp-short" value={s.heartbeat} onValueChange={(v) => set('heartbeat', Number(v))}>
                 {[30, 60, 120].map((n) => (
-                  <option key={n} value={n}>
+                  <SelectOption key={n} value={n}>
                     {t('%d s', n)}
-                  </option>
+                  </SelectOption>
                 ))}
-              </select>
-              <p className="flxad-desc">{t('Badges (WhatsApp, tasks, pending donations, updates) ride on the WordPress Heartbeat request; no extra requests. 60 s is recommended for Hostinger.')}</p>
-            </Row>
-          </div>
+              </SelectField>
+            </Field>
+          </Section>
         </>
       )}
 
       {tab === 'look' && (
-        <div className="flxad-card">
-          <h2>{t('Theme')}</h2>
-          <Row label={t('Default theme')}>
+        <Section title={t('Theme')}>
+          <Field layout="row" label={t('Default theme')} group help={t('Everyone can change their own preference with the moon/sun button at the bottom left.')}>
             {(
               [
                 ['AUTO', t('Automatic (device setting)')],
@@ -358,78 +365,76 @@ function SettingsForm({ settings, config, tab, t, locale, onDirty, onNotice }: {
                 ['DARK', t('Dark')],
               ] as [FlxAdminMode, string][]
             ).map(([k, l]) => (
-              <Radio key={k} name="flxad-mode" checked={s.mode === k} onChange={() => set('mode', k)} text={l} />
+              <Check key={k} radio name="flxad-mode" checked={s.mode === k} onChange={() => set('mode', k)}>
+                {l}
+              </Check>
             ))}
-            <p className="flxad-desc">{t('Everyone can change their own preference with the moon/sun button at the bottom left.')}</p>
-          </Row>
-          <Row label={t('Accent color')} htmlFor="flxad-accent">
-            <input id="flxad-accent" type="color" value={s.accent || config.defaultAccent} onChange={(e) => set('accent', e.currentTarget.value)} /> <code className="flxad-code">{s.accent || config.defaultAccent}</code>
-          </Row>
-          <Row label={t('Colors')}>
-            <table className="flxad-colors">
-              <thead>
-                <tr>
-                  <th />
-                  <th>{t('Light')}</th>
-                  <th>{t('Dark')}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {(
-                  [
-                    ['bg', t('Background')],
-                    ['side', t('Side menu')],
-                    ['surface', t('Cards')],
-                    ['text', t('Text')],
-                  ] as [ColorKey, string][]
-                ).map(([k, l]) => (
-                  <tr key={k}>
-                    <th scope="row">{l}</th>
-                    {(['light', 'dark'] as Mode[]).map((m) => (
-                      <td key={m}>
-                        <input type="color" aria-label={l + ' · ' + (m === 'light' ? t('Light') : t('Dark'))} value={colorOf(m, k)} onChange={(e) => setColor(m, k, e.currentTarget.value)} />
-                      </td>
+          </Field>
+          <Field layout="row" id="flxad-accent" label={t('Accent color')}>
+            <ColorField pattern={HEX} value={s.accent} fallback={config.defaultAccent} onValueChange={(v) => set('accent', v)} />
+          </Field>
+          <Field layout="row" label={t('Colors')} group>
+            <div className="flxad-colors">
+              {(['light', 'dark'] as Mode[]).map((m) => {
+                const mode = m === 'light' ? t('Light') : t('Dark');
+                return (
+                  <div key={m} role="group" aria-label={mode}>
+                    <strong>{mode}</strong>
+                    {(
+                      [
+                        ['bg', t('Background')],
+                        ['side', t('Side menu')],
+                        ['surface', t('Cards')],
+                        ['text', t('Text')],
+                      ] as [ColorKey, string][]
+                    ).map(([k, l]) => (
+                      <Field key={k} label={l}>
+                        <ColorField pattern={HEX} aria-label={l + ' · ' + mode} value={c[m][k]} fallback={cd[m][k]} onValueChange={(v) => setColor(m, k, v)} />
+                      </Field>
                     ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            <button
-              type="button"
-              className="flxad-linkbtn"
-              onClick={() => {
-                const blank = { bg: '', side: '', surface: '', text: '' };
-                setTheme({ light: blank, dark: blank });
-              }}
-            >
-              {t('Reset colors to default')}
-            </button>
-          </Row>
-          <Row label={t('Font')} htmlFor="flxad-font">
-            <select id="flxad-font" value={c.font} onChange={(e) => setTheme({ font: e.currentTarget.value as FlxAdminFont })}>
-              <option value="FIGTREE">Figtree</option>
-              <option value="SYSTEM">{t('System font')}</option>
-              <option value="CUSTOM">{t('Custom…')}</option>
-            </select>{' '}
-            <input type="text" className="flxad-wide" aria-label={t('Custom…')} value={c.fontCustom} placeholder={'Inter, "Open Sans"'} onChange={(e) => setTheme({ fontCustom: e.currentTarget.value })} />
-            <p className="flxad-desc">{t('Custom: the name of a font installed on the computer or loaded on the site.')}</p>
-          </Row>
-          <Row label={t('Font size')} htmlFor="flxad-fs">
-            <select id="flxad-fs" value={c.fontSize} onChange={(e) => setTheme({ fontSize: Number(e.currentTarget.value) })}>
-              {(
+                  </div>
+                );
+              })}
+            </div>
+            <div className="flxpp-row">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  const blank = { bg: '', side: '', surface: '', text: '' };
+                  setTheme({ light: blank, dark: blank });
+                }}
+              >
+                {t('Reset colors to default')}
+              </Button>
+            </div>
+          </Field>
+          <Field layout="row" label={t('Font')} group help={t('Custom: the name of a font installed on the computer or loaded on the site.')}>
+            <span className="flxad-font">
+              <SelectField aria-label={t('Font')} value={c.font} onValueChange={(v) => setTheme({ font: v as FlxAdminFont })}>
+                <SelectOption value="FIGTREE">Figtree</SelectOption>
+                <SelectOption value="SYSTEM">{t('System font')}</SelectOption>
+                <SelectOption value="CUSTOM">{t('Custom…')}</SelectOption>
+              </SelectField>
+              <Input aria-label={t('Custom…')} value={c.fontCustom} placeholder={'Inter, "Open Sans"'} onChange={(e) => setTheme({ fontCustom: e.currentTarget.value })} />
+            </span>
+          </Field>
+          <Field layout="row" label={t('Font size')} group>
+            <Segmented
+              aria-label={t('Font size')}
+              value={String(c.fontSize)}
+              onValueChange={(v) => setTheme({ fontSize: Number(v) })}
+              options={(
                 [
                   [13, t('Normal')],
                   [14, t('Large')],
                   [15, t('Larger')],
                 ] as [number, string][]
-              ).map(([n, l]) => (
-                <option key={n} value={n}>
-                  {l + ' (' + n + 'px)'}
-                </option>
-              ))}
-            </select>
-          </Row>
-          <Row label={t('Corners')}>
+              ).map(([n, l]) => ({ value: String(n), label: l, title: l + ' (' + n + 'px)' }))}
+            />
+          </Field>
+          <Field layout="row" label={t('Corners')} group>
             {(
               [
                 ['NONE', 'none', t('Sharp')],
@@ -438,20 +443,27 @@ function SettingsForm({ settings, config, tab, t, locale, onDirty, onNotice }: {
                 ['LARGE', 'large', t('Very rounded')],
               ] as [FlxAdminRadius, string, string][]
             ).map(([k, css, l]) => (
-              <Radio key={k} name="flxad-radius" checked={c.radius === k} onChange={() => setTheme({ radius: k })} text={l} extra={<i className={'flxad-rp flxad-rp-' + css} />} />
+              <Check key={k} radio name="flxad-radius" checked={c.radius === k} onChange={() => setTheme({ radius: k })}>
+                <span className="flxpp-row">
+                  <i className={'flxad-rp is-' + css} />
+                  {l}
+                </span>
+              </Check>
             ))}
-          </Row>
-          <Row label={t('Density')}>
+          </Field>
+          <Field layout="row" label={t('Density')} group>
             {(
               [
                 ['COMFORTABLE', t('Comfortable')],
                 ['COMPACT', t('Compact (more rows in the menu)')],
               ] as [FlxAdminDensity, string][]
             ).map(([k, l]) => (
-              <Radio key={k} name="flxad-density" checked={c.density === k} onChange={() => setTheme({ density: k })} text={l} />
+              <Check key={k} radio name="flxad-density" checked={c.density === k} onChange={() => setTheme({ density: k })}>
+                {l}
+              </Check>
             ))}
-          </Row>
-          <Row label={t('Screen width')}>
+          </Field>
+          <Field layout="row" label={t('Screen width')} group help={t('Largest width of the main panel of all FluxWP screens. The panel stays centered; on smaller windows the side space shrinks first, then the panel.')}>
             {(
               [
                 ['NARROW', t('Narrow (1440 px)')],
@@ -460,76 +472,73 @@ function SettingsForm({ settings, config, tab, t, locale, onDirty, onNotice }: {
                 ['FULL', t('Full width')],
               ] as [FlxAdminPageWidth, string][]
             ).map(([k, l]) => (
-              <Radio key={k} name="flxad-pagewidth" checked={c.pageWidth === k} onChange={() => setTheme({ pageWidth: k })} text={l} />
+              <Check key={k} radio name="flxad-pagewidth" checked={c.pageWidth === k} onChange={() => setTheme({ pageWidth: k })}>
+                {l}
+              </Check>
             ))}
-            <p className="flxad-desc">{t('Largest width of the main panel of all FluxWP screens. The panel stays centered; on smaller windows the side space shrinks first, then the panel.')}</p>
-          </Row>
-          <Row label={t('Icons')}>
-            <Check checked={s.lineIcons} onChange={(v) => set('lineIcons', v)} text={t('Line icons in WordPress menus (FluxWP logos stay in color)')} />
-          </Row>
-          <Row label={t('Package logos')}>
+          </Field>
+          <Field layout="row" label={t('Icons')} group>
+            <Check checked={s.lineIcons} onChange={(v) => set('lineIcons', v)}>
+              {t('Line icons in WordPress menus (FluxWP logos stay in color)')}
+            </Check>
+          </Field>
+          <Field layout="row" label={t('Package logos')} group help={t('Used in the side menu, the FluxWP Panel package list and FluxWP App. Colours show the package group: platform, maintenance, communication, content, commerce.')}>
             {(
               [
                 ['GRADIENT', t('Gradient (default)')],
                 ['PASTEL', t('Pastel')],
               ] as [FlxAdminLogoStyle, string][]
             ).map(([k, l]) => (
-              <Radio key={k} name="flxad-logostyle" checked={s.logoStyle === k} onChange={() => set('logoStyle', k)} text={l} />
+              <Check key={k} radio name="flxad-logostyle" checked={s.logoStyle === k} onChange={() => set('logoStyle', k)}>
+                {l}
+              </Check>
             ))}
-            <p className="flxad-desc">{t('Used in the side menu, the FluxWP Panel package list and FluxWP App. Colours show the package group: platform, maintenance, communication, content, commerce.')}</p>
-          </Row>
-          <Row label={t('Screens without dark theme')} htmlFor="flxad-dark-ex">
-            <textarea id="flxad-dark-ex" rows={3} value={s.darkExclude} onChange={(e) => set('darkExclude', e.currentTarget.value)} />
-            <p className="flxad-desc">{t('One screen ID or body class per line (may end with *). Complex screens without their own dark theme stay light here.')}</p>
-          </Row>
-        </div>
+          </Field>
+          <Field layout="row" id="flxad-dark-ex" label={t('Screens without dark theme')} help={t('One screen ID or body class per line (may end with *). Complex screens without their own dark theme stay light here.')}>
+            <Textarea rows={3} className="flxpp-mono" value={s.darkExclude} onChange={(e) => set('darkExclude', e.currentTarget.value)} />
+          </Field>
+        </Section>
       )}
 
       {tab === 'dashboard' && (
-        <div className="flxad-card">
-          <h2>{t('Welcome and summary')}</h2>
-          <Row label={t('Top section')}>
-            <Check checked={s.dashHeader} onChange={(v) => set('dashHeader', v)} text={t('Greeting, date and summary tiles')} />
-          </Row>
-          <Row label={t('Summary tiles')}>
+        <Section title={t('Welcome and summary')}>
+          <Field layout="row" label={t('Top section')} group>
+            <Check checked={s.dashHeader} onChange={(v) => set('dashHeader', v)}>
+              {t('Greeting, date and summary tiles')}
+            </Check>
+          </Field>
+          <Field layout="row" label={t('Summary tiles')} group help={t('People only see tiles they have permission for. Plugins can add tiles with the `flxa_dashboard_stats` filter.')}>
             {config.dashStatChoices.map((ch) => (
-              <Check
-                key={ch.key}
-                block
-                checked={s.dashStats.includes(ch.key)}
-                onChange={(v) => set('dashStats', v ? [...s.dashStats, ch.key] : s.dashStats.filter((x: FlxAdminDashStat) => x !== ch.key))}
-                text={ch.label}
-              />
+              <Check key={ch.key} checked={s.dashStats.includes(ch.key)} onChange={(v) => set('dashStats', v ? [...s.dashStats, ch.key] : s.dashStats.filter((x: FlxAdminDashStat) => x !== ch.key))}>
+                {ch.label}
+              </Check>
             ))}
-            <p className="flxad-desc">{t('People only see tiles they have permission for. Plugins can add tiles with the `flxa_dashboard_stats` filter.')}</p>
-          </Row>
-          <Row label={t('Extra quick actions')} htmlFor="flxad-ql">
-            <textarea id="flxad-ql" rows={4} value={s.quickLinks} placeholder={t("Events|edit.php?post_type=etkinlik\nLive site|https://")} onChange={(e) => set('quickLinks', e.currentTarget.value)} />
-            <p className="flxad-desc">{t('One "Label|Address" per line. The address can be relative to wp-admin or a full https:// URL.')}</p>
-          </Row>
-          <p className="flxad-desc">{t('Module order and visibility are personal: open "Edit modules" on the dashboard and drag the boxes.')}</p>
-        </div>
+          </Field>
+          <Field layout="row" id="flxad-ql" label={t('Extra quick actions')} help={t('One "Label|Address" per line. The address can be relative to wp-admin or a full https:// URL.')}>
+            <Textarea rows={4} className="flxpp-mono" value={s.quickLinks} placeholder={t("Events|edit.php?post_type=etkinlik\nLive site|https://")} onChange={(e) => set('quickLinks', e.currentTarget.value)} />
+          </Field>
+          <p className="flxpp-note">{t('Module order and visibility are personal: open "Edit modules" on the dashboard and drag the boxes.')}</p>
+        </Section>
       )}
 
       {tab === 'pwa' && (
-        <div className="flxad-card">
-          <h2>{t('Install as an app')}</h2>
-          {!config.pwaPossible && <div className="flxad-notice is-warning">{t('The site is not HTTPS; browsers will not allow installing.')}</div>}
-          <Row label={t('PWA')}>
-            <Check checked={s.pwa} onChange={(v) => set('pwa', v)} text={t('Allow installing the dashboard as an app on phones and computers')} />
-            <p className="flxad-desc">{t('Opens full screen, shows the unread count on the app icon, and shows an offline screen when the connection drops. Admin pages are never cached.')}</p>
-          </Row>
-          <Row label={t('App name')} htmlFor="flxad-pn">
-            <input id="flxad-pn" type="text" className="flxad-wide" value={s.pwaName} placeholder={config.pwaDefaultName} onChange={(e) => set('pwaName', e.currentTarget.value)} />
-          </Row>
-          <Row label={t('Short name (under the icon)')} htmlFor="flxad-ps">
-            <input id="flxad-ps" type="text" className="flxad-wide" maxLength={20} value={s.pwaShort} placeholder={config.pwaDefaultShort} onChange={(e) => set('pwaShort', e.currentTarget.value)} />
-          </Row>
-          <Row label={t('Icon')}>
+        <Section title={t('Install as an app')}>
+          {!config.pwaPossible && <Callout>{t('The site is not HTTPS; browsers will not allow installing.')}</Callout>}
+          <Field layout="row" label={t('PWA')} group help={t('Opens full screen, shows the unread count on the app icon, and shows an offline screen when the connection drops. Admin pages are never cached.')}>
+            <Check checked={s.pwa} onChange={(v) => set('pwa', v)}>
+              {t('Allow installing the dashboard as an app on phones and computers')}
+            </Check>
+          </Field>
+          <Field layout="row" id="flxad-pn" label={t('App name')}>
+            <Input value={s.pwaName} placeholder={config.pwaDefaultName} onChange={(e) => set('pwaName', e.currentTarget.value)} />
+          </Field>
+          <Field layout="row" id="flxad-ps" label={t('Short name (under the icon)')}>
+            <Input maxLength={20} value={s.pwaShort} placeholder={config.pwaDefaultShort} onChange={(e) => set('pwaShort', e.currentTarget.value)} />
+          </Field>
+          <Field layout="row" label={t('Icon')} group help={t('The site icon (Appearance › Customize › Site Identity) is used if set.')}>
             {config.pwaIconUrl && <img className="flxad-pwa-icon" src={config.pwaIconUrl} alt="" width={64} height={64} />}
-            <p className="flxad-desc">{t('The site icon (Appearance › Customize › Site Identity) is used if set.')}</p>
-          </Row>
-          <h3>{t('How to install?')}</h3>
+          </Field>
+          <h3 className="flxpp-sub">{t('How to install?')}</h3>
           <ul className="flxad-howto">
             <li>
               <strong>Android / Chrome:</strong> {t('The "Install" button on the dashboard, or menu › Install the app.')}
@@ -541,41 +550,10 @@ function SettingsForm({ settings, config, tab, t, locale, onDirty, onNotice }: {
               <strong>{t('Computer')}:</strong> {t('The install icon in the address bar.')}
             </li>
           </ul>
-        </div>
+        </Section>
       )}
 
-      <div className="flxad-actions">
-        <button type="submit" className="flxad-btn is-primary" disabled={busy || !dirty}>
-          {t('Save')}
-        </button>
-        {dirty && <span className="flxad-dirty">{t('Unsaved changes')}</span>}
-      </div>
-      <span hidden>{locale}</span>
+      <SaveBar label={t('Save')} busy={busy} dirty={dirty} dirtyLabel={t('Unsaved changes')} />
     </form>
-  );
-}
-
-function Row({ label, htmlFor, children }: { label: string; htmlFor?: string; children: ReactNode }) {
-  return (
-    <div className="flxad-row">
-      <div className="flxad-th">{htmlFor ? <label htmlFor={htmlFor}>{label}</label> : label}</div>
-      <div className="flxad-td">{children}</div>
-    </div>
-  );
-}
-
-function Check({ id, checked, onChange, text, block }: { id?: string; checked: boolean; onChange: (v: boolean) => void; text: string; block?: boolean }) {
-  return (
-    <label className={block ? 'flxad-block' : undefined}>
-      <input id={id} type="checkbox" checked={checked} onChange={(e) => onChange(e.currentTarget.checked)} /> {text}
-    </label>
-  );
-}
-
-function Radio({ name, checked, onChange, text, extra }: { name: string; checked: boolean; onChange: () => void; text: string; extra?: ReactNode }) {
-  return (
-    <label>
-      <input type="radio" name={name} checked={checked} onChange={onChange} /> {extra} {text}
-    </label>
   );
 }

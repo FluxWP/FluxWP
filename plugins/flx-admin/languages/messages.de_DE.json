@@ -416,6 +416,8 @@
     "The uploaded file was not found. Upload it again.": "Die hochgeladene Datei wurde nicht gefunden. Laden Sie sie erneut hoch.",
     "The file could not be saved on the server.": "Die Datei konnte nicht auf dem Server gespeichert werden.",
     "Choose auto, light or dark.": "Wählen Sie Auto, Licht oder Dunkel.",
-    "You do not have permission to do this.": "Sie haben dazu keine Berechtigung."
+    "You do not have permission to do this.": "Sie haben dazu keine Berechtigung.",
+    "Role": "Rolle",
+    "Add group": "Gruppe hinzufügen"
   }
 }
