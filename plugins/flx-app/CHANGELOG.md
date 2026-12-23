@@ -1,5 +1,11 @@
 # Değişiklikler
 
+## 0.12.0
+
+- **Uygulama ayarları ve “Uygulama erişimi” sayfası yenilendi:** bütün sekmeler panelin ortak alanlarını, tablolarını ve pencerelerini kullanır. Cihaz, oturum, anahtar ve istemci tablolarında sütunlar seçilebilir; telefonda satırlar kart olarak görünür.
+- Bölümler sayfa başlığının altındaki ortak sekmelerdedir, eski `?tab=` adresleri aynen açılır. Kaydedilmemiş değişiklik varken sayfadan çıkmadan önce sorulur.
+- Silme ve oturum kapatma onayları klavyeyle kapanır, odak düğmeye geri döner.
+
 ## 0.11.3
 
 - Ekranlar panelin renklerini birebir kullanıyor: düğme, menü, sekme ve satırların üzerinde, basılı, seçili ve odak halleri her yerde aynı. Koyu temada kart ve alanlar çevresiyle aynı tonda; telefonda açılır menüler alttan tam genişlikte açılır.

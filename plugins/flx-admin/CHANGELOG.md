@@ -4,6 +4,10 @@
 
 - Takvim: soldaki hızlı seçim bölümü bej yerine panelin kendi yüzey renginde.
 - Koyu tema: FluxWP ekranlarındaki kod kutuları ve kod düzenleyicisi kendi renklerini korur.
+- **Panel teması, Kullanıcılar ve Roller ekranları yenilendi:** ortak tablo, alan ve pencereler. Kullanıcı listesinde arama, rol ve durum süzgeçleri, sütun seçimi ve toplu işlemler tek çubukta; telefonda satırlar kart olarak görünür.
+- Kullanıcı formunda hata, ilgili alanın altında yazar.
+- Roller tablosunda izinler gruplar halinde açılıp kapanır, bir grubun bütün izinleri tek kutuyla açılıp kapatılır; arama yazarken takılmaz.
+- Menü düzenleyicide satır okla taşınınca odak satırda kalır.
 
 ## 1.24.0
 

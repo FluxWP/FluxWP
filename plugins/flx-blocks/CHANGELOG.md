@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.1
+
+- **Blok ayarları ekranı yenilendi:** blok kartları, tasarım kütüphanesi ve ayarlar panelin ortak parçalarında. Tasarım önizlemesi klavyeyle kapanır, odak karta geri döner.
+
 ## 0.5.9
 
 - Blok tanımları her istekte 60 dosyadan okunup çözülmüyor: WordPress 6.7 ve sonrasında tek dosyadan, bellekte hazır gelir (istek başına yaklaşık 1,8 MB daha az bellek).

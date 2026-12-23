@@ -1,5 +1,10 @@
 # Flux Headless
 
+## 0.4.0
+
+- **Headless ekranı yenilendi:** ön yüz listesi, bağlantı bilgileri ve webhook kayıtları panelin ortak kart ve tablolarında. Ön yüz ekleme ve düzenleme penceresi telefonda da rahat kullanılır, klavyeyle kapanır.
+- Sağdan sola yazılan dillerde düzen doğru yönde.
+
 ## 0.3.8
 
 - Flux GraphQL ayarlarına giden bağlantı düzeltildi (Ayarlar › Flux GraphQL).
