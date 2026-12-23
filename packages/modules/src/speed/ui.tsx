@@ -1,8 +1,14 @@
-// Shared pieces of the Performance screen: translator hook, formats, cards, tables, switches.
+// Shared pieces of the Performance screen: translator hook, formats, tables, facts, questions.
 import { createContext, useContext, useMemo, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { FlxSpeedConfigQuery, FlxSpeedRecordRowFragment } from '@fluxwp/graphql/types';
+import { Empty } from '@fluxwp/ui';
+import { Button, DialogFooter, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@fluxwp/ui/reui';
+import { Note, Section } from '../parts';
+import { Window } from '../window';
 import { translator, type Translate } from './i18n';
+
+export { Note, Section };
 
 export type Config = FlxSpeedConfigQuery['flxSpeedConfig'];
 export type RecordRow = FlxSpeedRecordRowFragment;
@@ -58,123 +64,82 @@ export const fmtBytes = (b: number, lang: string): string => {
   return num(v, lang, i ? 1 : 0) + ' ' + u[i];
 };
 
-export function toneClass(t: Tone | string): string {
-  return t === 'ERROR' ? 'is-err' : t === 'WARNING' ? 'is-warn' : '';
-}
+const TONES: Record<string, 'default' | 'warning' | 'danger'> = { NONE: 'default', WARNING: 'warning', ERROR: 'danger' };
+/** The server's judgement of a value as the colour of a Stat. */
+export const statTone = (tone: Tone | string) => TONES[tone] ?? 'default';
 
-export function Cards({ children }: { children: ReactNode }) {
-  return <div className="flxpf-cards">{children}</div>;
-}
-
-export function Card({ label, value, tone = 'NONE', onClick, extra }: { label: string; value: string; tone?: Tone | string; onClick?: () => void; extra?: ReactNode }) {
-  const inner = (
-    <>
-      <span>{label}</span>
-      <b>{value}</b>
-      {extra}
-    </>
-  );
-  return onClick ? (
-    <button type="button" className={'flxpf-card is-link ' + toneClass(tone)} onClick={onClick}>
-      {inner}
-    </button>
-  ) : (
-    <div className={'flxpf-card ' + toneClass(tone)}>{inner}</div>
-  );
-}
-
-export function Table({ head, rows, empty, numeric = [] }: { head: string[]; rows: ReactNode[][]; empty: string; numeric?: number[] }) {
+/** Rows of values; on a phone every row is a card with the names next to the values. */
+export function DataList({ label, head, rows, empty, numeric = [] }: { label: string; head: string[]; rows: ReactNode[][]; empty: string; numeric?: number[] }) {
+  if (rows.length === 0) return <Empty title={empty} />;
   return (
-    <div className="flxpf-tablewrap">
-      <table className="widefat striped flxpf-list">
-        <thead>
-          <tr>
-            {head.map((h, i) => (
-              <th key={i} className={numeric.includes(i) ? 'n' : undefined}>
-                {h}
-              </th>
+    <Table className="flxpf-list" aria-label={label}>
+      <TableHeader>
+        <TableRow>
+          {head.map((h, i) => (
+            <TableHead key={i} scope="col" className={numeric.includes(i) ? 'flxpf-num' : undefined}>
+              {h}
+            </TableHead>
+          ))}
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {rows.map((r, i) => (
+          <TableRow key={i}>
+            {r.map((c, j) => (
+              <TableCell key={j} data-label={head[j]} data-empty={c === '' || undefined} className={numeric.includes(j) ? 'flxpf-num' : undefined}>
+                <div>{c}</div>
+              </TableCell>
             ))}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.length === 0 && (
-            <tr>
-              <td colSpan={head.length} className="flxpf-empty">
-                {empty}
-              </td>
-            </tr>
-          )}
-          {rows.map((r, i) => (
-            <tr key={i}>
-              {r.map((c, j) => (
-                <td key={j} data-l={head[j]} className={numeric.includes(j) ? 'n' : undefined}>
-                  {c}
-                </td>
-              ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
   );
 }
 
-/** A titled box of label and value rows (server, database, resources). */
-export function Kv({ title, rows }: { title: string; rows: { label: string; value: string }[] }) {
+/** A titled card of names and values (server, database, resources). */
+export function Facts({ title, rows }: { title: string; rows: { label: string; value: string }[] }) {
   return (
-    <section className="flxpf-kvbox">
-      <h2>{title}</h2>
-      <table className="widefat striped flxpf-kv">
-        <tbody>
-          {rows.map((r, i) => (
-            <tr key={i}>
-              <th>{r.label}</th>
-              <td>{r.value}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </section>
+    <Section title={title}>
+      <dl className="flxpf-facts">
+        {rows.map((r, i) => (
+          <div key={i}>
+            <dt>{r.label}</dt>
+            <dd>{r.value}</dd>
+          </div>
+        ))}
+      </dl>
+    </Section>
   );
 }
 
-export function Switch({ checked, onChange, label, disabled }: { checked: boolean; onChange: (v: boolean) => void; label: string; disabled?: boolean }) {
+/** Asks before something runs. */
+export function Ask({ title, text, action, danger, onClose, onYes }: { title: string; text: string; action: string; danger?: boolean; onClose: () => void; onYes: () => void }) {
+  const { t } = useT();
   return (
-    <label className="flxpf-switch">
-      <input type="checkbox" checked={checked} disabled={disabled} onChange={(e) => onChange(e.currentTarget.checked)} />
-      <span aria-hidden="true" />
-      <span className="flxpf-sr">{label}</span>
-    </label>
+    <Window title={title} text={text} onClose={onClose}>
+      <DialogFooter>
+        <Button type="button" variant="outline" onClick={onClose}>
+          {t('Cancel')}
+        </Button>
+        <Button
+          type="button"
+          variant={danger ? 'destructive' : 'default'}
+          onClick={() => {
+            onYes();
+            onClose();
+          }}
+        >
+          {action}
+        </Button>
+      </DialogFooter>
+    </Window>
   );
 }
 
-export function Check({ checked, onChange, children, disabled }: { checked: boolean; onChange: (v: boolean) => void; children: ReactNode; disabled?: boolean }) {
-  return (
-    <label className="flxpf-check">
-      <input type="checkbox" checked={checked} disabled={disabled} onChange={(e) => onChange(e.currentTarget.checked)} /> {children}
-    </label>
-  );
-}
-
-export function Pill({ on, yes, no }: { on: boolean; yes: string; no: string }) {
-  return <span className={'flxpf-pill ' + (on ? 'is-on' : 'is-off')}>{on ? yes : no}</span>;
-}
-
-export function Linked({ text, onClick }: { text: string; onClick: () => void }) {
-  return (
-    <button type="button" className="flxpf-linkbtn" onClick={onClick}>
-      {text}
-    </button>
-  );
-}
-
-export function ErrorBox({ error, fallback }: { error: unknown; fallback: string }) {
-  const msg = error instanceof Error && error.message ? error.message : fallback;
-  return (
-    <div className="flxpf-notice is-error" role="alert">
-      <span>{msg}</span>
-    </div>
-  );
+export function Failed({ error }: { error: unknown }) {
+  const { t } = useT();
+  return <Note tone="destructive">{errorText(error, t('The action could not be completed.'))}</Note>;
 }
 
 export function errorText(e: unknown, fallback: string): string {

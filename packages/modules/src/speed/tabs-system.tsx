@@ -3,8 +3,9 @@ import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
 import { FlxSpeedAutoload, FlxSpeedCleanup, FlxSpeedCron, FlxSpeedDatabase, FlxSpeedServer, FlxSpeedSystem } from '@fluxwp/graphql/operations';
-import { Loading, Modal, SystemChecks } from '@fluxwp/ui';
-import { Card, Cards, ErrorBox, Kv, Table, errorText, fmtBytes, fmtMs, num, useSpeed, useT } from './ui';
+import { Loading, SystemChecks } from '@fluxwp/ui';
+import { Badge, Button, Stat, StatGroup } from '@fluxwp/ui/reui';
+import { Ask, DataList, Facts, Failed, Section, errorText, fmtBytes, fmtMs, num, statTone, useSpeed, useT } from './ui';
 import { LiveCards } from './tabs-monitor';
 
 export function ServerTab() {
@@ -14,11 +15,11 @@ export function ServerTab() {
     <>
       <LiveCards />
       {q.isLoading && <Loading />}
-      {q.isError && <ErrorBox error={q.error} fallback={t('The action could not be completed.')} />}
+      {q.isError && <Failed error={q.error} />}
       {q.data && (
-        <div className="flxpf-env">
+        <div className="flxpf-pair">
           {q.data.flxSpeedServer.map((s) => (
-            <Kv key={s.key} title={s.title} rows={s.rows} />
+            <Facts key={s.key} title={s.title} rows={s.rows} />
           ))}
         </div>
       )}
@@ -43,66 +44,53 @@ export function DatabaseTab() {
     onError: (e) => notify('error', errorText(e, t('The action could not be completed.'))),
   });
   if (q.isLoading) return <Loading />;
-  if (q.isError || !q.data) return <ErrorBox error={q.error} fallback={t('The action could not be completed.')} />;
+  if (q.isError || !q.data) return <Failed error={q.error} />;
   const d = q.data.flxSpeedDatabase;
   return (
     <>
-      <Cards>
+      <StatGroup>
         {d.cards.map((c) => (
-          <Card key={c.label} label={c.label} value={c.value} tone={c.tone} />
+          <Stat key={c.label} label={c.label} value={c.value} tone={statTone(c.tone)} />
         ))}
-      </Cards>
-      <div className="flxpf-env">
+      </StatGroup>
+      <div className="flxpf-pair">
         {d.sections.map((s) => (
-          <Kv key={s.key} title={s.title} rows={s.rows} />
+          <Facts key={s.key} title={s.title} rows={s.rows} />
         ))}
       </div>
-      <h2>{t('Cleanup')}</h2>
-      <p className="flxpf-desc">{t('Safe jobs only: posts, pages and revisions are never deleted. Limit revisions with WP_POST_REVISIONS in wp-config.')}</p>
-      <Table
-        head={[t('Job'), t('Count'), '']}
-        empty={t('No records.')}
-        rows={[
-          ...d.jobs.map((j) => [
-            j.label,
-            num(j.count, lang),
-            j.runnable ? (
-              <button type="button" className="flxpf-btn is-small" onClick={() => setAsk({ key: j.key, label: j.label })}>
-                {t('Clean')}
-              </button>
-            ) : (
-              ''
-            ),
-          ]),
-          ...d.info.map((i) => [i.label, num(i.count, lang), '']),
-        ]}
-      />
-      <h2>{t('Tables')}</h2>
-      <Table
-        head={[t('Table'), t('Engine'), t('Rows'), t('Data'), t('Index'), t('Free space'), t('Collation')]}
-        empty={t('No records.')}
-        rows={d.tables.map((x) => [<code>{x.name}</code>, x.engine, num(x.rows, lang), fmtBytes(x.data, lang), fmtBytes(x.index, lang), x.free ? fmtBytes(x.free, lang) : '—', x.collate])}
-      />
-      {ask && (
-        <Modal title={ask.label} onClose={() => setAsk(null)}>
-          <p className="flxpf-confirm">{ask.label + ' — ' + t('continue?')}</p>
-          <div className="flxpf-modal-actions">
-            <button type="button" className="flxpf-btn" onClick={() => setAsk(null)}>
-              {t('Cancel')}
-            </button>
-            <button
-              type="button"
-              className="flxpf-btn is-primary"
-              onClick={() => {
-                run.mutate({ input: { job: ask.key } });
-                setAsk(null);
-              }}
-            >
-              {t('Clean')}
-            </button>
-          </div>
-        </Modal>
-      )}
+      <Section title={t('Cleanup')}>
+        <p className="flxpf-desc">{t('Safe jobs only: posts, pages and revisions are never deleted. Limit revisions with WP_POST_REVISIONS in wp-config.')}</p>
+        <DataList
+          label={t('Cleanup')}
+          numeric={[1]}
+          head={[t('Job'), t('Count'), '']}
+          empty={t('No records.')}
+          rows={[
+            ...d.jobs.map((j) => [
+              j.label,
+              num(j.count, lang),
+              j.runnable ? (
+                <Button type="button" variant="outline" size="sm" disabled={run.isPending} onClick={() => setAsk({ key: j.key, label: j.label })}>
+                  {t('Clean')}
+                </Button>
+              ) : (
+                ''
+              ),
+            ]),
+            ...d.info.map((i) => [i.label, num(i.count, lang), '']),
+          ]}
+        />
+      </Section>
+      <Section title={t('Tables')}>
+        <DataList
+          label={t('Tables')}
+          numeric={[2, 3, 4, 5]}
+          head={[t('Table'), t('Engine'), t('Rows'), t('Data'), t('Index'), t('Free space'), t('Collation')]}
+          empty={t('No records.')}
+          rows={d.tables.map((x) => [<code>{x.name}</code>, x.engine, num(x.rows, lang), fmtBytes(x.data, lang), fmtBytes(x.index, lang), x.free ? fmtBytes(x.free, lang) : '—', x.collate])}
+        />
+      </Section>
+      {ask && <Ask title={ask.label} text={ask.label + ' — ' + t('continue?')} action={t('Clean')} onClose={() => setAsk(null)} onYes={() => run.mutate({ input: { job: ask.key } })} />}
     </>
   );
 }
@@ -111,16 +99,18 @@ export function AutoloadTab() {
   const { t, lang } = useT();
   const q = useFlxQuery(FlxSpeedAutoload, {});
   if (q.isLoading) return <Loading />;
-  if (q.isError || !q.data) return <ErrorBox error={q.error} fallback={t('The action could not be completed.')} />;
+  if (q.isError || !q.data) return <Failed error={q.error} />;
   const a = q.data.flxSpeedAutoload;
   return (
     <>
-      <Cards>
-        <Card label={t('Autoloaded options')} value={num(a.count, lang)} />
-        <Card label={t('Total size')} value={num(a.totalKb, lang) + ' KB'} tone={a.tone} />
-      </Cards>
-      <p className="flxpf-desc">{t('These options are loaded from the database on every request. Over 800 KB in total slows pages down; shrink the setting or cache in the plugin that owns the large rows.')}</p>
-      <Table head={[t('Option'), t('Owner'), t('Size')]} empty={t('No records.')} rows={a.largest.map((o) => [<code>{o.name}</code>, o.owner || '—', num(o.kb, lang, 1) + ' KB'])} />
+      <StatGroup>
+        <Stat label={t('Autoloaded options')} value={num(a.count, lang)} />
+        <Stat label={t('Total size')} value={num(a.totalKb, lang) + ' KB'} tone={statTone(a.tone)} />
+      </StatGroup>
+      <Section title={t('Autoloaded options')}>
+        <p className="flxpf-desc">{t('These options are loaded from the database on every request. Over 800 KB in total slows pages down; shrink the setting or cache in the plugin that owns the large rows.')}</p>
+        <DataList label={t('Autoloaded options')} numeric={[2]} head={[t('Option'), t('Owner'), t('Size')]} empty={t('No records.')} rows={a.largest.map((o) => [<code>{o.name}</code>, o.owner || '—', num(o.kb, lang, 1) + ' KB'])} />
+      </Section>
     </>
   );
 }
@@ -129,46 +119,50 @@ export function CronTab() {
   const { t, lang } = useT();
   const q = useFlxQuery(FlxSpeedCron, {});
   if (q.isLoading) return <Loading />;
-  if (q.isError || !q.data) return <ErrorBox error={q.error} fallback={t('The action could not be completed.')} />;
+  if (q.isError || !q.data) return <Failed error={q.error} />;
   const c = q.data.flxSpeedCron;
   return (
     <>
-      <Cards>
-        <Card label={t('Events')} value={num(c.events, lang)} />
-        <Card label={t('Overdue')} value={num(c.overdue, lang)} tone={c.overdue ? 'WARNING' : 'NONE'} />
-        <Card label={t('Last run')} value={c.lastSeen ? c.lastSeen.relative : t('Not seen')} tone={c.lastWarn ? 'WARNING' : 'NONE'} />
-        <Card label="DISABLE_WP_CRON" value={c.disabled ? t('On') : t('Off')} />
-      </Cards>
+      <StatGroup>
+        <Stat label={t('Events')} value={num(c.events, lang)} />
+        <Stat label={t('Overdue')} value={num(c.overdue, lang)} tone={c.overdue ? 'warning' : 'default'} />
+        <Stat label={t('Last run')} value={c.lastSeen ? c.lastSeen.relative : t('Not seen')} tone={c.lastWarn ? 'warning' : 'default'} />
+        <Stat label="DISABLE_WP_CRON" value={c.disabled ? t('On') : t('Off')} />
+      </StatGroup>
       {c.disabled && <p className="flxpf-desc">{t('WordPress cron is disabled: events run only when a server cron job calls wp-cron.php. On Hostinger, add a cron job that calls it every 5 minutes.')}</p>}
-      <h2>{t('Task durations')}</h2>
-      <p className="flxpf-desc">
-        {t('Measured per task each time wp-cron.php runs; sorted by total time. A summary older than a day resets when the task runs again. "Cut off": the task hit the time limit and stopped halfway.')}
-      </p>
-      <Table
-        head={[t('Hook'), t('Component'), t('Runs'), t('Average'), t('Longest'), t('Last'), t('Last run')]}
-        empty={t('No records.')}
-        rows={c.timings.map((x) => [
-          <>
-            <code>{x.hook}</code>
-            {x.cut && <span className="flxpf-errtext"> {t('Cut off')}</span>}
-          </>,
-          x.component,
-          num(x.runs, lang),
-          <span className={x.slow ? 'flxpf-errtext' : undefined}>{fmtMs(x.avgMs, lang)}</span>,
-          fmtMs(x.maxMs, lang),
-          fmtMs(x.lastMs, lang),
-          x.lastAt ? x.lastAt.relative : '—',
-        ])}
-      />
-      <h2>{t('Scheduled events')}</h2>
-      <Table
-        head={[t('Hook'), t('Next'), t('Recurrence'), t('Args')]}
-        empty={t('No records.')}
-        rows={c.items.map((e) => {
-          const when = e.next.short.replace(/(\d{2}:\d{2}):\d{2}/, '$1') + ' · ' + (e.overdue ? t('Overdue: due %s', e.next.relative) : e.next.relative);
-          return [<code>{e.hook}</code>, <span className={e.overdue ? 'flxpf-errtext' : undefined}>{when}</span>, e.schedule || t('once'), e.args];
-        })}
-      />
+      <Section title={t('Task durations')}>
+        <p className="flxpf-desc">
+          {t('Measured per task each time wp-cron.php runs; sorted by total time. A summary older than a day resets when the task runs again. "Cut off": the task hit the time limit and stopped halfway.')}
+        </p>
+        <DataList
+          label={t('Task durations')}
+          numeric={[2, 3, 4, 5]}
+          head={[t('Hook'), t('Component'), t('Runs'), t('Average'), t('Longest'), t('Last'), t('Last run')]}
+          empty={t('No records.')}
+          rows={c.timings.map((x) => [
+            <>
+              <code>{x.hook}</code> {x.cut && <Badge variant="destructive-light">{t('Cut off')}</Badge>}
+            </>,
+            x.component,
+            num(x.runs, lang),
+            <span className={x.slow ? 'flxpf-bad' : undefined}>{fmtMs(x.avgMs, lang)}</span>,
+            fmtMs(x.maxMs, lang),
+            fmtMs(x.lastMs, lang),
+            x.lastAt ? x.lastAt.relative : '—',
+          ])}
+        />
+      </Section>
+      <Section title={t('Scheduled events')}>
+        <DataList
+          label={t('Scheduled events')}
+          head={[t('Hook'), t('Next'), t('Recurrence'), t('Args')]}
+          empty={t('No records.')}
+          rows={c.items.map((e) => {
+            const when = e.next.short.replace(/(\d{2}:\d{2}):\d{2}/, '$1') + ' · ' + (e.overdue ? t('Overdue: due %s', e.next.relative) : e.next.relative);
+            return [<code>{e.hook}</code>, <span className={e.overdue ? 'flxpf-bad' : undefined}>{when}</span>, e.schedule || t('once'), e.args];
+          })}
+        />
+      </Section>
     </>
   );
 }
@@ -177,7 +171,7 @@ export function SystemTab() {
   const { t, lang } = useT();
   const q = useFlxQuery(FlxSpeedSystem, {});
   if (q.isLoading) return <Loading />;
-  if (q.isError || !q.data) return <ErrorBox error={q.error} fallback={t('The action could not be completed.')} />;
+  if (q.isError || !q.data) return <Failed error={q.error} />;
   const s = q.data.flxSpeedSystem;
   const at = new Date(q.dataUpdatedAt || Date.now());
   const hm = String(at.getHours()).padStart(2, '0') + ':' + String(at.getMinutes()).padStart(2, '0');
@@ -185,9 +179,9 @@ export function SystemTab() {
     <>
       <SystemChecks checks={s.checks} lang={lang} busy={q.isFetching} checkedAt={hm} onRecheck={() => void q.refetch()} />
       {s.hasFixes && (
-        <>
-          <h2>{t('Recent fixes (AI / MCP)')}</h2>
-          <Table
+        <Section title={t('Recent fixes (AI / MCP)')}>
+          <DataList
+            label={t('Recent fixes (AI / MCP)')}
             head={[t('Time'), t('User'), t('Fix'), t('Before → After'), t('Result')]}
             empty={t('No records.')}
             rows={s.fixes.map((f) => [
@@ -198,10 +192,10 @@ export function SystemTab() {
                 {f.value && <code> {f.value}</code>}
               </>,
               f.before + ' → ' + f.after,
-              (f.ok ? '✓ ' : '✗ ') + f.message,
+              <span className={f.ok ? undefined : 'flxpf-bad'}>{(f.ok ? '✓ ' : '✗ ') + f.message}</span>,
             ])}
           />
-        </>
+        </Section>
       )}
     </>
   );
