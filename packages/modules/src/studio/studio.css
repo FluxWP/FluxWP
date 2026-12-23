@@ -119,7 +119,9 @@
 .flxst-pend small { font-size: 12.5px; }
 .flxst-pend:not(.is-err) small { color: var(--flux-text); }
 .flx-reui.flxst .flxst-pend > .cn-progress { width: 60%; }
-.flxst-pend.is-err { background: none; }
+/* An error is as high as its words, on a phone too. */
+.flxst-card:is([data-state="failed"], [data-state="cancelled"]) { display: grid; width: 100%; max-height: none; overflow: visible; }
+.flxst-pend.is-err { position: relative; background: none; }
 .flxst-pend.is-err > svg { flex: none; color: var(--flux-danger); }
 .flxst-pend .flxst-row { justify-content: center; gap: 0; }
 .flx-reui.flxst .flxst-pend .cn-button { z-index: 2; }
@@ -280,7 +282,6 @@
   .flx-reui.flxst .flxst-banner { margin: 10px 10px 0; }
   .flxst-gallery, .flxst-dash { padding: 10px; }
   .flxst-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
-  .flxst-card:is([data-state="failed"], [data-state="cancelled"]) { min-height: 190px; }
   .flxst-composer { margin: 0 8px calc(8px + env(safe-area-inset-bottom)); padding: 8px; }
   .flxst-compose-top { flex-wrap: wrap; }
   .flxst-opts { justify-content: flex-start; }
