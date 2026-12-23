@@ -167,7 +167,7 @@ final class FLXF_Form_Copies {
 	 * @return mixed
 	 */
 	public static function request( $response, $handler, $request ) {
-		if ( ! $request instanceof WP_REST_Request || 0 !== strpos( (string) $request->get_route(), '/Emsfb/v1/' ) ) {
+		if ( 0 !== strpos( (string) $request->get_route(), '/Emsfb/v1/' ) ) {
 			return $response;
 		}
 		foreach ( array( 'form_id' => 'HTTP_FORM_ID', 'x_efb_form_id' => 'HTTP_X_EFB_FORM_ID' ) as $header => $server ) {
@@ -178,7 +178,7 @@ final class FLXF_Form_Copies {
 			}
 		}
 		$json = $request->get_json_params();
-		if ( is_array( $json ) && $json ) {
+		if ( $json ) {
 			$plain = self::back( $json );
 			if ( $plain !== $json ) {
 				$request->set_body( (string) wp_json_encode( $plain, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) );

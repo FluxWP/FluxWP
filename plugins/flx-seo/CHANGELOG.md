@@ -1,5 +1,10 @@
 # Değişiklikler
 
+## 1.19.0
+
+- Kalan alanlar da panelin ortak ReUI bileşenlerine geçti.
+- Site denetimindeki önem rozetleri (Kritik, Yüksek, Orta, Düşük) açık ve koyu temada, her vurgu renginde okunur.
+
 ## 1.18.3
 
 - Flux Blocks sayfa bölümlerinin yazıları ve görselleri okunur: otomatik açıklama, paylaşım görseli, SEO kontrolü (başlıklar, alt metinler, kelime sayısı) ve soru cevap bölümünden FAQ verisi. Başka eklentiler `flxseo_faq_items` filtresiyle soru ekleyebilir.

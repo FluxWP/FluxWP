@@ -43,7 +43,7 @@ Form eklentileri genelde işe yarayan kısımları (ödeme, koşullu mantık, do
 - Hazır şablonlar: İletişim, Destek, Anket, Ödeme, **Fidan Bağışı**, çok adımlı iletişim, müşteri geri bildirimi, giriş ve kayıt.
 
 ### Yanıtlar
-- Tüm formlar ve kısa kodları `[EMS_Form_Builder id=3]` Panel'de; Elementor ve WPBakery widget'ları.
+- Tüm formlar ve kısa kodları `[EMS_Form_Builder id=3]` Panel'de; Elementor ve WPBakery widget'ları. `heading=2` form başlığının seviyesini belirler; aynı form bir sayfada birden çok kez durabilir.
 - Okunmamış işaretli yanıt listesi; ödeme bilgisi ve toplamla yanıt ayrıntısı, takip kodu, yanıtlama ve CSV.
 - Flux Mail etkinse e-postalar onun ortak tasarımıyla gider (**İletişim › E-postalar**'da düzenlenebilir şablonlar).
 
