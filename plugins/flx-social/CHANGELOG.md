@@ -7,6 +7,7 @@
 - Ağların kendi renkleri ve gönderi önizlemesi ağın görünümünde kalır.
 - Telefonda pencereler, menüler ve gönderi satırları ekrana sığar.
 - Düzeltildi: gönderi ayrıntısında onaylayan yokken satırda tek başına "0" görünmüyor.
+- Düzeltildi: paylaşım zamanı için saat yazmadan yalnız gün seçilince seçim kaybolmuyor; saat 10.00, o saat geçtiyse bir saat sonrası gelir.
 
 ## 0.6.4
 

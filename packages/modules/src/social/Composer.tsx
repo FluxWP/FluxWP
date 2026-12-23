@@ -4,7 +4,7 @@ import { useFlxMutation } from '@fluxwp/graphql/react';
 import { FlxSocialAiWrite, FlxSocialPostCreate, FlxSocialPostUpdate } from '@fluxwp/graphql/operations';
 import type { FlxSocialAiMode, FlxSocialPostAction, FlxSocialTargetInput } from '@fluxwp/graphql/types';
 import { AlarmClock, Check as Tick, ChevronDown, ChevronLeft, CircleAlert, Hash, ImagePlus, MessageCircle, Play, Sparkles, X } from 'lucide-react';
-import { Check } from '@fluxwp/ui';
+import { Check, DatePicker } from '@fluxwp/ui';
 import {
   Badge,
   Button,
@@ -26,7 +26,7 @@ import {
 import { Avatar, NetDot, StatusBadge, STATUS_KEYS, errorText, payloadError, useSocial, type Account, type Media, type Post } from './common';
 import { camelKey, cleanOptions, optionDefs, textLength, type OptKey } from './options';
 import { MediaPicker } from './MediaPicker';
-import { Blank, DateField, Note, Win } from './parts';
+import { Blank, Note, Win } from './parts';
 
 interface Tg {
   content: string | null;
@@ -267,9 +267,10 @@ export function Composer({ post, presetAt, onClose, onSaved }: { post: Post | nu
   ];
   const footer = (
     <>
-      <DateField
+      <DatePicker
         time
-        label={t('Time to share')}
+        locale={s.locale}
+        aria-label={t('Time to share')}
         value={future ? s.tsToInput(at) : ''}
         min={s.tsToInput(now)}
         onChange={(v) => {
@@ -656,7 +657,7 @@ function MediaStrip({ list, onChange, onAdd }: { list: Media[]; onChange: (l: Me
 }
 
 function Options({ account, value, onChange }: { account: Account; value: Record<string, unknown>; onChange: (v: Record<string, unknown>) => void }) {
-  const { t } = useSocial();
+  const { t, locale } = useSocial();
   const keys = (account.caps.options as string[]).map(camelKey);
   const defs = optionDefs(account, t);
   if (!keys.length) return null;
@@ -705,7 +706,7 @@ function Options({ account, value, onChange }: { account: Account; value: Record
               ) : d.type === 'tags' ? (
                 <TagsInput value={Array.isArray(v) ? (v as string[]) : []} onChange={(list) => set(k, list)} />
               ) : d.type === 'date' ? (
-                <DateField label={d.label} value={String(v ?? '')} onChange={(nv) => set(k, nv)} />
+                <DatePicker locale={locale} aria-label={d.label} value={String(v ?? '')} onChange={(nv) => set(k, nv)} />
               ) : (
                 <Input type={d.type === 'url' ? 'url' : 'text'} maxLength={d.max} value={String(v ?? '')} onChange={(e) => set(k, e.target.value)} />
               )}

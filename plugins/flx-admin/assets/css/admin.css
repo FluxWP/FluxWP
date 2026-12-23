@@ -549,7 +549,7 @@ html.flxa-dark body.flxa:not(.flxa-appmode) .wp-pointer-buttons { background: va
 html.flxa-dark body.flxa:not(.flxa-appmode) .site-health .health-check-body, html.flxa-dark body.flxa:not(.flxa-appmode) .health-check-header { background: var(--flxa-surface); color: var(--flxa-text); }
 html.flxa-dark body.flxa:not(.flxa-appmode) .health-check-accordion, html.flxa-dark body.flxa:not(.flxa-appmode) .health-check-accordion-trigger { background: var(--flxa-surface); color: var(--flxa-text); border-color: var(--flxa-border); }
 html.flxa-dark body.flxa:not(.flxa-appmode) .privacy-settings-header, html.flxa-dark body.flxa:not(.flxa-appmode) .privacy-settings-body { background: var(--flxa-surface); color: var(--flxa-text); }
-html.flxa-dark body.flxa:not(.flxa-appmode) .form-table td code, html.flxa-dark body.flxa:not(.flxa-appmode) pre { background: var(--flxa-surface-2); color: var(--flxa-text); }
+html.flxa-dark body.flxa:not(.flxa-appmode) .form-table td code, html.flxa-dark body.flxa:not(.flxa-appmode) pre:where(:not(.flux-root *)) { background: var(--flxa-surface-2); color: var(--flxa-text); }
 html.flxa-dark body.flxa:not(.flxa-appmode) .wp-color-result-text { background: var(--flxa-surface); color: var(--flxa-text); border-color: var(--flxa-border); }
 html.flxa-dark body.flxa:not(.flxa-appmode) .ui-datepicker { background: var(--flxa-surface); color: var(--flxa-text); }
 html.flxa-dark body.flxa:not(.flxa-appmode) img.emoji { filter: none; }
@@ -2019,6 +2019,7 @@ html.flxa-dark body.flxa .flx-dp.flx-dp[data-theme="dark"] {
 	--flx-dp-p: var(--flxa-accent); --flx-dp-on: var(--flxa-on-accent); --flx-dp-tint: var(--flxa-sel);
 }
 body.flxa .flx-dp.flx-dp { --flx-dp-hov: var(--flxa-hover); }
+body.flxa .flx-dp.flx-dp:not([data-theme="dark"]) { --flx-dp-tint: var(--flxa-surface-2); }
 body.flxa .flx-dp.flx-dp button:focus-visible { outline: 2px solid var(--flxa-focus); outline-offset: 1px; box-shadow: none; }
 body.flxa .flx-dp.flx-dp .flx-dp-act.is-main:hover { background: var(--flxa-accent-hover); color: var(--flxa-on-accent); filter: none; }
 body.flxa .flx-dp.flx-dp .flx-dp-in:focus-within { border-color: var(--flxa-focus); }

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent as RKeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
+import { PopupLayer } from './layer';
 import { useOverlay } from './overlay';
 
 export type SelectOption = {
@@ -210,13 +211,15 @@ export function Select({ value, onChange, options, search = 'auto', placeholder,
     };
   }, [open, close, place, hasSearch]);
 
+  const focusPop = useCallback(() => {
+    if (hasSearch && window.matchMedia?.('(pointer: fine)').matches) input.current?.focus({ preventScroll: true });
+    else pop.current?.focus({ preventScroll: true });
+  }, [hasSearch]);
   // Liste yerine oturunca (görünür olunca) odak: masaüstünde arama kutusu, dokunmatikte klavye açılmasın diye liste.
   const placed = pos !== null;
   useEffect(() => {
-    if (!open || !placed) return;
-    if (hasSearch && window.matchMedia?.('(pointer: fine)').matches) input.current?.focus({ preventScroll: true });
-    else pop.current?.focus({ preventScroll: true });
-  }, [open, placed, hasSearch]);
+    if (open && placed) focusPop();
+  }, [open, placed, focusPop]);
 
   useEffect(() => {
     if (!open || active < 0) return;
@@ -287,7 +290,7 @@ export function Select({ value, onChange, options, search = 'auto', placeholder,
   const popup =
     open && host
       ? createPortal(
-          <>
+          <PopupLayer ref={null} onFocus={focusPop} onClose={() => close(true)}>
           {pos?.sheet ? <div className="flx-sel-shade" data-theme={theme} onClick={() => close(true)} /> : null}
           <div
             ref={pop}
@@ -361,7 +364,7 @@ export function Select({ value, onChange, options, search = 'auto', placeholder,
               )}
             </div>
           </div>
-          </>,
+          </PopupLayer>,
           host,
         )
       : null;

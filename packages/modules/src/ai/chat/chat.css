@@ -145,8 +145,6 @@
 .flxai-app .flxai-cm .CodeMirror .CodeMirror-linenumber{color:var(--flux-text-muted)}
 .flxai-app .flxai-cm .CodeMirror .CodeMirror-cursor{border-color:var(--flux-text)}
 .flxai-app .flxai-cm .CodeMirror :is(.CodeMirror-activeline-background,.CodeMirror-selected){background:color-mix(in srgb,var(--flux-text) 9%,transparent)}
-/* The admin theme paints every pre; the lines are pre elements. */
-.flxai-app .flxai-cm .CodeMirror pre:is(.CodeMirror-line,.CodeMirror-line-like){background:none;color:inherit}
 /* Mixed with the text colour, so each kind stays readable in both themes. */
 .flxai-app .flxai-cm .CodeMirror :is(.cm-comment,.cm-meta,.cm-quote){color:var(--flux-text-muted)}
 .flxai-app .flxai-cm .CodeMirror :is(.cm-keyword,.cm-tag,.cm-atom){color:color-mix(in srgb,var(--flux-danger) 65%,var(--flux-text))}
