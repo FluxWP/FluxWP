@@ -841,55 +841,55 @@
   "peers": {
     "flx-ads": {
       "version": "3.0.0",
-      "digest": "7da8fe4cd84b7f41edd1b6c021642d10fa5faa2d13b3348c845663ae837e8573"
+      "digest": "7ea934fbaee526e03def16e3e20a769a85863a49396ab54582e5a8822e9e0869"
     },
     "flx-ai": {
       "version": "3.0.0",
-      "digest": "7da8fe4cd84b7f41edd1b6c021642d10fa5faa2d13b3348c845663ae837e8573"
+      "digest": "7ea934fbaee526e03def16e3e20a769a85863a49396ab54582e5a8822e9e0869"
     },
     "flx-analytics": {
       "version": "3.0.0",
-      "digest": "7da8fe4cd84b7f41edd1b6c021642d10fa5faa2d13b3348c845663ae837e8573"
+      "digest": "7ea934fbaee526e03def16e3e20a769a85863a49396ab54582e5a8822e9e0869"
     },
     "flx-app": {
       "version": "3.0.0",
-      "digest": "7da8fe4cd84b7f41edd1b6c021642d10fa5faa2d13b3348c845663ae837e8573"
+      "digest": "7ea934fbaee526e03def16e3e20a769a85863a49396ab54582e5a8822e9e0869"
     },
     "flx-backup": {
       "version": "3.0.0",
-      "digest": "7da8fe4cd84b7f41edd1b6c021642d10fa5faa2d13b3348c845663ae837e8573"
+      "digest": "7ea934fbaee526e03def16e3e20a769a85863a49396ab54582e5a8822e9e0869"
     },
     "flx-blocks": {
       "version": "3.0.0",
-      "digest": "7da8fe4cd84b7f41edd1b6c021642d10fa5faa2d13b3348c845663ae837e8573"
+      "digest": "7ea934fbaee526e03def16e3e20a769a85863a49396ab54582e5a8822e9e0869"
     },
     "flx-certificates": {
       "version": "3.0.0",
-      "digest": "7da8fe4cd84b7f41edd1b6c021642d10fa5faa2d13b3348c845663ae837e8573"
+      "digest": "7ea934fbaee526e03def16e3e20a769a85863a49396ab54582e5a8822e9e0869"
     },
     "flx-chat": {
       "version": "3.0.0",
-      "digest": "7da8fe4cd84b7f41edd1b6c021642d10fa5faa2d13b3348c845663ae837e8573"
+      "digest": "7ea934fbaee526e03def16e3e20a769a85863a49396ab54582e5a8822e9e0869"
     },
     "flx-chatbot": {
       "version": "3.0.0",
-      "digest": "7da8fe4cd84b7f41edd1b6c021642d10fa5faa2d13b3348c845663ae837e8573"
+      "digest": "7ea934fbaee526e03def16e3e20a769a85863a49396ab54582e5a8822e9e0869"
     },
     "flx-commerce": {
       "version": "3.0.0",
-      "digest": "7da8fe4cd84b7f41edd1b6c021642d10fa5faa2d13b3348c845663ae837e8573"
+      "digest": "7ea934fbaee526e03def16e3e20a769a85863a49396ab54582e5a8822e9e0869"
     },
     "flx-crm": {
       "version": "3.0.0",
-      "digest": "7da8fe4cd84b7f41edd1b6c021642d10fa5faa2d13b3348c845663ae837e8573"
+      "digest": "7ea934fbaee526e03def16e3e20a769a85863a49396ab54582e5a8822e9e0869"
     },
     "flx-donate": {
       "version": "3.0.0",
-      "digest": "7da8fe4cd84b7f41edd1b6c021642d10fa5faa2d13b3348c845663ae837e8573"
+      "digest": "7ea934fbaee526e03def16e3e20a769a85863a49396ab54582e5a8822e9e0869"
     },
     "flx-files": {
       "version": "3.0.0",
-      "digest": "7da8fe4cd84b7f41edd1b6c021642d10fa5faa2d13b3348c845663ae837e8573"
+      "digest": "7ea934fbaee526e03def16e3e20a769a85863a49396ab54582e5a8822e9e0869"
     },
     "flx-forms": {
       "version": "3.0.0",
@@ -897,63 +897,63 @@
     },
     "flx-graphql": {
       "version": "3.0.0",
-      "digest": "7da8fe4cd84b7f41edd1b6c021642d10fa5faa2d13b3348c845663ae837e8573"
+      "digest": "7ea934fbaee526e03def16e3e20a769a85863a49396ab54582e5a8822e9e0869"
     },
     "flx-headless": {
       "version": "3.0.0",
-      "digest": "7da8fe4cd84b7f41edd1b6c021642d10fa5faa2d13b3348c845663ae837e8573"
+      "digest": "7ea934fbaee526e03def16e3e20a769a85863a49396ab54582e5a8822e9e0869"
     },
     "flx-lang": {
       "version": "3.0.0",
-      "digest": "7da8fe4cd84b7f41edd1b6c021642d10fa5faa2d13b3348c845663ae837e8573"
+      "digest": "7ea934fbaee526e03def16e3e20a769a85863a49396ab54582e5a8822e9e0869"
     },
     "flx-mail": {
       "version": "3.0.0",
-      "digest": "7da8fe4cd84b7f41edd1b6c021642d10fa5faa2d13b3348c845663ae837e8573"
+      "digest": "7ea934fbaee526e03def16e3e20a769a85863a49396ab54582e5a8822e9e0869"
     },
     "flx-migrate": {
       "version": "3.0.0",
-      "digest": "7da8fe4cd84b7f41edd1b6c021642d10fa5faa2d13b3348c845663ae837e8573"
+      "digest": "7ea934fbaee526e03def16e3e20a769a85863a49396ab54582e5a8822e9e0869"
     },
     "flx-payment": {
       "version": "3.0.0",
-      "digest": "7da8fe4cd84b7f41edd1b6c021642d10fa5faa2d13b3348c845663ae837e8573"
+      "digest": "7ea934fbaee526e03def16e3e20a769a85863a49396ab54582e5a8822e9e0869"
     },
     "flx-recaptcha": {
       "version": "3.0.0",
-      "digest": "7da8fe4cd84b7f41edd1b6c021642d10fa5faa2d13b3348c845663ae837e8573"
+      "digest": "7ea934fbaee526e03def16e3e20a769a85863a49396ab54582e5a8822e9e0869"
     },
     "flx-seo": {
       "version": "3.0.0",
-      "digest": "7da8fe4cd84b7f41edd1b6c021642d10fa5faa2d13b3348c845663ae837e8573"
+      "digest": "7ea934fbaee526e03def16e3e20a769a85863a49396ab54582e5a8822e9e0869"
     },
     "flx-setup": {
       "version": "3.0.0",
-      "digest": "7da8fe4cd84b7f41edd1b6c021642d10fa5faa2d13b3348c845663ae837e8573"
+      "digest": "7ea934fbaee526e03def16e3e20a769a85863a49396ab54582e5a8822e9e0869"
     },
     "flx-social": {
       "version": "3.0.0",
-      "digest": "7da8fe4cd84b7f41edd1b6c021642d10fa5faa2d13b3348c845663ae837e8573"
+      "digest": "7ea934fbaee526e03def16e3e20a769a85863a49396ab54582e5a8822e9e0869"
     },
     "flx-speed": {
       "version": "3.0.0",
-      "digest": "7da8fe4cd84b7f41edd1b6c021642d10fa5faa2d13b3348c845663ae837e8573"
+      "digest": "7ea934fbaee526e03def16e3e20a769a85863a49396ab54582e5a8822e9e0869"
     },
     "flx-studio": {
       "version": "3.0.0",
-      "digest": "7da8fe4cd84b7f41edd1b6c021642d10fa5faa2d13b3348c845663ae837e8573"
+      "digest": "7ea934fbaee526e03def16e3e20a769a85863a49396ab54582e5a8822e9e0869"
     },
     "flx-tasks": {
       "version": "3.0.0",
-      "digest": "7da8fe4cd84b7f41edd1b6c021642d10fa5faa2d13b3348c845663ae837e8573"
+      "digest": "7ea934fbaee526e03def16e3e20a769a85863a49396ab54582e5a8822e9e0869"
     },
     "flx-wiki": {
       "version": "3.0.0",
-      "digest": "7da8fe4cd84b7f41edd1b6c021642d10fa5faa2d13b3348c845663ae837e8573"
+      "digest": "7ea934fbaee526e03def16e3e20a769a85863a49396ab54582e5a8822e9e0869"
     },
     "fluxwp": {
       "version": "3.0.0",
-      "digest": "7da8fe4cd84b7f41edd1b6c021642d10fa5faa2d13b3348c845663ae837e8573"
+      "digest": "7ea934fbaee526e03def16e3e20a769a85863a49396ab54582e5a8822e9e0869"
     }
   }
 }
