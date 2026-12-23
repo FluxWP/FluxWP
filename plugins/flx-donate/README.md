@@ -9,8 +9,11 @@
 **Sapling and campaign donations on WooCommerce, with a certificate for every gift.**<br>
 Flux Donation turns WooCommerce into a donation system: donation types and campaigns with fixed packages, quantities or free amounts, a short donation form, card, bank transfer and monthly giving, donor cards and a dashboard. When a gift is paid, Flux Certificate prepares the certificate and sends it on WhatsApp and e-mail.
 
+[![Download flx-donate.zip](https://img.shields.io/badge/Download-flx--donate.zip-2ea44f?style=for-the-badge&logo=wordpress&logoColor=white)](https://updater.fluxwp.com/v1/download/flx-donate/latest.zip)<br>
+[All versions](https://github.com/FluxWP/FluxWP/releases?q=flx-donate-v2&expanded=true)
+
 [![WordPress 6.4+](https://img.shields.io/badge/WordPress-6.4%2B-21759b?logo=wordpress&logoColor=white)](https://wordpress.org)
-[![PHP 7.4+](https://img.shields.io/badge/PHP-7.4%2B-777bb4?logo=php&logoColor=white)](https://www.php.net)
+[![PHP 8.1+](https://img.shields.io/badge/PHP-8.1%2B-777bb4?logo=php&logoColor=white)](https://www.php.net)
 [![GPL v2+](https://img.shields.io/badge/license-GPL--2.0--or--later-blue)](https://www.gnu.org/licenses/gpl-2.0.html)
 ![WooCommerce](https://img.shields.io/badge/WooCommerce-8.0%2B-7f54b3)
 ![Payments](https://img.shields.io/badge/pay-iyzico%20%C2%B7%20bank%20transfer%20%C2%B7%20monthly-2fbf8f)
@@ -69,11 +72,11 @@ A shop checkout is built for parcels: shipping address, company, postcode, "Plac
 
 ## Installation
 
-Requirements: WordPress 6.4+, PHP 7.4+. WooCommerce 8.0+. Optional: Flux Certificate 1.2+ (certificates), Flux Contact (e-mails, WhatsApp), Flux Forms 2.1+ (payment forms), the iyzico WooCommerce plugin.
+Requirements: WordPress 6.4+, PHP 8.1+. WooCommerce 8.0+. Optional: Flux Certificate 1.2+ (certificates), Flux Contact (e-mails, WhatsApp), Flux Forms 2.1+ (payment forms), the iyzico WooCommerce plugin.
 
 **From a zip**
 
-1. Download `flx-donate.zip` from the latest `flx-donate-v*` release on the [Releases](https://github.com/FluxWP/fluxwp/releases) page.
+1. Download [flx-donate.zip](https://updater.fluxwp.com/v1/download/flx-donate/latest.zip) (always the newest version; older ones are under [All versions](https://github.com/FluxWP/FluxWP/releases?q=flx-donate-v2&expanded=true)).
 2. **Plugins › Add New › Upload Plugin**, choose the zip, then **Activate**.
 
 **With FluxWP Panel** (recommended on our sites)

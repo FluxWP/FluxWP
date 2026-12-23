@@ -25,3 +25,6 @@ flx-recaptcha	Flux reCAPTCHA	Protects login, registration, comments, checkout, d
 flx-wiki	Flux Wiki	Developer wiki at /wiki: Markdown pages, detailed search, SEO, .md and llms.txt for LLMs, "Ask the wiki" with Flux AI and MCP tools. Ships with plugin and theme development guides.
 flx-files	Flux Files	A modern file manager in wp-admin: browse, edit, upload and share files, with trash, version history and AI help.
 flx-graphql	Flux GraphQL	One typed GraphQL API for every FluxWP plugin, with WPGraphQL built in. Persisted queries, limits and LiteSpeed caching for shared hosting.
+flx-ads	Flux Ads	Shows which ad brought which donation or order: server-side conversions for Meta, TikTok and Google Analytics 4, ad spend, ROAS and campaign suggestions.
+flx-headless	Flux Headless	Serves the site to Next.js, Nuxt, Astro or any other front end over GraphQL, with SEO data, menus and signed revalidate webhooks.
+flx-payment	Flux Payment	One virtual POS for WooCommerce (Turkish banks, Stripe, iyzico, PayTR and more), plus every bank, cash and gold account of the site in one place.

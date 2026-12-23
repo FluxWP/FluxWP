@@ -1,5 +1,8 @@
 # Flux Payment
 
+[![flx-payment.zip indir](https://img.shields.io/badge/%C4%B0ndir-flx--payment.zip-2ea44f?style=for-the-badge&logo=wordpress&logoColor=white)](https://updater.fluxwp.com/v1/download/flx-payment/latest.zip)<br>
+[Tüm sürümler](https://github.com/FluxWP/FluxWP/releases?q=flx-payment-v1&expanded=true)
+
 Sitenin bütün ödemeleri tek yerde ve WooCommerce için ortak sanal POS. Flux Payment, Flux POS'un yerini alır (aynı
 ayarlar, hesaplar ve işlemler; eski eklenti yalnız kapatılır).
 

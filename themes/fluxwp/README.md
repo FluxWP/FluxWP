@@ -4,6 +4,9 @@
 
 # FluxWP
 
+[![Download fluxwp.zip](https://img.shields.io/badge/Download-fluxwp.zip-2ea44f?style=for-the-badge&logo=wordpress&logoColor=white)](https://updater.fluxwp.com/v1/download/fluxwp/latest.zip)<br>
+[All versions](https://github.com/FluxWP/FluxWP/releases?q=fluxwp-v0&expanded=true)
+
 **A simple, fast WooCommerce block theme. Every part of it (hero, header, footer, home page) is a block pattern or template part, so presets can turn it into a completely different site.**
 
 ![FluxWP](screenshot.jpg)
@@ -49,6 +52,6 @@ On switch, templates, template parts, global styles, theme mods and custom CSS s
 
 ## Requirements
 
-WordPress 6.6+, PHP 7.4+, WooCommerce, FluxWP Panel (the setup wizard installs it with the theme).
+WordPress 6.6+, PHP 8.1+, WooCommerce, FluxWP Panel (the setup wizard installs it with the theme).
 
 Manage the background pattern and news introduction through Theme Settings or preset fields `flx_ayarlar.decoration_pattern` (`dots`, `leaves`, `none`) and `news_intro`. The default pattern is neutral dots.

@@ -9,8 +9,11 @@
 **An AI image and video studio inside WordPress, for the whole team, on one budget.**<br>
 Flux Studio lets your team create images and videos with AI from the admin: write what you want, pick a model, add reference images or people, and generate. Results land in a shared gallery with folders, favourites and templates, and can go straight to the Media Library. Generation runs through Flux AI, so keys, costs and the spending limit stay in one place.
 
-[![WordPress 6.4+](https://img.shields.io/badge/WordPress-6.4%2B-21759b?logo=wordpress&logoColor=white)](https://wordpress.org)
-[![PHP 7.4+](https://img.shields.io/badge/PHP-7.4%2B-777bb4?logo=php&logoColor=white)](https://www.php.net)
+[![Download flx-studio.zip](https://img.shields.io/badge/Download-flx--studio.zip-2ea44f?style=for-the-badge&logo=wordpress&logoColor=white)](https://updater.fluxwp.com/v1/download/flx-studio/latest.zip)<br>
+[All versions](https://github.com/FluxWP/FluxWP/releases?q=flx-studio-v0&expanded=true)
+
+[![WordPress 6.5+](https://img.shields.io/badge/WordPress-6.5%2B-21759b?logo=wordpress&logoColor=white)](https://wordpress.org)
+[![PHP 8.1+](https://img.shields.io/badge/PHP-8.1%2B-777bb4?logo=php&logoColor=white)](https://www.php.net)
 [![GPL v2+](https://img.shields.io/badge/license-GPL--2.0--or--later-blue)](https://www.gnu.org/licenses/gpl-2.0.html)
 ![Models](https://img.shields.io/badge/models-Nano%20Banana%20%C2%B7%20Seedream%20%C2%B7%20Imagen%20%C2%B7%20GPT%20Image-7d64ff)
 ![Video](https://img.shields.io/badge/video-yes-2fbf8f)
@@ -66,11 +69,11 @@ Posters for an event, a header for a news post, a thumbnail for a video: a small
 
 ## Installation
 
-Requirements: WordPress 6.4+, PHP 7.4+. Flux AI 0.6.0+ with at least one image/video key (fal.ai or EvoLink recommended; OpenAI, Gemini or OpenRouter also work).
+Requirements: WordPress 6.5+, PHP 8.1+. Flux AI 0.6.0+ with at least one image/video key (fal.ai or EvoLink recommended; OpenAI, Gemini or OpenRouter also work).
 
 **From a zip**
 
-1. Download `flx-studio.zip` from the latest `flx-studio-v*` release on the [Releases](https://github.com/FluxWP/fluxwp/releases) page.
+1. Download [flx-studio.zip](https://updater.fluxwp.com/v1/download/flx-studio/latest.zip) (always the newest version; older ones are under [All versions](https://github.com/FluxWP/FluxWP/releases?q=flx-studio-v0&expanded=true)).
 2. **Plugins › Add New › Upload Plugin**, choose the zip, then **Activate**.
 
 **With FluxWP Panel** (recommended on our sites)

@@ -9,8 +9,11 @@
 **A WhatsApp inbox inside WordPress, with an AI assistant that takes donations.**<br>
 Flux Call Center shows every chat of your WhatsApp line live in the admin: incoming and outgoing messages, ones written on the phone and certificate messages. The team answers with quick replies, labels, assignment and internal notes; donations (Flux Donation) and certificates (Flux Certificate) are recorded from the chat, and an AI assistant can talk to donors, read bank receipts and hand off to a person when needed.
 
+[![Download flx-chat.zip](https://img.shields.io/badge/Download-flx--chat.zip-2ea44f?style=for-the-badge&logo=wordpress&logoColor=white)](https://updater.fluxwp.com/v1/download/flx-chat/latest.zip)<br>
+[All versions](https://github.com/FluxWP/FluxWP/releases?q=flx-chat-v1&expanded=true)
+
 [![WordPress 6.4+](https://img.shields.io/badge/WordPress-6.4%2B-21759b?logo=wordpress&logoColor=white)](https://wordpress.org)
-[![PHP 7.4+](https://img.shields.io/badge/PHP-7.4%2B-777bb4?logo=php&logoColor=white)](https://www.php.net)
+[![PHP 8.1+](https://img.shields.io/badge/PHP-8.1%2B-777bb4?logo=php&logoColor=white)](https://www.php.net)
 [![GPL v2+](https://img.shields.io/badge/license-GPL--2.0--or--later-blue)](https://www.gnu.org/licenses/gpl-2.0.html)
 ![WhatsApp](https://img.shields.io/badge/WhatsApp-Evolution%20%C2%B7%20YT%20WPAPI%20%C2%B7%20Cloud%20API-25d366)
 ![AI](https://img.shields.io/badge/AI-donation%20assistant-7d64ff)
@@ -69,11 +72,11 @@ A charity's busiest channel is WhatsApp on one phone: "How do I donate?", "Here 
 
 ## Installation
 
-Requirements: WordPress 6.4+, PHP 7.4+. A WhatsApp line through Flux Contact (Evolution API 2.3+, Flux WPAPI or Cloud API). Optional: Flux Donation and Flux Certificate (donations and certificates from the chat), Flux AI (assistant and suggestions), Flux Roles (staff), Flux App.
+Requirements: WordPress 6.4+, PHP 8.1+. A WhatsApp line through Flux Contact (Evolution API 2.3+, Flux WPAPI or Cloud API). Optional: Flux Donation and Flux Certificate (donations and certificates from the chat), Flux AI (assistant and suggestions), Flux Roles (staff), Flux App.
 
 **From a zip**
 
-1. Download `flx-chat.zip` from the latest `flx-chat-v*` release on the [Releases](https://github.com/FluxWP/fluxwp/releases) page.
+1. Download [flx-chat.zip](https://updater.fluxwp.com/v1/download/flx-chat/latest.zip) (always the newest version; older ones are under [All versions](https://github.com/FluxWP/FluxWP/releases?q=flx-chat-v1&expanded=true)).
 2. **Plugins › Add New › Upload Plugin**, choose the zip, then **Activate**.
 
 **With FluxWP Panel** (recommended on our sites)

@@ -4,6 +4,9 @@
 
 [Türkçe](README.tr.md)
 
+[![Download flx-ads.zip](https://img.shields.io/badge/Download-flx--ads.zip-2ea44f?style=for-the-badge&logo=wordpress&logoColor=white)](https://updater.fluxwp.com/v1/download/flx-ads/latest.zip)<br>
+[All versions](https://github.com/FluxWP/FluxWP/releases?q=flx-ads-v0&expanded=true)
+
 Which ad brought which donation. Flux Ads sends donation and order conversions to **Meta (Pixel + Conversions API)**, **TikTok (Pixel + Events API)** and **Google Analytics 4 (Measurement Protocol)**, and shows on your own site how much each channel, campaign and ad brought in.
 
 - **Server events** with the same event ID as the browser, so ad blockers and bank transfers approved days later are still counted, without double counting.

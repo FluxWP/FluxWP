@@ -1,5 +1,8 @@
 # Flux Wiki
 
+[![flx-wiki.zip indir](https://img.shields.io/badge/%C4%B0ndir-flx--wiki.zip-2ea44f?style=for-the-badge&logo=wordpress&logoColor=white)](https://updater.fluxwp.com/v1/download/flx-wiki/latest.zip)<br>
+[Tüm sürümler](https://github.com/FluxWP/FluxWP/releases?q=flx-wiki-v0&expanded=true)
+
 WordPress içinde `/wiki` adresinde geliştirici wiki'si: bölümlere ayrılmış Markdown sayfalar, sayfa ağacı ve içindekiler,
 ayrıntılı anlık arama (Ctrl/⌘ + K) ve SEO uyumlu çıktı. Hem insanlar hem LLM'ler için.
 

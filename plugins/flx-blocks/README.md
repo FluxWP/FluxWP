@@ -1,5 +1,8 @@
 # Flux Block Editor
 
+[![Download flx-blocks.zip](https://img.shields.io/badge/Download-flx--blocks.zip-2ea44f?style=for-the-badge&logo=wordpress&logoColor=white)](https://updater.fluxwp.com/v1/download/flx-blocks/latest.zip)<br>
+[All versions](https://github.com/FluxWP/FluxWP/releases?q=flx-blocks-v0&expanded=true)
+
 A block toolkit for the WordPress editor: row and column layouts, advanced heading, buttons, icons, info boxes,
 gallery, tabs, accordion, tables, forms, a header and menu builder and more, all as `flx/*` blocks.
 
