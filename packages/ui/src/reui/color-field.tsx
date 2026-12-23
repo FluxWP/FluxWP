@@ -46,6 +46,7 @@ function ColorField({ value, onValueChange, fallback, resetLabel, swatchOnly, id
         <Input
           {...aria}
           type="text"
+          dir="ltr"
           id={id}
           name={name}
           value={value}
