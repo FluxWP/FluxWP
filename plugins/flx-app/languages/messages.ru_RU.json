@@ -488,6 +488,7 @@
     "The realtime service runs but has no public address (FLX_REALTIME_URL); apps poll.": "В режиме реального времени служба работает, но не имеет публичного адреса (FLX_REALTIME_URL); опрос приложений.",
     "Panel and app get changes at once.": "Группа и приложение сразу же меняются.",
     "Not checked yet; shown after the next app sign-in.": "Еще не проверено; показано после следующей записи приложения.",
-    "The realtime service is not answering; apps poll until it is back.": "Служба в режиме реального времени не отвечает на вопросы; опрос антенсов до тех пор, пока он не вернется."
+    "The realtime service is not answering; apps poll until it is back.": "Служба в режиме реального времени не отвечает на вопросы; опрос антенсов до тех пор, пока он не вернется.",
+    "Actions": "Действия"
   }
 }
