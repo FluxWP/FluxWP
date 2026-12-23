@@ -186,7 +186,69 @@ $ok( str_contains( $html, '<thead><tr><th scope="col">Name</th><th scope="col">W
 $ok( str_contains( $html, '<td><strong>A</strong> &lt;b&gt;</td><td><a href="https://example.org/?a' ) && str_contains( $html, '<td>only one</td><td></td>' ) && str_contains( $html, '<td>a</td><td>b</td></tr></tbody>' ), 'cells keep their words and fit the columns', $html );
 $ok( str_contains( $html, '<p>Before</p>' ) && str_contains( $html, '<p>After</p>' ), 'text around a table stays text', $html );
 $ok( ! str_contains( $words( '| a | b |' ) . $words( '| a | b |<br>c' ) . $words( '|a|<br>|b|' ), '<table' ), 'one line, a mixed paragraph and a single column are no table' );
+$toc = static fn( string ...$titles ): string => $draw( array( 'type' => 'text', 'look' => 'legal', 'data' => array( 'items' => array_map( static fn( string $t ): array => array( 'title' => $t, 'body' => 'x' ), $titles ) ) ) );
+$ok( str_contains( $toc( '1. Who', '2. Why', '3) How' ), '<ol class="is-own">' ) && str_contains( $toc( 'Who', 'Why', '30 days' ), '<ol><li>' ), 'headings with their own number are not numbered twice in the contents list' );
 $ok( ! preg_match( '/<script|onerror/i', $words( '| <img src=x onerror=alert(1)> | b |<br>| <script>alert(1)</script> | <strong>c |' ) ), 'nothing hostile in a table' );
+
+/* ---------- Events ---------- */
+
+$day    = static fn( int $n ): string => gmdate( 'Y-m-d', strtotime( current_time( 'Y-m-d' ) ) + $n * DAY_IN_SECONDS );
+$events = array(
+	array( 'name' => 'Long ago', 'date' => $day( -30 ), 'goal' => 10, 'done' => 25, 'unit' => 'trees' ),
+	array( 'name' => 'No day yet' ),
+	array( 'name' => 'Next month', 'date' => $day( 30 ), 'time' => '25:99', 'place' => 'Hill <b>x</b>', 'place_url' => 'javascript:alert(1)', 'goal' => 200, 'done' => 50, 'unit' => 'trees' ),
+	array( 'name' => 'Now', 'date' => $day( 0 ), 'time' => '10:00' ),
+	array( 'name' => 'Yesterday', 'date' => $day( -1 ) ),
+	array( 'name' => 'Closed early', 'date' => $day( 9 ), 'closed' => true ),
+	array( 'date' => $day( 3 ) ),
+	'not a row',
+);
+$source = static fn(): array => $events;
+add_filter( 'flx_section_events', $source );
+$names = static fn( string $when, int $n = 12 ): array => array_column( FLXBK_Section_Sources::events( $when, $n ), 'name' );
+$ok( array( 'Now', 'Next month', 'No day yet', 'Closed early', 'Yesterday', 'Long ago' ) === $names( 'all' ), 'the next event is first, past ones follow, newest first', $names( 'all' ) );
+$ok( array( 'Now', 'Next month', 'No day yet' ) === $names( 'upcoming' ) && array( 'Closed early', 'Yesterday' ) === $names( 'past', 2 ), 'only upcoming, only past', array( $names( 'upcoming' ), $names( 'past', 2 ) ) );
+$html = $draw( array( 'type' => 'events', 'data' => array( 'heading' => 'H', 'count' => 6, 'action' => array( 'url' => '/give', 'label' => 'Give' ) ) ) );
+$ok( 3 === substr_count( $html, 'href="/give"' ) && 3 === substr_count( $html, 'flx-event__past' ), 'a past event is marked and has no button', $html );
+$ok( str_contains( $html, '<h3 class="flx-event__name">' ) && str_contains( $html, 'width:25%' ) && str_contains( $html, 'width:100%' ) && ! preg_match( '/javascript:|<b>x|25:99/', $html ), 'goal, headings, nothing hostile from a source', $html );
+$html = $draw( array( 'type' => 'events', 'look' => 'featured', 'data' => array( 'count' => 2, 'goal' => false ) ) );
+$ok( 1 === substr_count( $html, 'is-big' ) && 1 === substr_count( $html, 'is-row' ) && ! str_contains( $html, 'flx-event__bar' ), 'one large, the rest in rows' );
+$text = FLXBK_Section_Text::html( (array) FLXBK_Section_Sanitizer::attrs( array( 'type' => 'events', 'data' => array( 'heading' => 'H' ) ) ) );
+$ok( str_contains( $text, '<p>Now, ' ), 'events are in the readable text', $text );
+remove_filter( 'flx_section_events', $source );
+add_filter( 'flx_section_events', '__return_empty_array', 99 );
+$ok( '' === $draw( array( 'type' => 'events', 'data' => array( 'heading' => 'H' ) ) ), 'without events (or without their plugin) nothing is drawn' );
+remove_filter( 'flx_section_events', '__return_empty_array', 99 );
+
+/* ---------- Prices ---------- */
+
+$typed = array( 'heading' => 'H', 'save' => 'Two months', 'items' => array( array( 'title' => 'Typed', 'price' => '5', 'period' => 'a month' ) ) );
+$price = static fn( array $data, string $look = 'cards' ): string => (string) preg_replace( '/plans-\d+/', 'plans', $draw( array( 'type' => 'pricing', 'look' => $look, 'key' => 'plans', 'data' => $data ) ) );
+$html  = $price( $typed );
+$ok( str_contains( $html, 'Typed' ) && ! str_contains( $html, 'type="radio"' ), 'typed prices as before, no choice with one price' );
+$ok( $html === $price( array( 'live' => true ) + $typed ), 'live without a source: the typed ones' );
+$where  = array();
+$source = static function ( array $rows, array $at ) use ( &$where ): array {
+	$where = $at;
+	return array(
+		array( 'title' => 'Small <script>1</script>', 'price' => '10', 'period' => 'a month', 'price_year' => '100', 'period_year' => 'a year', 'features' => array( 'One', 'Two' ), 'link' => array( 'url' => 'javascript:1', 'label' => 'x' ), 'unknown' => 1 ),
+		array( 'title' => 'Large', 'price' => '99', 'features' => "Two\nThree", 'best' => true ),
+		array( 'price' => 'no name' ),
+		'not a row',
+	);
+};
+add_filter( 'flx_section_prices', $source, 10, 2 );
+$ok( $html === $price( $typed ), 'a source changes nothing where it is not asked for' );
+foreach ( array( 'cards', 'table' ) as $look ) {
+	$html = $price( array( 'live' => true ) + $typed, $look );
+	$ok( str_contains( $html, 'Small' ) && str_contains( $html, 'Large' ) && ! preg_match( '/Typed|<script|javascript:|no name/', $html ), "live prices replace the typed ones ($look)", $html );
+	$ok( 2 === substr_count( $html, 'type="radio"' ) && 1 === substr_count( $html, 'is-month' ) && 1 === substr_count( $html, 'is-year' ) && str_contains( $html, 'Two months' ), "monthly or yearly; a package with one price keeps it ($look)", $html );
+}
+$ok( array( 'key' => 'plans', 'look' => 'table' ) === $where, 'the source knows which section asks', $where );
+$text = FLXBK_Section_Text::html( (array) FLXBK_Section_Sanitizer::attrs( array( 'type' => 'pricing', 'key' => 'plans', 'data' => array( 'live' => true ) + $typed ) ) );
+$ok( str_contains( $text, 'Large' ) && ! str_contains( $text, 'Typed' ), 'live prices are in the readable text', $text );
+$ok( ! str_contains( $draw( array( 'type' => 'pricing', 'data' => array( 'live' => true ) + $typed ), array( 'preview' => true ) ), 'data-flx-f="title"' ), 'live words are not marked as fields in the editor' );
+remove_filter( 'flx_section_prices', $source, 10 );
 
 /* ---------- Readable text ---------- */
 

@@ -101,6 +101,12 @@ if ( class_exists( 'FLXF_Blocks' ) && ! FLXBK_Section_Sources::forms() ) {
 		)
 	);
 }
+if ( function_exists( 'flxs_save_event' ) && ! flxs_get_events() ) {
+	foreach ( array( array( 'Planting day at the lake', 21, '10:00', 'Lake meadow, north gate', 2000, 640, 0 ), array( 'Winter table for the whole street', 5, '18:30', 'Harbour hall', 0, 0, 1 ), array( 'Course: repairing instead of buying', 60, '', '', 0, 0, null ), array( 'Autumn planting day', -40, '09:30', 'Old quarry', 500, 512, 3 ) ) as $e ) {
+		$made = flxs_save_event( array( 'name' => $e[0], 'event_date' => gmdate( 'Y-m-d', time() + $e[1] * DAY_IN_SECONDS ), 'event_time' => $e[2], 'loc_name' => $e[3], 'loc_map' => '' !== $e[3] ? 'https://www.openstreetmap.org/' : '', 'target' => $e[4], 'base_count' => $e[5], 'image_id' => null === $e[6] ? 0 : $ids[ $e[6] ], 'summary' => 'Bring warm gloves; spades, soup and tea are there. Children are welcome with an adult.', 'create_post' => 1 ) );
+		echo is_wp_error( $made ) ? $made->get_error_message() . "\n" : '';
+	}
+}
 $target = get_page_by_path( 'sections-target' );
 $target = $target ? $target->ID : wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Donate', 'post_name' => 'sections-target' ) );
 $forms  = array_keys( FLXBK_Section_Sources::forms() );

@@ -39,6 +39,7 @@ Dosyalar: motor `plugins/flx-blocks/includes/sections/`, türler `plugins/flx-bl
 | `facts` | Kurum bilgileri | `table`, `cards` | Kurum profili |
 | `people` | Kurul, ekip | `cards`, `list` | |
 | `posts` | Son yazılar | `grid`, `featured`, `list` | Yazılar |
+| `events` | Etkinlikler: tarih, yer, hedef, düğme. Biten etkinlik geçmişe düşer | `cards`, `featured` | Flux Certificates etkinlikleri |
 | `faq` | Soru ve yanıt (FAQ verisi arama motorlarına da gider) | `plain`, `boxed` | |
 | `donate` | Bağış | `cards`, `form`, `quick` | Flux Donate türleri, toplanan tutar |
 | `bank` | Banka hesapları | `card`, `table` | Mağazanın havale hesapları, yoksa kurum profilindeki IBAN |
@@ -52,7 +53,7 @@ Dosyalar: motor `plugins/flx-blocks/includes/sections/`, türler `plugins/flx-bl
 | `form` | Flux Forms formu, yanında başlık | `plain`, `boxed` | Flux Forms |
 | `newsletter` | Kısa bülten kayıt formu | `band`, `box` | Flux Forms |
 | `social` | Sosyal hesaplar | `icons`, `cards` | Kurum profili |
-| `pricing` | İki ile dört paket | `cards`, `table` | |
+| `pricing` | İki ile dört paket; iki fiyat da varsa aylık / yıllık seçimi | `cards`, `table` | İstenirse sitenin fiyat listesi (`flx_section_prices`) |
 | `table` | Satır ve sütun, karşılaştırma | `plain`, `compare` | |
 | `video` | Kendi dosyanız, YouTube, Vimeo | `single`, `grid` | |
 | `notice` | Göze çarpan kısa duyuru | `info`, `warn` | |
@@ -66,6 +67,27 @@ parçalarına konur, dosyaları `themes/fluxwp/sections/` altındadır:
 | `site-header` | Logo, ana menü, arama, hesap, sepet, düğme | `classic`, `center`, `clear` | Ana menü, kurum profili |
 | `topbar` | Üst bölümün üstündeki ince şerit | `info`, `note` | Kurum profili |
 | `site-footer` | Alt bölüm | `columns`, `simple`, `wide` | Menüler, kurum profili |
+
+### Etkinlikler ve canlı fiyatlar
+
+`events`, Flux Certificates etkinliklerini okur: önce yaklaşanlar (en yakını başta), sonra geçmişler (en yenisi başta).
+Günü geçen ya da panelden kapatılan etkinlik geçmiş sayılır: "Geçmiş etkinlik" yazar, düğmesi kalkar. `when` alanı yalnız
+yaklaşanları ya da yalnız geçmişi seçer. Etkinlik yoksa ya da paket kapalıysa bölüm görünmez. Başka bir kaynak
+`flx_section_events` ile eklenir; satırın alanları: `name`, `date` (Y-m-d), `time` (H:i), `closed`, `url`, `image_id`, `summary`,
+`place`, `place_url`, `goal`, `done`, `unit` ("fidan toplandı").
+
+`pricing` bölümünde `live` açıksa paketler `flx_section_prices` filtresinden gelir; filtre yoksa ya da boş dönerse elle
+girilenler görünür. Satırların alanları bölümdekiyle aynıdır (`title`, `text`, `price`, `period`, `price_year`, `period_year`,
+`features`, `link`, `best`, `label`) ve aynı biçimde temizlenir; `features` dizi de olabilir. İkinci değer hangi bölümün sorduğunu söyler:
+
+```php
+add_filter( 'flx_section_prices', static function ( array $rows, array $where ): array {
+	return 'paketler' === $where['key'] ? my_price_rows() : $rows; // $where: key, look
+}, 10, 2 );
+```
+
+Bir pakette `price` ve `price_year` birlikte varsa ziyaretçi aylık ile yıllık arasında seçim yapar (betiksiz çalışır). Tek fiyatlı
+paket seçimden etkilenmez.
 
 Verisi olmayan bölüm (kapalı eklenti, boş liste) sayfada **hiç görünmez**; boş bant kalmaz.
 
@@ -226,7 +248,7 @@ Aksi yazılmadıkça dönen her şey **kaçışlıdır**, doğrudan `echo` edili
 | `video()`, `map()` | Tıklanana kadar başka siteye istek atmaz |
 | `link( 'link', 'sınıf' )`, `link_attrs()`, `buttons( 'link', 'link2' )` | Bağlantılar |
 | `href( 'link' )` | Adres (**kaçışsız**); yayında olmayan sayfa için boş |
-| `facts()`, `profile()`, `accounts()`, `donations()`, `posts()`, `form()`, `crumbs()` | Canlı veri; hangilerinin kaçışsız olduğu metodun açıklamasında |
+| `facts()`, `profile()`, `accounts()`, `events()`, `prices()`, `donations()`, `posts()`, `form()`, `crumbs()` | Canlı veri; hangilerinin kaçışsız olduğu metodun açıklamasında |
 | `paper()` | Başka eklentinin çizdiği form için, koyu tonda da okunan kutunun sınıfları |
 | `uid( 'ad' )` | Sayfada tek olan `id` |
 | `inner()` | İçteki bloklar (`inner => true`) |
@@ -326,7 +348,7 @@ Aynı servis REST'te (`flx-blocks/v1/sections/…`) ve GraphQL'de de var (`GRAPH
 | `flx_section_icons` | İkon seti |
 | `flx_section_tones( $tones, $dark )` | Ton renkleri |
 | `flx_section_classes`, `flx_section_html` | Bölümün sınıfları ve HTML'i |
-| `flx_section_query_args`, `flx_section_bank_accounts`, `flx_section_crumbs` | Canlı veriler |
+| `flx_section_query_args`, `flx_section_bank_accounts`, `flx_section_events`, `flx_section_prices`, `flx_section_crumbs` | Canlı veriler |
 | `flx_section_page_has_h1`, `flx_section_title_in_template` | Başlık düzeyi kararı |
 | `flx_section_inline_limit` | `<head>` içine yazılan CSS sınırı (12 KB) |
 | `flx_sections_patched( $post_id, $ops, $changes )` | Servis sayfayı değiştirdi (eylem) |

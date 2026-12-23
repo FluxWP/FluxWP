@@ -68,6 +68,7 @@ final class FLXBK_Section_Renderer {
 		$context->type        = $clean['type'];
 		$context->look        = $clean['look'];
 		$context->tone        = $clean['tone'];
+		$context->key         = $clean['key'];
 		$context->id          = $args['id'] ?? '';
 		$context->post_id     = $args['post_id'] ?? 0;
 		$context->preview     = ! empty( $args['preview'] );
