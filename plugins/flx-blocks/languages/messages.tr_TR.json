@@ -1400,7 +1400,7 @@
     "Parts": "Kısımlar",
     "Part": "Kısım",
     "Subheading": "Alt başlık",
-    "An empty line starts a new paragraph. Lines starting with \"- \" make a list.": "Boş satır yeni paragraf başlatır. \"- \" ile başlayan satırlar liste olur.",
+    "An empty line starts a new paragraph. Lines starting with \"- \" make a list, lines like \"| a | b |\" a table.": "Boş satır yeni paragraf başlatır. \"- \" ile başlayan satırlar liste, \"| a | b |\" gibi satırlar tablo olur.",
     "Link below the text": "Metnin altındaki bağlantı",
     "Last changed": "Son değişiklik",
     "A date, as visitors should read it.": "Ziyaretçinin okuyacağı biçimde bir tarih.",

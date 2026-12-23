@@ -1308,7 +1308,7 @@
     "Parts": "Parties",
     "Part": "Partie",
     "Subheading": "Sous-titre",
-    "An empty line starts a new paragraph. Lines starting with \"- \" make a list.": "Une ligne vide commence un nouveau paragraphe. Les lignes commençant par \"- \" forment une liste.",
+    "An empty line starts a new paragraph. Lines starting with \"- \" make a list, lines like \"| a | b |\" a table.": "Une ligne vide commence un nouveau paragraphe. Les lignes commençant par \"- \" forment une liste, les lignes comme \"| a | b |\" un tableau.",
     "Link below the text": "Lien sous le texte",
     "Last changed": "Dernière modification",
     "A date, as visitors should read it.": "Une date, telle que les visiteurs doivent la lire.",

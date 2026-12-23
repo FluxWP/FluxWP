@@ -55,7 +55,7 @@ function flxk_core_importers() {
 				if ( ! $id ) {
 					$slug = $item['slug'] ?? $item['key'];
 					$p    = get_page_by_path( (string) $slug, OBJECT, $pt );
-					$id   = $p ? (int) $p->ID : 0;
+					$id   = $p && $pt === $p->post_type ? (int) $p->ID : 0; // WordPress also returns a picture with this slug.
 				}
 				return $id;
 			},

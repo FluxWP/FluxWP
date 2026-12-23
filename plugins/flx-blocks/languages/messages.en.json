@@ -1401,7 +1401,7 @@
     "Parts": "Parts",
     "Part": "Part",
     "Subheading": "Subheading",
-    "An empty line starts a new paragraph. Lines starting with \"- \" make a list.": "An empty line starts a new paragraph. Lines starting with \"- \" make a list.",
+    "An empty line starts a new paragraph. Lines starting with \"- \" make a list, lines like \"| a | b |\" a table.": "An empty line starts a new paragraph. Lines starting with \"- \" make a list, lines like \"| a | b |\" a table.",
     "Link below the text": "Link below the text",
     "Last changed": "Last changed",
     "A date, as visitors should read it.": "A date, as visitors should read it.",

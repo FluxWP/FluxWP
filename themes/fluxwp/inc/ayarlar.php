@@ -153,6 +153,9 @@ add_filter(
 			return $html;
 		}
 		$done = true;
+		if ( str_contains( $p->post_content, 'wp:flx/section' ) && str_contains( $p->post_content, '#cerez-tercihleri' ) ) {
+			return $html; // A page of sections that links to the preferences in its text: no button above its heading.
+		}
 		return '<div class="wp-block-buttons flx-cookie-open flx-cookie-change"><div class="wp-block-button is-style-outline"><a class="wp-block-button__link wp-element-button" href="#cerez-tercihleri">' . esc_html__( 'Change cookie preferences', 'fluxwp' ) . '</a></div></div>' . $html;
 	},
 	9

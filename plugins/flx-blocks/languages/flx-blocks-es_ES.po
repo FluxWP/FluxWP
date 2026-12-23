@@ -3792,8 +3792,8 @@ msgstr "Parte"
 msgid "Subheading"
 msgstr "Subtítulo"
 
-msgid "An empty line starts a new paragraph. Lines starting with \"- \" make a list."
-msgstr "Una línea vacía empieza otro párrafo. Las líneas que empiezan por \"- \" forman una lista."
+msgid "An empty line starts a new paragraph. Lines starting with \"- \" make a list, lines like \"| a | b |\" a table."
+msgstr "Una línea vacía empieza otro párrafo. Las líneas que empiezan por \"- \" forman una lista; las líneas como \"| a | b |\", una tabla."
 
 msgid "Link below the text"
 msgstr "Enlace bajo el texto"

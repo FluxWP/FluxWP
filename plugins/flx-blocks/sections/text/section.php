@@ -38,7 +38,7 @@ return array(
 				'body'  => array(
 					'type'  => 'rich',
 					'label' => __( 'Text', 'flx-blocks' ),
-					'help'  => __( 'An empty line starts a new paragraph. Lines starting with "- " make a list.', 'flx-blocks' ),
+					'help'  => __( 'An empty line starts a new paragraph. Lines starting with "- " make a list, lines like "| a | b |" a table.', 'flx-blocks' ),
 					'max'   => 6000,
 				),
 			),

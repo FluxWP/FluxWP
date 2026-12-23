@@ -1297,7 +1297,7 @@
     "Parts": "Partes",
     "Part": "Parte",
     "Subheading": "Subtítulo",
-    "An empty line starts a new paragraph. Lines starting with \"- \" make a list.": "Uma linha vazia começa um novo parágrafo. Linhas que começam com \"- \" formam uma lista.",
+    "An empty line starts a new paragraph. Lines starting with \"- \" make a list, lines like \"| a | b |\" a table.": "Uma linha vazia começa um novo parágrafo. Linhas que começam com \"- \" formam uma lista; linhas como \"| a | b |\", uma tabela.",
     "Link below the text": "Link abaixo do texto",
     "Last changed": "Última alteração",
     "A date, as visitors should read it.": "Uma data, como o visitante deve ler.",

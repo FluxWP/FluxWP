@@ -4209,8 +4209,8 @@ msgstr "Kısım"
 msgid "Subheading"
 msgstr "Alt başlık"
 
-msgid "An empty line starts a new paragraph. Lines starting with \"- \" make a list."
-msgstr "Boş satır yeni paragraf başlatır. \"- \" ile başlayan satırlar liste olur."
+msgid "An empty line starts a new paragraph. Lines starting with \"- \" make a list, lines like \"| a | b |\" a table."
+msgstr "Boş satır yeni paragraf başlatır. \"- \" ile başlayan satırlar liste, \"| a | b |\" gibi satırlar tablo olur."
 
 msgid "Link below the text"
 msgstr "Metnin altındaki bağlantı"

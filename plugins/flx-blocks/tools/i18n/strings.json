@@ -19526,7 +19526,7 @@
 },
 {
 "ctx": "",
-"id": "An empty line starts a new paragraph. Lines starting with \"- \" make a list.",
+"id": "An empty line starts a new paragraph. Lines starting with \"- \" make a list, lines like \"| a | b |\" a table.",
 "plural": ""
 },
 {

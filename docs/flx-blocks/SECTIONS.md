@@ -188,7 +188,7 @@ sekmesine düşer), `when` (`array( 'look' => array( 'a', 'b' ) )` ya da başka 
 | Tür | Değer | Ayar |
 |---|---|---|
 | `text` | Tek satır düz metin | `max` (160) |
-| `textarea` | Çok satır düz metin. `$s->prose()` ile boş satır paragraf, `- ` liste olur | `max` (600) |
+| `textarea` | Çok satır düz metin. `$s->prose()` ile boş satır paragraf, `- ` liste olur; `prose( 'a', true )` ile her satırı `| a | b |` biçimindeki paragraf tablo olur (ilk satır sütun adları; `text` türü böyle çizer) | `max` (600) |
 | `rich` | Metin; yalnız `strong`, `em`, `a`, `br` | `max` (1200) |
 | `number` | Sayı | `min`, `max` |
 | `toggle` | `true` / `false` | |
