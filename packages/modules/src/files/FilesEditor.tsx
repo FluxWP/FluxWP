@@ -514,10 +514,11 @@ function Pane({ tab, visible, ro, register, onDirty, onCursor, onSave, onFind }:
       el.innerHTML = '';
     };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  // Saved content changed (after a save or a reload): recompute dirty.
+  // Saved content changed (after a save or a reload): the mark follows the tab. A reload sets the text before
+  // the new saved content arrives here, so the editor alone would think the text is unsaved.
   useEffect(() => {
     dirty.current = tab.dirty;
-  }, [tab.dirty]);
+  }, [tab.dirty, tab.saved]);
   useEffect(() => {
     if (visible) setTimeout(() => host.current?.querySelector<HTMLElement>('.CodeMirror, textarea')?.dispatchEvent(new Event('focus')), 0);
   }, [visible]);
