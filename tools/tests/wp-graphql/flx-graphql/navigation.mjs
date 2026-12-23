@@ -433,6 +433,128 @@ async function pageParts(page) {
   assert.deepEqual(asked, ['flx-crm-events'], 'The parts of a page are read once');
 }
 
+// WordPress's own pages run the navigator too: a Flux screen takes their place, Back shows them as they were.
+async function fromWordPress(page) {
+  page.on('pageerror', (error) => exceptions.push(error.message));
+  await page.goto(`${site.origin}/wp-admin/`, { waitUntil: 'load' });
+  await page.waitForFunction(() => window.FlxScreensConfig?.host && history.state?.flxScreen);
+  await page.evaluate(() => {
+    window.testMenu = document.querySelector('#adminmenu');
+    window.testBar = document.querySelector('#wpadminbar');
+    window.testHost = document.querySelector('#dashboard-widgets');
+    window.testTitle = document.title;
+    window.testScreen = '';
+    document.addEventListener('flx-screens:navigate', (event) => { window.testScreen = event.detail.page; });
+  });
+  const dashboard = async () => {
+    await page.waitForFunction(() => window.testHost.isConnected && !document.querySelector('.flx-screen'));
+    assert(await page.locator('#dashboard-widgets').isVisible());
+    assert.equal(await page.locator('html.flx-screen-full, body.flx-screen-page, body.flxa-appmode, body.flxg-page').count(), 0);
+    assert(await page.evaluate(() => window.testMenu.isConnected && document.title === window.testTitle && document.body.classList.contains('index-php')));
+    assert.equal(await page.locator('#adminmenu a[aria-current="page"]').first().getAttribute('href'), 'index.php');
+  };
+  await menu(page, 'flxseo').evaluate((link) => link.click());
+  await expectScreen(page, 'flxseo');
+  assert.equal(await page.evaluate(() => window.testHost.isConnected || document.body.classList.contains('index-php')), false);
+  await page.goBack();
+  await dashboard();
+  await page.goForward();
+  await expectScreen(page, 'flxseo');
+  await page.locator('#adminmenu a[href="index.php"]').first().evaluate((link) => link.click());
+  await dashboard();
+  await menu(page, 'flx-tasks').evaluate((link) => link.click());
+  await expectScreen(page, 'flx-tasks');
+  await page.goBack();
+  await dashboard();
+
+  // Something typed is not thrown away in silence: the page is left with a page load.
+  await page.goto(`${site.origin}/wp-admin/options-general.php`, { waitUntil: 'load' });
+  await page.waitForFunction(() => window.FlxScreensConfig?.host && history.state?.flxScreen);
+  await page.locator('#blogdescription').pressSequentially('x');
+  assert.equal(await page.evaluate(() => window.FlxScreens.go('admin.php?page=flxseo')), false);
+  // Editors are not left in place.
+  await page.goto(`${site.origin}/wp-admin/upload.php`, { waitUntil: 'load' });
+  assert.equal(await page.evaluate(() => typeof window.FlxScreensConfig), 'undefined');
+}
+
+// While the first data of a screen is on its way the old screen stays; no spinner, no skeleton.
+async function noPlaceholders(page) {
+  await openSeo(page);
+  await page.evaluate(() => {
+    window.testPlaceholders = 0;
+    const look = () => {
+      const shown = [...document.querySelectorAll('.flx-screen:not(.is-incoming) :is(.loading, [data-slot="skeleton"])')];
+      if (shown.some((el) => el.getClientRects().length)) window.testPlaceholders++;
+      requestAnimationFrame(look);
+    };
+    requestAnimationFrame(look);
+  });
+  await withPendingContacts(page, async () => {
+    await page.waitForTimeout(1500);
+    assert.equal(await page.evaluate(() => window.testScreen), 'flxseo', 'The old screen stays while the data is pending');
+    assert(await page.locator('.flxseo-app').first().isVisible());
+    assert.equal(await menu(page, 'flx-crm-contacts').getAttribute('aria-current'), 'page', 'The menu answers the click at once');
+  });
+  await expectScreen(page, 'flx-crm-contacts');
+  await page.waitForTimeout(300);
+  assert.equal(await page.evaluate(() => window.testPlaceholders), 0);
+}
+
+// From page to page with a page load: one step, with the menu where it was (Flux Admin).
+async function pageChange(page) {
+  page.on('pageerror', (error) => exceptions.push(error.message));
+  await page.addInitScript(() => {
+    window.addEventListener('pagereveal', (event) => {
+      window.testChange = !!event.viewTransition;
+      window.testComplete = !!document.getElementById('flxa-page-end');
+      event.viewTransition?.finished.then(() => {
+        const screen = document.querySelector('.flx-screen');
+        window.testShown = !screen || !!screen.querySelector(':scope > :not(noscript)');
+      });
+    });
+  });
+  await page.goto(`${site.origin}/wp-admin/upload.php`, { waitUntil: 'load' });
+  assert.equal(await page.locator('#flxa-page-end, link[href$="#flxa-page-end"]').count(), 0, 'A first visit paints as soon as it can');
+  assert.equal(await page.locator('#wp-view-transitions-admin-inline-css').count(), 0);
+  await Promise.all([page.waitForEvent('load'), menu(page, 'flxseo').evaluate((link) => link.click())]);
+  await page.waitForFunction(() => window.testShown !== undefined);
+  assert.deepEqual(await page.evaluate(() => [window.testChange, window.testComplete, window.testShown]), [true, true, true]);
+  assert.equal(await page.locator('html.flxa-hold').count(), 0);
+
+  // A group of the menu that a page has opened stays open on the next page.
+  const open = () => page.evaluate(() => [...document.querySelectorAll('#adminmenu li.flxa-gh:not(.is-closed)')].map((sep) => sep.getAttribute('aria-label')));
+  const before = await open();
+  await page.goto(`${site.origin}/wp-admin/upload.php`, { waitUntil: 'load' });
+  const after = await open();
+  assert.deepEqual(before.filter((name) => !after.includes(name)), []);
+
+  // What the browser may prepare: no actions, no Flux screens, and only pages of WordPress run ahead of a click.
+  const ahead = (href, own = false) => page.evaluate(([to, mine]) => {
+    const hits = (where, a) => {
+      if (where.and) return where.and.every((w) => hits(w, a));
+      if (where.or) return where.or.some((w) => hits(w, a));
+      if (where.not) return !hits(where.not, a);
+      if (where.selector_matches) return a.matches(where.selector_matches);
+      return new URLPattern(where.href_matches, document.baseURI).test(a.href);
+    };
+    const a = document.createElement('a');
+    a.href = to;
+    if (mine) a.setAttribute('data-flx-screen', '');
+    document.querySelector('#adminmenu').append(a);
+    const found = [...document.querySelectorAll('script[type="speculationrules"]')].map((s) => JSON.parse(s.textContent))
+      .flatMap((set) => Object.entries(set).flatMap(([kind, list]) => list.filter((r) => hits(r.where, a)).map((r) => `${kind} ${r.eagerness}`)));
+    a.remove();
+    return found.sort();
+  }, [href, own]);
+  assert.deepEqual(await ahead('edit.php?post_type=page'), ['prerender conservative', 'prerender moderate']);
+  assert.deepEqual(await ahead('admin.php?page=another-plugin'), ['prefetch moderate', 'prerender conservative']);
+  assert.deepEqual(await ahead('post-new.php'), ['prerender conservative']);
+  assert.deepEqual(await ahead('admin.php?page=flxseo', true), []);
+  for (const action of ['plugins.php?action=deactivate&plugin=x&_wpnonce=1', 'admin-post.php?action=x', 'edit.php?bulk_action=trash', '../wp-login.php?action=logout&_wpnonce=1']) {
+    assert.deepEqual(await ahead(action), [], action);
+  }
+}
+
 async function mobile(page) {
   await openSeo(page);
   for (const slug of ['flx-analytics', 'flxseo', 'flx-tasks']) {
@@ -461,7 +583,7 @@ try {
   ]);
   const storageState = await login.context().storageState();
   await login.close();
-  for (const check of [nonceRecovery, desktop, sharedAssets, crmTabs, crmTable, mobile, appRail, pageParts, sidebarResize]) {
+  for (const check of [nonceRecovery, desktop, fromWordPress, noPlaceholders, pageChange, sharedAssets, crmTabs, crmTable, mobile, appRail, pageParts, sidebarResize]) {
     const touch = check === mobile || check === crmTable;
     const viewport = touch ? { width: 390, height: 844 } : { width: 1440, height: 900 };
     const page = await browser.newPage({ storageState, viewport, hasTouch: touch, isMobile: touch, serviceWorkers: 'block' });

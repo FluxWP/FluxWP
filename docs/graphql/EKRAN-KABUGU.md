@@ -37,7 +37,7 @@ Ortak dosyaları devre dışı bırakmak için `flx_admin_screen_shared_bundle` 
 öncelikte boş dizi döndürün. Tüm geçişlerin tam sayfa açılması için
 `flx_admin_screens_navigation` filtresinden `false` döndürün.
 
-Flux Admin'in komut paleti etkinken desteklenen ekranlarda Ctrl+K kısayolunu Flux Admin yönetir.
+Flux Admin'in komut paleti etkinken desteklenen ekranlarda ve gezginin çalıştığı WordPress sayfalarında Ctrl+K kısayolunu Flux Admin yönetir.
 WordPress 6.9 ve sonrasında ikinci bir paletle birlikte blok düzenleyici kodunun otomatik
 yüklenmesi önlenir. Başka bir eklenti bu betikleri doğrudan isteyebilir. WordPress paletine
 özel komutları kullanan siteler `flxa_use_core_command_palette` filtresinden `true` döndürebilir.
@@ -55,7 +55,9 @@ Filtrenin ikinci parametresi etkin ekranın kısa adıdır.
      id = entry + chunks.json md5),
    - menü öğesi 60 ms boyunca işaretlendiğinde, odaklandığında veya dokunulduğunda eksik veriyi
      ve kod parçalarını birlikte ister. Veri tasarrufu açıkken tıklamayı bekler,
-   - yeni ekranı gizli kapta mount eder, boyanınca değiştirir, eskisini unmount eder,
+   - yeni ekranı gizli kapta mount eder, içeriği boyanınca değiştirir, eskisini unmount eder. Veri gelmediyse eski
+     ekran yerinde kalır (en çok 6 sn; menü vurgusu ve üstteki çubuk hemen yanıt verir): tıklayan kişi yükleniyor
+     göstergesi görmez,
    - adres (pushState), başlık, body class, menü vurgusu ve CSS'i günceller; geri / ileri çalışır,
    - `flx-screens:navigate` olayını yayar (`detail.route`). Flux Admin sayfa başlığı bununla güncellenir.
 3. **Ortak sonuç deposu.** `globalThis.__flxGqlStore` (`packages/graphql/src/store.ts`): anahtar
@@ -85,8 +87,32 @@ Filtrenin ikinci parametresi etkin ekranın kısa adıdır.
    import ettiği giriş aynı modüldür (önceden 510 KB giriş iki kez çalışıyordu, iki ayrı depo oluşuyordu).
 8. **Batch.** Aynı tick'te başlayan sorgular tek WPGraphQL batch POST'unda gider (en çok 10). Tek sorgu
    persisted GET kalır.
-9. **Şema parçaları (0.10.0).** İstek yalnız gönderdiği işlemlerin ihtiyaç duyduğu paketlerin şemasını kurar
+9. **Önden hazırlama (0.11.0).** Sayfa boştayken gezgin, tıklanması en olası ekranların kodunu ve ilk verisini sırayla
+   ister: önce bu kullanıcının en çok açtıkları (`localStorage`, haftada yarıya iner), sonra açık menünün komşuları,
+   sonra menünün ilk ekranları; en çok 24 ekran, istek başına en çok 8 sorgu, sürenin en çok yarısı. Veri tasarrufu
+   açıkken, sekme gizliyken ve iki istek boş dönünce durur. Sonuçlar `sessionStorage`'da 20 dakika saklanır (en çok
+   2 MB, kullanıcı + dil anahtarıyla), böylece sayfa yüklemesinden sonra da hazırdır; çıkışta ve giriş sayfasında silinir.
+10. **WordPress'in kendi sayfaları (0.11.0).** Başlangıç, yazı / terim / yorum / kullanıcı / eklenti listeleri, Araçlar ve
+   Ayarlar da gezgini çalıştırır (`FLX_ADMIN_SCREEN_HOSTS`, filtre `flx_admin_screen_host`): oradan bir Flux ekranına
+   sayfa yenilenmeden geçilir. WordPress'in içeriği 5 dakika kenarda tutulur; Geri ya da aynı bağlantı onu aynen geri
+   getirir. Formuna yazılmış sayfa, editörler, medya kitaplığı ve başka eklentilerin sayfaları normal yüklemeyle terk edilir.
+11. **Şema parçaları (0.10.0).** İstek yalnız gönderdiği işlemlerin ihtiyaç duyduğu paketlerin şemasını kurar
    (`includes/kit/parts.php`, KURALLAR.md §8). Ekranın `preload` sorguları da aynı yoldan geçer.
+
+## Tam sayfa geçişleri (Flux Admin 1.26.0)
+
+WordPress'in ve başka eklentilerin sayfaları yine sayfa yüklemesiyle açılır, ama yalnız içerik değişir:
+
+- WordPress 7 sayfa değişiminde bütün pencereyi soldurur ve menü öğelerini tek tek kaydırır
+  (`wp-view-transitions-admin`). Flux Admin bu stili çıkarır; eski sayfa, yenisi tamamlanana kadar ekranda kalır, sonra
+  tek karede yer değiştirirler (`assets/css/admin.css`; `<link rel="expect" href="#flxa-page-end">`, yalnız wp-admin
+  içinden gelindiğinde). Bu özelliği desteklemeyen tarayıcıda (Firefox) sayfa olağan şekilde açılır.
+- Hedef bir Flux ekranıysa eski sayfa, ekran içeriğini boyayana kadar tutulur (`holdOldPage()`, en çok 1,5 sn).
+- Bir sayfanın açtığı menü grubu o sekmede açık kalır, menü sayfadan sayfaya yer değiştirmez.
+- Chrome ve Edge, imleç menü bağlantısında durunca sayfayı hazırlar (`flxa_fast_nav()`, "Hızlı geçiş" ayarı):
+  WordPress'in listeleri ve ayarları tümüyle, başka eklentilerin sayfaları yalnız HTML olarak. İşlem bağlantıları
+  (nonce, `action`, çıkış) ve gezginin yerinde açtığı bağlantılar (`data-flx-screen`) hariçtir. Desende sorgu kısmı için
+  `\\?` gerekir; `*_wpnonce=*` yalnız yola bakar ve hiçbir şeyi hariç tutmaz.
 
 ## Paket kuralları
 
@@ -152,7 +178,8 @@ Yerel test sitesinde Admin, CRM, SEO, Analytics, Speed ve Tasks etkinken
 `node tools/tests/wp-graphql/flx-graphql/navigation.mjs http://127.0.0.1:8890` komutunu çalıştırın.
 Giriş için `WP_ADMIN_USER` ve `WP_ADMIN_PASSWORD` ortam değişkenleri kullanılabilir. Playwright
 mobil menüyü, geri ve ileri geçişlerini, kaydedilmemiş değişiklik uyarısını, ortak dosyaları, Ctrl+K'yı
-ve geciken sorgularda görünen içeriği denetler.
+ve geciken sorgularda görünen içeriği denetler. Başlangıç'tan geçiş ve geri dönüş, yükleniyor göstergesinin hiç
+görünmemesi, tam sayfa geçişinin tek adımda olması ve hazırlama kuralları da buradadır.
 
 Ortak dosya denetimi dosya adlarını okur; sitede `define( 'FLX_PUBLIC_ASSETS', false );` olsun.
 

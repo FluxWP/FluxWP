@@ -80,6 +80,26 @@ flxt_same( '', (string) flxp_settings( 'login_slug', true ), 'settings: bad slug
 $r = flxp_t_op( 'FlxSpeedSettingsSave', array( 'input' => array( 'loginSlug' => 'fluxadmin' ) ), $admin );
 flxt_same( true, $r['data']['flxSpeedSettingsSave']['loginChanged'] ?? null, 'settings: login slug change reported' );
 flxt_same( 'fluxadmin', (string) flxp_settings( 'login_slug', true ), 'settings: login slug stored' );
+
+// Site Kit asks the site itself whether wp-login.php is there: the answer comes from the custom address.
+$asked  = array();
+$answer = static function ( $pre, $args, $url ) use ( &$asked ) {
+	$asked[] = $args['method'] . ' ' . $url;
+	return array( 'headers' => array(), 'body' => '', 'response' => array( 'code' => 200, 'message' => 'OK' ), 'cookies' => array(), 'filename' => null );
+};
+add_filter( 'pre_http_request', $answer, 1, 3 );
+$head = FLXP_Login_URL::probe_request( false, array( 'method' => 'HEAD' ), site_url() . '/wp-login.php' );
+flxt_same( array( array( 'HEAD ' . FLXP_Login_URL::url() ), 200 ), array( $asked, is_array( $head ) ? wp_remote_retrieve_response_code( $head ) : null ), 'login probe: goes to the custom address' );
+flxt_same(
+	array( false, false, 'given' ),
+	array(
+		FLXP_Login_URL::probe_request( false, array( 'method' => 'GET' ), site_url() . '/wp-login.php' ),
+		FLXP_Login_URL::probe_request( false, array( 'method' => 'HEAD' ), 'https://example.org/wp-login.php' ),
+		FLXP_Login_URL::probe_request( 'given', array( 'method' => 'HEAD' ), site_url() . '/wp-login.php' ),
+	),
+	'login probe: other requests are left alone'
+);
+remove_filter( 'pre_http_request', $answer, 1 );
 $r = flxp_t_op( 'FlxSpeedSettingsSave', array( 'input' => array( 'loginSlug' => '' ) ), $admin );
 flxt_same( array( true, true ), array( $r['data']['flxSpeedSettingsSave']['loginChanged'] ?? null, $r['data']['flxSpeedSettingsSave']['loginRemoved'] ?? null ), 'settings: login slug removed' );
 flxp_t_op( 'FlxSpeedSettingsSave', array( 'input' => array( 'sample' => 100, 'record' => true, 'slowMs' => 1000 ) ), $admin );

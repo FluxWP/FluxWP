@@ -64,14 +64,14 @@ add_action(
 	'admin_print_footer_scripts',
 	static function () {
 		$page = flx_admin_screen_current();
-		if ( '' === $page ) {
+		if ( '' === $page && ! flx_admin_screen_host() ) {
 			return;
 		}
 		$done = array(
 			's' => array_values( array_unique( flx_admin_screen_strings( wp_scripts()->done ) ) ),
 			'c' => array_values( array_unique( flx_admin_screen_strings( wp_styles()->done ) ) ),
 		);
-		if ( flx_admin_screen_parts_request() ) {
+		if ( '' !== $page && flx_admin_screen_parts_request() ) {
 			$done['page'] = $page;
 			$done['user'] = get_current_user_id();
 			echo '<script type="application/json" id="flx-screen-parts">' . wp_json_encode( $done, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_SLASHES ) . '</script>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON, < and & hex-escaped.

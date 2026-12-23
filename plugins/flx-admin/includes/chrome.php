@@ -11,6 +11,7 @@ add_filter( 'admin_body_class', 'flxa_body_class', 99 );
 add_action( 'adminmenu', 'flxa_sidebar_blocks' );
 add_action( 'admin_footer', 'flxa_footer' );
 add_action( 'admin_bar_menu', 'flxa_admin_bar', 999 );
+add_action( 'admin_bar_menu', 'flxa_admin_bar_core_palette', 56 ); // Right after wp_admin_bar_command_palette_menu().
 add_filter( 'admin_footer_text', 'flxa_footer_text', 99 );
 add_action( 'wp_ajax_flxa_mode', 'flxa_ajax_mode' );
 add_filter( 'admin_viewport_meta', 'flxa_viewport', 99 );
@@ -72,13 +73,35 @@ function flxa_app_rail() {
  * turns it into a rail (assets/js/admin.js). Without the rail an app page has no panel shell at all and loads as a page.
  */
 function flxa_inline_apps(): bool {
-	return function_exists( 'flx_admin_screen_current' ) && flxa_shell_on() && flxa_setting( 'app_rail' ) && '' !== flx_admin_screen_current();
+	return flxa_shell_on() && flxa_setting( 'app_rail' ) && flxa_navigator();
+}
+
+/** Whether Flux screens open in place from this page (Flux GraphQL): a Flux screen, or WordPress's own dashboard, lists and settings. */
+function flxa_navigator(): bool {
+	if ( function_exists( 'flx_admin_screen_navigator' ) ) {
+		return flx_admin_screen_navigator();
+	}
+	return function_exists( 'flx_admin_screen_current' ) && '' !== flx_admin_screen_current();
 }
 
 /** Page body class of the inbox: its stylesheet is scoped to it and has to be there before the inbox opens in place. */
 function flxa_inline_chat(): bool {
 	return function_exists( 'flxc_screen_enqueue' ) && flxa_inline_apps() && current_user_can( 'flxc_use' )
 		&& '' !== flxa_app_screen_of( 'flx-chat' ) && flx_admin_screen_usable( 'flx-chat' );
+}
+
+/** The panel has its own search button and Ctrl+K: WordPress's button would come and go in the top bar from page to page. */
+function flxa_admin_bar_core_palette( WP_Admin_Bar $bar ): void {
+	if ( flxa_shell_on() && flxa_setting( 'palette' ) ) {
+		$bar->remove_node( 'command-palette' );
+	}
+}
+
+/** Scripts that only add commands to WordPress's own palette (filter `flxa_core_palette_scripts`). */
+function flxa_dequeue_palette_commands(): void {
+	foreach ( (array) apply_filters( 'flxa_core_palette_scripts', array( 'wc-admin-command-palette', 'wc-admin-command-palette-analytics' ) ) as $handle ) {
+		wp_dequeue_script( (string) $handle );
+	}
 }
 
 function flxa_enqueue() {
@@ -109,10 +132,12 @@ function flxa_enqueue() {
 	}
 	// Since WP 6.9, the second Ctrl+K palette also brings the block editor into non-editor pages.
 	// Skip only core's automatic enqueue. Other plugins can still request the registered dependencies.
-	if ( flxa_setting( 'palette' ) && function_exists( 'flx_admin_screen_current' ) && function_exists( 'wp_enqueue_command_palette_assets' ) ) {
+	if ( flxa_setting( 'palette' ) && flxa_navigator() && function_exists( 'wp_enqueue_command_palette_assets' ) ) {
 		$page = flx_admin_screen_current();
-		if ( '' !== $page && ( '' === flxa_app_screen() || $inline ) && ! apply_filters( 'flxa_use_core_command_palette', false, $page ) ) {
+		if ( ( '' === flxa_app_screen() || $inline ) && ! apply_filters( 'flxa_use_core_command_palette', false, $page ) ) {
 			remove_action( 'admin_enqueue_scripts', 'wp_enqueue_command_palette_assets' );
+			// WooCommerce's commands for that palette: without it they do nothing, but bring the block editor along too.
+			add_action( 'admin_enqueue_scripts', 'flxa_dequeue_palette_commands', PHP_INT_MAX );
 		}
 	}
 	wp_enqueue_style( 'flxa-tokens', FLXA_URL . 'assets/css/tokens.css', array(), FLXA_VERSION );
@@ -347,7 +372,7 @@ function flxa_sidebar_blocks() {
 	<li class="flxa-side-foot">
 		<div class="flxa-user">
 			<a class="flxa-user-link" href="<?php echo esc_url( admin_url( 'profile.php' ) ); ?>">
-				<?php echo get_avatar( $user->ID, 64, '', '', array( 'class' => 'flxa-avatar' ) ); ?>
+				<?php echo get_avatar( $user->ID, 64, '', '', array( 'class' => 'flxa-avatar', 'decoding' => 'sync', 'fetchpriority' => 'high' ) ); ?>
 				<span class="flxa-user-text"><strong><?php echo esc_html( $user->display_name ); ?></strong><small><?php echo esc_html( flxa_user_role_label( $user ) ); ?></small></span>
 			</a>
 			<a class="flxa-icon-btn flxa-logout-btn" href="<?php echo esc_url( wp_logout_url() ); ?>" title="<?php esc_attr_e( 'Log out', 'flx-admin' ); ?>" aria-label="<?php esc_attr_e( 'Log out', 'flx-admin' ); ?>"><?php echo flxa_icon( 'logout', 17 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
@@ -372,10 +397,11 @@ function flxa_menu_early_paint() {
 	 */
 	?>
 	<script>(function(d){var G=<?php echo wp_json_encode( (object) $g ); ?>,CH=<?php echo wp_json_encode( flxa_icon( 'chevron', 16 ) ); ?>,c={};try{c=JSON.parse(localStorage.getItem('flxa-gc')||'null')||{};}catch(e){}
+	var O={};try{O=JSON.parse(sessionStorage.getItem('flxa-go')||'{}')||{};}catch(e){}
 	var F=innerWidth>782&&(d.body.classList.contains('folded')||(d.body.classList.contains('auto-fold')&&innerWidth<=960));
 	function cur(n){return n.classList.contains('current')||n.classList.contains('wp-has-current-submenu');}
 	function sp(cl,h){var x=d.createElement('span');x.className=cl;x.innerHTML=h;return x;}
-	Object.keys(G).forEach(function(id){var s=d.getElementById(id);if(!s)return;var k=G[id][0],cl=k in c?!!c[k]:!!G[id][1],it=[],hc=false,n=s.nextElementSibling;
+	Object.keys(G).forEach(function(id){var s=d.getElementById(id);if(!s)return;var k=G[id][0],cl=k in c?!!c[k]:!!G[id][1]&&!O[k],it=[],hc=false,n=s.nextElementSibling;
 		while(n&&!n.classList.contains('flxa-group')&&!n.classList.contains('flxa-side-foot')&&!n.classList.contains('flxa-side-edit')&&n.id!=='collapse-menu'){if(n.classList.contains('menu-top')){if(cur(n)){hc=true;if(c[k]!==2)cl=false;}it.push(n);}n=n.nextElementSibling;}
 		if(G[id][2]&&!s.querySelector('.flxa-gchev')){s.classList.add('flxa-gh');s.appendChild(sp('flxa-gcount',''));s.appendChild(sp('flxa-gchev',CH));s.appendChild(sp('flxa-gmore',G[id][3]));}
 		s.classList.toggle('has-current',hc);

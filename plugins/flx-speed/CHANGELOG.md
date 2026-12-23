@@ -1,5 +1,9 @@
 # Değişiklikler
 
+## 0.13.1
+
+- Site Kit'in "giriş sayfanız beklenen konumda erişilebilir değil" uyarısı, siteyi bir CDN (Hostinger CDN gibi) üzerinden yayımlayanlarda da çıkmaz. CDN, Site Kit'in yoklamasını başka türde bir isteğe çeviriyor, 0.12.3'teki istisna bu yüzden işlemiyordu. Artık yoklama doğrudan özel giriş adresine yapılır; `wp-login.php` herkese kapalı kalır.
+
 ## 0.13.0
 
 - Özet, kayıtlar, sunucu, veritabanı, cron, PageSpeed, önbellek ve ayarlar panelin yeni ortak görünümünde. Ölçümler iyi, orta ve kötü durumuna göre renklenir; değer ve yazı her zaman yanındadır.

@@ -48,6 +48,10 @@ jobs:
       - name: Admin functions are loaded where they are called
         if: matrix.config == 'legacy'
         run: php tools/tests/admin-functions.php
+      # A hook whose method is gone stops the page that fires it; PHPStan does not look into add_action().
+      - name: Hooks name a method or function that exists
+        if: matrix.config == 'legacy'
+        run: php tools/tests/hook-callbacks.php
       - name: Install PHPStan
         working-directory: tools/phpstan
         run: composer install --no-interaction --no-progress
