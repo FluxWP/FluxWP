@@ -57,7 +57,7 @@ it('gives the calendar of a field in a window clicks, focus and its own Esc', as
   await press('ArrowRight');
   expect((document.activeElement as HTMLElement).dataset.day).toBe('2026-12-11');
   await click(find('[data-day="2026-12-17"]'));
-  await click(find('.flx-dp-act.is-main'));
+  await click(find('.flx-cal__acts > :last-child'));
   expect(find('output').textContent).toBe('2026-12-17 a');
   expect(find('[data-flx-layer]')).toBeNull();
 

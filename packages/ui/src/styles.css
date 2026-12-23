@@ -1,6 +1,6 @@
 /* @fluxwp/ui: ortak stiller. Panelde düz, WP admin gömmesinde .flux-root önekiyle derlenir. */
-/* Ortak tarih seçici: tek kaynak flx-brand (DatePicker.tsx aynı sınıfları basar). */
-@import "../../../tools/brand/flx-brand/date/date.css";
+/* Ortak tarih seçici (DatePicker.tsx). */
+@import "./date-picker.css";
 /* Ortak liste filtre çubuğu + sayfalama: tek kaynak flx-admin list.css (List.tsx aynı sınıfları basar). */
 @import "../../../plugins/flx-admin/assets/css/list.css";
 /* Ortak aranabilir açılır liste (Select.tsx). */
@@ -419,16 +419,6 @@ input:is([type=checkbox],[type=radio])[type=checkbox][role=switch][aria-invalid=
 .chk__text{flex:1 1 auto;min-width:0;padding-top:2px}
 .chk__text small{display:block;margin-top:2px;font-size:.86em;color:var(--flux-text-muted)}
 .chk__msg{margin:6px 0 0;margin-inline-start:calc(var(--flux-check-size,20px) + 10px);color:var(--flux-danger);font-size:var(--flux-font-sm);font-weight:700}
-
-/* tarih seçici: React ekranlarında renkler --flux-* belirteçlerinden (koyu renkler date.css'te) */
-.flx-dp:not([data-theme=dark]),.flx-dp-shade:not([data-theme=dark]){--flx-dp-bg:var(--flux-surface,#fff);--flx-dp-ink:var(--flux-text,#0F172A);--flx-dp-muted:var(--flux-text-muted,#64748B);--flx-dp-line:var(--flux-border,#E2E6EC);--flx-dp-p:var(--flux-primary,#1F2937);--flx-dp-on:var(--flux-primary-contrast,#fff);--flx-dp-hov:var(--flux-hover,#F1F3F5);--flx-dp-tint:var(--flux-hover,#F1F3F5)}
-.flx-dp{--flx-dp-font:var(--flux-font-family,inherit)}
-.flx-dt{min-height:40px;border:1px solid var(--flux-border);border-radius:var(--flux-radius-md);background:var(--flux-bg);color:var(--flux-text);font-size:var(--flux-font-md);font-weight:400}
-.flx-dt:hover:not(:disabled){border-color:color-mix(in srgb,var(--flux-primary) 40%,var(--flux-border))}
-.flx-dt:focus-visible,.flx-dt.is-open{outline:none;border-color:var(--flux-focus);box-shadow:0 0 0 1px var(--flux-focus)}
-.flx-dt.is-empty .flx-dt__val{color:var(--flux-text-muted);opacity:1}
-.flx-dt:disabled{opacity:.6;cursor:default}
-.flx-dt .flx-dt__ico{opacity:.85}
 
 /* Ortak ekran kabuğu (Screen) ve sekmeler (Tabs): tüm modül ekranları aynı başlık, sekme, boşluk ve genişliği kullanır.
    Kenar boşlukları safe area'ya uyar; içerik taşarsa sayfa değil yalnız ilgili tablo/sekme kayar. */
