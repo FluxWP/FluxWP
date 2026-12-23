@@ -178,7 +178,7 @@ export function ReportsTab({ t, lang, num, q, adminUrl }: TabProps) {
           <DataTable<Product>
             id="flxcm-report-products"
             label={t('Products')}
-            header={<h2 className="flxcm-head">{t('Products')}</h2>}
+            header={<h2 className="flxpt-head">{t('Products')}</h2>}
             rows={productRows}
             rowId={(p) => String(p.productId || p.name)}
             columns={columns}

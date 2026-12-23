@@ -263,13 +263,14 @@ export function FormSheet({ title, text, busy, size = 'md', className, footer, o
   );
 }
 
-/** Asks before something is deleted, refunded, voided or ended. */
-export function ConfirmDialog({ title, text, cancel, action, icon: Icon, busy, disabled, error, onConfirm, onClose, children }: {
+/** Asks before something is deleted, refunded, voided or ended; `safe` for a step that takes nothing away. */
+export function ConfirmDialog({ title, text, cancel, action, icon: Icon, safe, busy, disabled, error, onConfirm, onClose, children }: {
   title: string;
   text?: ReactNode;
   cancel: string;
   action: string;
   icon?: LucideIcon;
+  safe?: boolean;
   busy?: boolean;
   disabled?: boolean;
   error?: string;
@@ -288,7 +289,7 @@ export function ConfirmDialog({ title, text, cancel, action, icon: Icon, busy, d
           <Button type="button" variant="outline" disabled={busy} onClick={onClose}>
             {cancel}
           </Button>
-          <Button type="button" variant="destructive" disabled={busy || disabled} onClick={onConfirm}>
+          <Button type="button" variant={safe ? 'default' : 'destructive'} disabled={busy || disabled} onClick={onConfirm}>
             {Icon && <Icon aria-hidden="true" />}
             {action}
           </Button>

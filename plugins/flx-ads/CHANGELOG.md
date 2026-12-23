@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.11.0
+
+- Reklam ekranlarının 12 sayfası da panelin ortak ReUI bileşenleriyle yeniden kuruldu. Tablolarda sütunlar gizlenir, sıralanır ve genişletilir, telefonda satırlar karta dönüşür; formlar, bildirimler ve onay pencereleri diğer modüllerle aynı.
+- Sayfalar üstteki sekmelerle değişir; sayfa yenilenmez, geri tuşu çalışır. Açılan kampanyanın ve Stüdyo taslağının kendi adresi var.
+- Süzgeç uygulanınca sayfa boşalmaz, yeni sayılar gelene kadar eskiler durur.
+- Ayarlarda ve Stüdyo taslağında kaydedilmemiş değişiklik varken "Geri al" çıkar ve sayfadan ayrılmadan önce sorulur. Elle girilen harcama silinmeden önce onay istenir.
+- **Düzeltme:** kampanya, reklam seti ve reklamların durumu (Yayında, Duraklatıldı, Reddedildi) artık renkli; hepsi gri görünüyordu.
+- **Düzeltme:** Stüdyo'da ilk kez kaydedilen taslak Meta'ya gönderilince ekran bunu hemen gösterir.
+
 ## 0.10.8
 
 - Ekranlar panelin renklerini birebir kullanıyor: düğme, menü, sekme ve satırların üzerinde, basılı, seçili ve odak halleri her yerde aynı. Koyu temada kart ve alanlar çevresiyle aynı tonda; telefonda açılır menüler alttan tam genişlikte açılır.

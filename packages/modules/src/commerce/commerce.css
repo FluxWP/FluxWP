@@ -7,7 +7,6 @@
 .flxcm-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:16px}
 .flxcm-grid>.is-wide{grid-column:span 2}
 .flxcm-app .flxcm-grid .flx-data{margin:0}
-.flxcm-app .flxcm-head{font-size:15px;font-weight:600}
 /* Shares of a total */
 .flxcm-app :is(.flxcm-bars,.flxcm-list,.flxcm-timeline){padding:0;list-style:none}
 .flxcm-bars{display:grid;gap:14px}

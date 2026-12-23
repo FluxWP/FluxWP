@@ -1,25 +1,37 @@
-// Shared pieces of the Ad conversions screen: environment (translator, notices, confirm), mutation helper,
-// KPI cards, tables and the report filter.
+// Shared pieces of the Ad conversions screen: what every page gets (texts, numbers, notices, questions), the mutation
+// helper, the filter of the report pages and the ad networks. Cards, dialogs and notes are in ../parts.
 import { createContext, useContext, useState, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
+import { Trash2 } from 'lucide-react';
 import type { FlxOperation } from '@fluxwp/graphql';
 import { flxQueryKey, useFlxMutation, useGraphQL } from '@fluxwp/graphql/react';
 import type { FlxAdsContextFragment, FlxAdsFilterInput } from '@fluxwp/graphql/types';
-import type { Translate } from './i18n';
 import { DatePicker } from '@fluxwp/ui';
+import { Button, Field, SelectField, SelectOption } from '@fluxwp/ui/reui';
+import { Note, StatusBadge, type Tone } from '../parts';
+import type { translator } from './i18n';
 
-export type Tn = (single: string, plural: string, n: number, ...args: (string | number)[]) => string;
+export interface Question {
+  text: string;
+  /** Title and button of the question. */
+  ok: string;
+  danger?: boolean;
+  run: () => void;
+}
 
-export interface Env {
-  t: Translate;
-  tn: Tn;
+export interface Env extends ReturnType<typeof translator> {
   locale: string;
+  /** Number in the screen language. */
+  num: (n: number, digits?: number) => string;
+  /** Return on ad spend: "3.2x". */
+  roas: (v: number | null | undefined) => string;
   ctx: FlxAdsContextFragment;
-  notify: (kind: 'success' | 'error' | 'info', text: string) => void;
+  /** Query of the address: what another page asked for. */
+  q: URLSearchParams;
+  notify: (kind: 'ok' | 'bad', text: string) => void;
   fail: (e: unknown) => void;
-  ask: (c: { text: string; ok: string; danger?: boolean; run: () => void }) => void;
-  go: (tab: string, params?: Record<string, string>) => void;
-  params: Record<string, string>;
+  ask: (q: Question) => void;
+  go: (path: string) => void;
 }
 
 export const EnvContext = createContext<Env | null>(null);
@@ -30,8 +42,7 @@ export function useEnv(): Env {
   return e;
 }
 
-export type Money = { amount: number; currency: string; formatted: string };
-export type Payload = { errors: ReadonlyArray<{ message: string }> } | null | undefined;
+type Payload = { errors: ReadonlyArray<{ message: string }> } | null | undefined;
 
 /** One write: payload errors become a notice, success a notice and a refresh of the listed queries. */
 export function useAct<R, V>(
@@ -48,8 +59,8 @@ export function useAct<R, V>(
     onSuccess: (r) => {
       const p = pick(r);
       if (!p) return env.fail(null);
-      if (p.errors.length) return env.notify('error', p.errors.map((e) => e.message).join(' '));
-      env.notify('success', typeof done === 'function' ? done(r) : done);
+      if (p.errors.length) return env.notify('bad', p.errors.map((e) => e.message).join(' '));
+      env.notify('ok', typeof done === 'function' ? done(r) : done);
       for (const o of refresh) void qc.invalidateQueries({ queryKey: flxQueryKey(scope, o) });
       after?.(r);
     },
@@ -57,76 +68,71 @@ export function useAct<R, V>(
   });
 }
 
-export function Kpi({ label, value, hint }: { label: string; value: string; hint?: string }) {
+/** Error state of a query. */
+export function Failed({ q, t }: { q: { error: Error | null; refetch?: () => unknown }; t: Env['t'] }) {
   return (
-    <div className="flxads-kpi">
-      <span>{label}</span>
-      <strong>{value}</strong>
-      {hint ? <small>{hint}</small> : null}
-    </div>
+    <Note kind="bad">
+      <div className="flxpt-row">
+        {q.error?.message || t('The action could not be completed.')}
+        {q.refetch && (
+          <Button type="button" variant="outline" size="sm" onClick={() => void q.refetch?.()}>
+            {t('Try again')}
+          </Button>
+        )}
+      </div>
+    </Note>
   );
 }
 
-export const Dot = ({ ch }: { ch: string }) => <span className={'flxads-dot flxads-dot--' + (ch || 'none')} />;
-
-export const Muted = ({ children }: { children: ReactNode }) => <span className="flxads-muted">{children}</span>;
-
-/** "3,2x" */
-export function roas(v: number | null | undefined, locale: string): string {
-  if (v === null || v === undefined) return '—';
-  return v.toLocaleString(locale, { maximumFractionDigits: v < 10 ? 1 : 0, minimumFractionDigits: v < 10 ? 1 : 0 }) + 'x';
-}
-
-export const Roas = ({ v, level }: { v: number | null | undefined; level: string }) => {
-  const { locale } = useEnv();
-  return <span className={'flxads-roas flxads-roas--' + level}>{roas(v, locale)}</span>;
-};
-
-export const num = (n: number, locale: string, digits = 0) => n.toLocaleString(locale, { maximumFractionDigits: digits, minimumFractionDigits: digits });
-
-/** Tone of a pill: ok → sent, bad → failed, warn → pending . */
-export const Pill = ({ tone, children }: { tone: string; children: ReactNode }) => (
-  <span className={'flxads-pill flxads-pill--' + ({ ok: 'sent', bad: 'failed', warn: 'pending', off: '' } as Record<string, string>)[tone]}>{children}</span>
-);
-
-export function Card({ children, pad }: { children: ReactNode; pad?: boolean }) {
-  return <section className={'flxads-card' + (pad ? ' flxads-pad' : '')}>{children}</section>;
-}
-
-export const Notice = ({ kind, children }: { kind: 'ok' | 'bad'; children: ReactNode }) => <p className={'flxads-test flxads-test--' + kind}>{children}</p>;
-
-export function Btn({ children, onClick, primary, small, danger, disabled, type = 'button' }: { children: ReactNode; onClick?: () => void; primary?: boolean; small?: boolean; danger?: boolean; disabled?: boolean; type?: 'button' | 'submit' }) {
+/** Something this page needs is not set up yet. */
+export function SetupNote({ children }: { children: ReactNode }) {
+  const { t, ctx, go } = useEnv();
   return (
-    <button type={type} className={'flxads-btn' + (primary ? ' is-primary' : '') + (small ? ' is-small' : '') + (danger ? ' is-danger' : '')} onClick={onClick} disabled={disabled}>
-      {children}
-    </button>
+    <Note kind="warn">
+      <div className="flxpt-stack">
+        <p>{children}</p>
+        {ctx.canManage && (
+          <div>
+            <Button type="button" variant="outline" size="sm" onClick={() => go('settings')}>
+              {t('Settings')}
+            </Button>
+          </div>
+        )}
+      </div>
+    </Note>
   );
 }
 
-/** Table cell with the column name for the stacked mobile layout. */
-export const Td = ({ l, num: n, children, className }: { l?: string; num?: boolean; children?: ReactNode; className?: string }) => (
-  <td data-label={l} className={(n ? 'num ' : '') + (className ?? '')}>
-    {children}
-  </td>
+/** A name with the colour of its ad network. */
+export const Channel = ({ ch, children }: { ch: string; children: ReactNode }) => (
+  <span className="flxads-channel">
+    <i className={'flxads-dot is-' + (ch || 'none')} aria-hidden="true" />
+    <span className="flxpt-cell">{children}</span>
+  </span>
 );
 
-export const Empty = ({ cols, children }: { cols: number; children: ReactNode }) => (
-  <tr>
-    <td colSpan={cols} className="flxads-empty">
-      {children}
-    </td>
-  </tr>
-);
+export const Dash = ({ children = '—' }: { children?: ReactNode }) => <span className="flxpt-muted">{children}</span>;
 
-export const Field = ({ label, children, hint, className }: { label: string; children: ReactNode; hint?: string; className?: string }) => (
-  <label className={'flxads-field ' + (className ?? '')}>
-    <span>{label}</span>
-    {children}
-    {hint ? <small>{hint}</small> : null}
-  </label>
-);
+const LEVELS: Record<string, Tone> = { good: 'ok', mid: 'warn', bad: 'bad' };
+export function Roas({ v, level }: { v: number | null | undefined; level: string }) {
+  const { roas } = useEnv();
+  return v == null ? <Dash /> : <StatusBadge tone={LEVELS[level]}>{roas(v)}</StatusBadge>;
+}
 
-/** Report filter state. `kind` and `by` are the filter bar's fields. */
+/** Tones as the server names them: ok, warn, bad, or the state of a sending (sent, pending, failed). */
+const TONES: Record<string, Tone> = { ok: 'ok', good: 'ok', sent: 'ok', warn: 'warn', pending: 'warn', bad: 'bad', failed: 'bad', info: 'info' };
+export const toneOf = (name: string): Tone | undefined => TONES[name];
+
+export function DeleteButton({ name, disabled, onClick }: { name: string; disabled?: boolean; onClick: () => void }) {
+  const { t } = useEnv();
+  return (
+    <Button type="button" variant="ghost" size="icon-sm" disabled={disabled} title={t('Delete')} aria-label={t('Delete') + ' · ' + name} onClick={onClick}>
+      <Trash2 aria-hidden="true" />
+    </Button>
+  );
+}
+
+/** Report filter; `kind` and `by` are the fields "Show" and "Group by". */
 export interface Filter {
   range: string;
   from: string;
@@ -145,92 +151,89 @@ export const toVars = (f: Filter): FlxAdsFilterInput => ({
   channel: f.channel || undefined,
 });
 
-export function useFilter(init: Partial<Filter>) {
+/** The bar edits a draft; the report follows once it is applied. */
+export function useFilter(init: Partial<Filter> = {}) {
   const [draft, setDraft] = useState<Filter>({ range: '30', from: '', to: '', kind: 'all', by: 'channel', channel: '', ...init });
   const [applied, setApplied] = useState<Filter>(draft);
-  return { draft, setDraft, applied, setApplied, patch: (p: Partial<Filter>) => setDraft((d) => ({ ...d, ...p })) };
+  return {
+    draft,
+    applied,
+    patch: (p: Partial<Filter>) => setDraft((d) => ({ ...d, ...p })),
+    apply: () => setApplied(draft),
+    /** Changes the report at once, without the bar. */
+    jump: (p: Partial<Filter>) => {
+      setDraft({ ...applied, ...p });
+      setApplied({ ...applied, ...p });
+    },
+  };
 }
 
-/** Period / show / group-by bar of the report-like tabs. */
-export function FilterBar({
-  f,
-  dims,
-  ranges,
-  periodLabel,
-  from,
-  to,
-  showKind = true,
-}: {
+/** Period / show / group-by bar of the report-like pages. */
+export function FilterBar({ f, dims, ranges, periodLabel, from, to, showKind = true }: {
   f: ReturnType<typeof useFilter>;
   dims?: ReadonlyArray<{ key: string; label: string }>;
-  ranges: ReadonlyArray<string>;
+  ranges: ReadonlyArray<'7' | '30' | '90' | '365' | 'custom'>;
   periodLabel?: string;
   from: string;
   to: string;
   showKind?: boolean;
 }) {
   const { t } = useEnv();
-  const names: Record<string, string> = {
-    '7': t('Last 7 days'),
-    '30': t('Last 30 days'),
-    '90': t('Last 90 days'),
-    '365': t('Last 12 months'),
-    custom: t('Custom'),
-  };
+  const names = { '7': t('Last 7 days'), '30': t('Last 30 days'), '90': t('Last 90 days'), '365': t('Last 12 months'), custom: t('Custom') };
   const d = f.draft;
   return (
     <form
       className="flxads-filters"
       onSubmit={(e) => {
         e.preventDefault();
-        f.setApplied({ ...d });
+        f.apply();
       }}
     >
-      <label>
-        <span>{periodLabel ?? t('Period')}</span>
-        <select value={d.range} onChange={(e) => f.patch({ range: e.target.value, from: d.from || from, to: d.to || to })}>
+      <Field label={periodLabel ?? t('Period')}>
+        <SelectField value={d.range} onValueChange={(range) => f.patch({ range, from: d.from || from, to: d.to || to })}>
           {ranges.map((k) => (
-            <option key={k} value={k}>
+            <SelectOption key={k} value={k}>
               {names[k]}
-            </option>
+            </SelectOption>
           ))}
-        </select>
-      </label>
+        </SelectField>
+      </Field>
       {d.range === 'custom' && (
         <>
-          <label>
-            <span>{t('From')}</span>
+          <Field label={t('From')}>
             <DatePicker value={d.from || from} onChange={(v) => f.patch({ from: v })} />
-          </label>
-          <label>
-            <span>{t('To')}</span>
+          </Field>
+          <Field label={t('To')}>
             <DatePicker value={d.to || to} onChange={(v) => f.patch({ to: v })} />
-          </label>
+          </Field>
         </>
       )}
       {showKind && (
-        <label>
-          <span>{t('Show')}</span>
-          <select value={d.kind} onChange={(e) => f.patch({ kind: e.target.value })}>
-            <option value="all">{t('Donations and orders')}</option>
-            <option value="donations">{t('Donations')}</option>
-            <option value="orders">{t('Shop orders')}</option>
-          </select>
-        </label>
+        <Field label={t('Show')}>
+          <SelectField value={d.kind} onValueChange={(kind) => f.patch({ kind })}>
+            <SelectOption value="all">{t('Donations and orders')}</SelectOption>
+            <SelectOption value="donations">{t('Donations')}</SelectOption>
+            <SelectOption value="orders">{t('Shop orders')}</SelectOption>
+          </SelectField>
+        </Field>
       )}
       {dims && (
-        <label>
-          <span>{t('Group by')}</span>
-          <select value={d.by} onChange={(e) => f.patch({ by: e.target.value })}>
+        <Field label={t('Group by')}>
+          <SelectField value={d.by} onValueChange={(by) => f.patch({ by })}>
             {dims.map((o) => (
-              <option key={o.key} value={o.key}>
+              <SelectOption key={o.key} value={o.key}>
                 {o.label}
-              </option>
+              </SelectOption>
             ))}
-          </select>
-        </label>
+          </SelectField>
+        </Field>
       )}
-      <Btn type="submit">{t('Apply')}</Btn>
+      <Button type="submit" variant="outline">
+        {t('Apply')}
+      </Button>
     </form>
   );
 }
+
+/** Opens Studio with the brief and the dates of a season filled in. */
+export const draftPath = (o: { brief: string; start: string; end: string }) => 'studio?' + new URLSearchParams({ brief: o.brief, start: o.start, end: o.end }).toString();

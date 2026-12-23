@@ -23,12 +23,15 @@
 .flxpt-row>.is-last{margin-inline-start:auto}
 .flxpt-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:14px 18px;align-items:start}
 .flxpt-fields>.is-wide{grid-column:1/-1}
+.flxpt-app .flxpt-fields :is(.flx-dt-wrap,.flx-dt){width:100%}
+.flxpt-app .flxpt-fields .flx-dt__val{flex:1;text-align:start}
 .flxpt-group{display:grid;gap:12px;padding-top:16px;border-top:1px solid var(--flux-border)}
 .flxpt-group:first-of-type{padding-top:0;border-top:0}
 .flxpt-group>h3{display:flex;align-items:center;gap:8px;color:var(--flux-text);font-size:14px;font-weight:600}
 .flxpt-group>h3>svg{color:var(--flux-text-muted)}
 .flxpt-empty{padding-block:20px}
 .flxpt-app .cn-card .flxpt-title{display:flex;align-items:center;gap:8px}
+.flxpt-app .flxpt-head{font-size:15px;font-weight:600}
 .flxpt-title>svg{flex:none;color:var(--flux-text-muted)}
 .flxpt-person{display:flex;align-items:flex-start;gap:10px;min-width:0}
 .flxpt-app .cn-button.flxpt-link{justify-content:flex-start;color:var(--flux-text);font-weight:600;text-align:start;white-space:normal}

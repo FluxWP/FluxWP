@@ -1096,5 +1096,10 @@
  "Writing…": "Yazılıyor…",
  "The campaign is in Meta, paused. Turn it on under Campaigns when you are ready.": "Kampanya Meta'da, duraklatılmış durumda. Hazır olunca Kampanyalar'dan aç.",
  "Date saved.": "Tarih kaydedildi.",
- "Date deleted.": "Tarih silindi."
+ "Date deleted.": "Tarih silindi.",
+ "Saving…": "Kaydediliyor…",
+ "Unsaved changes": "Kaydedilmemiş değişiklikler",
+ "Actions": "İşlemler",
+ "Choose an ad": "Reklam seçin",
+ "Delete this spend? The report no longer counts it.": "Bu harcama silinsin mi? Rapor artık bunu saymaz."
 }
