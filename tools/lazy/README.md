@@ -64,5 +64,7 @@ do_action( 'flx_lazy_load', 'flx_ai_tools' );
 
 - `class_exists( 'X', false )` and `get_declared_classes()` see only what has been loaded. Use `class_exists( 'X' )`.
 - A class whose parent belongs to another plugin (WooCommerce, Action Scheduler) stays out of the map.
-- A file of the map that is not there is skipped. During an update the old version is loaded in full before its files are replaced (`upgrader_pre_install`), so old and new code do not mix in one request.
+- A file of the map that is not there is skipped. During an update the old version is loaded in full before its files are replaced (`upgrader_pre_install`; Flux Backup does the same before it restores files), so old and new code do not mix in one request.
+- Another request that runs at that moment can still meet the new files. WooCommerce checkout and payment returns (`woocommerce_api_*`) therefore load everything at their start. A new endpoint that takes money and does not go through them calls `do_action( 'flx_lazy_load' )` first.
+- WP-CLI and a server cron cannot clear the web server's OPcache. The first web request after an update does it (top of `flx-autoload.php`, option `flx_opcache_seen`).
 - `uninstall.php` runs without the plugin's main file: it requires what it needs itself.

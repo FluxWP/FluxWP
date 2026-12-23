@@ -12,6 +12,24 @@ defined( 'ABSPATH' ) || exit;
 ( static function () {
 	$dir = dirname( __DIR__ ) . '/';
 
+	// The first web request after an update. WordPress drops the old files from OPcache, but WP-CLI and a server cron cannot reach the
+	// web server's OPcache: it would run old copies together with new files until it looks at each of them again.
+	if ( 'cli' !== PHP_SAPI && function_exists( 'opcache_invalidate' ) && function_exists( 'get_option' ) ) {
+		$written = (int) filectime( __FILE__ );
+		if ( $written > time() - 600 ) {
+			$seen = (array) get_option( 'flx_opcache_seen', array() );
+			if ( ( $seen['flx-admin'] ?? 0 ) !== $written ) {
+				$seen['flx-admin'] = $written;
+				update_option( 'flx_opcache_seen', $seen, true );
+				foreach ( new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $dir, FilesystemIterator::SKIP_DOTS ) ) as $item ) {
+					if ( 'php' === $item->getExtension() ) {
+						@opcache_invalidate( $item->getPathname(), true ); // phpcs:ignore WordPress.PHP.NoSilencedErrors -- a host may restrict the OPcache functions.
+					}
+				}
+			}
+		}
+	}
+
 	/** @var array<string,string> $classes Class (lower case) => file. */
 	$classes = array(
 		'flxa_caps_service' => 'includes/services/class-flxa-caps-service.php',
@@ -92,7 +110,7 @@ defined( 'ABSPATH' ) || exit;
 		'login_head' => array( 'includes/pwa.php', 'includes/favicon.php' ),
 		'login_headertext' => array( 'includes/login.php' ),
 		'login_headerurl' => array( 'includes/login.php' ),
-		'login_redirect' => array( 'modules/roles/includes/access.php', 'modules/roles/includes/account.php' ),
+		'login_redirect' => array( 'modules/roles/includes/account.php' ),
 		'menu_order' => array( 'includes/menu.php' ),
 		'personal_options_update' => array( 'modules/roles/includes/phone.php', 'modules/roles/includes/people.php' ),
 		'pre_get_avatar_data' => array( 'includes/avatar.php' ),
@@ -204,6 +222,11 @@ defined( 'ABSPATH' ) || exit;
 			}
 		}
 	);
+
+	// A payment must finish even when an update replaces the files meanwhile: checkout and the bank's return load everything first.
+	foreach ( array( 'woocommerce_before_checkout_process', 'woocommerce_store_api_checkout_update_order_from_request', 'woocommerce_api_request' ) as $hook ) {
+		add_action( $hook, static fn() => $load_all(), PHP_INT_MIN, 0 );
+	}
 
 	// Before an update replaces the files, the running version is loaded in full: old and new code never mix in one request.
 	add_filter(
@@ -561,6 +584,12 @@ function flxr_user_role( $user = null ) {
 function flxr_home_url( $user ) {
 	require_once dirname( __DIR__ ) . '/modules/roles/includes/access.php';
 	return flxr_home_url__lazy( $user );
+}
+
+/** Girişten sonra rolün açılış ekranı. Kancası boot.php'de: aynı önceliği kullanan Flux Chat'ten önce sıraya girmeli, son söz onun. */
+function flxr_login_redirect( $to, $requested, $user ) {
+	require_once dirname( __DIR__ ) . '/modules/roles/includes/access.php';
+	return flxr_login_redirect__lazy( $to, $requested, $user );
 }
 
 /** Where a user without panel access goes: their WooCommerce account, else the site. */

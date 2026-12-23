@@ -36,6 +36,8 @@ add_action(
 	0
 );
 
+add_filter( 'login_redirect', 'flxr_login_redirect', 99, 3 );
+
 /* ---------- includes/account.php ---------- */
 
 const FLXR_PANEL_CAP     = 'flx_panel_access';

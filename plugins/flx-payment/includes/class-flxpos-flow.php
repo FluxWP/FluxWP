@@ -94,6 +94,7 @@ final class FLXPOS_Flow {
 		if ( ! in_array( $act, array( 'bridge', 'return', 'notify' ), true ) ) {
 			return;
 		}
+		do_action( 'flx_lazy_load' ); // Ödeme yarıda kalmasın: o anda bir güncelleme dosyaları değiştirse de bu istek kendi sürümüyle biter.
 		nocache_headers();
 		header( 'X-LiteSpeed-Cache-Control: no-cache' );
 		do_action( 'litespeed_control_set_nocache', 'flx-payment' );

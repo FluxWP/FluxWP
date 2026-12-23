@@ -353,6 +353,7 @@ final class FLXB_Payments_Rest {
 
 	/** POST forms/payment/confirm {track, ...}. */
 	public static function confirm( $request ) {
+		do_action( 'flx_lazy_load' ); // A payment finishes with one version, even when an update replaces the files meanwhile.
 		$p     = $request->get_json_params();
 		$p     = is_array( $p ) ? $p : array();
 		$track = isset( $p['track'] ) && is_scalar( $p['track'] ) ? sanitize_text_field( (string) $p['track'] ) : '';
@@ -377,6 +378,7 @@ final class FLXB_Payments_Rest {
 	}
 
 	public static function webhook( $request ) {
+		do_action( 'flx_lazy_load' ); // As in confirm().
 		$provider = flxf_payment_provider( (string) $request->get_param( 'provider' ) );
 		if ( ! $provider ) {
 			return new WP_REST_Response( array( 'error' => 'unknown_provider' ), 404 );

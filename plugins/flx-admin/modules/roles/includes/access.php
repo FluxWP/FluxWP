@@ -3,7 +3,7 @@
  * Panel erişimi: Personel ve İdareci wp-admin'e girer (WooCommerce müşteri gibi Hesabım'a atmasın),
  * girişten sonra seçilen ekrana gider.
  *
- * @flx-lazy woocommerce_prevent_admin_access, woocommerce_disable_admin_bar, login_redirect
+ * @flx-lazy woocommerce_prevent_admin_access, woocommerce_disable_admin_bar
  * @flx-lazy-order 25
  */
 
@@ -85,19 +85,15 @@ function flxr_user_can_home( $user, $key ) {
 	}
 }
 
-add_filter(
-	'login_redirect',
-	function ( $to, $requested, $user ) {
-		if ( ! $user instanceof WP_User || ! flxr_user_role( $user ) ) {
-			return $to;
-		}
-		// Kullanıcı belirli bir panel sayfasına gitmek istiyorsa ona dokunma.
-		if ( $requested && false === strpos( $requested, 'wp-admin/profile.php' ) && false !== strpos( $requested, 'wp-admin/' ) && ! preg_match( '#wp-admin/?(index\.php)?$#', $requested ) ) {
-			return $to;
-		}
-		$home = flxr_home_url( $user );
-		return $home ? $home : $to;
-	},
-	99,
-	3
-);
+/** Girişten sonra rolün açılış ekranı. Kancası boot.php'de: aynı önceliği kullanan Flux Chat'ten önce sıraya girmeli, son söz onun. */
+function flxr_login_redirect__lazy( $to, $requested, $user ) {
+	if ( ! $user instanceof WP_User || ! flxr_user_role( $user ) ) {
+		return $to;
+	}
+	// Kullanıcı belirli bir panel sayfasına gitmek istiyorsa ona dokunma.
+	if ( $requested && false === strpos( $requested, 'wp-admin/profile.php' ) && false !== strpos( $requested, 'wp-admin/' ) && ! preg_match( '#wp-admin/?(index\.php)?$#', $requested ) ) {
+		return $to;
+	}
+	$home = flxr_home_url( $user );
+	return $home ? $home : $to;
+}

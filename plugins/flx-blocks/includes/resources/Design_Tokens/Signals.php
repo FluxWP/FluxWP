@@ -2,6 +2,8 @@
 
 namespace FluxWP\Blocks\Design_Tokens;
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * The action and option names other parts listen to. They have a file of their own so that listening
  * does not load the class that sends the action.

@@ -3,6 +3,7 @@
 ## 1.9.1
 
 - Eklentinin dosyaları her istekte değil, yalnız gerektiğinde yüklenir; panel ve site daha az bellek kullanır.
+- Yedekten dönerken çalışan sürüm dosyalar değişmeden önce tamamen yüklenir; eski ve yeni kod karışmaz.
 
 ## 1.9.0
 

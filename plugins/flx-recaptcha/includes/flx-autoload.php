@@ -12,6 +12,24 @@ defined( 'ABSPATH' ) || exit;
 ( static function () {
 	$dir = dirname( __DIR__ ) . '/';
 
+	// The first web request after an update. WordPress drops the old files from OPcache, but WP-CLI and a server cron cannot reach the
+	// web server's OPcache: it would run old copies together with new files until it looks at each of them again.
+	if ( 'cli' !== PHP_SAPI && function_exists( 'opcache_invalidate' ) && function_exists( 'get_option' ) ) {
+		$written = (int) filectime( __FILE__ );
+		if ( $written > time() - 600 ) {
+			$seen = (array) get_option( 'flx_opcache_seen', array() );
+			if ( ( $seen['flx-recaptcha'] ?? 0 ) !== $written ) {
+				$seen['flx-recaptcha'] = $written;
+				update_option( 'flx_opcache_seen', $seen, true );
+				foreach ( new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $dir, FilesystemIterator::SKIP_DOTS ) ) as $item ) {
+					if ( 'php' === $item->getExtension() ) {
+						@opcache_invalidate( $item->getPathname(), true ); // phpcs:ignore WordPress.PHP.NoSilencedErrors -- a host may restrict the OPcache functions.
+					}
+				}
+			}
+		}
+	}
+
 	/** @var array<string,string> $classes Class (lower case) => file. */
 	$classes = array(
 		'flxrc_admin' => 'includes/admin.php',
@@ -101,6 +119,11 @@ defined( 'ABSPATH' ) || exit;
 			}
 		}
 	);
+
+	// A payment must finish even when an update replaces the files meanwhile: checkout and the bank's return load everything first.
+	foreach ( array( 'woocommerce_before_checkout_process', 'woocommerce_store_api_checkout_update_order_from_request', 'woocommerce_api_request' ) as $hook ) {
+		add_action( $hook, static fn() => $load_all(), PHP_INT_MIN, 0 );
+	}
 
 	// Before an update replaces the files, the running version is loaded in full: old and new code never mix in one request.
 	add_filter(
