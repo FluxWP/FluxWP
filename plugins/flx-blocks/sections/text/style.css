@@ -10,6 +10,7 @@
 .flx-text__toc{margin-block-end:2.5rem;padding-block:1.25rem;border-block:1px solid var(--s-line)}
 .flx-text__toc p{margin-block-end:.5rem;color:var(--s-head);font-weight:700}
 .flx-text__toc ol{padding-inline-start:1.5em}
+.flx-text__toc .is-own{padding:0;list-style:none}
 .flx-text__toc :is(li,a){padding-block:.6rem;line-height:1.35}
 .flx-text__toc a{text-decoration:none}
 .flx-text__toc a:hover{text-decoration:underline}

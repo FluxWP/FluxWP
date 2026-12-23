@@ -8,6 +8,7 @@
 - **Etkinlikler:** Flux Certificates etkinlikleri tarih, yer, fidan hedefi ve düğmeyle görünür; günü geçen etkinlik kendiliğinden geçmişe düşer. Paket kapalıysa bölüm sayfada yer kaplamaz.
 - **Fiyatlar:** paketler elle girilir ya da sitenin fiyat listesinden canlı gelir (`flx_section_prices`). Aylık ve yıllık fiyat birlikte girilirse ziyaretçi ikisi arasında seçim yapar.
 - Metin bölümünde (yasal metin görünümü dahil) `| a | b |` satırları tablo olur; dar ekranda tablo kendi içinde kayar.
+- Yasal metnin içindekiler listesi, başlıkları zaten numaralı olan metinde ikinci bir numara yazmaz.
 - **REST, GraphQL ve MCP** ile yönetim: türleri listele, sayfayı oku, değişikliği dene, önizle, uygula. Fark listesi insan dilinde; sayfa arada değiştiyse üzerine yazılmaz. MCP'den gelen değişiklik uygulanmaz, önizleme bağlantısı döner.
 - Bağış bölümünün "Form" görünümü mağazadaki bağış seçeneklerini tam genişlikte gösterir. Bölümdeki formlarda tek adımlı formun adı ve adım çubuğu görünmez.
 - **Hız:** sayfada yalnız geçen türlerin stili yüklenir (tür başına en fazla 2,5 KB); jQuery ve kütüphane yok. Video ve harita yalnız tıklanınca başka siteye bağlanır.
