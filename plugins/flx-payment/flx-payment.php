@@ -56,31 +56,9 @@ define( 'FLXPOS_FILE', __FILE__ );
 define( 'FLXPOS_DIR', plugin_dir_path( __FILE__ ) );
 define( 'FLXPOS_URL', plugin_dir_url( __FILE__ ) );
 
-require_once FLXPOS_DIR . 'includes/helpers.php';
-require_once FLXPOS_DIR . 'includes/class-flxpos-vault.php';
-require_once FLXPOS_DIR . 'includes/class-flxpos-txn.php';
-require_once FLXPOS_DIR . 'includes/class-flxpos-providers.php';
-require_once FLXPOS_DIR . 'includes/class-flxpos-accounts.php';
-require_once FLXPOS_DIR . 'includes/class-flxpos-payment.php';
-require_once FLXPOS_DIR . 'includes/drivers/class-flxpos-driver.php';
-require_once FLXPOS_DIR . 'includes/class-flxpos-installments.php';
-require_once FLXPOS_DIR . 'includes/class-flxpos-flow.php';
-require_once FLXPOS_DIR . 'includes/class-flxpos-gateways.php';
-require_once FLXPOS_DIR . 'includes/class-flxpos-methods.php';
-require_once FLXPOS_DIR . 'includes/class-flxpos-order-box.php';
-require_once FLXPOS_DIR . 'includes/class-flxpos-stripe.php';
-require_once FLXPOS_DIR . 'includes/services/class-flxpos-dto.php';
-require_once FLXPOS_DIR . 'includes/services/class-flxpos-screen-service.php';
-require_once FLXPOS_DIR . 'includes/app.php';
-require_once FLXPOS_DIR . 'includes/rest.php';
-require_once FLXPOS_DIR . 'includes/api.php';
-require_once FLXPOS_DIR . 'includes/class-flxpos-saved-cards.php';
-require_once FLXPOS_DIR . 'includes/system-checks.php';
+require_once __DIR__ . '/includes/flx-autoload.php'; // Classes and lazy files load when they are first used (tools/lazy).
 require_once FLXPOS_DIR . 'includes/legacy.php';
 require_once FLXPOS_DIR . 'includes/ledger/ledger.php'; // 1.0.0: accounts (bank, cash, POS, gold), payments next.
-if ( is_admin() ) {
-	require_once FLXPOS_DIR . 'includes/admin.php';
-}
 
 /*
  * GraphQL (Flux GraphQL): şema yalnız GraphQL isteğinde; POS ekranının gönderdiği kayıtlı sorgular.
@@ -151,15 +129,29 @@ add_action(
 	'plugins_loaded',
 	function () {
 		FLXPOS_Txn::maybe_upgrade();
-		FLXPOS_Rest::init();
-		FLXPOS_Flow::init();
+		add_action( 'rest_api_init', array( 'FLXPOS_Rest', 'routes' ) );
+		add_action( 'init', array( 'FLXPOS_Flow', 'route' ), 20 );
+		add_action( 'template_redirect', array( 'FLXPOS_Flow', 'error_notice' ) );
+		add_action( 'flxpos_daily', array( 'FLXPOS_Txn', 'expire_stale' ) );
+		if ( ! wp_next_scheduled( 'flxpos_daily' ) ) {
+			wp_schedule_event( time() + HOUR_IN_SECONDS, 'daily', 'flxpos_daily' );
+		}
 		if ( class_exists( 'WooCommerce' ) ) {
-			FLXPOS_Gateways::init();
-			FLXPOS_Methods::init();
-			FLXPOS_Order_Box::init();
+			require_once FLXPOS_DIR . 'includes/class-flxpos-wc-gateway.php';
+			add_filter( 'woocommerce_payment_gateways', array( 'FLXPOS_Gateways', 'register' ) );
+			add_action( 'woocommerce_blocks_payment_method_type_registration', array( 'FLXPOS_Gateways', 'blocks' ) );
+			add_action( 'wp_enqueue_scripts', array( 'FLXPOS_Gateways', 'assets' ) );
+			add_action( 'woocommerce_blocks_payment_method_type_registration', array( 'FLXPOS_Methods', 'blocks' ), 99 );
+			add_filter( 'flx_pay_logos_builtin', array( 'FLXPOS_Methods', 'pay_logos' ), 20 );
+			add_filter( 'woocommerce_available_payment_gateways', array( 'FLXPOS_Methods', 'one_card' ), 60 );
+			add_filter( 'flxb_payment_details', array( 'FLXPOS_Order_Box', 'donate_details' ), 10, 2 );
+			add_action( 'add_meta_boxes', array( 'FLXPOS_Order_Box', 'meta_boxes' ), 30 );
 		}
 		if ( is_admin() ) {
-			FLXPOS_Admin::init();
+			add_action( 'admin_menu', array( 'FLXPOS_Admin', 'menu' ), 60 );
+			add_action( 'admin_head', array( 'FLXPOS_Admin', 'menu_logo' ) );
+			add_filter( 'submenu_file', array( 'FLXPOS_Admin', 'submenu_file' ) );
+			add_action( 'admin_init', array( 'FLXPOS_Admin', 'old_address' ), 2 );
 		}
 		do_action( 'flxpos_loaded' );
 	},

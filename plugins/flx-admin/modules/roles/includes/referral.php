@@ -6,16 +6,17 @@
  * Siteye ?ref=<kod> ile gelen ziyaretçiye çerez (flx_ref) yazılır; süre Ayarlar'dan (varsayılan 30 gün), son link geçerli.
  * WooCommerce siparişi oluşurken referans kişi siparişe _flx_ref_user meta'sı olarak yazılır.
  * Bağışı referansa bağlamak Flux Donate'ın işidir: flxr_order_ref_user( $order ) ya da flxr_current_ref_user().
+ *
+ * @flx-lazy woocommerce_checkout_create_order, woocommerce_store_api_checkout_update_order_meta, show_user_profile, edit_user_profile
+ * @flx-lazy-order 24
  */
 
 defined( 'ABSPATH' ) || exit;
 
-const FLXR_REF_PARAM  = 'ref';
-const FLXR_REF_COOKIE = 'flx_ref';
 const FLXR_ORDER_META = '_flx_ref_user';
 
 /** Kullanıcının referans kodu; yoksa üretilir. */
-function flxr_ref_code( $user_id ) {
+function flxr_ref_code__lazy( $user_id ) {
 	$user_id = (int) $user_id;
 	if ( ! $user_id ) {
 		return '';
@@ -31,7 +32,7 @@ function flxr_ref_code( $user_id ) {
 }
 
 /** Koddan kullanıcı. $check: kullanıcının hâlâ referans olabilme yetkisi var mı. */
-function flxr_user_by_ref_code( $code, $check = true ) {
+function flxr_user_by_ref_code__lazy( $code, $check = true ) {
 	$code = strtolower( preg_replace( '/[^A-Za-z0-9]/', '', (string) $code ) );
 	if ( '' === $code || strlen( $code ) > 32 ) {
 		return 0;
@@ -58,7 +59,7 @@ function flxr_ref_link( $user_id, $url = '' ) {
 }
 
 /** Referans olabilen kullanıcılar (flx_referans yetkisi). */
-function flxr_ref_users() {
+function flxr_ref_users__lazy() {
 	return get_users(
 		array(
 			'capability' => FLXR_CAP_REF,
@@ -85,33 +86,10 @@ function flxr_current_ref_user() {
 }
 
 /** Siparişe yazılmış referans kişi (0 = yok). */
-function flxr_order_ref_user( $order ) {
+function flxr_order_ref_user__lazy( $order ) {
 	$order = is_numeric( $order ) && function_exists( 'wc_get_order' ) ? wc_get_order( (int) $order ) : $order;
 	return is_object( $order ) && method_exists( $order, 'get_meta' ) ? (int) $order->get_meta( FLXR_ORDER_META ) : 0;
 }
-
-/* ?ref= ile gelince çerez yaz; bu sayfa önbelleğe alınmasın (LiteSpeed). */
-add_action(
-	'template_redirect',
-	function () {
-		if ( ! isset( $_GET[ FLXR_REF_PARAM ] ) || is_admin() ) { // phpcs:ignore WordPress.Security.NonceVerification
-			return;
-		}
-		$code = sanitize_text_field( wp_unslash( $_GET[ FLXR_REF_PARAM ] ) ); // phpcs:ignore WordPress.Security.NonceVerification
-		if ( ! flxr_user_by_ref_code( $code ) ) {
-			return;
-		}
-		$code = strtolower( preg_replace( '/[^A-Za-z0-9]/', '', $code ) );
-		$days = max( 1, min( 365, (int) flxr_setting( 'ref_days' ) ) );
-		if ( ! headers_sent() ) {
-			setcookie( FLXR_REF_COOKIE, $code, time() + $days * DAY_IN_SECONDS, COOKIEPATH ? COOKIEPATH : '/', COOKIE_DOMAIN, is_ssl(), true );
-		}
-		$_COOKIE[ FLXR_REF_COOKIE ] = $code;
-		do_action( 'litespeed_control_set_nocache', 'flx-roles referral' );
-		nocache_headers();
-	},
-	1
-);
 
 /** Sipariş oluşurken (klasik ve blok checkout) referans kişiyi siparişe yaz. */
 function flxr_order_set_ref( $order ) {

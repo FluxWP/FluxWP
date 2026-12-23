@@ -14,6 +14,8 @@
  * Zamanlama: freq hourly|daily|weekdays|weekly|monthly|once, time "HH:MM" (site saat dilimi),
  *            days [1..7] (ISO, 1 = Pazartesi; weekly), day 1..31 (monthly; ay kısaysa son gün), every 1..24 (hourly), at "Y-m-d H:i" (once).
  *
+ * @flx-lazy wp_ajax_nopriv_flxai_tasks_run, wp_ajax_flxai_tasks_run, flxai_tasks_tick, flx_mcp_tools, flxai_task_ran, flxai_agent_user_text, flx_system_checks
+ * @flx-lazy-order 28
  * @package FLX_AI
  */
 
@@ -39,7 +41,7 @@ function flxai_task_decode( $row ) {
 }
 
 /** Görev; $user_id verilirse yalnız sahibininki. */
-function flxai_task_get( $id, $user_id = 0 ) {
+function flxai_task_get__lazy( $id, $user_id = 0 ) {
 	global $wpdb;
 	$sql = 'SELECT * FROM ' . flxai_table( 'tasks' ) . ' WHERE id = %d';
 	$row = $user_id
@@ -53,7 +55,7 @@ function flxai_task_get( $id, $user_id = 0 ) {
  *
  * @param array $args user_id (0 = herkes), status, limit
  */
-function flxai_task_list( array $args = array() ) {
+function flxai_task_list__lazy( array $args = array() ) {
 	global $wpdb;
 	$where = '1=1';
 	if ( ! empty( $args['user_id'] ) ) {
@@ -275,7 +277,7 @@ function flxai_task_delete( $id ) {
 }
 
 /** Çalışma alanlarını yazar (görev kaydı güncellemesi). */
-function flxai_task_patch( $id, array $row ) {
+function flxai_task_patch__lazy( $id, array $row ) {
 	global $wpdb;
 	if ( isset( $row['meta'] ) && is_array( $row['meta'] ) ) {
 		$row['meta'] = wp_json_encode( $row['meta'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES );
@@ -361,7 +363,7 @@ function flxai_task_summary( array $chat ) {
  * @param bool $force Zamanı gelmemiş olsa da (Şimdi çalıştır).
  * @return string ok|approval|running|error|waiting|busy|skip
  */
-function flxai_task_run( $id, $force = false ) {
+function flxai_task_run__lazy( $id, $force = false ) {
 	$task = flxai_task_get( $id );
 	if ( ! $task || ( 'active' !== $task['status'] && ! $force ) ) {
 		return 'skip';
@@ -501,32 +503,11 @@ function flxai_task_run( $id, $force = false ) {
 	return $state;
 }
 
-/** Zamanı gelen görevleri sırayla çalıştırır; süre biterse kalanlar sonraki tetiklemeye kalır. */
-function flxai_tasks_tick() {
-	global $wpdb;
-	update_option( 'flxai_tasks_tick', time(), false );
-	if ( ! flxai_setting( 'tasks_enabled', 1 ) ) {
-		return;
-	}
-	$t0  = microtime( true );
-	$ids = $wpdb->get_col( $wpdb->prepare( 'SELECT id FROM ' . flxai_table( 'tasks' ) . " WHERE status = 'active' AND ( last_state = 'running' OR ( next_run > 0 AND next_run <= %d ) ) ORDER BY next_run ASC LIMIT 20", time() ) ); // phpcs:ignore
-	$did = false;
-	foreach ( (array) $ids as $id ) {
-		// Bir sohbet adımı ~45 sn sürebilir: ikinci görev yalnız ilk görev hızlı bittiyse aynı istekte başlar.
-		if ( $did && ( microtime( true ) - $t0 ) > 10 ) {
-			flxai_tasks_spawn( true );
-			break;
-		}
-		$s   = flxai_task_run( (int) $id );
-		$did = $did || in_array( $s, array( 'ok', 'approval', 'running', 'error' ), true );
-	}
-}
-
 /**
  * Tetikleme isteği (loopback): yanıt beklenmez. $now: kısa aralık kilidine bakmadan.
  * İstek admin-ajax'a gelir, görev sahibinin yetkileri görevin içinde kurulur; istek gizli anahtarla doğrulanır.
  */
-function flxai_tasks_spawn( $now = false ) {
+function flxai_tasks_spawn__lazy( $now = false ) {
 	if ( ! $now && get_transient( 'flxai_tasks_spawn' ) ) {
 		return;
 	}
@@ -566,42 +547,7 @@ function flxai_tasks_ajax() {
 add_action( 'wp_ajax_nopriv_flxai_tasks_run', 'flxai_tasks_ajax' );
 add_action( 'wp_ajax_flxai_tasks_run', 'flxai_tasks_ajax' );
 
-/* WP-Cron: 5 dakikada bir (Docker worker'da gerçek cron, paylaşımlı sunucuda istek gelince). */
-add_filter(
-	'cron_schedules',
-	function ( $s ) {
-		$s['flxai_5min'] = array(
-			'interval' => 5 * MINUTE_IN_SECONDS,
-			'display'  => 'Flux AI (5 min)',
-		);
-		return $s;
-	}
-);
 add_action( 'flxai_tasks_tick', 'flxai_tasks_tick' );
-add_action(
-	'init',
-	function () {
-		if ( ! wp_next_scheduled( 'flxai_tasks_tick' ) ) {
-			wp_schedule_event( time() + MINUTE_IN_SECONDS, 'flxai_5min', 'flxai_tasks_tick' );
-		}
-	},
-	20
-);
-
-/* Cron gelmese de: zamanı geçmiş görev varsa herhangi bir sayfa isteği bittikten sonra loopback ile tetiklenir. */
-add_action(
-	'shutdown',
-	function () {
-		$next = (int) get_option( 'flxai_tasks_next', 0 );
-		if ( ! $next || $next > time() || wp_doing_cron() || ( wp_doing_ajax() && 'flxai_tasks_run' === ( $_REQUEST['action'] ?? '' ) ) ) { // phpcs:ignore
-			return;
-		}
-		if ( ! flxai_setting( 'tasks_enabled', 1 ) ) {
-			return;
-		}
-		flxai_tasks_spawn();
-	}
-);
 
 /* ---------- Sohbet ve MCP araçları ---------- */
 

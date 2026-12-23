@@ -9,6 +9,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/graphql.php';
+
 final class FLXK_System_Service {
 
 	/**

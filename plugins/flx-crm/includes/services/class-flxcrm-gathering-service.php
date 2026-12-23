@@ -4,10 +4,14 @@
  * Flux Mail sends them. The classic page and GraphQL both call this. Package numbers, links and extra
  * fields still come from flx_event_stats / flx_event_actions / flx_event_fields.
  *
+ * @flx-lazy flx_event_saved, flx_event_status, flx_event_deleting, flxcrm_event_message_queued
+ * @flx-lazy-order 4
  * @package FLX_CRM
  */
 
 defined( 'ABSPATH' ) || exit;
+
+require_once dirname( __DIR__ ) . '/integrations.php';
 
 /**
  * @phpstan-type GatheringStat array{label:string,value:string,hint:string,progress:int|null}

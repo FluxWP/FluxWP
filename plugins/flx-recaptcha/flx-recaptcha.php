@@ -30,20 +30,9 @@ define( 'FLXRC_FILE', __FILE__ );
 define( 'FLXRC_DIR', plugin_dir_path( __FILE__ ) );
 define( 'FLXRC_URL', plugin_dir_url( __FILE__ ) );
 
+require_once __DIR__ . '/includes/flx-autoload.php'; // Classes and lazy files load when they are first used (tools/lazy).
 require_once FLXRC_DIR . 'includes/helpers.php';
-require_once FLXRC_DIR . 'includes/contexts.php';
-require_once FLXRC_DIR . 'includes/class-flxrc-verify.php';
-require_once FLXRC_DIR . 'includes/services/class-flxrc-dto.php';
-require_once FLXRC_DIR . 'includes/services/class-flxrc-settings-service.php';
-require_once FLXRC_DIR . 'includes/services/class-flxrc-captcha-service.php';
-require_once FLXRC_DIR . 'includes/class-flxrc-front.php';
-require_once FLXRC_DIR . 'includes/integrations.php';
-require_once FLXRC_DIR . 'includes/api.php';
-require_once FLXRC_DIR . 'includes/system-checks.php';
 require_once FLXRC_DIR . 'includes/app.php';
-if ( is_admin() ) {
-	require_once FLXRC_DIR . 'includes/admin.php';
-}
 
 /*
  * GraphQL (Flux GraphQL): schema only inside a GraphQL request; the persisted operations the reCAPTCHA
@@ -105,9 +94,14 @@ add_action(
 	'plugins_loaded',
 	function () {
 		FLXRC_Integrations::init();
-		FLXRC_Front::init();
+		add_action( 'wp_enqueue_scripts', array( 'FLXRC_Front', 'register' ), 5 );
+		add_action( 'login_enqueue_scripts', array( 'FLXRC_Front', 'register' ), 5 );
+		add_action( 'wp_footer', array( 'FLXRC_Front', 'config' ), 5 );
+		add_action( 'login_footer', array( 'FLXRC_Front', 'config' ), 5 );
 		if ( is_admin() ) {
-			FLXRC_Admin::init();
+			add_action( 'admin_menu', array( 'FLXRC_Admin', 'menu' ), 60 );
+			add_action( 'admin_head', array( 'FLXRC_Admin', 'menu_logo' ) );
+			add_action( 'admin_notices', array( 'FLXRC_Admin', 'nag' ) );
 		}
 		do_action( 'flxrc_loaded' );
 	},

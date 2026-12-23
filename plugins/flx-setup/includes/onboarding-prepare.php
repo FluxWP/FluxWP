@@ -11,6 +11,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once __DIR__ . '/graphql.php';
+
 final class FLXK_Wizard_Prepare {
 
 	/**

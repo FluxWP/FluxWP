@@ -5,6 +5,7 @@
  * Liste Flux Chat'nde (1.7.0+) tutulur; ortak sözleşme `flx_contact_blocked` filtresi.
  * Kişinin kendi istediği güvenlik e-postaları (parola sıfırlama, adres değişikliği) gider.
  *
+ * @flx-lazy flxi_mail_atts
  * @package flx-mail
  */
 
@@ -21,7 +22,7 @@ function flxi_blocklist_entries( array $f = array() ) {
 }
 
 /** Bu kişiye bu kanaldan ileti gönderilmemeli mi? */
-function flxi_contact_blocked( $phone, $email, $channel ) {
+function flxi_contact_blocked__lazy( $phone, $email, $channel ) {
 	$phone = trim( (string) $phone );
 	$email = strtolower( trim( (string) $email ) );
 	if ( '' === $phone && '' === $email ) {

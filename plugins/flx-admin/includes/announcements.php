@@ -7,6 +7,9 @@
  *   (shutdown) yenilenir. Dış istek flx_safe_remote_get ile, HTTPS, 64 KB sınır, şema doğrulamalı.
  * - Hedefleme (eklenti, site dili, tarih) burada uygulanır. Metin düz metindir, kaçışlanarak basılır.
  * - Filtreler: flxa_announcements_url (akış adresi; boş = kapalı), flxa_announcements (kartlar dizisi).
+ *
+ * @flx-lazy wp_dashboard_setup, wp_ajax_flxa_ann_dismiss, flxk_telemetry_payload, flxk_telemetry_sent
+ * @flx-lazy-order 7
  */
 defined( 'ABSPATH' ) || exit;
 
@@ -224,7 +227,7 @@ function flxa_ajax_ann_dismiss() {
 }
 
 /** Kartları bas (ana sayfa başlığında). */
-function flxa_ann_render() {
+function flxa_ann_render__lazy() {
 	$cards = flxa_announcements();
 	if ( ! $cards ) {
 		return;

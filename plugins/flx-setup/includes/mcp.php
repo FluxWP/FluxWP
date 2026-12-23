@@ -5,6 +5,8 @@
  *
  * Dış MCP istemcisinden (flx-mcp/v1/mcp) gelen flxk_preset_patch_apply varsayılan olarak bekleyen yama oluşturur;
  * yönetici Görünüm › Ön ayarlar'dan ya da sohbetten onaylar. Ayarlardan "MCP doğrudan uygulasın" açılabilir.
+ *
+ * @flx-lazy rest_pre_dispatch, flxbk_section_pending, flxbk_section_mcp_direct, flxseo_mcp_tools
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -56,7 +58,7 @@ add_filter(
 	}
 );
 
-function flxk_settings() {
+function flxk_settings__lazy() {
 	$s = get_option( 'flxk_settings', array() );
 	return wp_parse_args(
 		is_array( $s ) ? $s : array(),

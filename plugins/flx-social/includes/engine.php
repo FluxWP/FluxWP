@@ -3,6 +3,9 @@
  * Yayın motoru. Kuyruk sunucusu (Redis/Supervisor) yok; iş veritabanında durur, kısa adımlarla ilerler.
  * Tetikler: WP-Cron (ziyaretle), site kendine arka plan isteği (loopback), panel açıkken tarayıcı,
  * dışarıdan her dakika ping (Ayarlar'daki adres; cron-job.org ya da Docker sunucusu). Bir tetik en çok ~40 sn çalışır.
+ *
+ * @flx-lazy flxsm_tick, flxsm_daily, rest_api_init, flxsm_post_status
+ * @flx-lazy-order 9
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -59,13 +62,13 @@ function flxsm_rest_tick( WP_REST_Request $req ) {
  * @param int $within Seconds ahead.
  * @return int
  */
-function flxsm_due_count( $within = 60 ) {
+function flxsm_due_count__lazy( $within = 60 ) {
 	global $wpdb;
 	return (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . flxsm_table( 'targets' ) . " WHERE status IN ('scheduled','processing') AND next_at <= %d", time() + $within ) ); // phpcs:ignore WordPress.DB
 }
 
 /** Arka planda kendine istek atar (yanıtı beklemez). 5 sn'de en çok bir kez. */
-function flxsm_kick() {
+function flxsm_kick__lazy() {
 	static $queued = false;
 	if ( $queued || get_transient( 'flxsm_kick_lock' ) ) {
 		return;
@@ -99,7 +102,7 @@ function flxsm_kick() {
 /**
  * Sırası gelen hedefleri işler. Dönüş: işlenen adım sayısı.
  */
-function flxsm_tick( $budget = 35, $via = 'cron' ) {
+function flxsm_tick__lazy( $budget = 35, $via = 'cron' ) {
 	global $wpdb;
 	$start = microtime( true );
 	$beat  = (array) get_option( 'flxsm_last_tick', array() );
@@ -298,7 +301,7 @@ function flxsm_remote_ctx( $target_id ) {
 	return array( $t, $acc, $prov );
 }
 
-function flxsm_remote_delete( $target_id ) {
+function flxsm_remote_delete__lazy( $target_id ) {
 	$c = flxsm_remote_ctx( $target_id );
 	if ( is_wp_error( $c ) ) {
 		return $c;
@@ -396,7 +399,7 @@ add_action(
 
 /* ---------------- Günlük işler ---------------- */
 
-function flxsm_daily() {
+function flxsm_daily__lazy() {
 	update_option( 'flxsm_last_daily', time(), false );
 	flxsm_collect_metrics( 40 );
 	// Süresi yaklaşan belirteçleri tazele (yenileme anahtarı olanlar).

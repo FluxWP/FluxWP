@@ -9,10 +9,19 @@
  *   ya da flxai_render_html filtresi. Gömülü yazı tipleri (Figtree, Caveat), QR (data-qr) ve metni kutuya sığdırma
  *   (data-fit) her belgeye eklenir; dışarıdan hiçbir şey yüklenmez.
  *
+ * @flx-lazy flxai_tools
+ * @flx-lazy-order 25
  * @package FLX_AI
  */
 
 defined( 'ABSPATH' ) || exit;
+
+require_once __DIR__ . '/api.php';
+require_once __DIR__ . '/helpers.php';
+require_once __DIR__ . '/image-tools.php';
+require_once __DIR__ . '/media.php';
+require_once __DIR__ . '/utilities.php';
+require_once __DIR__ . '/workspace.php';
 
 /* ---------- Marka kiti ---------- */
 

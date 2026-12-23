@@ -18,11 +18,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 final class FLXB_Approval {
 
-	public static function init() {
-		add_action( 'admin_post_flxb_pay_approve', array( __CLASS__, 'approve' ) );
-		add_action( 'admin_post_flxb_pay_reject', array( __CLASS__, 'reject' ) );
-	}
-
 	/** May the current user approve or reject this gift? */
 	public static function can( array $d ) {
 		return (int) $d['wc_order_id'] ? current_user_can( 'edit_shop_orders' ) : flxb_can_manage();

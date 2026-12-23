@@ -11,6 +11,7 @@
  *
  * An upload is kept in option flxb_import_<id> (not autoloaded); the last 10 are kept.
  *
+ * @flx-lazy flx_silent
  * @package FLX_Bagis
  */
 

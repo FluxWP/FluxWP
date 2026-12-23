@@ -2,11 +2,13 @@
 /**
  * Etkinlikler: sertifikalar bir etkinlik (ör. 11 Kasım fidan dikimi) altında toplanır.
  * Kapatılan etkinlik arşive düşer: sertifikaları geçerli kalır, yeni sertifika eklenemez.
+ *
+ * @flx-lazy
  */
 
 defined( 'ABSPATH' ) || exit;
 
-function flxs_get_event( $id ) {
+function flxs_get_event__lazy( $id ) {
 	if ( function_exists( 'flx_event_get' ) ) {
 		return flx_event_get( $id ); // 2.0.0: shared FluxWP events table
 	}
@@ -16,7 +18,7 @@ function flxs_get_event( $id ) {
 }
 
 /** @param string $status '' (hepsi) | open | closed */
-function flxs_get_events( $status = '' ) {
+function flxs_get_events__lazy( $status = '' ) {
 	global $wpdb;
 	$t = flxs_table( 'events' );
 	if ( $status ) {
@@ -25,13 +27,13 @@ function flxs_get_events( $status = '' ) {
 	return (array) $wpdb->get_results( "SELECT * FROM $t ORDER BY status = 'closed', (event_date IS NULL), event_date DESC, id DESC", ARRAY_A ); // phpcs:ignore
 }
 
-function flxs_event_label( $id ) {
+function flxs_event_label__lazy( $id ) {
 	$e = flxs_get_event( $id );
 	return $e ? $e['name'] : '';
 }
 
 /** Seçim listeleri için kısa biçim */
-function flxs_events_for_js( $status = '' ) {
+function flxs_events_for_js__lazy( $status = '' ) {
 	return array_map(
 		function ( $e ) {
 			return array(
@@ -55,7 +57,7 @@ function flxs_valid_event( $id, $allow_closed = false ) {
 	return ( 'open' === $e['status'] || $allow_closed ) ? (int) $e['id'] : 0;
 }
 
-function flxs_save_event( $data, $id = 0 ) {
+function flxs_save_event__lazy( $data, $id = 0 ) {
 	$data = (array) $data;
 	if ( '' === trim( sanitize_text_field( (string) ( $data['name'] ?? '' ) ) ) && ( ! $id || array_key_exists( 'name', $data ) ) ) {
 		return new WP_Error( 'flxs_event', __( 'The event name cannot be empty.', 'flx-certificates' ) );
@@ -74,34 +76,13 @@ function flxs_save_event( $data, $id = 0 ) {
  * aynı adlı yayınlanmış etkinlik yazısına bağlar, o da yoksa yeni yazı oluşturur.
  * $publish: bağlı yazı taslak/beklemede/özel ise yayınlar.
  */
-function flxs_event_ensure_post( $id, $publish = false ) {
+function flxs_event_ensure_post__lazy( $id, $publish = false ) {
 	return flx_event_ensure_post( $id, $publish );
 }
-
-/* Kurulu sitelerde açık etkinliklerin sitede yayınlanmış sayfası olsun: bir kez bağla/oluştur/yayınla (v1.1.4) */
-add_action(
-	'init',
-	function () {
-		if ( (int) get_option( 'flxs_ev_post_migration', 0 ) >= 2 || ! post_type_exists( 'etkinlik' ) ) {
-			return;
-		}
-		update_option( 'flxs_ev_post_migration', 2 );
-		foreach ( flxs_get_events() as $e ) {
-			flxs_event_ensure_post( (int) $e['id'], 'open' === $e['status'] );
-		}
-	},
-	99
-);
 
 /** Harita alanı: Google/Apple/OSM linki ya da "41.01, 28.97" koordinatı → link */
 function flxs_event_map_url( $v ) {
 	return flx_event_map_url( $v );
-}
-
-/** Takipli konum yönlendirmesinin yolu: /konum/{etkinlik tarihi | id} (filtre flxs_location_slug) */
-function flxs_location_slug() {
-	$slug = sanitize_title( (string) apply_filters( 'flxs_location_slug', 'konum' ) );
-	return $slug ? $slug : 'konum';
 }
 
 /**
@@ -111,7 +92,7 @@ function flxs_location_slug() {
  * @param array  $e   Etkinlik satırı.
  * @param string $src qr | web
  */
-function flxs_event_location_link( $e, $src = 'qr' ) {
+function flxs_event_location_link__lazy( $e, $src = 'qr' ) {
 	$key = $e['event_date'] && 1 === flxs_events_on_date( $e['event_date'] ) ? $e['event_date'] : (string) (int) $e['id'];
 	$url = home_url( '/' . flxs_location_slug() . '/' . $key . '/' );
 	return 'qr' === $src ? $url : add_query_arg( 'k', 'web', $url );
@@ -124,7 +105,7 @@ function flxs_events_on_date( $ymd ) {
 }
 
 /** Konumun gerçek harita adresi (takipsiz) */
-function flxs_event_map_target( $e ) {
+function flxs_event_map_target__lazy( $e ) {
 	if ( $e['loc_map'] ) {
 		return (string) $e['loc_map'];
 	}
@@ -133,7 +114,7 @@ function flxs_event_map_target( $e ) {
 }
 
 /** /konum/{anahtar}: tıklamayı say, haritaya (konum yoksa etkinlik sayfasına) yönlendir */
-function flxs_location_redirect( $key ) {
+function flxs_location_redirect__lazy( $key ) {
 	global $wpdb;
 	$e = null;
 	if ( preg_match( '/^\d{4}-\d{2}-\d{2}$/', $key ) ) {
@@ -181,7 +162,7 @@ function flxs_event_map_query( $e ) {
 }
 
 /** Sitede görünen fidan = sertifikalardaki fidan + elle girilen ek adet */
-function flxs_event_fidan( $e ) {
+function flxs_event_fidan__lazy( $e ) {
 	static $tot = null;
 	if ( null === $tot ) {
 		$tot = flxs_event_totals();
@@ -191,7 +172,7 @@ function flxs_event_fidan( $e ) {
 }
 
 /** Ziyaretçiye gösterilecek etkinlik özeti */
-function flxs_event_public( $e ) {
+function flxs_event_public__lazy( $e ) {
 	$pid   = (int) $e['post_id'];
 	$post  = $pid ? get_post( $pid ) : null;
 	$live  = $post && 'publish' === $post->post_status;
@@ -224,7 +205,7 @@ function flxs_event_public( $e ) {
 }
 
 /** Sitedeki etkinlik yazısına bağlı sertifika etkinliği */
-function flxs_event_by_post( $post_id ) {
+function flxs_event_by_post__lazy( $post_id ) {
 	global $wpdb;
 	return $post_id ? $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . flxs_table( 'events' ) . ' WHERE post_id = %d ORDER BY id DESC LIMIT 1', (int) $post_id ), ARRAY_A ) : null;
 }
@@ -249,7 +230,7 @@ function flxs_delete_event( $id ) {
 }
 
 /** Sertifikanın etkinliğini değiştirir (kapalı etkinliğe taşınamaz). */
-function flxs_set_certificate_event( $cert_id, $event_id ) {
+function flxs_set_certificate_event__lazy( $cert_id, $event_id ) {
 	global $wpdb;
 	$cert = flxs_get_certificate( $cert_id );
 	if ( ! $cert ) {
@@ -269,7 +250,7 @@ function flxs_set_certificate_event( $cert_id, $event_id ) {
 }
 
 /** Etkinlik başına fidan / sertifika / kişi toplamları: [event_id => [...]] (0 = etkinliksiz) */
-function flxs_event_totals() {
+function flxs_event_totals__lazy() {
 	global $wpdb;
 	$out  = array();
 	$rows = $wpdb->get_results( 'SELECT event_id, person_id, data, created_at FROM ' . flxs_table( 'certificates' ) . " WHERE status <> 'revoked'", ARRAY_A ); // phpcs:ignore

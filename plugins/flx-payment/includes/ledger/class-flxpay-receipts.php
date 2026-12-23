@@ -13,18 +13,13 @@
  * otomatik taşınmaz: Flux Migrate, istenince flxpay_receipt_register( ... 'legacy_id' => eski id ... ) ile aktarır
  * (legacy_id aynı kaydı ikinci kez yazmaz).
  *
+ * @flx-lazy
  * @package FLX_POS
  */
 
 defined( 'ABSPATH' ) || exit;
 
 final class FLXPAY_Receipts {
-
-	public static function init() {
-		add_filter( 'flx_dekont_register', array( __CLASS__, 'filter_register' ), 20, 2 );
-		add_filter( 'flx_dekont_seen', array( __CLASS__, 'filter_seen' ), 20, 2 );
-		add_action( 'flxpay_move_saved', array( __CLASS__, 'on_move' ), 10, 2 );
-	}
 
 	public static function table() {
 		return $GLOBALS['wpdb']->prefix . 'flx_receipts';
@@ -337,7 +332,7 @@ final class FLXPAY_Receipts {
  *                 donation_id, move_id, verdict, file / hash.
  * @return array{id:int,duplicates:array<int,array<string,mixed>>,move_id:int}
  */
-function flxpay_receipt_register( array $d ) {
+function flxpay_receipt_register__lazy( array $d ) {
 	return FLXPAY_Receipts::register( $d );
 }
 
@@ -347,6 +342,6 @@ function flxpay_receipt_register( array $d ) {
  * @param array $d payer, dekont_no, hash, exclude_id, message_id.
  * @return array<int,array<string,mixed>>
  */
-function flxpay_receipt_find( array $d ) {
+function flxpay_receipt_find__lazy( array $d ) {
 	return FLXPAY_Receipts::find( $d );
 }

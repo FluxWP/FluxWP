@@ -21,6 +21,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once __DIR__ . '/api.php';
+
 final class FLXB_Refs {
 
 	const CAP_REF  = 'flx_referans';
@@ -32,12 +34,6 @@ final class FLXB_Refs {
 
 	/** @var array Gifts whose status changed in this request: key => donation id (sent at shutdown). */
 	private static $events = array();
-
-	public static function init() {
-		add_filter( 'flx_role_caps_supported', array( __CLASS__, 'supported' ) );
-		add_action( 'flxb_donation_recorded', array( __CLASS__, 'on_recorded' ), 30 );
-		add_action( 'flxb_donation_updated', array( __CLASS__, 'on_updated' ), 30, 2 );
-	}
 
 	public static function supported( $caps ) {
 		return array_values( array_unique( array_merge( (array) $caps, array( self::CAP_OWN, self::CAP_DASH, self::CAP_CREATE, self::CAP_DONORS, self::CAP_NOTIFY ) ) ) );

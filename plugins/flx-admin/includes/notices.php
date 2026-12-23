@@ -13,11 +13,14 @@
  *
  * Filtreler: `flxa_notice_center` (bool, varsayılan true), `flxa_notice_settings_url` (dişlinin gideceği adres
  * Flux App penceresi yoksa).
+ *
+ * @flx-lazy admin_body_class, in_admin_header, wp_ajax_flxa_ntc_mute, all_admin_notices, admin_bar_menu, wp_after_admin_bar_render, admin_menu, wp_ajax_flxa_ntc_sync, wp_ajax_flxa_ntc_dismiss, flx_notify, flx_notify_clear
+ * @flx-lazy-order 5
  */
 defined( 'ABSPATH' ) || exit;
 
 /** Bu istekte uyarılar zile toplanır mı. */
-function flxa_notices_on() {
+function flxa_notices_on__lazy() {
 	static $on = null;
 	if ( null === $on ) {
 		$on = flxa_shell_on() && is_admin_bar_showing() && (bool) apply_filters( 'flxa_notice_center', true );
@@ -103,6 +106,7 @@ function flxa_notices_tag_sources() {
 		return;
 	}
 	foreach ( flxa_notices_hooks() as $hook ) {
+		do_action( 'flx_lazy_load', $hook );
 		if ( empty( $wp_filter[ $hook ] ) || ! ( $wp_filter[ $hook ] instanceof WP_Hook ) ) {
 			continue;
 		}
@@ -130,7 +134,7 @@ function flxa_notices_tag_sources() {
 add_action( 'in_admin_header', 'flxa_notices_tag_sources', PHP_INT_MAX );
 
 /** Bu kullanıcının gizlediği kaynaklar (slug => ad). */
-function flxa_notices_muted( $user_id = 0 ) {
+function flxa_notices_muted__lazy( $user_id = 0 ) {
 	$m = get_user_meta( $user_id ? $user_id : get_current_user_id(), 'flxa_ntc_muted', true );
 	return is_array( $m ) ? $m : array();
 }
@@ -155,14 +159,9 @@ add_action(
 	}
 );
 
-/* Yakalama: core önce network_/user_/admin_notices, sonra all_admin_notices çalıştırır. */
-foreach ( array( 'network_admin_notices', 'user_admin_notices', 'admin_notices' ) as $flxa_hook ) {
-	add_action( $flxa_hook, 'flxa_notices_open', PHP_INT_MIN );
-}
-unset( $flxa_hook );
 add_action( 'all_admin_notices', 'flxa_notices_close', PHP_INT_MAX );
 
-function flxa_notices_open() {
+function flxa_notices_open__lazy() {
 	if ( ! flxa_notices_on() || ! empty( $GLOBALS['flxa_ntc_open'] ) || ! empty( $GLOBALS['flxa_ntc_done'] ) ) {
 		return;
 	}
@@ -342,7 +341,7 @@ function flxa_notices_rel( $u ) {
 }
 
 /** Tarayıcıya gidecek kayıtlar: sayfa uyarıları + flx_notify bildirimleri (kapatılmamış, gizlenmemiş). */
-function flxa_notices_boot() {
+function flxa_notices_boot__lazy() {
 	$here  = flxa_notices_here();
 	$items = array();
 	foreach ( flxa_notices_store() as $id => $r ) {

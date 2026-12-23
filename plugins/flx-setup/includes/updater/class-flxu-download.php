@@ -28,10 +28,6 @@ final class FLXU_Download {
 	/** Geçici klasörde istenen en az boş yer (bayt): paket + açılmış kopyası. */
 	const MIN_FREE = 50 * 1024 * 1024;
 
-	public static function init(): void {
-		add_filter( 'upgrader_pre_download', array( __CLASS__, 'pre_download' ), 20, 4 );
-	}
-
 	/**
 	 * @param false|string|WP_Error $reply
 	 * @param string                $package

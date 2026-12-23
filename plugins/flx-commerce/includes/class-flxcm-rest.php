@@ -19,11 +19,6 @@ final class FLXCM_REST {
 
 	const NS = 'flx-commerce/v1';
 
-	public static function init() {
-		add_action( 'rest_api_init', array( __CLASS__, 'routes' ) );
-		add_filter( 'rest_post_dispatch', array( __CLASS__, 'nocache' ), 10, 3 );
-	}
-
 	public static function can_view() {
 		return current_user_can( 'manage_woocommerce' ) || current_user_can( 'view_woocommerce_reports' );
 	}

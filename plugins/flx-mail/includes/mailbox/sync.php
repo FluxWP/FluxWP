@@ -5,36 +5,11 @@
  * Paylaşımlı sunucuya uygun: her çalışmada kısa süre (varsayılan 30 sn), az sayıda ileti;
  * ilk kurulumda son N gün geriye doğru parça parça alınır. Ekler indirilmez, açınca sunucudan okunur.
  *
+ * @flx-lazy flxi_mailbox_sync
  * @package flx-mail
  */
 
 defined( 'ABSPATH' ) || exit;
-
-/** Posta kutusu açık ve bağlantı bilgisi var mı? */
-function flxi_mailbox_enabled() {
-	$c = flxi_imap_creds();
-	return (bool) flxi_setting( 'mailbox_enabled' ) && '' !== $c['host'] && '' !== $c['user'] && '' !== $c['pass'];
-}
-
-/** IMAP bağlantı bilgisi: boş alanlar SMTP (bilgi@) hesabından gelir. Şifre yalnız sunucuda kullanılır. */
-function flxi_imap_creds() {
-	$s    = flxi_settings();
-	$user = trim( (string) $s['imap_user'] );
-	$pass = defined( 'FLXI_IMAP_PASS' ) ? (string) FLXI_IMAP_PASS : flxi_decrypt( $s['imap_pass'] );
-	if ( '' === $user ) {
-		$user = trim( (string) $s['smtp_user'] );
-	}
-	if ( '' === $pass ) {
-		$pass = flxi_smtp_password( false );
-	}
-	return array(
-		'host'   => trim( (string) $s['imap_host'] ),
-		'port'   => (int) $s['imap_port'] ? (int) $s['imap_port'] : 993,
-		'secure' => (string) $s['imap_secure'],
-		'user'   => $user,
-		'pass'   => $pass,
-	);
-}
 
 /** @return FLXI_Imap|WP_Error */
 function flxi_imap_open() {
@@ -49,7 +24,7 @@ function flxi_imap_open() {
 	return $imap;
 }
 
-function flxi_mailbox_state() {
+function flxi_mailbox_state__lazy() {
 	$s = get_option( 'flxi_mailbox_state', array() );
 	return is_array( $s ) ? wp_parse_args( $s, array( 'folders' => array(), 'last_run' => 0, 'last_ok' => 0, 'error' => '', 'names' => array() ) ) : array( 'folders' => array(), 'last_run' => 0, 'last_ok' => 0, 'error' => '', 'names' => array() );
 }
@@ -90,7 +65,7 @@ function flxi_mailbox_detect_folders( FLXI_Imap $imap ) {
  * @param int $budget saniye
  * @return array new (sayı), more (geriye dönük kalan var mı), error
  */
-function flxi_mailbox_sync( $budget = 0 ) {
+function flxi_mailbox_sync__lazy( $budget = 0 ) {
 	if ( ! flxi_mailbox_enabled() ) {
 		return array( 'new' => 0, 'more' => false, 'error' => __( 'Mailbox is off.', 'flx-mail' ) );
 	}
@@ -400,30 +375,6 @@ function flxi_mailbox_attachment( $mail_id, $section ) {
 /* ------------------------------------------------------------------ */
 /* Zamanlama                                                           */
 /* ------------------------------------------------------------------ */
-
-add_filter(
-	'cron_schedules',
-	function ( $s ) {
-		$s['flxi_mailbox'] = array(
-			'interval' => 5 * MINUTE_IN_SECONDS,
-			'display'  => 'Flux Mail posta kutusu',
-		);
-		return $s;
-	}
-);
-
-add_action(
-	'init',
-	function () {
-		$on = flxi_mailbox_enabled();
-		$at = wp_next_scheduled( 'flxi_mailbox_sync' );
-		if ( $on && ! $at ) {
-			wp_schedule_event( time() + 60, 'flxi_mailbox', 'flxi_mailbox_sync' );
-		} elseif ( ! $on && $at ) {
-			wp_clear_scheduled_hook( 'flxi_mailbox_sync' );
-		}
-	}
-);
 
 add_action(
 	'flxi_mailbox_sync',

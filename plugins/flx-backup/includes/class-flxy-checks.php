@@ -7,10 +7,6 @@ defined( 'ABSPATH' ) || exit;
 
 final class FLXY_Checks {
 
-	public static function init(): void {
-		add_filter( 'flx_system_checks', array( __CLASS__, 'checks' ) );
-	}
-
 	public static function checks( $checks ) {
 		$checks   = is_array( $checks ) ? $checks : array();
 		$source   = __( 'Flux Backup', 'flx-backup' );

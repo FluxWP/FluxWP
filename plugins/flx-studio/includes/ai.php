@@ -2,9 +2,14 @@
 /**
  * Yapay zekâ: üretim Flux AI medya API'si (flxai_media_*), Geliştir ve Beyin fırtınası flxai_chat ile.
  * İstem kuralları Banana Studio'dan uyarlandı (MIT, bkz. NOTICE.md).
+ *
+ * @flx-lazy flxai_media_done
  */
 
 defined( 'ABSPATH' ) || exit;
+
+require_once __DIR__ . '/media.php';
+require_once __DIR__ . '/store.php';
 
 /**
  * @return bool

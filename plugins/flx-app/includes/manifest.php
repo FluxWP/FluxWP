@@ -18,6 +18,9 @@
  * çıkarır, `can.view` false modülü göndermez, platforma kapalı olanı (`platforms`, Flux Admin platform menüsü)
  * süzer, yönetici kapattığı modül/ekranı (`modules_off`, `screens_off`) çıkarır. Yetki yine her REST ucunda ayrıca
  * denetlenir; manifest yalnız arayüzü belirler ve kod çalıştıramaz.
+ *
+ * @flx-lazy rest_api_init
+ * @flx-lazy-order 20
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -37,7 +40,7 @@ const FLXAPP_I18N_KEYS       = array( 'title', 'label', 'placeholder', 'help', '
  *
  * @return array
  */
-function flxapp_manifest_file( $path, $domain, array $extra = array() ) {
+function flxapp_manifest_file__lazy( $path, $domain, array $extra = array() ) {
 	static $cache = array();
 	if ( ! isset( $cache[ $path ] ) ) {
 		$json           = is_readable( $path ) ? json_decode( (string) file_get_contents( $path ), true ) : null; // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
@@ -63,7 +66,7 @@ function flxapp_manifest_translate( $node, $domain, $key = '' ) {
 }
 
 /** Ham manifestler (kullanıcıya göre; filtre kullanıcıyı alır). */
-function flxapp_manifests_raw( $user = null ) {
+function flxapp_manifests_raw__lazy( $user = null ) {
 	static $cache = array();
 	$user = $user ? $user : wp_get_current_user();
 	$uid  = $user ? (int) $user->ID : 0;
@@ -360,7 +363,7 @@ function flxapp_manifest_graphql_ids( array $m ) {
 }
 
 /** Kullanıcının çözümlenmiş modülleri: id => manifest. */
-function flxapp_user_manifest( $user = null, $platform = null ) {
+function flxapp_user_manifest__lazy( $user = null, $platform = null ) {
 	static $cache = array();
 	$user     = $user ? $user : wp_get_current_user();
 	$platform = null === $platform ? flxapp_request_platform() : (string) $platform;
@@ -383,7 +386,7 @@ function flxapp_user_manifest( $user = null, $platform = null ) {
 	return $out;
 }
 
-function flxapp_manifest_hash( $user = null, $platform = null ) {
+function flxapp_manifest_hash__lazy( $user = null, $platform = null ) {
 	return substr( md5( wp_json_encode( flxapp_user_manifest( $user, $platform ) ) . FLXAPP_VERSION ), 0, 12 );
 }
 
@@ -407,7 +410,7 @@ function flxapp_screen_catalog( $user = null ) {
  *
  * @return string[]
  */
-function flxapp_manifest_validate( array $m ) {
+function flxapp_manifest_validate__lazy( array $m ) {
 	$e       = array();
 	$screens = (array) ( $m['screens'] ?? array() );
 	$actions = (array) ( $m['actions'] ?? array() );
@@ -538,7 +541,7 @@ function flxapp_manifest_validate( array $m ) {
 }
 
 /** Tüm manifestlerin doğrulama hataları (yönetici görünümü): id => [hata]. */
-function flxapp_manifest_errors() {
+function flxapp_manifest_errors__lazy() {
 	$out = array();
 	foreach ( flxapp_manifests_raw() as $id => $m ) {
 		$e = flxapp_manifest_validate( $m );
@@ -550,7 +553,7 @@ function flxapp_manifest_errors() {
 }
 
 /** ETag'li yanıt: If-None-Match eşleşirse 304. */
-function flxapp_etag_response( array $data, $hash, WP_REST_Request $req ) {
+function flxapp_etag_response__lazy( array $data, $hash, WP_REST_Request $req ) {
 	$etag = '"' . $hash . '"';
 	if ( trim( (string) $req->get_header( 'if_none_match' ) ) === $etag ) {
 		$r = new WP_REST_Response( null, 304 );
@@ -593,7 +596,3 @@ add_action(
 		register_rest_route( 'flxapp/v1', '/manifest/(?P<id>[a-z0-9_\-]+)', array( 'methods' => 'GET', 'callback' => 'flxapp_rest_manifest_one', 'permission_callback' => 'flxapp_logged_in' ) );
 	}
 );
-
-require_once __DIR__ . '/manifests/core.php';
-require_once __DIR__ . '/manifests/woo.php';
-require_once __DIR__ . '/manifests/donate.php';

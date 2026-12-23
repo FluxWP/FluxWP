@@ -2,9 +2,14 @@
 /**
  * Sitede yazı yayınlanınca sosyal gönderi hazırlar (Ayarlar › Otomatik paylaşım).
  * Kip: taslak (biri gözden geçirip gönderir) ya da N dk sonra zamanlanmış. Her yazı için bir kez.
+ *
+ * @flx-lazy transition_post_status
  */
 
 defined( 'ABSPATH' ) || exit;
+
+require_once __DIR__ . '/store.php';
+require_once __DIR__ . '/util.php';
 
 add_action( 'transition_post_status', 'flxsm_autopost_maybe', 20, 3 );
 

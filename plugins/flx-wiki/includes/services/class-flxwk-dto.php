@@ -3,6 +3,7 @@
  * Typed values the Flux Wiki services return (GraphQL, REST, MCP and Flux AI read
  * the same shapes).
  *
+ * @flx-lazy
  * @package FLX_Wiki
  */
 

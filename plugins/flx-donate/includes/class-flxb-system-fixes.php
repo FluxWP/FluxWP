@@ -15,10 +15,6 @@ final class FLXB_System_Fixes {
 
 	const CURRENCIES = array( 'TRY', 'USD', 'EUR', 'GBP' );
 
-	public static function init() {
-		add_filter( 'flx_system_fixes', array( __CLASS__, 'register' ) );
-	}
-
 	public static function register( $fixes ) {
 		$fixes = (array) $fixes;
 

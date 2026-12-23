@@ -22,10 +22,6 @@ final class FLXB_Detail_Tabs {
 
 	private static $cache = null;
 
-	public static function init() {
-		add_action( 'admin_post_flxb_tab_save', array( __CLASS__, 'handle_save' ) );
-	}
-
 	public static function field_types() {
 		return array( 'text', 'textarea', 'number', 'date', 'select', 'checkbox', 'url', 'phone', 'email' );
 	}

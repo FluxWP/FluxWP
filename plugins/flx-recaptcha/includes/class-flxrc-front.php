@@ -15,13 +15,6 @@ final class FLXRC_Front {
 	/** @var array<string,true> Bu sayfadaki korunan bağlamlar. */
 	private static $need = array();
 
-	public static function init() {
-		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'register' ), 5 );
-		add_action( 'login_enqueue_scripts', array( __CLASS__, 'register' ), 5 );
-		add_action( 'wp_footer', array( __CLASS__, 'config' ), 5 );
-		add_action( 'login_footer', array( __CLASS__, 'config' ), 5 );
-	}
-
 	public static function register() {
 		wp_register_script( 'flxrc-front', FLXRC_URL . 'assets/front.js', array(), FLXRC_VERSION, true );
 		wp_register_style( 'flxrc-front', FLXRC_URL . 'assets/front.css', array(), FLXRC_VERSION );

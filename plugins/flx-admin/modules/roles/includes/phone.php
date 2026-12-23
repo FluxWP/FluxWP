@@ -5,15 +5,20 @@
  * WhatsApp asistanı (Flux Chat) yazan numarayı site kullanıcısıyla eşleştirip rolün yetkilerine göre araç açar.
  * Numara user meta flx_phone ve eşleştirme anahtarı flx_phone_key: ikisi de ülke kodlu tam rakam (ör. 905301234567). Son hanelerle eşleşmez.
  * Numarayı yalnız kullanıcı düzenleme yetkisi olan (promote_users) yazar; kişi kendi numarasını değiştiremez, çünkü numara kimliktir.
+ *
+ * @flx-lazy show_user_profile, edit_user_profile, personal_options_update, edit_user_profile_update
+ * @flx-lazy-order 26
  */
 
 defined( 'ABSPATH' ) || exit;
+
+require_once __DIR__ . '/access.php';
 
 const FLXR_PHONE_META = 'flx_phone';
 const FLXR_PHONE_KEY  = 'flx_phone_key';
 
 /** Rakamlara indirger; Türkiye için 05xx / 5xx → 905xx. */
-function flxr_normalize_phone( $raw ) {
+function flxr_normalize_phone__lazy( $raw ) {
 	return flx_phone_digits( $raw, 'tr' );
 }
 
@@ -22,12 +27,12 @@ function flxr_phone_key( $raw ) {
 	return flxr_normalize_phone( $raw );
 }
 
-function flxr_user_phone( $user_id ) {
+function flxr_user_phone__lazy( $user_id ) {
 	return (string) get_user_meta( (int) $user_id, FLXR_PHONE_META, true );
 }
 
 /** Numarayı kaydeder ('' siler). Aynı numara başka kullanıcıdaysa WP_Error. */
-function flxr_set_user_phone( $user_id, $raw ) {
+function flxr_set_user_phone__lazy( $user_id, $raw ) {
 	$user_id = (int) $user_id;
 	if ( '' === trim( (string) $raw ) ) {
 		delete_user_meta( $user_id, FLXR_PHONE_META );
@@ -84,7 +89,7 @@ function flxr_person_sync( $user_id, $phone ) {
  * Numaradan kullanıcı (WP_User|null). Yalnız kayıtlı tam numara eşitse.
  * Filtre `flx_user_by_phone` başka kullanıcı döndürse de kayıtlı numarası bu tam numaraysa kabul edilir.
  */
-function flxr_user_by_phone( $raw, $any_status = false ) {
+function flxr_user_by_phone__lazy( $raw, $any_status = false ) {
 	$key  = flxr_phone_key( $raw );
 	$user = null;
 	if ( '' !== $key ) {
@@ -117,7 +122,7 @@ function flxr_user_by_phone( $raw, $any_status = false ) {
  * Dönüş null (kayıtlı kullanıcı yok) ya da:
  * array( user_id, name, role, role_label, caps => [ katalogdaki açık yetkiler ], is_admin )
  */
-function flxr_phone_identity( $raw ) {
+function flxr_phone_identity__lazy( $raw ) {
 	$u = flxr_user_by_phone( $raw );
 	if ( ! $u ) {
 		return null;
@@ -143,7 +148,7 @@ function flxr_phone_identity( $raw ) {
 }
 
 /** Numaranın sahibi bu yetkiye sahip mi? */
-function flxr_phone_can( $raw, $cap ) {
+function flxr_phone_can__lazy( $raw, $cap ) {
 	$u = flxr_user_by_phone( $raw );
 	return $u ? user_can( $u, (string) $cap ) : false;
 }

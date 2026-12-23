@@ -12,27 +12,6 @@
 
 defined( 'ABSPATH' ) || exit;
 
-const FLXL_TAX = 'flxl_lang';
-
-function flxl_register_taxonomy() {
-	register_taxonomy(
-		FLXL_TAX,
-		flxl_post_types(),
-		array(
-			'public'             => false,
-			'show_ui'            => false,
-			'show_in_rest'       => false,
-			'hierarchical'       => false,
-			'rewrite'            => false,
-			'query_var'          => false,
-			'show_admin_column'  => false,
-			'label'              => 'Flux Lang',
-		)
-	);
-}
-// Tema içerik türlerini (proje, etkinlik) init'te kaydeder; taksonomi onlardan sonra bağlanır.
-add_action( 'init', 'flxl_register_taxonomy', 99 );
-
 function flxl_ensure_terms() {
 	foreach ( array_keys( flxl_languages( true ) ) as $code ) {
 		if ( ! term_exists( $code, FLXL_TAX ) ) {
@@ -150,16 +129,6 @@ function flxl_index_flush() {
 	$GLOBALS['flxl_index_dirty'] = true;
 }
 
-foreach ( array( 'deleted_post', 'trashed_post', 'untrashed_post' ) as $flxl_hook ) {
-	add_action(
-		$flxl_hook,
-		function ( $id ) {
-			if ( get_post_meta( $id, '_flxl_group', true ) || doing_action( 'deleted_post' ) ) {
-				flxl_index_flush();
-			}
-		}
-	);
-}
 add_action(
 	'transition_post_status',
 	function ( $new, $old, $post ) {
@@ -339,67 +308,6 @@ function flxl_lang_query_parts( $code, $fallback = null ) {
 }
 
 /**
- * Sorgudaki türlerden en az biri çevrilebilir mi.
- */
-function flxl_query_has_translatable( WP_Query $q ) {
-	$pt = $q->get( 'post_type' );
-	if ( empty( $pt ) ) {
-		if ( $q->is_search() ) {
-			return true;
-		}
-		if ( $q->is_tax() || $q->is_category() || $q->is_tag() ) {
-			return true;
-		}
-		$pt = array( 'post' );
-	}
-	if ( 'any' === $pt ) {
-		return true;
-	}
-	return (bool) array_intersect( (array) $pt, flxl_post_types() );
-}
-
-function flxl_pre_get_posts( WP_Query $q ) {
-	$lang = $q->get( 'flxl_lang' );
-	if ( 'all' === $lang || $q->get( 'flxl_skip' ) ) {
-		return;
-	}
-	// Sorguda dil açıkça istendiyse (REST ?lang=, MCP, yönetim süzgeci) yedek gösterim yok.
-	$strict = (bool) $lang && ! $q->get( 'flxl_fallback' );
-	if ( ! $lang ) {
-		if ( flxl_is_backend() ) {
-			return; // Yönetimde liste filtresi admin.php'de.
-		}
-		if ( ( ( defined( 'REST_REQUEST' ) && REST_REQUEST ) || flxl_is_graphql_request() ) && ! flxl_is_explicit() ) {
-			return;
-		}
-		// Tekil içerik çözümü süzülmez; dil uyuşmazlığı template_redirect'te yönlendirilir.
-		// Yazılar sayfası (page_for_posts) tekil değil, yazı listesidir: süzülür.
-		$posts_page = $q->is_main_query() && $q->is_posts_page;
-		foreach ( $posts_page ? array() : array( 'p', 'page_id', 'name', 'pagename', 'attachment', 'attachment_id', 'post__in', 'preview', 'subpost', 'subpost_id' ) as $k ) {
-			if ( $q->get( $k ) ) {
-				return;
-			}
-		}
-		if ( $q->is_main_query() && ( $q->is_singular() || $q->is_404() ) ) {
-			return;
-		}
-		$lang = flxl_current_language();
-	}
-	if ( ! flxl_is_language( $lang ) || ! flxl_query_has_translatable( $q ) ) {
-		return;
-	}
-	list( $clause, $exclude ) = flxl_lang_query_parts( $lang, $strict ? false : null );
-	if ( $clause ) {
-		$tq = $q->get( 'tax_query' );
-		$q->set( 'tax_query', $tq ? array( 'relation' => 'AND', $tq, $clause ) : array( $clause ) );
-	}
-	if ( $exclude ) {
-		$q->set( 'post__not_in', array_merge( (array) $q->get( 'post__not_in' ), $exclude ) );
-	}
-}
-add_action( 'pre_get_posts', 'flxl_pre_get_posts', 20 );
-
-/**
  * Önceki/sonraki yazı bağlantıları da aynı dilde kalsın.
  */
 function flxl_adjacent_where( $where, $in_same_term = false, $excluded = array(), $taxonomy = '', $post = null ) {
@@ -429,9 +337,6 @@ function flxl_page_option_filter( $value ) {
 	}
 	$tr = flxl_get_translation( (int) $value, $cur, true );
 	return $tr ? $tr : $value;
-}
-foreach ( array( 'page_on_front', 'page_for_posts', 'woocommerce_shop_page_id', 'woocommerce_cart_page_id', 'woocommerce_checkout_page_id', 'woocommerce_myaccount_page_id', 'woocommerce_terms_page_id', 'wp_page_for_privacy_policy' ) as $flxl_opt ) {
-	add_filter( 'option_' . $flxl_opt, 'flxl_page_option_filter' );
 }
 
 /**
@@ -490,22 +395,6 @@ function flxl_link_language( $post ) {
 	return $lang;
 }
 
-function flxl_filter_permalink( $url, $post ) {
-	$post = get_post( $post );
-	if ( ! $post ) {
-		return $url;
-	}
-	if ( 'page' === $post->post_type ) {
-		$front = flxl_front_page_language( $post->ID );
-		if ( '' !== $front ) {
-			return flxl_url_for_language( trailingslashit( flxl_root() ), $front );
-		}
-	}
-	$lang = flxl_link_language( $post );
-	return '' === $lang ? $url : flxl_url_for_language( $url, $lang );
-}
-add_filter( 'post_link', 'flxl_filter_permalink', 20, 2 );
-add_filter( 'page_link', 'flxl_filter_permalink', 20, 2 );
 add_filter( 'post_type_link', 'flxl_filter_permalink', 20, 2 );
 
 /**
@@ -521,16 +410,6 @@ function flxl_prime_languages( array $ids ) {
 		update_object_term_cache( $ids, $types );
 	}
 }
-add_filter(
-	'get_pages',
-	function ( $pages ) {
-		if ( is_array( $pages ) && ! flxl_is_backend() ) {
-			flxl_prime_languages( wp_list_pluck( $pages, 'ID' ) );
-		}
-		return $pages;
-	},
-	20
-);
 add_filter(
 	'wp_get_nav_menu_items',
 	function ( $items ) {
@@ -576,43 +455,6 @@ add_filter(
  * Yanlış dildeki adres → doğru adres
  * ------------------------------------------------------------------------- */
 
-add_action(
-	'template_redirect',
-	function () {
-		if ( is_preview() || is_feed() || is_robots() || is_trackback() || ! is_singular() ) {
-			return;
-		}
-		$post = get_queried_object();
-		if ( ! $post instanceof WP_Post || ! flxl_is_translatable_type( $post->post_type ) || flxl_is_shared( $post->ID ) ) {
-			return;
-		}
-		$cur  = flxl_current_language();
-		$lang = flxl_post_language( $post );
-		if ( $lang === $cur ) {
-			return;
-		}
-		// Önek yoksa (varsayılan dil adresi) içerik kendi adresine; önek varsa o dildeki çevirisine.
-		$tr = flxl_is_explicit() ? flxl_get_translation( $post->ID, $cur, true ) : 0;
-		if ( $tr && (int) $tr !== (int) $post->ID ) {
-			wp_safe_redirect( get_permalink( $tr ), 301 );
-			exit;
-		}
-		if ( $lang === flxl_default_language() && flxl_fallback() && flxl_is_explicit() ) {
-			return; // Yedek gösterim (kanonik Türkçe adres).
-		}
-		$target = flxl_strict_links(
-			function () use ( $post ) {
-				return get_permalink( $post );
-			}
-		);
-		if ( $target && untrailingslashit( $target ) !== untrailingslashit( strtok( flxl_current_url(), '?' ) ) ) {
-			wp_safe_redirect( $target, 301 );
-			exit;
-		}
-	},
-	5
-);
-
 /**
  * Yedek gösterimde mi (istek dilinde çevirisi olmayan varsayılan dil içeriği).
  */
@@ -626,18 +468,3 @@ function flxl_is_fallback_view() {
 	}
 	return flxl_post_language( $post ) !== flxl_current_language();
 }
-
-/**
- * Yedek gösterimde içerik dilini işaretle (ekran okuyucu ve çeviri araçları için).
- */
-add_filter(
-	'the_content',
-	function ( $html ) {
-		if ( is_main_query() && in_the_loop() && flxl_is_fallback_view() && '' !== trim( $html ) ) {
-			$lang = flxl_hreflang( flxl_post_language( get_queried_object() ) );
-			return '<div lang="' . esc_attr( $lang ) . '" class="flxl-fallback">' . $html . '</div>';
-		}
-		return $html;
-	},
-	99
-);

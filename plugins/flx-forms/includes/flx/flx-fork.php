@@ -183,20 +183,17 @@ add_action( 'wp_footer', 'flxf_fork_enqueue_theme_style', 5 );
 
 /* Dashboard admin page (KPIs, charts, recent responses, CSV export). */
 require_once __DIR__ . '/dashboard/dashboard.php';
-/* 2.6.0: Dashboard, All forms and Responses as one React screen on the Flux GraphQL shell. */
-require_once __DIR__ . '/flux-ui.php';
 
 /* Automations: flows after form submit / payment (certificate via Flux Certificates, e-mail, webhook). */
 require_once __DIR__ . '/automations/automations.php';
 /* 2.1.0: form e-mails as editable Flux Mail templates (falls back to Flux Forms's own sender). */
-require_once __DIR__ . '/class-flxf-iletisim.php';
-FLXF_Iletisim::init();
+add_filter( 'flxi_email_types', array( 'FLXF_Iletisim', 'register' ) );
 /* 2.2.0: Gutenberg blocks that build and edit Flux Forms forms. */
 require_once __DIR__ . '/blocks/blocks.php';
 
 /* Several forms on a page: no id twice */
-require_once __DIR__ . '/class-flxf-form-copies.php';
-FLXF_Form_Copies::init();
+add_filter( 'rest_request_before_callbacks', array( 'FLXF_Form_Copies', 'request' ), 1, 3 );
+add_filter( 'flx_captcha_contexts', array( 'FLXF_Form_Copies', 'captcha' ) );
 
 /**
  * Translations ship with the plugin (languages/flx-forms-tr_TR.l10n.php/.mo). English is the source.
@@ -219,7 +216,6 @@ add_filter(
 
 /* System check: shared `flx_system_checks` screen (Flux Donate hosts it; without Flux Donate: Forms › System check). */
 require_once __DIR__ . '/system-checks/flx-system-checks.php';
-require_once __DIR__ . '/system-checks/class-flxf-system-checks.php';
 add_action( 'plugins_loaded', array( 'FLXF_System_Checks', 'init' ), 20 );
 
 /* ---------- Flux Forms: payment quote (server-authoritative amount) — begin ---------- */

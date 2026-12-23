@@ -2,12 +2,17 @@
 /**
  * Dashboard istatistikleri: fidan, sertifika, kişi, mesaj.
  * Tarihler sitenin saat dilimine göre (Ayarlar › Genel) gruplanır; veritabanında UTC durur.
+ *
+ * @flx-lazy
  */
 
 defined( 'ABSPATH' ) || exit;
 
+require_once __DIR__ . '/certificates.php';
+require_once __DIR__ . '/events.php';
+
 /** Sertifika verisinden fidan sayısı: fidan_sayisi, yoksa adında "fidan" geçen ilk sayısal alan. */
-function flxs_cert_fidan( $data ) {
+function flxs_cert_fidan__lazy( $data ) {
 	$d = is_array( $data ) ? $data : json_decode( (string) $data, true );
 	$v = isset( $d['values'] ) && is_array( $d['values'] ) ? $d['values'] : array();
 	if ( isset( $v['fidan_sayisi'] ) && is_numeric( $v['fidan_sayisi'] ) ) {

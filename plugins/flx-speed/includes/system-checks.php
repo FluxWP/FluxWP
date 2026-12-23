@@ -3,6 +3,7 @@
  * Ortak Sistem Kontrolü: Flux Speed'ın satırları (flx_system_checks), yapay zekâ düzeltmeleri
  * (flx_system_fixes) ve ekranın yeni yeri (Performans › Sistem Kontrolü). Kontroller ucuz, dış HTTP yok.
  *
+ * @flx-lazy flx_system_checks, flx_system_fixes, flx_system_checks_page_url, flx_system_checks_versions, flx_system_checks_labels
  * @package flx-speed
  */
 
@@ -121,7 +122,7 @@ add_filter(
  * Sunucu ve veritabanı sağlığı: autoload, cron, disk, yük, OPcache, süresi dolmuş geçici veriler.
  * Özet'teki "Öneriler" ve Başlangıç widget'ı da bunları kullanır.
  */
-function flxp_server_checks() {
+function flxp_server_checks__lazy() {
 	global $wpdb;
 	$src  = __( 'Flux Performance', 'flx-speed' );
 	$url  = function ( $tab ) {
@@ -249,7 +250,7 @@ add_filter(
  * Sistem Kontrolü ekranı artık burada: ortak uyarı (Başlangıç + üst çubuk) bu sayfaya bağlanır.
  * Tema 20 öncelikle kendi ekranını verir; 30 ile Flux Speed kazanır.
  */
-function flxp_system_checks_url() {
+function flxp_system_checks_url__lazy() {
 	return admin_url( 'admin.php?page=flx-speed&tab=system' );
 }
 add_filter( 'flx_system_checks_page_url', 'flxp_system_checks_url', 30 );
@@ -313,6 +314,3 @@ add_filter(
 	},
 	20
 );
-if ( is_admin() ) {
-	add_action( 'init', 'flx_system_checks_boot' );
-}

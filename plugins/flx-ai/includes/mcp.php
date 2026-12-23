@@ -19,14 +19,6 @@ defined( 'ABSPATH' ) || exit;
 
 const FLXAI_MCP_PROTOCOLS = array( '2025-06-18', '2025-03-26', '2024-11-05' );
 
-/**
- * Flux SEO 1.4.x ve öncesi kendi MCP sunucusunu taşıyordu. O sürüm kuruluysa sunucuyu o çalıştırır
- * (aynı REST adresi iki kez kaydedilmesin); Flux AI yalnız uyarı gösterir.
- */
-function flxai_mcp_legacy() {
-	return function_exists( 'flxseo_mcp_handle' );
-}
-
 /** Sunucu adresi: kalıcı bağlantılar açıksa kısa adres (site.com/mcp), değilse REST adresi. */
 function flxai_mcp_url() {
 	$short = flxai_mcp_short_path();
@@ -40,81 +32,15 @@ function flxai_mcp_rest_url() {
 	return rest_url( 'flx-mcp/v1/mcp' );
 }
 
-/**
- * Kısa adresin yolu (varsayılan "mcp"). Sitede aynı adlı sayfa varsa filtreyle değiştirilir ya da '' ile kapatılır.
- */
-function flxai_mcp_short_path() {
-	static $path = null;
-	if ( null === $path || ! did_action( 'plugins_loaded' ) ) {
-		$path = trim( (string) apply_filters( 'flx_mcp_short_path', 'mcp' ), '/' );
-		$path = preg_match( '#^[A-Za-z0-9_\-/]{1,60}$#', $path ) ? $path : '';
-	}
-	return $path;
-}
-
 /** Site kökünün yolu (alt klasör kurulumunda "/wp"), sonda / yok. */
 function flxai_home_path() {
 	return untrailingslashit( (string) wp_parse_url( home_url(), PHP_URL_PATH ) );
-}
-
-/** İsteğin site köküne göre yolu, baştaki ve sondaki / olmadan (ör. "mcp", ".well-known/oauth-protected-resource/mcp"). */
-function flxai_request_rel_path() {
-	$uri  = (string) wp_parse_url( (string) wp_unslash( $_SERVER['REQUEST_URI'] ?? '' ), PHP_URL_PATH ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
-	$base = flxai_home_path();
-	if ( '' !== $base && 0 === strpos( $uri, $base . '/' ) ) {
-		$uri = substr( $uri, strlen( $base ) );
-	}
-	return trim( rawurldecode( $uri ), '/' );
 }
 
 function flxai_mcp_is_short_request() {
 	$short = flxai_mcp_short_path();
 	return '' !== $short && $short === flxai_request_rel_path();
 }
-
-/*
- * site.com/mcp → REST sunucusu. Yeniden yazma kuralı yok (flush gerekmez): istek WordPress'e ulaştığında
- * rest_route verilir, WordPress isteği REST olarak işler. Kimlik aranmadan önce (plugins_loaded) ayarlanır.
- */
-add_action(
-	'plugins_loaded',
-	function () {
-		if ( flxai_mcp_legacy() || ! flxai_mcp_is_short_request() ) {
-			return;
-		}
-		$_GET['rest_route']     = '/flx-mcp/v1/mcp';
-		$_REQUEST['rest_route'] = '/flx-mcp/v1/mcp';
-	},
-	0
-);
-
-/* .well-known (OAuth keşfi): Flux App'ten önce (init 0) yanıt verir; Flux App kendi uçları için devam eder. */
-add_action(
-	'init',
-	function () {
-		$rel = flxai_request_rel_path();
-		if ( 0 !== strpos( $rel, '.well-known/oauth-' ) || ! function_exists( 'flxai_oauth_owns' ) ) {
-			return;
-		}
-		$rest = substr( $rel, strlen( '.well-known/' ) );
-		if ( ! flxai_oauth_owns( $rest ) ) {
-			return;
-		}
-		header( 'Access-Control-Allow-Origin: *' );
-		header( 'Access-Control-Allow-Headers: Authorization, Content-Type, MCP-Protocol-Version' );
-		if ( 'OPTIONS' === ( $_SERVER['REQUEST_METHOD'] ?? '' ) ) {
-			exit;
-		}
-		nocache_headers();
-		header( 'Content-Type: application/json; charset=utf-8' );
-		$data = 0 === strpos( $rest, 'oauth-authorization-server' )
-			? flxai_oauth_metadata()
-			: flxai_oauth_resource_metadata( (string) substr( $rest, strlen( 'oauth-protected-resource' ) ) );
-		echo wp_json_encode( $data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
-		exit;
-	},
-	0
-);
 
 function flxai_mcp_admin_url() {
 	return admin_url( 'admin.php?page=flx-ai-mcp' );
@@ -567,31 +493,3 @@ add_action(
 /* ---------------------------------------------------------------------------
  * Geriye uyum: eski Flux SEO işlevleri (diğer eklentiler function_exists ile denetler)
  * ------------------------------------------------------------------------- */
-
-add_action(
-	'plugins_loaded',
-	function () {
-		if ( flxai_mcp_legacy() ) {
-			return;
-		}
-		if ( ! function_exists( 'flxseo_mcp_tools' ) ) {
-			/** @deprecated Flux AI 0.7.0: flxai_mcp_tools(). */
-			function flxseo_mcp_tools() {
-				return flxai_mcp_tools();
-			}
-		}
-		if ( ! function_exists( 'flxseo_mcp_call' ) ) {
-			/** @deprecated Flux AI 0.7.0: flxai_mcp_call(). */
-			function flxseo_mcp_call( $name, $args ) {
-				return flxai_mcp_call( $name, $args );
-			}
-		}
-		if ( ! function_exists( 'flxseo_mcp_url' ) ) {
-			/** @deprecated Flux AI 0.7.0: flxai_mcp_url(). */
-			function flxseo_mcp_url() {
-				return flxai_mcp_url();
-			}
-		}
-	},
-	1
-);

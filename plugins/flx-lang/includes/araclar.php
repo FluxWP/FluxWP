@@ -7,10 +7,15 @@
  * - Flux SEO çekirdek araçlarına "lang" eklenir: flxseo_list_content (süzgeç), flxseo_get_content (lang + translations),
  *   flxseo_create_content (lang + translation_of), flxseo_update_content (lang); eski öneksiz adlar da desteklenir. Flux SEO koduna dokunulmaz.
  *
+ * @flx-lazy flxseo_mcp_tools, flxai_tools
  * @package flx-lang
  */
 
 defined( 'ABSPATH' ) || exit;
+
+require_once __DIR__ . '/ceviri.php';
+require_once __DIR__ . '/gorsel.php';
+require_once __DIR__ . '/ortak-metin.php';
 
 function flxl_tools() {
 	$codes = flxl_language_codes();

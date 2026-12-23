@@ -12,26 +12,19 @@
  * Flux Mail recipient sources: `flxcrm_event:<id>` (consent required, shown on Flux Mail › Send) and
  * `flxcrm_event_info:<id>` (no consent requirement, used by this screen only).
  *
+ * @flx-lazy flxi_recipient_sources, flxi_recipients_from_source, flxi_recipient_source_info, admin_post_flxcrm_event_msg, admin_post_flxcrm_event_msg_cancel, admin_post_flxcrm_event_msg_control, flx_event_deleting, flxi_campaign_url
+ * @flx-lazy-order 3
  * @package FLX_CRM
  */
 
 defined( 'ABSPATH' ) || exit;
 
+require_once __DIR__ . '/integrations.php';
+
 final class FLXCRM_Event_Messages {
 
 	const OPT = 'flxcrm_event_msgs';
 	const MAX = 50; // sends kept per event
-
-	public static function init() {
-		add_filter( 'flxi_recipient_sources', array( __CLASS__, 'sources' ), 20 );
-		add_filter( 'flxi_recipients_from_source', array( __CLASS__, 'from_source' ), 10, 3 );
-		add_filter( 'flxi_recipient_source_info', array( __CLASS__, 'source_info' ), 10, 3 );
-		add_action( 'admin_post_flxcrm_event_msg', array( __CLASS__, 'post_send' ) );
-		add_action( 'admin_post_flxcrm_event_msg_cancel', array( __CLASS__, 'post_cancel' ) );
-		add_action( 'admin_post_flxcrm_event_msg_control', array( __CLASS__, 'post_control' ) );
-		add_action( 'flx_event_deleting', array( __CLASS__, 'forget' ) );
-		add_filter( 'flxi_campaign_url', array( __CLASS__, 'campaign_url' ), 10, 2 );
-	}
 
 	/** Flux Mail is there for this channel. */
 	public static function ready( $channel = '' ) {
@@ -746,4 +739,11 @@ final class FLXCRM_Event_Messages {
 
 }
 
-FLXCRM_Event_Messages::init();
+add_filter( 'flxi_recipient_sources', array( 'FLXCRM_Event_Messages', 'sources' ), 20 );
+add_filter( 'flxi_recipients_from_source', array( 'FLXCRM_Event_Messages', 'from_source' ), 10, 3 );
+add_filter( 'flxi_recipient_source_info', array( 'FLXCRM_Event_Messages', 'source_info' ), 10, 3 );
+add_action( 'admin_post_flxcrm_event_msg', array( 'FLXCRM_Event_Messages', 'post_send' ) );
+add_action( 'admin_post_flxcrm_event_msg_cancel', array( 'FLXCRM_Event_Messages', 'post_cancel' ) );
+add_action( 'admin_post_flxcrm_event_msg_control', array( 'FLXCRM_Event_Messages', 'post_control' ) );
+add_action( 'flx_event_deleting', array( 'FLXCRM_Event_Messages', 'forget' ) );
+add_filter( 'flxi_campaign_url', array( 'FLXCRM_Event_Messages', 'campaign_url' ), 10, 2 );

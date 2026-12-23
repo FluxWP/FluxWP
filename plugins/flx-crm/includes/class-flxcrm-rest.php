@@ -11,10 +11,6 @@ final class FLXCRM_REST {
 
 	const NS = 'flx-crm/v1';
 
-	public static function init() {
-		add_action( 'rest_api_init', array( __CLASS__, 'routes' ) );
-	}
-
 	public static function can_view() {
 		return flxcrm_can();
 	}

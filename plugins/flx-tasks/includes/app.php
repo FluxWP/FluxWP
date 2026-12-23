@@ -3,10 +3,18 @@
  * Flux App yerel ekranı: `flxapp_modules` kaydı ve sade `flx-tasks/v1/app/*` uçları.
  * Sözleşme: docs/fluxapp/MODUL-API.md › Görevler. Yetki her uçta görev/liste düzeyinde denetlenir.
  *
+ * @flx-lazy flxapp_modules, rest_api_init
+ * @flx-lazy-order 17
  * @package flx-tasks
  */
 
 defined( 'ABSPATH' ) || exit;
+
+require_once __DIR__ . '/helpers.php';
+require_once __DIR__ . '/notify.php';
+require_once __DIR__ . '/perms.php';
+require_once __DIR__ . '/rest.php';
+require_once __DIR__ . '/store.php';
 
 add_filter(
 	'flxapp_modules',

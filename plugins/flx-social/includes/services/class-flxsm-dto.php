@@ -11,6 +11,10 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/rest.php';
+require_once dirname( __DIR__ ) . '/store.php';
+require_once dirname( __DIR__ ) . '/util.php';
+
 /**
  * Safe casts for values that come out of legacy rows, options and provider objects.
  */

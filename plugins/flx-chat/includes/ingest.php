@@ -1,11 +1,14 @@
 <?php
+/**
+ * @flx-lazy
+ */
 defined( 'ABSPATH' ) || exit;
 
 /**
  * Evolution webhook olaylarını işler. Mesajlar (gelen ve telefondan/başka sistemden giden), durum (tik),
  * silme/düzenleme, tepki, bağlantı durumu, "yazıyor…" ve kişi adı/fotoğrafı.
  */
-function flxc_handle_event( $conn_id, array $payload ) {
+function flxc_handle_event__lazy( $conn_id, array $payload ) {
 	$event = strtolower( str_replace( '_', '.', (string) ( $payload['event'] ?? '' ) ) );
 	$data  = $payload['data'] ?? array();
 	if ( ! is_array( $data ) ) {
@@ -557,7 +560,7 @@ function flxc_detect_external_source( $wa_id, $phone = '', $body = null ) {
  *
  * @return array|null
  */
-function flxc_resolve_origin( $wa_id, $phone, $body, $source, $ts = 0 ) {
+function flxc_resolve_origin__lazy( $wa_id, $phone, $body, $source, $ts = 0 ) {
 	$o = apply_filters(
 		'flxc_message_origin',
 		null,
@@ -587,7 +590,7 @@ function flxc_clean_origin( $o ) {
  * Gönderen paket, gönderim yanıtında WhatsApp kimliğini öğrenince kaynağı doğrudan yazabilir
  * (yankı webhook'u önce geldiyse). Mesaj henüz yoksa 10 dk bekletilir, gelince eklenir.
  */
-function flxc_set_message_origin( $wa_id, array $origin ) {
+function flxc_set_message_origin__lazy( $wa_id, array $origin ) {
 	$o = flxc_clean_origin( $origin );
 	if ( ! $o || '' === (string) $wa_id ) {
 		return false;
@@ -656,7 +659,7 @@ function flxc_ingest_status( $conn_id, array $d ) {
 	}
 }
 
-function flxc_apply_reaction( $conn_id, $target_wa, $side, $emoji ) {
+function flxc_apply_reaction__lazy( $conn_id, $target_wa, $side, $emoji ) {
 	$t = flxc_find_message_by_wa( $conn_id, $target_wa );
 	if ( ! $t ) {
 		return;
@@ -732,7 +735,7 @@ function flxc_ingest_contact( $conn_id, array $d ) {
 
 /* ---------- Medya dosyaları ---------- */
 
-function flxc_mime_ext( $mime, $name = '' ) {
+function flxc_mime_ext__lazy( $mime, $name = '' ) {
 	$ext = $name ? strtolower( pathinfo( $name, PATHINFO_EXTENSION ) ) : '';
 	if ( $ext && preg_match( '/^[a-z0-9]{1,6}$/', $ext ) && ! in_array( $ext, array( 'php', 'phtml', 'phar', 'htaccess', 'js', 'html', 'htm', 'svg' ), true ) ) {
 		return $ext;
@@ -756,7 +759,7 @@ function flxc_mime_ext( $mime, $name = '' ) {
 }
 
 /** @return array|null path (uploads/flx-chat'ye göre), size */
-function flxc_save_media_base64( $b64, $mime, $name = '' ) {
+function flxc_save_media_base64__lazy( $b64, $mime, $name = '' ) {
 	if ( 0 === strpos( $b64, 'data:' ) ) {
 		$b64 = substr( $b64, strpos( $b64, ',' ) + 1 );
 	}
@@ -771,11 +774,11 @@ function flxc_save_media_base64( $b64, $mime, $name = '' ) {
  * 1.47.0: medya içerik özetiyle (sha1) tek kopya saklanır: files/<ilk 2>/<sha1>.<uzantı>.
  * Aynı video 500 kişiye giderse diskte bir dosya olur, tüm mesajlar aynı yolu gösterir.
  */
-function flxc_media_hash_path( $sha1, $mime, $name = '' ) {
+function flxc_media_hash_path__lazy( $sha1, $mime, $name = '' ) {
 	return 'files/' . substr( $sha1, 0, 2 ) . '/' . $sha1 . '.' . flxc_mime_ext( $mime, $name );
 }
 
-function flxc_save_media_binary( $bin, $mime, $name = '' ) {
+function flxc_save_media_binary__lazy( $bin, $mime, $name = '' ) {
 	$dir  = flxc_media_dir();
 	$file = flxc_media_hash_path( sha1( $bin ), $mime, $name );
 	$size = strlen( $bin );
@@ -791,7 +794,7 @@ function flxc_save_media_binary( $bin, $mime, $name = '' ) {
 }
 
 /** Başka mesaj kullanmıyorsa medya dosyasını siler (dosyalar mesajlar arasında paylaşılır). */
-function flxc_media_release( $path ) {
+function flxc_media_release__lazy( $path ) {
 	global $wpdb;
 	$path = (string) $path;
 	if ( '' === $path || false !== strpos( $path, '..' ) ) {
@@ -812,7 +815,7 @@ function flxc_media_release( $path ) {
  * Evolution'daki son sohbetleri ve her birinin son mesajlarını içe aktarır.
  * @return array|WP_Error chats, messages
  */
-function flxc_import_history( $conn_id, $max_chats = 30, $per_chat = 30 ) {
+function flxc_import_history__lazy( $conn_id, $max_chats = 30, $per_chat = 30 ) {
 	$chats = flxc_evo_find_chats( $conn_id );
 	if ( is_wp_error( $chats ) ) {
 		return $chats;

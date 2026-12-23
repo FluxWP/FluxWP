@@ -5,10 +5,19 @@
  * (varsayılan 60 sn) uzun sesler dinlenmez; asistan "ses çok uzun olduğu için dinleyemedik" der.
  * Kendi çeviricinizi flxc_audio_transcribe filtresiyle bağlayabilirsiniz (ör. Flux AI).
  *
+ * @flx-lazy
  * @package FLX_Cagri
  */
 
 defined( 'ABSPATH' ) || exit;
+
+require_once __DIR__ . '/ai.php';
+require_once __DIR__ . '/bot-stats.php';
+require_once __DIR__ . '/bot.php';
+require_once __DIR__ . '/rest.php';
+require_once __DIR__ . '/send.php';
+require_once __DIR__ . '/staff.php';
+require_once __DIR__ . '/store.php';
 
 function flxc_voice_on() {
 	return (int) flxc_setting( 'bot_voice' ) && flxc_ai_ready();
@@ -180,7 +189,7 @@ function flxc_voice_transcribe( $path, $mime, $chat_id = 0 ) {
 }
 
 /** Asistan cevaplamadan önce: son 30 dk'daki dinlenmemiş sesli mesajlar (en fazla 3). */
-function flxc_bot_voice_turn( $chat ) {
+function flxc_bot_voice_turn__lazy( $chat ) {
 	if ( ! flxc_voice_on() ) {
 		return;
 	}
@@ -232,7 +241,7 @@ function flxc_bot_voice_turn( $chat ) {
  *
  * @return bool Uyarı gittiyse true: tur burada biter.
  */
-function flxc_bot_staff_voice_guard( $chat ) {
+function flxc_bot_staff_voice_guard__lazy( $chat ) {
 	if ( ! flxc_voice_on() || ! function_exists( 'flxc_staff_identity' ) ) {
 		return false;
 	}
@@ -274,7 +283,7 @@ function flxc_bot_staff_voice_guard( $chat ) {
 }
 
 /** Sesli mesajın modele giden hali. */
-function flxc_voice_model_text( array $m, array $meta ) {
+function flxc_voice_model_text__lazy( array $m, array $meta ) {
 	$dur = flxc_voice_dur( (int) ( $meta['seconds'] ?? 0 ) );
 	$stt = (array) ( $meta['stt'] ?? array() );
 	if ( isset( $stt['text'] ) ) {
@@ -289,7 +298,7 @@ function flxc_voice_model_text( array $m, array $meta ) {
 	return '[Sesli mesaj ' . $dur . ']';
 }
 
-function flxc_voice_rule() {
+function flxc_voice_rule__lazy() {
 	if ( ! flxc_voice_on() ) {
 		return '- Sesli mesajları dinleyemiyorsun: kişi ses gönderirse sesi dinleyemediğini kibarca söyle ve yazarak iletmesini rica et.';
 	}

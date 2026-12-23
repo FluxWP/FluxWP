@@ -20,6 +20,7 @@
  * The upload ID carries a secret ("<id>.<secret>"), so only the uploader can use it. Files sit in a
  * private folder (uploads/flx-uploads/tmp, no web access) and are deleted after a day when nobody takes them.
  *
+ * @flx-lazy rest_api_init
  * @package FLX_GraphQL
  */
 
@@ -225,7 +226,7 @@ function flx_gql_upload_get( string $upload_id, string $context ) {
  * @param string $context   Expected context.
  * @return array<string,mixed>|WP_Error
  */
-function flx_gql_upload_take( string $upload_id, string $context ) {
+function flx_gql_upload_take__lazy( string $upload_id, string $context ) {
 	$meta = flx_gql_upload_get( $upload_id, $context );
 	if ( ! is_wp_error( $meta ) ) {
 		delete_transient( 'flxgql_up_' . flx_gql_str( $meta['id'] ?? '' ) );

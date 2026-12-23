@@ -29,70 +29,12 @@ define( 'FLXAI_FILE', __FILE__ );
 define( 'FLXAI_DIR', plugin_dir_path( __FILE__ ) );
 define( 'FLXAI_URL', plugin_dir_url( __FILE__ ) );
 
-require_once FLXAI_DIR . 'includes/helpers.php';
+require_once __DIR__ . '/includes/flx-autoload.php'; // Classes and lazy files load when they are first used (tools/lazy).
 require_once FLXAI_DIR . 'includes/install.php';
-require_once FLXAI_DIR . 'includes/models.php';
-require_once FLXAI_DIR . 'includes/cloud.php';
-require_once FLXAI_DIR . 'includes/relay.php';
-require_once FLXAI_DIR . 'includes/providers.php';
-require_once FLXAI_DIR . 'includes/budget.php';
-require_once FLXAI_DIR . 'includes/api.php';
-require_once FLXAI_DIR . 'includes/systems.php';
-require_once FLXAI_DIR . 'includes/registry.php';
 require_once FLXAI_DIR . 'includes/mcp.php';
-require_once FLXAI_DIR . 'includes/oauth.php';
-require_once FLXAI_DIR . 'includes/server-card.php';
-require_once FLXAI_DIR . 'includes/tools.php';
-require_once FLXAI_DIR . 'includes/web.php';
-require_once FLXAI_DIR . 'includes/shell.php';
-require_once FLXAI_DIR . 'includes/mcp-client.php';
-require_once FLXAI_DIR . 'includes/chats.php';
-require_once FLXAI_DIR . 'includes/attachments.php';
-require_once FLXAI_DIR . 'includes/transcribe.php';
-require_once FLXAI_DIR . 'includes/utilities.php';
-require_once FLXAI_DIR . 'includes/widgets.php';
-require_once FLXAI_DIR . 'includes/media.php';
-require_once FLXAI_DIR . 'includes/preview.php';
-require_once FLXAI_DIR . 'includes/design.php';
-require_once FLXAI_DIR . 'includes/image-tools.php';
-require_once FLXAI_DIR . 'includes/agent.php';
-require_once FLXAI_DIR . 'includes/tasks.php';
-require_once FLXAI_DIR . 'includes/workspace.php';
-require_once FLXAI_DIR . 'includes/skills.php';
-require_once FLXAI_DIR . 'includes/notify.php';
-require_once FLXAI_DIR . 'includes/visual-report.php';
-require_once FLXAI_DIR . 'includes/approvals.php';
-require_once FLXAI_DIR . 'includes/reports.php';
-require_once FLXAI_DIR . 'includes/rest.php';
-require_once FLXAI_DIR . 'includes/app.php';
-require_once FLXAI_DIR . 'includes/app-modules.php';
-require_once FLXAI_DIR . 'includes/dock.php';
-require_once FLXAI_DIR . 'includes/checks.php';
-require_once FLXAI_DIR . 'includes/js-strings.php';
-require_once FLXAI_DIR . 'includes/services/class-flxai-cast.php';
-require_once FLXAI_DIR . 'includes/services/class-flxai-usage-dto.php';
-require_once FLXAI_DIR . 'includes/services/class-flxai-usage-service.php';
-require_once FLXAI_DIR . 'includes/services/class-flxai-settings-dto.php';
-require_once FLXAI_DIR . 'includes/services/class-flxai-settings-service.php';
-require_once FLXAI_DIR . 'includes/services/class-flxai-tools-dto.php';
-require_once FLXAI_DIR . 'includes/services/class-flxai-tools-service.php';
-require_once FLXAI_DIR . 'includes/services/class-flxai-approvals-dto.php';
-require_once FLXAI_DIR . 'includes/services/class-flxai-approvals-service.php';
-require_once FLXAI_DIR . 'includes/services/class-flxai-tasks-dto.php';
-require_once FLXAI_DIR . 'includes/services/class-flxai-tasks-service.php';
-require_once FLXAI_DIR . 'includes/services/class-flxai-skills-dto.php';
-require_once FLXAI_DIR . 'includes/services/class-flxai-skills-service.php';
-require_once FLXAI_DIR . 'includes/services/class-flxai-mcp-dto.php';
-require_once FLXAI_DIR . 'includes/services/class-flxai-mcp-service.php';
-require_once FLXAI_DIR . 'includes/services/class-flxai-connections-dto.php';
-require_once FLXAI_DIR . 'includes/services/class-flxai-connections-service.php';
-require_once FLXAI_DIR . 'includes/services/class-flxai-system-settings-dto.php';
-require_once FLXAI_DIR . 'includes/services/class-flxai-system-settings-service.php';
-require_once FLXAI_DIR . 'includes/services/class-flxai-chats-dto.php';
-require_once FLXAI_DIR . 'includes/services/class-flxai-chats-service.php';
+require_once FLXAI_DIR . 'includes/boot.php'; // What every request needs.
 
 if ( is_admin() ) {
-	require_once FLXAI_DIR . 'includes/admin-flux.php';
 	require_once FLXAI_DIR . 'includes/admin.php';
 }
 

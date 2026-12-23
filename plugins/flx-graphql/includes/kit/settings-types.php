@@ -17,6 +17,8 @@
  * are removed from object/list values (and kept as stored when such a value is written).
  * Read and write need `manage_options` (or the entry's 'cap').
  *
+ * @flx-lazy flx_gql_register_core
+ * @flx-lazy-order 13
  * @package FLX_GraphQL
  */
 
@@ -113,7 +115,7 @@ function flx_gql_settings_keep_secrets( $new, $current ) {
  *
  * @return array<string,FlxGqlSettingsGroup>
  */
-function flx_gql_settings_schema(): array {
+function flx_gql_settings_schema__lazy(): array {
 	$raw = apply_filters( 'flx_settings_schema', array() );
 	$out = array();
 	$used = array();
@@ -218,7 +220,7 @@ function flx_gql_settings_field_type( string $type_name, string $gql, array $f )
 /**
  * Registers FlxSettings, the per-option types and flxSettingsUpdate.
  */
-function flx_gql_register_settings_types(): void {
+function flx_gql_register_settings_types__lazy(): void {
 	$schema = flx_gql_settings_schema();
 	if ( ! $schema ) {
 		return;

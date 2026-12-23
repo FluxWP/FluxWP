@@ -22,11 +22,6 @@ final class FLXB_App_Review {
 	const NS  = 'flxb/v1';
 	const MAX = 300;
 
-	public static function init() {
-		add_filter( 'flxapp_modules', array( __CLASS__, 'module' ) );
-		add_action( 'rest_api_init', array( __CLASS__, 'routes' ) );
-	}
-
 	public static function module( $m ) {
 		$m['flxb-review'] = array(
 			'title'   => __( 'Awaiting approval', 'flx-donate' ),
@@ -38,13 +33,6 @@ final class FLXB_App_Review {
 			'order'   => 5,
 		);
 		return $m;
-	}
-
-	/** The approval rules live with the admin card; REST requests do not load the admin. */
-	private static function load() {
-		if ( ! class_exists( 'FLXB_Approval' ) ) {
-			require_once FLXB_DIR . 'includes/admin/class-flxb-approval.php';
-		}
 	}
 
 	public static function routes() {
@@ -86,7 +74,6 @@ final class FLXB_App_Review {
 	/** Gifts waiting for approval that the current user may act on, oldest first (one order = one gift). */
 	public static function pending_gifts() {
 		global $wpdb;
-		self::load();
 		$t    = flxb_table( 'donations' );
 		$rows = (array) $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$t} WHERE status = 'pending' ORDER BY created_at ASC, id ASC LIMIT %d", self::MAX ), ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$out  = array();
@@ -181,7 +168,6 @@ final class FLXB_App_Review {
 
 	/** The gift behind an id, checked: exists, the user may act, still pending. */
 	private static function gift( $id ) {
-		self::load();
 		$d = FLXB_Donations::get( (int) $id );
 		if ( ! $d ) {
 			return new WP_Error( 'flxb_not_found', __( 'Donation not found.', 'flx-donate' ), array( 'status' => 404 ) );

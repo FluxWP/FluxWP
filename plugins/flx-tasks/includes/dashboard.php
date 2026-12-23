@@ -1,9 +1,15 @@
 <?php
 /**
  * Yönetici panosu: depolama (dosya sayısı ve boyutu, proje/liste/tür kırılımı), görev ve veritabanı istatistikleri.
+ *
+ * @flx-lazy
  */
 
 defined( 'ABSPATH' ) || exit;
+
+require_once __DIR__ . '/files.php';
+require_once __DIR__ . '/helpers.php';
+require_once __DIR__ . '/store.php';
 
 function flxg_file_kind( $mime ) {
 	if ( 0 === strpos( $mime, 'image/' ) ) {
@@ -27,7 +33,7 @@ function flxg_file_kind( $mime ) {
 	return 'other';
 }
 
-function flxg_dashboard_data() {
+function flxg_dashboard_data__lazy() {
 	global $wpdb;
 	$ft    = flxg_table( 'files' );
 	$tt    = flxg_table( 'tasks' );
@@ -196,7 +202,7 @@ function flxg_dashboard_data() {
 }
 
 /** Tüm wp-content/uploads boyutu (zaman sınırlı tarama, 6 saat önbellek). */
-function flxg_scan_uploads() {
+function flxg_scan_uploads__lazy() {
 	$up    = wp_upload_dir( null, false );
 	$dir   = $up['basedir'];
 	$start = microtime( true );

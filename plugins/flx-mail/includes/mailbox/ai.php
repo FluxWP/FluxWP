@@ -7,10 +7,16 @@
  *
  * AI'nın yazdığı her şey "Onay bekliyor" taslağıdır; gönderim insan onayıyla olur.
  *
+ * @flx-lazy flxai_tools, flxai_systems, flxai_sources, flxai_purpose_labels
  * @package flx-mail
  */
 
 defined( 'ABSPATH' ) || exit;
+
+require_once dirname( __DIR__ ) . '/layout.php';
+require_once __DIR__ . '/compose.php';
+require_once __DIR__ . '/layouts.php';
+require_once __DIR__ . '/store.php';
 
 function flxi_mailbox_ai_ready() {
 	return function_exists( 'flxai_chat' ) && function_exists( 'flxai_ready' ) && flxai_ready( 'flx-mail' );

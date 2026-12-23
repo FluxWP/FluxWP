@@ -1,4 +1,8 @@
 <?php
+/**
+ * @flx-lazy flxi_whatsapp_event, flxc_wacloud_temp_clean, rest_api_init
+ * @flx-lazy-order 5
+ */
 defined( 'ABSPATH' ) || exit;
 
 /*
@@ -9,7 +13,7 @@ defined( 'ABSPATH' ) || exit;
  */
 
 /** Flux Mail'deki Cloud API türleri. */
-function flxc_wacloud_type( $type ) {
+function flxc_wacloud_type__lazy( $type ) {
 	return in_array( (string) $type, (array) apply_filters( 'flxc_wacloud_types', array( 'wacloud' ) ), true );
 }
 
@@ -191,7 +195,7 @@ function flxc_wacloud_last_in( $conn_id, $number ) {
  * @param string|array $conn Çağrı bağlantısı
  * @param int          $flxi_id Flux Mail bağlantı id'si
  */
-function flxc_wacloud_evo( $conn, $flxi_id, $method, $path, $body ) {
+function flxc_wacloud_evo__lazy( $conn, $flxi_id, $method, $path, $body ) {
 	$conn_id = is_array( $conn ) ? $conn['id'] : (string) $conn;
 	$op      = preg_replace( '#/\{instance\}.*$#', '', (string) $path );
 	$b       = is_array( $body ) ? $body : array();

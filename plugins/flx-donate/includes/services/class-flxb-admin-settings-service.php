@@ -13,6 +13,9 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/api.php';
+require_once dirname( __DIR__ ) . '/class-flxb-track.php';
+
 final class FLXB_Admin_Settings_Service {
 
 	/** The tabs the screen draws itself; every other tab is an island. */
@@ -57,16 +60,8 @@ final class FLXB_Admin_Settings_Service {
 		return array( 'message' => __( 'Saved.', 'flx-donate' ) );
 	}
 
-	/** The settings page class is loaded in wp-admin only; GraphQL runs outside it. */
-	private static function boot(): void {
-		if ( ! class_exists( 'FLXB_Page_Settings' ) ) {
-			require_once dirname( __DIR__ ) . '/admin/class-flxb-admin.php';
-		}
-	}
-
 	/** @return array<string,string> */
 	private static function tabs(): array {
-		self::boot();
 		$out = array();
 		foreach ( self::arr( FLXB_Page_Settings::tabs() ) as $k => $l ) {
 			$out[ sanitize_key( (string) $k ) ] = self::s( $l );
@@ -76,7 +71,6 @@ final class FLXB_Admin_Settings_Service {
 
 	/** The tab of the address (?tab=), general when unknown. */
 	public static function current_tab(): string {
-		self::boot();
 		$tab = sanitize_key( self::s( FLXB_Admin::q( 'tab', 'general' ) ) );
 		return isset( self::tabs()[ $tab ] ) ? $tab : 'general';
 	}

@@ -4,17 +4,18 @@
  * yalnız yayında, şifresiz, herkese açık ve ayarda seçili içerik türleri; hariç tutulan kategori/etiketler ve
  * "Asistan paylaşmasın" işaretli içerikler hiç dönmez. Model yalnız arama metnini verir.
  *
+ * @flx-lazy add_meta_boxes, save_post
  * @package FLX_Cagri
  */
 
 defined( 'ABSPATH' ) || exit;
 
-function flxc_site_on() {
+function flxc_site_on__lazy() {
 	return (bool) flxc_setting( 'bot_site_search' );
 }
 
 /** Aranabilecek içerik türleri (ayar boşsa yazılar ve arşivi olan herkese açık türler; sayfa ve ürün hariç). */
-function flxc_site_types() {
+function flxc_site_types__lazy() {
 	$all = get_post_types( array( 'public' => true ), 'objects' );
 	$sel = array_filter( (array) flxc_setting( 'bot_site_types' ) );
 	$out = array();
@@ -211,7 +212,7 @@ function flxc_site_search( $q, $type = '' ) {
 
 /* ---------- Asistan aracı ---------- */
 
-function flxc_site_tool_def( $f ) {
+function flxc_site_tool_def__lazy( $f ) {
 	$types = flxc_site_types();
 	return $f(
 		'search_site',
@@ -223,7 +224,7 @@ function flxc_site_tool_def( $f ) {
 	);
 }
 
-function flxc_site_tool( array $a, array $sandbox_state = array() ) {
+function flxc_site_tool__lazy( array $a, array $sandbox_state = array() ) {
 	// Benchmark / test sohbeti: senaryo örnek bir etkinlikle başladıysa (kurulum "Örnek etkinlik") arama onu döndürür.
 	if ( ! empty( $sandbox_state['test_event'] ) ) {
 		return array( 'ok' => true, 'items' => array( flxc_site_sample_event() ) );

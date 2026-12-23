@@ -3,10 +3,13 @@
  * Flux Ads: ortak Sistem Kontrolü satırları (`flx_system_checks`). Ucuz kontroller; dış HTTP yok
  * (bağlantı testi yalnız yönetici "Test"e basınca, sonucu burada gösterilir).
  *
+ * @flx-lazy flx_system_checks
  * @package FLX_Ads
  */
 
 defined( 'ABSPATH' ) || exit;
+
+require_once __DIR__ . '/helpers.php';
 
 add_filter(
 	'flx_system_checks',

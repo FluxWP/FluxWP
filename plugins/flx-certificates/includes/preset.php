@@ -5,10 +5,13 @@
  * Allows presets (such as Flux Qurban or organisation presets) to install PDF/certificate templates
  * idempotently by `key`, without overwriting hand-edited templates.
  *
+ * @flx-lazy flx_preset_importers, flx_preset_export_content
  * @package FLX_Sertifika
  */
 
 defined( 'ABSPATH' ) || exit;
+
+require_once __DIR__ . '/templates.php';
 
 /** Key => template id map for preset-managed templates. */
 function flxs_preset_map() {
@@ -17,7 +20,7 @@ function flxs_preset_map() {
 }
 
 /** Find a template id by preset key (or fallback exact name). */
-function flxs_preset_find_template( $key, $name = '' ) {
+function flxs_preset_find_template__lazy( $key, $name = '' ) {
 	$key = sanitize_key( (string) $key );
 	$map = flxs_preset_map();
 	if ( '' !== $key && ! empty( $map[ $key ] ) ) {

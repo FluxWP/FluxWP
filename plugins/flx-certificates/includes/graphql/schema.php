@@ -7,6 +7,13 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/certificates.php';
+require_once dirname( __DIR__ ) . '/events.php';
+require_once dirname( __DIR__ ) . '/providers.php';
+require_once dirname( __DIR__ ) . '/public.php';
+require_once dirname( __DIR__ ) . '/queue.php';
+require_once dirname( __DIR__ ) . '/templates.php';
+
 /**
  * A certificate row as a Node.
  */

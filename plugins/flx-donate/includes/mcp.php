@@ -8,6 +8,7 @@
  * length. Counts and sums only: no names, phones, e-mails, receipts or other personal data.
  * Without Flux AI the filter never runs and nothing changes.
  *
+ * @flx-lazy flx_mcp_tools, flx_mcp_instructions
  * @package FLX_Bagis
  */
 
@@ -141,7 +142,7 @@ function flxb_summary_range( array $a ) {
  * @return array
  * @throws Exception On a malformed date.
  */
-function flxb_donation_summary( array $a = array() ) {
+function flxb_donation_summary__lazy( array $a = array() ) {
 	list( $from, $to ) = flxb_summary_range( $a );
 	$days              = FLXB_Stats::days_between( $from, $to );
 
@@ -301,9 +302,6 @@ function flxb_summary_period( $from, $to ) {
  */
 function flxb_summary_pending( $u0, $u1 ) {
 	global $wpdb;
-	if ( ! class_exists( 'FLXB_Approval' ) ) {
-		require_once FLXB_DIR . 'includes/admin/class-flxb-approval.php';
-	}
 	$t   = flxb_table( 'donations' );
 	$cur = flxb_default_currency();
 	$g   = FLXB_Donations::GROUP_KEY;

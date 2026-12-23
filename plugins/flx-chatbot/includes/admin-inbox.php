@@ -9,6 +9,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once __DIR__ . '/app.php';
+
 final class FLXCB_Inbox {
 
 	public static function render() {

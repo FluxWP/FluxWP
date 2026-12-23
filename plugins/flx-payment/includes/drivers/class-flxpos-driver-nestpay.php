@@ -14,6 +14,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/helpers.php';
+
 class FLXPOS_Driver_Nestpay extends FLXPOS_Driver {
 
 	/** 3D doğrulamanın başarılı sayıldığı mdStatus değerleri (1 tam; 2,3,4 kart/banka 3D'ye kayıtlı değil, banka kabul etti). */

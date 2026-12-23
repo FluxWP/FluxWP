@@ -12,14 +12,6 @@ final class FLXY_Cron {
 	const SCHEDULED = 'flxy_scheduled_backup';
 	const HEARTBEAT = 'flxy_cron_heartbeat';
 
-	public static function init(): void {
-		add_action( self::DAILY, array( __CLASS__, 'daily' ) );
-		add_action( self::SCHEDULED, array( __CLASS__, 'scheduled_backup' ) );
-		add_action( 'init', array( __CLASS__, 'ensure_events' ) );
-		add_action( 'update_option_' . FLXY_Settings::OPTION, array( __CLASS__, 'reschedule' ) );
-		add_action( 'add_option_' . FLXY_Settings::OPTION, array( __CLASS__, 'reschedule' ) );
-	}
-
 	public static function activate(): void {
 		FLXY_Storage::ensure();
 		if ( false === get_option( FLXY_Settings::OPTION, false ) ) {

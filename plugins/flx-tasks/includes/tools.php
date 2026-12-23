@@ -2,13 +2,21 @@
 /**
  * Araç kaydı: Flux AI MCP sunucusu ve yapay zekâ sohbeti aynı araçları kullanır.
  * Araçlar her zaman oturumdaki kullanıcının liste yetkileriyle çalışır.
+ *
+ * @flx-lazy
  */
 
 defined( 'ABSPATH' ) || exit;
 
+require_once __DIR__ . '/doc-ai.php';
+require_once __DIR__ . '/helpers.php';
+require_once __DIR__ . '/notify.php';
+require_once __DIR__ . '/perms.php';
+require_once __DIR__ . '/store.php';
+
 class FLXG_Tool_Error extends Exception {}
 
-function flxg_tool_fail( $msg ) {
+function flxg_tool_fail__lazy( $msg ) {
 	throw new FLXG_Tool_Error( $msg );
 }
 

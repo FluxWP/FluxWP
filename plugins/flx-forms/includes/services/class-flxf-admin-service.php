@@ -33,22 +33,12 @@ final class FLXF_Admin_Service {
 	}
 
 	/**
-	 * Loads the dashboard class (it is only loaded in wp-admin).
-	 */
-	private static function dashboard_class(): void {
-		if ( ! class_exists( 'FLXF_Dashboard' ) ) {
-			require_once dirname( __DIR__ ) . '/flx/dashboard/class-flxf-dashboard.php';
-		}
-	}
-
-	/**
 	 * Dashboard numbers for a date range (the classic dashboard payload).
 	 *
 	 * @param array<string,mixed> $args from, to (Y-m-d), form id.
 	 * @return array<string,mixed>
 	 */
 	public static function dashboard( array $args ): array {
-		self::dashboard_class();
 		$src = array(
 			'from' => self::str( $args['from'] ?? '' ),
 			'to'   => self::str( $args['to'] ?? '' ),
@@ -169,7 +159,6 @@ final class FLXF_Admin_Service {
 	public static function entries( array $f, int $offset, int $limit ): array {
 		global $wpdb;
 		/** @var wpdb $wpdb */
-		self::dashboard_class();
 		$msg   = $wpdb->prefix . 'emsfb_msg_';
 		$where = 'read_ <> 2';
 		$vals  = array();
@@ -216,7 +205,6 @@ final class FLXF_Admin_Service {
 	public static function entry( int $id ): ?array {
 		global $wpdb;
 		/** @var wpdb $wpdb */
-		self::dashboard_class();
 		$row = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i WHERE msg_id = %d AND read_ <> 2', $wpdb->prefix . 'emsfb_msg_', $id ), ARRAY_A );
 		if ( ! is_array( $row ) ) {
 			return null;

@@ -7,6 +7,7 @@
  * Forms blocks (blocks/src/builder.js), which the shell brings from that page when it opens in place. The screen shows
  * only the tabs of this user's Forms menu (mount option data.tabs). Without Flux GraphQL the page says so.
  *
+ * @flx-lazy admin_menu, admin_enqueue_scripts, load-toplevel_page_Emsfb
  * @package FLX_Forms
  */
 
@@ -206,7 +207,7 @@ function flxf_other_tabs(): array {
 }
 
 /** The menu callback of every React page: the shell prints the screen. */
-function flxf_screen_page(): void {
+function flxf_screen_page__lazy(): void {
 	if ( ! function_exists( 'flx_admin_screen_page' ) ) {
 		echo '<div class="wrap"><div class="notice notice-error"><p>' . esc_html__( 'Something went wrong.', 'flx-forms' ) . ' (Flux GraphQL)</p></div></div>';
 		return;

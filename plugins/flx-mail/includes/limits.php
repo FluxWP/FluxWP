@@ -5,13 +5,17 @@
  * Sayaç kayıttan bağımsızdır (kayıt kapalı olsa da çalışır). Her başarılı gönderimde
  * alıcı sayısı (Kime + Bilgi + Gizli) gönderen posta kutusuna yazılır; son 24 saat toplanır.
  *
+ * @flx-lazy phpmailer_init, wp_mail_succeeded, wp_mail_failed
+ * @flx-lazy-order 21
  * @package flx-mail
  */
 
 defined( 'ABSPATH' ) || exit;
 
+require_once __DIR__ . '/mailer.php';
+
 /** Paket sınırları (ayarlardan). */
-function flxi_limits() {
+function flxi_limits__lazy() {
 	$s = flxi_settings();
 	return array(
 		'daily'      => max( 0, (int) $s['limit_daily'] ),
@@ -174,7 +178,7 @@ function flxi_quota_bulk_allowed( $sender = 'info' ) {
 }
 
 /** Kullanım özeti (ekran, MCP, sistem kontrolü). */
-function flxi_quota_summary() {
+function flxi_quota_summary__lazy() {
 	$l   = flxi_limits();
 	$out = array();
 	foreach ( flxi_quota_mailboxes() as $box => $type ) {

@@ -2,6 +2,7 @@
 /**
  * Canlı sunucu kutuları (Heartbeat) ve Başlangıç ekranı widget'ı.
  *
+ * @flx-lazy heartbeat_received, wp_dashboard_setup, admin_enqueue_scripts
  * @package flx-speed
  */
 

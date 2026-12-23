@@ -1,9 +1,14 @@
 <?php
 /**
  * Sistem kontrolü (filter `flx_system_checks`). Dış HTTP isteği yapmaz.
+ *
+ * @flx-lazy flx_system_checks
  */
 
 defined( 'ABSPATH' ) || exit;
+
+require_once __DIR__ . '/ai.php';
+require_once __DIR__ . '/media.php';
 
 add_filter(
 	'flx_system_checks',

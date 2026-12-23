@@ -24,76 +24,12 @@ define( 'FLXC_FILE', __FILE__ );
 define( 'FLXC_DIR', plugin_dir_path( __FILE__ ) );
 define( 'FLXC_URL', plugin_dir_url( __FILE__ ) );
 
+require_once __DIR__ . '/includes/flx-autoload.php'; // Classes and lazy files load when they are first used (tools/lazy).
 require_once FLXC_DIR . 'includes/helpers.php';
-require_once FLXC_DIR . 'includes/services/class-flxc-val.php';
-require_once FLXC_DIR . 'includes/services/class-flxc-chat-service.php';
-require_once FLXC_DIR . 'includes/services/class-flxc-message-service.php';
-require_once FLXC_DIR . 'includes/services/class-flxc-desk-service.php';
-require_once FLXC_DIR . 'includes/services/class-flxc-settings-service.php';
-require_once FLXC_DIR . 'includes/services/class-flxc-report-service.php';
-require_once FLXC_DIR . 'includes/services/class-flxc-assistant-service.php';
-require_once FLXC_DIR . 'includes/services/class-flxc-bench-service.php';
 require_once FLXC_DIR . 'includes/install.php';
-require_once FLXC_DIR . 'includes/connections.php';
-require_once FLXC_DIR . 'includes/evolution.php';
-require_once FLXC_DIR . 'includes/wacloud.php';
-require_once FLXC_DIR . 'includes/store.php';
-require_once FLXC_DIR . 'includes/avatar.php';
-require_once FLXC_DIR . 'includes/contact-log.php';
-require_once FLXC_DIR . 'includes/ingest.php';
-require_once FLXC_DIR . 'includes/self-chat.php'; // 1.81.0: kendi numarasına yazma testi (varsayılan kapalı)
-require_once FLXC_DIR . 'includes/media-dedupe.php';
-require_once FLXC_DIR . 'includes/send.php';
-require_once FLXC_DIR . 'includes/automation.php';
-require_once FLXC_DIR . 'includes/rest.php';
-require_once FLXC_DIR . 'includes/webhook.php';
-require_once FLXC_DIR . 'includes/line-health.php'; // 1.78.0: kopma/QR/çıkış olayları, kendiliğinden yeniden başlatma, uyarı
 require_once FLXC_DIR . 'includes/crm-section.php'; // 1.79.0: CRM kişi kartında WhatsApp mesajları, bağlantı başına CRM aktarımı
-require_once FLXC_DIR . 'includes/conn-purge.php'; // 1.80.0: per-account data purge when a Flux Mail connection is deleted
-require_once FLXC_DIR . 'includes/conn-merge.php'; // 1.88.0: same number = one chat, reply account, merge/archive an account
-require_once FLXC_DIR . 'includes/integrations.php';
-require_once FLXC_DIR . 'includes/link-preview.php';
-require_once FLXC_DIR . 'includes/ai.php';
-require_once FLXC_DIR . 'includes/bot.php';
-require_once FLXC_DIR . 'includes/bot-close.php';
-require_once FLXC_DIR . 'includes/bot-agent.php'; // 1.56.0: düşünme, adım bütçesi, tur izi, tepkiyle onay
-require_once FLXC_DIR . 'includes/bot-context.php'; // 1.89.0: bağlam dökümü (test sohbeti, benchmark)
-require_once FLXC_DIR . 'includes/receipt-ai.php';
-require_once FLXC_DIR . 'includes/dekont.php';
-require_once FLXC_DIR . 'includes/bot-stats.php';
-require_once FLXC_DIR . 'includes/handoff-notify.php';
-require_once FLXC_DIR . 'includes/export.php';
 require_once FLXC_DIR . 'includes/memory.php';
-require_once FLXC_DIR . 'includes/jobs.php';
-require_once FLXC_DIR . 'includes/blocklist.php';
-require_once FLXC_DIR . 'includes/site-search.php';
-require_once FLXC_DIR . 'includes/mirror.php';
-require_once FLXC_DIR . 'includes/bot-account.php';
-require_once FLXC_DIR . 'includes/verify.php';
-require_once FLXC_DIR . 'includes/reminders.php';
-require_once FLXC_DIR . 'includes/optout.php';
-require_once FLXC_DIR . 'includes/bot-studio.php';
-require_once FLXC_DIR . 'includes/bot-info.php';
-require_once FLXC_DIR . 'includes/bot-lang.php'; // 1.52.0: kişinin dili, çeviri şablonu, araç önbelleği
-require_once FLXC_DIR . 'includes/staff.php';
-require_once FLXC_DIR . 'includes/staff-query.php';
-require_once FLXC_DIR . 'includes/staff-bulk.php';
-require_once FLXC_DIR . 'includes/staff-pool.php';
-require_once FLXC_DIR . 'includes/staff-actions.php'; // 1.81.0: iptal, ödeme/nakit, taksit, düzeltme, devir, yeniden gönder
-require_once FLXC_DIR . 'includes/staff-tool-groups.php'; // 1.84.0: personel araç grupları (gerekince açılır, token azalır)
-require_once FLXC_DIR . 'includes/staff-guard.php'; // 1.84.0: numara denetimi, günlük yeni numara sınırı, AI bütçesi bitince ekibe devir
-require_once FLXC_DIR . 'includes/sync-gap.php'; // 1.84.0: kaçan webhook mesajları için kısa eşitleme
-require_once FLXC_DIR . 'includes/staff-disappearing.php'; // 1.86.0: personel sohbetlerinde kaybolan mesajlar
-require_once FLXC_DIR . 'includes/bot-groups.php'; // 1.81.0: asistan seçilen WhatsApp gruplarında (personel, yetki düzeyi)
-require_once FLXC_DIR . 'includes/beneficiary.php';
-require_once FLXC_DIR . 'includes/widgets.php';
-require_once FLXC_DIR . 'includes/order-table.php'; // 1.75.0: summary table image for 3+ units.
-require_once FLXC_DIR . 'includes/voice.php';
-require_once FLXC_DIR . 'includes/reports.php';
-require_once FLXC_DIR . 'includes/bot-editor.php';
-require_once FLXC_DIR . 'includes/bench.php';
-require_once FLXC_DIR . 'includes/system-checks.php';
-require_once FLXC_DIR . 'includes/app.php';
+require_once FLXC_DIR . 'includes/boot.php'; // What every request needs.
 
 if ( is_admin() ) {
 	require_once FLXC_DIR . 'includes/admin.php';

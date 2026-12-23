@@ -9,6 +9,7 @@ if (!defined('ABSPATH')) {
 }
 
 require_once __DIR__ . '/includes/flx-brand/loader.php'; // FluxWP signature (tools/brand).
+require_once __DIR__ . '/includes/flx-autoload.php'; // Classes and lazy files load when they are first used (tools/lazy).
 
 /** Uyarıyı tarayıcının alert'i yerine ortak modalla gösteren satır içi betik (flx-brand flxDialog). */
 function flxf_alert_script( $message ) {
@@ -147,8 +148,6 @@ function emsfb_probe_ir_cdn_status_efb() {
 
     return $status;
 }
-
-require __DIR__ . '/includes/class-Emsfb.php';
 
 $emsfb = new Emsfb();
 
@@ -399,13 +398,6 @@ if (!function_exists('emsfb_is_email_sending_enabled_efb')) {
         return Emsfb::is_email_sending_enabled_efb($settings);
     }
 }
-
-require_once __DIR__ . '/includes/services/class-flxf-form-service.php';
-require_once __DIR__ . '/includes/services/class-flxf-submission-service.php';
-require_once __DIR__ . '/includes/services/class-flxf-admin-service.php';
-require_once __DIR__ . '/includes/services/class-flxf-settings-service.php';
-require_once __DIR__ . '/includes/services/class-flxf-tools-service.php';
-require_once __DIR__ . '/includes/services/class-flxf-automations-service.php';
 
 add_filter(
 	'flx_captcha_contexts',

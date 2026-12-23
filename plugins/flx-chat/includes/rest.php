@@ -1,4 +1,8 @@
 <?php
+/**
+ * @flx-lazy rest_pre_dispatch, rest_post_dispatch, rest_api_init
+ * @flx-lazy-order 14
+ */
 defined( 'ABSPATH' ) || exit;
 
 /*
@@ -87,7 +91,7 @@ function flxc_register_rest() {
 	}
 }
 
-function flxc_rest_chat_or_error( $id ) {
+function flxc_rest_chat_or_error__lazy( $id ) {
 	$chat = flxc_get_chat( (int) $id );
 	if ( ! $chat || ! flxc_user_can_see_chat( $chat ) ) {
 		return new WP_Error( 'flxc_not_found', __( 'Chat not found.', 'flx-chat' ), array( 'status' => 404 ) );
@@ -112,7 +116,7 @@ function flxc_replies_for_js() {
 	return $out;
 }
 
-function flxc_labels_for_js() {
+function flxc_labels_for_js__lazy() {
 	$out = array();
 	foreach ( (array) flxc_setting( 'labels' ) as $l ) {
 		if ( ! empty( $l['id'] ) ) {
@@ -196,7 +200,7 @@ function flxc_rest_update_chat( WP_REST_Request $req ) {
 
 
 /** Sohbet akışına sistem satırı (atama, kapatma). Son mesaj önizlemesini değiştirmez. */
-function flxc_system_message( $chat, $text, array $meta = array() ) {
+function flxc_system_message__lazy( $chat, $text, array $meta = array() ) {
 	global $wpdb;
 	$wpdb->insert(
 		flxc_table( 'messages' ),
@@ -427,7 +431,7 @@ function flxc_pdf_thumb( $path, $mime, $name ) {
 }
 
 /** Mesajın medya dosyası; yerelde yoksa Evolution'dan indirilip kaydedilir. @return string|WP_Error */
-function flxc_message_media_path( $m ) {
+function flxc_message_media_path__lazy( $m ) {
 	$dir = flxc_media_dir();
 	if ( '' !== $m['media_path'] && is_readable( $dir . '/' . $m['media_path'] ) ) {
 		return $dir . '/' . $m['media_path'];
@@ -448,7 +452,7 @@ function flxc_message_media_path( $m ) {
 	return $dir . '/' . $saved['path'];
 }
 
-function flxc_stream_file( $path, $mime, $name, $download = false ) {
+function flxc_stream_file__lazy( $path, $mime, $name, $download = false ) {
 	$size  = filesize( $path );
 	$start = 0;
 	$end   = $size - 1;

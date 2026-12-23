@@ -5,34 +5,13 @@
  * Ürün meta: _flxcm_sub (yes), _flxcm_sub_month, _flxcm_sub_year (boş = o dönem sunulmaz).
  * Sepet satırı: flxcm_sub = { period, meta }.  Sipariş satırı: _flxcm_period (+ görünen flxcm_period), _flxcm_sub_meta.
  *
+ * @flx-lazy
  * @package FLX_Commerce
  */
 
 defined( 'ABSPATH' ) || exit;
 
 final class FLXCM_Sub_Product {
-
-	public static function init() {
-		add_action( 'woocommerce_product_options_general_product_data', array( __CLASS__, 'fields' ) );
-		add_action( 'woocommerce_admin_process_product_object', array( __CLASS__, 'save' ) );
-		add_filter( 'woocommerce_get_price_html', array( __CLASS__, 'price_html' ), 20, 2 );
-		add_action( 'woocommerce_before_add_to_cart_button', array( __CLASS__, 'chooser' ) );
-		add_filter( 'woocommerce_add_to_cart_validation', array( __CLASS__, 'validate' ), 10, 2 );
-		add_filter( 'woocommerce_add_cart_item_data', array( __CLASS__, 'cart_item_data' ), 10, 2 );
-		add_filter( 'woocommerce_get_cart_item_from_session', array( __CLASS__, 'from_session' ), 10, 2 );
-		add_action( 'woocommerce_before_calculate_totals', array( __CLASS__, 'prices' ), 20 );
-		add_filter( 'woocommerce_get_item_data', array( __CLASS__, 'item_data' ), 10, 2 );
-		add_filter( 'woocommerce_cart_item_price', array( __CLASS__, 'cart_price' ), 10, 2 );
-		add_filter( 'woocommerce_is_sold_individually', array( __CLASS__, 'individually' ), 10, 2 );
-		add_action( 'woocommerce_checkout_create_order_line_item', array( __CLASS__, 'line_item' ), 10, 3 );
-		add_filter( 'woocommerce_order_item_display_meta_key', array( __CLASS__, 'meta_key' ), 10, 2 );
-		add_filter( 'woocommerce_order_item_display_meta_value', array( __CLASS__, 'meta_value' ), 10, 2 );
-		add_filter( 'woocommerce_hidden_order_itemmeta', array( __CLASS__, 'hidden_meta' ) );
-		add_filter( 'woocommerce_checkout_registration_required', array( __CLASS__, 'require_account' ) );
-		add_filter( 'woocommerce_checkout_registration_enabled', array( __CLASS__, 'enable_account' ) );
-		add_filter( 'woocommerce_product_add_to_cart_text', array( __CLASS__, 'button_text' ), 10, 2 );
-		add_filter( 'woocommerce_product_single_add_to_cart_text', array( __CLASS__, 'button_text' ), 10, 2 );
-	}
 
 	/** Ürün abonelik mi? */
 	public static function is_sub( $product ) {
@@ -307,6 +286,6 @@ final class FLXCM_Sub_Product {
  * @param array  $meta       Aboneliğe yazılacak ek bilgi (ör. array( 'flx_cloud_account' => 12 )).
  * @return string|WP_Error
  */
-function flxcm_add_subscription_to_cart( $product_id, $period = '', array $meta = array() ) {
+function flxcm_add_subscription_to_cart__lazy( $product_id, $period = '', array $meta = array() ) {
 	return FLXCM_Sub_Product::add_to_cart( (int) $product_id, (string) $period, $meta );
 }

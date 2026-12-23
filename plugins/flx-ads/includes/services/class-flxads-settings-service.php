@@ -8,6 +8,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/helpers.php';
+
 /**
  * @phpstan-type FlxadsSecret array{set: bool, mask: string, fromConfig: bool}
  * @phpstan-type FlxadsTest array{ok: bool, message: string, at: string|null, ago: string}

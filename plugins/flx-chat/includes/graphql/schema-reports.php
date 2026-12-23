@@ -8,6 +8,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/reports.php';
+
 $flxc_gql_reports = static fn(): bool => (bool) flxc_reports_can_manage();
 
 flx_gql_type(

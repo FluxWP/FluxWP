@@ -5,6 +5,7 @@
  * Sohbet durumları: bot (asistan cevaplıyor), queued (temsilci bekleniyor), agent (temsilci bağlandı),
  * offline (mesaj bırakıldı, e-postayla dönülecek), closed (kapandı).
  *
+ * @flx-lazy flx_realtime_topics
  * @package FLX_Chatbot
  */
 
@@ -21,7 +22,7 @@ function flxcb_new_token() {
 /**
  * @return array<string,mixed>|null
  */
-function flxcb_get_conversation( $id ) {
+function flxcb_get_conversation__lazy( $id ) {
 	global $wpdb;
 	$r = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . flxcb_table( 'conversations' ) . ' WHERE id = %d', (int) $id ), ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
 	return $r ? $r : null;
@@ -102,7 +103,7 @@ function flxcb_create_conversation( array $data ) {
 	return array( $conv, $token );
 }
 
-function flxcb_update_conversation( $id, array $fields ) {
+function flxcb_update_conversation__lazy( $id, array $fields ) {
 	global $wpdb;
 	if ( isset( $fields['meta'] ) && is_array( $fields['meta'] ) ) {
 		$fields['meta'] = flxcb_json( (object) $fields['meta'] );
@@ -117,12 +118,12 @@ function flxcb_update_conversation( $id, array $fields ) {
 	}
 }
 
-function flxcb_conv_meta( $conv, $key = null ) {
+function flxcb_conv_meta__lazy( $conv, $key = null ) {
 	$m = flxcb_decode( $conv['meta'] ?? '' );
 	return null === $key ? $m : ( $m[ $key ] ?? null );
 }
 
-function flxcb_set_conv_meta( $conv_id, array $values ) {
+function flxcb_set_conv_meta__lazy( $conv_id, array $values ) {
 	$conv = flxcb_get_conversation( $conv_id );
 	if ( ! $conv ) {
 		return;
@@ -132,7 +133,7 @@ function flxcb_set_conv_meta( $conv_id, array $values ) {
 }
 
 /** Sohbeti ve dosyalarını siler. */
-function flxcb_delete_conversation( $id ) {
+function flxcb_delete_conversation__lazy( $id ) {
 	global $wpdb;
 	$dir = flxcb_upload_dir();
 	foreach ( (array) $wpdb->get_col( $wpdb->prepare( 'SELECT file_path FROM ' . flxcb_table( 'messages' ) . " WHERE conv_id = %d AND file_path <> ''", (int) $id ) ) as $p ) { // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
@@ -153,7 +154,7 @@ function flxcb_delete_conversation( $id ) {
  * @param array $m conv_id, role (visitor|bot|agent|system), type (text|image|file), body, file_*, user_id, ext_id, meta.
  * @return int mesaj id
  */
-function flxcb_add_message( array $m ) {
+function flxcb_add_message__lazy( array $m ) {
 	global $wpdb;
 	$m = wp_parse_args(
 		$m,
@@ -216,7 +217,7 @@ function flxcb_message_by_ext( $ext_id ) {
  *
  * @return list<array<string,mixed>>
  */
-function flxcb_messages( $conv_id, $after = 0, $limit = 200 ) {
+function flxcb_messages__lazy( $conv_id, $after = 0, $limit = 200 ) {
 	global $wpdb;
 	$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM ' . flxcb_table( 'messages' ) . ' WHERE conv_id = %d AND id > %d ORDER BY id DESC LIMIT %d', (int) $conv_id, (int) $after, (int) $limit ), ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
 	return array_reverse( (array) $rows );
@@ -376,7 +377,7 @@ function flxcb_stats( $days = 30 ) {
  *
  * @return string
  */
-function flxcb_conv_title( $conv ) {
+function flxcb_conv_title__lazy( $conv ) {
 	if ( '' !== (string) $conv['name'] ) {
 		return $conv['name'];
 	}
@@ -388,7 +389,7 @@ function flxcb_conv_title( $conv ) {
 }
 
 /** Sistem mesajı (ziyaretçiye görünen olay satırı). */
-function flxcb_event( $conv_id, $event, $text ) {
+function flxcb_event__lazy( $conv_id, $event, $text ) {
 	return flxcb_add_message(
 		array(
 			'conv_id' => (int) $conv_id,

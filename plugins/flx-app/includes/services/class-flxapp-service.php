@@ -13,6 +13,16 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/bootstrap.php';
+require_once dirname( __DIR__ ) . '/config.php';
+require_once dirname( __DIR__ ) . '/dashboard.php';
+require_once dirname( __DIR__ ) . '/manifest.php';
+require_once dirname( __DIR__ ) . '/menu.php';
+require_once dirname( __DIR__ ) . '/oauth.php';
+require_once dirname( __DIR__ ) . '/rest.php';
+require_once dirname( __DIR__ ) . '/settings.php';
+require_once dirname( __DIR__ ) . '/tokens.php';
+
 /**
  * @phpstan-type FlxappRoleRow array{id: string, name: string}
  * @phpstan-type FlxappUserRow array{databaseId: int, login: string, name: string, email: string, avatar: string, roles: list<FlxappRoleRow>, locale: string, isAdmin: bool, profileUrl: string}

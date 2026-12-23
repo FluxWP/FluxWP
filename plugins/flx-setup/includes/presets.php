@@ -4,22 +4,25 @@
  * requirement checks. Loaded on every request, because the Presets screen reads and writes over GraphQL,
  * which is not an admin request.
  *
+ * @flx-lazy
  * @package FLX_Setup
  */
 
 defined( 'ABSPATH' ) || exit;
 
+require_once __DIR__ . '/registry.php';
+
 /* ---------- İlk kurulum ---------- */
 
 /** Ön ayar eklentisi etkinleşince çağırır: boş sitede kendiliğinden uygulanır, doluysa bildirim çıkar. */
-function flxk_preset_activated( $id ) {
+function flxk_preset_activated__lazy( $id ) {
 	$q   = (array) get_option( 'flxk_install_queue', array() );
 	$q[] = sanitize_key( $id );
 	update_option( 'flxk_install_queue', array_values( array_unique( $q ) ), false );
 }
 
 /** Boş site: yalnız WordPress'in örnek içeriği ve WooCommerce'in kendi sayfaları var, ön ayar uygulanmamış. */
-function flxk_site_is_fresh() {
+function flxk_site_is_fresh__lazy() {
 	if ( flxk_state() ) {
 		return false;
 	}
@@ -43,36 +46,8 @@ function flxk_site_is_fresh() {
 	return true;
 }
 
-add_action( 'admin_init', 'flxk_process_install_queue', 5 );
-function flxk_process_install_queue() {
-	$q = (array) get_option( 'flxk_install_queue', array() );
-	if ( ! $q || ! current_user_can( flxk_cap() ) || wp_doing_ajax() || flxk_unfinished() ) {
-		return;
-	}
-	$fresh = flxk_site_is_fresh();
-	$left  = array();
-	foreach ( $q as $id ) {
-		if ( flxk_state( $id ) ) {
-			continue;
-		}
-		if ( ! flxk_get_preset( $id ) ) {
-			$left[] = $id; // Ön ayar henüz yüklenmedi (eklenti sırası); sonraki istekte.
-			continue;
-		}
-		if ( $fresh ) {
-			flxk_apply_preset( $id, 'apply', array(), null, array( 'auto' => true ) );
-		} else {
-			$left[] = $id;
-		}
-	}
-	update_option( 'flxk_install_queue', $left, false );
-	if ( $fresh ) {
-		set_transient( 'flxk_notice', array( 'ok', __( 'Preset applied to the empty site.', 'flx-setup' ) ), 60 );
-	}
-}
-
 /** Ön ayarın görünen adı. */
-function flxk_preset_label( $id ) {
+function flxk_preset_label__lazy( $id ) {
 	if ( FLXK_SITE === $id ) {
 		return __( 'Site patches', 'flx-setup' );
 	}
@@ -81,7 +56,7 @@ function flxk_preset_label( $id ) {
 }
 
 /** Kurulu olmayan gerekli tema/eklentiler. */
-function flxk_requirements_missing( array $p ) {
+function flxk_requirements_missing__lazy( array $p ) {
 	$miss = array();
 	$req  = (array) ( $p['requires'] ?? array() );
 	foreach ( (array) ( $req['plugins'] ?? array() ) as $r ) {
@@ -104,7 +79,7 @@ function flxk_requirements_missing( array $p ) {
 }
 
 /** What an operation will do; $done: what it did (history). */
-function flxk_status_label( $s, $done = false ) {
+function flxk_status_label__lazy( $s, $done = false ) {
 	$l = $done ? array(
 		'add'    => __( 'Added', 'flx-setup' ),
 		'change' => __( 'Changed', 'flx-setup' ),

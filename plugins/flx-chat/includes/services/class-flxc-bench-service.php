@@ -8,6 +8,11 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/ai.php';
+require_once dirname( __DIR__ ) . '/bench.php';
+require_once dirname( __DIR__ ) . '/bot-studio.php';
+require_once dirname( __DIR__ ) . '/jobs.php';
+
 final class FLXC_Bench_Service {
 
 	/** Expectations answered with yes, no or "not checked". */

@@ -17,13 +17,6 @@ final class FLXY_Upload {
 
 	const CAP = 'manage_options';
 
-	public static function init(): void {
-		add_action( 'wp_ajax_flxy_upload_start', array( __CLASS__, 'ajax_start' ) );
-		add_action( 'wp_ajax_flxy_upload_chunk', array( __CLASS__, 'ajax_chunk' ) );
-		add_action( 'wp_ajax_flxy_upload_finish', array( __CLASS__, 'ajax_finish' ) );
-		add_action( 'wp_ajax_flxy_upload_abort', array( __CLASS__, 'ajax_abort' ) );
-	}
-
 	/** Bir parçanın boyutu: sunucunun yükleme sınırının biraz altında, en çok 8 MB. */
 	public static function chunk_size(): int {
 		$max   = (int) wp_max_upload_size();

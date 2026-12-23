@@ -8,6 +8,13 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/mailbox/ai.php';
+require_once dirname( __DIR__ ) . '/mailbox/compose.php';
+require_once dirname( __DIR__ ) . '/mailbox/layouts.php';
+require_once dirname( __DIR__ ) . '/mailbox/rest.php';
+require_once dirname( __DIR__ ) . '/mailbox/store.php';
+require_once dirname( __DIR__ ) . '/mailbox/sync.php';
+
 /**
  * Flux Mail mailbox.
  *

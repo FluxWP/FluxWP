@@ -7,6 +7,8 @@
  * The Chat page and its history are screens too. The floating chat (every other page) and the FluxApp embed stay on
  * assets/js/chat.js; both speak the same chat REST protocol.
  *
+ * @flx-lazy admin_menu, admin_enqueue_scripts
+ * @flx-lazy-order 44
  * @package FLX_AI
  */
 
@@ -62,7 +64,7 @@ function flxai_flux_available() {
 }
 
 /** The screen the current request shows, or '' when the page is not a Flux AI screen or cannot open. */
-function flxai_flux_view() {
+function flxai_flux_view__lazy() {
 	$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
 	$map  = flxai_flux_pages();
 	if ( ! isset( $map[ $page ] ) || ! flxai_flux_available() ) {
@@ -169,7 +171,7 @@ add_action(
  * Callback of every Flux AI page: the React mount point and the "could not be loaded" box, or that box
  * alone when Flux GraphQL or the screen files are missing.
  */
-function flxai_flux_render() {
+function flxai_flux_render__lazy() {
 	if ( '' === flxai_flux_view() ) {
 		if ( function_exists( 'flx_admin_screen_unavailable' ) ) {
 			flx_admin_screen_unavailable();

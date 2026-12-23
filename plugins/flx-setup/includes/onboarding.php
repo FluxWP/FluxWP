@@ -18,11 +18,6 @@ final class FLXK_Onboarding {
 
 	const PAGE = 'flx-setup-wizard';
 
-	public static function init(): void {
-		add_action( 'admin_menu', array( __CLASS__, 'menu' ), 20 );
-		add_action( 'admin_init', array( __CLASS__, 'maybe_redirect' ), 20 );
-	}
-
 	/** Sihirbazın "Sayfalar" sekmesindeki sayfalar: anahtar => [başlık, içerik]. */
 	private static function page_defs(): array {
 		$p = static function ( $text ) {
@@ -56,7 +51,6 @@ final class FLXK_Onboarding {
 		if ( function_exists( 'flx_admin_screen_render' ) && flx_admin_screen_render() ) {
 			return;
 		}
-		require_once FLXK_DIR . 'includes/onboarding-prepare.php';
 		FLXK_Wizard_Prepare::render();
 	}
 
@@ -573,4 +567,5 @@ final class FLXK_Onboarding {
 	}
 }
 
-FLXK_Onboarding::init();
+add_action( 'admin_menu', array( 'FLXK_Onboarding', 'menu' ), 20 );
+add_action( 'admin_init', array( 'FLXK_Onboarding', 'maybe_redirect' ), 20 );

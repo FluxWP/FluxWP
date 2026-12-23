@@ -9,6 +9,9 @@
  * - Güncellik kontrolü sunucuda yapılır: sohbet açılınca (sohbet başına en sık 10 dk'da bir) ve
  *   sayfa açıkken arka planda küçük gruplar halinde (REST /avatars/check, istekte en fazla 6 sohbet, ~12 sn bütçe).
  * - chats.avatar sütunu WhatsApp'ın kaynak adresini (yalnız sunucuda) tutar, avatar_at son kontrol zamanıdır (0 = bekliyor).
+ *
+ * @flx-lazy rest_api_init
+ * @flx-lazy-order 7
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -36,7 +39,7 @@ function flxc_avatar_dir() {
  *
  * @return array|null path, hash, mime
  */
-function flxc_avatar_file( $chat_id, $reset = false ) {
+function flxc_avatar_file__lazy( $chat_id, $reset = false ) {
 	static $map = null;
 	if ( $reset ) {
 		$map = null;
@@ -56,7 +59,7 @@ function flxc_avatar_file( $chat_id, $reset = false ) {
 }
 
 /** Tarayıcının kullanacağı adres (yalnız site); fotoğraf yoksa boş. */
-function flxc_avatar_url( $chat ) {
+function flxc_avatar_url__lazy( $chat ) {
 	if ( empty( $chat['id'] ) ) {
 		return '';
 	}
@@ -92,7 +95,7 @@ function flxc_avatar_supported( $chat ) {
  *
  * @return bool|WP_Error Fotoğraf değiştiyse true.
  */
-function flxc_avatar_store( $chat, $src ) {
+function flxc_avatar_store__lazy( $chat, $src ) {
 	$id  = (int) $chat['id'];
 	$old = flxc_avatar_file( $id );
 	if ( '' === $src ) {

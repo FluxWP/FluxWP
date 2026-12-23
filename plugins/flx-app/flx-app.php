@@ -28,33 +28,12 @@ define( 'FLXAPP_FILE', __FILE__ );
 define( 'FLXAPP_DIR', plugin_dir_path( __FILE__ ) );
 define( 'FLXAPP_URL', plugin_dir_url( __FILE__ ) );
 
-require_once FLXAPP_DIR . 'includes/settings.php';
-require_once FLXAPP_DIR . 'includes/services/class-flxapp-service.php';
-require_once FLXAPP_DIR . 'includes/services/class-flxapp-admin-service.php';
-require_once FLXAPP_DIR . 'includes/tokens.php';
+require_once __DIR__ . '/includes/flx-autoload.php'; // Classes and lazy files load when they are first used (tools/lazy).
 require_once FLXAPP_DIR . 'includes/request-locale.php';
 require_once FLXAPP_DIR . 'includes/clients.php';
 require_once FLXAPP_DIR . 'includes/apps.php';
-require_once FLXAPP_DIR . 'includes/oauth.php';
-require_once FLXAPP_DIR . 'includes/open.php';
-require_once FLXAPP_DIR . 'includes/otp.php';
-require_once FLXAPP_DIR . 'includes/menu.php';
-require_once FLXAPP_DIR . 'includes/app-modules.php';
-require_once FLXAPP_DIR . 'includes/embed.php';
-require_once FLXAPP_DIR . 'includes/rest.php';
-require_once FLXAPP_DIR . 'includes/devices.php';
-require_once FLXAPP_DIR . 'includes/usage.php';
-require_once FLXAPP_DIR . 'includes/push.php';
-require_once FLXAPP_DIR . 'includes/webpush.php';
-require_once FLXAPP_DIR . 'includes/manifest.php';
-require_once FLXAPP_DIR . 'includes/config.php';
-require_once FLXAPP_DIR . 'includes/bootstrap.php';
-require_once FLXAPP_DIR . 'includes/settings-bridge.php';
-require_once FLXAPP_DIR . 'includes/dashboard.php';
-require_once FLXAPP_DIR . 'includes/system-checks.php';
+require_once FLXAPP_DIR . 'includes/boot.php'; // What every request needs.
 if ( is_admin() ) {
-	require_once FLXAPP_DIR . 'includes/flux-ui.php';
-	require_once FLXAPP_DIR . 'includes/admin.php';
 	require_once FLXAPP_DIR . 'includes/profile-tab.php';
 	require_once FLXAPP_DIR . 'includes/admin-catalogs.php';
 }

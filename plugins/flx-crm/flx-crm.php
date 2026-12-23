@@ -31,38 +31,12 @@ define( 'FLXCRM_FILE', __FILE__ );
 define( 'FLXCRM_DIR', plugin_dir_path( __FILE__ ) );
 define( 'FLXCRM_URL', plugin_dir_url( __FILE__ ) );
 
+require_once __DIR__ . '/includes/flx-autoload.php'; // Classes and lazy files load when they are first used (tools/lazy).
 require_once FLXCRM_DIR . 'includes/helpers.php';
-require_once FLXCRM_DIR . 'includes/services/class-flxcrm-dto.php';
-require_once FLXCRM_DIR . 'includes/class-flxcrm-install.php';
-require_once FLXCRM_DIR . 'includes/class-flxcrm-contacts.php';
-require_once FLXCRM_DIR . 'includes/class-flxcrm-events.php';
-require_once FLXCRM_DIR . 'includes/class-flxcrm-tags.php';
-require_once FLXCRM_DIR . 'includes/class-flxcrm-scoring.php';
-require_once FLXCRM_DIR . 'includes/class-flxcrm-segments.php';
-require_once FLXCRM_DIR . 'includes/class-flxcrm-sync.php';
 require_once FLXCRM_DIR . 'includes/class-flxcrm-journeys.php';
-require_once FLXCRM_DIR . 'includes/class-flxcrm-event-messages.php';
-require_once FLXCRM_DIR . 'includes/services/class-flxcrm-contact-service.php';
-require_once FLXCRM_DIR . 'includes/services/class-flxcrm-segment-service.php';
-require_once FLXCRM_DIR . 'includes/services/class-flxcrm-insight-service.php';
-require_once FLXCRM_DIR . 'includes/services/class-flxcrm-settings-service.php';
-require_once FLXCRM_DIR . 'includes/services/class-flxcrm-journey-service.php';
-require_once FLXCRM_DIR . 'includes/services/class-flxcrm-gathering-service.php';
-require_once FLXCRM_DIR . 'includes/services/class-flxcrm-section-service.php';
-require_once FLXCRM_DIR . 'includes/services/class-flxcrm-cleanup-service.php';
-require_once FLXCRM_DIR . 'includes/adapters/donate.php';
-require_once FLXCRM_DIR . 'includes/adapters/commerce.php';
-require_once FLXCRM_DIR . 'includes/adapters/chat.php';
-require_once FLXCRM_DIR . 'includes/adapters/mail.php';
-require_once FLXCRM_DIR . 'includes/adapters/forms.php';
-require_once FLXCRM_DIR . 'includes/adapters/users.php';
-require_once FLXCRM_DIR . 'includes/class-flxcrm-rest.php';
-require_once FLXCRM_DIR . 'includes/app-manifest.php';
-require_once FLXCRM_DIR . 'includes/integrations.php';
-require_once FLXCRM_DIR . 'includes/ai-tools.php';
+require_once FLXCRM_DIR . 'includes/boot.php'; // What every request needs.
 require_once FLXCRM_DIR . 'includes/person-card.php';
 require_once FLXCRM_DIR . 'includes/extend.php';
-require_once FLXCRM_DIR . 'includes/system-checks.php';
 if ( is_admin() ) {
 	require_once FLXCRM_DIR . 'includes/admin/class-flxcrm-admin.php';
 }
@@ -187,18 +161,47 @@ add_action( 'after_setup_theme', array( 'FLXCRM_Install', 'maybe_upgrade' ), 1 )
 add_action(
 	'plugins_loaded',
 	function () {
-		FLXCRM_Scoring::init();
-		FLXCRM_Sync::init();
-		FLXCRM_Journeys::init();
+		$score = static function (): void {
+			FLXCRM_Scoring::run();
+		};
+		add_action( 'flxcrm_daily', $score );
+		add_action( 'flxcrm_score_resume', $score );
+		add_action( 'wp_ajax_flxcrm_sync', array( 'FLXCRM_Sync', 'ajax' ) );
+		add_action( 'flxcrm_segment_changed', array( 'FLXCRM_Journeys', 'on_segment' ), 20, 3 );
+		add_action( 'flxcrm_tag_added', array( 'FLXCRM_Journeys', 'on_tag' ), 20, 2 );
+		add_action( 'flxcrm_role_added', array( 'FLXCRM_Journeys', 'on_role' ), 20, 2 );
+		add_action( 'flxcrm_contact_created', array( 'FLXCRM_Journeys', 'on_created' ), 20, 1 );
+		add_action( 'flxcrm_event', array( 'FLXCRM_Journeys', 'on_event' ), 20, 3 );
+		add_action( 'flxcrm_contact_deleting', array( 'FLXCRM_Journeys', 'on_deleted' ) );
+		add_action( 'flxcrm_journeys_tick', array( 'FLXCRM_Journeys', 'tick' ) );
+		add_action( 'shutdown', array( 'FLXCRM_Journeys', 'maybe_tick_later' ), 70 );
+		add_filter(
+			'flxcrm_event_types',
+			static function ( $t ) {
+				$t['journey']      = array( __( 'Journey message', 'flx-crm' ), 'send' );
+				$t['journey_skip'] = array( __( 'Journey step skipped', 'flx-crm' ), 'note' );
+				return $t;
+			}
+		);
+		if ( ! wp_next_scheduled( 'flxcrm_journeys_tick' ) ) {
+			wp_schedule_event( time() + 300, 'hourly', 'flxcrm_journeys_tick' );
+		}
 		FLXCRM_Adapter_Donate::init();
 		FLXCRM_Adapter_Commerce::init();
 		FLXCRM_Adapter_Chat::init();
 		FLXCRM_Adapter_Forms::init();
 		FLXCRM_Adapter_Users::init();
 		FLXCRM_Adapter_Mail::init();
-		FLXCRM_REST::init();
+		add_action( 'rest_api_init', array( 'FLXCRM_REST', 'routes' ) );
 		if ( is_admin() ) {
-			FLXCRM_Admin::init();
+			add_action( 'admin_menu', array( 'FLXCRM_Admin', 'menu' ), 55 );
+			add_filter( 'flx_event_fields', array( 'FLXCRM_Gathering_Service', 'field_labels' ), 5 ); // core field labels (the shared module has no text domain)
+			add_action( 'admin_enqueue_scripts', array( 'FLXCRM_Admin', 'assets' ) );
+			foreach ( array( 'contact_save', 'contact_delete', 'event_add', 'event_delete', 'tag_add', 'tag_remove' ) as $a ) {
+				add_action( 'admin_post_flxcrm_' . $a, array( 'FLXCRM_Admin', 'post_' . $a ) );
+			}
+			add_action( 'wp_ajax_flxcrm_score', array( 'FLXCRM_Admin', 'ajax_score' ) );
+			add_action( 'wp_ajax_flxcrm_timeline', array( 'FLXCRM_Admin', 'ajax_timeline' ) );
 		}
 		do_action( 'flxcrm_loaded' );
 	},

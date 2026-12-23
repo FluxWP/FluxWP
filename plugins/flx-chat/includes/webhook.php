@@ -1,5 +1,13 @@
 <?php
+/**
+ * @flx-lazy rest_api_init
+ * @flx-lazy-order 15
+ */
 defined( 'ABSPATH' ) || exit;
+
+require_once __DIR__ . '/bot-groups.php';
+require_once __DIR__ . '/connections.php';
+require_once __DIR__ . '/ingest.php';
 
 /*
  * Evolution API webhook ucu: POST /wp-json/flx-chat/v1/webhook/{bağlantı}?t={gizli anahtar}

@@ -3,6 +3,8 @@
  * Flux App: ayarlar (köprü, anahtarlar write-only) ve kayıt listesi. Sohbet yerelde sonra açılır (flxai-chat).
  * REST: flx-ai/v1/log  — istek gövdesi dönmez.
  *
+ * @flx-lazy rest_post_dispatch, flx_settings_schema, pre_update_option_flxai_settings, rest_api_init
+ * @flx-lazy-order 38
  * @package FLX_AI
  */
 
@@ -12,7 +14,7 @@ defined( 'ABSPATH' ) || exit;
  * @param mixed $node
  * @return mixed
  */
-function flxai_app_texts( $node, $domain ) {
+function flxai_app_texts__lazy( $node, $domain ) {
 	if ( ! is_array( $node ) ) {
 		return $node;
 	}
@@ -194,31 +196,4 @@ add_action(
 			)
 		);
 	}
-);
-
-add_action(
-	'plugins_loaded',
-	function () {
-		if ( ! function_exists( 'flxapp_manifest_file' ) ) {
-			return;
-		}
-		add_filter(
-			'flxapp_manifest',
-			function ( $m ) {
-				$loaded   = flxapp_manifest_file(
-					FLXAI_DIR . 'app/manifest.json',
-					'flx-ai',
-					array(
-						'version' => FLXAI_VERSION,
-						'caps'    => array( 'view' => 'manage_options' ),
-					)
-				);
-				$m['ai'] = flxai_app_texts( $loaded, 'flx-ai' );
-				return $m;
-			},
-			10,
-			2
-		);
-	},
-	20
 );

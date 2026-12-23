@@ -7,21 +7,24 @@
  *   POST /session   { path } → tek seferlik panel oturumu adresi (uygulamadaki web görünümü)
  *   POST /session/end  bu oturumun açtığı webview çerez oturumlarını bitirir
  *   POST /logout    bu oturumu (grant) kapatır
+ *
+ * @flx-lazy rest_api_init, rest_post_dispatch
+ * @flx-lazy-order 12
  */
 
 defined( 'ABSPATH' ) || exit;
 
-function flxapp_logged_in() {
+function flxapp_logged_in__lazy() {
 	return is_user_logged_in() ? true : new WP_Error( 'rest_forbidden', __( 'Sign-in required.', 'flx-app' ), array( 'status' => 401 ) );
 }
 
 /** @return array<string, mixed> */
-function flxapp_counts() {
+function flxapp_counts__lazy() {
 	$c = function_exists( 'flxa_counts' ) ? (array) flxa_counts() : array();
 	return (array) apply_filters( 'flxapp_counts', $c );
 }
 
-function flxapp_rest_me() {
+function flxapp_rest_me__lazy() {
 	$u     = wp_get_current_user();
 	$tok   = flxapp_current_token();
 	$icon  = flxapp_site_mark();
@@ -148,7 +151,7 @@ function flxapp_menu_with_icons( $menu ) {
  * Rolün menü düzeni (yoksa varsayılan gruplar) + kişinin sabitledikleri. Yalnız kullanıcının menüsündeki öğeler;
  * sabitlenenler gruplarda tekrar etmez, "Diğer"e taşınanlar Diğer grubunda. Flux Admin yoksa alan hiç gönderilmez.
  */
-function flxapp_user_layout( $user, $menu ) {
+function flxapp_user_layout__lazy( $user, $menu ) {
 	if ( ! function_exists( 'flxa_menu_config_for_user' ) || ! function_exists( 'flxa_user_pins' ) ) {
 		return array();
 	}
@@ -215,7 +218,7 @@ function flxapp_user_layout( $user, $menu ) {
 }
 
 /** Telefonda alt bar kısayolları: paneldeki mobil alt bar ayarı (Flux Admin, rol bazlı). Uygulama menüde olmayanları atlar. */
-function flxapp_user_bottom( $user ) {
+function flxapp_user_bottom__lazy( $user ) {
 	if ( ! function_exists( 'flxa_menu_config_for_user' ) ) {
 		return array();
 	}

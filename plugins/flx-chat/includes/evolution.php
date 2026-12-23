@@ -1,10 +1,13 @@
 <?php
+/**
+ * @flx-lazy
+ */
 defined( 'ABSPATH' ) || exit;
 
 /**
  * Evolution API v2 istemcisi. Tüm çağrılar array( ok, code, json, body, error ) döner.
  */
-function flxc_evo( $conn, $method, $path, $body = null, $timeout = 25 ) {
+function flxc_evo__lazy( $conn, $method, $path, $body = null, $timeout = 25 ) {
 	if ( flxc_is_virtual_conn( $conn ) ) {
 		/**
 		 * 1.37.0: sanal kanal (site sohbeti) isteği. Evolution v2 yolu ve gövdesi aynen gelir
@@ -71,7 +74,7 @@ function flxc_evo_error_text( $code, $json, $raw ) {
 	return 'Evolution HTTP ' . $code . ( $detail ? ': ' . mb_substr( $detail, 0, 300 ) : ( $raw ? ': ' . mb_substr( wp_strip_all_tags( $raw ), 0, 200 ) : '' ) );
 }
 
-function flxc_evo_send_text( $conn, $number, $text, $quoted = null, $preview = true, $delay = 0 ) {
+function flxc_evo_send_text__lazy( $conn, $number, $text, $quoted = null, $preview = true, $delay = 0 ) {
 	$body = array(
 		'number'      => $number,
 		'text'        => $text,
@@ -90,7 +93,7 @@ function flxc_evo_send_text( $conn, $number, $text, $quoted = null, $preview = t
  * @param string $mediatype image|video|document
  * @param string $media base64 (data: öneki olmadan) ya da https adres
  */
-function flxc_evo_send_media( $conn, $number, $mediatype, $mime, $media, $file_name = '', $caption = '', $quoted = null ) {
+function flxc_evo_send_media__lazy( $conn, $number, $mediatype, $mime, $media, $file_name = '', $caption = '', $quoted = null ) {
 	$body = array(
 		'number'    => $number,
 		'mediatype' => $mediatype,
@@ -105,7 +108,7 @@ function flxc_evo_send_media( $conn, $number, $mediatype, $mime, $media, $file_n
 	return flxc_evo( $conn, 'POST', '/message/sendMedia/{instance}', $body, 60 );
 }
 
-function flxc_evo_send_audio( $conn, $number, $base64 ) {
+function flxc_evo_send_audio__lazy( $conn, $number, $base64 ) {
 	return flxc_evo(
 		$conn,
 		'POST',
@@ -119,7 +122,7 @@ function flxc_evo_send_audio( $conn, $number, $base64 ) {
 	);
 }
 
-function flxc_evo_send_reaction( $conn, $remote_jid, $from_me, $wa_id, $emoji ) {
+function flxc_evo_send_reaction__lazy( $conn, $remote_jid, $from_me, $wa_id, $emoji ) {
 	return flxc_evo(
 		$conn,
 		'POST',
@@ -183,7 +186,7 @@ function flxc_evo_presence( $conn, $number, $presence = 'composing', $delay = 30
  * (curl_multi ile yolda bırakılır); bizim mesajımız gidince WhatsApp göstergeyi zaten kapatır.
  * curl yoksa kısa, bekleyen bir istekle yetinilir.
  */
-function flxc_evo_typing( $conn, $number, $ms = 20000 ) {
+function flxc_evo_typing__lazy( $conn, $number, $ms = 20000 ) {
 	static $multi = null, $handles = array();
 	if ( 'stop' === $number ) {
 		foreach ( $handles as $h ) {
@@ -267,7 +270,7 @@ function flxc_evo_check_numbers( $conn, array $numbers ) {
  * Evolution API sunucu sürümü (kök adres "version" döner). 12 saat önbellekte tutulur.
  * @param bool $refresh true: sunucuya sor; false: yalnız önbellek (sistem kontrolü dış istek atmaz)
  */
-function flxc_evo_version( $conn, $refresh = null ) {
+function flxc_evo_version__lazy( $conn, $refresh = null ) {
 	$key = 'flxc_evo_ver_' . sanitize_key( $conn );
 	$v   = get_transient( $key );
 	if ( false !== $v && true !== $refresh ) {
@@ -324,7 +327,7 @@ function flxc_evo_bridge_hook( $conn ) {
 	return null;
 }
 
-function flxc_evo_connection_state( $conn ) {
+function flxc_evo_connection_state__lazy( $conn ) {
 	$r     = flxc_evo( $conn, 'GET', '/instance/connectionState/{instance}', null, 10 );
 	$state = $r['json']['instance']['state'] ?? ( $r['json']['state'] ?? '' );
 	return array( 'ok' => $r['ok'], 'state' => (string) $state, 'error' => $r['error'] );
@@ -343,7 +346,7 @@ function flxc_evo_connect( $conn ) {
 }
 
 /** Webhook'u Evolution'a kaydeder. */
-function flxc_evo_set_webhook( $conn ) {
+function flxc_evo_set_webhook__lazy( $conn ) {
 	$events = array( 'MESSAGES_UPSERT', 'MESSAGES_UPDATE', 'MESSAGES_DELETE', 'SEND_MESSAGE', 'CONNECTION_UPDATE', 'PRESENCE_UPDATE', 'CONTACTS_UPSERT', 'CONTACTS_UPDATE', 'QRCODE_UPDATED', 'LOGOUT_INSTANCE', 'REMOVE_INSTANCE' );
 	// 1.81.0: "yazıyor…" olayları her biri tam bir PHP isteği; yoğun sitede ayardan kapatılır (Ayarlar › Genel).
 	if ( ! (int) flxc_setting( 'presence_on' ) ) {
@@ -370,7 +373,7 @@ function flxc_evo_find_webhook( $conn ) {
 }
 
 /** Medyayı base64 olarak indirir (webhook'ta base64 gelmediyse). */
-function flxc_evo_media_base64( $conn, $wa_id ) {
+function flxc_evo_media_base64__lazy( $conn, $wa_id ) {
 	$r = flxc_evo(
 		$conn,
 		'POST',
@@ -391,7 +394,7 @@ function flxc_evo_media_base64( $conn, $wa_id ) {
 	);
 }
 
-function flxc_evo_find_chats( $conn ) {
+function flxc_evo_find_chats__lazy( $conn ) {
 	$r = flxc_evo( $conn, 'POST', '/chat/findChats/{instance}', new stdClass(), 40 );
 	if ( ! $r['ok'] ) {
 		return new WP_Error( 'flxc_chats', $r['error'] );
@@ -399,7 +402,7 @@ function flxc_evo_find_chats( $conn ) {
 	return (array) $r['json'];
 }
 
-function flxc_evo_find_messages( $conn, $remote_jid, $limit = 50, $page = 1, &$pages = null ) {
+function flxc_evo_find_messages__lazy( $conn, $remote_jid, $limit = 50, $page = 1, &$pages = null ) {
 	$where = $remote_jid ? array( 'key' => array( 'remoteJid' => $remote_jid ) ) : new stdClass();
 	$r     = flxc_evo(
 		$conn,

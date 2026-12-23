@@ -3,6 +3,7 @@
  * JSON-LD: Organization (NGO), WebSite (Google'daki site adı + arama kutusu), WebPage,
  * BreadcrumbList, Article. Tek bir @graph olarak yazılır.
  *
+ * @flx-lazy
  * @package flx-seo
  */
 
@@ -154,7 +155,7 @@ function flxseo_split_address( $address ) {
  *
  * @return array{address: array, phone: string, email: string, url: string}
  */
-function flxseo_org_contact() {
+function flxseo_org_contact__lazy() {
 	$prof    = function ( $k ) {
 		return function_exists( 'flx_profile' ) ? trim( (string) flx_profile( $k, '' ) ) : '';
 	};
@@ -190,7 +191,7 @@ function flxseo_org_contact() {
 	);
 }
 
-function flxseo_schema_graph() {
+function flxseo_schema_graph__lazy() {
 	$home  = home_url( '/' );
 	$org   = $home . '#organization';
 	$site  = $home . '#website';
@@ -329,18 +330,3 @@ function flxseo_schema_graph() {
 	}
 	return $graph;
 }
-
-add_action(
-	'wp_head',
-	function () {
-		if ( ! flxseo_output_enabled() ) {
-			return;
-		}
-		$data = array(
-			'@context' => 'https://schema.org',
-			'@graph'   => apply_filters( 'flxseo_schema_graph', flxseo_schema_graph() ),
-		);
-		echo '<script type="application/ld+json">' . wp_json_encode( $data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) . "</script>\n";
-	},
-	4
-);

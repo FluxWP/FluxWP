@@ -1,11 +1,14 @@
 <?php
+/**
+ * @flx-lazy
+ */
 defined( 'ABSPATH' ) || exit;
 
 /**
  * Sağlayıcı tipleri. Yeni tip eklemek için 'flxs_provider_types' filtresi:
  * channel, label, fields (panel formu), send(callable $config, $msg) ve test(callable $config, $to).
  */
-function flxs_provider_types() {
+function flxs_provider_types__lazy() {
 	static $types = null;
 	if ( null === $types ) {
 		$types = apply_filters( 'flxs_provider_types', array() );
@@ -13,7 +16,7 @@ function flxs_provider_types() {
 	return $types;
 }
 
-function flxs_get_provider( $id ) {
+function flxs_get_provider__lazy( $id ) {
 	global $wpdb;
 	$row = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . flxs_table( 'providers' ) . ' WHERE id = %d', $id ), ARRAY_A );
 	if ( $row ) {
@@ -22,7 +25,7 @@ function flxs_get_provider( $id ) {
 	return $row;
 }
 
-function flxs_list_providers( $channel = '', $only_active = false ) {
+function flxs_list_providers__lazy( $channel = '', $only_active = false ) {
 	global $wpdb;
 	$where = array( '1=1' );
 	$prm   = array();
@@ -70,7 +73,7 @@ function flxs_wpmail_provider() {
 }
 
 /** WhatsApp/SMS bağlantıları Flux Mail'de tutulur (v1.3.0); bu eklentide ayrı sağlayıcı ekranı yok. */
-function flxs_iletisim_active() {
+function flxs_iletisim_active__lazy() {
 	return function_exists( 'flxi_send_email' ) && function_exists( 'flxi_list_connections' );
 }
 
@@ -79,7 +82,7 @@ function flxs_iletisim_active() {
  * "flxi_*" köprü satırı tutulur (gönderimi Flux Mail'in flxs_provider_types köprüsü yapar). Eski
  * Evolution/Netgsm satırları kullanılmaz. Bağlantı listesi değişmedikçe hiçbir şey yazılmaz.
  */
-function flxs_sync_flxi_providers( $force = false ) {
+function flxs_sync_flxi_providers__lazy( $force = false ) {
 	static $done = false;
 	if ( ( $done && ! $force ) || ! flxs_iletisim_active() ) {
 		return;
@@ -138,7 +141,6 @@ function flxs_sync_flxi_providers( $force = false ) {
 	update_option( 'flxs_settings', $s, false );
 	update_option( 'flxs_flxi_sync', $sig, false );
 }
-add_action( 'admin_init', 'flxs_sync_flxi_providers' );
 
 /** Bir Flux Mail bağlantısına bağlı köprü satırı mı (bağlantısı boş eski köprüler sayılmaz) */
 function flxs_is_bridge_provider( $p ) {
@@ -146,7 +148,7 @@ function flxs_is_bridge_provider( $p ) {
 }
 
 /** Kanal için kullanılacak sağlayıcı: verilen id > varsayılan > ilk aktif. WhatsApp/SMS yalnızca Flux Mail üzerinden. */
-function flxs_resolve_provider( $channel, $provider_id = 0 ) {
+function flxs_resolve_provider__lazy( $channel, $provider_id = 0 ) {
 	if ( in_array( $channel, array( 'whatsapp', 'sms' ), true ) ) {
 		if ( ! flxs_iletisim_active() ) {
 			return null;
@@ -177,7 +179,7 @@ function flxs_resolve_provider( $channel, $provider_id = 0 ) {
 	return 'email' === $channel ? flxs_wpmail_provider() : null;
 }
 
-function flxs_provider_options_for_js() {
+function flxs_provider_options_for_js__lazy() {
 	$out = array();
 	foreach ( array_keys( flxs_channels() ) as $ch ) {
 		$out[ $ch ] = array();

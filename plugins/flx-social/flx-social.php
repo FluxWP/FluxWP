@@ -29,32 +29,9 @@ define( 'FLXSM_DIR', plugin_dir_path( __FILE__ ) );
 define( 'FLXSM_URL', plugin_dir_url( __FILE__ ) );
 define( 'FLXSM_NS', 'flx-social/v1' );
 
+require_once __DIR__ . '/includes/flx-autoload.php'; // Classes and lazy files load when they are first used (tools/lazy).
 require_once FLXSM_DIR . 'includes/install.php';
-require_once FLXSM_DIR . 'includes/util.php';
-require_once FLXSM_DIR . 'includes/store.php';
-require_once FLXSM_DIR . 'includes/providers/class-provider.php';
-require_once FLXSM_DIR . 'includes/providers/meta.php';
-require_once FLXSM_DIR . 'includes/providers/google.php';
-require_once FLXSM_DIR . 'includes/providers/x.php';
-require_once FLXSM_DIR . 'includes/providers/linkedin.php';
-require_once FLXSM_DIR . 'includes/providers/tiktok.php';
-require_once FLXSM_DIR . 'includes/providers/pinterest.php';
-require_once FLXSM_DIR . 'includes/providers/whatsapp.php';
-require_once FLXSM_DIR . 'includes/providers.php';
-require_once FLXSM_DIR . 'includes/oauth.php';
-require_once FLXSM_DIR . 'includes/engine.php';
-require_once FLXSM_DIR . 'includes/stats.php';
-require_once FLXSM_DIR . 'includes/ai.php';
-require_once FLXSM_DIR . 'includes/services/class-flxsm-dto.php';
-require_once FLXSM_DIR . 'includes/services/class-flxsm-accounts-service.php';
-require_once FLXSM_DIR . 'includes/services/class-flxsm-posts-service.php';
-require_once FLXSM_DIR . 'includes/services/class-flxsm-admin-service.php';
-require_once FLXSM_DIR . 'includes/rest.php';
-require_once FLXSM_DIR . 'includes/mcp.php';
-require_once FLXSM_DIR . 'includes/autopost.php';
-require_once FLXSM_DIR . 'includes/checks.php';
-require_once FLXSM_DIR . 'includes/integrations.php';
-require_once FLXSM_DIR . 'includes/app.php';
+require_once FLXSM_DIR . 'includes/boot.php'; // What every request needs.
 if ( is_admin() ) {
 	require_once FLXSM_DIR . 'includes/admin.php';
 }

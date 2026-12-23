@@ -5,12 +5,20 @@
  * düzenlenebiliyorsa (WhatsApp 15 dk) yeni satır ona eklenir; değilse yeni mesaj gider. Metin kodla
  * hazırlanır, yapay zekâ kullanılmaz. Devir bildirimi de grup seçiliyse buraya, numaralar etiketlenerek gider.
  *
+ * @flx-lazy flxc_message_received, flxc_message_sent, flxc_message_from_phone
+ * @flx-lazy-order 36
  * @package FLX_Cagri
  */
 
 defined( 'ABSPATH' ) || exit;
 
-function flxc_mirror_group() {
+require_once __DIR__ . '/connections.php';
+require_once __DIR__ . '/evolution.php';
+require_once __DIR__ . '/handoff-notify.php';
+require_once __DIR__ . '/store.php';
+require_once __DIR__ . '/wacloud.php';
+
+function flxc_mirror_group__lazy() {
 	$g = trim( (string) flxc_setting( 'mirror_group' ) );
 	return '@g.us' === substr( $g, -5 ) ? $g : '';
 }
@@ -19,7 +27,7 @@ function flxc_mirror_group() {
  * Gruba yazacak hat (1.34.0): resmi Cloud API grup mesajı göndermez; sohbet öyle bir hattaysa
  * ilk Evolution / Flux WPAPI hattı kullanılır. Hiç yoksa ''.
  */
-function flxc_mirror_conn( $conn ) {
+function flxc_mirror_conn__lazy( $conn ) {
 	if ( '' !== (string) $conn && ! flxc_conn_wacloud( $conn ) && ! flxc_is_virtual_conn( $conn ) ) {
 		return (string) $conn;
 	}
@@ -247,7 +255,7 @@ function flxc_mirror_groups( $fresh = false ) {
 }
 
 /** Gruba etiketli metin (devir bildirimi). */
-function flxc_mirror_send_mentions( $conn, $text, array $numbers ) {
+function flxc_mirror_send_mentions__lazy( $conn, $text, array $numbers ) {
 	$group = flxc_mirror_group();
 	$conn  = flxc_mirror_conn( is_array( $conn ) ? $conn['id'] : (string) $conn );
 	if ( $numbers ) {

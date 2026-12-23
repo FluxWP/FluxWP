@@ -4,6 +4,7 @@
  * kendiliğinden alır. Flux AI & MCP yoksa doğrudan Flux AI'ye (flxai_tools). flxan_ref_save dışında hepsi salt okunur.
  * Tüm okuma araçları seg (rol süzgeci) ve rc (referans kodu süzgeci) alır.
  *
+ * @flx-lazy flxseo_mcp_tools, flxai_tools
  * @package flx-analytics
  */
 

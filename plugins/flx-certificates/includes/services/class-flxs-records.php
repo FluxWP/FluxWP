@@ -8,6 +8,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/rest.php';
+
 /**
  * Shared helpers for the records services.
  */

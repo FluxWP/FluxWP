@@ -8,10 +8,14 @@
  * Filtreler: `flxc_bot_order_table` (aç/kapa, en az adet), `flxc_bot_order_table_rows` (satırlar; kurban
  * eklentisi duayı satırın adıyla işler), `flxc_bot_order_table_colors`.
  *
+ * @flx-lazy
  * @package FLX_Cagri
  */
 
 defined( 'ABSPATH' ) || exit;
+
+require_once __DIR__ . '/bot.php';
+require_once __DIR__ . '/integrations.php';
 
 /** Görsel gönderilebilir mi (çevirici var, adet eşiği geçildi). */
 function flxc_bot_order_table_on( array $o ) {
@@ -281,7 +285,7 @@ function flxc_bot_order_table_per_page() {
  *
  * @return string[]
  */
-function flxc_bot_order_table_svgs( array $o, array $state = array() ) {
+function flxc_bot_order_table_svgs__lazy( array $o, array $state = array() ) {
 	if ( ! flxc_bot_order_table_on( $o ) ) {
 		return array();
 	}

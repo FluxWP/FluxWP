@@ -7,33 +7,12 @@
  * `flxb` personel listeleridir (bağış, bağışçı, abonelik). Onay ekranı yerel bileşen
  * `flxb-review`; bağış türleri ve ayarlar web görünümünde kalır.
  *
+ * @flx-lazy
  * @package FLX_Bagis
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
-}
-
-add_action(
-	'plugins_loaded',
-	function () {
-		if ( ! defined( 'FLXAPP_VERSION' ) ) {
-			return;
-		}
-		add_filter( 'flxapp_manifest', 'flxb_app_manifests', 10, 2 );
-	},
-	20
-);
-
-/**
- * @param array   $m
- * @param WP_User $user
- */
-function flxb_app_manifests( $m, $user ) {
-	unset( $user );
-	$m['flxb-donations'] = flxb_app_donor_manifest();
-	$m['flxb']           = flxb_app_staff_manifest();
-	return $m;
 }
 
 function flxb_app_status_badges() {
@@ -46,7 +25,7 @@ function flxb_app_status_badges() {
 }
 
 /** Bağışçı: Bağışlarım ve Sertifikalarım (`flxb/v1/me*`). */
-function flxb_app_donor_manifest() {
+function flxb_app_donor_manifest__lazy() {
 	$tone = flxb_app_status_badges();
 	$page = array( 'mode' => 'page', 'param' => 'page', 'size_param' => 'per_page', 'size' => 20, 'items' => 'items', 'total' => 'total', 'pages' => 'pages' );
 	return array(
@@ -160,7 +139,7 @@ function flxb_app_donor_manifest() {
 }
 
 /** Personel: listeler, onay (yerel ekran), tür ve ayar (web). */
-function flxb_app_staff_manifest() {
+function flxb_app_staff_manifest__lazy() {
 	$tone = flxb_app_status_badges();
 	$page = array( 'mode' => 'page', 'param' => 'page', 'size_param' => 'per_page', 'size' => 25, 'items' => 'items', 'total' => 'total', 'pages' => 'pages' );
 	return array(

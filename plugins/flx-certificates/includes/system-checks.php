@@ -5,26 +5,17 @@
  * Ortak sözleşme (FluxWP eklentileri + tema): 'flx_system_checks' filtresi. Her kontrol:
  * id, source, group, label, status (ok|warning|error|info), message, action_url?, action_label?
  * Kontroller ucuzdur ve dış HTTP isteği yapmaz. WhatsApp/SMS bağlantı testi Flux Mail'dedir.
+ *
+ * @flx-lazy flx_system_checks, flx_system_fixes, admin_post_flxs_render_missing
  */
 defined( 'ABSPATH' ) || exit;
 
-if ( ! function_exists( 'flx_system_checks_run' ) ) {
-	/** Tüm FluxWP kontrollerini toplar ve biçimini düzeltir. */
-	function flx_system_checks_run() {
-		$out = array();
-		foreach ( (array) apply_filters( 'flx_system_checks', array() ) as $c ) {
-			if ( ! is_array( $c ) || empty( $c['label'] ) ) {
-				continue;
-			}
-			$c = wp_parse_args( $c, array( 'id' => '', 'source' => '', 'group' => '', 'label' => '', 'status' => 'info', 'message' => '', 'action_url' => '', 'action_label' => '' ) );
-			if ( ! in_array( $c['status'], array( 'ok', 'warning', 'error', 'info' ), true ) ) {
-				$c['status'] = 'info';
-			}
-			$out[] = $c;
-		}
-		return $out;
-	}
-}
+require_once __DIR__ . '/events-shared.php';
+require_once __DIR__ . '/events.php';
+require_once __DIR__ . '/providers.php';
+require_once __DIR__ . '/queue.php';
+require_once __DIR__ . '/render.php';
+require_once __DIR__ . '/templates.php';
 
 add_filter( 'flx_system_checks', 'flxs_add_system_checks', 20 );
 function flxs_add_system_checks( $checks ) {

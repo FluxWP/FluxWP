@@ -76,17 +76,6 @@ final class FLXGQL_Parts {
 	/** The documents of the running request fit the registered parts. */
 	private static bool $checked = false;
 
-	/** Hooks. */
-	public static function init(): void {
-		add_action( 'graphql_execute_batch_queries', array( __CLASS__, 'expect_batch' ), 1 );
-		add_action( 'do_graphql_request', array( __CLASS__, 'choose' ), 1 );
-		add_action( 'init_graphql_type_registry', array( __CLASS__, 'before_registry' ), 1 );
-		add_action( 'graphql_before_execute', array( __CLASS__, 'use_current_registry' ), 1 );
-		add_filter( 'pre_graphql_execute_request', array( __CLASS__, 'check' ), 1, 2 );
-		add_filter( 'graphql_validation_rules', array( __CLASS__, 'php_rules' ), 100, 2 );
-		add_action( 'graphql_server_config', array( __CLASS__, 'http_rules' ), 100 );
-	}
-
 	/**
 	 * Names documents the page runs after the next one, so the schema is built once for all of them.
 	 *
@@ -340,6 +329,7 @@ final class FLXGQL_Parts {
 	 */
 	private static function callbacks( string $hook ): array {
 		global $wp_filter;
+		do_action( 'flx_lazy_load', $hook );
 		$object = is_array( $wp_filter ) ? ( $wp_filter[ $hook ] ?? null ) : null;
 		$out    = array();
 		if ( $object instanceof WP_Hook ) {
@@ -496,7 +486,13 @@ final class FLXGQL_Parts {
 		return array_diff_key( $rules, \GraphQL\Validator\DocumentValidator::defaultRules() );
 	}
 }
-FLXGQL_Parts::init();
+add_action( 'graphql_execute_batch_queries', array( 'FLXGQL_Parts', 'expect_batch' ), 1 );
+add_action( 'do_graphql_request', array( 'FLXGQL_Parts', 'choose' ), 1 );
+add_action( 'init_graphql_type_registry', array( 'FLXGQL_Parts', 'before_registry' ), 1 );
+add_action( 'graphql_before_execute', array( 'FLXGQL_Parts', 'use_current_registry' ), 1 );
+add_filter( 'pre_graphql_execute_request', array( 'FLXGQL_Parts', 'check' ), 1, 2 );
+add_filter( 'graphql_validation_rules', array( 'FLXGQL_Parts', 'php_rules' ), 100, 2 );
+add_action( 'graphql_server_config', array( 'FLXGQL_Parts', 'http_rules' ), 100 );
 
 if ( class_exists( 'GraphQL\Validator\Rules\ValidationRule' ) ) {
 	/**

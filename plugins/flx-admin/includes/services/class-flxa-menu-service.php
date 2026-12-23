@@ -14,6 +14,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/menu.php';
+
 /**
  * @phpstan-type FlxaSub array{slug: string, label: string, cap: string}
  * @phpstan-type FlxaMenuItem array{slug: string, label: string, cap: string, icon: string, url: string, sub: list<FlxaSub>}

@@ -16,11 +16,6 @@ class FLXP_Cache {
 	const TEST_OPTION = 'flxp_cache_test';
 	const PROBE       = 'flxp_oc_probe';
 
-	public static function init() {
-		add_action( 'wp_ajax_nopriv_' . self::PROBE, array( __CLASS__, 'probe' ) );
-		add_action( 'wp_ajax_' . self::PROBE, array( __CLASS__, 'probe' ) );
-	}
-
 	/**
 	 * Yönetilen eklentiler. Anahtar → [wp.org slug, ana dosya, ad].
 	 * Filtre: flxp_cache_plugins (ör. preset başka bir dosya yolu bildirir).
@@ -635,7 +630,8 @@ class FLXP_Cache {
 		return null;
 	}
 }
-FLXP_Cache::init();
+add_action( 'wp_ajax_nopriv_' . 'flxp_oc_probe', array( 'FLXP_Cache', 'probe' ) );
+add_action( 'wp_ajax_' . 'flxp_oc_probe', array( 'FLXP_Cache', 'probe' ) );
 
 /** Sistem Kontrolü satırları: nesne önbelleği ve sayfa önbelleği (ucuz, dış istek yok). */
 add_filter(

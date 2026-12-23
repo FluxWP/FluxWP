@@ -2,6 +2,7 @@
 /**
  * Çeviri oluşturma ve kaydetme (panel, MCP, Flux AI ortak kodu) + Flux AI ile otomatik çeviri.
  *
+ * @flx-lazy flxai_systems, flxai_sources
  * @package flx-lang
  */
 
@@ -26,7 +27,7 @@ function flxl_copy_meta_skip() {
  *                          Verilmeyen alan oluşturmada kaynaktan kopyalanır, güncellemede değişmez.
  * @return int|WP_Error Çevirinin ID'si.
  */
-function flxl_save_translation( $source_id, $code, array $fields = array() ) {
+function flxl_save_translation__lazy( $source_id, $code, array $fields = array() ) {
 	$src = get_post( (int) $source_id );
 	if ( ! $src || ! flxl_is_translatable_type( $src->post_type ) ) {
 		return new WP_Error( 'flxl_source', __( 'Source content not found or this type is not translated.', 'flx-lang' ) );
@@ -183,7 +184,7 @@ function flxl_translations_brief( $id ) {
  * Flux AI ile çeviri (parça parça; her istek kısa, Hostinger 60 sn sınırına takılmaz)
  * ------------------------------------------------------------------------- */
 
-function flxl_ai_available() {
+function flxl_ai_available__lazy() {
 	return function_exists( 'flxai_chat' ) && function_exists( 'flxai_ready' ) && flxai_ready( 'flx-lang' )
 		&& ( ! function_exists( 'flxai_source_enabled' ) || flxai_source_enabled( 'flx-lang' ) );
 }
@@ -366,7 +367,7 @@ function flxl_ai_translate_markup( $src, $from, $to ) {
  *
  * @return array|WP_Error {job, post_id, steps}
  */
-function flxl_ai_job_start( $source_id, $code ) {
+function flxl_ai_job_start__lazy( $source_id, $code ) {
 	$src = get_post( (int) $source_id );
 	if ( ! $src ) {
 		return new WP_Error( 'flxl_source', __( 'Source content not found or this type is not translated.', 'flx-lang' ) );
@@ -411,7 +412,7 @@ function flxl_ai_job_start( $source_id, $code ) {
  *
  * @return array|WP_Error {step, steps, finished, edit_url}
  */
-function flxl_ai_job_step( $key, $step ) {
+function flxl_ai_job_step__lazy( $key, $step ) {
 	$job = get_transient( 'flxl_job_' . $key );
 	if ( ! is_array( $job ) || (int) $job['user'] !== get_current_user_id() ) {
 		return new WP_Error( 'flxl_job', __( 'Translation job not found or expired.', 'flx-lang' ) );

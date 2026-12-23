@@ -2,9 +2,18 @@
 /**
  * Flux AI & MCP sunucusuna araçlar (flxseo_mcp_tools). Flux AI sohbeti de aynı araçları görür.
  * Gönderi oluştur/zamanla/gönder, listele, düzenle, sil, ağda düzenle, pano. Anahtar/belirteç asla dönmez.
+ *
+ * @flx-lazy flxseo_mcp_tools
  */
 
 defined( 'ABSPATH' ) || exit;
+
+require_once __DIR__ . '/ai.php';
+require_once __DIR__ . '/engine.php';
+require_once __DIR__ . '/rest.php';
+require_once __DIR__ . '/stats.php';
+require_once __DIR__ . '/store.php';
+require_once __DIR__ . '/util.php';
 
 add_filter( 'flxseo_mcp_tools', 'flxsm_mcp_tools' );
 

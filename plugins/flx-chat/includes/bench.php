@@ -1,4 +1,8 @@
 <?php
+/**
+ * @flx-lazy flxc_bench_tick, rest_api_init
+ * @flx-lazy-order 62
+ */
 defined( 'ABSPATH' ) || exit;
 
 /*
@@ -7,9 +11,7 @@ defined( 'ABSPATH' ) || exit;
  * Çalıştırma tarayıcıdan adım adım ilerler (her istekte bir mesaj turu); uzun süren tek istek yok.
  */
 
-require_once FLXC_DIR . 'includes/bench-default.php';
-
-function flxc_bench_groups() {
+function flxc_bench_groups__lazy() {
 	// 1.36.0: başka eklentiler kendi senaryo grubunu ekleyebilir (ör. Qurban); filtre boşken liste aynı.
 	return (array) apply_filters( 'flxc_bench_groups', array(
 		'karsilama' => __( 'Greeting and guidance', 'flx-chat' ),
@@ -87,7 +89,7 @@ function flxc_bench_is_script( array $turns ) {
 	return false;
 }
 
-function flxc_bench_normalize( array $in ) {
+function flxc_bench_normalize__lazy( array $in ) {
 	$yn    = function ( $v ) {
 		$v = is_bool( $v ) ? ( $v ? 'yes' : 'no' ) : (string) $v;
 		return in_array( $v, array( 'yes', 'no' ), true ) ? $v : '';
@@ -1972,7 +1974,7 @@ function flxc_bench_totals() {
  * (loopback), sıradaki adım o istekte çalışır. Sayfa kapalı olsa da sürer. Loopback düşerse
  * WP-Cron yedeği ve sayfa açıksa tarayıcı devralır.
  */
-function flxc_bench_key() {
+function flxc_bench_key__lazy() {
 	$k = get_option( 'flxc_bench_key' );
 	if ( ! $k ) {
 		$k = wp_generate_password( 32, false, false );
@@ -2001,7 +2003,7 @@ function flxc_bench_step_and_continue( $run_id ) {
 }
 
 /** Çalışıyor görünüp bir süredir ilerlemeyen çalıştırmaları yeniden başlatır. */
-function flxc_bench_revive() {
+function flxc_bench_revive__lazy() {
 	global $wpdb;
 	$now = time();
 	$ids = $wpdb->get_col( $wpdb->prepare( 'SELECT id FROM ' . flxc_table( 'bench_runs' ) . " WHERE status = 'running' AND locked_until < %d AND beat < %d", $now, $now - 20 ) ); // phpcs:ignore

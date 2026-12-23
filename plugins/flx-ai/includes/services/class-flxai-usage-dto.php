@@ -8,6 +8,9 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/reports.php';
+require_once dirname( __DIR__ ) . '/systems.php';
+
 /** Spending against one limit period (day, week, month). */
 final class FLXAI_Budget_Period {
 

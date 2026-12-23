@@ -6,6 +6,8 @@
  * Kurallar: sağlayıcı istekten ÖNCE seçilir; ücretli olabilecek bir istek başka sağlayıcıya tekrar gönderilmez.
  * Cron yok: kuyruktaki işler flxai_media_status çağrıldıkça (tarayıcı polling) ilerler.
  *
+ * @flx-lazy rest_api_init, flxai_tools
+ * @flx-lazy-order 23
  * @package FLX_AI
  */
 
@@ -137,7 +139,7 @@ function flxai_media_catalog() {
  *
  * @return array providers{id: {label, ready}}, models{id: {label, kind, providers[], auto, aspects, resolutions, qualities, duration, max_refs, max_n, mask, price, price_unit}}, default_image, default_video
  */
-function flxai_media_providers() {
+function flxai_media_providers__lazy() {
 	$prov = array();
 	foreach ( flxai_media_provider_labels() as $id => $label ) {
 		$prov[ $id ] = array(
@@ -312,7 +314,7 @@ function flxai_media_log_update( $log_id, array $data ) {
  * }
  * @return array|WP_Error flxai_media_status() biçimi.
  */
-function flxai_media_submit( array $req ) {
+function flxai_media_submit__lazy( array $req ) {
 	global $wpdb;
 	$source = sanitize_key( (string) ( $req['source'] ?? '' ) );
 	$source = '' !== $source ? $source : 'unknown';
@@ -602,7 +604,7 @@ function flxai_media_ref_url( $ref ) {
 /**
  * Referansın baytları (Gemini satır içi, maske birleştirme): array( bytes, mime ) ya da WP_Error.
  */
-function flxai_media_ref_bytes( $ref, $max = 20971520 ) {
+function flxai_media_ref_bytes__lazy( $ref, $max = 20971520 ) {
 	if ( is_int( $ref ) || ctype_digit( (string) $ref ) ) {
 		$file = get_attached_file( (int) $ref );
 		if ( $file && is_readable( $file ) && filesize( $file ) <= $max ) {
@@ -1210,7 +1212,7 @@ function flxai_media_send_gemini( $key, $model, array $req ) {
  * @param string $job flxai_media_submit'in döndürdüğü job.
  * @return array|WP_Error job, state (queued|running|done|failed|cancelled), progress (0–1), kind, model, provider, outputs[{url, path, mime, width, height, bytes, remote, stored}], cost, est, error, source, user_id, created, updated
  */
-function flxai_media_status( $job ) {
+function flxai_media_status__lazy( $job ) {
 	$row = flxai_media_job_get( $job );
 	if ( ! $row ) {
 		return new WP_Error( 'flxai_media_job', __( 'Job not found.', 'flx-ai' ), array( 'status' => 404 ) );
@@ -1492,7 +1494,7 @@ function flxai_media_poll_openrouter( $key, array $meta ) {
  *
  * @return array|WP_Error flxai_media_status() biçimi.
  */
-function flxai_media_cancel( $job ) {
+function flxai_media_cancel__lazy( $job ) {
 	$row = flxai_media_job_get( $job );
 	if ( ! $row ) {
 		return new WP_Error( 'flxai_media_job', __( 'Job not found.', 'flx-ai' ), array( 'status' => 404 ) );
@@ -1564,7 +1566,7 @@ function flxai_media_ext( $mime ) {
 }
 
 /** Baytları diske yazar. */
-function flxai_media_write( $bytes, $mime ) {
+function flxai_media_write__lazy( $bytes, $mime ) {
 	$ext = flxai_media_ext( $mime );
 	if ( '' === $ext ) {
 		$f = finfo_open( FILEINFO_MIME_TYPE );

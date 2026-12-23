@@ -10,10 +10,15 @@
  *   do_action( 'flx_activity', 'donation_saved', array( 'object_type' => 'donation', 'object_id' => 12, 'title' => '#12', 'user_id' => 3 ) );
  * Label of an unknown action: filter `flxr_activity_label` ( $label, $action ); link: `flxr_activity_url` ( $url, $row ).
  *
+ * @flx-lazy flx_activity, wp_login, flxapp_otp_login, wp_logout, wp_login_failed, after_password_reset, transition_post_status, wp_trash_post, before_delete_post, user_register, profile_update, delete_user, set_user_role, flx_user_status_changed, flx_user_access_changed, flx_user_password_set, flx_user_login_sent, flx_user_password_changed, activated_plugin, deactivated_plugin, switch_theme, flxb_donation_updated, flxb_type_saved, flxcrm_contact_created, flxcrm_contact_updated, flxcrm_contact_deleting, flx_event_saved, flx_event_deleting, flxc_staff_payment_reported, flxa_profile_tabs, show_user_profile, edit_user_profile, edit_user_profile_update
+ * @flx-lazy-order 29
  * @package flx-roles
  */
 
 defined( 'ABSPATH' ) || exit;
+
+require_once __DIR__ . '/account.php';
+require_once __DIR__ . '/status.php';
 
 const FLXR_ACTIVITY_DAYS = 365;
 
@@ -27,7 +32,7 @@ function flxr_activity_table(): string {
  *
  * @param string $table Another name with the same columns ('' = the activity table).
  */
-function flxr_activity_install( string $table = '' ): void {
+function flxr_activity_install__lazy( string $table = '' ): void {
 	global $wpdb;
 	require_once ABSPATH . 'wp-admin/includes/upgrade.php';
 	dbDelta(

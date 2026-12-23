@@ -29,16 +29,8 @@ define( 'FLXST_DIR', plugin_dir_path( __FILE__ ) );
 define( 'FLXST_URL', plugin_dir_url( __FILE__ ) );
 define( 'FLXST_NS', 'flx-studio/v1' );
 
+require_once __DIR__ . '/includes/flx-autoload.php'; // Classes and lazy files load when they are first used (tools/lazy).
 require_once FLXST_DIR . 'includes/install.php';
-require_once FLXST_DIR . 'includes/services/class-flxst-dto.php';
-require_once FLXST_DIR . 'includes/services/class-flxst-service.php';
-require_once FLXST_DIR . 'includes/store.php';
-require_once FLXST_DIR . 'includes/media.php';
-require_once FLXST_DIR . 'includes/ai.php';
-require_once FLXST_DIR . 'includes/rest.php';
-require_once FLXST_DIR . 'includes/stats.php';
-require_once FLXST_DIR . 'includes/checks.php';
-require_once FLXST_DIR . 'includes/integrations.php';
 require_once FLXST_DIR . 'includes/app.php';
 if ( is_admin() ) {
 	require_once FLXST_DIR . 'includes/admin.php';

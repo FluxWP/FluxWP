@@ -6,10 +6,14 @@
  * Eşleşme sırası: kuyruk satırındaki mesaj kimliği (ext_id), gönderim öncesi bırakılan işaret
  * (numara + metin, kampanya id'li), eski mesajlarda numara + zaman (±10 dk).
  *
+ * @flx-lazy flxc_message_origin
  * @package flx-mail
  */
 
 defined( 'ABSPATH' ) || exit;
+
+require_once __DIR__ . '/campaigns.php';
+require_once __DIR__ . '/optout.php';
 
 /**
  * Kampanyanın gönderim detay adresi. CRM etkinliğinden gidenlerde etkinliğin mesaj sayfası;

@@ -23,11 +23,6 @@ final class FLXADS_Send {
 	/** @var int[] Bu istekte gönderilecek satırlar. */
 	private static $now = array();
 
-	public static function init() {
-		add_action( 'flxads_retry', array( __CLASS__, 'run_queue' ) );
-		add_action( 'shutdown', array( __CLASS__, 'flush' ), 50 );
-	}
-
 	/** Sipariş için açık platformlara Purchase satırı açar. $consent: ziyaretçi sitede onay verdi mi. */
 	public static function queue( $order, $consent ) {
 		global $wpdb;

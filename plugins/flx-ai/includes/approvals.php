@@ -4,13 +4,14 @@
  * Her işlem tek tek onaylanır, reddedilir ya da girdisi düzenlenip onaylanır. Sohbetin son bekleyen işlemi
  * karara bağlanınca model kaldığı yerden devam eder (bir adım bu istekte, kalan sohbet açılınca).
  *
+ * @flx-lazy flxai_agent_decided, flxai_change_decided
  * @package FLX_AI
  */
 
 defined( 'ABSPATH' ) || exit;
 
 /** Onay bekleyen işlem sayısı (sohbet başına değil, işlem başına). */
-function flxai_approvals_count( $user_id = 0 ) {
+function flxai_approvals_count__lazy( $user_id = 0 ) {
 	global $wpdb;
 	$user_id = $user_id ? (int) $user_id : get_current_user_id();
 	$states  = $wpdb->get_col( $wpdb->prepare( 'SELECT state FROM ' . flxai_table( 'chats' ) . " WHERE user_id = %d AND status = 'approval'", $user_id ) ); // phpcs:ignore
@@ -79,7 +80,7 @@ function flxai_approvals_list( $user_id = 0 ) {
  *
  * @return array|WP_Error state (approval|continue|done|error|busy), chat.
  */
-function flxai_approval_decide( $chat_id, $call_id, $approve, $args = null, $user_id = 0 ) {
+function flxai_approval_decide__lazy( $chat_id, $call_id, $approve, $args = null, $user_id = 0 ) {
 	$chat = flxai_chat_get( (int) $chat_id, $user_id );
 	if ( ! $chat || ! in_array( (string) $call_id, (array) $chat['state']['pending'], true ) ) {
 		return new WP_Error( 'flxai_not_found', __( 'This action is no longer waiting for approval.', 'flx-ai' ), array( 'status' => 404 ) );

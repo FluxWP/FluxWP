@@ -29,11 +29,6 @@ final class FLXF_Form_Copies {
 	/** @var array<string,int> Frame id → times printed. */
 	private static $names = array();
 
-	public static function init(): void {
-		add_filter( 'rest_request_before_callbacks', array( __CLASS__, 'request' ), 1, 3 );
-		add_filter( 'flx_captcha_contexts', array( __CLASS__, 'captcha' ) );
-	}
-
 	/**
 	 * Flux reCAPTCHA puts its box before the send button: by its class, which every form on the page has.
 	 *

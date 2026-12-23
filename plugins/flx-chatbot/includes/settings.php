@@ -3,6 +3,7 @@
  * Settings fields, form cleaning and the settings schema (presets, Flux AI and Flux GraphQL read it).
  * Loaded on every request: the admin page, the GraphQL schema and presets all need it.
  *
+ * @flx-lazy flx_settings_schema
  * @package FLX_Chatbot
  */
 

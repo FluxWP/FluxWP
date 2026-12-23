@@ -30,19 +30,10 @@ define( 'FLXFM_FILE', __FILE__ );
 define( 'FLXFM_DIR', plugin_dir_path( __FILE__ ) );
 define( 'FLXFM_URL', plugin_dir_url( __FILE__ ) );
 
-require_once FLXFM_DIR . 'includes/helpers.php';
-require_once FLXFM_DIR . 'includes/class-flxfm-fs.php';
-require_once FLXFM_DIR . 'includes/store.php';
-require_once FLXFM_DIR . 'includes/services/class-flxfm-dto.php';
-require_once FLXFM_DIR . 'includes/services/class-flxfm-files-service.php';
-require_once FLXFM_DIR . 'includes/rest.php';
-require_once FLXFM_DIR . 'includes/ai.php';
-require_once FLXFM_DIR . 'includes/mcp.php';
-require_once FLXFM_DIR . 'includes/library.php';
-require_once FLXFM_DIR . 'includes/system-checks.php';
+require_once __DIR__ . '/includes/flx-autoload.php'; // Classes and lazy files load when they are first used (tools/lazy).
+require_once FLXFM_DIR . 'includes/boot.php'; // What every request needs.
 require_once FLXFM_DIR . 'includes/app.php';
 if ( is_admin() ) {
-	require_once FLXFM_DIR . 'includes/admin.php';
 }
 
 /*

@@ -1,6 +1,8 @@
 <?php
 /**
  * Sistem kontrolü (filter `flx_system_checks`). Dış HTTP isteği yapmaz.
+ *
+ * @flx-lazy flx_system_checks, flx_system_checks_versions
  */
 
 defined( 'ABSPATH' ) || exit;

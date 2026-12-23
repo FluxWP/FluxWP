@@ -4,10 +4,15 @@
  * Bu eklenti kendi MCP rotasını veya anahtar deposunu çalıştırmaz.
  * Flux AI yoksa filtre uygulanmaz; görev takibi MCP'siz çalışır.
  *
+ * @flx-lazy flx_mcp_tools, flx_mcp_instructions
  * @package FLX_Gorev
  */
 
 defined( 'ABSPATH' ) || exit;
+
+require_once __DIR__ . '/doc-ai.php';
+require_once __DIR__ . '/helpers.php';
+require_once __DIR__ . '/tools.php';
 
 add_filter( 'flx_mcp_tools', 'flxg_register_mcp_tools' );
 add_filter( 'flx_mcp_instructions', 'flxg_mcp_instruction_lines' );

@@ -2,6 +2,7 @@
 /**
  * Harcama sınırı: günlük, haftalık (Pazartesi başlar), aylık; site saat dilimine göre yenilenir.
  *
+ * @flx-lazy admin_notices
  * @package FLX_AI
  */
 
@@ -36,7 +37,7 @@ function flxai_period_ends() {
 }
 
 /** Harcanan USD: day, week, month (tek sorgu; istek başına bir kez okunur). */
-function flxai_spent( $fresh = false ) {
+function flxai_spent__lazy( $fresh = false ) {
 	static $cache = null;
 	if ( null !== $cache && ! $fresh ) {
 		return $cache;
@@ -85,7 +86,7 @@ function flxai_period_label( $p ) {
  *
  * @return array
  */
-function flxai_budget_status( $fresh = false ) {
+function flxai_budget_status__lazy( $fresh = false ) {
 	$spent  = flxai_spent( $fresh );
 	$limits = flxai_limits();
 	$ends   = flxai_period_ends();
@@ -107,7 +108,7 @@ function flxai_budget_status( $fresh = false ) {
  * İstek öncesi sınır kontrolü. Aşıldıysa ve ayar "durdur" ise WP_Error.
  * $opts['ignore_limit'] yalnız yönetici testleri içindir.
  */
-function flxai_budget_check( array $opts = array() ) {
+function flxai_budget_check__lazy( array $opts = array() ) {
 	if ( ! empty( $opts['ignore_limit'] ) ) {
 		return true;
 	}
@@ -126,7 +127,7 @@ function flxai_budget_check( array $opts = array() ) {
 }
 
 /** Kayıt sonrası: %80 ve %100 eşiğinde bir kez bildirim (dönem başına). */
-function flxai_budget_after_log() {
+function flxai_budget_after_log__lazy() {
 	if ( ! flxai_setting( 'limit_notify', 1 ) ) {
 		return;
 	}

@@ -2,6 +2,7 @@
 /**
  * <head> çıktısı: başlık, açıklama, canonical, robots, Open Graph, Twitter, doğrulama.
  *
+ * @flx-lazy document_title_separator, document_title_parts, render_block_core/image
  * @package flx-seo
  */
 
@@ -9,7 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-function flxseo_clean( $text, $len = 160 ) {
+function flxseo_clean__lazy( $text, $len = 160 ) {
 	$text = wp_strip_all_tags( strip_shortcodes( (string) $text ), true );
 	$text = trim( preg_replace( '/\s+/u', ' ', html_entity_decode( $text, ENT_QUOTES, 'UTF-8' ) ) );
 	if ( mb_strlen( $text ) <= $len ) {
@@ -36,7 +37,7 @@ function flxseo_readable( $post ) {
 /**
  * Sayfa için otomatik açıklama: SEO alanı › özet › içeriğin başı.
  */
-function flxseo_post_description( $post ) {
+function flxseo_post_description__lazy( $post ) {
 	$post = get_post( $post );
 	if ( ! $post ) {
 		return '';
@@ -59,7 +60,7 @@ function flxseo_post_description( $post ) {
 	return flxseo_clean( $text ? $text : $content );
 }
 
-function flxseo_description() {
+function flxseo_description__lazy() {
 	if ( is_front_page() ) {
 		$id = (int) get_option( 'page_on_front' );
 		return ( $id && flxseo_get( $id, 'desc' ) ) ? flxseo_clean( flxseo_get( $id, 'desc' ), 320 ) : flxseo_opt( 'home_desc' );
@@ -96,7 +97,7 @@ function flxseo_description() {
 /**
  * Liste sayfasının (yazılar sayfası, WooCommerce mağazası) kendi sayfa kimliği; yoksa 0.
  */
-function flxseo_listing_page_id() {
+function flxseo_listing_page_id__lazy() {
 	if ( is_front_page() ) {
 		return 0;
 	}
@@ -125,35 +126,6 @@ function flxseo_is_wc_utility_page( $post ) {
 	return false;
 }
 
-/**
- * <title>.
- */
-add_filter(
-	'pre_get_document_title',
-	function ( $title ) {
-		if ( ! flxseo_output_enabled() ) {
-			return $title;
-		}
-		if ( is_front_page() ) {
-			$id = (int) get_option( 'page_on_front' );
-			return ( $id && flxseo_get( $id, 'title' ) ) ? flxseo_get( $id, 'title' ) : flxseo_opt( 'home_title' );
-		}
-		if ( is_singular() && flxseo_get( get_queried_object_id(), 'title' ) ) {
-			return flxseo_get( get_queried_object_id(), 'title' );
-		}
-		// Yazılar sayfası ve WooCommerce mağaza sayfası tekil değildir ama başlıkları sayfanın SEO alanındadır.
-		$page = flxseo_listing_page_id();
-		if ( $page && flxseo_get( $page, 'title' ) ) {
-			return flxseo_get( $page, 'title' );
-		}
-		if ( ( is_category() || is_tag() || is_tax() ) && get_term_meta( get_queried_object_id(), '_flxseo_title', true ) ) {
-			return get_term_meta( get_queried_object_id(), '_flxseo_title', true );
-		}
-		return $title;
-	},
-	20
-);
-
 add_filter(
 	'document_title_separator',
 	function ( $sep ) {
@@ -174,7 +146,7 @@ add_filter(
 	}
 );
 
-function flxseo_canonical() {
+function flxseo_canonical__lazy() {
 	if ( is_404() || is_search() ) {
 		return '';
 	}
@@ -207,7 +179,7 @@ function flxseo_is_shop_private() {
 	return is_cart() || is_checkout() || is_account_page();
 }
 
-function flxseo_noindex() {
+function flxseo_noindex__lazy() {
 	if ( is_singular() && flxseo_get( get_queried_object_id(), 'noindex' ) ) {
 		return true;
 	}
@@ -238,31 +210,12 @@ function flxseo_is_empty_archive() {
 	return 0 === (int) $wp_query->post_count;
 }
 
-add_filter(
-	'wp_robots',
-	function ( $robots ) {
-		if ( ! flxseo_output_enabled() ) {
-			return $robots;
-		}
-		if ( flxseo_noindex() ) {
-			$robots['noindex'] = true;
-			$robots['follow']  = true;
-			unset( $robots['max-image-preview'] );
-		} elseif ( get_option( 'blog_public' ) ) {
-			$robots['max-image-preview'] = 'large';
-			$robots['max-snippet']       = '-1';
-			$robots['max-video-preview'] = '-1';
-		}
-		return $robots;
-	}
-);
-
 /**
  * Sayfanın paylaşım görseli: SEO görseli › öne çıkan › içerikteki ilk görsel › varsayılan.
  *
  * @return array url, width, height, alt
  */
-function flxseo_image( $post = null ) {
+function flxseo_image__lazy( $post = null ) {
 	$post = $post ? get_post( $post ) : ( is_singular() ? get_queried_object() : null );
 	if ( $post ) {
 		$custom = flxseo_get( $post->ID, 'image' );
@@ -295,7 +248,7 @@ function flxseo_og_locale() {
 /**
  * Meta etiketleri.
  */
-function flxseo_head() {
+function flxseo_head__lazy() {
 	$v = array(
 		'google-site-verification' => flxseo_opt( 'verify_google' ),
 		'msvalidate.01'            => flxseo_opt( 'verify_bing' ),
@@ -370,29 +323,6 @@ function flxseo_head() {
 	}
 	echo "<!-- /Flux SEO -->\n";
 }
-add_action( 'wp_head', 'flxseo_head', 3 );
-
-add_action(
-	'wp',
-	function () {
-		if ( flxseo_output_enabled() ) {
-			remove_action( 'wp_head', 'rel_canonical' );
-		}
-	}
-);
-
-/**
- * Yazar arşivleri: tek yazarlı dernek sitesinde ince içerik; ana sayfaya yönlenir.
- */
-add_action(
-	'template_redirect',
-	function () {
-		if ( flxseo_opt( 'noindex_author' ) && is_author() ) {
-			wp_safe_redirect( home_url( '/' ), 301 );
-			exit;
-		}
-	}
-);
 
 /**
  * Alt metni boş görseller: medya kütüphanesindeki alt metin, yoksa görsel başlığı.
@@ -412,44 +342,4 @@ add_filter(
 	},
 	10,
 	2
-);
-
-/**
- * Güvenlik başlıkları: HSTS (yalnızca HTTPS), MIME sniffing koruması, referrer politikası.
- * Sunucu zaten gönderiyorsa tekrar eklenmez.
- */
-add_action(
-	'send_headers',
-	function () {
-		if ( headers_sent() ) {
-			return;
-		}
-		$sent = array_map( 'strtolower', array_map( fn( $h ) => strtok( $h, ':' ), headers_list() ) );
-		$add  = array(
-			'x-content-type-options' => 'nosniff',
-			'referrer-policy'        => 'strict-origin-when-cross-origin',
-		);
-		if ( is_ssl() ) {
-			$add['strict-transport-security'] = flxseo_hsts_value();
-		}
-		foreach ( $add as $name => $value ) {
-			if ( ! in_array( $name, $sent, true ) ) {
-				header( ucwords( $name, '-' ) . ': ' . $value );
-			}
-		}
-	}
-);
-
-/**
- * RSS/Atom beslemeleri (/feed/, /yazi/feed/, /category/x/feed/): okuyucular için açık kalır,
- * arama motoruna "dizine ekleme, linkleri izle" denir (Search Console'da "Tarandı - dizine eklenmedi" çıkmasın).
- */
-add_action(
-	'template_redirect',
-	function () {
-		if ( is_feed() && ! headers_sent() && get_option( 'blog_public' ) ) {
-			header( 'X-Robots-Tag: noindex, follow', true );
-		}
-	},
-	1
 );

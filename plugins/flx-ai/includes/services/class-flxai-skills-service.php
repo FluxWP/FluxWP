@@ -8,6 +8,12 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/design.php';
+require_once dirname( __DIR__ ) . '/skill-evals.php';
+require_once dirname( __DIR__ ) . '/skills.php';
+require_once dirname( __DIR__ ) . '/tasks.php';
+require_once dirname( __DIR__ ) . '/tools.php';
+
 final class FLXAI_Skills_Service {
 
 	public const CACHE_TAG = 'flx-ai:skills';

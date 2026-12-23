@@ -13,8 +13,6 @@
 
 defined( 'ABSPATH' ) || exit;
 
-require_once __DIR__ . '/legacy.php';
-
 /*
  * The old Flux Roles plugin loaded first on this request (it is switched off on admin_init): keep its copy.
  * PHP declares a file's top-level functions before its first line runs, so a guard cannot hide them: no
@@ -33,20 +31,9 @@ define( 'FLXR_DIR', plugin_dir_path( __FILE__ ) );
 define( 'FLXR_URL', plugin_dir_url( __FILE__ ) );
 
 require_once FLXR_DIR . 'includes/caps.php';
-require_once FLXR_DIR . 'includes/services/class-flxr-dto.php';
-require_once FLXR_DIR . 'includes/services/class-flxr-roles-service.php';
-require_once FLXR_DIR . 'includes/referral.php';
-require_once FLXR_DIR . 'includes/access.php';
-require_once FLXR_DIR . 'includes/phone.php';
-require_once FLXR_DIR . 'includes/status.php';
-require_once FLXR_DIR . 'includes/account.php';
-require_once FLXR_DIR . 'includes/activity.php';
-require_once FLXR_DIR . 'includes/people.php';
-require_once FLXR_DIR . 'includes/import.php';
-require_once FLXR_DIR . 'includes/system-checks.php';
+require_once FLXR_DIR . 'includes/boot.php'; // What every request needs.
 require_once FLXR_DIR . 'includes/app.php';
 if ( is_admin() ) {
-	require_once FLXR_DIR . 'includes/admin.php';
 }
 
 /*

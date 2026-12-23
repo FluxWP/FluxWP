@@ -7,10 +7,15 @@
  * staff_tools_open çağrısıyla açılır; açılan grup o sohbette 30 dk açık kalır, kullanıldıkça süre uzar.
  * Kapalı grupların araç tanımları ve talimat satırları modele gitmez.
  *
+ * @flx-lazy
  * @package flx-chat
  */
 
 defined( 'ABSPATH' ) || exit;
+
+require_once __DIR__ . '/bot.php';
+require_once __DIR__ . '/staff.php';
+require_once __DIR__ . '/store.php';
 
 /**
  * Gruplar: araçlar, kısa ad (modele), kendiliğinden açan kelimeler (küçük harf, düzenli ifade).
@@ -78,7 +83,7 @@ function flxc_staff_tg_active( array $state ) {
 }
 
 /** Aracın grubu ya da '' (temel araç). */
-function flxc_staff_tg_of( $tool ) {
+function flxc_staff_tg_of__lazy( $tool ) {
 	foreach ( flxc_staff_tool_groups() as $g => $def ) {
 		if ( in_array( $tool, $def['tools'], true ) ) {
 			return $g;
@@ -92,7 +97,7 @@ function flxc_staff_tg_of( $tool ) {
  *
  * @param array $tools Yetkiye göre süzülmüş araç tanımları.
  */
-function flxc_staff_tg_filter( array $tools, array $state ) {
+function flxc_staff_tg_filter__lazy( array $tools, array $state ) {
 	if ( ! flxc_staff_tg_on() || ! $tools ) {
 		return $tools;
 	}
@@ -131,7 +136,7 @@ function flxc_staff_tg_filter( array $tools, array $state ) {
 }
 
 /** Talimata tek satır: kapalı gruplar (yalnız personelin yetkisi olan). */
-function flxc_staff_tg_prompt_line( array $all_names, array $state ) {
+function flxc_staff_tg_prompt_line__lazy( array $all_names, array $state ) {
 	if ( ! flxc_staff_tg_on() ) {
 		return '';
 	}
@@ -150,7 +155,7 @@ function flxc_staff_tg_prompt_line( array $all_names, array $state ) {
  *
  * @param string[] $groups
  */
-function flxc_staff_tg_open( array $groups, array &$state ) {
+function flxc_staff_tg_open__lazy( array $groups, array &$state ) {
 	$all   = flxc_staff_tool_groups();
 	$until = time() + flxc_staff_tg_ttl();
 	$done  = array();
@@ -165,7 +170,7 @@ function flxc_staff_tg_open( array $groups, array &$state ) {
 }
 
 /** staff_tools_open aracı. */
-function flxc_staff_tg_tool( array $a, array &$state, array &$ctx, $save ) {
+function flxc_staff_tg_tool__lazy( array $a, array &$state, array &$ctx, $save ) {
 	$done = flxc_staff_tg_open( (array) ( $a['groups'] ?? array() ), $state );
 	if ( ! $done ) {
 		return array( 'ok' => false, 'error' => 'Geçerli grup yok.' );
@@ -181,7 +186,7 @@ function flxc_staff_tg_tool( array $a, array &$state, array &$ctx, $save ) {
  *
  * @param array $messages Modele giden mesajlar (son user mesajı okunur).
  */
-function flxc_staff_tg_auto( array $messages, $chat, array &$st_now, array &$ctx ) {
+function flxc_staff_tg_auto__lazy( array $messages, $chat, array &$st_now, array &$ctx ) {
 	if ( ! flxc_staff_tg_on() || ! function_exists( 'flxc_staff_identity' ) || ! flxc_staff_identity( $chat, $st_now ) ) {
 		return;
 	}

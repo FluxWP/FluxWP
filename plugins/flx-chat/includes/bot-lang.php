@@ -15,6 +15,7 @@
  *
  * Filtreler: flxc_bot_lang (sohbetin dili), flxc_tr_skip (çeviriyi atla), flxc_bot_tool_cacheable.
  *
+ * @flx-lazy
  * @package FLX_Cagri
  */
 
@@ -23,7 +24,7 @@ defined( 'ABSPATH' ) || exit;
 /* ---------- Dil kodları ---------- */
 
 /** "pt_BR" → "pt-br", "TR" → "tr"; geçersizse ''. */
-function flxc_lang_clean( $code ) {
+function flxc_lang_clean__lazy( $code ) {
 	if ( class_exists( 'FLXB_Lang' ) ) {
 		return FLXB_Lang::clean( $code );
 	}
@@ -162,7 +163,7 @@ function flxc_lang_detect( $text ) {
  * Gelen metne göre durumdaki dili günceller. Tek kelimelik belirsiz mesaj dili değiştirmez; model dili verdiyse
  * (lang_src = model) yalnız güçlü tespit ezer.
  */
-function flxc_bot_lang_from_text( array $state, $text ) {
+function flxc_bot_lang_from_text__lazy( array $state, $text ) {
 	list( $code, $conf ) = flxc_lang_detect( $text );
 	if ( '' === $code ) {
 		return $state;
@@ -184,18 +185,18 @@ function flxc_bot_lang_mem( $chat, array $state ) {
 }
 
 /** Sohbetin dili: durumdaki, yoksa sitenin dili. */
-function flxc_bot_state_lang( array $state ) {
+function flxc_bot_state_lang__lazy( array $state ) {
 	$c = flxc_lang_clean( $state['lang'] ?? '' );
 	return (string) apply_filters( 'flxc_bot_lang', '' !== $c ? $c : flxc_lang_site(), $state );
 }
 
 /** Bu turun dili (flxc_bot_lang_set ile; yoksa sitenin dili). */
-function flxc_bot_cur_lang() {
+function flxc_bot_cur_lang__lazy() {
 	$c = (string) ( $GLOBALS['flxc_bot_lang'] ?? '' );
 	return '' !== $c ? $c : flxc_lang_site();
 }
 
-function flxc_bot_lang_set( $code ) {
+function flxc_bot_lang_set__lazy( $code ) {
 	$GLOBALS['flxc_bot_lang'] = flxc_lang_clean( $code );
 }
 
@@ -204,7 +205,7 @@ function flxc_bot_lang_set( $code ) {
  *
  * @return string dil kodu
  */
-function flxc_bot_lang_turn( $chat ) {
+function flxc_bot_lang_turn__lazy( $chat ) {
 	global $wpdb;
 	// 1.54.2: $chat tur başında okunmuş eski kayıttır; durum güncel kayıttan alınır. Eski durumu geri yazmak last_in'i
 	// geri sarar ve aynı mesaja ikinci cevap gönderirdi.
@@ -225,7 +226,7 @@ function flxc_bot_lang_turn( $chat ) {
 }
 
 /** Talimatın "Bilinenler" kısmına: kişinin dili. */
-function flxc_bot_lang_known( array $state ) {
+function flxc_bot_lang_known__lazy( array $state ) {
 	$c = flxc_bot_state_lang( $state );
 	$out = 'Kişinin dili: ' . flxc_lang_name( $c ) . ' (' . $c . ')' . ( empty( $state['lang'] ) ? ' (henüz belli değil, sitenin dili)' : '' ) . '. Kişi hangi dilde yazıyorsa o dilde cevap ver.';
 	if ( ! empty( $state['lang'] ) && $c !== flxc_lang_site() ) {
@@ -238,7 +239,7 @@ function flxc_bot_lang_known( array $state ) {
 }
 
 /** Talimatın sabit kısmına (önbellekli): dil kuralı. */
-function flxc_bot_lang_rule() {
+function flxc_bot_lang_rule__lazy() {
 	return '- Kişinin son mesajının dilinde yaz (Türkçe dışındaki dillerde de). send_price_list, set_order, create_donation, payment_link, cancel_donation ve certificate_resend çağırırken lang alanına kişinin dilinin ISO 639-1 kodunu yaz (en, tr, de, ar, ru, lv…); sistemin gönderdiği fiyat listesi, özet ve ödeme mesajları o dilde gider. Araç sonuçlarındaki fiyat ve tutarları olduğu gibi kullan, çevirirken rakamı değiştirme.';
 }
 
@@ -248,7 +249,7 @@ function flxc_bot_lang_tools() {
 }
 
 /** Araç tanımlarına `lang` alanını ekler. */
-function flxc_bot_lang_tool_defs( array $list ) {
+function flxc_bot_lang_tool_defs__lazy( array $list ) {
 	$names = flxc_bot_lang_tools();
 	foreach ( $list as $i => $t ) {
 		if ( ! in_array( $t['function']['name'] ?? '', $names, true ) ) {
@@ -264,11 +265,11 @@ function flxc_bot_lang_tool_defs( array $list ) {
 /* ---------- Para birimi (1.55.0) ---------- */
 
 /** Bu turun para birimi (flxc_bot_cur_set ile); '' = türün kendi para birimi. */
-function flxc_bot_cur_now() {
+function flxc_bot_cur_now__lazy() {
 	return (string) ( $GLOBALS['flxc_bot_cur'] ?? '' );
 }
 
-function flxc_bot_cur_set( $code ) {
+function flxc_bot_cur_set__lazy( $code ) {
 	$code                  = strtoupper( trim( (string) $code ) );
 	$GLOBALS['flxc_bot_cur'] = preg_match( '/^[A-Z]{3}$/', $code ) ? $code : '';
 }
@@ -313,7 +314,7 @@ function flxc_bot_cur_offered() {
 }
 
 /** Birden fazla para birimi sunuluyor mu. */
-function flxc_bot_cur_multi() {
+function flxc_bot_cur_multi__lazy() {
 	return count( flxc_bot_cur_offered() ) > 1;
 }
 
@@ -321,7 +322,7 @@ function flxc_bot_cur_multi() {
  * Kişinin para birimi: seçtiği, yoksa Türkçe konuşana TRY ya da dili henüz belli değilse sitenin varsayılanı;
  * yabancı dil + birden fazla para birimi + henüz seçmemişse '' (önce sorulur). Tek para birimi varsa o.
  */
-function flxc_bot_state_cur( array $state ) {
+function flxc_bot_state_cur__lazy( array $state ) {
 	$off = flxc_bot_cur_offered();
 	if ( ! $off ) {
 		return '';
@@ -384,7 +385,7 @@ function flxc_bot_lang_cur_map() {
 }
 
 /** Fiyat araçlarından önce: para birimi sorulmadıysa modele yönerge döner, yoksa null. */
-function flxc_bot_cur_gate( array $state ) {
+function flxc_bot_cur_gate__lazy( array $state ) {
 	if ( flxc_bot_cur_multi() && '' === flxc_bot_state_cur( $state ) ) {
 		return array(
 			'ok'         => false,
@@ -414,7 +415,7 @@ function flxc_bot_cur_known( array $state ) {
 }
 
 /** Talimatın sabit kısmına: para birimi kuralı (yalnız birden fazla para birimi sunuluyorsa). */
-function flxc_bot_cur_rule() {
+function flxc_bot_cur_rule__lazy() {
 	if ( ! flxc_bot_cur_multi() ) {
 		return '';
 	}
@@ -422,7 +423,7 @@ function flxc_bot_cur_rule() {
 }
 
 /** set_currency aracı tanımı (yalnız birden fazla para birimi sunuluyorsa). */
-function flxc_bot_cur_tool_defs( array $list, callable $f ) {
+function flxc_bot_cur_tool_defs__lazy( array $list, callable $f ) {
 	if ( flxc_bot_cur_multi() ) {
 		$list[] = $f(
 			'set_currency',
@@ -435,7 +436,7 @@ function flxc_bot_cur_tool_defs( array $list, callable $f ) {
 }
 
 /** set_currency aracı. */
-function flxc_bot_cur_tool( array $a, $chat, array $state, $sandbox, callable $save ) {
+function flxc_bot_cur_tool__lazy( array $a, $chat, array $state, $sandbox, callable $save ) {
 	$want = strtoupper( trim( (string) ( $a['currency'] ?? '' ) ) );
 	$map  = array( 'TL' => 'TRY', '₺' => 'TRY', '$' => 'USD', '€' => 'EUR', '£' => 'GBP' );
 	$want = $map[ $want ] ?? $want;
@@ -472,7 +473,7 @@ function flxc_chat_currency( $chat ) {
 }
 
 /** Tek hazır mesaj (sohbetin dilinde). */
-function flxc_bot_tr_text( $text, array $state, $ai = true ) {
+function flxc_bot_tr_text__lazy( $text, array $state, $ai = true ) {
 	$r = flxc_bot_tr_out( array( (string) $text ), $state, $ai );
 	return (string) $r[0];
 }
@@ -481,7 +482,7 @@ function flxc_bot_tr_text( $text, array $state, $ai = true ) {
  * Model araçta `lang` verdiyse sohbetin dili güncellenir. Araç sonucu ve hazır mesajlar site dilinde üretilir;
  * gönderirken flxc_bot_tr_out ile çevrilir (personele giden sistem notları site dilinde kalır).
  */
-function flxc_bot_tool_lang( $name, array $args, $chat, array &$ctx ) {
+function flxc_bot_tool_lang__lazy( $name, array $args, $chat, array &$ctx ) {
 	$given = isset( $args['lang'] ) && in_array( $name, flxc_bot_lang_tools(), true ) ? flxc_lang_clean( $args['lang'] ) : '';
 	if ( '' !== $given ) {
 		if ( ! empty( $ctx['sandbox'] ) ) {
@@ -819,7 +820,7 @@ function flxc_bot_tr_keep( array $state ) {
  *
  * @param string[] $texts
  */
-function flxc_bot_tr_out( array $texts, array $state, $ai = true ) {
+function flxc_bot_tr_out__lazy( array $texts, array $state, $ai = true ) {
 	$lang = flxc_bot_state_lang( $state );
 	if ( $lang === flxc_lang_site() ) {
 		return $texts;
@@ -830,7 +831,7 @@ function flxc_bot_tr_out( array $texts, array $state, $ai = true ) {
 /* ---------- Araç sonucu önbelleği ---------- */
 
 /** Önbelleğe alınabilen (kişiye özel olmayan) araçlar. */
-function flxc_bot_tool_cacheable( $name ) {
+function flxc_bot_tool_cacheable__lazy( $name ) {
 	$list = (array) apply_filters( 'flxc_bot_tool_cacheable', array( 'donation_options', 'payment_info', 'search_site', 'read_doc' ) );
 	// 1.55.0: fiyatlar kişinin para birimine göre değişir; birden fazla para biriminde donation_options önbelleğe girmez.
 	if ( 'donation_options' === $name && flxc_bot_cur_multi() ) {
@@ -844,7 +845,7 @@ function flxc_bot_tool_cache_ver() {
 	return (int) get_option( 'flxc_tcache_v', 1 );
 }
 
-function flxc_bot_tool_cache_bump() {
+function flxc_bot_tool_cache_bump__lazy() {
 	static $done = false;
 	if ( ! $done ) {
 		$done = true;
@@ -852,29 +853,12 @@ function flxc_bot_tool_cache_bump() {
 	}
 }
 
-foreach ( array( 'flxb_type_saved', 'update_option_flxc_settings', 'update_option_woocommerce_flxb_havale_settings', 'update_option_woocommerce_bacs_accounts', 'update_option_flxb_proxy_texts', 'save_post', 'deleted_post', 'flxl_settings_saved' ) as $flxc_hook ) {
-	add_action(
-		$flxc_hook,
-		function ( $id = 0 ) {
-			// Yazı kaydında yalnız herkese açık içerik (sipariş, revizyon, otomatik kayıt boşaltmaz).
-			if ( in_array( current_action(), array( 'save_post', 'deleted_post' ), true ) ) {
-				$pt = get_post_type( (int) $id );
-				if ( ! $pt || wp_is_post_revision( (int) $id ) || wp_is_post_autosave( (int) $id ) || ! is_post_type_viewable( $pt ) ) {
-					return;
-				}
-			}
-			flxc_bot_tool_cache_bump();
-		}
-	);
-}
-unset( $flxc_hook );
-
 /**
  * Aracı önbellekten verir ya da çalıştırıp saklar (10 dk). Hatalı sonuç saklanmaz.
  *
  * @param callable $run function(): array
  */
-function flxc_bot_tool_cached( $name, array $args, callable $run ) {
+function flxc_bot_tool_cached__lazy( $name, array $args, callable $run ) {
 	unset( $args['lang'] );
 	ksort( $args );
 	$key = 'flxc_t_' . md5( $name . '|' . wp_json_encode( $args ) . '|' . flxc_bot_tool_cache_ver() . '|' . FLXC_VERSION );

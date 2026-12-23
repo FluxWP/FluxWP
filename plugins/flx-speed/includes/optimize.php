@@ -20,9 +20,6 @@
 
 defined( 'ABSPATH' ) || exit;
 
-require_once __DIR__ . '/optimize-css.php';
-require_once __DIR__ . '/optimize-js.php';
-
 class FLXP_PageSpeed {
 
 	/** Bir kaynak dosya için en fazla kırpılmış kopya; aşılırsa tam dosya. */
@@ -89,18 +86,6 @@ class FLXP_PageSpeed {
 	}
 
 	/* ------------------------------------------------------------ Kurulum */
-
-	public static function boot() {
-		add_action( 'init', array( __CLASS__, 'init' ), 5 );
-		// Eski kopyalar imza değişince kendiliğinden silinir; tema değişince hepsi + sayfa önbelleği.
-		add_action(
-			'switch_theme',
-			function () {
-				self::clear_cache();
-				do_action( 'litespeed_purge_all' );
-			}
-		);
-	}
 
 	public static function init() {
 		if ( ! self::front_request() ) {
@@ -1164,7 +1149,15 @@ class FLXP_PageSpeed {
 	}
 }
 
-FLXP_PageSpeed::boot();
+add_action( 'init', array( 'FLXP_PageSpeed', 'init' ), 5 );
+// Eski kopyalar imza değişince kendiliğinden silinir; tema değişince hepsi + sayfa önbelleği.
+add_action(
+	'switch_theme',
+	function () {
+		FLXP_PageSpeed::clear_cache();
+		do_action( 'litespeed_purge_all' );
+	}
+);
 add_filter( 'flx_system_fixes', array( 'FLXP_PageSpeed', 'system_fixes' ) );
 add_filter( 'flx_system_checks', array( 'FLXP_PageSpeed', 'system_checks' ) );
 add_filter( 'flxseo_audit_findings', array( 'FLXP_PageSpeed', 'audit_findings' ) );

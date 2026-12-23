@@ -11,10 +11,17 @@
  *
  * Başka eklenti bilgi ekleyebilir: flxc_bot_info_tools (tanım listesi) + flxc_bot_info_tool (cevap).
  *
+ * @flx-lazy
  * @package FLX_Cagri_Merkezi
  */
 
 defined( 'ABSPATH' ) || exit;
+
+require_once __DIR__ . '/ai.php';
+require_once __DIR__ . '/automation.php';
+require_once __DIR__ . '/bot-account.php';
+require_once __DIR__ . '/bot.php';
+require_once __DIR__ . '/integrations.php';
 
 /** Bilgi tool'larının adları. */
 function flxc_bot_info_names() {
@@ -26,7 +33,7 @@ function flxc_bot_info_names() {
  *
  * @param callable $f flxc_bot_tools içindeki tanım yardımcısı.
  */
-function flxc_bot_info_tools( $f ) {
+function flxc_bot_info_tools__lazy( $f ) {
 	$list = array(
 		$f(
 			'donation_options',
@@ -46,7 +53,7 @@ function flxc_bot_info_tools( $f ) {
 }
 
 /** Tool cevabı. Bilinmeyen ad için null (başka eklenti filtreyle cevaplayabilir). */
-function flxc_bot_info_tool( $name, array $a ) {
+function flxc_bot_info_tool__lazy( $name, array $a ) {
 	switch ( $name ) {
 		case 'donation_options':
 			return flxc_bot_info_options( (int) ( $a['type_id'] ?? 0 ) );
@@ -200,7 +207,7 @@ function flxc_bot_info_time() {
  * Talimatın en başındaki sistem tanımı: asistan hangi bilgiyi hangi araçtan alacağını baştan bilsin,
  * gerektiğinde düşünmeden çağırsın. Yalnız o an açık araçlar listelenir.
  */
-function flxc_bot_info_rule( $tools = null ) {
+function flxc_bot_info_rule__lazy( $tools = null ) {
 	$have = array();
 	foreach ( null === $tools ? flxc_bot_tools() : $tools as $t ) {
 		$have[ $t['function']['name'] ] = true;

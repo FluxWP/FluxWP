@@ -18,13 +18,6 @@ final class FLXPOS_Admin {
 	const CAP  = 'manage_woocommerce';
 	const SLUG = 'flx-payment';
 
-	public static function init() {
-		add_action( 'admin_menu', array( __CLASS__, 'menu' ), 60 );
-		add_action( 'admin_head', array( __CLASS__, 'menu_logo' ) );
-		add_filter( 'submenu_file', array( __CLASS__, 'submenu_file' ) );
-		add_action( 'admin_init', array( __CLASS__, 'old_address' ), 2 );
-	}
-
 	/** POS sekmelerini görebilir mi. */
 	public static function can_pos() {
 		return current_user_can( self::CAP ) || current_user_can( 'manage_options' );

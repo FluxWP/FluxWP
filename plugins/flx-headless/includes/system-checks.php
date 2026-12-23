@@ -2,6 +2,7 @@
 /**
  * Shared system check (`flx_system_checks`): front ends and their webhooks. No outbound HTTP.
  *
+ * @flx-lazy flx_system_checks_versions, flx_system_checks
  * @package FLX_Headless
  */
 

@@ -1,7 +1,14 @@
 <?php
-/** Ortak sistem kontrolü (`flx_system_checks`). Dış HTTP yok. */
+/**
+ * Ortak sistem kontrolü (`flx_system_checks`). Dış HTTP yok.
+ *
+ * @flx-lazy flx_system_checks
+ * @flx-lazy-order 33
+ */
 
 defined( 'ABSPATH' ) || exit;
+
+require_once __DIR__ . '/phone.php';
 
 add_filter( 'flx_system_checks', 'flxr_system_checks' );
 

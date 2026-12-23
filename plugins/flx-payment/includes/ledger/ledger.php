@@ -16,18 +16,6 @@
 
 defined( 'ABSPATH' ) || exit;
 
-require_once __DIR__ . '/class-flxpay-accounts.php';
-require_once __DIR__ . '/class-flxpay-sheet.php';
-require_once __DIR__ . '/class-flxpay-accounts-import.php';
-require_once __DIR__ . '/class-flxpay-moves.php';
-require_once __DIR__ . '/class-flxpay-wc.php';
-require_once __DIR__ . '/class-flxpay-receipts.php';
-require_once __DIR__ . '/class-flxpay-match.php';
-require_once __DIR__ . '/class-flxpay-statement-sheet.php';
-require_once __DIR__ . '/class-flxpay-statement-layouts.php';
-require_once __DIR__ . '/class-flxpay-statement.php';
-require_once __DIR__ . '/class-flxpay-ledger-service.php';
-
 /** The shop's currency, else TRY. */
 function flxpay_currency() {
 	$c = function_exists( 'get_woocommerce_currency' ) ? strtoupper( (string) get_woocommerce_currency() ) : '';
@@ -87,19 +75,6 @@ final class FLXPAY_Ledger {
 	const DB_OPTION  = 'flxpay_db';
 	const CAP_VIEW   = 'flx_ledger_view';
 	const CAP_MANAGE = 'flx_ledger_manage';
-
-	public static function init() {
-		add_action( 'plugins_loaded', array( __CLASS__, 'maybe_upgrade' ), 6 );
-		add_filter( 'flxr_catalog', array( __CLASS__, 'role_catalog' ) );
-		add_filter( 'flx_role_caps_supported', array( __CLASS__, 'role_caps' ) );
-		FLXPAY_Accounts::init();
-		FLXPAY_Moves::init();
-		FLXPAY_WC::init();
-		FLXPAY_Receipts::init();
-		FLXPAY_Match::init();
-		FLXPAY_Ledger_Service::init();
-		add_action( 'flx_ai_register', array( __CLASS__, 'ai' ) );
-	}
 
 	public static function can_view(): bool {
 		return is_user_logged_in() && ( current_user_can( self::CAP_VIEW ) || current_user_can( self::CAP_MANAGE ) || current_user_can( 'manage_options' ) );
@@ -201,4 +176,26 @@ final class FLXPAY_Ledger {
 	}
 }
 
-FLXPAY_Ledger::init();
+add_action( 'plugins_loaded', array( 'FLXPAY_Ledger', 'maybe_upgrade' ), 6 );
+add_filter( 'flxr_catalog', array( 'FLXPAY_Ledger', 'role_catalog' ) );
+add_filter( 'flx_role_caps_supported', array( 'FLXPAY_Ledger', 'role_caps' ) );
+add_action( 'added_user_meta', array( 'FLXPAY_Accounts', 'on_user_meta' ), 10, 3 );
+add_action( 'updated_user_meta', array( 'FLXPAY_Accounts', 'on_user_meta' ), 10, 3 );
+add_action( 'deleted_user_meta', array( 'FLXPAY_Accounts', 'on_user_meta' ), 10, 3 );
+foreach ( array( 'woocommerce_bacs_accounts', 'flxpos_accounts', 'woocommerce_flxb_havale_settings' ) as $opt ) {
+	add_action( 'update_option_' . $opt, array( 'FLXPAY_Accounts', 'sync_sources_later' ) );
+	add_action( 'add_option_' . $opt, array( 'FLXPAY_Accounts', 'sync_sources_later' ) );
+}
+add_filter( 'flxpay_account_used', array( 'FLXPAY_Moves', 'account_used' ), 10, 2 );
+add_action( 'woocommerce_order_status_changed', array( 'FLXPAY_WC', 'status' ), 20, 4 );
+add_action( 'woocommerce_order_refunded', array( 'FLXPAY_WC', 'refunded' ), 20, 2 );
+add_filter( 'flx_dekont_register', array( 'FLXPAY_Receipts', 'filter_register' ), 20, 2 );
+add_filter( 'flx_dekont_seen', array( 'FLXPAY_Receipts', 'filter_seen' ), 20, 2 );
+add_action( 'flxpay_move_saved', array( 'FLXPAY_Receipts', 'on_move' ), 10, 2 );
+add_action( 'flxpay_move_saved', array( 'FLXPAY_Match', 'on_move' ), 20, 3 );
+add_action( 'flxpay_match_run', array( 'FLXPAY_Match', 'run_later' ) );
+add_filter( 'flxpay_match_candidates', array( 'FLXPAY_Match', 'order_candidates' ), 5, 3 );
+add_action( 'flxpay_match_accepted', array( 'FLXPAY_Match', 'accept_order' ), 5, 2 );
+add_action( 'flxpay_account_saved', array( 'FLXPAY_Ledger_Service', 'purge' ) );
+add_action( 'flxpay_account_deleted', array( 'FLXPAY_Ledger_Service', 'purge' ) );
+add_action( 'flx_ai_register', array( 'FLXPAY_Ledger', 'ai' ) );

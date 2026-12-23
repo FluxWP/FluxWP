@@ -17,12 +17,15 @@
  * Other plugins: `flxb_track_places` (extra partners, ref => name), `flxb_track_item_changed`
  * (item id, event, data), `flxb_track_can` (who may run the flow), `flxb_track_assign_block`.
  *
+ * @flx-lazy
  * @package FLX_Bagis
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
+
+require_once __DIR__ . '/api.php';
 
 final class FLXB_Track {
 
@@ -50,19 +53,6 @@ final class FLXB_Track {
 		'delivered' => 4,
 		'closed'    => 5,
 	);
-
-	public static function init() {
-		add_filter( 'flx_role_caps_supported', array( __CLASS__, 'supported' ) );
-		add_action( FLXB_Install::CRON_HOOK, array( __CLASS__, 'auto_close_cron' ) );
-		add_action( 'flxb_donation_recorded', array( __CLASS__, 'ping' ) );
-		add_action( 'flxb_donation_updated', array( __CLASS__, 'ping' ) );
-		add_filter(
-			'flx_realtime_topics',
-			static function ( $topics ) {
-				return array_merge( (array) $topics, self::RT_TOPICS );
-			}
-		);
-	}
 
 	public static function supported( $caps ) {
 		return array_values( array_unique( array_merge( (array) $caps, array( self::CAP, 'flxb_kurban' ) ) ) );
@@ -1391,7 +1381,7 @@ function flxb_track_send_file( $item_id, $attachment_id, $phone = '' ) {
 
 /** Write a line to an item's history. */
 /** 2.34.0: text to the owner of a tracked item in the owner's language (see FLXB_Track::send_message()). */
-function flxb_track_send_message( $item_id, $text, array $o = array() ) {
+function flxb_track_send_message__lazy( $item_id, $text, array $o = array() ) {
 	return FLXB_Track::send_message( (int) $item_id, $text, $o );
 }
 

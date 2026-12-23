@@ -9,6 +9,8 @@
  *   turu); istemci "done" gelene kadar /bot/editor/step'i tekrar çağırır.
  * - Yayına alma her zaman yöneticide: taslak onay kartıyla sunulur, mevcut prompt kaydetme akışı kullanılır.
  *
+ * @flx-lazy rest_api_init
+ * @flx-lazy-order 60
  * @package FLX_Cagri_Merkezi
  */
 
@@ -668,7 +670,7 @@ function flxc_editor_do_step( $id, $text, $approve = null, $model = '' ) {
 /* ---------- Test sohbeti: arka plan bilgisi ---------- */
 
 /** Test durumundaki hafıza, hatırlatıcı ve doğrulamalar (Test sohbeti sol paneli). */
-function flxc_bot_sandbox_bg( array $state ) {
+function flxc_bot_sandbox_bg__lazy( array $state ) {
 	$mem = array();
 	foreach ( (array) ( $state['mem'] ?? array() ) as $m ) {
 		$mem[] = array( 'k' => (string) ( $m['k'] ?? '' ), 'v' => (string) ( $m['v'] ?? '' ) );

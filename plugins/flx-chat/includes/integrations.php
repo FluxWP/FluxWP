@@ -1,4 +1,8 @@
 <?php
+/**
+ * @flx-lazy rest_api_init, admin_post_flxc_receipt, flxc_contact_sections
+ * @flx-lazy-order 20
+ */
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -9,11 +13,11 @@ defined( 'ABSPATH' ) || exit;
 add_action( 'rest_api_init', 'flxc_register_records_rest' );
 add_action( 'admin_post_flxc_receipt', 'flxc_receipt_download' );
 
-function flxc_flxb_on() {
+function flxc_flxb_on__lazy() {
 	return class_exists( 'FLXB_Donations' ) && class_exists( 'FLXB_Types' ) && class_exists( 'FLXB_Donors' ) && function_exists( 'flxb_get_types' );
 }
 
-function flxc_flxs_on() {
+function flxc_flxs_on__lazy() {
 	return function_exists( 'flxs_create_certificate' ) && function_exists( 'flxs_upsert_person' ) && function_exists( 'flxs_list_templates' );
 }
 
@@ -131,7 +135,7 @@ function flxc_records_boot() {
 	return $out;
 }
 
-function flxc_donation_methods() {
+function flxc_donation_methods__lazy() {
 	return array(
 		'bank_transfer' => __( 'Bank transfer', 'flx-chat' ),
 		'cash'          => __( 'Cash', 'flx-chat' ),
@@ -160,7 +164,7 @@ Thank you for your support.', 'flx-chat' ),
 }
 
 /** {bank}: ayardaki banka metni, yoksa flxc_bot_bank_account() (WooCommerce Havale, sonra Flux Donate hesapları). */
-function flxc_bank_text() {
+function flxc_bank_text__lazy() {
 	$t = trim( (string) flxc_setting( 'bank_text' ) );
 	if ( '' !== $t ) {
 		return $t;
@@ -172,20 +176,20 @@ function flxc_bank_text() {
 	return implode( "\n", array_filter( array( $acc['holder'], $acc['bank'], 'IBAN: ' . $acc['iban'] ), 'strlen' ) );
 }
 
-function flxc_money( $amount, $currency = '' ) {
+function flxc_money__lazy( $amount, $currency = '' ) {
 	if ( function_exists( 'flxb_money' ) ) {
 		return flxb_money( $amount, $currency );
 	}
 	return number_format_i18n( (float) $amount, abs( $amount - round( $amount ) ) < 0.005 ? 0 : 2 ) . ( $currency ? ' ' . $currency : '' );
 }
 
-function flxc_local_date( $utc ) {
+function flxc_local_date__lazy( $utc ) {
 	$ts = strtotime( (string) $utc . ' UTC' );
 	return $ts ? flx_date( $ts, 'datetime' ) : '';
 }
 
 /** Bağış satırını arayüz için özetle. */
-function flxc_donation_for_js( array $d ) {
+function flxc_donation_for_js__lazy( array $d ) {
 	$donor = ! empty( $d['donor_id'] ) ? FLXB_Donors::get( (int) $d['donor_id'] ) : null;
 	$type  = ! empty( $d['type_id'] ) ? FLXB_Types::get( (int) $d['type_id'] ) : null;
 	// 1.39.0: "Receipt awaiting approval" / "Awaiting payment" instead of a bare "Pending".
@@ -294,7 +298,7 @@ function flxc_rest_donation_detail( WP_REST_Request $req ) {
 	return $out;
 }
 
-function flxc_certificate_for_js( array $c ) {
+function flxc_certificate_for_js__lazy( array $c ) {
 	$c      = isset( $c['data'] ) && is_array( $c['data'] ) ? $c : flxs_prepare_certificate( $c );
 	$person = ! empty( $c['person_id'] ) ? flxs_get_person( (int) $c['person_id'] ) : null;
 	$vals   = (array) ( $c['data']['values'] ?? array() );
@@ -472,7 +476,7 @@ function flxc_rest_records_search( WP_REST_Request $req ) {
 }
 
 /** Sohbetteki kişinin bağış ve sertifikaları (telefon ile eşleşir). */
-function flxc_records_for_phone( $phone ) {
+function flxc_records_for_phone__lazy( $phone ) {
 	$out = array( 'donations' => array(), 'certificates' => array(), 'donor' => null );
 	if ( '' === (string) $phone ) {
 		return $out;
@@ -594,7 +598,7 @@ function flxc_rest_create_donation( WP_REST_Request $req ) {
  * @param array|null $chat
  * @return array|WP_Error
  */
-function flxc_create_donation( array $p, $chat = null ) {
+function flxc_create_donation__lazy( array $p, $chat = null ) {
 	$uid  = (int) ( $p['user_id'] ?? 0 );
 	$num  = function ( $v ) {
 		return round( (float) str_replace( ',', '.', (string) $v ), 2 );
@@ -968,7 +972,7 @@ function flxc_receipt_url( $message_id ) {
  * Mesajdaki dosyayı (dekont) bir bağışa ya da sertifikaya bağlar.
  * @return array|WP_Error
  */
-function flxc_attach_receipt( $message_id, $kind, $ref_id, $mark_paid = false, $note = '' ) {
+function flxc_attach_receipt__lazy( $message_id, $kind, $ref_id, $mark_paid = false, $note = '' ) {
 	global $wpdb;
 	$m = flxc_get_message( $message_id );
 	if ( ! $m || ! in_array( $m['type'], array( 'image', 'document' ), true ) ) {

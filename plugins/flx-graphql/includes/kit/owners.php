@@ -10,6 +10,7 @@
  * An owner is the package folder relative to the monorepo (or wp-content) root: "plugins/flx-tasks",
  * "themes/fluxwp". It is found from the call stack: the first caller outside this kit folder.
  *
+ * @flx-lazy
  * @package FLX_GraphQL
  */
 
@@ -54,7 +55,7 @@ function flx_gql_schema_owners_on(): bool {
  * @param string      $coordinate Type name or Type.field.
  * @param string|null $owner      Owner; null = the calling package.
  */
-function flx_gql_schema_own( string $coordinate, ?string $owner = null ): void {
+function flx_gql_schema_own__lazy( string $coordinate, ?string $owner = null ): void {
 	global $flx_gql_schema_owners;
 	if ( ! is_array( $flx_gql_schema_owners ) || isset( $flx_gql_schema_owners[ $coordinate ] ) ) {
 		return;
@@ -67,7 +68,7 @@ function flx_gql_schema_own( string $coordinate, ?string $owner = null ): void {
  *
  * @param string $file Absolute path.
  */
-function flx_gql_owner_of_file( string $file ): string {
+function flx_gql_owner_of_file__lazy( string $file ): string {
 	$file = str_replace( '\\', '/', $file );
 	$root = str_replace( '\\', '/', dirname( (string) realpath( dirname( __DIR__, 2 ) ), 2 ) ) . '/';
 	if ( str_starts_with( $file, $root ) ) {
@@ -86,7 +87,7 @@ function flx_gql_owner_of_file( string $file ): string {
 
 /**
  * Owner of the code registering right now: an override (settings groups), else the first caller
- * outside the kit. Kit and WPGraphQL core registrations belong to plugins/flx-graphql.
+ * outside the kit (and outside the doors of flx-autoload.php). Kit and WPGraphQL core registrations belong to plugins/flx-graphql.
  */
 function flx_gql_schema_owner(): string {
 	global $flx_gql_schema_owner_override;
@@ -97,8 +98,8 @@ function flx_gql_schema_owner(): string {
 	// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_debug_backtrace -- owner lookup, wp-cli only.
 	foreach ( debug_backtrace( DEBUG_BACKTRACE_IGNORE_ARGS ) as $frame ) {
 		$file = isset( $frame['file'] ) ? str_replace( '\\', '/', (string) $frame['file'] ) : '';
-		if ( '' === $file || str_starts_with( $file, $kit ) ) {
-			continue;
+		if ( '' === $file || str_starts_with( $file, $kit ) || str_ends_with( $file, '/includes/flx-autoload.php' ) ) {
+			continue; // The kit, or a door that loaded a file for the caller.
 		}
 		$owner = flx_gql_owner_of_file( $file );
 		if ( '' !== $owner ) {
@@ -114,7 +115,7 @@ function flx_gql_schema_owner(): string {
  * @param string   $owner    Owner ('' = no override).
  * @param callable $register Registration code.
  */
-function flx_gql_schema_owned_by( string $owner, callable $register ): void {
+function flx_gql_schema_owned_by__lazy( string $owner, callable $register ): void {
 	global $flx_gql_schema_owner_override;
 	$previous                      = $flx_gql_schema_owner_override;
 	$flx_gql_schema_owner_override = $owner;
@@ -131,8 +132,9 @@ function flx_gql_schema_owned_by( string $owner, callable $register ): void {
  *
  * @return array<string,string> [ option => owner ]
  */
-function flx_gql_settings_owners(): array {
+function flx_gql_settings_owners__lazy(): array {
 	global $wp_filter;
+	do_action( 'flx_lazy_load', 'flx_settings_schema' );
 	$hook = is_array( $wp_filter ) ? ( $wp_filter['flx_settings_schema'] ?? null ) : null;
 	if ( ! flx_gql_schema_owners_on() || ! $hook instanceof WP_Hook ) {
 		return array();
@@ -164,7 +166,7 @@ function flx_gql_settings_owners(): array {
  *
  * @param callable $callable Callable.
  */
-function flx_gql_callable_file( callable $callable ): string {
+function flx_gql_callable_file__lazy( callable $callable ): string {
 	try {
 		if ( is_array( $callable ) ) {
 			$ref = new ReflectionMethod( $callable[0], $callable[1] );

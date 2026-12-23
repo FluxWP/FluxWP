@@ -13,13 +13,6 @@ final class FLXCM_Stats {
 
 	const MAX_DAYS = 400;
 
-	public static function init() {
-		add_action( 'woocommerce_order_status_changed', array( __CLASS__, 'bump' ) );
-		add_action( 'woocommerce_order_refunded', array( __CLASS__, 'bump' ) );
-		add_action( 'woocommerce_new_order', array( __CLASS__, 'bump' ) );
-		add_action( 'update_option_' . FLXCM_OPTION, array( __CLASS__, 'bump' ) );
-	}
-
 	public static function bump() {
 		update_option( 'flxcm_stats_ver', (int) get_option( 'flxcm_stats_ver', 1 ) + 1, false );
 		flxcm_gql_purge( array( 'flx-commerce:summary' ) );
@@ -270,4 +263,7 @@ final class FLXCM_Stats {
 		return $out;
 	}
 }
-FLXCM_Stats::init();
+add_action( 'woocommerce_order_status_changed', array( 'FLXCM_Stats', 'bump' ) );
+add_action( 'woocommerce_order_refunded', array( 'FLXCM_Stats', 'bump' ) );
+add_action( 'woocommerce_new_order', array( 'FLXCM_Stats', 'bump' ) );
+add_action( 'update_option_' . FLXCM_OPTION, array( 'FLXCM_Stats', 'bump' ) );

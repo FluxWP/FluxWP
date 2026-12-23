@@ -3,27 +3,35 @@
  * Yapay zekâ: görev için hızlı işlemler ve araç kullanan sohbet asistanı.
  * Tüm model çağrıları Flux AI & MCP eklentisi üzerinden yapılır (anahtar, model, harcama sınırı ve raporlar orada).
  * Flux AI kurulu ya da hazır değilse yapay zekâ özellikleri kapalıdır; panel ve sistem kontrolü uyarır.
+ *
+ * @flx-lazy
  */
 
 defined( 'ABSPATH' ) || exit;
 
+require_once __DIR__ . '/docs.php';
+require_once __DIR__ . '/helpers.php';
+require_once __DIR__ . '/perms.php';
+require_once __DIR__ . '/store.php';
+require_once __DIR__ . '/tools.php';
+
 /** Flux AI kurulu mu (sürümü sohbet API'sini içeriyor mu)? */
-function flxg_ai_hub() {
+function flxg_ai_hub__lazy() {
 	return function_exists( 'flxai_chat' ) && function_exists( 'flxai_ready' );
 }
 
 /** Yapay zekâ kullanılabilir mi: Flux AI kurulu ve bu eklenti için seçilen modelin anahtarı var. */
-function flxg_ai_ready() {
+function flxg_ai_ready__lazy() {
 	return flxg_ai_hub() && flxai_ready( 'flx-tasks' );
 }
 
 /** Bu eklenti için kullanılacak model (Flux AI'de "Eklentiye özel model" ya da varsayılan). */
-function flxg_ai_model() {
+function flxg_ai_model__lazy() {
 	return function_exists( 'flxai_model_for' ) ? (string) flxai_model_for( 'flx-tasks' ) : '';
 }
 
 /** Yapay zekâ kapalıyken kullanıcıya gösterilen neden. */
-function flxg_ai_off_message() {
+function flxg_ai_off_message__lazy() {
 	if ( ! flxg_ai_hub() ) {
 		return __( 'AI needs the Flux AI & MCP plugin. An administrator must install Flux AI and enter a key.', 'flx-tasks' );
 	}
@@ -31,34 +39,9 @@ function flxg_ai_off_message() {
 }
 
 /**
- * Eski kurulumdan geçiş (bir kerelik): Flux Tasks'e girilmiş OpenRouter anahtarı ve model Flux AI'ye aktarılır,
- * Flux AI'de aynısı varsa buradaki kopya silinir. Flux AI'de farklı bir anahtar varsa ona dokunulmaz, buradaki silinir
- * (artık kullanılmıyor). Flux AI & MCP kurulu değilse ayar olduğu gibi bekler.
- */
-function flxg_ai_migrate() {
-	$raw = get_option( 'flxg_settings', array() );
-	$raw = is_array( $raw ) ? $raw : array();
-	$key = trim( (string) ( $raw['ai_key'] ?? '' ) );
-	$mod = trim( (string) ( $raw['ai_model'] ?? '' ) );
-	if ( '' === $key && '' === $mod ) {
-		return array();
-	}
-	if ( ! function_exists( 'flxai_import_config' ) ) {
-		return array();
-	}
-	$done = (array) flxai_import_config( 'flx-tasks', array_filter( array( 'key_openrouter' => $key, 'source_model' => $mod ), 'strlen' ) );
-	unset( $raw['ai_key'], $raw['ai_model'] );
-	update_option( 'flxg_settings', $raw, false );
-	flxg_settings( true );
-	delete_transient( 'flxg_ai_models' );
-	return $done;
-}
-add_action( 'admin_init', 'flxg_ai_migrate' );
-
-/**
  * @return array|WP_Error assistant mesajı (content, tool_calls, _usage, _raw…)
  */
-function flxg_ai_chat_raw( array $messages, array $opts = array() ) {
+function flxg_ai_chat_raw__lazy( array $messages, array $opts = array() ) {
 	if ( ! flxg_ai_ready() ) {
 		return flxg_error( 'flxg_ai_off', flxg_ai_off_message(), 400 );
 	}
@@ -103,7 +86,7 @@ function flxg_ai_lang() {
 	return 0 === strpos( $l, 'tr' ) ? 'Turkish' : ( 0 === strpos( $l, 'en' ) ? 'English' : $l );
 }
 
-function flxg_ai_system_base() {
+function flxg_ai_system_base__lazy() {
 	$extra = trim( (string) flxg_setting( 'ai_instructions' ) );
 	return 'You are the assistant of the task tracker "Flux Tasks" used by ' . flxg_brand_name() . '. '
 		. 'Answer in ' . flxg_ai_lang() . ' unless the user writes in another language. Be brief and practical. '
@@ -122,7 +105,7 @@ function flxg_ai_task_context( $task_id ) {
  * @param string $action title|description|subtasks|summary
  * @return array|WP_Error
  */
-function flxg_ai_task_action( $task_id, $action, $hint = '' ) {
+function flxg_ai_task_action__lazy( $task_id, $action, $hint = '' ) {
 	$ctx   = flxg_ai_task_context( $task_id );
 	$hint  = trim( (string) $hint );
 	$tasks = array(
@@ -195,7 +178,7 @@ function flxg_ai_tool_defs() {
  * @param array $context { list_id, task_id }
  * @return array|WP_Error { reply, actions[] }
  */
-function flxg_ai_chat( array $history, array $context = array() ) {
+function flxg_ai_chat__lazy( array $history, array $context = array() ) {
 	$sys = flxg_ai_system_base() . "\n\n"
 		. "You can read and change tasks with the provided tools; they run with the user's permissions. "
 		. 'When the user asks to create or change things, do it with tools, then confirm briefly what you did with task ids (#id). '

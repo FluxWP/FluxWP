@@ -4,13 +4,15 @@
  * kimin gönderdiğini bulur (şablon anahtarı), kapalıysa durdurur, gönderen adını/adresini ayarlar,
  * düz metni kurumsal şablona sarar, SMTP'yi ayarlar ve kayıt tutar.
  *
+ * @flx-lazy wp_mail, pre_wp_mail, wp_mail_from, wp_mail_from_name, wp_mail_content_type, phpmailer_init, wp_mail_succeeded, wp_mail_failed
+ * @flx-lazy-order 9
  * @package flx-mail
  */
 
 defined( 'ABSPATH' ) || exit;
 
-/** Gönderilmekte olan e-postanın bağlamı (wp_mail_from, phpmailer_init vb. için). */
-$GLOBALS['flxi_current'] = null;
+require_once __DIR__ . '/layout.php';
+require_once __DIR__ . '/templates.php';
 
 add_filter( 'wp_mail', 'flxi_filter_wp_mail', 1000 );
 add_filter( 'pre_wp_mail', 'flxi_pre_wp_mail', 1, 2 );
@@ -23,7 +25,7 @@ add_action( 'wp_mail_succeeded', 'flxi_mail_succeeded' );
 add_action( 'wp_mail_failed', 'flxi_mail_failed' );
 
 /** Başlıkları satır dizisine çevirir. */
-function flxi_header_lines( $headers ) {
+function flxi_header_lines__lazy( $headers ) {
 	if ( empty( $headers ) ) {
 		return array();
 	}
@@ -43,7 +45,7 @@ function flxi_header_get( array $lines, $name ) {
 	return '';
 }
 
-function flxi_header_remove( array $lines, $name ) {
+function flxi_header_remove__lazy( array $lines, $name ) {
 	return array_values(
 		array_filter(
 			$lines,
@@ -75,6 +77,7 @@ function flxi_detect_caller() {
 		}
 		$fn     = $trace[ $j ] ?? array();
 		$caller = isset( $fn['function'] ) ? ( isset( $fn['class'] ) ? $fn['class'] . '::' . $fn['function'] : $fn['function'] ) : 'main';
+		$caller = (string) preg_replace( '/__lazy$/', '', $caller ); // The name before on-demand loading: the key of its settings and log rows (tools/lazy).
 		if ( false !== strpos( $caller, '{closure}' ) ) {
 			$caller = '{closure}@' . basename( $file );
 		}
@@ -316,7 +319,7 @@ function flxi_filter_content_type( $type ) {
 }
 
 /** Başka bir SMTP eklentisi etkinse kendi SMTP ayarımızı uygulamayız. */
-function flxi_other_smtp_plugin() {
+function flxi_other_smtp_plugin__lazy() {
 	$known = array(
 		'wp-mail-smtp/wp_mail_smtp.php'       => 'WP Mail SMTP',
 		'fluent-smtp/fluent-smtp.php'         => 'FluentSMTP',
@@ -336,7 +339,7 @@ function flxi_other_smtp_plugin() {
 	return '';
 }
 
-function flxi_smtp_ready() {
+function flxi_smtp_ready__lazy() {
 	$s = flxi_settings();
 	return 'smtp' === $s['mailer'] && '' !== trim( (string) $s['smtp_host'] ) && ! flxi_other_smtp_plugin();
 }
@@ -487,7 +490,7 @@ function flxi_nr_fallback_reason() {
 }
 
 /** Panel ve sistem kontrolü için hesap durumları: level ok|warning|error, text. */
-function flxi_smtp_account_notes() {
+function flxi_smtp_account_notes__lazy() {
 	$s   = flxi_settings();
 	$out = array();
 	if ( ! flxi_smtp_ready() || ! $s['smtp_auth'] ) {
@@ -586,7 +589,7 @@ function flxi_log_finish( $id, $status, $error = '', $mailer = '' ) {
 }
 
 /** WhatsApp / SMS gönderimlerini de aynı kayda yazar. */
-function flxi_log_message( $channel, $recipient, $body, $ok, $error = '', $extra = array() ) {
+function flxi_log_message__lazy( $channel, $recipient, $body, $ok, $error = '', $extra = array() ) {
 	global $wpdb;
 	if ( ! flxi_setting( 'log_enabled' ) ) {
 		return 0;
@@ -610,13 +613,3 @@ function flxi_log_message( $channel, $recipient, $body, $ok, $error = '', $extra
 	);
 	return (int) $wpdb->insert_id;
 }
-
-/** E-posta istemcileri emojiyi kendisi gösterir; WordPress'in emojiyi s.w.org görseline çevirmesi gereksiz (engelli görsellerde boş kutu çıkar). */
-add_action(
-	'init',
-	function () {
-		if ( apply_filters( 'flxi_native_emoji', true ) ) {
-			remove_filter( 'wp_mail', 'wp_staticize_emoji_for_email' );
-		}
-	}
-);

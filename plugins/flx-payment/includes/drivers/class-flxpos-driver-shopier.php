@@ -14,6 +14,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/helpers.php';
+
 class FLXPOS_Driver_Shopier extends FLXPOS_Driver {
 
 	protected function sig( $s ) {

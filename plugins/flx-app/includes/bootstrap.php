@@ -10,6 +10,9 @@
  *   GET  /app/brand       manage_options: white-label taslağı (brand.json önerisi)
  *
  * `/wp-json/` dizinine `flxapp: { version, bootstrap }` eklenir; uygulama tek istekte Flux App'i tanır.
+ *
+ * @flx-lazy rest_api_init, rest_index
+ * @flx-lazy-order 22
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -18,7 +21,7 @@ const FLXAPP_BOOTSTRAP_SCHEMA = 'flx-app-bootstrap/1';
 const FLXAPP_EVENTS_MAX       = 20;
 
 /** Etkin FluxWP paketleri (eklentiler + tema): [ { slug, name, type } ]. */
-function flxapp_active_packages() {
+function flxapp_active_packages__lazy() {
 	if ( ! function_exists( 'get_plugins' ) ) {
 		require_once ABSPATH . 'wp-admin/includes/plugin.php';
 	}
@@ -125,13 +128,10 @@ function flxapp_bootstrap() {
 }
 
 /** Ayar ya da paket değişince keşif önbelleği boşalır. */
-function flxapp_bootstrap_flush() {
+function flxapp_bootstrap_flush__lazy() {
 	global $wpdb;
 	do_action( 'flxapp_bootstrap_flushed' );
 	$wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE '\\_transient\\_flxapp\\_bootstrap\\_%' OR option_name LIKE '\\_transient\\_timeout\\_flxapp\\_bootstrap\\_%'" ); // phpcs:ignore WordPress.DB
-}
-foreach ( array( 'update_option_flxapp_settings', 'update_option_flxapp_app', 'update_option_flx_profile', 'activated_plugin', 'deactivated_plugin', 'switch_theme', 'update_option_blogname', 'update_option_site_icon' ) as $flxapp_hook ) {
-	add_action( $flxapp_hook, 'flxapp_bootstrap_flush' );
 }
 
 function flxapp_rest_bootstrap() {
@@ -145,7 +145,7 @@ function flxapp_rest_bootstrap() {
 const FLXAPP_PREF_LISTS = array( 'order', 'hidden', 'pinned', 'forceWeb', 'tabs', 'cardOrder', 'cardHidden' );
 
 /** @return array<string, mixed> */
-function flxapp_user_prefs( $user_id ) {
+function flxapp_user_prefs__lazy( $user_id ) {
 	$p = get_user_meta( (int) $user_id, 'flxapp_prefs', true );
 	return is_array( $p ) ? $p : array();
 }
@@ -181,7 +181,7 @@ function flxapp_prefs_sanitize( array $in, array $cur ) {
 	return $cur;
 }
 
-function flxapp_prefs_out( $user_id ) {
+function flxapp_prefs_out__lazy( $user_id ) {
 	$p      = flxapp_user_prefs( $user_id );
 	$events = array();
 	$user   = get_userdata( (int) $user_id );
@@ -221,7 +221,7 @@ function flxapp_rest_prefs_set( WP_REST_Request $req ) {
 /* ───────── Olay kaydı (masaüstü bildirimi; /sync events) ───────── */
 
 /** Kullanıcının son olaylarına ekler (en çok 20). Tercihte kapalı türler yazılmaz. */
-function flxapp_event_record( $user_id, array $e ) {
+function flxapp_event_record__lazy( $user_id, array $e ) {
 	$event = (string) ( $e['event'] ?? '' );
 	if ( function_exists( 'flxapp_push_wanted' ) && ! flxapp_push_wanted( (int) $user_id, $event ) ) {
 		return;

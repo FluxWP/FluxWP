@@ -6,13 +6,15 @@
  * - flxai_page_screenshot: sitenin bir sayfasının ya da taslağın PNG ekran görüntüsü (Gotenberg, Ayarlar › Görsel çevirici).
  * - flxai_tool_result: içerik araçlarının sonucuna preview_url eklenir (yayımlanmamış içerik için).
  *
+ * @flx-lazy flxai_tools, flxai_tool_result
+ * @flx-lazy-order 24
  * @package FLX_AI
  */
 
 defined( 'ABSPATH' ) || exit;
 
 /** İmza: içerik + son geçerlilik. */
-function flxai_preview_sig( $post_id, $exp ) {
+function flxai_preview_sig__lazy( $post_id, $exp ) {
 	return substr( hash_hmac( 'sha256', 'flxai-preview|' . (int) $post_id . '|' . (int) $exp, wp_salt( 'auth' ) ), 0, 24 );
 }
 
@@ -31,54 +33,6 @@ function flxai_preview_link( $post_id, $ttl = 7200 ) {
 	$args['flxai_pv'] = $exp . '.' . flxai_preview_sig( $p->ID, $exp );
 	return add_query_arg( $args, home_url( '/' ) );
 }
-
-/** İstekteki önizleme imzası geçerliyse içerik kimliği, değilse 0. */
-function flxai_preview_request_id() {
-	static $id = null;
-	if ( null !== $id ) {
-		return $id;
-	}
-	$id  = 0;
-	$tok = isset( $_GET['flxai_pv'] ) ? sanitize_text_field( wp_unslash( $_GET['flxai_pv'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
-	if ( '' === $tok || false === strpos( $tok, '.' ) ) {
-		return $id;
-	}
-	list( $exp, $sig ) = explode( '.', $tok, 2 );
-	$pid = isset( $_GET['page_id'] ) ? (int) $_GET['page_id'] : (int) ( $_GET['p'] ?? 0 ); // phpcs:ignore WordPress.Security.NonceVerification
-	if ( $pid && (int) $exp >= time() && hash_equals( flxai_preview_sig( $pid, (int) $exp ), $sig ) ) {
-		$id = $pid;
-	}
-	return $id;
-}
-
-/* Ana sorgu taslağı bulursa bellekte "yayımlanmış" gibi gösterilir (veritabanı değişmez). */
-add_filter(
-	'posts_results',
-	function ( $posts, $q ) {
-		$pid = flxai_preview_request_id();
-		if ( ! $pid || ! $q->is_main_query() || 1 !== count( $posts ) || (int) $posts[0]->ID !== $pid ) {
-			return $posts;
-		}
-		if ( in_array( $posts[0]->post_status, array( 'draft', 'pending', 'future', 'auto-draft' ), true ) ) {
-			$posts[0]->post_status = 'publish';
-			add_filter( 'wp_robots', 'wp_robots_no_robots' );
-			nocache_headers();
-			header( 'X-LiteSpeed-Cache-Control: no-cache' );
-		}
-		return $posts;
-	},
-	10,
-	2
-);
-/* Taslağın durumu sorgudan önce "publish" değilse WP_Query bulmaz: önizlemede durum koşulu genişler. */
-add_action(
-	'pre_get_posts',
-	function ( $q ) {
-		if ( flxai_preview_request_id() && $q->is_main_query() ) {
-			$q->set( 'post_status', array( 'publish', 'draft', 'pending', 'future' ) );
-		}
-	}
-);
 
 /** Gotenberg ile adresin ekran görüntüsü (PNG baytları). */
 function flxai_screenshot_url( $url, $width = 1280, $height = 900 ) {

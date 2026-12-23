@@ -8,6 +8,7 @@
  * certificate links on the card, the location QR box and "add the certificates without an event" on the form,
  * the site settings under the list, and the one-time move of {prefix}flxs_events.
  *
+ * @flx-lazy flx_events_columns, flx_event_fields, flx_event_sections, flx_event_people, flx_event_vars, flx_event_stats, flx_event_actions, flx_event_deleting, flx_event_form_after, flx_event_saved, flx_events_screen_after, admin_enqueue_scripts
  * @package flx-certificates
  */
 
@@ -220,37 +221,11 @@ function flxs_events_screen_url( $args = array() ) {
 	return add_query_arg( $args, admin_url( 'admin.php?page=flxs-etkinlikler' ) );
 }
 
-add_action(
-	'admin_init',
-	static function () {
-		if ( isset( $_GET['page'] ) && 'flxs-etkinlikler' === $_GET['page'] && function_exists( 'flxcrm_events_url' ) && ! wp_doing_ajax() ) { // phpcs:ignore WordPress.Security.NonceVerification
-			$args = array();
-			foreach ( array( 'edit', 'add', 'tab' ) as $k ) {
-				if ( isset( $_GET[ $k ] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
-					$args[ $k ] = sanitize_key( wp_unslash( $_GET[ $k ] ) ); // phpcs:ignore WordPress.Security.NonceVerification
-				}
-			}
-			wp_safe_redirect( flxcrm_events_url( $args ) );
-			exit;
-		}
-	}
-);
-
-add_action( 'after_setup_theme', 'flxs_events_upgrade', 2 );
-
-function flxs_events_upgrade() {
-	if ( ! function_exists( 'flx_events_ready' ) || get_option( 'flxs_events_shared' ) ) {
-		return;
-	}
-	flx_events_ready();
-	flxs_migrate_events();
-}
-
 /**
  * Moves {prefix}flxs_events into the shared table. Ids are kept when free (they are on a normal site: Flux
  * Certificates was the only package with events); otherwise the event gets a new id and its certificates follow.
  */
-function flxs_migrate_events() {
+function flxs_migrate_events__lazy() {
 	global $wpdb;
 	$old = $wpdb->prefix . 'flxs_events';
 	$new = flx_events_table();

@@ -2,6 +2,7 @@
 /**
  * Bağlı sistemler (Flux AI'yı kullanan eklentiler) ve istek/cevap içerik kayıtları (maskeli).
  *
+ * @flx-lazy
  * @package FLX_AI
  */
 
@@ -35,7 +36,7 @@ function flxai_known_systems() {
 }
 
 /** Bu sistem için yapay zekâ açık mı (Flux AI & MCP › Bağlı sistemler). */
-function flxai_source_enabled( $source ) {
+function flxai_source_enabled__lazy( $source ) {
 	return ! in_array( sanitize_key( (string) $source ), (array) flxai_setting( 'sources_off', array() ), true );
 }
 
@@ -44,7 +45,7 @@ function flxai_source_enabled( $source ) {
  *
  * @return array[] source, label, installed, active, page, on, model, calls, tools, cost, errors, last
  */
-function flxai_systems() {
+function flxai_systems__lazy() {
 	global $wpdb;
 	$t     = flxai_table( 'log' );
 	$since = time() - 30 * DAY_IN_SECONDS;
@@ -90,7 +91,7 @@ function flxai_systems() {
  * Kişisel veri ve gizli bilgileri maskeler: e-posta, telefon / kart / TC (10+ hane), IBAN, API anahtarları.
  * Filtre `flxai_log_mask` ek kurallar için.
  */
-function flxai_mask_text( $s ) {
+function flxai_mask_text__lazy( $s ) {
 	$s = (string) $s;
 	// API anahtarı / token benzeri.
 	$s = preg_replace( '/\b(?:sk-(?:ant-|or-)?[A-Za-z0-9_\-]{8,}|wrkspc_[A-Za-z0-9]+|Bearer\s+[A-Za-z0-9._\-]{12,}|[A-Za-z0-9_\-]{40,})\b/', '[gizli]', $s );
@@ -148,7 +149,7 @@ function flxai_clip( $s, $n ) {
  * @param array          $messages Giden mesajlar.
  * @param array|WP_Error $res      Gelen cevap.
  */
-function flxai_log_body( $log_id, array $messages, $res ) {
+function flxai_log_body__lazy( $log_id, array $messages, $res ) {
 	if ( ! $log_id || ! flxai_setting( 'log_bodies', 1 ) ) {
 		return;
 	}

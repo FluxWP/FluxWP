@@ -16,21 +16,15 @@
  *      flxr_user_last_seen( $id ). Action: flx_user_status_changed( $id, $active, $by ).
  *      get_users( array( 'flxr_any_status' => true, … ) ) lists inactive users too.
  *
+ * @flx-lazy authenticate, wp_authenticate_user, wp_is_application_passwords_available_for_user, allow_password_reset, pre_get_users, wp_login, flxapp_otp_login, flxa_profile_summary
+ * @flx-lazy-order 27
  * @package flx-roles
  */
 
 defined( 'ABSPATH' ) || exit;
 
-const FLXR_INACTIVE_KEY    = 'flx_inactive';    // Unix time it was made inactive; absent = active.
 const FLXR_INACTIVE_BY_KEY = 'flx_inactive_by'; // Who made it inactive.
 const FLXR_LAST_LOGIN_KEY  = 'flx_last_login';
-const FLXR_LAST_SEEN_KEY   = 'flx_last_seen';
-
-/** Is the account active? Unknown / 0 users count as active (nothing to block). */
-function flxr_user_active( $user_id ): bool {
-	$user_id = (int) $user_id;
-	return $user_id <= 0 || ! (int) get_user_meta( $user_id, FLXR_INACTIVE_KEY, true );
-}
 
 /** Unix time the account was made inactive, 0 when active. */
 function flxr_user_inactive_since( $user_id ): int {
@@ -148,36 +142,6 @@ add_filter(
 	999
 );
 
-/* Every request (cookie, application password, Flux App token, JWT …) ends up as nobody. */
-add_filter(
-	'determine_current_user',
-	static function ( $user_id ) {
-		return $user_id && ! flxr_user_active( (int) $user_id ) ? 0 : $user_id;
-	},
-	PHP_INT_MAX
-);
-
-/* Code that sets the user itself (MCP keys, scheduled tasks, signed links) finds no capability. */
-add_filter(
-	'user_has_cap',
-	static function ( $allcaps, $caps, $args, $user ) {
-		return $user instanceof WP_User && $user->ID && ! flxr_user_active( $user->ID ) ? array() : $allcaps;
-	},
-	PHP_INT_MAX,
-	4
-);
-add_filter(
-	'map_meta_cap',
-	static function ( $caps, $cap, $user_id ) {
-		if ( $user_id && ! flxr_user_active( (int) $user_id ) ) {
-			$caps[] = 'do_not_allow'; // Multisite super admins skip user_has_cap.
-		}
-		return $caps;
-	},
-	PHP_INT_MAX,
-	3
-);
-
 add_filter(
 	'wp_is_application_passwords_available_for_user',
 	static function ( $available, $user ) {
@@ -241,23 +205,6 @@ add_action(
 	'flxapp_otp_login',
 	static function ( $user_id ) {
 		update_user_meta( (int) $user_id, FLXR_LAST_LOGIN_KEY, time() );
-	}
-);
-
-/* Last seen: written at the end of a request by a signed-in user, at most every 5 minutes. */
-add_action(
-	'shutdown',
-	static function () {
-		if ( ! did_action( 'set_current_user' ) ) {
-			return;
-		}
-		$id = get_current_user_id();
-		if ( ! $id || wp_doing_cron() || ( defined( 'WP_CLI' ) && WP_CLI ) ) {
-			return;
-		}
-		if ( time() - (int) get_user_meta( $id, FLXR_LAST_SEEN_KEY, true ) > 5 * MINUTE_IN_SECONDS ) {
-			update_user_meta( $id, FLXR_LAST_SEEN_KEY, time() );
-		}
 	}
 );
 

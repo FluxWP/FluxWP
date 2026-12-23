@@ -3,6 +3,7 @@
  * Flux AI & MCP sunucusuna araçlar (flxseo_mcp_tools). Yapay zekâ e-posta kayıtlarını görür, şablonları ve ayarları yönetir.
  * Gizli değerler (SMTP şifresi, API anahtarları) okunmaz ve yazılmaz.
  *
+ * @flx-lazy flx_system_checks_versions, flxseo_mcp_tools
  * @package flx-mail
  */
 

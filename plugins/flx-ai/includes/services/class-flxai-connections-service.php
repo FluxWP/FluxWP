@@ -10,6 +10,10 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/helpers.php';
+require_once dirname( __DIR__ ) . '/mcp-client.php';
+require_once dirname( __DIR__ ) . '/registry.php';
+
 final class FLXAI_Connections_Service {
 
 	public const CACHE_TAG = 'flx-ai:connections';

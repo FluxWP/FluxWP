@@ -2,13 +2,15 @@
 /**
  * Ortak sistem kontrolü satırları (flx_system_checks) ve yapay zekânın MCP ile uygulayabileceği düzeltmeler (flx_system_fixes).
  *
+ * @flx-lazy flx_system_checks, flx_system_fixes
+ * @flx-lazy-order 46
  * @package flx-mail
  */
 
 defined( 'ABSPATH' ) || exit;
 
 /** Sistem kontrolü Flux Speed'ta mı. Öyleyse bu paketin ekranı gizlenir. */
-function flxi_system_moved() {
+function flxi_system_moved__lazy() {
 	return function_exists( 'flxp_system_checks_url' );
 }
 

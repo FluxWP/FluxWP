@@ -8,6 +8,7 @@
  * Dua adları / serbest metinden dua anahtarı eklentiden gelir: `flxc_bot_dua_choices` (anahtar => ad),
  * `flxc_bot_dua_match` (metin → anahtar).
  *
+ * @flx-lazy
  * @package flx-chat
  */
 
@@ -294,7 +295,7 @@ function flxc_bulk_image_load( array $m ) {
 }
 
 /** staff_bulk aracı. */
-function flxc_bulk_tool( array $id, array $a, $chat, array &$state, array &$ctx, $sandbox, $save ) {
+function flxc_bulk_tool__lazy( array $id, array $a, $chat, array &$state, array &$ctx, $sandbox, $save ) {
 	if ( ! function_exists( 'flxc_sq_xlsx' ) ) {
 		return array( 'ok' => false, 'error' => 'Excel desteği yok.' );
 	}
@@ -409,7 +410,7 @@ function flxc_bulk_tool( array $id, array $a, $chat, array &$state, array &$ctx,
  * staff_create_donation içinde: bulk=true (ya da son önizleme toplu ise) adet, isimler ve satır duaları dosyadan.
  * Elle verilen row_duas (edit_dua) dosyanın üstüne yazılır.
  */
-function flxc_bulk_apply( array $a, array $state ) {
+function flxc_bulk_apply__lazy( array $a, array $state ) {
 	$sp   = (array) ( $state['staff_preview'] ?? array() );
 	$rows = (array) ( $state['bulk']['rows'] ?? array() );
 	if ( ! $rows ) {

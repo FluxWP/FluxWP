@@ -14,9 +14,16 @@
  *
  * Kayıtlı bağışçı kendi numarasını kanıtlar: GET/POST/DELETE /flxapp/v1/me/phone.
  * Kod yalnız o telefona gider (WhatsApp ya da flxapp_otp_send). E-postaya düşmez.
+ *
+ * @flx-lazy rest_api_init
+ * @flx-lazy-order 8
  */
 
 defined( 'ABSPATH' ) || exit;
+
+require_once __DIR__ . '/oauth.php';
+require_once __DIR__ . '/rest.php';
+require_once __DIR__ . '/settings.php';
 
 const FLXAPP_OTP_TTL   = 600;
 const FLXAPP_OTP_TRIES = 5;

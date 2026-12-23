@@ -14,6 +14,8 @@
  *
  * Filtre `flxk_google_cards` kartları değiştirir ya da yenilerini ekler.
  *
+ * @flx-lazy admin_notices, admin_post_flxk_google_dismiss, admin_post_flxk_google_install
+ * @flx-lazy-order 22
  * @package flx-setup
  */
 

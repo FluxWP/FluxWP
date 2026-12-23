@@ -3,6 +3,9 @@
  * Flux Donate bağışçı ekranları (`flxb-donations`): Bağışlarım, bağış detayı, Sertifikalarım. §13 öncelik 1 (M).
  * Uçlar Flux Donate'in `flxb/v1/me*` uçlarıdır; bu dosya yalnız arayüzü tanımlar. Flux Donate aynı kimlikle kendi
  * manifestini kaydederse bu kayıt geri çekilir (sahiplik pakete geçer).
+ *
+ * @flx-lazy flxapp_manifest
+ * @flx-lazy-order 19
  */
 
 defined( 'ABSPATH' ) || exit;

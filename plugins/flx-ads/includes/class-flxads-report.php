@@ -9,6 +9,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once __DIR__ . '/helpers.php';
+
 final class FLXADS_Report {
 
 	/** Gruplama boyutları. */

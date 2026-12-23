@@ -23,10 +23,6 @@ class FLXB_Mail {
 
 	const GROUP = 'Flux Donate';
 
-	public static function init() {
-		add_filter( 'flxi_email_types', array( __CLASS__, 'register' ) );
-	}
-
 	/** True when Flux Mail sends the e-mails. */
 	public static function iletisim() {
 		return function_exists( 'flxi_send_email' ) && (bool) apply_filters( 'flxb_use_iletisim', true );

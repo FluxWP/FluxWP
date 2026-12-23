@@ -12,6 +12,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once __DIR__ . '/helpers.php';
+
 final class FLXADS_Manager {
 
 	const CACHE   = 10 * MINUTE_IN_SECONDS;

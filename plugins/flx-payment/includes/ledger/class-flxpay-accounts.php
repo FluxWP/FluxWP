@@ -26,16 +26,6 @@ final class FLXPAY_Accounts {
 	/** @var bool Set while an account writes the user meta, so the meta hook does not echo it back. */
 	private static $mirroring = false;
 
-	public static function init() {
-		add_action( 'added_user_meta', array( __CLASS__, 'on_user_meta' ), 10, 3 );
-		add_action( 'updated_user_meta', array( __CLASS__, 'on_user_meta' ), 10, 3 );
-		add_action( 'deleted_user_meta', array( __CLASS__, 'on_user_meta' ), 10, 3 );
-		foreach ( array( 'woocommerce_bacs_accounts', 'flxpos_accounts', 'woocommerce_flxb_havale_settings' ) as $opt ) {
-			add_action( 'update_option_' . $opt, array( __CLASS__, 'sync_sources_later' ) );
-			add_action( 'add_option_' . $opt, array( __CLASS__, 'sync_sources_later' ) );
-		}
-	}
-
 	public static function table() {
 		return $GLOBALS['wpdb']->prefix . 'flx_accounts';
 	}

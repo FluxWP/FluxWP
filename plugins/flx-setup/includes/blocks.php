@@ -11,12 +11,14 @@
  *      { "name": "core/group", "attrs": {...}, "html": "<div class=\"wp-block-group\">{{inner}}</div>", "inner": [ ... ] }
  *      { "name": "core/template-part", "attrs": { "slug": "header" } }   (dinamik blok, html yok)
  * Metinlerdeki yer tutucular ({profile.name}, {url:@page:iletisim} …) uygulamada çözülür.
+ *
+ * @flx-lazy
  */
 
 defined( 'ABSPATH' ) || exit;
 
 /** Gövdeyi markup'a çevirir. */
-function flxk_body_to_markup( $body ) {
+function flxk_body_to_markup__lazy( $body ) {
 	if ( is_string( $body ) ) {
 		return $body;
 	}
@@ -77,7 +79,7 @@ function flxk_node_to_block( $node ) {
  *
  * @return string[] uyarılar
  */
-function flxk_check_markup( $markup ) {
+function flxk_check_markup__lazy( $markup ) {
 	$warn = array();
 	if ( substr_count( $markup, '<!-- wp:' ) < substr_count( $markup, '<!-- /wp:' ) ) {
 		$warn[] = __( 'More closing comments than opening ones.', 'flx-setup' );

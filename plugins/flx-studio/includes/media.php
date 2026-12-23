@@ -2,9 +2,13 @@
 /**
  * Dosyalar: referans yükleme, küçük resimler, Flux AI'ye referans verme, medya kitaplığına aktarma.
  * Üretilen dosyalar Flux AI'nin klasöründe (uploads/flxai-media) kalır; Stüdyo yalnız küçük resim üretir.
+ *
+ * @flx-lazy
  */
 
 defined( 'ABSPATH' ) || exit;
+
+require_once __DIR__ . '/store.php';
 
 const FLXST_IMAGE_MIMES = array( 'image/png', 'image/jpeg', 'image/webp', 'image/gif' );
 const FLXST_MEDIA_MIMES = array( 'image/png', 'image/jpeg', 'image/webp', 'image/gif', 'video/mp4', 'video/webm', 'video/quicktime', 'audio/mpeg', 'audio/wav', 'audio/mp4', 'audio/x-m4a' );

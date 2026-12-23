@@ -4,6 +4,7 @@
  * GraphQL's screen shell. This package is new and GraphQL-only, so there is no classic page; without the
  * bundle or Flux GraphQL a short notice is shown.
  *
+ * @flx-lazy admin_menu
  * @package FLX_Headless
  */
 
@@ -12,11 +13,6 @@ defined( 'ABSPATH' ) || exit;
 final class FLXHL_Admin {
 
 	public const CAP = 'manage_options';
-
-	public static function init(): void {
-		add_action( 'admin_menu', array( self::class, 'menu' ) );
-		add_action( 'admin_menu', array( self::class, 'screen' ), 20 );
-	}
 
 	public static function menu(): void {
 		add_menu_page( __( 'Headless', 'flx-headless' ), __( 'Headless', 'flx-headless' ), self::CAP, 'flx-headless', array( self::class, 'render' ), 'dashicons-admin-site-alt3', 82 );
@@ -68,4 +64,5 @@ final class FLXHL_Admin {
 	}
 }
 
-FLXHL_Admin::init();
+add_action( 'admin_menu', array( 'FLXHL_Admin', 'menu' ) );
+add_action( 'admin_menu', array( 'FLXHL_Admin', 'screen' ), 20 );

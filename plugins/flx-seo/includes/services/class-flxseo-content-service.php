@@ -8,6 +8,10 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/head.php';
+require_once dirname( __DIR__ ) . '/mcp.php';
+require_once __DIR__ . '/class-flxseo-audit-service.php';
+
 final class FLXSEO_Content_Service {
 
 	public static function cache_tag( int $post_id ): string {

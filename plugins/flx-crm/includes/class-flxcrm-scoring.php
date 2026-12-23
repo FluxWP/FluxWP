@@ -20,11 +20,6 @@ defined( 'ABSPATH' ) || exit;
 
 final class FLXCRM_Scoring {
 
-	public static function init() {
-		add_action( 'flxcrm_daily', array( __CLASS__, 'run' ) );
-		add_action( 'flxcrm_score_resume', array( __CLASS__, 'run' ) );
-	}
-
 	/** Kişinin kendi ritmine göre kayıp riski (0–100). */
 	public static function churn( $recency_days, $avg_gap_days ) {
 		$gap = $avg_gap_days > 0 ? (float) $avg_gap_days : 365.0;

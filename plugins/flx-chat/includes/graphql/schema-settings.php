@@ -12,6 +12,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/bot-agent.php';
+
 /**
  * What each plain setting does (keys of FLXC_Settings_Service::defs()).
  *

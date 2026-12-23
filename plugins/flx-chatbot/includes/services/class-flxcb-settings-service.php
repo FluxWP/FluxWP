@@ -8,6 +8,13 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/bot.php';
+require_once dirname( __DIR__ ) . '/flux-chat.php';
+require_once dirname( __DIR__ ) . '/front.php';
+require_once dirname( __DIR__ ) . '/hours.php';
+require_once dirname( __DIR__ ) . '/knowledge.php';
+require_once dirname( __DIR__ ) . '/settings.php';
+
 final class FLXCB_Settings_Service {
 
 	/**

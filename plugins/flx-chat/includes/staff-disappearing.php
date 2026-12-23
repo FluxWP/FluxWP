@@ -9,10 +9,19 @@
  * Sağlayıcı: /chat/updateDisappearing/{instance} (Flux WhatsApp API 0.2.0+, GOWA köprüsü wa-bridge 0.6.0+); Evolution ve OpenWA'da birebir sohbet için uç
  * yok, desteklemeyen bağlantı bir gün denenmez.
  *
+ * @flx-lazy flxc_message_received, flxc_wa_ephemeral
+ * @flx-lazy-order 53
  * @package flx-chat
  */
 
 defined( 'ABSPATH' ) || exit;
+
+require_once __DIR__ . '/bot.php';
+require_once __DIR__ . '/connections.php';
+require_once __DIR__ . '/evolution.php';
+require_once __DIR__ . '/rest.php';
+require_once __DIR__ . '/staff.php';
+require_once __DIR__ . '/store.php';
 
 add_action( 'flxc_message_received', 'flxc_eph_on_message', 30, 2 );
 add_action( 'flxc_wa_ephemeral', 'flxc_eph_on_setting', 10, 4 );

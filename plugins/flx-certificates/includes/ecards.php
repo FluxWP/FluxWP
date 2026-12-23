@@ -1,4 +1,7 @@
 <?php
+/**
+ * @flx-lazy admin_post_flxs_ecards_zip
+ */
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -213,7 +216,7 @@ function flxs_fonzip_imported() {
  * Eksik tasarımları ekler; $fix_old ile 1.4.1'in indirdiği (filigranlı, tek alanlı) şablonları
  * temiz görsel ve doğru alanlarla günceller. Döner: [eklenen, güncellenen].
  */
-function flxs_ecards_sync( $add_missing = true, $fix_old = true ) {
+function flxs_ecards_sync__lazy( $add_missing = true, $fix_old = true ) {
 	global $wpdb;
 	if ( ! flxs_ecards_available() ) {
 		return array( 0, 0 );

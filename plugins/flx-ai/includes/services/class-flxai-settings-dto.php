@@ -8,6 +8,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/helpers.php';
+
 /** The model one plugin uses (empty = the default model). */
 final class FLXAI_Source_Model {
 

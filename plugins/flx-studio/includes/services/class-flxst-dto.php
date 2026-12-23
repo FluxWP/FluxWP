@@ -8,6 +8,9 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/stats.php';
+require_once dirname( __DIR__ ) . '/store.php';
+
 /**
  * Small typed readers for WordPress' mixed values (the same as the Flux GraphQL helpers, which may
  * not be installed: the service also runs REST without them).

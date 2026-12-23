@@ -7,6 +7,13 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/api.php';
+require_once dirname( __DIR__ ) . '/layout.php';
+require_once dirname( __DIR__ ) . '/mailer.php';
+require_once dirname( __DIR__ ) . '/mcp.php';
+require_once dirname( __DIR__ ) . '/pdf.php';
+require_once dirname( __DIR__ ) . '/templates.php';
+
 /**
  * Preview and test email.
  */

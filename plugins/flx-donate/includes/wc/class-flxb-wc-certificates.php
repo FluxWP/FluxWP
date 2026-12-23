@@ -19,6 +19,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once dirname( __DIR__ ) . '/class-flxb-partners.php';
+
 final class FLXB_WC_Certificates {
 
 	public static function init() {

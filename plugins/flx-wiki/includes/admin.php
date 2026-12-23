@@ -9,20 +9,6 @@ defined( 'ABSPATH' ) || exit;
 
 final class FLXWK_Admin {
 
-	public static function init() {
-		add_action( 'admin_menu', array( __CLASS__, 'menu' ) );
-		add_action( 'admin_menu', array( __CLASS__, 'register_screen' ), 20 );
-		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'assets' ) );
-		add_action( 'admin_head', array( __CLASS__, 'menu_logo' ) );
-		add_action( 'edit_form_after_title', array( __CLASS__, 'editor' ) );
-		add_filter( 'wp_insert_post_data', array( __CLASS__, 'insert_data' ), 10, 2 );
-		add_action( 'save_post_' . FLXWK_PT, array( __CLASS__, 'save_meta' ), 5, 2 );
-		add_filter( 'post_row_actions', array( __CLASS__, 'row_actions' ), 10, 2 );
-		add_filter( 'page_row_actions', array( __CLASS__, 'row_actions' ), 10, 2 );
-		add_action( FLXWK_TAX . '_edit_form_fields', array( __CLASS__, 'term_order_field' ) );
-		add_action( 'edited_' . FLXWK_TAX, array( __CLASS__, 'term_order_save' ) );
-	}
-
 	public static function menu() {
 		$hook = add_submenu_page( 'edit.php?post_type=' . FLXWK_PT, __( 'Wiki settings', 'flx-wiki' ), __( 'Settings', 'flx-wiki' ), 'manage_options', 'flx-wiki', array( __CLASS__, 'render' ) );
 		if ( $hook ) {
@@ -292,7 +278,17 @@ final class FLXWK_Admin {
 	}
 }
 
-FLXWK_Admin::init();
+add_action( 'admin_menu', array( 'FLXWK_Admin', 'menu' ) );
+add_action( 'admin_menu', array( 'FLXWK_Admin', 'register_screen' ), 20 );
+add_action( 'admin_enqueue_scripts', array( 'FLXWK_Admin', 'assets' ) );
+add_action( 'admin_head', array( 'FLXWK_Admin', 'menu_logo' ) );
+add_action( 'edit_form_after_title', array( 'FLXWK_Admin', 'editor' ) );
+add_filter( 'wp_insert_post_data', array( 'FLXWK_Admin', 'insert_data' ), 10, 2 );
+add_action( 'save_post_' . FLXWK_PT, array( 'FLXWK_Admin', 'save_meta' ), 5, 2 );
+add_filter( 'post_row_actions', array( 'FLXWK_Admin', 'row_actions' ), 10, 2 );
+add_filter( 'page_row_actions', array( 'FLXWK_Admin', 'row_actions' ), 10, 2 );
+add_action( FLXWK_TAX . '_edit_form_fields', array( 'FLXWK_Admin', 'term_order_field' ) );
+add_action( 'edited_' . FLXWK_TAX, array( 'FLXWK_Admin', 'term_order_save' ) );
 
 /* Sol menüde renkli Flux Wiki logosu (diğer FluxWP paketleri gibi). Flux Admin varsa ortak logo setinden, yoksa paketteki assets/icon.svg. */
 add_filter(

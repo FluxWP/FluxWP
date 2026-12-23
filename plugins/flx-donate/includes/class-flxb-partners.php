@@ -15,6 +15,7 @@
  * Agreements are dated, so a later change leaves past months as they were. Without one the gift price
  * counts, as before. An organization can name its lead and its accountant (meta lead_user, accounting_user).
  *
+ * @flx-lazy flxr_orgs, flxr_org_create
  * @package FLX_Bagis
  */
 
@@ -657,7 +658,7 @@ final class FLXB_Partners {
 }
 
 /** Lower-case ASCII form of a Turkish name for matching (Çağlayan → caglayan). */
-function flxb_fold( $s ) {
+function flxb_fold__lazy( $s ) {
 	$s = mb_strtolower( trim( (string) $s ), 'UTF-8' );
 	$s = strtr( $s, array( 'ç' => 'c', 'ğ' => 'g', 'ı' => 'i', 'i̇' => 'i', 'ö' => 'o', 'ş' => 's', 'ü' => 'u', 'â' => 'a', 'î' => 'i', 'û' => 'u' ) );
 	return trim( preg_replace( '/[^a-z0-9]+/', ' ', remove_accents( $s ) ) );

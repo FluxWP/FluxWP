@@ -16,6 +16,7 @@
  *   rest_error (isteğe bağlı) callable( $message ): REST hata yanıtı (WP_REST_Response|WP_Error). Yoksa 403 WP_Error.
  *   users      Giriş yapmış kullanıcıya da sorulsun mu ("Giriş yapanlara sorma" ayarına bakmaz). Giriş/kayıt formları için false anlamsızdır.
  *
+ * @flx-lazy
  * @package FLX_Recaptcha
  */
 
@@ -24,7 +25,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * @return array<string,array<string,mixed>> Context key → definition (see the field list above).
  */
-function flxrc_contexts() {
+function flxrc_contexts__lazy() {
 	static $list = null;
 	if ( null !== $list && did_action( 'init' ) ) {
 		return $list;
@@ -157,7 +158,7 @@ function flxrc_groups() {
  * @param string $ctx Context key.
  * @return bool
  */
-function flxrc_context_on( $ctx ) {
+function flxrc_context_on__lazy( $ctx ) {
 	$all = flxrc_contexts();
 	if ( ! isset( $all[ $ctx ] ) ) {
 		return false;
@@ -170,7 +171,7 @@ function flxrc_context_on( $ctx ) {
  * Bu istekte bu form korunuyor mu: genel koruma açık, form açık, form sahibi kurulu, IP izin listesinde değil,
  * giriş yapan kullanıcı muafsa kullanıcı giriş yapmamış. Filtre: flx_captcha_required.
  */
-function flxrc_required( $ctx ) {
+function flxrc_required__lazy( $ctx ) {
 	$all = flxrc_contexts();
 	$on  = flxrc_active() && isset( $all[ $ctx ] ) && ! empty( $all[ $ctx ]['available'] ) && flxrc_context_on( $ctx ) && ! flxrc_ip_allowed();
 	if ( $on && is_user_logged_in() && flxrc_settings( 'skip_logged_in' ) && empty( $all[ $ctx ]['users'] ) ) {

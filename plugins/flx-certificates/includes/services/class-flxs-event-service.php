@@ -8,6 +8,11 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/events-crm.php';
+require_once dirname( __DIR__ ) . '/events.php';
+require_once dirname( __DIR__ ) . '/log.php';
+require_once dirname( __DIR__ ) . '/site.php';
+
 /**
  * Events and their site section.
  *

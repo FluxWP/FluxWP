@@ -9,6 +9,8 @@
  *         if ( function_exists( 'flxk_graphql_notice' ) ) { flxk_graphql_notice( __( 'Flux Tasks', 'flx-tasks' ) ); }
  *     }
  *
+ * @flx-lazy flx_system_checks, admin_notices
+ * @flx-lazy-order 15
  * @package FLX_Setup
  */
 
@@ -114,7 +116,7 @@ function flxk_graphql_action( array $st ) {
  *
  * @param string $package Package name shown to the user.
  */
-function flxk_graphql_notice( $package ) {
+function flxk_graphql_notice__lazy( $package ) {
 	$st = flxk_graphql_state();
 	if ( 'ok' === $st['state'] ) {
 		return;

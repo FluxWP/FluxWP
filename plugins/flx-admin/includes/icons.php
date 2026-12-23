@@ -1,4 +1,7 @@
 <?php
+/**
+ * @flx-lazy
+ */
 defined( 'ABSPATH' ) || exit;
 
 /** Çizgi simgeler (24×24, stroke currentColor). */
@@ -59,14 +62,14 @@ function flxa_icon_paths() {
 	);
 }
 
-function flxa_icon( $key, $size = 20, $extra = '' ) {
+function flxa_icon__lazy( $key, $size = 20, $extra = '' ) {
 	$p = flxa_icon_paths();
 	$d = $p[ $key ] ?? $p['dot'];
 	return '<svg class="flxa-ico" aria-hidden="true" focusable="false" width="' . (int) $size . '" height="' . (int) $size . '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"' . $extra . '>' . $d . '</svg>';
 }
 
 /** CSS mask için data URI. */
-function flxa_icon_data_uri( $key ) {
+function flxa_icon_data_uri__lazy( $key ) {
 	$p = flxa_icon_paths();
 	$d = $p[ $key ] ?? $p['dot'];
 	$s = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' . str_replace( 'currentColor', '#000', $d ) . '</svg>';
@@ -113,19 +116,19 @@ function flxa_menu_icon_map() {
 	);
 }
 
-function flxa_icon_for_slug( $slug ) {
+function flxa_icon_for_slug__lazy( $slug ) {
 	$m = flxa_menu_icon_map();
 	return $m[ $slug ] ?? '';
 }
 
 /** Bu menü öğesi bir FluxWP paketine mi ait (renkli logosu korunur). */
-function flxa_is_flx_slug( $slug ) {
+function flxa_is_flx_slug__lazy( $slug ) {
 	return in_array( $slug, array( 'flxb-dashboard', 'flx-chat', 'flx-tasks', 'flxs', 'Emsfb', 'flxi', 'flxseo', 'flx-backup', 'flx-wc-bagis' ), true )
 		|| 0 === strpos( $slug, 'flx-' ) || 0 === strpos( $slug, 'flx_' );
 }
 
 /** FluxWP paketlerinin menü kısa adı → ortak renkli logo (assets/logos/). Filtre `flxa_menu_logos`. */
-function flxa_logo_for_slug( $slug ) {
+function flxa_logo_for_slug__lazy( $slug ) {
 	$m = (array) apply_filters(
 		'flxa_menu_logos',
 		array(
@@ -157,13 +160,13 @@ function flxa_logo_for_slug( $slug ) {
  * Paket logosu stili: `gradient` (varsayılan) ya da `pastel`. Ayarlar › Yönetim teması › Görünüm.
  * FluxWP Panel ve Flux App de buna bakar. Filtre `flx_logo_style`.
  */
-function flxa_logo_style() {
+function flxa_logo_style__lazy() {
 	$v = (string) apply_filters( 'flx_logo_style', (string) flxa_setting( 'logo_style' ) );
 	return 'pastel' === $v ? 'pastel' : 'gradient';
 }
 
 /** assets/logos/ içindeki bir logonun adresi, seçili stile göre (pastel/ alt klasörü). Dosya yoksa `flxa_package_logo_url` filtresi. */
-function flxa_logo_file_url( $file ) {
+function flxa_logo_file_url__lazy( $file ) {
 	$file = sanitize_file_name( (string) $file );
 	if ( '' === $file ) {
 		return '';
@@ -183,7 +186,7 @@ function flxa_logo_file_url( $file ) {
 /** Keep small bundled logos in the first paint, even when the browser cache is cold.
  *  A third-party logo still uses its own URL. Never read a path supplied by a URL filter.
  */
-function flxa_menu_logo_src( string $file ): string {
+function flxa_menu_logo_src__lazy( string $file ): string {
 	if ( preg_match( '/^flx-[a-z0-9-]+\.svg$/D', $file ) ) {
 		$base = FLXA_DIR . 'assets/logos/';
 		$path = $base . $file;
@@ -202,12 +205,12 @@ function flxa_menu_logo_src( string $file ): string {
 }
 
 /** Menü simgesi yok mu (boş, WordPress'in varsayılan dişlisi, 'none' / 'div' yer tutucusu). 'none' kendi CSS'iyle çizilebildiği için JS ayrıca bakar. */
-function flxa_menu_icon_missing( $img ) {
+function flxa_menu_icon_missing__lazy( $img ) {
 	return '' === $img || 'dashicons-admin-generic' === $img;
 }
 
 /** Simgesiz eklentiler için addan / kısa addan çizgi simge tahmini. */
-function flxa_guess_icon( $slug, $label ) {
+function flxa_guess_icon__lazy( $slug, $label ) {
 	$h = strtolower( remove_accents( $slug . ' ' . $label ) );
 	$rules = array(
 		'search'   => array( 'seo', 'yoast', 'rank', 'search', 'arama' ),
@@ -237,7 +240,7 @@ function flxa_guess_icon( $slug, $label ) {
 }
 
 /** Ad baş harfi (Türkçe büyük harf). */
-function flxa_initial( $label ) {
+function flxa_initial__lazy( $label ) {
 	$l = trim( wp_strip_all_tags( (string) $label ) );
 	if ( '' === $l ) {
 		return '•';

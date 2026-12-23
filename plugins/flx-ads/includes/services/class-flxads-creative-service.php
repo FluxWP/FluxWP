@@ -1,4 +1,7 @@
 <?php
+
+require_once dirname( __DIR__ ) . '/helpers.php';
+
 /**
  * Flux Ads: audiences, the Studio (AI campaign drafts) and the season plan. GraphQL and
  * Flux AI use the same legacy classes (FLXADS_Audiences, FLXADS_Studio, FLXADS_Planner); this service gives

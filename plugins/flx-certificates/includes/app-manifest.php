@@ -3,33 +3,13 @@
  * Flux PDF & Certificates uygulama manifesti. Yalnız Flux App etkinken kaydolur.
  * Şablon ve yeni sertifika (PDF önizleme) web görünümünde kalır.
  *
+ * @flx-lazy
  * @package FLX_Certificates
  */
 
 defined( 'ABSPATH' ) || exit;
 
-add_action(
-	'plugins_loaded',
-	function () {
-		if ( ! defined( 'FLXAPP_VERSION' ) ) {
-			return;
-		}
-		add_filter( 'flxapp_manifest', 'flxs_app_manifest', 10, 2 );
-	},
-	20
-);
-
-/**
- * @param array   $m
- * @param WP_User $user
- */
-function flxs_app_manifest( $m, $user ) {
-	unset( $user );
-	$m['flxs'] = flxs_app_manifest_def();
-	return $m;
-}
-
-function flxs_app_manifest_def() {
+function flxs_app_manifest_def__lazy() {
 	$page = array( 'mode' => 'page', 'param' => 'page', 'size_param' => 'per_page', 'size' => 25, 'items' => 'items', 'total' => 'total', 'pages' => 'pages' );
 	$tone = array(
 		array( 'text' => '{{status_label}}', 'tone' => 'ok', 'when' => array( 'path' => 'status', 'op' => 'eq', 'value' => 'active' ) ),

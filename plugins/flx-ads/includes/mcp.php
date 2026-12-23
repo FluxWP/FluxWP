@@ -3,10 +3,14 @@
  * Flux Ads: Flux AI sohbeti ve MCP istemcileri (Claude vb.) için salt okunur araçlar (`flx_mcp_tools`).
  * Gizli anahtarlar ve kişisel veri (e-posta, telefon) hiçbir araçta dönmez.
  *
+ * @flx-lazy flx_mcp_tools
+ * @flx-lazy-order 4
  * @package FLX_Ads
  */
 
 defined( 'ABSPATH' ) || exit;
+
+require_once __DIR__ . '/helpers.php';
 
 add_filter(
 	'flx_mcp_tools',

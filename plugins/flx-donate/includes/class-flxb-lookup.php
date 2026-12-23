@@ -36,18 +36,6 @@ final class FLXB_Lookup {
 	const TRIES   = 5;    // wrong codes before the code is dropped
 	const SESSION = 1800; // signed-in lookup: 30 minutes
 
-	public static function init() {
-		add_shortcode( 'flx_bagislarim', array( __CLASS__, 'shortcode' ) );
-		add_shortcode( 'flx_my_donations', array( __CLASS__, 'shortcode' ) );
-		add_action( 'rest_api_init', array( __CLASS__, 'routes' ) );
-		add_filter( 'flxb_email_types', array( __CLASS__, 'email_type' ) );
-		add_filter( 'flxb_settings_tabs', array( __CLASS__, 'tab' ) );
-		add_action( 'flxb_settings_tab_lookup', array( __CLASS__, 'render_tab' ) );
-		add_action( 'admin_post_flxb_lookup_save', array( __CLASS__, 'save' ) );
-		add_filter( 'flx_system_checks', array( __CLASS__, 'checks' ) );
-		add_filter( 'rest_post_dispatch', array( __CLASS__, 'no_cache' ), 10, 3 );
-	}
-
 	/* ---------- Settings ---------- */
 
 	public static function settings() {

@@ -13,6 +13,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once __DIR__ . '/helpers.php';
+
 final class FLXPOS_Stripe {
 
 	const JS = 'https://js.stripe.com/v3/';

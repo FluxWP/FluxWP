@@ -7,6 +7,8 @@
  * asistan kaydından oluşur. Mesajlar hiçbir durumda CRM'e kopyalanmaz: kişi kartı mesajları Flux Chat'ten okur.
  * Anahtarı okuyan: Flux Chat (flxc_conn_crm_import) ve Flux CRM Chat kaynağı.
  *
+ * @flx-lazy flxi_connection_types
+ * @flx-lazy-order 26
  * @package flx-mail
  */
 
@@ -38,7 +40,7 @@ add_filter(
 );
 
 /** Bu WhatsApp bağlantısı sohbet kişilerini CRM'e aktarıyor mu? */
-function flxi_wa_crm_import( $conn_id ) {
+function flxi_wa_crm_import__lazy( $conn_id ) {
 	$c = flxi_get_connection( (int) $conn_id );
 	return $c && 'whatsapp' === $c['channel'] && ! empty( $c['config']['crm_import'] );
 }

@@ -2,11 +2,13 @@
 /**
  * Veri katmanı: projeler, klasörler, listeler, görünümler, görevler, alanlar, etiketler, yorumlar.
  * REST, MCP ve yapay zekâ araçları aynı fonksiyonları kullanır; yetki kontrolü çağıran tarafta yapılır.
+ *
+ * @flx-lazy
  */
 
 defined( 'ABSPATH' ) || exit;
 
-function flxg_ids_in( array $ids ) {
+function flxg_ids_in__lazy( array $ids ) {
 	$ids = array_values( array_unique( array_filter( array_map( 'intval', $ids ) ) ) );
 	return $ids ? implode( ',', $ids ) : '0';
 }
@@ -37,7 +39,7 @@ function flxg_clean_depth( $v ) {
 	return $v < 1 ? 3 : min( 10, $v );
 }
 
-function flxg_all_spaces( $refresh = false ) {
+function flxg_all_spaces__lazy( $refresh = false ) {
 	static $cache = null;
 	if ( null === $cache || $refresh ) {
 		global $wpdb;
@@ -49,12 +51,12 @@ function flxg_all_spaces( $refresh = false ) {
 	return $cache;
 }
 
-function flxg_get_space( $id ) {
+function flxg_get_space__lazy( $id ) {
 	$all = flxg_all_spaces();
 	return $all[ (int) $id ] ?? null;
 }
 
-function flxg_create_space( array $d, $uid ) {
+function flxg_create_space__lazy( array $d, $uid ) {
 	global $wpdb;
 	$now = flxg_now();
 	$max = (float) $wpdb->get_var( 'SELECT MAX(position) FROM ' . flxg_table( 'spaces' ) ); // phpcs:ignore
@@ -79,7 +81,7 @@ function flxg_create_space( array $d, $uid ) {
 	return $id;
 }
 
-function flxg_update_space( $id, array $d ) {
+function flxg_update_space__lazy( $id, array $d ) {
 	global $wpdb;
 	$set = array();
 	if ( isset( $d['name'] ) ) {
@@ -114,7 +116,7 @@ function flxg_update_space( $id, array $d ) {
 	return flxg_get_space( $id );
 }
 
-function flxg_delete_space( $id ) {
+function flxg_delete_space__lazy( $id ) {
 	global $wpdb;
 	foreach ( flxg_all_lists() as $l ) {
 		if ( (int) $l['space_id'] === (int) $id ) {
@@ -138,7 +140,7 @@ function flxg_delete_space( $id ) {
  * Klasörler
  * ====================================================================== */
 
-function flxg_all_folders( $refresh = false ) {
+function flxg_all_folders__lazy( $refresh = false ) {
 	static $cache = null;
 	if ( null === $cache || $refresh ) {
 		global $wpdb;
@@ -156,12 +158,12 @@ function flxg_all_folders( $refresh = false ) {
 	return $cache;
 }
 
-function flxg_get_folder( $id ) {
+function flxg_get_folder__lazy( $id ) {
 	$all = flxg_all_folders();
 	return $all[ (int) $id ] ?? null;
 }
 
-function flxg_create_folder( array $d ) {
+function flxg_create_folder__lazy( array $d ) {
 	global $wpdb;
 	$max = (float) $wpdb->get_var( $wpdb->prepare( 'SELECT MAX(position) FROM ' . flxg_table( 'folders' ) . ' WHERE space_id = %d', (int) $d['space_id'] ) ); // phpcs:ignore
 	$wpdb->insert(
@@ -178,7 +180,7 @@ function flxg_create_folder( array $d ) {
 	return (int) $wpdb->insert_id;
 }
 
-function flxg_update_folder( $id, array $d ) {
+function flxg_update_folder__lazy( $id, array $d ) {
 	global $wpdb;
 	$set = array();
 	if ( isset( $d['name'] ) ) {
@@ -195,7 +197,7 @@ function flxg_update_folder( $id, array $d ) {
 }
 
 /** Klasör silinince içindeki listeler silinmez, projenin köküne taşınır. */
-function flxg_delete_folder( $id ) {
+function flxg_delete_folder__lazy( $id ) {
 	global $wpdb;
 	$wpdb->update( flxg_table( 'lists' ), array( 'folder_id' => 0 ), array( 'folder_id' => (int) $id ) );
 	$wpdb->update( flxg_table( 'docs' ), array( 'folder_id' => 0 ), array( 'folder_id' => (int) $id ) );
@@ -247,7 +249,7 @@ function flxg_meeting_statuses() {
 	);
 }
 
-function flxg_all_lists( $refresh = false ) {
+function flxg_all_lists__lazy( $refresh = false ) {
 	static $cache = null;
 	if ( null === $cache || $refresh ) {
 		global $wpdb;
@@ -259,7 +261,7 @@ function flxg_all_lists( $refresh = false ) {
 	return $cache;
 }
 
-function flxg_get_list( $id ) {
+function flxg_get_list__lazy( $id ) {
 	$all = flxg_all_lists();
 	return $all[ (int) $id ] ?? null;
 }
@@ -301,7 +303,7 @@ function flxg_clean_statuses( $in ) {
 	return $out;
 }
 
-function flxg_create_list_row( array $d ) {
+function flxg_create_list_row__lazy( array $d ) {
 	global $wpdb;
 	$now  = flxg_now();
 	$max  = (float) $wpdb->get_var( $wpdb->prepare( 'SELECT MAX(position) FROM ' . flxg_table( 'lists' ) . ' WHERE space_id = %d', (int) $d['space_id'] ) ); // phpcs:ignore
@@ -335,7 +337,7 @@ function flxg_create_list_row( array $d ) {
 	return $id;
 }
 
-function flxg_update_list( $id, array $d ) {
+function flxg_update_list__lazy( $id, array $d ) {
 	global $wpdb;
 	$set  = array();
 	$list = flxg_get_list( $id );
@@ -387,7 +389,7 @@ function flxg_update_list( $id, array $d ) {
 	return flxg_get_list( $id );
 }
 
-function flxg_delete_list( $id ) {
+function flxg_delete_list__lazy( $id ) {
 	global $wpdb;
 	$ids = $wpdb->get_col( $wpdb->prepare( 'SELECT id FROM ' . flxg_table( 'tasks' ) . ' WHERE list_id = %d', (int) $id ) ); // phpcs:ignore
 	foreach ( $ids as $tid ) {
@@ -403,7 +405,7 @@ function flxg_delete_list( $id ) {
 	flxg_all_lists( true );
 }
 
-function flxg_status_info( $list, $key ) {
+function flxg_status_info__lazy( $list, $key ) {
 	foreach ( (array) ( $list['statuses'] ?? array() ) as $s ) {
 		if ( $s['key'] === $key ) {
 			return $s;
@@ -559,7 +561,7 @@ function flxg_view_row( $r ) {
 	);
 }
 
-function flxg_create_view( array $d ) {
+function flxg_create_view__lazy( array $d ) {
 	global $wpdb;
 	$type = in_array( $d['type'] ?? '', flxg_view_types(), true ) ? $d['type'] : 'list';
 	$pos  = $d['position'] ?? ( 1 + (float) $wpdb->get_var( $wpdb->prepare( 'SELECT MAX(position) FROM ' . flxg_table( 'views' ) . ' WHERE scope = %s AND scope_id = %d', $d['scope'], (int) $d['scope_id'] ) ) ); // phpcs:ignore
@@ -579,14 +581,14 @@ function flxg_create_view( array $d ) {
 	return (int) $wpdb->insert_id;
 }
 
-function flxg_get_view( $id ) {
+function flxg_get_view__lazy( $id ) {
 	global $wpdb;
 	$r = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . flxg_table( 'views' ) . ' WHERE id = %d', (int) $id ), ARRAY_A ); // phpcs:ignore
 	return $r ? flxg_view_row( $r ) : null;
 }
 
 /** Bir kapsamın görünümleri: paylaşılanlar + kullanıcının kişisel görünümleri. */
-function flxg_get_views( $scope, $scope_id, $uid ) {
+function flxg_get_views__lazy( $scope, $scope_id, $uid ) {
 	global $wpdb;
 	$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM ' . flxg_table( 'views' ) . ' WHERE scope = %s AND scope_id = %d AND (user_id = 0 OR user_id = %d) ORDER BY position, id', $scope, (int) $scope_id, (int) $uid ), ARRAY_A ); // phpcs:ignore
 	if ( ! $rows && in_array( $scope, array( 'space', 'home' ), true ) ) {
@@ -596,7 +598,7 @@ function flxg_get_views( $scope, $scope_id, $uid ) {
 	return array_map( 'flxg_view_row', (array) $rows );
 }
 
-function flxg_update_view( $id, array $d ) {
+function flxg_update_view__lazy( $id, array $d ) {
 	global $wpdb;
 	$v = flxg_get_view( $id );
 	if ( ! $v ) {
@@ -626,7 +628,7 @@ function flxg_update_view( $id, array $d ) {
 	return flxg_get_view( $id );
 }
 
-function flxg_delete_view( $id ) {
+function flxg_delete_view__lazy( $id ) {
 	global $wpdb;
 	$wpdb->delete( flxg_table( 'views' ), array( 'id' => (int) $id ) );
 }
@@ -646,14 +648,14 @@ function flxg_field_row( $r ) {
 	);
 }
 
-function flxg_get_fields( $list_ids ) {
+function flxg_get_fields__lazy( $list_ids ) {
 	global $wpdb;
 	$list_ids = (array) $list_ids;
 	$rows     = $wpdb->get_results( 'SELECT * FROM ' . flxg_table( 'fields' ) . ' WHERE list_id IN (' . flxg_ids_in( $list_ids ) . ') ORDER BY position, id', ARRAY_A ); // phpcs:ignore
 	return array_map( 'flxg_field_row', (array) $rows );
 }
 
-function flxg_get_field( $id ) {
+function flxg_get_field__lazy( $id ) {
 	global $wpdb;
 	$r = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . flxg_table( 'fields' ) . ' WHERE id = %d', (int) $id ), ARRAY_A ); // phpcs:ignore
 	return $r ? flxg_field_row( $r ) : null;
@@ -699,7 +701,7 @@ function flxg_clean_field_options( $type, $o ) {
 	return $out;
 }
 
-function flxg_create_field( $list_id, array $d ) {
+function flxg_create_field__lazy( $list_id, array $d ) {
 	global $wpdb;
 	$type = array_key_exists( $d['type'] ?? '', flxg_field_types() ) ? $d['type'] : 'text';
 	$max  = (float) $wpdb->get_var( $wpdb->prepare( 'SELECT MAX(position) FROM ' . flxg_table( 'fields' ) . ' WHERE list_id = %d', (int) $list_id ) ); // phpcs:ignore
@@ -717,7 +719,7 @@ function flxg_create_field( $list_id, array $d ) {
 	return (int) $wpdb->insert_id;
 }
 
-function flxg_update_field( $id, array $d ) {
+function flxg_update_field__lazy( $id, array $d ) {
 	global $wpdb;
 	$f = flxg_get_field( $id );
 	if ( ! $f ) {
@@ -739,7 +741,7 @@ function flxg_update_field( $id, array $d ) {
 	return flxg_get_field( $id );
 }
 
-function flxg_delete_field( $id ) {
+function flxg_delete_field__lazy( $id ) {
 	global $wpdb;
 	$files = $wpdb->get_col( $wpdb->prepare( 'SELECT id FROM ' . flxg_table( 'files' ) . ' WHERE field_id = %d', (int) $id ) ); // phpcs:ignore
 	foreach ( $files as $fid ) {
@@ -814,7 +816,7 @@ function flxg_field_out( $type, $raw ) {
  * Etiketler (proje bazlı)
  * ====================================================================== */
 
-function flxg_all_tags() {
+function flxg_all_tags__lazy() {
 	global $wpdb;
 	$out = array();
 	foreach ( (array) $wpdb->get_results( 'SELECT * FROM ' . flxg_table( 'tags' ) . ' ORDER BY name', ARRAY_A ) as $r ) { // phpcs:ignore
@@ -828,7 +830,7 @@ function flxg_all_tags() {
 	return $out;
 }
 
-function flxg_get_tag( $id ) {
+function flxg_get_tag__lazy( $id ) {
 	foreach ( flxg_all_tags() as $t ) {
 		if ( (int) $t['id'] === (int) $id ) {
 			return $t;
@@ -837,7 +839,7 @@ function flxg_get_tag( $id ) {
 	return null;
 }
 
-function flxg_create_tag( $space_id, $name, $color = '' ) {
+function flxg_create_tag__lazy( $space_id, $name, $color = '' ) {
 	global $wpdb;
 	$name = mb_substr( sanitize_text_field( $name ), 0, 80 );
 	if ( '' === $name ) {
@@ -859,7 +861,7 @@ function flxg_create_tag( $space_id, $name, $color = '' ) {
 	return (int) $wpdb->insert_id;
 }
 
-function flxg_update_tag( $id, array $d ) {
+function flxg_update_tag__lazy( $id, array $d ) {
 	global $wpdb;
 	$set = array();
 	if ( isset( $d['name'] ) ) {
@@ -874,7 +876,7 @@ function flxg_update_tag( $id, array $d ) {
 	return flxg_get_tag( $id );
 }
 
-function flxg_delete_tag( $id ) {
+function flxg_delete_tag__lazy( $id ) {
 	global $wpdb;
 	$wpdb->delete( flxg_table( 'task_tags' ), array( 'tag_id' => (int) $id ) );
 	$wpdb->delete( flxg_table( 'tags' ), array( 'id' => (int) $id ) );
@@ -884,7 +886,7 @@ function flxg_delete_tag( $id ) {
  * Görevler
  * ====================================================================== */
 
-function flxg_get_task_row( $id ) {
+function flxg_get_task_row__lazy( $id ) {
 	global $wpdb;
 	$r = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . flxg_table( 'tasks' ) . ' WHERE id = %d', (int) $id ), ARRAY_A ); // phpcs:ignore
 	return $r ? $r : null;
@@ -994,7 +996,7 @@ function flxg_format_tasks( array $rows, $with_desc = false ) {
  *                 tag (int[]), due_before, due_after, since (UTC mysql), parent (int|null), archived (bool), limit, offset, order,
  *                 exclude_kind (string[]), count (bool: yalnız sayı döner).
  */
-function flxg_query_tasks( array $a ) {
+function flxg_query_tasks__lazy( array $a ) {
 	global $wpdb;
 	$lists = array_map( 'intval', (array) ( $a['lists'] ?? array() ) );
 	if ( ! $lists ) {
@@ -1133,7 +1135,7 @@ function flxg_next_position( $list_id ) {
 	return 1024 + (float) $wpdb->get_var( $wpdb->prepare( 'SELECT MAX(position) FROM ' . flxg_table( 'tasks' ) . ' WHERE list_id = %d', (int) $list_id ) ); // phpcs:ignore
 }
 
-function flxg_create_task_row( array $d ) {
+function flxg_create_task_row__lazy( array $d ) {
 	global $wpdb;
 	$list = flxg_get_list( (int) $d['list_id'] );
 	if ( ! $list ) {
@@ -1239,7 +1241,7 @@ function flxg_check_parent( $parent, $list_id, $height = 0, $self = 0 ) {
 	return true;
 }
 
-function flxg_create_task( array $d, $uid ) {
+function flxg_create_task__lazy( array $d, $uid ) {
 	$title = trim( (string) ( $d['title'] ?? '' ) );
 	if ( '' === $title ) {
 		return flxg_error( 'flxg_title', __( 'Task name cannot be empty.', 'flx-tasks' ) );
@@ -1277,7 +1279,7 @@ function flxg_create_task( array $d, $uid ) {
  *
  * @return array|WP_Error güncel görev
  */
-function flxg_update_task( $id, array $d, $uid, $quiet_create = false ) {
+function flxg_update_task__lazy( $id, array $d, $uid, $quiet_create = false ) {
 	global $wpdb;
 	$row = flxg_get_task_row( $id );
 	if ( ! $row ) {
@@ -1507,7 +1509,7 @@ function flxg_update_task( $id, array $d, $uid, $quiet_create = false ) {
 }
 
 /** Görevi siler (dosyalar, yorumlar, alt görevler dahil). */
-function flxg_delete_task( $id, $uid = 0, $log = true ) {
+function flxg_delete_task__lazy( $id, $uid = 0, $log = true ) {
 	global $wpdb;
 	$row = flxg_get_task_row( $id );
 	if ( ! $row ) {
@@ -1558,7 +1560,7 @@ function flxg_dep_reaches( $from, $to ) {
  * İzleyiciler
  * ====================================================================== */
 
-function flxg_add_watcher( $task_id, $uid ) {
+function flxg_add_watcher__lazy( $task_id, $uid ) {
 	global $wpdb;
 	if ( ! $uid ) {
 		return;
@@ -1574,7 +1576,7 @@ function flxg_remove_watcher( $task_id, $uid ) {
 	$wpdb->delete( flxg_table( 'watchers' ), array( 'task_id' => (int) $task_id, 'user_id' => (int) $uid ) );
 }
 
-function flxg_watchers( $task_id ) {
+function flxg_watchers__lazy( $task_id ) {
 	global $wpdb;
 	return array_map( 'intval', $wpdb->get_col( $wpdb->prepare( 'SELECT user_id FROM ' . flxg_table( 'watchers' ) . ' WHERE task_id = %d', (int) $task_id ) ) ); // phpcs:ignore
 }
@@ -1583,7 +1585,7 @@ function flxg_watchers( $task_id ) {
  * Yorumlar
  * ====================================================================== */
 
-function flxg_comment_out( $r, $files = array() ) {
+function flxg_comment_out__lazy( $r, $files = array() ) {
 	return array(
 		'id'      => (int) $r['id'],
 		'task'    => (int) $r['task_id'],
@@ -1611,13 +1613,13 @@ function flxg_get_comments( $task_id ) {
 	return $out;
 }
 
-function flxg_get_comment( $id ) {
+function flxg_get_comment__lazy( $id ) {
 	global $wpdb;
 	$r = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . flxg_table( 'comments' ) . ' WHERE id = %d', (int) $id ), ARRAY_A ); // phpcs:ignore
 	return $r ? $r : null;
 }
 
-function flxg_clean_comment( $body ) {
+function flxg_clean_comment__lazy( $body ) {
 	$body = (string) $body;
 	$body = wp_check_invalid_utf8( $body );
 	$body = str_replace( "\r\n", "\n", $body );
@@ -1626,7 +1628,7 @@ function flxg_clean_comment( $body ) {
 }
 
 /** Yorumdaki @{id} bahsetmeleri. */
-function flxg_mentions( $body ) {
+function flxg_mentions__lazy( $body ) {
 	preg_match_all( '/@\{(\d+)\}/', (string) $body, $m );
 	return array_values( array_unique( array_map( 'intval', $m[1] ?? array() ) ) );
 }
@@ -1674,7 +1676,7 @@ function flxg_add_comment( $task_id, $body, $file_ids, $uid ) {
 	return flxg_comment_out( $c, $files );
 }
 
-function flxg_update_comment( $id, $body ) {
+function flxg_update_comment__lazy( $id, $body ) {
 	global $wpdb;
 	$body = flxg_clean_comment( $body );
 	$wpdb->update( flxg_table( 'comments' ), array( 'body' => $body, 'updated_at' => flxg_now() ), array( 'id' => (int) $id ) );
@@ -1683,7 +1685,7 @@ function flxg_update_comment( $id, $body ) {
 	return $c;
 }
 
-function flxg_delete_comment( $id ) {
+function flxg_delete_comment__lazy( $id ) {
 	global $wpdb;
 	$c = flxg_get_comment( $id );
 	foreach ( $wpdb->get_col( $wpdb->prepare( 'SELECT id FROM ' . flxg_table( 'files' ) . ' WHERE comment_id = %d', (int) $id ) ) as $fid ) { // phpcs:ignore
@@ -1699,7 +1701,7 @@ function flxg_delete_comment( $id ) {
  * Etkinlik günlüğü
  * ====================================================================== */
 
-function flxg_log( $task_id, $action, $data, $uid ) {
+function flxg_log__lazy( $task_id, $action, $data, $uid ) {
 	global $wpdb;
 	$list = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT list_id FROM ' . flxg_table( 'tasks' ) . ' WHERE id = %d', (int) $task_id ) ); // phpcs:ignore
 	flxg_log_raw( $task_id, $list, $action, $data, $uid );

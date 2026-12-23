@@ -6,10 +6,17 @@
  * Asistan cevabı NDJSON akışıyla gelir: {e:conv|msg|text|tool|done|error}.
  * Temsilci uçları (/agent/*) flxcb_can_reply() ister.
  *
+ * @flx-lazy rest_api_init
  * @package FLX_Chatbot
  */
 
 defined( 'ABSPATH' ) || exit;
+
+require_once __DIR__ . '/bot.php';
+require_once __DIR__ . '/flux-chat.php';
+require_once __DIR__ . '/hours.php';
+require_once __DIR__ . '/live.php';
+require_once __DIR__ . '/store.php';
 
 add_action( 'rest_api_init', 'flxcb_rest_routes' );
 

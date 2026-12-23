@@ -13,6 +13,8 @@
  *     sonraki girişlerde de seçtiği dile açılır; dil seçiciden Türkçe seçerse Türkçe kalır. "banner" üstte öneri bandı gösterir.
  *  Betik <head> içinde, erteleme olmadan yüklenir (yönlendirmede Türkçe sayfa görünmesin).
  *
+ * @flx-lazy rest_api_init
+ * @flx-lazy-order 9
  * @package flx-lang
  */
 
@@ -33,7 +35,7 @@ function flxl_geo_headers() {
  *
  * @return array{country: string, source: string}
  */
-function flxl_geo_country() {
+function flxl_geo_country__lazy() {
 	foreach ( flxl_geo_headers() as $h ) {
 		$v = isset( $_SERVER[ $h ] ) ? strtoupper( sanitize_text_field( wp_unslash( $_SERVER[ $h ] ) ) ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
 		if ( preg_match( '/^[A-Z]{2}$/', $v ) && 'XX' !== $v && 'T1' !== $v ) {
@@ -68,7 +70,7 @@ add_action(
 /**
  * Öneri bandı metinleri, hedef dilde (ziyaretçinin dili; sayfanın dili değil).
  */
-function flxl_suggest_texts() {
+function flxl_suggest_texts__lazy() {
 	$key  = 'flxl_suggest_texts_' . md5( FLXL_VERSION . wp_json_encode( flxl_languages() ) );
 	$data = get_transient( $key );
 	if ( is_array( $data ) ) {
@@ -93,9 +95,8 @@ function flxl_suggest_texts() {
 	return $data;
 }
 
-
 /** Country is a fallback hint when no supported browser language is available. No IP lookup or storage. */
-function flxl_country_languages() {
+function flxl_country_languages__lazy() {
     $groups = array(
         'tr' => 'TR', 'de' => 'DE AT LI',
         'es' => 'ES MX AR BO CL CO CR CU DO EC GT HN NI PA PE PR PY SV UY VE GQ',
@@ -107,36 +108,3 @@ function flxl_country_languages() {
     foreach ( $groups as $language => $countries ) { foreach ( explode( ' ', $countries ) as $country ) { $map[ $country ] = $language; } }
     return (array) apply_filters( 'flxl_country_languages', $map );
 }
-
-add_action(
-	'wp_enqueue_scripts',
-	function () {
-		if ( count( flxl_languages() ) < 2 ) {
-			return;
-		}
-		$mode = flxl_settings()['suggest'];
-		wp_register_script( 'flxl-oneri', FLXL_URL . 'assets/js/oneri.js', array(), FLXL_VERSION, array( 'in_footer' => false ) );
-		$alts = array();
-		foreach ( flxl_switcher_items() as $i ) {
-			$alts[ $i['code'] ] = $i['url'];
-		}
-		$cfg = array(
-			'mode'    => in_array( $mode, array( 'banner', 'redirect' ), true ) && ! is_user_logged_in() ? $mode : 'off',
-			'cur'     => flxl_current_language(),
-			'explicit' => flxl_is_explicit(),
-			'countries' => flxl_country_languages(),
-			'def'     => flxl_default_language(),
-			'to'      => flxl_settings()['suggest_to'],
-			'home'    => array_values( array_map( 'strtoupper', (array) flxl_settings()['home_countries'] ) ),
-			'alts'    => $alts,
-			'geo'     => rest_url( 'flx-lang/v1/geo' ),
-			'texts'   => 'off' === $mode ? array() : flxl_suggest_texts(),
-			'path'    => COOKIEPATH ? COOKIEPATH : '/',
-		);
-		wp_add_inline_script( 'flxl-oneri', 'window.flxlData=' . wp_json_encode( $cfg ) . ';', 'before' );
-		wp_enqueue_script( 'flxl-oneri' );
-		if ( 'off' !== $cfg['mode'] ) {
-			wp_enqueue_style( 'flxl-oneri', FLXL_URL . 'assets/css/oneri.css', array(), FLXL_VERSION );
-		}
-	}
-);

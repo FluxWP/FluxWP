@@ -7,6 +7,9 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/reports.php';
+require_once dirname( __DIR__ ) . '/systems.php';
+
 flx_gql_enum(
 	'FlxAiLogKind',
 	array(

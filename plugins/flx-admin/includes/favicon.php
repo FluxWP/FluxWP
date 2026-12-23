@@ -3,6 +3,9 @@
  * Favicon: site simgesi (Görünüm › Özelleştir › Site kimliği) seçilmemişse yönetim panelinde ve giriş
  * ekranında kurum profili simgesi, o da yoksa FluxWP simgesi gösterilir. Site simgesi seçildiyse WordPress'inki kullanılır, Flux ezmez.
  * Filtre `flxa_favicon` (dosya adresleri dizisi) ile değiştirilebilir; boş dizi döndürmek kapatır.
+ *
+ * @flx-lazy admin_head, login_head
+ * @flx-lazy-order 13
  */
 defined( 'ABSPATH' ) || exit;
 
@@ -22,7 +25,7 @@ function flxa_favicon_files() {
  * Sitenin kendi simgesi (site simgesi seçilmemişken): sol menü logosuyla aynı sıra, kurum profili simgesi
  * (tema ve ön ayar filtreleri flx_logo_files dahil). Filtre `flx_custom_favicon`. Boşsa FluxWP simgesi.
  */
-function flxa_custom_favicon() {
+function flxa_custom_favicon__lazy() {
 	static $url = null;
 	if ( null !== $url ) {
 		return $url;
@@ -43,7 +46,7 @@ function flxa_custom_favicon() {
 	return $url;
 }
 
-function flxa_favicon_head() {
+function flxa_favicon_head__lazy() {
 	if ( has_site_icon() ) {
 		return;
 	}
@@ -69,18 +72,3 @@ function flxa_favicon_head() {
 }
 add_action( 'admin_head', 'flxa_favicon_head', 1 );
 add_action( 'login_head', 'flxa_favicon_head', 1 );
-
-/**
- * Ön yüz: favicon'u Flux SEO yazar (sitenin simgesi varsa yalnız onu). Flux SEO yoksa sitenin simgesini
- * tema yazar; bu yalnız ikisi de yazmadıysa ve sitenin simgesi yoksa FluxWP simgesini ekler.
- */
-add_action(
-	'wp_head',
-	static function () {
-		if ( defined( 'FLXSEO_VERSION' ) || did_action( 'flx_favicon_printed' ) || '' !== flxa_custom_favicon() ) {
-			return;
-		}
-		flxa_favicon_head();
-	},
-	99
-);

@@ -13,13 +13,14 @@
  * Eski adlar: araç tanımındaki 'aliases' => array( 'eski_ad' ). MCP çağrıları, anahtar kapsamları ve kapalı araç
  * listesi eski adla da çalışır; tools/list yalnız yeni adı gösterir.
  *
+ * @flx-lazy flxai_sources, flxai_systems
  * @package FLX_AI
  */
 
 defined( 'ABSPATH' ) || exit;
 
 /** Geri çağrının tanımlandığı eklentinin klasörü ('' bilinmiyorsa). */
-function flxai_callable_source( $fn ) {
+function flxai_callable_source__lazy( $fn ) {
 	try {
 		if ( is_array( $fn ) ) {
 			$ref = new ReflectionMethod( $fn[0], $fn[1] );
@@ -65,6 +66,7 @@ function flxai_callable_source( $fn ) {
  */
 function flxai_tools_apply_filter( $tag, array $tools, array &$dupes ) {
 	global $wp_filter;
+	do_action( 'flx_lazy_load', $tag );
 	if ( empty( $wp_filter[ $tag ] ) || ! $wp_filter[ $tag ] instanceof WP_Hook ) {
 		return $tools;
 	}
@@ -161,7 +163,7 @@ function flxai_sdk_tools( $want ) {
  *
  * @return array{tools: array, dupes: array, aliases: array}
  */
-function flxai_mcp_registry( $fresh = false ) {
+function flxai_mcp_registry__lazy( $fresh = false ) {
 	static $cache = null;
 	if ( null !== $cache && ! $fresh ) {
 		return $cache;
@@ -198,7 +200,7 @@ function flxai_mcp_registry( $fresh = false ) {
  *
  * @return array{tools: array, dupes: array, aliases: array}
  */
-function flxai_chat_registry( $fresh = false ) {
+function flxai_chat_registry__lazy( $fresh = false ) {
 	static $cache = null;
 	if ( null !== $cache && ! $fresh ) {
 		return $cache;
@@ -257,7 +259,7 @@ function flxai_chat_registry( $fresh = false ) {
 }
 
 /** Eski adı yeni ada çevirir (alias değilse aynen). */
-function flxai_tool_resolve( $name ) {
+function flxai_tool_resolve__lazy( $name ) {
 	$name = (string) $name;
 	if ( flxai_mcp_legacy() ) {
 		return $name;
@@ -267,12 +269,12 @@ function flxai_tool_resolve( $name ) {
 }
 
 /** Kapalı araçlar (eski adlar yeni adlara çevrilmiş). Sohbette ve MCP'de geçerlidir. */
-function flxai_tools_off() {
+function flxai_tools_off__lazy() {
 	return array_values( array_unique( array_map( 'flxai_tool_resolve', array_map( 'strval', (array) flxai_setting( 'tools_off', array() ) ) ) ) );
 }
 
 /** Araç kapalı mı (Flux AI & MCP › Araçlar)? */
-function flxai_tool_is_off( $name ) {
+function flxai_tool_is_off__lazy( $name ) {
 	return in_array( flxai_tool_resolve( $name ), flxai_tools_off(), true );
 }
 
@@ -281,7 +283,7 @@ function flxai_tool_is_off( $name ) {
  *
  * @return array{id: string, label: string}
  */
-function flxai_source_info( $id ) {
+function flxai_source_info__lazy( $id ) {
 	static $cache = array();
 	$id = (string) $id;
 	if ( isset( $cache[ $id ] ) ) {
@@ -318,7 +320,7 @@ function flxai_source_info( $id ) {
 }
 
 /** Araç adı kaynağın önekiyle mi başlıyor? (öneksiz araçlar başka eklentilerle karışabilir) */
-function flxai_tool_prefixed( $name, $source ) {
+function flxai_tool_prefixed__lazy( $name, $source ) {
 	$name = (string) $name;
 	if ( function_exists( 'flx_ai_registry' ) ) {
 		$p = (string) ( flx_ai_registry()['plugins'][ $source ]['prefix'] ?? '' );

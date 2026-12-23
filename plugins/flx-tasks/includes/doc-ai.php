@@ -5,6 +5,8 @@
  *    ortak Flux AI sohbeti aynı araçları kullanır. Ortak sohbete tüm Flux Tasks araçları "flxg_" önekiyle kaydedilir.
  *  - Belge ekranındaki hızlı işlemler (seçili metni iyileştir, çevir, sayfayı özetle…): POST doc-pages/{id}/ai.
  * Model çağrıları yalnız Flux AI üzerinden (flxg_ai_chat_raw).
+ *
+ * @flx-lazy flxai_chat_system, flxai_purpose_labels
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -394,7 +396,7 @@ function flxg_tool_get_doc_page( $a ) {
 }
 
 /** HTML'i yeni bloklar olarak $after bloğunun arkasına yazar ('' = başa, null = sona). Son yazılan blok kimliğini döner. */
-function flxg_doc_insert_html( $page_id, $html, $after, $uid, &$count ) {
+function flxg_doc_insert_html__lazy( $page_id, $html, $after, $uid, &$count ) {
 	$ops = array();
 	foreach ( flxg_html_to_blocks( $html ) as $bh ) {
 		$bid = flxg_doc_new_bid();
@@ -719,7 +721,7 @@ function flxg_doc_ai_items( $out ) {
 	return $items;
 }
 
-function flxg_rest_doc_ai( WP_REST_Request $r ) {
+function flxg_rest_doc_ai__lazy( WP_REST_Request $r ) {
 	if ( ! flxg_ai_ready() ) {
 		return flxg_error( 'flxg_ai_off', flxg_ai_off_message() );
 	}

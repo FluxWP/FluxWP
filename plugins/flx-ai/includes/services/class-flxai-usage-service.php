@@ -10,6 +10,12 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/budget.php';
+require_once dirname( __DIR__ ) . '/helpers.php';
+require_once dirname( __DIR__ ) . '/models.php';
+require_once dirname( __DIR__ ) . '/reports.php';
+require_once dirname( __DIR__ ) . '/systems.php';
+
 final class FLXAI_Usage_Service {
 
 	public const CACHE_TAG = 'flx-ai:usage';

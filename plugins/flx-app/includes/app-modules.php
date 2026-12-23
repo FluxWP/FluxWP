@@ -4,6 +4,7 @@
  * @fluxwp/modules `flxapp-settings` and `flxapp-access`, data over GraphQL). App versions without the screens open the
  * admin pages instead.
  *
+ * @flx-lazy flxapp_modules
  * @package flx-app
  */
 

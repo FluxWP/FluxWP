@@ -14,14 +14,10 @@
 
 defined( 'ABSPATH' ) || exit;
 
-final class FLXPOS_Gateways {
+require_once __DIR__ . '/api.php';
+require_once __DIR__ . '/helpers.php';
 
-	public static function init() {
-		require_once FLXPOS_DIR . 'includes/class-flxpos-wc-gateway.php';
-		add_filter( 'woocommerce_payment_gateways', array( __CLASS__, 'register' ) );
-		add_action( 'woocommerce_blocks_payment_method_type_registration', array( __CLASS__, 'blocks' ) );
-		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'assets' ) );
-	}
+final class FLXPOS_Gateways {
 
 	public static function register( $gateways ) {
 		$gateways[] = 'FLXPOS_WC_Card';

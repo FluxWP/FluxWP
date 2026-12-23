@@ -7,10 +7,17 @@
  * olmayanlar eklenir. Son 15 dakikadaki gelen mesaj canlı gibi işlenir (asistan cevaplar); daha eskisi yalnız
  * geçmişe yazılır. Sağlayıcı desteklemiyorsa (ör. WhatsApp Cloud API) sessizce geçilir.
  *
+ * @flx-lazy flxc_jobs_poked, flxc_jobs_tick
+ * @flx-lazy-order 52
  * @package flx-chat
  */
 
 defined( 'ABSPATH' ) || exit;
+
+require_once __DIR__ . '/connections.php';
+require_once __DIR__ . '/evolution.php';
+require_once __DIR__ . '/ingest.php';
+require_once __DIR__ . '/store.php';
 
 add_action( 'flxc_jobs_poked', 'flxc_sync_gap_run' );
 add_action( 'flxc_jobs_tick', 'flxc_sync_gap_run' );

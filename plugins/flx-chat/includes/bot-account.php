@@ -9,6 +9,7 @@
  *  - E-posta: kişi başka bir e-postayla yaptığı bağışları sorarsa o adrese 6 haneli kod gider; kişi kodu
  *    yazınca e-posta bu sohbete bağlanır ve kayıt sorgusuna eklenir. Bilgilendirme izni ayrıca sorulur.
  *
+ * @flx-lazy woocommerce_order_received_verify_known_shoppers, woocommerce_order_email_verification_required, flxi_email_types
  * @package FLX_Cagri
  */
 
@@ -21,7 +22,7 @@ function flxc_pay_wc_on() {
 }
 
 /** Kart ödemesinde kullanılacak ödeme yöntemi ('' = kart kapalı). */
-function flxc_pay_card_gateway() {
+function flxc_pay_card_gateway__lazy() {
 	if ( ! flxc_pay_wc_on() ) {
 		return '';
 	}
@@ -31,7 +32,7 @@ function flxc_pay_card_gateway() {
 }
 
 /** Bağış kaydının siparişi. */
-function flxc_pay_order( $donation_id ) {
+function flxc_pay_order__lazy( $donation_id ) {
 	if ( ! flxc_pay_wc_on() || ! $donation_id ) {
 		return null;
 	}
@@ -52,7 +53,7 @@ function flxc_pay_is_ours( $order ) {
  * @param string   $method havale | card | choose
  * @return array|WP_Error { method, url, ref }
  */
-function flxc_pay_link( $order, $method ) {
+function flxc_pay_link__lazy( $order, $method ) {
 	if ( ! $order->needs_payment() ) {
 		return new WP_Error( 'flxc_paid', 'Bu bağışın ödemesi zaten alınmış ya da sipariş kapanmış.' );
 	}
@@ -105,7 +106,7 @@ function flxc_pay_link( $order, $method ) {
 }
 
 /** Varsayılan yöntem: kart açıksa kişi seçer, değilse havale. */
-function flxc_pay_default_method( $asked = '' ) {
+function flxc_pay_default_method__lazy( $asked = '' ) {
 	$asked = in_array( $asked, array( 'havale', 'card', 'choose' ), true ) ? $asked : '';
 	if ( '' === flxc_pay_card_gateway() ) {
 		return 'havale';
@@ -115,26 +116,10 @@ function flxc_pay_default_method( $asked = '' ) {
 
 /* Sipariş linkleri giriş istemeden açılsın: yalnız bu eklentinin siparişinde ve anahtar doğruysa. */
 
-function flxc_pay_key_ok( $order ) {
+function flxc_pay_key_ok__lazy( $order ) {
 	$key = isset( $_GET['key'] ) ? sanitize_text_field( wp_unslash( $_GET['key'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
 	return flxc_pay_is_ours( $order ) && '' !== $key && hash_equals( $order->get_order_key(), $key );
 }
-
-add_filter(
-	'user_has_cap',
-	function ( $all, $caps, $args ) {
-		if ( 'pay_for_order' !== ( $args[0] ?? '' ) || empty( $args[2] ) || ! function_exists( 'wc_get_order' ) || is_admin() ) {
-			return $all;
-		}
-		$order = wc_get_order( (int) $args[2] );
-		if ( $order && flxc_pay_key_ok( $order ) && $order->needs_payment() ) {
-			$all['pay_for_order'] = true;
-		}
-		return $all;
-	},
-	20,
-	3
-);
 
 function flxc_pay_received_order() {
 	global $wp;
@@ -161,7 +146,7 @@ add_filter(
 
 /* ---------- E-posta doğrulama ---------- */
 
-function flxc_ev_on() {
+function flxc_ev_on__lazy() {
 	return flxc_verify_on() && ( function_exists( 'flxi_send_email' ) || function_exists( 'wp_mail' ) );
 }
 
@@ -192,7 +177,7 @@ add_filter(
 	}
 );
 
-function flxc_ev_send_mail( $email, $code, $name ) {
+function flxc_ev_send_mail__lazy( $email, $code, $name ) {
 	if ( function_exists( 'flxi_send_email' ) ) {
 		return (bool) flxi_send_email(
 			array(
@@ -207,7 +192,7 @@ function flxc_ev_send_mail( $email, $code, $name ) {
 }
 
 /** Bu sohbette doğrulanmış e-postalar. */
-function flxc_ev_emails( array $state ) {
+function flxc_ev_emails__lazy( array $state ) {
 	return array_values( array_filter( (array) ( $state['emails_ok'] ?? array() ), 'is_email' ) );
 }
 
@@ -217,7 +202,7 @@ function flxc_ev_emails( array $state ) {
  * @param array $state bot durumu (değişir)
  * @return array araç sonucu
  */
-function flxc_ev_tool( $name, array $a, $chat, array &$state, $sandbox ) {
+function flxc_ev_tool__lazy( $name, array $a, $chat, array &$state, $sandbox ) {
 	switch ( $name ) {
 		case 'set_email_notify':
 			$state['email_notify'] = ! empty( $a['allow'] ) ? 'evet' : 'hayır';
@@ -249,7 +234,7 @@ function flxc_ev_tool( $name, array $a, $chat, array &$state, $sandbox ) {
 }
 
 /** E-postaya bağlı kayıtlar (yalnız doğrulanmış adresler). */
-function flxc_records_for_email( $email ) {
+function flxc_records_for_email__lazy( $email ) {
 	$out   = array( 'donations' => array(), 'certificates' => array() );
 	$email = strtolower( sanitize_email( $email ) );
 	if ( ! is_email( $email ) ) {

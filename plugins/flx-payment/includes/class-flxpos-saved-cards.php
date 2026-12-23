@@ -11,20 +11,17 @@
  *
  * Bugün kart saklayan sürücü yalnız Stripe (sürücüde charge_saved; kart Stripe'ta, sitede yalnız cus_/pm_ kimlikleri).
  *
+ * @flx-lazy flxcm_card_providers, woocommerce_checkout_create_order, woocommerce_store_api_checkout_update_order_meta
  * @package FLX_POS
  */
 
 defined( 'ABSPATH' ) || exit;
 
+require_once __DIR__ . '/api.php';
+
 final class FLXPOS_Saved_Cards {
 
 	const PROVIDER = 'flxpos';
-
-	public static function init() {
-		add_filter( 'flxcm_card_providers', array( __CLASS__, 'commerce_provider' ) );
-		add_action( 'woocommerce_checkout_create_order', array( __CLASS__, 'mark_order' ), 20 );
-		add_action( 'woocommerce_store_api_checkout_update_order_meta', array( __CLASS__, 'mark_order' ), 20 );
-	}
 
 	/** Hesabın sürücüsü kayıtlı kartla çekebiliyor mu? */
 	public static function account_saves( $acc ) {
@@ -161,4 +158,6 @@ final class FLXPOS_Saved_Cards {
 	}
 }
 
-FLXPOS_Saved_Cards::init();
+add_filter( 'flxcm_card_providers', array( 'FLXPOS_Saved_Cards', 'commerce_provider' ) );
+add_action( 'woocommerce_checkout_create_order', array( 'FLXPOS_Saved_Cards', 'mark_order' ), 20 );
+add_action( 'woocommerce_store_api_checkout_update_order_meta', array( 'FLXPOS_Saved_Cards', 'mark_order' ), 20 );

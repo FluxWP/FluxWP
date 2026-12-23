@@ -7,6 +7,7 @@
  * istiyorsa düşer. Parantez içindeki (:not, :is, :where, :has) belirteçler hesaba katılmaz, @font-face,
  * @keyframes gibi bloklar olduğu gibi kalır, @media/@supports/@layer/@container içine inilir.
  *
+ * @flx-lazy
  * @package flx-speed
  */
 
@@ -62,7 +63,7 @@ function flxp_css_string_end( $css, $i ) {
  * @param string $css CSS.
  * @return string
  */
-function flxp_css_minify( $css ) {
+function flxp_css_minify__lazy( $css ) {
 	$css = flxp_css_strip_comments( $css );
 	$out = '';
 	$n   = strlen( $css );
@@ -296,7 +297,7 @@ function flxp_css_split_selectors( $prelude ) {
  * @param string $css CSS.
  * @return array
  */
-function flxp_css_inventory( $css ) {
+function flxp_css_inventory__lazy( $css ) {
 	$set = array();
 	$walk = function ( $nodes ) use ( &$walk, &$set ) {
 		foreach ( $nodes as $node ) {
@@ -328,7 +329,7 @@ function flxp_css_inventory( $css ) {
  * @param callable $safe İsteğe bağlı: belirteç her zaman korunsun mu (joker listesi).
  * @return string
  */
-function flxp_css_trim( $css, array $keep, $safe = null ) {
+function flxp_css_trim__lazy( $css, array $keep, $safe = null ) {
 	$ok = function ( $sel ) use ( $keep, $safe ) {
 		foreach ( flxp_css_selector_tokens( $sel ) as $t ) {
 			if ( ! isset( $keep[ $t ] ) && ! ( $safe && $safe( $t ) ) ) {
@@ -373,7 +374,7 @@ function flxp_css_trim( $css, array $keep, $safe = null ) {
  * @param string $base Kaynak dosyanın adresi (https://…/style.css).
  * @return string
  */
-function flxp_css_absolute_urls( $css, $base ) {
+function flxp_css_absolute_urls__lazy( $css, $base ) {
 	$dir = preg_replace( '#[^/]*$#', '', strtok( $base, '?#' ) );
 	if ( ! preg_match( '#^(https?:)?//[^/]+#i', $dir, $origin ) ) {
 		return $css;
@@ -423,7 +424,7 @@ function flxp_css_absolute_urls( $css, $base ) {
  * @param string $css CSS.
  * @return array array( array( 'name' => …, 'props' => array( … ) ) )
  */
-function flxp_css_noncomposited_keyframes( $css ) {
+function flxp_css_noncomposited_keyframes__lazy( $css ) {
 	$safe = array( 'transform', 'opacity', 'translate', 'rotate', 'scale', 'filter', 'backdrop-filter', 'offset-distance', 'offset-path', 'offset-rotate', 'visibility', 'animation-timing-function', 'z-index' );
 	$out  = array();
 	$walk = function ( $nodes ) use ( &$walk, &$out, $safe ) {

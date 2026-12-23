@@ -32,27 +32,12 @@ define( 'FLXCB_FILE', __FILE__ );
 define( 'FLXCB_DIR', plugin_dir_path( __FILE__ ) );
 define( 'FLXCB_URL', plugin_dir_url( __FILE__ ) );
 
-require_once FLXCB_DIR . 'includes/services/class-flxcb-dto.php';
+require_once __DIR__ . '/includes/flx-autoload.php'; // Classes and lazy files load when they are first used (tools/lazy).
 require_once FLXCB_DIR . 'includes/helpers.php';
-require_once FLXCB_DIR . 'includes/settings.php';
 require_once FLXCB_DIR . 'includes/install.php';
-require_once FLXCB_DIR . 'includes/store.php';
-require_once FLXCB_DIR . 'includes/hours.php';
-require_once FLXCB_DIR . 'includes/knowledge.php';
-require_once FLXCB_DIR . 'includes/bot.php';
-require_once FLXCB_DIR . 'includes/live.php';
-require_once FLXCB_DIR . 'includes/flux-chat.php';
-require_once FLXCB_DIR . 'includes/services/class-flxcb-chat-service.php';
-require_once FLXCB_DIR . 'includes/services/class-flxcb-settings-service.php';
-require_once FLXCB_DIR . 'includes/rest.php';
-require_once FLXCB_DIR . 'includes/front.php';
-require_once FLXCB_DIR . 'includes/woo.php';
-require_once FLXCB_DIR . 'includes/ai.php';
-require_once FLXCB_DIR . 'includes/system-checks.php';
-require_once FLXCB_DIR . 'includes/app.php';
+require_once FLXCB_DIR . 'includes/boot.php'; // What every request needs.
 if ( is_admin() ) {
 	require_once FLXCB_DIR . 'includes/admin.php';
-	require_once FLXCB_DIR . 'includes/admin-inbox.php';
 }
 
 /*

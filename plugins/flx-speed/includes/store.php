@@ -2,6 +2,7 @@
 /**
  * Kayıt tablosu: hangi istek kaydedilir, okuma, özetler, temizlik.
  *
+ * @flx-lazy
  * @package flx-speed
  */
 

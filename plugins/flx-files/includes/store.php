@@ -3,10 +3,13 @@
  * Çöp kutusu, dosya sürümleri, geçici dosyalar ve Etkinlik kaydı.
  * Hepsi veri klasöründe (wp-content/flx-files-<rastgele>/), web erişimi kapalı.
  *
+ * @flx-lazy
  * @package FLX_Files
  */
 
 defined( 'ABSPATH' ) || exit;
+
+require_once __DIR__ . '/helpers.php';
 
 /* ---------------------------------------------------------------- Etkinlik */
 
@@ -147,7 +150,7 @@ function flxfm_version_read( $rel, $id ) {
 /* ------------------------------------------------------------ Çöp kutusu */
 
 /** Çöpteki öğeler (yeniden eskiye). */
-function flxfm_trash_list() {
+function flxfm_trash_list__lazy() {
 	$dir = flxfm_data_dir() . '/trash';
 	$out = array();
 	foreach ( (array) glob( $dir . '/*/meta.json' ) as $m ) {

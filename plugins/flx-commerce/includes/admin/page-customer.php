@@ -19,12 +19,6 @@ final class FLXCM_Page_Customer {
 	/** @var array Müşteri başına hesaplanan veri (kart bölümleri aynı istekte birkaç kez ister). */
 	private static $cache = array();
 
-	public static function init() {
-		add_action( 'flxcrm_person_card_actions', array( __CLASS__, 'crm_actions' ), 10, 2 );
-		add_action( 'flxcrm_person_card_main', array( __CLASS__, 'crm_main' ), 10, 2 );
-		add_action( 'flxcrm_person_card_side', array( __CLASS__, 'crm_side' ), 5, 2 );
-	}
-
 	public static function url( $id ) {
 		return flxcm_admin_url( 'customers', array( 'customer' => (int) $id ) );
 	}

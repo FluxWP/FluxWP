@@ -25,13 +25,6 @@ final class FLXB_FLXForm_Bridge {
 	/** Donations recorded in this request that still wait for a certificate code. */
 	private static $pending_certs = array();
 
-	public static function init() {
-		add_filter( 'flxf_submit_response', array( __CLASS__, 'on_submit' ), 20, 2 );
-		add_action( FLXB_Install::CRON_HOOK, array( __CLASS__, 'sync' ) );
-		add_action( 'shutdown', array( __CLASS__, 'fill_certificates' ), 20 );
-		add_filter( 'flxf_payment_server_amount', array( __CLASS__, 'server_amount' ), 10, 4 );
-	}
-
 	/* ------------------------------------------------------------------
 	 * Flux Forms data access (read only)
 	 * ------------------------------------------------------------------ */

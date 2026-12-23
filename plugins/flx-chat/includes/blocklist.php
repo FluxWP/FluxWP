@@ -9,6 +9,8 @@
  * Değişince do_action( 'flx_contact_block_changed', $phone, $email, $blocked ) çalışır.
  * Listeyi yalnız yöneticiler görür ve değiştirir; kişi listeden çıkarılınca her şey yeniden çalışır.
  *
+ * @flx-lazy flx_contact_blocked, rest_api_init
+ * @flx-lazy-order 34
  * @package FLX_Cagri
  */
 
@@ -20,7 +22,7 @@ function flxc_block_email( $e ) {
 }
 
 /** Tüm liste tek sorguyla (istek başına önbellek). */
-function flxc_block_index( $reset = false ) {
+function flxc_block_index__lazy( $reset = false ) {
 	static $idx = null;
 	if ( null === $idx || $reset ) {
 		global $wpdb;
@@ -54,7 +56,7 @@ function flxc_block_find( $phone = '', $email = '', $jid = '' ) {
 	return 0;
 }
 
-function flxc_chat_blocked( $chat ) {
+function flxc_chat_blocked__lazy( $chat ) {
 	return $chat && flxc_block_find( $chat['phone'] ?? '', '', $chat['jid'] ?? '' ) > 0;
 }
 
@@ -63,7 +65,7 @@ function flxc_chat_blocked( $chat ) {
  *
  * @return int|WP_Error
  */
-function flxc_block_add( $phone, $email = '', $reason = '', $source = 'agent', $chat = null ) {
+function flxc_block_add__lazy( $phone, $email = '', $reason = '', $source = 'agent', $chat = null ) {
 	global $wpdb;
 	$phone = flxc_normalize_phone( (string) $phone );
 	$email = flxc_block_email( $email );
@@ -108,7 +110,7 @@ function flxc_block_add( $phone, $email = '', $reason = '', $source = 'agent', $
 	return $id;
 }
 
-function flxc_block_remove( $id ) {
+function flxc_block_remove__lazy( $id ) {
 	global $wpdb;
 	$row = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . flxc_table( 'blocklist' ) . ' WHERE id = %d', $id ), ARRAY_A ); // phpcs:ignore
 	if ( ! $row ) {
@@ -155,7 +157,7 @@ function flxc_block_chat_emails( $chat ) {
 }
 
 /** Sohbetteki kişiyi listeye alır (asistan aracı ve ⋮ menüsü). */
-function flxc_block_chat( $chat, $reason, $source ) {
+function flxc_block_chat__lazy( $chat, $reason, $source ) {
 	$emails = flxc_block_chat_emails( $chat );
 	$id     = flxc_block_add( $chat['phone'], $emails[0] ?? '', $reason, $source, $chat );
 	if ( ! is_wp_error( $id ) ) {
@@ -194,13 +196,6 @@ add_filter(
 	10,
 	3
 );
-
-if ( ! function_exists( 'flx_contact_blocked' ) ) {
-	/** Diğer FluxWP eklentileri için: bu kişiye ileti gönderilmemeli mi? */
-	function flx_contact_blocked( $phone = '', $email = '', $channel = '' ) {
-		return (bool) apply_filters( 'flx_contact_blocked', false, (string) $phone, (string) $email, (string) $channel );
-	}
-}
 
 /* ---------- REST (yönetici) ---------- */
 

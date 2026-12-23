@@ -18,6 +18,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/helpers.php';
+
 abstract class FLXPOS_Driver {
 
 	/** @var array Sağlayıcı tanımı. */

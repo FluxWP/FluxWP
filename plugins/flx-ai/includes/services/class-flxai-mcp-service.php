@@ -9,6 +9,9 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/helpers.php';
+require_once dirname( __DIR__ ) . '/oauth.php';
+
 final class FLXAI_Mcp_Service {
 
 	public const CACHE_TAG = 'flx-ai:mcp';

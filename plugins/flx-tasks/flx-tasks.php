@@ -23,25 +23,9 @@ define( 'FLXG_FILE', __FILE__ );
 define( 'FLXG_DIR', plugin_dir_path( __FILE__ ) );
 define( 'FLXG_URL', plugin_dir_url( __FILE__ ) );
 
-require_once FLXG_DIR . 'includes/helpers.php';
+require_once __DIR__ . '/includes/flx-autoload.php'; // Classes and lazy files load when they are first used (tools/lazy).
 require_once FLXG_DIR . 'includes/install.php';
-require_once FLXG_DIR . 'includes/perms.php';
-require_once FLXG_DIR . 'includes/store.php';
-require_once FLXG_DIR . 'includes/services/class-flxg-task.php';
-require_once FLXG_DIR . 'includes/services/class-flxg-task-service.php';
-require_once FLXG_DIR . 'includes/services/class-flxg-doc-service.php';
-require_once FLXG_DIR . 'includes/files.php';
-require_once FLXG_DIR . 'includes/docs.php';
-require_once FLXG_DIR . 'includes/doc-comments.php';
-require_once FLXG_DIR . 'includes/notify.php';
-require_once FLXG_DIR . 'includes/tools.php';
-require_once FLXG_DIR . 'includes/doc-ai.php';
-require_once FLXG_DIR . 'includes/ai.php';
-require_once FLXG_DIR . 'includes/mcp.php';
-require_once FLXG_DIR . 'includes/dashboard.php';
-require_once FLXG_DIR . 'includes/checks.php';
-require_once FLXG_DIR . 'includes/rest.php';
-require_once FLXG_DIR . 'includes/app.php';
+require_once FLXG_DIR . 'includes/boot.php'; // What every request needs.
 
 if ( is_admin() ) {
 	require_once FLXG_DIR . 'includes/admin.php';

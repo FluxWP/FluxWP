@@ -1,5 +1,10 @@
 <?php
+/**
+ * @flx-lazy
+ */
 defined( 'ABSPATH' ) || exit;
+
+require_once __DIR__ . '/bench.php';
 
 /**
  * Hazır benchmark senaryoları. Mesajlar bağışçı ağzından test verisidir (Türkçe kalır);
@@ -9,7 +14,7 @@ defined( 'ABSPATH' ) || exit;
  *         contains (her satır geçmeli; "a|b" seçenek) · not_contains (hiçbiri geçmemeli) · judge (değerlendirici ölçütü)
  *         tools (çağrılmalı; "a|b" seçenek) · no_tools (çağrılmamalı). 6. öğe 'staff' = personel olarak yazar.
  */
-function flxc_bench_default_scenarios() {
+function flxc_bench_default_scenarios__lazy() {
 	// Devam senaryolarında yazılı asistan mesajı: $a( 'metin' ). Düz metin müşterinindir.
 	$a = function ( $t ) {
 		return array( 'role' => 'assistant', 'text' => $t );

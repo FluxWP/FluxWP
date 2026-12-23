@@ -5,6 +5,8 @@
  * queries preloaded into the page, the other Flux screens open from the menu without reloading wp-admin.
  * There are no classic pages; when a screen cannot open the shell says so.
  *
+ * @flx-lazy admin_menu
+ * @flx-lazy-order 16
  * @package flx-analytics
  */
 

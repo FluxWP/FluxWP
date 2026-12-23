@@ -3,6 +3,7 @@
  * Flux App: POS ekranı uygulamada da aynı React ekranı (@fluxwp/modules `flxpos-pos`, veri GraphQL).
  * Gizli anahtarlar yalnız yazılır, geri okunmaz.
  *
+ * @flx-lazy flxapp_modules
  * @package FLX_POS
  */
 

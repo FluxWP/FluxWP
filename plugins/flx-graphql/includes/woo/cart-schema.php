@@ -9,15 +9,18 @@
  * cap 'public': the cart belongs to whoever holds the session (Cart-Token or WooCommerce session
  * cookie), signed in or not, exactly like the Store API. Nothing here reads another person's cart.
  *
+ * @flx-lazy
  * @package FLX_GraphQL
  */
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/kit/registry.php';
+
 /**
  * Registers the cart types, query and mutations.
  */
-function flx_gql_register_cart_schema(): void {
+function flx_gql_register_cart_schema__lazy(): void {
 
 	flx_gql_type(
 		'FlxCartMeta',

@@ -7,6 +7,13 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/certificates.php';
+require_once dirname( __DIR__ ) . '/events.php';
+require_once dirname( __DIR__ ) . '/people.php';
+require_once dirname( __DIR__ ) . '/queue.php';
+require_once dirname( __DIR__ ) . '/rest.php';
+require_once dirname( __DIR__ ) . '/templates.php';
+
 /**
  * Certificate reads and writes shared by REST, admin-post and GraphQL.
  */

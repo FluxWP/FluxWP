@@ -9,6 +9,9 @@
  *  - filter `flxa_profile_tabs`    ( array $tabs, WP_User $user )  sekme ekle: id, label, icon, match (CSS seçiciler), title (başlık metni regex parçaları, isteğe bağlı), order
  *  - filter `flxa_profile_summary` ( array $chips, WP_User $user ) özet kartına rozet ekle: label, value, icon (isteğe bağlı)
  *  - Bölüm (h2 başlığı) bir sekmeye `data-flxa-tab="<id>"` ile ya da sekmenin `match` seçicisiyle bağlanır.
+ *
+ * @flx-lazy admin_enqueue_scripts, admin_body_class, wp_ajax_flxa_profile_layout, wp_ajax_flxa_change_login
+ * @flx-lazy-order 20
  */
 
 defined( 'ABSPATH' ) || exit;

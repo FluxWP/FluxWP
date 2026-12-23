@@ -6,6 +6,9 @@
  * açıklama satırı yoksa paketin kısa açıklaması yazılır. Kendi uygulama ekranı olan sayfalar (WhatsApp, Görevler,
  * Stüdyo, Sosyal, TV Kumandası) dokunulmaz. Filtreler: `flxa_page_heads` (sayfa → paket), `flxa_package_heads`
  * (paket → ad, açıklama), `flxa_page_head_skip` (dokunulmayan sayfalar).
+ *
+ * @flx-lazy admin_head, admin_print_footer_scripts, flx_admin_screen_route
+ * @flx-lazy-order 18
  */
 defined( 'ABSPATH' ) || exit;
 
@@ -46,7 +49,7 @@ function flxa_page_head_map() {
 }
 
 /** Paket → görünen ad ve kısa açıklama. */
-function flxa_package_heads() {
+function flxa_package_heads__lazy() {
 	return (array) apply_filters(
 		'flxa_package_heads',
 		array(
@@ -78,7 +81,7 @@ function flxa_package_heads() {
 }
 
 /** Bu ekranın paketi: array( slug, ad, açıklama, logo adresi ) ya da boş dizi. */
-function flxa_page_head_info( $page = null ) {
+function flxa_page_head_info__lazy( $page = null ) {
 	global $plugin_page;
 	if ( null === $page ) {
 		$page = is_string( $plugin_page ) ? $plugin_page : '';

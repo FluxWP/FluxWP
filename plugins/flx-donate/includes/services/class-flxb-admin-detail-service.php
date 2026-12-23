@@ -22,6 +22,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/api.php';
+
 /**
  * @phpstan-type FlxbFact array{label: string, text: string, url: string, look: string, tone: string, hint: string}
  * @phpstan-type FlxbIsland array{id: string, title: string, col: string, html: string}
@@ -31,12 +33,6 @@ final class FLXB_Admin_Detail_Service {
 	/** Islands collected for the page that is being printed (screen render). */
 	/** @var list<FlxbIsland>|null */
 	private static ?array $islands = null;
-
-	private static function boot(): void {
-		if ( ! class_exists( 'FLXB_Page_Donations' ) ) {
-			require_once dirname( __DIR__ ) . '/admin/class-flxb-admin.php';
-		}
-	}
 
 	/**
 	 * @param mixed $v Value.
@@ -144,7 +140,6 @@ final class FLXB_Admin_Detail_Service {
 	 * @return array<string,mixed>|null
 	 */
 	public static function donation( int $id ): ?array {
-		self::boot();
 		$d = $id ? FLXB_Donations::get( $id ) : null;
 		$d = self::row( $d );
 		return $d && self::may_see( $d ) ? $d : null;
@@ -1247,7 +1242,6 @@ final class FLXB_Admin_Detail_Service {
 		if ( ! is_user_logged_in() ) {
 			return false;
 		}
-		self::boot();
 		$clean = static fn( array $l ): array => array_slice( array_values( array_unique( array_filter( array_map( static fn( $v ): string => self::s( FLXB_Boxes::key( $v ) ), $l ) ) ) ), 0, 60 );
 		$all   = get_user_meta( get_current_user_id(), FLXB_Boxes::META, true );
 		$all   = is_array( $all ) ? $all : array();

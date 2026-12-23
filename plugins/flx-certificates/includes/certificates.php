@@ -1,13 +1,16 @@
 <?php
+/**
+ * @flx-lazy
+ */
 defined( 'ABSPATH' ) || exit;
 
-function flxs_get_certificate( $id ) {
+function flxs_get_certificate__lazy( $id ) {
 	global $wpdb;
 	$row = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . flxs_table( 'certificates' ) . ' WHERE id = %d', $id ), ARRAY_A );
 	return $row ? flxs_prepare_certificate( $row ) : null;
 }
 
-function flxs_get_certificate_by_code( $code ) {
+function flxs_get_certificate_by_code__lazy( $code ) {
 	global $wpdb;
 	$code = strtolower( preg_replace( '/[^a-zA-Z0-9]/', '', (string) $code ) );
 	if ( '' === $code ) {
@@ -17,12 +20,12 @@ function flxs_get_certificate_by_code( $code ) {
 	return $row ? flxs_prepare_certificate( $row ) : null;
 }
 
-function flxs_prepare_certificate( $row ) {
+function flxs_prepare_certificate__lazy( $row ) {
 	$row['data'] = flxs_decode( $row['data'] );
 	return $row;
 }
 
-function flxs_certificate_url( $cert ) {
+function flxs_certificate_url__lazy( $cert ) {
 	$code = is_array( $cert ) ? $cert['code'] : $cert;
 	if ( get_option( 'permalink_structure' ) ) {
 		return home_url( user_trailingslashit( flxs_slug() . '/' . $code ) );
@@ -30,7 +33,7 @@ function flxs_certificate_url( $cert ) {
 	return add_query_arg( 'flxs_kod', $code, home_url( '/' ) );
 }
 
-function flxs_certificate_pdf_url( $cert ) {
+function flxs_certificate_pdf_url__lazy( $cert ) {
 	if ( get_option( 'permalink_structure' ) ) {
 		return home_url( flxs_slug() . '/' . $cert['code'] . '/pdf' );
 	}
@@ -38,19 +41,19 @@ function flxs_certificate_pdf_url( $cert ) {
 }
 
 /** Dosya adı: pdf, image (sertifika görseli) ya da og (1200x630 link önizleme görseli; data JSON içinde) */
-function flxs_certificate_file_name( $cert, $type = 'image' ) {
+function flxs_certificate_file_name__lazy( $cert, $type = 'image' ) {
 	if ( 'og' === $type ) {
 		return (string) ( $cert['data']['og'] ?? '' );
 	}
 	return (string) ( 'pdf' === $type ? $cert['pdf_file'] : $cert['image_file'] );
 }
 
-function flxs_certificate_file_url( $cert, $type = 'image' ) {
+function flxs_certificate_file_url__lazy( $cert, $type = 'image' ) {
 	$f = flxs_certificate_file_name( $cert, $type );
 	return $f ? flxs_upload_dir()['url'] . '/' . $f : '';
 }
 
-function flxs_certificate_file_path( $cert, $type = 'image' ) {
+function flxs_certificate_file_path__lazy( $cert, $type = 'image' ) {
 	$f = flxs_certificate_file_name( $cert, $type );
 	return $f ? flxs_upload_dir()['dir'] . '/' . $f : '';
 }
@@ -65,7 +68,7 @@ function flxs_format_date_value( $value, $format = 'd.m.Y' ) {
 }
 
 /** Mesaj / OG / PDF yer tutucuları için değişkenler. */
-function flxs_certificate_vars( $cert, $person = null, $template = null ) {
+function flxs_certificate_vars__lazy( $cert, $person = null, $template = null ) {
 	if ( null === $person ) {
 		$person = flxs_get_person( $cert['person_id'] );
 	}
@@ -111,7 +114,7 @@ function flxs_certificate_vars( $cert, $person = null, $template = null ) {
  * @param string $issued Geçmiş tarihli (mutabakat) sertifika için yerel tarih Y-m-d; boşsa şimdi.
  *                       created_at bu tarihe yazılır (raporlar created_at'e göre), gerçek oluşturma anı data.backdated'da durur.
  */
-function flxs_create_certificate( $template_id, $person_id, array $values, $ref_user_id = 0, $issued = '' ) {
+function flxs_create_certificate__lazy( $template_id, $person_id, array $values, $ref_user_id = 0, $issued = '' ) {
 	global $wpdb;
 	$template = flxs_get_template( $template_id );
 	if ( ! $template ) {
@@ -229,7 +232,7 @@ function flxs_clean_values( $template, array $values ) {
 }
 
 /** Tarayıcıda üretilen PDF / JPG dosyasını kaydeder. */
-function flxs_store_certificate_file( $cert, $type, $tmp_path, $w = 0, $h = 0 ) {
+function flxs_store_certificate_file__lazy( $cert, $type, $tmp_path, $w = 0, $h = 0 ) {
 	global $wpdb;
 	$head = (string) file_get_contents( $tmp_path, false, null, 0, 8 );
 	if ( 'pdf' === $type && 0 !== strpos( $head, '%PDF' ) ) {
@@ -269,7 +272,7 @@ function flxs_store_certificate_file( $cert, $type, $tmp_path, $w = 0, $h = 0 ) 
 	return $name;
 }
 
-function flxs_set_certificate_status( $id, $status ) {
+function flxs_set_certificate_status__lazy( $id, $status ) {
 	global $wpdb;
 	$cert = flxs_get_certificate( $id );
 	if ( ! $cert ) {
@@ -300,7 +303,7 @@ function flxs_delete_certificate( $id ) {
 }
 
 /** Sertifika listesi (admin). */
-function flxs_query_certificates( $args = array() ) {
+function flxs_query_certificates__lazy( $args = array() ) {
 	global $wpdb;
 	$a = wp_parse_args(
 		$args,
@@ -378,7 +381,7 @@ function flxs_query_certificates( $args = array() ) {
 }
 
 /** Sertifikadaki isim (kayıtta yoksa kişinin adı) */
-function flxs_certificate_name( $cert, $person = null ) {
+function flxs_certificate_name__lazy( $cert, $person = null ) {
 	$n = trim( (string) ( $cert['data']['values']['ad_soyad'] ?? '' ) );
 	if ( '' !== $n ) {
 		return $n;
@@ -426,7 +429,7 @@ function flxs_ref_label( $user_id ) {
 }
 
 /** Referans + toplu referans atama */
-function flxs_set_certificate_ref( $id, $ref_user_id ) {
+function flxs_set_certificate_ref__lazy( $id, $ref_user_id ) {
 	global $wpdb;
 	$cert = flxs_get_certificate( $id );
 	if ( ! $cert ) {

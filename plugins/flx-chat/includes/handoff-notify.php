@@ -4,6 +4,8 @@
  * kişinin adı (biliniyorsa), telefonu, devir nedeni, son mesajları ve panel linki.
  * Bildirimin kendi yankısı yeni sohbet açmaz; bu numaralarla asistan konuşmaz.
  *
+ * @flx-lazy flxc_bot_handoff
+ * @flx-lazy-order 30
  * @package FLX_Cagri
  */
 
@@ -21,7 +23,7 @@ function flxc_notify_numbers() {
 	return array_values( array_unique( $out ) );
 }
 
-function flxc_is_notify_number( $phone ) {
+function flxc_is_notify_number__lazy( $phone ) {
 	return '' !== (string) $phone && in_array( (string) $phone, flxc_notify_numbers(), true );
 }
 
@@ -66,7 +68,7 @@ function flxc_notify_text( $chat, $reason ) {
 }
 
 /** Gönderilen bildirimler: yankısı sohbet olarak kaydedilmesin (wa id ve metin özeti, 10 dk). */
-function flxc_notify_remember( $wa_id, $text ) {
+function flxc_notify_remember__lazy( $wa_id, $text ) {
 	$l   = get_option( 'flxc_notify_sent', array() );
 	$l   = is_array( $l ) ? $l : array();
 	$now = time();
@@ -82,7 +84,7 @@ function flxc_notify_remember( $wa_id, $text ) {
 	update_option( 'flxc_notify_sent', array_slice( $l, -100 ), false );
 }
 
-function flxc_notify_is_echo( $wa_id, $body ) {
+function flxc_notify_is_echo__lazy( $wa_id, $body ) {
 	$l = get_option( 'flxc_notify_sent', array() );
 	if ( ! is_array( $l ) || ! $l ) {
 		return false;
@@ -190,7 +192,7 @@ function flxc_notify_team( $chat, $text, array $extra = array() ) {
  * "videolar ne zaman gelir?"). Kişiye güven veren cevabı asistan kendisi yazar, sohbet asistanda kalır.
  * Eklentiler `flxc_team_note_numbers` ile ilgili kişiyi (ör. kaydın uygulama yeri sorumlusu) ekler.
  */
-function flxc_notify_team_note( $chat, array $state, $note ) {
+function flxc_notify_team_note__lazy( $chat, array $state, $note ) {
 	if ( empty( $chat['id'] ) ) {
 		return array( 'sent' => false, 'to' => array() );
 	}

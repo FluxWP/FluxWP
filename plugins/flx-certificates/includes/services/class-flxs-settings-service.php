@@ -7,6 +7,9 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/log.php';
+require_once dirname( __DIR__ ) . '/queue.php';
+
 /**
  * Settings.
  *

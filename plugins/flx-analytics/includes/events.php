@@ -3,6 +3,7 @@
  * Sunucu tarafı olaylar: ödenen bağış/sipariş (WooCommerce, her sipariş bir kez), sepete ekleme / çıkarma, kupon, sipariş oluşturma.
  * Kişisel bilgi yazılmaz; yalnız bağış türü (ilk kalemin adı) ve tutar.
  *
+ * @flx-lazy woocommerce_add_to_cart, woocommerce_remove_cart_item, woocommerce_applied_coupon, woocommerce_checkout_order_created, woocommerce_store_api_checkout_order_processed, woocommerce_new_order, woocommerce_payment_complete, woocommerce_order_status_processing, woocommerce_order_status_completed, before_woocommerce_init
  * @package flx-analytics
  */
 

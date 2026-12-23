@@ -7,6 +7,8 @@
  * TV sipariş paneli dakikada bir çağırır; bu yüzden başarılı çağrılar Son işlemler'e yazılmaz ('log' => false).
  * Böyle bir istemci için anahtarı yalnız bu araçla sınırlayın (Yapay zekâ › Araçları sınırla).
  *
+ * @flx-lazy flx_mcp_tools
+ * @flx-lazy-order 23
  * @package FLX_SEO
  */
 

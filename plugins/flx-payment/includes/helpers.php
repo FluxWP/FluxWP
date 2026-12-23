@@ -2,13 +2,14 @@
 /**
  * Ortak yardımcılar: ayarlar, şifreleme, tutar biçimleri, HTTP ve XML.
  *
+ * @flx-lazy
  * @package FLX_POS
  */
 
 defined( 'ABSPATH' ) || exit;
 
 /** Genel ayarlar (kart yöntemi, taksit, görünüm). */
-function flxpos_settings() {
+function flxpos_settings__lazy() {
 	$d = array(
 		'card_title'      => '',
 		'card_desc'       => '',
@@ -24,13 +25,13 @@ function flxpos_settings() {
 	return array_merge( $d, is_array( $s ) ? $s : array() );
 }
 
-function flxpos_setting( $key ) {
+function flxpos_setting__lazy( $key ) {
 	$s = flxpos_settings();
 	return $s[ $key ] ?? null;
 }
 
 /** 3D / ödeme sayfası gösterim biçimleri. */
-function flxpos_display_modes() {
+function flxpos_display_modes__lazy() {
 	return array(
 		'redirect' => __( 'Yönlendirme: banka ya da kuruluş sayfası tam ekran açılır', 'flx-payment' ),
 		'modal'    => __( 'Açılır pencere: ödeme sayfasından ayrılmadan, çerçeve içinde', 'flx-payment' ),
@@ -38,11 +39,11 @@ function flxpos_display_modes() {
 	);
 }
 
-function flxpos_admin_url( $args = array() ) {
+function flxpos_admin_url__lazy( $args = array() ) {
 	return add_query_arg( $args, admin_url( 'admin.php?page=flx-payment' ) );
 }
 
-function flxpos_locale() {
+function flxpos_locale__lazy() {
 	return 0 === strpos( (string) determine_locale(), 'tr' ) ? 'tr' : 'en';
 }
 
@@ -101,7 +102,7 @@ function flxpos_decrypt( $value, $key = null ) {
 }
 
 /** Sitenin dönüş adresleri için imza. */
-function flxpos_sign( $data ) {
+function flxpos_sign__lazy( $data ) {
 	return substr( hash_hmac( 'sha256', (string) $data, flxpos_crypto_key() ), 0, 32 );
 }
 
@@ -135,7 +136,7 @@ function flxpos_currency_num( $code ) {
 }
 
 /** 150 → "150.00" */
-function flxpos_dec( $amount, $sep = '.' ) {
+function flxpos_dec__lazy( $amount, $sep = '.' ) {
 	return number_format( round( (float) $amount, 2 ), 2, $sep, '' );
 }
 
@@ -160,7 +161,7 @@ function flxpos_parse_amount( $v, $minor = false ) {
 }
 
 /** İki tutar kuruşuna kadar eşit mi? */
-function flxpos_same_amount( $a, $b ) {
+function flxpos_same_amount__lazy( $a, $b ) {
 	return abs( round( (float) $a, 2 ) - round( (float) $b, 2 ) ) < 0.009;
 }
 
@@ -168,7 +169,7 @@ function flxpos_same_amount( $a, $b ) {
 /* İstemci                                                            */
 /* ---------------------------------------------------------------- */
 
-function flxpos_client_ip() {
+function flxpos_client_ip__lazy() {
 	$ip = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
 	return (string) apply_filters( 'flxpos_client_ip', filter_var( $ip, FILTER_VALIDATE_IP ) ? $ip : '127.0.0.1' );
 }
@@ -315,7 +316,7 @@ function flxpos_find( $arr, $key, $default = '' ) {
 }
 
 /** Günlük için hassas alanları maskeler. */
-function flxpos_redact( $data ) {
+function flxpos_redact__lazy( $data ) {
 	if ( is_array( $data ) ) {
 		$out = array();
 		foreach ( $data as $k => $v ) {
@@ -335,7 +336,7 @@ function flxpos_redact( $data ) {
 }
 
 /** Düz metin tutar (not ve mesajlar için): "₺150,00". */
-function flxpos_money( $amount, $currency ) {
+function flxpos_money__lazy( $amount, $currency ) {
 	return function_exists( 'wc_price' ) ? html_entity_decode( wp_strip_all_tags( wc_price( (float) $amount, array( 'currency' => $currency ) ) ), ENT_QUOTES, 'UTF-8' ) : flxpos_dec( $amount ) . ' ' . $currency;
 }
 

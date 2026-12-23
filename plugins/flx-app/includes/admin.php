@@ -5,6 +5,9 @@
  *
  * 0.11.0: "Uygulama erişimi" ayrı sayfa değil, kullanıcının profilinde bir sekme (includes/profile-tab.php). Eski adres
  * (users.php?page=flx-app) profile.php#app'e yönlenir.
+ *
+ * @flx-lazy admin_menu
+ * @flx-lazy-order 28
  */
 
 defined( 'ABSPATH' ) || exit;

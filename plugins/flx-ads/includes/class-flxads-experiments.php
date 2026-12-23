@@ -11,6 +11,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once __DIR__ . '/helpers.php';
+
 final class FLXADS_Experiments {
 
 	const OPT = 'flxads_experiments';
@@ -179,10 +181,6 @@ final class FLXADS_Experiments {
 		}
 		update_option( self::OPT, array_values( array_filter( self::all(), static function ( $x ) use ( $id ) { return $x['id'] !== (string) $id; } ) ), false );
 		return true;
-	}
-
-	public static function init() {
-		add_action( 'flxads_retry', array( __CLASS__, 'maybe_finish' ) );
 	}
 
 	/* ------------------------------------------------------------ Sonuç */

@@ -3,21 +3,14 @@
  * WordPress'in kendi sitemap'i (/wp-sitemap.xml) için düzenlemeler:
  * noindex içerik, mağaza özel sayfaları, yazar ve (ayar açıksa) etiket sitemap'i çıkarılır; lastmod eklenir.
  *
+ * @flx-lazy wp_sitemaps_post_types, wp_sitemaps_taxonomies, wp_sitemaps_posts_query_args, wp_sitemaps_posts_entry, robots_txt, wp_sitemaps_stylesheet_url, wp_sitemaps_stylesheet_index_url
+ * @flx-lazy-order 7
  * @package flx-seo
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
-
-add_filter(
-	'wp_sitemaps_add_provider',
-	function ( $provider, $name ) {
-		return ( 'users' === $name && flxseo_opt( 'noindex_author' ) ) ? false : $provider;
-	},
-	10,
-	2
-);
 
 add_filter(
 	'wp_sitemaps_post_types',
@@ -82,7 +75,7 @@ add_filter(
 );
 
 /** Resolve conventional sitemap aliases only to enabled, nonempty core sitemaps. */
-function flxseo_sitemap_alias( $path ) {
+function flxseo_sitemap_alias__lazy( $path ) {
 	$server = wp_sitemaps_get_server();
 	if ( ! $server->sitemaps_enabled() ) {
 		return '';
@@ -107,22 +100,6 @@ function flxseo_sitemap_alias( $path ) {
 	}
 	return '';
 }
-
-/** Conventional sitemap names redirect to the canonical index/child, without masking real routes. */
-add_action(
-	'template_redirect',
-	function () {
-		$path = trim( (string) wp_parse_url( $_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH ), '/' ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
-		if ( is_404() ) {
-			$target = flxseo_sitemap_alias( $path );
-			if ( $target ) {
-				wp_safe_redirect( $target, 301 );
-				exit;
-			}
-		}
-	},
-	1
-);
 
 /**
  * robots.txt: yönetim, sepet ve arama sayfaları taranmasın; sitemap satırı WordPress tarafından eklenir.

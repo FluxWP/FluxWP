@@ -2,6 +2,7 @@
 /**
  * Diğer eklentiler için ortak API. Ayrıntı: API.md.
  *
+ * @flx-lazy
  * @package flx-mail
  */
 
@@ -17,7 +18,7 @@ defined( 'ABSPATH' ) || exit;
  * }
  * @return bool wp_mail sonucu (kapalı şablonda true döner, gönderilmez, kayda "kapalı" yazılır).
  */
-function flxi_send_email( array $args ) {
+function flxi_send_email__lazy( array $args ) {
 	$args = wp_parse_args(
 		$args,
 		array(
@@ -89,13 +90,13 @@ function flxi_is_email_enabled( $key ) {
  *
  * @return array|null id, type, name, config (çözülmüş: base_url, api_key, instance…)
  */
-function flxi_get_channel_connection( $channel = 'whatsapp', $id = 0 ) {
+function flxi_get_channel_connection__lazy( $channel = 'whatsapp', $id = 0 ) {
 	$c = flxi_resolve_connection( $channel, (int) $id );
 	return $c ? array_intersect_key( $c, array_flip( array( 'id', 'type', 'name', 'channel', 'config' ) ) ) : null;
 }
 
 /** Bağlantıların listesi (seçim kutuları için; gizli alanlar hariç). */
-function flxi_connection_choices( $channel ) {
+function flxi_connection_choices__lazy( $channel ) {
 	$out = array();
 	foreach ( flxi_list_connections( $channel, true ) as $c ) {
 		$row = array( 'id' => $c['id'], 'name' => $c['name'], 'type' => $c['type'], 'default' => (bool) $c['is_default'] );

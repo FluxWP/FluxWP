@@ -1,4 +1,7 @@
 <?php
+
+require_once dirname( __DIR__ ) . '/helpers.php';
+
 /**
  * Flux Ads: what happens in the Meta ad account: campaigns (read, pause, daily budget), the change history,
  * suggestions and A/B / holdout tests. GraphQL and Flux AI use the same legacy classes

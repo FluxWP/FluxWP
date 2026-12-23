@@ -3,6 +3,8 @@
  * Ortak liste kütüphanesi: filtre çubuğu (tek satır arama + 2 temel filtre + "Filtreler" açılır paneli),
  * sayfalama ve sayfa başı kayıt seçimi. Paketler function_exists() ile kullanır; Flux Admin yoksa kendi
  * eski çıktılarına düşer. Sözleşme: docs/flx-admin/LISTE-API.md
+ *
+ * @flx-lazy
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -43,7 +45,7 @@ function flxa_list_per_page_options() {
  * @param int    $default Varsayılan adet.
  * @return int
  */
-function flxa_list_per_page( $key, $default = 20 ) {
+function flxa_list_per_page__lazy( $key, $default = 20 ) {
 	$key  = sanitize_key( $key );
 	$opts = flxa_list_per_page_options();
 	$uid  = get_current_user_id();
@@ -69,7 +71,7 @@ function flxa_list_per_page( $key, $default = 20 ) {
  * @param array $args primary (int, 2), autosubmit (bool, true), key (string, panel durumunu hatırlamak için).
  * @return string Kaçışlı öznitelikler (başında boşluk).
  */
-function flxa_list_form_attrs( $args = array() ) {
+function flxa_list_form_attrs__lazy( $args = array() ) {
 	$args = wp_parse_args(
 		$args,
 		array(
@@ -92,7 +94,7 @@ function flxa_list_form_attrs( $args = array() ) {
  * @param array $args     page_arg ('paged'), echo (true).
  * @return string
  */
-function flxa_list_pagination( $total, $per_page, $current, $args = array() ) {
+function flxa_list_pagination__lazy( $total, $per_page, $current, $args = array() ) {
 	$args     = wp_parse_args(
 		$args,
 		array(

@@ -6,8 +6,6 @@ add_filter( 'wp_sitemaps_add_provider', function ( $provider, $name ) {
 	if ( 'posts' !== $name || ! $provider instanceof WP_Sitemaps_Provider || $provider instanceof FLXL_Posts_Sitemaps ) {
 		return $provider;
 	}
-	require_once __DIR__ . '/class-flxl-sitemaps.php';
-	require_once __DIR__ . '/class-flxl-posts-sitemaps.php';
 	return new FLXL_Posts_Sitemaps( $provider );
 }, 20, 2 );
 

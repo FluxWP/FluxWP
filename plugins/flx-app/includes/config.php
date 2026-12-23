@@ -10,6 +10,9 @@
  *   mobil    shell: { nav, home, tabs[], drawer{enabled, header, pins, groups, footer}, topbar{style, show_logo, site_switcher, actions} }
  *   masaüstü shell: { home, sidebar{pins, groups, footer}, topbar{site_switcher, actions}, commands[] }
  *   platform yoksa: `shell` mobil, `shells: { mobile, desktop }` ikisi birden.
+ *
+ * @flx-lazy flx_settings_schema, rest_api_init
+ * @flx-lazy-order 21
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -18,7 +21,7 @@ const FLXAPP_CONFIG_SCHEMA = 'flx-app-config/1';
 
 /** Site katmanı (yönetici/preset). Bilinmeyen alanlar atılır. */
 /** @return array<string, mixed> */
-function flxapp_app_option() {
+function flxapp_app_option__lazy() {
 	$o = get_option( 'flxapp_app', array() );
 	return is_array( $o ) ? $o : array();
 }
@@ -276,7 +279,7 @@ function flxapp_media_url( $id, $size = 'full' ) {
 
 /** Çözümlenmiş tema: { mode, light{…}, dark{…}, radius, density, font }. */
 /** @return array<string, mixed> */
-function flxapp_theme() {
+function flxapp_theme__lazy() {
 	$o       = (array) ( flxapp_app_option()['theme'] ?? array() );
 	$fa      = function_exists( 'flxa_theme' ) ? flxa_theme() : array();
 	$profile = (array) get_option( 'flx_profile', array() );
@@ -343,7 +346,7 @@ function flxapp_theme() {
 }
 
 /** Marka: override → preset profili → Flux Admin logosu → site simgesi. */
-function flxapp_brand_info() {
+function flxapp_brand_info__lazy() {
 	$o       = (array) ( flxapp_app_option()['brand'] ?? array() );
 	$profile = (array) get_option( 'flx_profile', array() );
 	$icon    = get_site_icon_url( 512 );
@@ -372,7 +375,7 @@ function flxapp_custom_logo_url() {
 }
 
 /** Uygulamadaki site işareti: kare ikon, yoksa tema / Flux Admin / profil logosu. */
-function flxapp_site_mark() {
+function flxapp_site_mark__lazy() {
 	$b = flxapp_brand_info();
 	foreach ( array( 'icon', 'logo', 'logo_dark' ) as $key ) {
 		if ( ! empty( $b[ $key ] ) ) {
@@ -627,11 +630,11 @@ function flxapp_config( $user = null, $platform = null ) {
 }
 
 /** Desteklenen en eski uygulama sürümleri. */
-function flxapp_min_app() {
+function flxapp_min_app__lazy() {
 	return (array) apply_filters( 'flxapp_min_app', array( 'mobile' => '1.0.0', 'desktop' => '0.3.0' ) );
 }
 
-function flxapp_config_hash( $user = null, $platform = null ) {
+function flxapp_config_hash__lazy( $user = null, $platform = null ) {
 	$c = flxapp_config( $user, $platform );
 	return substr( md5( wp_json_encode( $c ) ), 0, 12 );
 }

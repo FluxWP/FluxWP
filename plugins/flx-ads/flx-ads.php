@@ -31,33 +31,8 @@ define( 'FLXADS_FILE', __FILE__ );
 define( 'FLXADS_DIR', plugin_dir_path( __FILE__ ) );
 define( 'FLXADS_URL', plugin_dir_url( __FILE__ ) );
 
-require_once FLXADS_DIR . 'includes/helpers.php';
-require_once FLXADS_DIR . 'includes/class-flxads-install.php';
-require_once FLXADS_DIR . 'includes/class-flxads-front.php';
-require_once FLXADS_DIR . 'includes/class-flxads-orders.php';
-require_once FLXADS_DIR . 'includes/class-flxads-send.php';
-require_once FLXADS_DIR . 'includes/class-flxads-report.php';
-require_once FLXADS_DIR . 'includes/class-flxads-spend.php';
-require_once FLXADS_DIR . 'includes/class-flxads-cohort.php';
-require_once FLXADS_DIR . 'includes/class-flxads-audiences.php';
-require_once FLXADS_DIR . 'includes/class-flxads-manager.php';
-require_once FLXADS_DIR . 'includes/class-flxads-studio.php';
-require_once FLXADS_DIR . 'includes/class-flxads-optimizer.php';
-require_once FLXADS_DIR . 'includes/class-flxads-experiments.php';
-require_once FLXADS_DIR . 'includes/class-flxads-planner.php';
-require_once FLXADS_DIR . 'includes/services/class-flxads-view.php';
-require_once FLXADS_DIR . 'includes/services/class-flxads-reports-service.php';
-require_once FLXADS_DIR . 'includes/services/class-flxads-meta-service.php';
-require_once FLXADS_DIR . 'includes/services/class-flxads-creative-service.php';
-require_once FLXADS_DIR . 'includes/services/class-flxads-settings-service.php';
+require_once __DIR__ . '/includes/flx-autoload.php'; // Classes and lazy files load when they are first used (tools/lazy).
 require_once FLXADS_DIR . 'includes/app.php';
-require_once FLXADS_DIR . 'includes/crm.php';
-require_once FLXADS_DIR . 'includes/mcp.php';
-require_once FLXADS_DIR . 'includes/ai-write.php';
-require_once FLXADS_DIR . 'includes/system-checks.php';
-if ( is_admin() ) {
-	require_once FLXADS_DIR . 'includes/admin/class-flxads-admin.php';
-}
 
 register_activation_hook( __FILE__, array( 'FLXADS_Install', 'install' ) );
 register_deactivation_hook(
@@ -124,16 +99,31 @@ add_action(
 	'plugins_loaded',
 	static function () {
 		FLXADS_Install::maybe_upgrade();
-		FLXADS_Front::init();
+		add_action( 'wp_enqueue_scripts', array( 'FLXADS_Front', 'enqueue' ), 20 );
+		add_action( 'wp_footer', array( 'FLXADS_Front', 'config' ), 5 );
 		FLXADS_Orders::init();
-		FLXADS_Send::init();
-		FLXADS_CRM::init();
-		FLXADS_Spend::init();
-		FLXADS_Audiences::init();
-		FLXADS_Optimizer::init();
-		FLXADS_Experiments::init();
+		add_action( 'flxads_retry', array( 'FLXADS_Send', 'run_queue' ) );
+		add_action( 'shutdown', array( 'FLXADS_Send', 'flush' ), 50 );
+		add_filter( 'flxcrm_event_types', array( 'FLXADS_CRM', 'event_types' ) );
+		add_action( 'flxads_order_attributed', array( 'FLXADS_CRM', 'attributed' ), 10, 3 );
+		add_action( 'flxcrm_person_card_side', array( 'FLXADS_CRM', 'card' ), 15, 2 );
+		add_action( 'flx_person_merged', array( 'FLXADS_CRM', 'merged' ), 10, 2 );
+		add_filter(
+			'flxcrm_sources',
+			static function ( $names ) {
+				$names['ads'] = 'Flux Ads';
+				return $names;
+			}
+		);
+		add_action( 'flxads_retry', array( 'FLXADS_Spend', 'maybe_sync' ) );
+		add_action( 'flxads_retry', array( 'FLXADS_Audiences', 'maybe_sync' ) );
+		add_action( 'flxcrm_consent_changed', array( 'FLXADS_Audiences', 'consent_changed' ), 10, 2 );
+		add_action( 'flxcrm_contact_deleting', array( 'FLXADS_Audiences', 'person_gone' ) );
+		add_action( 'flxads_retry', array( 'FLXADS_Optimizer', 'maybe_run' ) );
+		add_action( 'flxads_retry', array( 'FLXADS_Experiments', 'maybe_finish' ) );
 		if ( is_admin() ) {
-			FLXADS_Admin::init();
+			add_action( 'admin_menu', array( 'FLXADS_Admin', 'menu' ), 30 );
+			add_action( 'admin_head', array( 'FLXADS_Admin', 'menu_icon' ) );
 		}
 		do_action( 'flxads_loaded' );
 	},

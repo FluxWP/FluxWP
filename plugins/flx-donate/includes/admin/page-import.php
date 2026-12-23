@@ -15,10 +15,6 @@ final class FLXB_Page_Import {
 
 	const SLUG = 'flxb-import';
 
-	public static function init() {
-		add_action( 'admin_post_flxb_import_upload', array( __CLASS__, 'upload' ) );
-	}
-
 	public static function render() {
 		if ( ! flxb_can_manage() ) {
 			FLXB_Admin::deny();

@@ -13,6 +13,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/helpers.php';
+
 class FLXPOS_Driver_Payflex extends FLXPOS_Driver {
 
 	/** Dönüşte kartı yeniden ister. */

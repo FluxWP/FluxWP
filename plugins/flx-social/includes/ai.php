@@ -5,8 +5,9 @@ defined( 'ABSPATH' ) || exit;
 
 /**
  * @return bool
+ * @flx-lazy
  */
-function flxsm_ai_ready() {
+function flxsm_ai_ready__lazy() {
 	return function_exists( 'flxai_complete' ) && function_exists( 'flxai_ready' ) && flxai_ready( 'flx-social' );
 }
 

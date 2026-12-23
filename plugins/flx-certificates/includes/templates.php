@@ -1,8 +1,11 @@
 <?php
+/**
+ * @flx-lazy upload_mimes, wp_check_filetype_and_ext
+ */
 defined( 'ABSPATH' ) || exit;
 
 /** Eklentiyle gelen fontlar (Türkçe karakter destekli TTF). */
-function flxs_builtin_fonts() {
+function flxs_builtin_fonts__lazy() {
 	$bold   = __( 'bold', 'flx-certificates' );
 	$italic = __( 'italic', 'flx-certificates' );
 	$script = __( 'handwriting', 'flx-certificates' );
@@ -32,7 +35,7 @@ function flxs_builtin_fonts() {
  * Tüm fontlar: id => [label, url, subset]. Panelden yüklenen TTF/OTF'ler de dahil.
  * subset=false: pdf-lib bu fontları alt kümeye çevirirken bozuyor, tam gömülür.
  */
-function flxs_fonts() {
+function flxs_fonts__lazy() {
 	$out = array();
 	foreach ( flxs_builtin_fonts() as $id => $f ) {
 		$out[ $id ] = array( 'label' => $f[0], 'url' => FLXS_URL . 'assets/fonts/' . $f[1], 'subset' => $f[2] ?? true );
@@ -59,7 +62,7 @@ function flxs_field_types() {
 	);
 }
 
-function flxs_get_template( $id ) {
+function flxs_get_template__lazy( $id ) {
 	global $wpdb;
 	$row = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . flxs_table( 'templates' ) . ' WHERE id = %d', $id ), ARRAY_A );
 	if ( $row ) {
@@ -68,7 +71,7 @@ function flxs_get_template( $id ) {
 	return $row;
 }
 
-function flxs_list_templates( $only_active = false ) {
+function flxs_list_templates__lazy( $only_active = false ) {
 	global $wpdb;
 	$where = $only_active ? "WHERE status = 'active'" : '';
 	$rows  = $wpdb->get_results( 'SELECT * FROM ' . flxs_table( 'templates' ) . " $where ORDER BY sort ASC, id ASC", ARRAY_A );
@@ -78,7 +81,7 @@ function flxs_list_templates( $only_active = false ) {
 	return $rows;
 }
 
-function flxs_normalize_template_config( $c ) {
+function flxs_normalize_template_config__lazy( $c ) {
 	$c = wp_parse_args(
 		is_array( $c ) ? $c : array(),
 		array(
@@ -113,12 +116,12 @@ function flxs_normalize_template_config( $c ) {
  * Hazır arka plan klasörleri (yol => adres). Kuruma özel tasarımlar (sertifika arka planları, e-kartlar)
  * ön ayar eklentisinden gelir: add_filter( 'flxs_bundled_dirs', fn( $d ) => $d + array( $yol => $adres ) ).
  */
-function flxs_bundled_dirs() {
+function flxs_bundled_dirs__lazy() {
 	return (array) apply_filters( 'flxs_bundled_dirs', array( FLXS_DIR . 'assets/backgrounds/' => FLXS_URL . 'assets/backgrounds/' ) );
 }
 
 /** Hazır dosyanın yolu ($sub: 'raster/'); yoksa ''. */
-function flxs_bundled_path( $file, $sub = '' ) {
+function flxs_bundled_path__lazy( $file, $sub = '' ) {
 	$name = $sub . basename( (string) $file );
 	foreach ( flxs_bundled_dirs() as $dir => $url ) {
 		if ( '' !== $name && file_exists( trailingslashit( $dir ) . $name ) ) {
@@ -190,7 +193,7 @@ function flxs_sanitize_field( $f ) {
 	);
 }
 
-function flxs_save_template( $id, $name, $config, $status = 'active', $sort = null ) {
+function flxs_save_template__lazy( $id, $name, $config, $status = 'active', $sort = null ) {
 	global $wpdb;
 	$config = flxs_normalize_template_config( $config );
 	unset( $config['background']['url'] );
@@ -248,7 +251,7 @@ function flxs_template_for_js( $t ) {
  *
  * @return array[]
  */
-function flxs_donor_templates() {
+function flxs_donor_templates__lazy() {
 	$out = array();
 	foreach ( flxs_list_templates( true ) as $t ) {
 		if ( empty( $t['config']['donor']['selectable'] ) ) {
@@ -279,7 +282,7 @@ function flxs_donor_templates() {
 }
 
 /** Etkinleştirmede gelen iki hazır şablon. Arka planlar assets/backgrounds içinde (vektör PDF). */
-function flxs_default_templates() {
+function flxs_default_templates__lazy() {
 	$base = array(
 		'size'   => 14,
 		'font'   => 'nunito',
@@ -366,7 +369,7 @@ function flxs_default_templates() {
 }
 
 /** Fidan Bağış Sertifikası'na özel mesaj metinleri */
-function flxs_fidan_bagis_messages() {
+function flxs_fidan_bagis_messages__lazy() {
 	return array(
 		'whatsapp'      => "Merhaba {ad} 🌱\n\n*Fidan Bağışı Sertifikan* hazırlandı. Görüntülemek ve PDF olarak indirmek için:\n{link}\n\nTeşekkür ederiz,\nÖrnek Vakfı",
 		'sms'           => "Merhaba {ad}, Fidan Bağışı Sertifikan hazırlandı. Görüntülemek ve indirmek için: {link}\nÖrnek Vakfı",

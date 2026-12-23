@@ -1,9 +1,6 @@
 <?php
 defined( 'ABSPATH' ) || exit;
 
-require_once __DIR__ . '/flux-ui.php';
-require_once __DIR__ . '/export.php';
-
 add_action( 'admin_menu', 'flxs_admin_menu' );
 
 function flxs_admin_menu() {

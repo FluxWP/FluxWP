@@ -10,18 +10,21 @@
  *
  * Herkese açık işlevler: flxai_utilities_ready(), flxai_render_png( $html, $args ), flxai_render_pdf( $html, $args ).
  *
+ * @flx-lazy
  * @package FLX_AI
  */
 
 defined( 'ABSPATH' ) || exit;
 
+require_once __DIR__ . '/helpers.php';
+
 /** Servis adresi ayarlı mı? */
-function flxai_utilities_ready() {
+function flxai_utilities_ready__lazy() {
 	return '' !== trim( (string) flxai_setting( 'utilities_url', '' ) );
 }
 
 /** Panelden varsayılan ölçüler: array( width, height, scale ). */
-function flxai_render_defaults() {
+function flxai_render_defaults__lazy() {
 	return array(
 		'width'  => max( 240, min( 2400, (int) flxai_setting( 'render_width', 720 ) ) ),
 		'height' => max( 0, min( 8000, (int) flxai_setting( 'render_height', 0 ) ) ),
@@ -105,7 +108,7 @@ function flxai_utilities_files( array $files ) {
  * @param array  $args width, height (0 = içerik kadar), scale, format (png|jpeg|webp), quality, files, css, background, svg (bool), conf (url, key).
  * @return array|WP_Error array( mime, data, via, ms )
  */
-function flxai_render_png( $html, array $args = array() ) {
+function flxai_render_png__lazy( $html, array $args = array() ) {
 	$d    = flxai_render_defaults();
 	$body = array(
 		! empty( $args['svg'] ) ? 'svg' : 'html' => (string) $html,

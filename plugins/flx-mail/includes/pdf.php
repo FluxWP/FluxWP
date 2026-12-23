@@ -5,6 +5,7 @@
  * Sunucuda tarayıcı yok (Hostinger paylaşımlı); çevirici olarak Flux AI & MCP › Ayarlar › Görseller'deki
  * Gotenberg kullanılır. Yoksa tarayıcının "PDF olarak kaydet" yazdırma penceresi açılır (admin.js).
  *
+ * @flx-lazy
  * @package flx-mail
  */
 

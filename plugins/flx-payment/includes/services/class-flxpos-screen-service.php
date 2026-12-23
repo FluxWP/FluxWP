@@ -13,6 +13,9 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/api.php';
+require_once dirname( __DIR__ ) . '/helpers.php';
+
 final class FLXPOS_Screen_Service {
 
 	const CAP       = 'manage_woocommerce';

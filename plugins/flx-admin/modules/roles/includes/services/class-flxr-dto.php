@@ -7,6 +7,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/access.php';
+
 /**
  * A FluxWP role: built-in (Director, Manager, Activity Lead, Accounting, Staff, Business Partner) or added from the panel.
  */

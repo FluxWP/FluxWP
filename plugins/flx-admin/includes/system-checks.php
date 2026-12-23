@@ -1,5 +1,10 @@
 <?php
-/** Ortak sistem kontrolü (`flx_system_checks`) ve izinli düzeltmeler (`flx_system_fixes`). Dış HTTP yok. */
+/**
+ * Ortak sistem kontrolü (`flx_system_checks`) ve izinli düzeltmeler (`flx_system_fixes`). Dış HTTP yok.
+ *
+ * @flx-lazy flx_system_checks, flx_system_fixes, flx_system_checks_versions
+ * @flx-lazy-order 16
+ */
 defined( 'ABSPATH' ) || exit;
 
 add_filter( 'flx_system_checks', 'flxa_system_checks' );

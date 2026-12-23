@@ -9,6 +9,7 @@
  *   kurulum kimliğini, site adresini (zorunlu kayıt, zorunlu çerez gibi) ve varsa site anahtarını gönderir;
  *   WordPress/PHP sürümü, saat dilimi ve dil gitmez, sunucuya "usage": false bildirilir. Anonim telemetri de aynı seçeneği okur.
  *
+ * @flx-lazy http_request_args
  * @package flx-setup
  */
 
@@ -18,12 +19,12 @@ defined( 'ABSPATH' ) || exit;
 const FLXK_LEGAL_VERSION = '2026-11-03';
 
 /** Kullanım verisi göndermeye izin var mı? */
-function flxk_telemetry_enabled(): bool {
+function flxk_telemetry_enabled__lazy(): bool {
 	return '1' === (string) get_option( 'flxk_telemetry', '' );
 }
 
 /** Kullanım verisi iznini kaydeder (sihirbaz ve FluxWP Panel › Ayarlar). */
-function flxk_set_telemetry( bool $on ): void {
+function flxk_set_telemetry__lazy( bool $on ): void {
 	if ( flxk_telemetry_enabled() === $on && false !== get_option( 'flxk_telemetry_at', false ) ) {
 		return;
 	}
@@ -37,7 +38,7 @@ function flxk_set_telemetry( bool $on ): void {
 }
 
 /** Şartlar onayını kaydeder. */
-function flxk_accept_terms(): void {
+function flxk_accept_terms__lazy(): void {
 	update_option(
 		'flxk_terms',
 		array(
@@ -50,7 +51,7 @@ function flxk_accept_terms(): void {
 }
 
 /** @return array{version:string,at:int,user:int}|array{} */
-function flxk_terms_accepted(): array {
+function flxk_terms_accepted__lazy(): array {
 	$t = get_option( 'flxk_terms', array() );
 	return is_array( $t ) && ! empty( $t['at'] ) ? $t : array();
 }
@@ -60,7 +61,7 @@ function flxk_terms_accepted(): array {
  *
  * @return array{terms:string,privacy:string,kvkk:string}
  */
-function flxk_legal_urls(): array {
+function flxk_legal_urls__lazy(): array {
 	$base = 'https://fluxwp.com/' . ( 0 === strpos( determine_locale(), 'tr' ) ? 'tr/' : '' );
 	return (array) apply_filters(
 		'flxk_legal_urls',

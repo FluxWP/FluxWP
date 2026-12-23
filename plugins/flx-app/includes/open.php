@@ -3,15 +3,21 @@
  * "Open in app": a button any visitor can press on the site. It opens fluxwp://connect?site=<url>, which adds this
  * site to the FluxWP app (iOS, Android, macOS, Windows). The link carries only the site address, no secret; the
  * app then runs the normal OAuth + PKCE sign-in. When the app is not installed, the page offers the download.
+ *
+ * @flx-lazy login_form_flxapp_open, login_enqueue_scripts
+ * @flx-lazy-order 7
  */
 
 defined( 'ABSPATH' ) || exit;
+
+require_once __DIR__ . '/oauth.php';
+require_once __DIR__ . '/settings.php';
 
 const FLXAPP_OPEN_DEFAULT_APPLE = 'https://apps.apple.com/tr/app/fluxwp-wordpress-manager/id6831326518';
 const FLXAPP_OPEN_UPDATER       = 'https://updater.fluxwp.com/v1/fluxapp/flux/latest';
 
 /** Page that tries the app first, then shows the download for the visitor's system. */
-function flxapp_open_url() {
+function flxapp_open_url__lazy() {
 	return add_query_arg( 'action', 'flxapp_open', site_url( 'wp-login.php', 'login' ) );
 }
 
@@ -59,15 +65,6 @@ function flxapp_open_downloads() {
 	$d = array_merge( $d, $latest );
 	return apply_filters( 'flxapp_open_downloads', $d );
 }
-
-/** [flxapp_open label="Open in app"]: a button for pages, posts and widgets. */
-add_shortcode(
-	'flxapp_open',
-	function ( $atts ) {
-		$a = shortcode_atts( array( 'label' => __( 'Open in app', 'flx-app' ) ), $atts, 'flxapp_open' );
-		return '<a class="flxapp-open wp-element-button" href="' . esc_url( flxapp_open_url() ) . '">' . esc_html( $a['label'] ) . '</a>';
-	}
-);
 
 add_action(
 	'login_form_flxapp_open',

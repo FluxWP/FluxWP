@@ -31,10 +31,6 @@ final class FLXB_Preselect {
 			. '.flxb-locked__change:focus-visible{outline:2px solid var(--flxf-primary,#1F2937);outline-offset:2px;border-radius:4px}';
 	}
 
-	public static function init() {
-		add_filter( 'do_shortcode_tag', array( __CLASS__, 'on_form' ), 10, 3 );
-	}
-
 	/** Data the browser needs to turn an option key into the form's choice element. */
 	public static function form_data( $form_id ) {
 		$t = FLXB_Types::for_form_type( (int) $form_id, '', false );

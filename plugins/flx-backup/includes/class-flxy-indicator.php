@@ -17,12 +17,6 @@ final class FLXY_Indicator {
 	/** @var bool|null */
 	private static $show = null;
 
-	public static function init(): void {
-		add_action( 'admin_bar_menu', array( __CLASS__, 'node' ), 999 );
-		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'assets' ) );
-		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'assets' ) );
-	}
-
 	private static function on_own_page(): bool {
 		if ( ! is_admin() ) {
 			return false;

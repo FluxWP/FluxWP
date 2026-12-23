@@ -11,16 +11,31 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-if ( ! class_exists( 'FLXF_Automations' ) ) {
-	require_once __DIR__ . '/class-flxf-automations.php';
-	require_once __DIR__ . '/class-flxf-automations-engine.php';
-	FLXF_Automations::init();
-	FLXF_Automations_Engine::init();
-	require_once __DIR__ . '/class-flxf-automations-admin.php';
+if ( ! class_exists( 'FLXF_Automations', false ) ) {
+	add_action( 'init', array( 'FLXF_Automations', 'register_cpt' ) );
+	add_action( 'wp_enqueue_scripts', array( 'FLXF_Automations', 'enqueue_front_style' ), 999 );
+	add_action( 'wp_footer', array( 'FLXF_Automations', 'enqueue_front_style' ), 5 );
+	/* Other plugins that show the card outside a form page (e.g. the WooCommerce order received page). */
+	add_action( 'flxf_enqueue_certificate_card', array( 'FLXF_Automations', 'enqueue_card' ) );
+	add_action( 'flxf_automations_cleanup', array( 'FLXF_Automations', 'cleanup_locks' ) );
+	add_action(
+		'admin_init',
+		function () {
+			if ( ! wp_next_scheduled( FLXF_Automations::CRON_HOOK ) ) {
+				wp_schedule_event( time() + HOUR_IN_SECONDS, 'daily', FLXF_Automations::CRON_HOOK );
+			}
+			FLXF_Automations::upgrade_donation_form_steps();
+		}
+	);
+	add_filter( 'flxf_submit_response', array( 'FLXF_Automations_Engine', 'on_response' ), 10, 2 );
+	add_action( 'efb_after_form_integration', array( 'FLXF_Automations_Engine', 'on_integration' ), 20, 1 );
+	add_action( 'shutdown', array( 'FLXF_Automations_Engine', 'on_shutdown' ), 1 );
+	add_action( 'flxf_automations_resume', array( 'FLXF_Automations_Engine', 'resume' ), 10, 1 );
+	add_action( 'flxf_external_payment', array( 'FLXF_Automations_Engine', 'on_external_payment' ), 10, 1 );
 	// The builder's templates are read over GraphQL too (not only in wp-admin).
 	add_filter( 'flxf_builder_templates', array( 'FLXF_Automations_Admin', 'builder_template' ) );
 	if ( is_admin() ) {
-		FLXF_Automations_Admin::init();
+		add_action( 'admin_menu', array( 'FLXF_Automations_Admin', 'menu' ), 99 );
 	}
 }
 

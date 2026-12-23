@@ -7,12 +7,14 @@
  * hatırlatılacağı söylenir; kişi sonradan gün/saat/sıklık değiştirirse aynı kayıt güncellenir. Tek seferlikte
  * tarih söylenmediyse gelecek ayın 1'i.
  *
+ * @flx-lazy rest_api_init
+ * @flx-lazy-order 39
  * @package FLX_Cagri
  */
 
 defined( 'ABSPATH' ) || exit;
 
-function flxc_rem_on() {
+function flxc_rem_on__lazy() {
 	return (bool) flxc_setting( 'rem_enabled' );
 }
 
@@ -31,7 +33,7 @@ function flxc_rem_default_min() {
 }
 
 /** "9", "09:30", "21.00" → dakika. */
-function flxc_rem_parse_time( $t, $fallback ) {
+function flxc_rem_parse_time__lazy( $t, $fallback ) {
 	if ( preg_match( '/^\s*(\d{1,2})(?:[:\.](\d{2}))?\s*$/', (string) $t, $m ) && (int) $m[1] < 24 && (int) ( $m[2] ?? 0 ) < 60 ) {
 		return (int) $m[1] * 60 + (int) ( $m[2] ?? 0 );
 	}
@@ -100,7 +102,7 @@ function flxc_rem_next( array $r, $from = null ) {
 }
 
 /** İnsan okur biçimde: "Her ay 1'inde 09:00". */
-function flxc_rem_when( array $r ) {
+function flxc_rem_when__lazy( array $r ) {
 	$time = sprintf( '%02d:%02d', intdiv( (int) $r['at_min'], 60 ), (int) $r['at_min'] % 60 );
 	switch ( $r['freq'] ) {
 		case 'daily':
@@ -155,7 +157,7 @@ function flxc_rem_for_chat( $chat_id, $status = 'active' ) {
  *
  * @return array|WP_Error hatırlatıcı alanları
  */
-function flxc_rem_build( array $a, array $base = array() ) {
+function flxc_rem_build__lazy( array $a, array $base = array() ) {
 	$r = wp_parse_args(
 		$base,
 		array(
@@ -283,7 +285,7 @@ function flxc_rem_once_date( $cur, array $a, $explicit = false ) {
 	return $fit( (int) $next->format( 'Y' ), (int) $next->format( 'n' ), $day ? $day : 1 );
 }
 
-function flxc_rem_summary( array $r ) {
+function flxc_rem_summary__lazy( array $r ) {
 	$lines = array(
 		'*' . $r['title'] . '*',
 		flxc_rem_when( $r ),
@@ -361,7 +363,7 @@ function flxc_rem_for_js( array $r ) {
 
 /* ---------- Asistan araçları ---------- */
 
-function flxc_rem_tools( $f ) {
+function flxc_rem_tools__lazy( $f ) {
 	$types = array();
 	foreach ( flxc_ai_types() as $t ) {
 		$types[] = (int) $t['id'];
@@ -394,7 +396,7 @@ function flxc_rem_tools( $f ) {
 	);
 }
 
-function flxc_rem_tool( $name, array $a, $chat, array &$state, $sandbox ) {
+function flxc_rem_tool__lazy( $name, array $a, $chat, array &$state, $sandbox ) {
 	$list = $sandbox ? array_values( (array) ( $state['rems'] ?? array() ) ) : flxc_rem_for_chat( (int) $chat['id'] );
 	$find = function ( $id ) use ( $list ) {
 		foreach ( $list as $r ) {
@@ -486,7 +488,7 @@ function flxc_rem_tool( $name, array $a, $chat, array &$state, $sandbox ) {
 }
 
 /** Sistem talimatına: kişinin hatırlatıcıları ve onay bekleyen taslak. */
-function flxc_rem_prompt( $chat, array $state ) {
+function flxc_rem_prompt__lazy( $chat, array $state ) {
 	$list = empty( $chat['id'] ) ? array_values( (array) ( $state['rems'] ?? array() ) ) : flxc_rem_for_chat( (int) $chat['id'] );
 	$out  = array(
 		'## Hatırlatıcılar',
@@ -508,7 +510,7 @@ function flxc_rem_prompt( $chat, array $state ) {
  *
  * @param array $messages Model mesajları (ilki sistem).
  */
-function flxc_rem_needed( array $messages, $chat, array $state ) {
+function flxc_rem_needed__lazy( array $messages, $chat, array $state ) {
 	if ( ! apply_filters( 'flxc_rem_lazy', true, $chat ) ) {
 		return true;
 	}
@@ -527,14 +529,14 @@ function flxc_rem_needed( array $messages, $chat, array $state ) {
 }
 
 /** Hatırlatıcı gerekmeyen turda uzun bölümün yerine giden kısa satır. */
-function flxc_rem_prompt_short() {
+function flxc_rem_prompt_short__lazy() {
 	return "## Hatırlatıcılar\n- Kişi ileri bir tarihte bağış yapacağını ya da bir şey isteyeceğini söylerse baskı yapmadan tek cümleyle hatırlatmayı teklif et (hatırlatıcı araçları o zaman açılır).";
 }
 
 /* ---------- Zamanı gelince ---------- */
 
 /** En yakın hatırlatıcı saatine tek seferlik WP-Cron tetiği. */
-function flxc_rem_schedule() {
+function flxc_rem_schedule__lazy() {
 	global $wpdb;
 	$next = (int) $wpdb->get_var( 'SELECT MIN(next_at) FROM ' . flxc_table( 'reminders' ) . " WHERE status = 'active' AND next_at > 0" ); // phpcs:ignore
 	$cur  = wp_next_scheduled( 'flxc_rem_tick' );
@@ -548,7 +550,7 @@ function flxc_rem_schedule() {
 }
 
 /** Zamanı gelen hatırlatıcıları kuyruğa alır; sonraki zamanı hemen ilerletir (aynısı iki kez gitmesin). */
-function flxc_rem_enqueue_due() {
+function flxc_rem_enqueue_due__lazy() {
 	global $wpdb;
 	if ( ! flxc_rem_on() ) {
 		return 0;
@@ -589,7 +591,7 @@ function flxc_rem_enqueue_due() {
  *
  * @return array { status, note, usage[, error] }
  */
-function flxc_rem_run( $rid, $deadline ) {
+function flxc_rem_run__lazy( $rid, $deadline ) {
 	global $wpdb;
 	$r    = flxc_rem_get( $rid );
 	$chat = $r ? flxc_get_chat( $r['chat_id'] ) : null;

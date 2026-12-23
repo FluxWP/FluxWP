@@ -7,12 +7,14 @@
  * to (0.14.0): ek alıcılar; Flux CRM kişisi, kullanıcı, e-posta, telefon ya da WhatsApp grubu, her biri için kanallar
  * (email, sms, whatsapp). Gönderim Flux Mail üzerinden.
  *
+ * @flx-lazy rest_api_init, flxai_chat_tools, flxai_tools, flx_mcp_tools, flxi_email_types, flxai_task_ran
+ * @flx-lazy-order 33
  * @package FLX_AI
  */
 
 defined( 'ABSPATH' ) || exit;
 
-function flxai_task_notify_clean( array $n ) {
+function flxai_task_notify_clean__lazy( array $n ) {
 	$mode = (string) ( $n['mode'] ?? 'none' );
 	$wa   = preg_replace( '/\D+/', '', (string) ( $n['whatsapp'] ?? '' ) );
 	return array(
@@ -214,12 +216,12 @@ add_action(
 	}
 );
 
-function flxai_task_notify_cfg( array $t ) {
+function flxai_task_notify_cfg__lazy( array $t ) {
 	return flxai_task_notify_clean( (array) ( $t['meta']['notify'] ?? array() ) );
 }
 
 /** Görev notuna eklenen bildirim talimatı (modele). */
-function flxai_task_notify_hint( $task_id ) {
+function flxai_task_notify_hint__lazy( $task_id ) {
 	$t = $task_id ? flxai_task_get( $task_id ) : null;
 	if ( ! $t ) {
 		return '';
@@ -235,7 +237,7 @@ function flxai_task_notify_hint( $task_id ) {
 }
 
 /** Sohbet kimliğinden görev. */
-function flxai_task_by_chat( $chat_id ) {
+function flxai_task_by_chat__lazy( $chat_id ) {
 	global $wpdb;
 	if ( ! $chat_id ) {
 		return null;
@@ -556,12 +558,12 @@ add_action(
 );
 
 /** Kullanıcının okunmamış görev raporları: task_id => zaman. */
-function flxai_tasks_unread( $user_id = 0 ) {
+function flxai_tasks_unread__lazy( $user_id = 0 ) {
 	$u = get_user_meta( $user_id ? $user_id : get_current_user_id(), 'flxai_task_unread', true );
 	return is_array( $u ) ? array_filter( $u ) : array();
 }
 
-function flxai_task_mark_read( $task_id, $user_id = 0 ) {
+function flxai_task_mark_read__lazy( $task_id, $user_id = 0 ) {
 	$user_id = $user_id ? $user_id : get_current_user_id();
 	$u       = flxai_tasks_unread( $user_id );
 	if ( isset( $u[ (int) $task_id ] ) ) {

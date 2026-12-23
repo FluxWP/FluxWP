@@ -9,20 +9,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-require_once __DIR__ . '/page-dashboard.php';
-require_once __DIR__ . '/page-donations.php';
-require_once __DIR__ . '/page-donors.php';
-require_once __DIR__ . '/page-subscriptions.php';
-require_once __DIR__ . '/page-types.php';
-require_once __DIR__ . '/page-settings.php';
-require_once __DIR__ . '/page-add.php';
-require_once __DIR__ . '/page-track.php';
-require_once __DIR__ . '/page-partners.php';
-require_once __DIR__ . '/page-reports.php';
-require_once __DIR__ . '/page-import.php';
-require_once __DIR__ . '/class-flxb-approval.php';
-require_once __DIR__ . '/class-flxb-boxes.php';
-
 final class FLXB_Admin {
 
 	const SLUG = 'flxb-dashboard';
@@ -35,31 +21,6 @@ final class FLXB_Admin {
 
 	/** @var string[] page hook suffixes of our screens */
 	private static $hooks = array();
-
-	public static function init() {
-		add_action( 'admin_menu', array( __CLASS__, 'menu' ) );
-		FLXB_Boxes::init();
-		add_action( 'admin_menu', array( __CLASS__, 'register_screens' ), 20 );
-		add_action( 'admin_menu', array( __CLASS__, 'users_menu' ), 30 );
-		add_action( 'admin_head', array( __CLASS__, 'menu_icon_css' ) );
-		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'assets' ) );
-		add_action( 'admin_post_flxb_csv', array( 'FLXB_Page_Donations', 'csv' ) );
-		add_action( 'admin_post_flxb_receipt', array( 'FLXB_Page_Donations', 'receipt' ) );
-		add_action( 'admin_post_flxb_donor_save', array( 'FLXB_Page_Donors', 'save' ) );
-		FLXB_Approval::init();
-		FLXB_Page_Track::init();
-		FLXB_Page_Partners::init();
-		FLXB_Page_Reports::init();
-		FLXB_Page_Import::init();
-		FLXB_Detail_Tabs::init();
-		add_action( 'admin_post_flxb_bulk', array( 'FLXB_Page_Donations', 'bulk' ) );
-		add_action( 'admin_post_flxb_status', array( 'FLXB_Page_Donations', 'status_post' ) );
-		add_action( 'admin_post_flxb_cert_remake', array( 'FLXB_Page_Donations', 'cert_post' ) );
-		add_action( 'admin_post_flxb_cert_send', array( 'FLXB_Page_Donations', 'cert_post' ) );
-		add_action( 'admin_post_flxb_items_save', array( 'FLXB_Page_Donations', 'items_save' ) );
-		add_action( 'admin_post_flxb_ref_save', array( 'FLXB_Page_Donations', 'ref_save' ) );
-		add_action( 'admin_page_access_denied', array( __CLASS__, 'own_home' ) );
-	}
 
 	/** Colour menu logo (shared FluxWP logos). One swap point: replace assets/icon.svg or filter `flxb_menu_icon_url`. */
 	public static function menu_icon_url() {

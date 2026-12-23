@@ -1,5 +1,10 @@
 <?php
+/**
+ * @flx-lazy flxs_provider_types
+ */
 defined( 'ABSPATH' ) || exit;
+
+require_once dirname( __DIR__ ) . '/certificates.php';
 
 add_filter(
 	'flxs_provider_types',

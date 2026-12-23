@@ -18,6 +18,8 @@
  *
  * Kayıt: flxai_changes tablosu (kind commit|pr, status done|open|merged|rejected|partial, files JSON).
  *
+ * @flx-lazy flxai_pre_run_tool, flxai_call_needs_approval, flxai_chat_session, rest_api_init
+ * @flx-lazy-order 29
  * @package FLX_AI
  */
 
@@ -42,12 +44,12 @@ function flxai_ws_ready() {
 }
 
 /** Çalışma alanı kökü (site köküne göre). */
-function flxai_ws_root() {
+function flxai_ws_root__lazy() {
 	$r = trim( str_replace( '\\', '/', (string) apply_filters( 'flxai_workspace_root', 'wp-content/flx-ai' ) ), '/' );
 	return '' !== $r && false === strpos( $r, '..' ) ? $r : 'wp-content/flx-ai';
 }
 
-function flxai_ws_skills_dir() {
+function flxai_ws_skills_dir__lazy() {
 	return flxai_ws_root() . '/.skills';
 }
 
@@ -56,12 +58,12 @@ function flxai_ws_base() {
 	return function_exists( 'flxfm_root' ) ? untrailingslashit( flxfm_root() ) : untrailingslashit( ABSPATH );
 }
 
-function flxai_ws_abs( $rel ) {
+function flxai_ws_abs__lazy( $rel ) {
 	return flxai_ws_base() . '/' . ltrim( (string) $rel, '/' );
 }
 
 /** Göreli yolu temizler (Flux Files kuralları); geçersizse ''. */
-function flxai_ws_clean( $rel ) {
+function flxai_ws_clean__lazy( $rel ) {
 	$rel = trim( str_replace( '\\', '/', (string) $rel ), '/' );
 	if ( function_exists( 'flxfm_clean' ) ) {
 		$c = flxfm_clean( $rel );
@@ -71,7 +73,7 @@ function flxai_ws_clean( $rel ) {
 }
 
 /** $rel, $dir'in içinde mi (kendisi dahil)? */
-function flxai_ws_inside( $rel, $dir ) {
+function flxai_ws_inside__lazy( $rel, $dir ) {
 	$dir = trim( (string) $dir, '/' );
 	return '' !== $dir && ( $rel === $dir || 0 === strpos( $rel . '/', $dir . '/' ) );
 }
@@ -94,7 +96,7 @@ function flxai_ws_mkdir( $rel = '' ) {
 }
 
 /** Dosyayı okur (yoksa null). Flux Files varsa onun üzerinden. */
-function flxai_ws_read( $rel ) {
+function flxai_ws_read__lazy( $rel ) {
 	$rel = flxai_ws_clean( $rel );
 	if ( '' === $rel || ! is_file( flxai_ws_abs( $rel ) ) ) {
 		return null;
@@ -111,7 +113,7 @@ function flxai_ws_read( $rel ) {
  *
  * @return true|WP_Error
  */
-function flxai_ws_write( $rel, $content ) {
+function flxai_ws_write__lazy( $rel, $content ) {
 	$rel = flxai_ws_clean( $rel );
 	if ( '' === $rel || ! flxai_ws_inside( $rel, flxai_ws_root() ) ) {
 		return new WP_Error( 'flxai_ws_path', __( 'Invalid path.', 'flx-ai' ) );
@@ -127,7 +129,7 @@ function flxai_ws_write( $rel, $content ) {
 }
 
 /** Çalışma alanındaki dosya/klasörü kaldırır (Flux Files varsa çöpe). */
-function flxai_ws_remove( $rel ) {
+function flxai_ws_remove__lazy( $rel ) {
 	$rel = flxai_ws_clean( $rel );
 	$abs = flxai_ws_abs( $rel );
 	if ( '' === $rel || ! flxai_ws_inside( $rel, flxai_ws_root() ) || ! file_exists( $abs ) ) {
@@ -154,7 +156,7 @@ function flxai_ws_remove( $rel ) {
  * Klasör adı için benzersiz, tahmin edilemez 13 haneli numara (sıra numarası görünmez).
  * Sitede bir kez üretilen gizli anahtarla türetilir; saklamaya gerek yoktur, aynı sohbet hep aynı adı alır.
  */
-function flxai_ws_uid( $kind, $id ) {
+function flxai_ws_uid__lazy( $kind, $id ) {
 	$key = (string) get_option( 'flxai_ws_key', '' );
 	if ( '' === $key ) {
 		$key = wp_generate_password( 40, false, false );
@@ -199,7 +201,7 @@ function flxai_ws_task_dir( array $task ) {
 }
 
 /** Erişim ayarını temizler. */
-function flxai_ws_clean_cfg( $in ) {
+function flxai_ws_clean_cfg__lazy( $in ) {
 	$in      = is_array( $in ) ? $in : array();
 	$folders = $in['folders'] ?? array();
 	if ( is_string( $folders ) ) {
@@ -223,7 +225,7 @@ function flxai_ws_clean_cfg( $in ) {
  *
  * @return array dir, access (site|workspace), folders[], task (id ya da 0), ready
  */
-function flxai_ws_policy( array $chat ) {
+function flxai_ws_policy__lazy( array $chat ) {
 	static $cache = array();
 	$cid = (int) $chat['id'];
 	if ( isset( $cache[ $cid ] ) ) {
@@ -268,7 +270,7 @@ function flxai_ws_policy( array $chat ) {
 }
 
 /** Yol için izin: own (kendi klasörü, doğrudan), pr (değişiklik isteği), read (yalnız okunur), deny. */
-function flxai_ws_kind( $rel, array $p, $write = true ) {
+function flxai_ws_kind__lazy( $rel, array $p, $write = true ) {
 	if ( flxai_ws_inside( $rel, $p['dir'] ) ) {
 		return 'own';
 	}
@@ -365,13 +367,13 @@ function flxai_changes_list( array $args = array() ) {
 }
 
 /** Sohbetin açık değişiklik isteği (yoksa null). */
-function flxai_change_open_pr( $chat_id ) {
+function flxai_change_open_pr__lazy( $chat_id ) {
 	$l = flxai_changes_list( array( 'chat_id' => (int) $chat_id, 'kind' => 'pr', 'status' => 'open', 'limit' => 1 ) );
 	return $l ? $l[0] : null;
 }
 
 /** Bekleyen değişiklik istekleri (kullanıcının). */
-function flxai_changes_open_count( $user_id = 0 ) {
+function flxai_changes_open_count__lazy( $user_id = 0 ) {
 	global $wpdb;
 	return (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . flxai_table( 'changes' ) . " WHERE kind = 'pr' AND status = 'open' AND user_id = %d", $user_id ? (int) $user_id : get_current_user_id() ) ); // phpcs:ignore
 }
@@ -915,7 +917,7 @@ function flxai_change_note_chat( array $pr ) {
 }
 
 /** Sohbet silinince çalışma klasörü ve kayıtlar da silinir (görev sohbeti değilse). */
-function flxai_ws_delete_for_chat( array $chat ) {
+function flxai_ws_delete_for_chat__lazy( array $chat ) {
 	global $wpdb;
 	$p = flxai_ws_policy( $chat );
 	if ( $p['task'] ) {

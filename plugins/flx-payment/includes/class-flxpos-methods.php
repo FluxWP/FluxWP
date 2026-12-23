@@ -25,16 +25,12 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once __DIR__ . '/helpers.php';
+
 final class FLXPOS_Methods {
 
 	/** Bizim eklediğimiz blok yöntemleri (id => başlık). */
 	private static $fallback = array();
-
-	public static function init() {
-		add_action( 'woocommerce_blocks_payment_method_type_registration', array( __CLASS__, 'blocks' ), 99 );
-		add_filter( 'flx_pay_logos_builtin', array( __CLASS__, 'pay_logos' ), 20 );
-		add_filter( 'woocommerce_available_payment_gateways', array( __CLASS__, 'one_card' ), 60 );
-	}
 
 	/** @return WC_Payment_Gateway[] */
 	public static function all() {

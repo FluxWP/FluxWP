@@ -2,10 +2,14 @@
 /**
  * Limit external MCP file tools to the current theme on Multisite.
  *
+ * @flx-lazy
  * @package FLX_Files
  */
 
 defined( 'ABSPATH' ) || exit;
+
+require_once __DIR__ . '/helpers.php';
+require_once __DIR__ . '/mcp.php';
 
 /**
  * Resolve an MCP tool path. An empty path opens the active theme in list calls.

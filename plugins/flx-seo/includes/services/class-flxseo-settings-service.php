@@ -10,6 +10,10 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/denetim.php';
+require_once dirname( __DIR__ ) . '/indexnow.php';
+require_once dirname( __DIR__ ) . '/rehber.php';
+
 final class FLXSEO_Settings_Service {
 
 	public const CACHE_TAG = 'flx-seo:settings';

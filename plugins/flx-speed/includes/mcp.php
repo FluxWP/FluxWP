@@ -3,10 +3,15 @@
  * Yapay zekâ araçları: Flux AI & MCP (flxseo_mcp_tools) üzerinden kaydolur; Flux AI sohbeti bunları
  * kendiliğinden alır. Hepsi salt okunur; flxp_profile_url yalnız kendi sitesine GET atar.
  *
+ * @flx-lazy flxseo_mcp_tools, flxai_tools
  * @package flx-speed
  */
 
 defined( 'ABSPATH' ) || exit;
+
+require_once __DIR__ . '/environment.php';
+require_once __DIR__ . '/server.php';
+require_once __DIR__ . '/store.php';
 
 /** Kaydın MCP'ye gidecek kısaltılmış hali. */
 function flxp_mcp_request_view( $r, $sections ) {

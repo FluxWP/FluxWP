@@ -3,10 +3,15 @@
  * WordPress çekirdeğinin e-postaları: yeni üye, parola sıfırlama, parola/e-posta değişti, yorum bildirimleri…
  * Düzenlenebilir olanların içeriği buradaki şablonla yeniden yazılır; diğerleri kurumsal çerçeveye sarılır.
  *
+ * @flx-lazy flxi_mail_context, wp_new_user_notification_email, wp_new_user_notification_email_admin, retrieve_password_notification_email, password_change_email, email_change_email, wp_password_change_notification_email
+ * @flx-lazy-order 10
  * @package flx-mail
  */
 
 defined( 'ABSPATH' ) || exit;
+
+require_once __DIR__ . '/mailer.php';
+require_once __DIR__ . '/templates.php';
 
 function flxi_core_email_types() {
 	$g      = 'WordPress';
@@ -335,9 +340,7 @@ add_filter(
 
 /* ---- Yorum bildirimleri: metin → konu → başlık sırasıyla çağrılır. ---- */
 
-$GLOBALS['flxi_comment_built'] = array();
-
-function flxi_comment_vars( $comment_id ) {
+function flxi_comment_vars__lazy( $comment_id ) {
 	$c = get_comment( $comment_id );
 	if ( ! $c ) {
 		return array();
@@ -356,39 +359,3 @@ function flxi_comment_vars( $comment_id ) {
 		'bekleyen_sayisi' => number_format_i18n( (int) wp_count_comments()->moderated ),
 	);
 }
-
-foreach ( array( 'notification' => 'core/comment_author', 'moderation' => 'core/comment_moderation' ) as $flxi_kind => $flxi_key ) {
-	add_filter(
-		'comment_' . $flxi_kind . '_text',
-		function ( $text, $comment_id ) use ( $flxi_key ) {
-			$built                                      = flxi_build_template( $flxi_key, flxi_comment_vars( $comment_id ) );
-			$GLOBALS['flxi_comment_built'][ $flxi_key ] = $built;
-			return $built['html'];
-		},
-		20,
-		2
-	);
-	add_filter(
-		'comment_' . $flxi_kind . '_subject',
-		function ( $subject ) use ( $flxi_key ) {
-			return isset( $GLOBALS['flxi_comment_built'][ $flxi_key ] ) ? $GLOBALS['flxi_comment_built'][ $flxi_key ]['subject'] : $subject;
-		},
-		20
-	);
-	add_filter(
-		'comment_' . $flxi_kind . '_headers',
-		function ( $headers ) use ( $flxi_key ) {
-			if ( ! isset( $GLOBALS['flxi_comment_built'][ $flxi_key ] ) ) {
-				return $headers;
-			}
-			unset( $GLOBALS['flxi_comment_built'][ $flxi_key ] );
-			$lines   = flxi_header_remove( flxi_header_lines( $headers ), 'Content-Type' );
-			$lines[] = 'Content-Type: text/html; charset=UTF-8';
-			$lines[] = 'X-FLXI-Template: ' . $flxi_key;
-			$lines[] = 'X-FLXI-Rendered: 1';
-			return implode( "\n", $lines ) . "\n";
-		},
-		20
-	);
-}
-unset( $flxi_kind, $flxi_key );

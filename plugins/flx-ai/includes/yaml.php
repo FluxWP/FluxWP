@@ -6,6 +6,7 @@
  * akış listeleri `[a, b]`, çift/tek tırnaklı metin, `|` ve `>` blok metinleri (`-` / `+` ile), `#` yorumları.
  * Sayı ve true/false metin olarak döner; skill alanları zaten metin.
  *
+ * @flx-lazy
  * @package FLX_AI
  */
 
@@ -15,7 +16,7 @@ defined( 'ABSPATH' ) || exit;
  * @param string $text YAML.
  * @return array|WP_Error
  */
-function flxai_yaml_parse( $text ) {
+function flxai_yaml_parse__lazy( $text ) {
 	$lines = explode( "\n", str_replace( array( "\r\n", "\r", "\t" ), array( "\n", "\n", '  ' ), (string) $text ) );
 	$i     = 0;
 	try {
@@ -181,7 +182,7 @@ function flxai_yaml_scalar( $v, array $lines, &$i, $indent ) {
  * @param array $data   Anahtar => değer.
  * @param int   $indent Girinti.
  */
-function flxai_yaml_dump( array $data, $indent = 0 ) {
+function flxai_yaml_dump__lazy( array $data, $indent = 0 ) {
 	$pad = str_repeat( ' ', $indent );
 	$out = '';
 	foreach ( $data as $k => $v ) {

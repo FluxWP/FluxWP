@@ -13,6 +13,10 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/docs.php';
+require_once dirname( __DIR__ ) . '/helpers.php';
+require_once dirname( __DIR__ ) . '/perms.php';
+
 /**
  * @phpstan-type FlxgDocAnchor array{b: string, o: int, eb: string, eo: int, q: string, kind: string, label: string}
  * @phpstan-type FlxgDocComment array{id: int, page: int, parent: int, user: int, body: string, anchor: FlxgDocAnchor|null, created: string|null, edited: string|null, resolved: array{by: int, at: string|null}|null, deleted: bool, canEdit: bool, canDelete: bool, canResolve: bool}

@@ -8,17 +8,18 @@
  *   flxc_verify_send( $chat, 'phone', '+90532...', $state )  // ya da 'email'
  *   flxc_verify_check( $chat, '123456', $state )
  *
+ * @flx-lazy
  * @package FLX_Cagri
  */
 
 defined( 'ABSPATH' ) || exit;
 
-function flxc_verify_on() {
+function flxc_verify_on__lazy() {
 	return (bool) flxc_setting( 'email_verify' );
 }
 
 /** Kodun geçerlilik süresi (dakika). */
-function flxc_verify_ttl() {
+function flxc_verify_ttl__lazy() {
 	return min( 30, max( 1, (int) flxc_setting( 'verify_ttl' ) ) );
 }
 
@@ -60,7 +61,7 @@ function flxc_verify_stat( array $inc ) {
 }
 
 /** Bu sohbette kodla doğrulanmış telefonlar (rakam, ülke kodlu). */
-function flxc_verify_phones( array $state ) {
+function flxc_verify_phones__lazy( array $state ) {
 	return array_values( array_filter( array_map( 'strval', (array) ( $state['phones_ok'] ?? array() ) ) ) );
 }
 
@@ -90,13 +91,13 @@ function flxc_verify_max_fails() {
 	return max( 1, min( 10, (int) flxc_setting( 'verify_max_fails' ) ) );
 }
 
-function flxc_verify_fail_text() {
+function flxc_verify_fail_text__lazy() {
 	$t = trim( (string) flxc_setting( 'verify_fail_text' ) );
 	return '' !== $t ? $t : flxc_bot_clean_default_emoji( __( 'Something went wrong; our team will contact you as soon as possible 🌱 Meanwhile, feel free to ask anything else.', 'flx-chat' ) );
 }
 
 /** Doğrulama bu sohbette kilitli mi (sınır aşıldı; 24 sa). */
-function flxc_verify_locked( array $state ) {
+function flxc_verify_locked__lazy( array $state ) {
 	return (int) ( $state['vc_lock'] ?? 0 ) > time();
 }
 
@@ -141,7 +142,7 @@ function flxc_verify_fail( $chat, array &$state, $sandbox, $error, $why ) {
  * @param bool   $sandbox test sohbeti: gönderilmez, kod test panelinde görünür (state vc_test)
  * @return array ok, channel, error, note
  */
-function flxc_verify_send( $chat, $type, $value, array &$state, $sandbox = false ) {
+function flxc_verify_send__lazy( $chat, $type, $value, array &$state, $sandbox = false ) {
 	$now = time();
 	if ( flxc_verify_locked( $state ) ) {
 		return array( 'ok' => false, 'error' => 'Doğrulama bu kişi için geçici olarak kapalı (çok sayıda başarısız deneme); ekip iletişime geçecek. Kayıt bilgisi verme, kişiye ekibin döneceğini söyle, diğer sorularına cevap ver.' );
@@ -266,7 +267,7 @@ function flxc_verify_send( $chat, $type, $value, array &$state, $sandbox = false
 	);
 }
 
-function flxc_verify_channel_label( $ch ) {
+function flxc_verify_channel_label__lazy( $ch ) {
 	$l = array(
 		'email'    => __( 'e-mail', 'flx-chat' ),
 		'whatsapp' => 'WhatsApp',
@@ -280,7 +281,7 @@ function flxc_verify_channel_label( $ch ) {
  *
  * @return array ok, type, value, error, note
  */
-function flxc_verify_check( $chat, $code, array &$state, $sandbox = false ) {
+function flxc_verify_check__lazy( $chat, $code, array &$state, $sandbox = false ) {
 	$now = time();
 	if ( flxc_verify_locked( $state ) ) {
 		return array( 'ok' => false, 'error' => 'Doğrulama bu kişi için geçici olarak kapalı; ekip iletişime geçecek. Kayıt bilgisi verme.' );
@@ -346,7 +347,7 @@ function flxc_verify_check( $chat, $code, array &$state, $sandbox = false ) {
 
 /* ---------- asistan araçları ---------- */
 
-function flxc_verify_tools( $f ) {
+function flxc_verify_tools__lazy( $f ) {
 	$ttl = flxc_verify_ttl();
 	$out = array(
 		$f(
@@ -377,7 +378,7 @@ function flxc_verify_tools( $f ) {
 }
 
 /** Asistanın bilmesi gereken kural. */
-function flxc_verify_rule( $chat ) {
+function flxc_verify_rule__lazy( $chat ) {
 	$ttl    = flxc_verify_ttl();
 	$hidden = '' === (string) $chat['phone'];
 	return '- Kayıt sorgusu ve doğrulama: kişi kendi kayıtlarını sorarsa önce my_records çağır. '

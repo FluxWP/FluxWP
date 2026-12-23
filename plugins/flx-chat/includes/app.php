@@ -3,8 +3,19 @@
  * Flux App yerel ekranı (1.33.0): WhatsApp menüsü uygulamada kendi ekranıyla açılır.
  * Sözleşme: docs/fluxapp/MODUL-API.md › 1. WhatsApp. Uçlar flx-chat/v1/app/*,
  * yetki flxc_can_use (Flux App belirteci ya da çerez + nonce), sohbet görme kuralı panel ile aynı.
+ *
+ * @flx-lazy flxapp_modules, rest_api_init
+ * @flx-lazy-order 64
  */
 defined( 'ABSPATH' ) || exit;
+
+require_once __DIR__ . '/avatar.php';
+require_once __DIR__ . '/blocklist.php';
+require_once __DIR__ . '/bot.php';
+require_once __DIR__ . '/integrations.php';
+require_once __DIR__ . '/rest.php';
+require_once __DIR__ . '/send.php';
+require_once __DIR__ . '/store.php';
 
 add_filter(
 	'flxapp_modules',

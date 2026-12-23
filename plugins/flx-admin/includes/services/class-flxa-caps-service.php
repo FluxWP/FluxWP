@@ -10,6 +10,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/caps.php';
+
 /**
  * @phpstan-type FlxaCapRole array{key: string, label: string, users: int, is_admin: bool, granted: list<string>}
  * @phpstan-type FlxaCapRow array{key: string, label: string}

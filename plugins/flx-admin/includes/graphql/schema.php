@@ -13,6 +13,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/icons.php';
+
 /**
  * A field that reads one key of the service array the parent holds.
  *

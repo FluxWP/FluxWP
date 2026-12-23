@@ -10,6 +10,13 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/dashboard.php';
+require_once dirname( __DIR__ ) . '/environment.php';
+require_once dirname( __DIR__ ) . '/js-strings.php';
+require_once dirname( __DIR__ ) . '/server.php';
+require_once dirname( __DIR__ ) . '/store.php';
+require_once dirname( __DIR__ ) . '/system-checks.php';
+
 /**
  * @phpstan-type Row array<string,mixed>
  * @phpstan-type Rows list<array<string,mixed>>

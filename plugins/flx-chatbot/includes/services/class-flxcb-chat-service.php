@@ -12,6 +12,10 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/flux-chat.php';
+require_once dirname( __DIR__ ) . '/live.php';
+require_once dirname( __DIR__ ) . '/store.php';
+
 final class FLXCB_Chat_Service {
 
 	public const CACHE_TAG = 'flx-chatbot:chats';

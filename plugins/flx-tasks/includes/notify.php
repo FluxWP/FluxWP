@@ -2,6 +2,9 @@
 /**
  * Bildirimler: atama, yorum, bahsetme, durum değişikliği, yaklaşan / geciken bitiş tarihi.
  * Arayüz bildirimleri seyrek yoklamayla alır (gizli sekmede durur); isteğe bağlı e-posta.
+ *
+ * @flx-lazy flxi_email_types, flxg_daily
+ * @flx-lazy-order 8
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -29,7 +32,7 @@ function flxg_notify( $user_ids, $type, $task_id, $data, $actor ) {
 	flxg_realtime_ping();
 }
 
-function flxg_after_task_change( $task_id, $logs, $newly_assigned, $uid, $before ) {
+function flxg_after_task_change__lazy( $task_id, $logs, $newly_assigned, $uid, $before ) {
 	if ( $newly_assigned ) {
 		flxg_notify( $newly_assigned, 'assigned', $task_id, array(), $uid );
 	}
@@ -43,7 +46,7 @@ function flxg_after_task_change( $task_id, $logs, $newly_assigned, $uid, $before
 	}
 }
 
-function flxg_after_comment( $task_id, $comment_id, $body, $uid ) {
+function flxg_after_comment__lazy( $task_id, $comment_id, $body, $uid ) {
 	$mentioned = array_values( array_intersect( flxg_mentions( $body ), array_keys( flxg_users() ) ) );
 	$excerpt   = flxg_comment_excerpt( $body );
 	if ( $mentioned ) {
@@ -86,7 +89,7 @@ function flxg_notification_out( $r ) {
 	);
 }
 
-function flxg_get_notifications( $uid, $args = array() ) {
+function flxg_get_notifications__lazy( $uid, $args = array() ) {
 	global $wpdb;
 	$where = array( $wpdb->prepare( 'user_id = %d', (int) $uid ) );
 	if ( ! empty( $args['after'] ) ) {
@@ -103,12 +106,12 @@ function flxg_get_notifications( $uid, $args = array() ) {
 	return array_map( 'flxg_notification_out', (array) $rows );
 }
 
-function flxg_unread_count( $uid ) {
+function flxg_unread_count__lazy( $uid ) {
 	global $wpdb;
 	return (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . flxg_table( 'notifications' ) . ' WHERE user_id = %d AND read_at IS NULL', (int) $uid ) ); // phpcs:ignore
 }
 
-function flxg_mark_read( $uid, $ids = null, $task = 0 ) {
+function flxg_mark_read__lazy( $uid, $ids = null, $task = 0 ) {
 	global $wpdb;
 	$t = flxg_table( 'notifications' );
 	if ( $task ) {

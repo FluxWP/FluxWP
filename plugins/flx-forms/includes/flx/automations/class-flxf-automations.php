@@ -20,24 +20,6 @@ class FLXF_Automations {
 	const SEEDED_OPT   = 'flxf_automations_seeded';
 	const FORM_OPT     = 'flxf_automations_donation_form';
 
-	public static function init() {
-		add_action( 'init', array( __CLASS__, 'register_cpt' ) );
-		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'enqueue_front_style' ), 999 );
-		add_action( 'wp_footer', array( __CLASS__, 'enqueue_front_style' ), 5 );
-		/* Other plugins that show the card outside a form page (e.g. the WooCommerce order received page). */
-		add_action( 'flxf_enqueue_certificate_card', array( __CLASS__, 'enqueue_card' ) );
-		add_action( self::CRON_HOOK, array( __CLASS__, 'cleanup_locks' ) );
-		add_action(
-			'admin_init',
-			function () {
-				if ( ! wp_next_scheduled( self::CRON_HOOK ) ) {
-					wp_schedule_event( time() + HOUR_IN_SECONDS, 'daily', self::CRON_HOOK );
-				}
-				self::upgrade_donation_form_steps();
-			}
-		);
-	}
-
 	public static function register_cpt() {
 		register_post_type(
 			self::CPT,

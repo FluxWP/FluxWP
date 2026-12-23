@@ -13,6 +13,8 @@
  *   değerlendirme çağrısıyla işaretlenir; token, süre ve maliyet yan yana konur.
  * Her çalıştırma AI harcaması yapar (amaç skill_test, Kayıtlar'da görünür).
  *
+ * @flx-lazy rest_api_init
+ * @flx-lazy-order 31
  * @package FLX_AI
  */
 
@@ -167,7 +169,7 @@ function flxai_skill_eval_json( $text ) {
  *
  * @return array|WP_Error hits, total, rate, rows[query, should_trigger, triggered, picked[]], partial
  */
-function flxai_skill_eval_trigger( $slug ) {
+function flxai_skill_eval_trigger__lazy( $slug ) {
 	$s = flxai_skill_get( $slug );
 	if ( ! $s ) {
 		return new WP_Error( 'flxai_not_found', __( 'Skill not found.', 'flx-ai' ), array( 'status' => 404 ) );
@@ -237,7 +239,7 @@ function flxai_skill_eval_trigger( $slug ) {
  *
  * @return array|WP_Error
  */
-function flxai_skill_eval_functional( $slug, $id ) {
+function flxai_skill_eval_functional__lazy( $slug, $id ) {
 	$s = flxai_skill_get( $slug );
 	if ( ! $s ) {
 		return new WP_Error( 'flxai_not_found', __( 'Skill not found.', 'flx-ai' ), array( 'status' => 404 ) );

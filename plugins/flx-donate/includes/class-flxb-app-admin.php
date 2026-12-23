@@ -22,11 +22,6 @@ final class FLXB_App_Admin {
 
 	const NS = 'flxb/v1';
 
-	public static function init() {
-		add_action( 'rest_api_init', array( __CLASS__, 'routes' ) );
-		add_filter( 'rest_post_dispatch', array( __CLASS__, 'nocache' ), 10, 3 );
-	}
-
 	public static function can_view() {
 		return flxb_can_view();
 	}

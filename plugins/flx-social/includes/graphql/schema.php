@@ -14,6 +14,10 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/rest.php';
+require_once dirname( __DIR__ ) . '/store.php';
+require_once dirname( __DIR__ ) . '/util.php';
+
 /**
  * Service result → value, or the WP_Error as a typed GraphQL error.
  *

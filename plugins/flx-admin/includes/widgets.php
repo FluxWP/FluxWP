@@ -2,6 +2,8 @@
 /**
  * Başlangıç modülleri: hızlı işlem çubuğu, Görevler (filtreli, pasta grafikli), Bağışlar (dönem + dağılım),
  * hızlı görev oluşturma. Modül filtreleri kişi başı `flxa_wprefs` kullanıcı verisinde saklanır.
+ *
+ * @flx-lazy wp_ajax_flxa_widget, wp_ajax_flxa_task_form, wp_ajax_flxa_task_create
  */
 defined( 'ABSPATH' ) || exit;
 
@@ -9,7 +11,7 @@ add_action( 'wp_ajax_flxa_widget', 'flxa_ajax_widget' );
 add_action( 'wp_ajax_flxa_task_form', 'flxa_ajax_task_form' );
 add_action( 'wp_ajax_flxa_task_create', 'flxa_ajax_task_create' );
 
-function flxa_task_available() {
+function flxa_task_available__lazy() {
 	return function_exists( 'flxg_table' ) && function_exists( 'flxg_visible_list_ids' ) && current_user_can( 'flxg_use' );
 }
 
@@ -108,7 +110,7 @@ function flxa_palette_colors() {
 
 /* ───────────────────────── Hızlı işlem çubuğu ───────────────────────── */
 
-function flxa_quick_bar() {
+function flxa_quick_bar__lazy() {
 	$links = flxa_quick_links();
 	if ( ! $links ) {
 		return;
@@ -125,7 +127,7 @@ function flxa_quick_bar() {
 
 /* ───────────────────────── Görevler ───────────────────────── */
 
-function flxa_widget_tasks() {
+function flxa_widget_tasks__lazy() {
 	echo '<div class="flxa-wbody" data-flxa-widget="tasks">';
 	echo flxa_render_tasks( flxa_widget_prefs( 'tasks' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 	echo '</div>';
@@ -295,7 +297,7 @@ function flxa_render_tasks( array $p ) {
 
 /* ───────────────────────── Bağışlar ───────────────────────── */
 
-function flxa_widget_donations() {
+function flxa_widget_donations__lazy() {
 	echo '<div class="flxa-wbody" data-flxa-widget="donations">';
 	echo flxa_render_donations( flxa_widget_prefs( 'donations' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 	echo '</div>';

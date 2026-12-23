@@ -2,6 +2,7 @@
 /**
  * SEO › Site denetimi: menü rozeti, ajan uyumu özeti ve adres süzgeci (ekran React'ta).
  *
+ * @flx-lazy
  * @package flx-seo
  */
 
@@ -10,7 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /** Menüde kritik + yüksek bulgu sayısı. */
-function flxseo_audit_menu_badge() {
+function flxseo_audit_menu_badge__lazy() {
 	$s = get_option( 'flxseo_audit' );
 	if ( ! is_array( $s ) ) {
 		return '';

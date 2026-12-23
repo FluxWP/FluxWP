@@ -3,10 +3,14 @@
  * REST: tek işlem ucu (POST /flx-files/v1/op), parça parça yükleme (POST /upload).
  * İndirme ve önizleme admin-post.php üzerinden (nonce + yetki). Hepsi `flxfm_manage` ister.
  *
+ * @flx-lazy rest_api_init, rest_post_dispatch, admin_post_flxfm_file
  * @package FLX_Files
  */
 
 defined( 'ABSPATH' ) || exit;
+
+require_once __DIR__ . '/helpers.php';
+require_once __DIR__ . '/store.php';
 
 add_action(
 	'rest_api_init',

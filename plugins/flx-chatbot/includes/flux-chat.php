@@ -5,6 +5,7 @@
  * Ziyaretçi mesajları oraya yazılır; temsilcinin cevabı, dosyası, "yazıyor…" ve okundu bilgisi Flux Chat'in sanal kanal
  * filtresiyle (`flxc_virtual_request`, Flux Chat 1.37.0+) buraya döner.
  *
+ * @flx-lazy flxc_channels, flxc_virtual_conn, flxc_virtual_label, flxcb_message_added, flxcb_visitor_typing, flxcb_visitor_read, flxc_virtual_request, flxcb_contact_changed
  * @package FLX_Chatbot
  */
 
@@ -17,12 +18,12 @@ const FLXCB_FC_CONN = 'flx-web';
  *
  * @return bool
  */
-function flxcb_fc_ready() {
+function flxcb_fc_ready__lazy() {
 	return flxcb_flux_chat_active() && function_exists( 'flxc_is_virtual_conn' );
 }
 
 /** Tek gelen kutusu: tüm site sohbetleri Flux Chat'te (ayarda "Eklentinin gelen kutusu" seçilmediyse). */
-function flxcb_fc_unified() {
+function flxcb_fc_unified__lazy() {
 	return flxcb_fc_ready() && 'inbox' !== (string) flxcb_setting( 'handoff_to' );
 }
 
@@ -182,7 +183,7 @@ function flxcb_fc_attach( $conv ) {
 }
 
 /** Devir: sohbet Flux Chat'te açılır (yoksa), not düşülür ve ekip bildirilir. */
-function flxcb_fc_push( $conv, $summary = '' ) {
+function flxcb_fc_push__lazy( $conv, $summary = '' ) {
 	$chat = flxcb_fc_attach( $conv );
 	if ( ! $chat ) {
 		return 0;

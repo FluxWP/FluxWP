@@ -4,18 +4,20 @@
  * Her bağlantı bir instance (bir numara). Aynı sunucuya birden çok bağlantı eklenebilir.
  * Webhook'u bağlantıyı kullanan eklenti kurar (ör. Flux Chat); burada dokunulmaz.
  *
+ * @flx-lazy rest_api_init, flxi_connection_deleted
+ * @flx-lazy-order 17
  * @package flx-mail
  */
 
 defined( 'ABSPATH' ) || exit;
 
 /** Evolution v2 uçlarını konuşan bağlantı tipi mi (evolution, flxwpapi). */
-function flxi_is_evo_type( $type ) {
+function flxi_is_evo_type__lazy( $type ) {
 	return ! empty( flxi_connection_types()[ $type ]['evo'] );
 }
 
 /** Durumu izlenen WhatsApp tipi mi (Evolution uyumlu ya da Cloud API). */
-function flxi_is_wa_type( $type ) {
+function flxi_is_wa_type__lazy( $type ) {
 	return flxi_is_evo_type( $type ) || 'wacloud' === $type;
 }
 
@@ -33,7 +35,7 @@ function flxi_wa_inst( $c ) {
 }
 
 /** Sunucu hata gövdesinden okunur metin. */
-function flxi_wa_error( $r ) {
+function flxi_wa_error__lazy( $r ) {
 	if ( $r['error'] ) {
 		return __( 'Couldn\'t reach the server:', 'flx-mail' ) . ' ' . $r['error'];
 	}
@@ -66,12 +68,12 @@ function flxi_wa_parse_qr( $j ) {
 }
 
 /** Önbellekteki durum. */
-function flxi_wa_cached_state( $id ) {
+function flxi_wa_cached_state__lazy( $id ) {
 	$all = (array) get_option( 'flxi_wa_state', array() );
 	return wp_parse_args( (array) ( $all[ (int) $id ] ?? array() ), array( 'state' => '', 'me' => '', 'name' => '', 'at' => 0, 'error' => '' ) );
 }
 
-function flxi_wa_store_state( $id, array $s ) {
+function flxi_wa_store_state__lazy( $id, array $s ) {
 	$all              = (array) get_option( 'flxi_wa_state', array() );
 	$all[ (int) $id ] = array_merge( flxi_wa_cached_state( $id ), $s, array( 'at' => time() ) );
 	update_option( 'flxi_wa_state', $all, false );
@@ -127,7 +129,7 @@ function flxi_wa_state( $id, $fresh = false ) {
 }
 
 /** Genel API: hesabın durumu (diğer eklentiler için). */
-function flxi_whatsapp_state( $id, $fresh = false ) {
+function flxi_whatsapp_state__lazy( $id, $fresh = false ) {
 	return array_intersect_key( flxi_wa_state( $id, $fresh ), array_flip( array( 'state', 'me', 'name', 'at' ) ) );
 }
 

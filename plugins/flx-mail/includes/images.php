@@ -7,6 +7,8 @@
  * - WebP / AVIF / HEIC gibi e-posta istemcilerinin bir kısmının açamadığı biçimler JPG'ye (saydamsa PNG'ye) çevrilir;
  * - sitenin kendi görselleri (ayar açıksa) e-postaya gömülür (CID): uzaktan görsel engeli, hotlink ve önbellek sorunları olmaz.
  *
+ * @flx-lazy phpmailer_init
+ * @flx-lazy-order 22
  * @package flx-mail
  */
 

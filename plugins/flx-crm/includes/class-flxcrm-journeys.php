@@ -23,28 +23,6 @@ final class FLXCRM_Journeys {
 
 	const BATCH = 100;
 
-	public static function init() {
-		add_action( 'flxcrm_segment_changed', array( __CLASS__, 'on_segment' ), 20, 3 );
-		add_action( 'flxcrm_tag_added', array( __CLASS__, 'on_tag' ), 20, 2 );
-		add_action( 'flxcrm_role_added', array( __CLASS__, 'on_role' ), 20, 2 );
-		add_action( 'flxcrm_contact_created', array( __CLASS__, 'on_created' ), 20, 1 );
-		add_action( 'flxcrm_event', array( __CLASS__, 'on_event' ), 20, 3 );
-		add_action( 'flxcrm_contact_deleting', array( __CLASS__, 'on_deleted' ) );
-		add_action( 'flxcrm_journeys_tick', array( __CLASS__, 'tick' ) );
-		add_action( 'shutdown', array( __CLASS__, 'maybe_tick_later' ), 70 );
-		add_filter(
-			'flxcrm_event_types',
-			static function ( $t ) {
-				$t['journey']      = array( __( 'Journey message', 'flx-crm' ), 'send' );
-				$t['journey_skip'] = array( __( 'Journey step skipped', 'flx-crm' ), 'note' );
-				return $t;
-			}
-		);
-		if ( ! wp_next_scheduled( 'flxcrm_journeys_tick' ) ) {
-			wp_schedule_event( time() + 300, 'hourly', 'flxcrm_journeys_tick' );
-		}
-	}
-
 	/* ------------------------------------------------------------ Tanımlar */
 
 	public static function triggers() {

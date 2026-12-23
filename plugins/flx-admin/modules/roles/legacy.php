@@ -9,48 +9,17 @@
  *      uninstall.php, which would delete the FluxWP roles, the custom roles, phones and referral codes.
  *   2. Where the folder stays (no direct disk access), "Delete" on the Plugins screen is still safe: before its
  *      uninstall.php runs, the roles and that data are copied, and they are written back right after it.
+ *
+ * @flx-lazy admin_notices, pre_uninstall_plugin, delete_plugin
  */
 
 defined( 'ABSPATH' ) || exit;
-
-const FLXA_LEGACY_ROLES = 'flx-roles/flx-roles.php';
-
-/** Is the old plugin's main file on the disk? */
-function flxa_legacy_roles_present(): bool {
-	return file_exists( WP_PLUGIN_DIR . '/' . FLXA_LEGACY_ROLES );
-}
-
-add_action( 'admin_init', 'flxa_legacy_roles_retire', 1 );
-
-/** Switches the old plugin off and removes its folder where that is safe. */
-function flxa_legacy_roles_retire(): void {
-	if ( ! flxa_legacy_roles_present() || ! current_user_can( 'activate_plugins' ) ) {
-		return;
-	}
-	if ( ! function_exists( 'deactivate_plugins' ) ) {
-		require_once ABSPATH . 'wp-admin/includes/plugin.php';
-	}
-	$was_active = is_plugin_active( FLXA_LEGACY_ROLES ) || is_plugin_active_for_network( FLXA_LEGACY_ROLES );
-	if ( $was_active ) {
-		deactivate_plugins( FLXA_LEGACY_ROLES, true, is_plugin_active_for_network( FLXA_LEGACY_ROLES ) );
-	}
-	$removed = current_user_can( 'delete_plugins' ) && flxa_legacy_roles_remove_folder();
-	if ( $was_active || $removed ) {
-		set_transient(
-			'flxa_legacy_roles_notice',
-			$removed
-				? __( 'Flux Roles is now part of Flux Admin (Users › Roles). The old plugin was removed; roles, permissions, phones and referral links were kept.', 'flx-roles' )
-				: __( 'Flux Roles is now part of Flux Admin (Users › Roles). The old plugin was deactivated; roles, permissions, phones and referral links were kept. You can delete it from the Plugins screen.', 'flx-roles' ),
-			120
-		);
-	}
-}
 
 /**
  * Removes wp-content/plugins/flx-roles without WordPress's delete flow (so its uninstall.php never runs).
  * Only with direct disk access: no FTP details are asked for here.
  */
-function flxa_legacy_roles_remove_folder(): bool {
+function flxa_legacy_roles_remove_folder__lazy(): bool {
 	$dir = WP_PLUGIN_DIR . '/flx-roles';
 	if ( ! is_dir( $dir ) || is_link( $dir ) ) {
 		return false;
@@ -113,15 +82,6 @@ add_action(
 		}
 	}
 );
-add_action(
-	'admin_init',
-	static function () {
-		if ( get_option( 'flxa_legacy_roles_parked' ) ) {
-			flxa_legacy_roles_table_unpark();
-		}
-	},
-	0
-);
 
 /** The user meta the old uninstall.php deletes. */
 const FLXA_LEGACY_ROLES_META = array( 'flx_phone', 'flx_phone_key', 'flxr_ref_code', 'flx_inactive', 'flx_inactive_by', 'flx_last_login', 'flx_last_seen', 'flx_panel_access', 'flx_app_access', 'flx_pw_change' );
@@ -150,7 +110,7 @@ function flxa_legacy_roles_table_park(): void {
 }
 
 /** Puts the copied rows back when the activity table is gone or empty, then drops the copy. */
-function flxa_legacy_roles_table_unpark(): void {
+function flxa_legacy_roles_table_unpark__lazy(): void {
 	global $wpdb;
 	$table = $wpdb->prefix . 'flx_activity';
 	$keep  = $table . '_flxa_keep';

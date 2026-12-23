@@ -17,18 +17,20 @@
  *
  * Türler: bool, int, string, text, html, enum, color, url, page (sayfa ID'si; ön ayarda "@page:<key>"), object, list.
  * `object` / `list` alanının alt yolları serbesttir. Şemada olmayan option'lar da yazılabilir (uyarısız).
+ *
+ * @flx-lazy
  */
 
 defined( 'ABSPATH' ) || exit;
 
 /** @return array<string, array{label?:string, fields:array}> */
-function flxk_settings_schema() {
+function flxk_settings_schema__lazy() {
 	$s = apply_filters( 'flx_settings_schema', array() );
 	return is_array( $s ) ? $s : array();
 }
 
 /** Şemaya göre yol bilinmiyorsa uyarı metni, biliniyorsa ''. */
-function flxk_settings_path_warning( $opt, $path ) {
+function flxk_settings_path_warning__lazy( $opt, $path ) {
 	$schema = flxk_settings_schema();
 	if ( empty( $schema[ $opt ]['fields'] ) ) {
 		return '';

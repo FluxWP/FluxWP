@@ -140,17 +140,6 @@ function flxsm_maybe_upgrade() {
 	}
 }
 
-add_filter(
-	'cron_schedules',
-	function ( $s ) {
-		$s['flxsm_minute'] = array(
-			'interval' => 60,
-			'display'  => 'Flux Social (1 min)',
-		);
-		return $s;
-	}
-);
-
 /* Flux Roles'e yetkileri bildir. */
 add_filter(
 	'flx_role_caps_supported',

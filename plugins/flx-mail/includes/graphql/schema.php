@@ -10,6 +10,9 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/mailbox/rest.php';
+require_once dirname( __DIR__ ) . '/system-checks.php';
+
 /**
  * @return Closure
  */

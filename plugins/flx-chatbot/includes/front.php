@@ -2,13 +2,14 @@
 /**
  * Ön yüz: görünürlük, sohbet penceresi dosyaları ve ayarları, [flx_chatbot] kısa kodu.
  *
+ * @flx-lazy
  * @package FLX_Chatbot
  */
 
 defined( 'ABSPATH' ) || exit;
 
 /** Geçerli sayfanın türü (görünürlük ayarları için). */
-function flxcb_current_page_type() {
+function flxcb_current_page_type__lazy() {
 	if ( function_exists( 'is_cart' ) && is_cart() ) {
 		return 'cart';
 	}
@@ -34,7 +35,7 @@ function flxcb_current_page_type() {
 }
 
 /** Adres hariç listesinde mi ("*" joker, satır başına bir yol ya da adres). */
-function flxcb_url_excluded( $path ) {
+function flxcb_url_excluded__lazy( $path ) {
 	foreach ( flxcb_lines( 'exclude_urls' ) as $rule ) {
 		$rule = preg_replace( '#^https?://[^/]+#i', '', $rule );
 		if ( '' === $rule ) {
@@ -46,29 +47,6 @@ function flxcb_url_excluded( $path ) {
 		}
 	}
 	return false;
-}
-
-/** Bu sayfada sohbet penceresi görünür mü. */
-function flxcb_should_show() {
-	if ( is_admin() || wp_doing_ajax() || is_feed() || is_embed() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ) {
-		return false;
-	}
-	$preview = isset( $_GET['flxcb_preview'] ) && current_user_can( 'manage_options' ); // phpcs:ignore WordPress.Security.NonceVerification
-	if ( ! flxcb_setting( 'enabled' ) && ! $preview ) {
-		return false;
-	}
-	$aud = (string) flxcb_setting( 'audience' );
-	if ( ( 'guests' === $aud && is_user_logged_in() ) || ( 'members' === $aud && ! is_user_logged_in() ) ) {
-		return (bool) apply_filters( 'flxcb_show', $preview, 'audience' );
-	}
-	if ( ! $preview && ! flxcb_setting( 'show_on_' . flxcb_current_page_type() ) ) {
-		return (bool) apply_filters( 'flxcb_show', false, 'page_type' );
-	}
-	$path = (string) wp_parse_url( isset( $_SERVER['REQUEST_URI'] ) ? esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '/', PHP_URL_PATH );
-	if ( ! $preview && flxcb_url_excluded( '' !== $path ? $path : '/' ) ) {
-		return (bool) apply_filters( 'flxcb_show', false, 'url' );
-	}
-	return (bool) apply_filters( 'flxcb_show', true, '' );
 }
 
 /** Pencereye giden metinler. */
@@ -223,41 +201,10 @@ function flxcb_widget_config() {
 	return (array) apply_filters( 'flxcb_widget_config', $cfg );
 }
 
-function flxcb_enqueue_widget( $preview = false ) {
+function flxcb_enqueue_widget__lazy( $preview = false ) {
 	if ( function_exists( 'flx_dialog_enqueue' ) ) { flx_dialog_enqueue(); } // Ortak modal (flx-brand).
 	wp_enqueue_script( 'flxcb-widget', FLXCB_URL . 'assets/widget.js', array(), FLXCB_VERSION, array( 'in_footer' => true, 'strategy' => 'defer' ) );
 	$cfg            = flxcb_widget_config();
 	$cfg['preview'] = (bool) $preview;
 	wp_add_inline_script( 'flxcb-widget', 'window.flxcbConfig=' . wp_json_encode( $cfg, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE ) . ';', 'before' );
 }
-
-add_action(
-	'wp_enqueue_scripts',
-	function () {
-		if ( flxcb_should_show() ) {
-			flxcb_enqueue_widget();
-		}
-	}
-);
-
-/*
- * [flx_chatbot] kısa kodu: sayfa içinde "Bize yazın" düğmesi (pencereyi açar).
- * Herhangi bir bağlantıya data-flxcb-open ya da #flxcb-open adresi vermek de pencereyi açar.
- */
-add_shortcode(
-	'flx_chatbot',
-	function ( $atts ) {
-		$a = shortcode_atts(
-			array(
-				'label'   => __( 'Message us', 'flx-chatbot' ),
-				'message' => '',
-			),
-			$atts,
-			'flx_chatbot'
-		);
-		if ( ! wp_script_is( 'flxcb-widget', 'enqueued' ) && flxcb_setting( 'enabled' ) ) {
-			flxcb_enqueue_widget();
-		}
-		return '<button type="button" class="flxcb-open-btn wp-element-button" data-flxcb-open' . ( '' !== $a['message'] ? ' data-flxcb-message="' . esc_attr( $a['message'] ) . '"' : '' ) . '>' . esc_html( $a['label'] ) . '</button>';
-	}
-);

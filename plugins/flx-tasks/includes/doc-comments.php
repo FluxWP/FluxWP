@@ -10,9 +10,16 @@
  *   POST   doc-pages/{id}/lock              { locked: bool }
  *   GET    doc-pages/{id}/access            erişim + üyeler
  *   POST   doc-pages/{id}/access            { access: 'doc'|'restricted', members: [ {user, role} ] }
+ *
+ * @flx-lazy rest_api_init
+ * @flx-lazy-order 7
  */
 
 defined( 'ABSPATH' ) || exit;
+
+require_once __DIR__ . '/docs.php';
+require_once __DIR__ . '/helpers.php';
+require_once __DIR__ . '/rest.php';
 
 add_action(
 	'rest_api_init',

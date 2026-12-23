@@ -9,6 +9,7 @@
  *
  * Without Flux Lang only the WordPress locale is switched; a site with one language behaves as before.
  *
+ * @flx-lazy
  * @package FLX_Bagis
  */
 
@@ -17,12 +18,6 @@ defined( 'ABSPATH' ) || exit;
 final class FLXB_Lang {
 
 	const ORDER_META = '_flxb_lang';
-
-	public static function init() {
-		add_action( 'woocommerce_checkout_create_order', array( __CLASS__, 'stamp_order' ), 5 );
-		add_action( 'woocommerce_store_api_checkout_update_order_from_request', array( __CLASS__, 'stamp_order' ), 5 );
-		add_filter( 'flxb_wc_ledger_row', array( __CLASS__, 'ledger_row' ), 5, 2 );
-	}
 
 	/** Clean a language code ("lv", "pt-br"); '' when it is not one. */
 	public static function clean( $code ) {
@@ -127,11 +122,11 @@ function flxb_donation_lang( $donation ) {
 }
 
 /** Language code of a tracked item. */
-function flxb_item_lang( array $it ) {
+function flxb_item_lang__lazy( array $it ) {
 	return FLXB_Lang::of_item( $it );
 }
 
 /** Run a callable in a language (code like "lv"); see FLXB_Lang::run(). */
-function flxb_in_lang( $code, callable $fn ) {
+function flxb_in_lang__lazy( $code, callable $fn ) {
 	return FLXB_Lang::run( $code, $fn );
 }

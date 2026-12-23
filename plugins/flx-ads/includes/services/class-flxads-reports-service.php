@@ -1,4 +1,7 @@
 <?php
+
+require_once dirname( __DIR__ ) . '/helpers.php';
+
 /**
  * Flux Ads: report, ad spend, donor value, send log and the ad link builder. GraphQL
  * and Flux AI read the same legacy classes; this service gives GraphQL typed shapes of what the

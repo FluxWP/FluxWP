@@ -3,10 +3,15 @@
  * Ortak sağlayıcı ayarları (1.31.0): Evolution, Flux WPAPI, OpenWA ve GOWA için aynı panel. Instance ayarları
  * (/settings), webhook (/webhook) ve geçmiş sohbetleri aktarma. Sağlayıcı desteklemediği alanı panel pasif gösterir.
  *
+ * @flx-lazy rest_api_init
+ * @flx-lazy-order 19
  * @package flx-mail
  */
 
 defined( 'ABSPATH' ) || exit;
+
+require_once __DIR__ . '/providers/evolution.php';
+require_once __DIR__ . '/whatsapp.php';
 
 /** Evolution /settings alanları: anahtar => tür. */
 function flxi_wa_provider_fields() {

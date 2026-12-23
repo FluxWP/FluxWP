@@ -3,13 +3,14 @@
  * Tarayıcı / işletim sistemi / cihaz tespiti, yönlendiren adresin sadeleştirilmesi ve kanal sınıfı.
  * Ham tarayıcı bilgisi (user agent) saklanmaz; yalnız bu fonksiyonların döndürdüğü adlar tutulur.
  *
+ * @flx-lazy
  * @package flx-analytics
  */
 
 defined( 'ABSPATH' ) || exit;
 
 /** Tarayıcı adı. */
-function flxan_ua_browser( $ua ) {
+function flxan_ua_browser__lazy( $ua ) {
 	$map = array(
 		'Instagram'        => '~Instagram~',
 		'Facebook'         => '~FBAN|FBAV|FB_IAB~',
@@ -32,7 +33,7 @@ function flxan_ua_browser( $ua ) {
 }
 
 /** İşletim sistemi adı. */
-function flxan_ua_os( $ua ) {
+function flxan_ua_os__lazy( $ua ) {
 	if ( preg_match( '~iPad~', $ua ) ) {
 		return 'iPadOS';
 	}
@@ -58,7 +59,7 @@ function flxan_ua_os( $ua ) {
 }
 
 /** Cihaz türü: mobile | tablet | desktop. Ekran genişliği varsa o esas alınır. */
-function flxan_ua_device( $ua, $width ) {
+function flxan_ua_device__lazy( $ua, $width ) {
 	if ( preg_match( '~iPad|Tablet|PlayBook|Silk/~i', $ua ) || ( preg_match( '~Android~', $ua ) && ! preg_match( '~Mobi~', $ua ) ) ) {
 		return 'tablet';
 	}
@@ -76,7 +77,7 @@ function flxan_ua_device( $ua, $width ) {
 }
 
 /** Arama motorları, sosyal ağlar, yapay zekâ ve e-posta servisleri: alan adı (regex) → tek ad. */
-function flxan_known_sources() {
+function flxan_known_sources__lazy() {
 	return array(
 		'gemini.google.com'    => array( '~^gemini\.google\.com$|^bard\.google\.com$~', 'ai' ),
 		'mail.google.com'      => array( '~^mail\.google\.com$|^com\.google\.android\.gm$~', 'email' ),
@@ -111,7 +112,7 @@ function flxan_known_sources() {
  * Yönlendiren adresi sadeleştirir: alan adı (www., m. vb. olmadan), bilinen servisler tek ada.
  * Kendi sitemizden gelen ya da geçersiz adres için ''.
  */
-function flxan_normalize_referrer( $url, $own_host = '' ) {
+function flxan_normalize_referrer__lazy( $url, $own_host = '' ) {
 	$url = trim( (string) $url );
 	if ( '' === $url ) {
 		return '';
@@ -138,7 +139,7 @@ function flxan_normalize_referrer( $url, $own_host = '' ) {
 }
 
 /** Kanal: direct | search | social | ai | email | paid | campaign | referral (ref = ?r= bağlantısı, toplayıcıda verilir). */
-function flxan_channel( $ref_host, $utm_source = '', $utm_medium = '' ) {
+function flxan_channel__lazy( $ref_host, $utm_source = '', $utm_medium = '' ) {
 	$medium = strtolower( (string) $utm_medium );
 	if ( preg_match( '~^(cpc|ppc|paid|paidsocial|paid_social|display|banner|ads?)$~', $medium ) ) {
 		return 'paid';
@@ -169,7 +170,7 @@ function flxan_channel( $ref_host, $utm_source = '', $utm_medium = '' ) {
 }
 
 /** Ekranda görünen adlar: kanal, cihaz. */
-function flxan_dim_label( $kind, $val ) {
+function flxan_dim_label__lazy( $kind, $val ) {
 	static $labels = null;
 	if ( null === $labels ) {
 		$labels = array(
@@ -212,7 +213,7 @@ function flxan_dim_label( $kind, $val ) {
  * Tarayıcının saat diliminden ülke kodu (IP'ye bakılmaz). "Europe/Istanbul" → "TR".
  * Eski adlar (Europe/Kiev, Asia/Calcutta…) için de çalışır.
  */
-function flxan_tz_country( $tz ) {
+function flxan_tz_country__lazy( $tz ) {
 	static $map = null;
 	if ( '' === (string) $tz ) {
 		return '';

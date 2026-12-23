@@ -7,6 +7,7 @@
  * Internal classes (FLXB_Types …) may change; FLXB_Types::get/get_by_slug/all/is_open/progress,
  * flxb_money() and flxb_categories() keep their 1.0 signatures through 1.x.
  *
+ * @flx-lazy
  * @package FLX_Bagis
  */
 
@@ -31,7 +32,7 @@ function flxb_api_version() {
  * }
  * @return array[] Public type shapes (see flxb_get_type()).
  */
-function flxb_get_types( array $args = array() ) {
+function flxb_get_types__lazy( array $args = array() ) {
 	$args   = wp_parse_args( $args, array( 'status' => 'visible', 'category' => '', 'slugs' => array(), 'ids' => array(), 'progress' => true ) );
 	$list   = FLXB_Types::all( 'all' === $args['status'] ? 'all' : '' );
 	$cats   = array_filter( (array) $args['category'], 'strlen' );
@@ -69,7 +70,7 @@ function flxb_get_types( array $args = array() ) {
  * @param int|string $id_or_slug Type id or slug.
  * @return array|null
  */
-function flxb_get_type( $id_or_slug ) {
+function flxb_get_type__lazy( $id_or_slug ) {
 	$t = is_numeric( $id_or_slug ) ? FLXB_Types::get( (int) $id_or_slug ) : FLXB_Types::get_by_slug( (string) $id_or_slug );
 	return $t ? flxb_type_public( $t ) : null;
 }
@@ -79,7 +80,7 @@ function flxb_get_type( $id_or_slug ) {
  *
  * @param array|int|string $t A type (public or internal shape), id or slug.
  */
-function flxb_type_state( $t ) {
+function flxb_type_state__lazy( $t ) {
 	if ( ! is_array( $t ) ) {
 		$t = is_numeric( $t ) ? FLXB_Types::get( (int) $t ) : FLXB_Types::get_by_slug( (string) $t );
 		if ( ! $t ) {
@@ -176,7 +177,7 @@ function flxb_form_element_for_option( $type_id, $form_id, $key, $qty = 1 ) {
 }
 
 /** Names typed one per line (or separated by ";"), trimmed, empty ones dropped. */
-function flxb_split_names( $raw ) {
+function flxb_split_names__lazy( $raw ) {
 	$parts = preg_split( '/(?:[\r\n;]|@n#)+/', str_replace( '\n', "\n", (string) $raw ) );
 	$out   = array();
 	foreach ( (array) $parts as $p ) {
@@ -196,7 +197,7 @@ function flxb_split_names( $raw ) {
  * or flxb_proxy_text_save()). $lang null = the visitor's language, '' = the text as saved (site language).
  * The version number is the same in every language; the consent keeps it and the language it was read in.
  */
-function flxb_proxy_text( $version = 0, $lang = null ) {
+function flxb_proxy_text__lazy( $version = 0, $lang = null ) {
 	$all = get_option( 'flxb_proxy_texts', array() );
 	if ( ! is_array( $all ) || ! $all ) {
 		return null;
@@ -232,7 +233,7 @@ function flxb_proxy_text( $version = 0, $lang = null ) {
  *
  * @param int|array<string,mixed> $donation Donation id or row.
  */
-function flxb_proxy_missing( $donation ): bool {
+function flxb_proxy_missing__lazy( $donation ): bool {
 	$d = is_array( $donation ) ? $donation : FLXB_Donations::get( (int) $donation );
 	if ( ! is_array( $d ) || 'import' === (string) ( $d['source'] ?? '' ) ) {
 		return false;
@@ -253,7 +254,7 @@ function flxb_proxy_missing( $donation ): bool {
  *                                         staff (user id, default the current user for "staff"), lang.
  * @return true|WP_Error
  */
-function flxb_proxy_consent_add( $donation_id, array $o = array() ) {
+function flxb_proxy_consent_add__lazy( $donation_id, array $o = array() ) {
 	$d = FLXB_Donations::get( (int) $donation_id );
 	if ( ! $d ) {
 		return new WP_Error( 'flxb_proxy', __( 'Donation not found.', 'flx-donate' ) );
@@ -302,7 +303,7 @@ function flxb_proxy_consent_add( $donation_id, array $o = array() ) {
  * @param array  $i18n { lang: text }.
  * @return int Current version.
  */
-function flxb_proxy_text_save( $text, array $i18n = array() ) {
+function flxb_proxy_text_save__lazy( $text, array $i18n = array() ) {
 	$text = trim( sanitize_textarea_field( (string) $text ) );
 	$all  = (array) get_option( 'flxb_proxy_texts', array() );
 	$cur  = flxb_proxy_text( 0, '' );
@@ -331,7 +332,7 @@ function flxb_proxy_text_save( $text, array $i18n = array() ) {
  * Bank accounts: WooCommerce's "Direct bank transfer" accounts first (2.2.2), then those a theme or
  * add-on supplies (filter `flxb_bank_accounts`, e.g. Tema Ayarları › Banka hesabı).
  */
-function flxb_bank_accounts() {
+function flxb_bank_accounts__lazy() {
 	$wc = array();
 	foreach ( (array) get_option( 'woocommerce_bacs_accounts', array() ) as $i => $a ) {
 		if ( ! is_array( $a ) || '' === trim( (string) ( $a['iban'] ?? '' ) ) ) {
@@ -365,7 +366,7 @@ function flxb_bank_accounts() {
  *
  * @return array{holder:string,iban:string,iban_display:string,bank:string}|null Null when no IBAN is set anywhere.
  */
-function flxb_bank_account() {
+function flxb_bank_account__lazy() {
 	if ( ! class_exists( 'FLXB_WC_Havale' ) ) {
 		$a = current( array_filter( flxb_bank_accounts(), 'is_array' ) );
 		$a = $a ? array( 'holder' => (string) ( $a['holder'] ?? ( $a['name'] ?? '' ) ), 'iban' => strtoupper( preg_replace( '/[^A-Za-z0-9]/', '', (string) ( $a['iban'] ?? '' ) ) ), 'bank' => (string) ( $a['bank'] ?? '' ) ) : null;
@@ -384,7 +385,7 @@ function flxb_bank_account() {
  * ---------------------------------------------------------------------- */
 
 /** Is the WooCommerce layer running (WooCommerce active and new enough)? */
-function flxb_wc_active() {
+function flxb_wc_active__lazy() {
 	return class_exists( 'FLXB_WC' ) && FLXB_WC::ready();
 }
 
@@ -411,7 +412,7 @@ function flxb_wc_active() {
  * }
  * @return WC_Order|WP_Error
  */
-function flxb_create_order( array $args ) {
+function flxb_create_order__lazy( array $args ) {
 	if ( ! flxb_wc_active() ) {
 		return new WP_Error( 'flxb_wc_inactive', __( 'WooCommerce is not active.', 'flx-donate' ) );
 	}
@@ -419,12 +420,12 @@ function flxb_create_order( array $args ) {
 }
 
 /** WooCommerce order id of a donation row (0 = not paid through WooCommerce). */
-function flxb_donation_order_id( $donation_id ) {
+function flxb_donation_order_id__lazy( $donation_id ) {
 	return flxb_wc_active() ? (int) FLXB_WC_Ledger::order_of( (int) $donation_id ) : 0;
 }
 
 /** Donation rows of an order: order item id => donation id (written when the order is synced). */
-function flxb_order_donation_ids( $order ) {
+function flxb_order_donation_ids__lazy( $order ) {
 	$order = $order instanceof WC_Order ? $order : ( function_exists( 'wc_get_order' ) ? wc_get_order( $order ) : null );
 	return $order ? array_map( 'intval', (array) $order->get_meta( '_flxb_donation_ids' ) ) : array();
 }
@@ -436,7 +437,7 @@ function flxb_order_donation_ids( $order ) {
  * @since 2.0.0
  * @return bool
  */
-function flxb_wc_form_available() {
+function flxb_wc_form_available__lazy() {
 	return flxb_wc_active() && class_exists( 'FLXB_WC_Form' ) && FLXB_WC_Form::available();
 }
 
@@ -446,7 +447,7 @@ function flxb_wc_form_available() {
  * @param int|string $type   Type id or slug.
  * @param string     $option Option key.
  */
-function flxb_donate_url( $type, $option = '' ) {
+function flxb_donate_url__lazy( $type, $option = '' ) {
 	$t = is_numeric( $type ) ? FLXB_Types::get( (int) $type ) : FLXB_Types::get_by_slug( (string) $type );
 	if ( ! $t || ! flxb_wc_active() ) {
 		return home_url( '/' );
@@ -461,7 +462,7 @@ function flxb_donate_url( $type, $option = '' ) {
  *
  * @return int
  */
-function flxb_pending_count() {
+function flxb_pending_count__lazy() {
 	return class_exists( 'FLXB_Donations' ) ? FLXB_Donations::pending_count() : 0;
 }
 
@@ -495,7 +496,7 @@ function flxb_create_ref_request( array $args ) {
  *
  * @return array[] [ CODE => { code, symbol, label, current (bool), url (switch link for this page) } ]
  */
-function flxb_currencies() {
+function flxb_currencies__lazy() {
 	if ( flxb_wc_active() && class_exists( 'FLXB_WC_Currency' ) ) {
 		return FLXB_WC_Currency::all();
 	}
@@ -508,7 +509,7 @@ function flxb_currencies() {
  *
  * @return string ISO 4217 code, upper case.
  */
-function flxb_current_currency() {
+function flxb_current_currency__lazy() {
 	return flxb_wc_active() && class_exists( 'FLXB_WC_Currency' ) ? FLXB_WC_Currency::current() : flxb_default_currency();
 }
 
@@ -519,6 +520,6 @@ function flxb_current_currency() {
  * @param string $url  Page to come back to (default: the current page).
  * @return string
  */
-function flxb_set_currency_url( $code, $url = '' ) {
+function flxb_set_currency_url__lazy( $code, $url = '' ) {
 	return class_exists( 'FLXB_WC_Currency' ) ? FLXB_WC_Currency::url( $code, $url ) : (string) ( '' !== (string) $url ? $url : home_url( '/' ) );
 }

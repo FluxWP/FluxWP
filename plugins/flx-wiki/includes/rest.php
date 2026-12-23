@@ -5,9 +5,13 @@
  * @package FLX_Wiki
  *
  * @return bool
+ * @flx-lazy rest_api_init
+ * @flx-lazy-order 9
  */
 
 defined( 'ABSPATH' ) || exit;
+
+require_once __DIR__ . '/markdown.php';
 
 add_action(
 	'rest_api_init',

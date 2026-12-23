@@ -8,6 +8,11 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/llms.php';
+require_once dirname( __DIR__ ) . '/markdown.php';
+require_once dirname( __DIR__ ) . '/mcp.php';
+require_once __DIR__ . '/class-flxwk-dto.php';
+
 /**
  * Wiki page and section service.
  */

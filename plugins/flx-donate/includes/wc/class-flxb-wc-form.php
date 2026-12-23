@@ -18,6 +18,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once dirname( __DIR__ ) . '/api.php';
+
 final class FLXB_WC_Form {
 
 	/** 2.17.0: types whose "smart" option view waits for the first pick: [ type id => bool ]. */

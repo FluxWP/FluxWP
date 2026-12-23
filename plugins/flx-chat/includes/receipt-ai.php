@@ -4,12 +4,13 @@
  * tutar, alıcı ve IBAN'ı sohbetin bağışıyla karşılaştırır. Sonuç kişiye söylenir, dosya bağış kaydına eklenir,
  * son onay her zaman ekiptedir (ödendi işaretlenmez).
  *
+ * @flx-lazy
  * @package FLX_Cagri
  */
 
 defined( 'ABSPATH' ) || exit;
 
-function flxc_rcheck_on() {
+function flxc_rcheck_on__lazy() {
 	return (int) flxc_setting( 'bot_receipt_ai' ) && flxc_ai_ready();
 }
 
@@ -17,7 +18,7 @@ function flxc_rcheck_on() {
  * Dekont okuyan model. Seçili model (ya da asistan modeli) görsel okuyamıyorsa (1.9.1) görsel okuyan
  * ucuz bir modele geçilir; böylece "No endpoints found that support image input" hatası olmaz.
  */
-function flxc_rcheck_model() {
+function flxc_rcheck_model__lazy() {
 	$m = trim( (string) flxc_setting( 'ai_model_vision' ) );
 	$m = '' !== $m ? $m : flxc_ai_model( 'bot' );
 	return false === flxc_rcheck_vision( $m ) ? flxc_rcheck_fallback_model( $m ) : $m;
@@ -38,7 +39,7 @@ function flxc_rcheck_vision( $model ) {
 }
 
 /** Görsel okuyan yedek model: önce bilinen ucuz Google modelleri, yoksa listedeki en ucuz görsel model. */
-function flxc_rcheck_fallback_model( $not = '' ) {
+function flxc_rcheck_fallback_model__lazy( $not = '' ) {
 	$pref = apply_filters( 'flxc_receipt_fallback_models', array( 'google/gemini-2.5-flash-lite', 'google/gemini-2.0-flash-lite-001', 'google/gemini-2.0-flash-001', 'google/gemini-2.5-flash', 'openai/gpt-4o-mini' ) );
 	$list = function_exists( 'flxc_ai_models' ) ? flxc_ai_models() : array();
 	if ( ! is_array( $list ) || ! $list ) {
@@ -72,7 +73,7 @@ function flxc_rcheck_fallback_model( $not = '' ) {
 }
 
 /** Asistan bu turda henüz bakılmamış fotoğraf/belgeleri (son 30 dk) kontrol eder. @return array|null gönderilecek cevap */
-function flxc_bot_receipt_turn( $chat ) {
+function flxc_bot_receipt_turn__lazy( $chat ) {
 	if ( ! flxc_rcheck_on() ) {
 		return null;
 	}
@@ -178,7 +179,7 @@ function flxc_receipt_ai_check( $m, array $state ) {
  *
  * @param array $base flxc_receipt_ai_check'teki temel sonuç (beklenen tutar, bağış).
  */
-function flxc_receipt_ai_read( array $base, $data, $mime, $name, $caption, array $extra = array() ) {
+function flxc_receipt_ai_read__lazy( array $base, $data, $mime, $name, $caption, array $extra = array() ) {
 	$exp  = array( 'amount' => $base['expected'], 'id' => $base['donation'] );
 	$mime = strtolower( (string) $mime );
 	if ( 0 === strpos( $mime, 'image/' ) ) {
@@ -283,7 +284,7 @@ function flxc_receipt_ai_read( array $base, $data, $mime, $name, $caption, array
  *
  * @return array[] id => { id, amount, currency, status, receipts }
  */
-function flxc_rcheck_own_donations( $chat, array $state ) {
+function flxc_rcheck_own_donations__lazy( $chat, array $state ) {
 	$out = array();
 	if ( ! function_exists( 'flxc_bot_own_records' ) || ! flxc_flxb_on() || empty( $chat['id'] ) ) {
 		return $out;
@@ -446,7 +447,7 @@ function flxc_rcheck_name_ok( $seen, $ours ) {
 }
 
 /** Ekip için tek satır özet. */
-function flxc_rcheck_summary( array $r ) {
+function flxc_rcheck_summary__lazy( array $r ) {
 	$mark  = function ( $ok ) {
 		return true === $ok ? ' ✓' : ( false === $ok ? ' ✕' : ' ?' );
 	};
@@ -498,7 +499,7 @@ function flxc_rcheck_labels() {
 }
 
 /** Kişiye giden cevap. */
-function flxc_rcheck_reply( array $r ) {
+function flxc_rcheck_reply__lazy( array $r ) {
 	$cur    = $r['currency'] ?? 'TRY';
 	$thanks = flxc_bot_clean_default_emoji( __( 'We received your receipt, thank you 🌱 We\'ll get back to you about your payment as soon as possible.', 'flx-chat' ) );
 	switch ( $r['verdict'] ) {

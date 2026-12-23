@@ -3,10 +3,14 @@
  * WooCommerce: sohbetten sonra verilen siparişler o sohbete yazılır ("sohbetin getirdiği satış").
  * Tarayıcı, sohbet anahtarını flxcb_t çerezinde tutar; sipariş anında son 7 gün içinde konuşulmuş sohbet aranır.
  *
+ * @flx-lazy woocommerce_checkout_order_created, woocommerce_store_api_checkout_order_processed, woocommerce_admin_order_data_after_order_details
  * @package FLX_Chatbot
  */
 
 defined( 'ABSPATH' ) || exit;
+
+require_once __DIR__ . '/knowledge.php';
+require_once __DIR__ . '/store.php';
 
 function flxcb_attribute_order( $order ) {
 	if ( ! $order || ! is_object( $order ) || empty( $_COOKIE['flxcb_t'] ) ) {

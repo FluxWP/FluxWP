@@ -24,11 +24,6 @@ defined( 'ABSPATH' ) || exit;
 
 class FLXB_Price_Flex {
 
-	public static function init() {
-		add_action( 'flxb_type_fields', array( __CLASS__, 'card' ), 15 );
-		add_filter( 'flxb_type_meta_clean', array( __CLASS__, 'clean_meta' ), 10, 2 );
-	}
-
 	/** Are this type's option prices starting prices? */
 	public static function on( $type ) {
 		return is_array( $type ) && ! empty( FLXB_Types::meta( $type, 'price_from', false ) );

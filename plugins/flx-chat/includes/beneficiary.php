@@ -5,13 +5,14 @@
  * - Ödeme onaylanıp sertifika oluşunca sertifika, adına bağış yapılan kişinin numarasına da WhatsApp'tan gider
  *   (Ayarlar › Yapay zekâ › Başkası adına bağış).
  *
+ * @flx-lazy flxb_wc_certificates_issued
  * @package FLX_Cagri
  */
 
 defined( 'ABSPATH' ) || exit;
 
 /** vCard'dan numara: önce waid (WhatsApp numarası), yoksa ilk TEL satırı. */
-function flxc_vcard_phone( $vcard ) {
+function flxc_vcard_phone__lazy( $vcard ) {
 	$vcard = (string) $vcard;
 	if ( preg_match( '/waid=(\d+)/', $vcard, $m ) ) {
 		return flxc_normalize_phone( '+' . $m[1] );
@@ -23,7 +24,7 @@ function flxc_vcard_phone( $vcard ) {
 }
 
 /** Kişi kartı mesajı modele: "Ömer Ali Bellikli · Tel: +90 532 …" (birden çok kart virgülle). */
-function flxc_contact_card_text( $body, array $meta ) {
+function flxc_contact_card_text__lazy( $body, array $meta ) {
 	$cards = (array) ( $meta['vcards'] ?? array() );
 	if ( ! $cards ) {
 		return '' !== trim( (string) $body ) ? (string) $body : __( '(no name)', 'flx-chat' );
@@ -36,7 +37,7 @@ function flxc_contact_card_text( $body, array $meta ) {
 	return implode( ', ', $out );
 }
 
-function flxc_benef_cert_on() {
+function flxc_benef_cert_on__lazy() {
 	return (int) flxc_setting( 'benef_cert_notify' ) && function_exists( 'flxs_build_certificate_message' );
 }
 
@@ -188,7 +189,7 @@ function flxc_cert_sent_once( $cert_id, $phone, $mark = true ) {
 }
 
 /** Giriş mesajı + her sertifikanın Flux Certificates WhatsApp mesajı. */
-function flxc_cert_deliver( $chat, $phone, $intro, array $certs ) {
+function flxc_cert_deliver__lazy( $chat, $phone, $intro, array $certs ) {
 	$ok = true;
 	if ( '' !== $intro ) {
 		flxc_send( $chat, array( 'type' => 'text', 'body' => $intro, 'source' => 'certificate', 'user_id' => 0, 'preview' => false ) );
@@ -214,7 +215,7 @@ function flxc_ref_cert_default_text() {
 }
 
 /** Bağışın referans personelinin numarası ('' yoksa). */
-function flxc_ref_phone( array $d ) {
+function flxc_ref_phone__lazy( array $d ) {
 	$uid = (int) ( $d['ref_user_id'] ?? 0 );
 	return $uid && function_exists( 'flxr_user_phone' ) ? flxc_normalize_phone( (string) flxr_user_phone( $uid ) ) : '';
 }

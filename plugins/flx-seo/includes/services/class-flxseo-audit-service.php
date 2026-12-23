@@ -6,10 +6,21 @@
  *
  * Errors are WP_Error with `graphql_code` INVALID_INPUT / NOT_FOUND / INTERNAL and, for input problems, the `field`.
  *
+ * @flx-lazy
  * @package flx-seo
  */
 
 defined( 'ABSPATH' ) || exit;
+
+require_once dirname( __DIR__ ) . '/ajan.php';
+require_once dirname( __DIR__ ) . '/denetim-canli.php';
+require_once dirname( __DIR__ ) . '/denetim-gecmis.php';
+require_once dirname( __DIR__ ) . '/denetim-sayfa.php';
+require_once dirname( __DIR__ ) . '/denetim.php';
+require_once dirname( __DIR__ ) . '/kontrol.php';
+require_once dirname( __DIR__ ) . '/mcp-sistem.php';
+require_once dirname( __DIR__ ) . '/mcp.php';
+require_once dirname( __DIR__ ) . '/rehber.php';
 
 final class FLXSEO_Audit_Service {
 

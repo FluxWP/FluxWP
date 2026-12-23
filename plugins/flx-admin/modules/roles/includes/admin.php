@@ -7,11 +7,14 @@
  * Tüm kullanıcılar: WordPress'in users.php listesi ve user-new.php formu yöneticide bu ekrana yönlenir (tek tablo, tek
  * "Kullanıcı ekle" penceresi). users.php'nin işlemleri (silme onayı vb.) ve yönetici olmayanlar WordPress'te kalır;
  * ekran açılamıyorsa (GraphQL yok, paket eksik) WordPress'in kendi sayfaları açılır.
+ *
+ * @flx-lazy load-users.php, load-user-new.php, admin_menu, admin_enqueue_scripts
+ * @flx-lazy-order 35
  */
 
 defined( 'ABSPATH' ) || exit;
 
-function flxr_admin_url( $args = array() ) {
+function flxr_admin_url__lazy( $args = array() ) {
 	return add_query_arg( $args, admin_url( 'users.php?page=flx-roles' ) );
 }
 

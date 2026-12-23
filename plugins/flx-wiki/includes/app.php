@@ -3,6 +3,8 @@
  * Flux App: wiki okuma, arama ve Markdown düzenleme.
  * Markdown `wp/v2/flx_wiki` alanında `markdown` olarak açılır (_flxwk_md).
  *
+ * @flx-lazy rest_api_init
+ * @flx-lazy-order 15
  * @package flx-wiki
  */
 
@@ -12,7 +14,7 @@ defined( 'ABSPATH' ) || exit;
  * @param mixed $node
  * @return mixed
  */
-function flxwk_app_texts( $node, $domain ) {
+function flxwk_app_texts__lazy( $node, $domain ) {
 	if ( ! is_array( $node ) ) {
 		return $node;
 	}
@@ -83,34 +85,4 @@ add_action(
 			)
 		);
 	}
-);
-
-add_action(
-	'plugins_loaded',
-	function () {
-		if ( ! function_exists( 'flxapp_manifest_file' ) ) {
-			return;
-		}
-		add_filter(
-			'flxapp_manifest',
-			function ( $m ) {
-				$loaded     = flxapp_manifest_file(
-					FLXWK_DIR . 'app/manifest.json',
-					'flx-wiki',
-					array(
-						'version' => FLXWK_VERSION,
-						'caps'    => array(
-							'view' => 'edit_posts',
-							'edit' => 'edit_posts',
-						),
-					)
-				);
-				$m['wiki'] = flxwk_app_texts( $loaded, 'flx-wiki' );
-				return $m;
-			},
-			10,
-			2
-		);
-	},
-	20
 );

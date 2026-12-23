@@ -8,6 +8,17 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/campaign-control.php';
+require_once dirname( __DIR__ ) . '/campaign-engagement.php';
+require_once dirname( __DIR__ ) . '/campaigns.php';
+require_once dirname( __DIR__ ) . '/limits.php';
+require_once dirname( __DIR__ ) . '/netgsm-jobs.php';
+require_once dirname( __DIR__ ) . '/optout.php';
+require_once dirname( __DIR__ ) . '/queue-status.php';
+require_once dirname( __DIR__ ) . '/rest.php';
+require_once dirname( __DIR__ ) . '/wa-guard.php';
+require_once dirname( __DIR__ ) . '/whatsapp.php';
+
 /**
  * Flux Mail campaigns.
  *

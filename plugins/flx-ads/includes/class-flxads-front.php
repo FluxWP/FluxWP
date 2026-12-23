@@ -4,6 +4,7 @@
  * kimlikleri birinci taraf çereze (flxads_t: ilk + son dokunuş) yazılır; bağış formu, ödeme ve teşekkür sayfasında
  * ViewContent / InitiateCheckout / Purchase olayları sunucudakiyle aynı olay kimliğiyle gönderilir (çift sayım olmaz).
  *
+ * @flx-lazy
  * @package FLX_Ads
  */
 
@@ -13,11 +14,6 @@ final class FLXADS_Front {
 
 	/** @var array Bu sayfada tarayıcının göndereceği olaylar. */
 	private static $events = array();
-
-	public static function init() {
-		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'enqueue' ), 20 );
-		add_action( 'wp_footer', array( __CLASS__, 'config' ), 5 );
-	}
 
 	/** Herhangi bir platform açık mı (atıf toplamak için en az biri ya da rapor isteniyor)? Rapor için her zaman açık. */
 	private static function active() {

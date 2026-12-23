@@ -1,5 +1,12 @@
 <?php
+/**
+ * @flx-lazy admin_post_flxs_cert_export, admin_post_flxs_logs_csv, admin_post_flxs_tpl_export
+ */
 defined( 'ABSPATH' ) || exit;
+
+require_once dirname( __DIR__ ) . '/certificates.php';
+require_once dirname( __DIR__ ) . '/events.php';
+require_once dirname( __DIR__ ) . '/log.php';
 
 /**
  * Sertifika listesini Excel'e (xlsx) aktarma. Listede seçili filtrelerin tamamı uygulanır,

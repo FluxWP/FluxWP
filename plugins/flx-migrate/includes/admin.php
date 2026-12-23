@@ -16,13 +16,6 @@ final class FLXM_Admin {
 	/** @var string */
 	private static $hook = '';
 
-	public static function init(): void {
-		add_action( 'admin_menu', array( __CLASS__, 'menu' ) );
-		add_action( 'admin_menu', array( __CLASS__, 'register_screen' ), 20 );
-		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'assets' ) );
-		add_filter( 'plugin_action_links_' . plugin_basename( FLX_MIGRATE_FILE ), array( __CLASS__, 'action_links' ) );
-	}
-
 	public static function url(): string {
 		return admin_url( 'tools.php?page=' . self::SLUG );
 	}

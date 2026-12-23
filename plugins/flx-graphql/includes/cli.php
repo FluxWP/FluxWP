@@ -12,6 +12,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once __DIR__ . '/kit/owners.php';
+
 if ( ! class_exists( 'WP_CLI' ) ) {
 	return;
 }

@@ -13,6 +13,8 @@
  * Tekil mesajlar (sohbet cevabı, sertifika, bildirim) bu kapıya takılmaz; yalnız kuyruk.
  * Durum `flxi_wa_guard` seçeneğinde bağlantı başına tutulur.
  *
+ * @flx-lazy flxi_connection_types, flxi_campaign_features, flx_system_checks
+ * @flx-lazy-order 25
  * @package flx-mail
  */
 
@@ -318,7 +320,7 @@ function flxi_spin( $text ) {
 }
 
 /** "Yazıyor…" süresi (ms): mesaj uzunluğuna göre, 1–8 sn, biraz rastgele. */
-function flxi_wa_typing_ms( $config, $text ) {
+function flxi_wa_typing_ms__lazy( $config, $text ) {
 	$base = max( 0, (int) ( $config['typing'] ?? 0 ) );
 	if ( empty( $config['typing_auto'] ) ) {
 		return $base; // kapalı ya da 1.17.0 öncesi kaydedilmiş bağlantı
@@ -337,7 +339,7 @@ add_filter(
 );
 
 /** Ban koruması özeti (MCP, sistem kontrolü). */
-function flxi_wa_guard_summary() {
+function flxi_wa_guard_summary__lazy() {
 	$out = array();
 	foreach ( flxi_list_connections( 'whatsapp', true ) as $c ) {
 		if ( ! flxi_wa_guard_applies( $c ) ) {

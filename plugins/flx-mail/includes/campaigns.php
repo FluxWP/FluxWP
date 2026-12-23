@@ -2,14 +2,22 @@
 /**
  * Tekil ve toplu gönderim (e-posta, WhatsApp, SMS): alıcı listesi, kuyruk, abonelikten çıkma.
  *
+ * @flx-lazy flxi_run_queue
  * @package flx-mail
  */
 
 defined( 'ABSPATH' ) || exit;
-FLX_Background_Pool::register( 'flxi_run_queue', 'flx-mail' );
+
+require_once __DIR__ . '/api.php';
+require_once __DIR__ . '/blocklist.php';
+require_once __DIR__ . '/campaign-origin.php';
+require_once __DIR__ . '/limits.php';
+require_once __DIR__ . '/netgsm-jobs.php';
+require_once __DIR__ . '/optout.php';
+require_once __DIR__ . '/wa-guard.php';
 
 /** Alıcı kaynakları (gönderim ekranındaki seçimler). */
-function flxi_recipient_sources() {
+function flxi_recipient_sources__lazy() {
 	$out = array();
 	foreach ( wp_roles()->get_names() as $role => $name ) {
 		$count = count_users()['avail_roles'][ $role ] ?? 0;
@@ -48,7 +56,7 @@ function flxi_recipient_sources() {
  *                           ve 'unsubscribed' (e-postada abonelikten çıkanlar). Gönder ekranı "neden alıcı yok" sorusunu bununla yanıtlar.
  * @return array [ ['to' => …, 'name' => …], … ] (tekrarsız, abonelikten çıkanlar hariç)
  */
-function flxi_collect_recipients( array $sources, $manual, $channel, &$report = null ) {
+function flxi_collect_recipients__lazy( array $sources, $manual, $channel, &$report = null ) {
 	$list = array();
 	$stat = array( 'found' => 0, 'added' => 0, 'no_address' => 0, 'duplicate' => 0, 'no_consent' => 0 );
 	$cur  = $stat;
@@ -166,7 +174,7 @@ function flxi_collect_recipients( array $sources, $manual, $channel, &$report = 
  * @param array $recipients flxi_collect_recipients() sonucu
  * @return int|WP_Error
  */
-function flxi_create_campaign( array $data, array $recipients ) {
+function flxi_create_campaign__lazy( array $data, array $recipients ) {
 	global $wpdb;
 	if ( ! $recipients ) {
 		return new WP_Error( 'flxi_empty', __( 'There are no recipients to send to.', 'flx-mail' ) );
@@ -252,7 +260,7 @@ function flxi_create_campaign( array $data, array $recipients ) {
 	return $cid;
 }
 
-function flxi_get_campaign( $id ) {
+function flxi_get_campaign__lazy( $id ) {
 	global $wpdb;
 	$row = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . flxi_table( 'campaigns' ) . ' WHERE id = %d', (int) $id ), ARRAY_A ); // phpcs:ignore
 	if ( $row ) {
@@ -261,7 +269,7 @@ function flxi_get_campaign( $id ) {
 	return $row;
 }
 
-function flxi_cancel_campaign( $id ) {
+function flxi_cancel_campaign__lazy( $id ) {
 	global $wpdb;
 	$wpdb->query( $wpdb->prepare( 'UPDATE ' . flxi_table( 'queue' ) . " SET status = 'cancelled' WHERE campaign_id = %d AND status IN ('queued','paused')", (int) $id ) ); // phpcs:ignore
 	$c = flxi_get_campaign( $id );
@@ -271,7 +279,7 @@ function flxi_cancel_campaign( $id ) {
 }
 
 /** Kuyruk işleyicisini planlar (WP-Cron; kuyruk sayfası açıksa tarayıcı da tetikler). */
-function flxi_kick_queue() {
+function flxi_kick_queue__lazy() {
 	flx_background_schedule( 'flxi_run_queue', array(), flx_background_worker_active() ? 1 : 5 );
 }
 
@@ -287,7 +295,7 @@ add_action(
  *
  * @return array processed, sent, failed, left
  */
-function flxi_run_queue( $budget = 20 ) {
+function flxi_run_queue__lazy( $budget = 20 ) {
 	global $wpdb;
 	return flx_background_run( 'mail-campaigns', function () use ( $budget, $wpdb ) {
 		$t      = flxi_table( 'queue' );
@@ -533,12 +541,7 @@ function flxi_campaign_note_wait( $cid, array $gate ) {
 /* Abonelikten çıkma                                                   */
 /* ------------------------------------------------------------------ */
 
-function flxi_unsubscribed() {
-	$l = get_option( 'flxi_unsubscribed', array() );
-	return is_array( $l ) ? $l : array();
-}
-
-function flxi_unsubscribe_token( $email ) {
+function flxi_unsubscribe_token__lazy( $email ) {
 	return substr( hash_hmac( 'sha256', strtolower( $email ), wp_salt( 'auth' ) . 'flxi-unsub' ), 0, 20 );
 }
 
@@ -546,40 +549,6 @@ function flxi_unsubscribe_url( $email ) {
 	$e = rtrim( strtr( base64_encode( strtolower( $email ) ), '+/', '-_' ), '=' );
 	return add_query_arg( array( 'flxi_unsub' => $e, 'k' => flxi_unsubscribe_token( $email ) ), home_url( '/' ) );
 }
-
-add_action(
-	'init',
-	function () {
-		// Links in emails sent before the FluxWP rename use yti_unsub and the old key.
-		$legacy = empty( $_GET['flxi_unsub'] ) && ! empty( $_GET['yti_unsub'] ); // phpcs:ignore
-		$param  = $legacy ? 'yti_unsub' : 'flxi_unsub';
-		if ( empty( $_GET[ $param ] ) || empty( $_GET['k'] ) ) { // phpcs:ignore
-			return;
-		}
-		$email = strtolower( (string) base64_decode( strtr( sanitize_text_field( wp_unslash( $_GET[ $param ] ) ), '-_', '+/' ) ) ); // phpcs:ignore
-		$key   = sanitize_text_field( wp_unslash( $_GET['k'] ) ); // phpcs:ignore
-		$want  = $legacy ? substr( hash_hmac( 'sha256', $email, wp_salt( 'auth' ) . 'yti-unsub' ), 0, 20 ) : flxi_unsubscribe_token( $email );
-		if ( ! is_email( $email ) || ! hash_equals( $want, $key ) ) {
-			wp_die( esc_html__( 'The link is invalid.', 'flx-mail' ), '', array( 'response' => 400 ) );
-		}
-		$post = 'POST' === ( $_SERVER['REQUEST_METHOD'] ?? '' ); // phpcs:ignore
-		if ( $post ) {
-			$list = flxi_unsubscribed();
-			if ( ! in_array( $email, $list, true ) ) {
-				$list[] = $email;
-				update_option( 'flxi_unsubscribed', $list, false );
-			}
-			// Tek tıkla çıkma (RFC 8058): e-posta istemcisi gövdesiz yanıt bekler.
-			if ( isset( $_POST['List-Unsubscribe'] ) ) { // phpcs:ignore
-				status_header( 200 );
-				exit;
-			}
-			wp_die( '<h1>' . esc_html__( 'You have been unsubscribed', 'flx-mail' ) . '</h1><p>' . esc_html( sprintf( /* translators: %s: e-posta */ __( 'We will no longer send bulk emails to %s. Transactional emails such as donation and certificate emails will continue to be sent.', 'flx-mail' ), $email ) ) . '</p>', esc_html__( 'You have been unsubscribed', 'flx-mail' ), array( 'response' => 200 ) );
-		}
-		$form = '<h1>' . esc_html__( 'Do you want to unsubscribe from bulk emails?', 'flx-mail' ) . '</h1><p>' . esc_html( $email ) . '</p><form method="post"><button type="submit" class="button button-primary" style="padding:10px 20px;font-size:15px">' . esc_html__( 'Yes, unsubscribe me', 'flx-mail' ) . '</button></form>';
-		wp_die( $form, esc_html__( 'Unsubscribe', 'flx-mail' ), array( 'response' => 200 ) ); // phpcs:ignore
-	}
-);
 
 /**
  * Alıcıya özel değişkenleri temizler: anahtar [a-z0-9_] (küçük harf, en çok 40), değer düz metin (en çok 1000).

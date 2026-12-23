@@ -5,6 +5,9 @@
  *
  * Önbellek kuralı: yönetim sayfalarının HTML'i ASLA önbelleğe alınmaz (kişisel veri, nonce). Yalnız sürümlü
  * statik dosyalar (css/js/simge) saklanır; bağlantı yoksa çevrimdışı sayfası gösterilir.
+ *
+ * @flx-lazy wp_ajax_flxa_manifest, wp_ajax_nopriv_flxa_manifest, wp_ajax_flxa_sw, wp_ajax_nopriv_flxa_sw, wp_ajax_flxa_offline, wp_ajax_nopriv_flxa_offline, wp_ajax_flxa_splash, wp_ajax_nopriv_flxa_splash, admin_head, login_head, login_footer, wp_ajax_flxa_auth, wp_ajax_nopriv_flxa_auth, wp_login, flxu_package_icons
+ * @flx-lazy-order 12
  */
 defined( 'ABSPATH' ) || exit;
 
@@ -23,31 +26,18 @@ add_action( 'wp_ajax_flxa_auth', 'flxa_pwa_auth' );
 add_action( 'wp_ajax_nopriv_flxa_auth', 'flxa_pwa_auth' );
 add_action( 'wp_login', 'flxa_pwa_keep_login', 99, 2 );
 add_filter( 'flxu_package_icons', 'flxa_package_icon', 10, 2 );
-add_action( 'plugins_loaded', 'flxa_pwa_skip_start_preload', 1 );
-
-/**
- * Açılış adresine (flxa-start=1) gelen navigation preload isteği boşa gider: service worker açılış ekranını
- * önbellekten verir. Paneli boşuna iki kez oluşturmamak için sunucu hemen boş cevap döner.
- */
-function flxa_pwa_skip_start_preload() {
-	if ( isset( $_GET['flxa-start'], $_SERVER['HTTP_SERVICE_WORKER_NAVIGATION_PRELOAD'] ) ) { // phpcs:ignore WordPress.Security
-		status_header( 204 );
-		nocache_headers();
-		exit;
-	}
-}
 
 /** PWA yalnız HTTPS'te (veya localhost'ta) çalışır. */
-function flxa_pwa_possible() {
+function flxa_pwa_possible__lazy() {
 	$host = (string) wp_parse_url( admin_url(), PHP_URL_HOST );
 	return is_ssl() || 0 === strpos( admin_url(), 'https://' ) || in_array( $host, array( 'localhost', '127.0.0.1' ), true );
 }
 
-function flxa_pwa_on() {
+function flxa_pwa_on__lazy() {
 	return flxa_enabled() && flxa_setting( 'pwa' ) && flxa_pwa_possible();
 }
 
-function flxa_pwa_sw_url() {
+function flxa_pwa_sw_url__lazy() {
 	return add_query_arg(
 		array(
 			'action' => 'flxa_sw',

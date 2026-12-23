@@ -8,7 +8,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-require_once dirname( __DIR__ ) . '/admin/page-connections.php'; // Data and flows (GraphQL requests do not load wp-admin files).
+require_once dirname( __DIR__ ) . '/admin/page-connections.php';
 
 /** Registers the connection types, the query and the mutations. */
 function flxi_gql_register_connections(): void {

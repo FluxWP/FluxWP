@@ -6,13 +6,15 @@
  * Modele: görsel image_url (data URL), PDF file, metin dosyası içerik olarak gider; yalnız son iki ekli
  * kullanıcı mesajının dosyaları tam gönderilir (maliyet), öncekiler "[Ek: ad]" notu olur.
  *
+ * @flx-lazy rest_api_init
+ * @flx-lazy-order 19
  * @package FLX_AI
  */
 
 defined( 'ABSPATH' ) || exit;
 
 /** İzinli uzantılar: uzantı => tür. */
-function flxai_attach_types() {
+function flxai_attach_types__lazy() {
 	return (array) apply_filters(
 		'flxai_attach_types',
 		array(
@@ -34,11 +36,11 @@ function flxai_attach_types() {
 	);
 }
 
-function flxai_attach_max_bytes() {
+function flxai_attach_max_bytes__lazy() {
 	return (int) apply_filters( 'flxai_attach_max_bytes', 10 * MB_IN_BYTES );
 }
 
-function flxai_attach_dir( $user_id ) {
+function flxai_attach_dir__lazy( $user_id ) {
 	$base = trailingslashit( wp_upload_dir()['basedir'] ) . 'flxai-chat';
 	if ( ! is_dir( $base ) ) {
 		wp_mkdir_p( $base );
@@ -56,7 +58,7 @@ function flxai_attach_dir( $user_id ) {
 }
 
 /** Ek bilgisi (yoksa null): key, name, type, size, path. */
-function flxai_attach_get( $key, $user_id ) {
+function flxai_attach_get__lazy( $key, $user_id ) {
 	$key = (string) $key;
 	if ( ! preg_match( '/^[A-Za-z0-9]{16}-[A-Za-z0-9._-]{1,120}$/', $key ) ) {
 		return null;
@@ -117,7 +119,7 @@ function flxai_attach_save( array $file, $user_id ) {
 }
 
 /** Mesaja yazılacak ek listesi (geçersizler atlanır). */
-function flxai_attach_for_message( array $keys, array $names, $user_id ) {
+function flxai_attach_for_message__lazy( array $keys, array $names, $user_id ) {
 	$out = array();
 	foreach ( array_slice( $keys, 0, (int) apply_filters( 'flxai_attach_max_files', 5 ) ) as $i => $k ) {
 		$a = flxai_attach_get( (string) $k, $user_id );
@@ -135,7 +137,7 @@ function flxai_attach_for_message( array $keys, array $names, $user_id ) {
 }
 
 /** Modele giden içerik parçaları. $full = false ise yalnız not. */
-function flxai_attach_parts( array $files, $user_id, $full ) {
+function flxai_attach_parts__lazy( array $files, $user_id, $full ) {
 	$parts = array();
 	$notes = array();
 	foreach ( $files as $f ) {
@@ -221,7 +223,7 @@ add_action(
 );
 
 /** Sohbet silinince ekleri de silinir. */
-function flxai_attach_delete_for_chat( array $chat ) {
+function flxai_attach_delete_for_chat__lazy( array $chat ) {
 	foreach ( $chat['messages'] as $m ) {
 		foreach ( (array) ( $m['_files'] ?? array() ) as $f ) {
 			$a = flxai_attach_get( (string) ( $f['key'] ?? '' ), (int) $chat['user_id'] );

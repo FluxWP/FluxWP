@@ -9,6 +9,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once __DIR__ . '/helpers.php';
+
 final class FLXADS_Optimizer {
 
 	const OPT      = 'flxads_suggestions';
@@ -22,10 +24,6 @@ final class FLXADS_Optimizer {
 	private static $rules = array();
 
 	const SALES    = array( 'OUTCOME_SALES', 'CONVERSIONS', 'PRODUCT_CATALOG_SALES', 'OUTCOME_LEADS', 'LEAD_GENERATION' );
-
-	public static function init() {
-		add_action( 'flxads_retry', array( __CLASS__, 'maybe_run' ) );
-	}
 
 	/** Günde bir (saatlik işten). */
 	public static function maybe_run() {

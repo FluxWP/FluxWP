@@ -179,6 +179,7 @@ class FLXP_Cron_Timing {
 	/** Kancaya bağlı ilk geri çağrının dosyasından eklenti/tema. */
 	private static function component( $hook ) {
 		global $wp_filter;
+		do_action( 'flx_lazy_load', $hook );
 		if ( empty( $wp_filter[ $hook ] ) || ! $wp_filter[ $hook ] instanceof WP_Hook ) {
 			return array( 'type' => 'other', 'slug' => 'other' );
 		}

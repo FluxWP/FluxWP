@@ -4,12 +4,14 @@
  * - Etkinlik sayfasına fidan sayacı, hedef, tarih ve konum paneli eklenir.
  * - Ana sayfada (istatistik bandından sonra) açık etkinlikler bölümü gösterilir.
  * - Kısa kodlar: [flxs_etkinlikler], [flxs_etkinlik id=".."], [flxs_fidan_sayaci etkinlik=".."]
+ *
+ * @flx-lazy
  */
 
 defined( 'ABSPATH' ) || exit;
 
 /** Varsayılan başlıklar (Türkçe kaynak). Kayıtlı değer varsayılanla aynıysa çevirisi gösterilir. */
-function flxs_site_default_texts() {
+function flxs_site_default_texts__lazy() {
 	return array(
 		'title'    => 'Devam Eden Etkinlikler',
 		'subtitle' => 'Fidanlarınız bu etkinliklerde toprakla buluşuyor. Siz de bu süreçte fidan bağışıyla bir katkıda bulunabilirsiniz.',
@@ -30,23 +32,7 @@ function flxs_site_text( $key, $val ) {
 	return $val;
 }
 
-function flxs_site_defaults() {
-	$t = flxs_site_default_texts();
-	return array(
-		'home_section' => 1,
-		'title'        => $t['title'],
-		'subtitle'     => $t['subtitle'],
-		'donate_url'   => '/bagis/',
-		'site_base'    => 0,
-	);
-}
-
-function flxs_site_opt( $key ) {
-	$o = wp_parse_args( (array) get_option( 'flxs_site', array() ), flxs_site_defaults() );
-	return $o[ $key ] ?? null;
-}
-
-function flxs_site_save( $data ) {
+function flxs_site_save__lazy( $data ) {
 	$d = flxs_site_defaults();
 	update_option(
 		'flxs_site',
@@ -60,7 +46,7 @@ function flxs_site_save( $data ) {
 	);
 }
 
-function flxs_donate_url() {
+function flxs_donate_url__lazy() {
 	$u = (string) flxs_site_opt( 'donate_url' );
 	if ( '' === $u ) {
 		return '';
@@ -69,32 +55,13 @@ function flxs_donate_url() {
 }
 
 /* ---------- Varlıklar ---------- */
-add_action(
-	'wp_enqueue_scripts',
-	function () {
-		wp_register_style( 'flxs-site', FLXS_URL . 'assets/css/site.css', array(), FLXS_VERSION );
-		wp_register_script( 'flxs-site', FLXS_URL . 'assets/js/site.js', array(), FLXS_VERSION, true );
-		wp_localize_script(
-			'flxs-site',
-			'FLXS_SITE',
-			array(
-				'locale'   => str_replace( '_', '-', determine_locale() ),
-				'mapTitle' => __( 'Event location', 'flx-certificates' ),
-			)
-		);
-		if ( is_front_page() || is_singular( 'etkinlik' ) || is_post_type_archive( 'etkinlik' ) ) {
-			wp_enqueue_style( 'flxs-site' );
-			wp_enqueue_script( 'flxs-site' );
-		}
-	}
-);
-function flxs_site_assets() {
+function flxs_site_assets__lazy() {
 	wp_enqueue_style( 'flxs-site' );
 	wp_enqueue_script( 'flxs-site' );
 }
 
 /* ---------- Yardımcılar ---------- */
-function flxs_ico( $name ) {
+function flxs_ico__lazy( $name ) {
 	$p = array(
 		'cal'  => '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',
 		'pin'  => '<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
@@ -115,11 +82,11 @@ function flxs_tr_date( $ymd, $fmt = null ) {
 	$fmt = $fmt ? $fmt : _x( 'l, F j, Y', 'context_39c93914dff5', 'flx-certificates' );
 	return flx_date( strtotime( $ymd . ' 12:00:00' ), $fmt );
 }
-function flxs_n( $n ) {
+function flxs_n__lazy( $n ) {
 	return number_format_i18n( (int) $n );
 }
 /** "fidan toplandı / dikildi" — tekil/çoğul destekli */
-function flxs_fidan_word( $n, $closed ) {
+function flxs_fidan_word__lazy( $n, $closed ) {
 	return $closed
 		/* translators: sayının yanındaki ifade, örn. "250 fidan dikildi" */
 		? _n( 'sapling planted', 'saplings planted', (int) $n, 'flx-certificates' )
@@ -128,7 +95,7 @@ function flxs_fidan_word( $n, $closed ) {
 }
 
 /** Konum adı; harita varsa takipli /konum/ linki olur (yeni sekmede açılır). */
-function flxs_event_loc_label_html( $p ) {
+function flxs_event_loc_label_html__lazy( $p ) {
 	$txt = $p['loc_name'] ? $p['loc_name'] : wp_trim_words( $p['loc_addr'], 6 );
 	if ( '' === $txt ) {
 		$txt = __( 'Event site', 'flx-certificates' );
@@ -161,7 +128,7 @@ function flxs_event_location_html( $p, $with_map = true ) {
 	return $h;
 }
 
-function flxs_progress_html( $p, $closed_word = false ) {
+function flxs_progress_html__lazy( $p, $closed_word = false ) {
 	if ( ! $p['target'] ) {
 		return '';
 	}
@@ -169,7 +136,7 @@ function flxs_progress_html( $p, $closed_word = false ) {
 }
 
 /* ---------- Etkinlik paneli (etkinlik sayfasının başında) ---------- */
-function flxs_event_panel_html( $e ) {
+function flxs_event_panel_html__lazy( $e ) {
 	flxs_site_assets();
 	$p      = flxs_event_public( $e );
 	$closed = 'closed' === $p['status'];
@@ -195,22 +162,6 @@ function flxs_event_panel_html( $e ) {
 	}
 	$h .= '</section>';
 	return $h;
-}
-
-add_filter( 'the_content', 'flxs_event_content_panel', 5 );
-function flxs_event_content_panel( $content ) {
-	static $busy = false;
-	if ( $busy || ! is_singular( 'etkinlik' ) || ! in_the_loop() || ! is_main_query() || get_queried_object_id() !== get_the_ID() ) {
-		return $content;
-	}
-	$e = flxs_event_by_post( get_the_ID() );
-	if ( ! $e ) {
-		return $content;
-	}
-	$busy = true;
-	$html = flxs_event_panel_html( $e );
-	$busy = false;
-	return $html . $content;
 }
 
 /* ---------- Etkinlik kartları ---------- */
@@ -240,7 +191,7 @@ function flxs_event_card_html( $p ) {
 	return $h;
 }
 
-function flxs_events_section_html( $atts = array() ) {
+function flxs_events_section_html__lazy( $atts = array() ) {
 	$a      = shortcode_atts( array( 'arsiv' => '0', 'limit' => 6, 'baslik' => null, 'aciklama' => null, 'bolum' => '1' ), $atts );
 	$events = flxs_get_events( 'open' );
 	if ( '1' === (string) $a['arsiv'] ) {
@@ -268,64 +219,4 @@ function flxs_events_section_html( $atts = array() ) {
 	return '<section class="flxs-ev-section alignfull"><div class="flxs-ev-section__in"><div class="flxs-ev-section__head"><div>' .
 		( $title ? '<h2>' . esc_html( $title ) . '</h2>' : '' ) . ( $sub ? '<p>' . esc_html( $sub ) . '</p>' : '' ) .
 		'</div>' . ( $archive ? '<a class="flxs-ev-link" href="' . esc_url( $archive ) . '">' . esc_html__( 'All events', 'flx-certificates' ) . ' ' . flxs_ico( 'go' ) . '</a>' : '' ) . '</div>' . $h . '</div></section>';
-}
-
-/* ---------- Ana sayfaya otomatik bölüm: istatistik bandından sonra ---------- */
-add_filter( 'render_block', 'flxs_inject_home_section', 10, 2 );
-function flxs_inject_home_section( $html, $block ) {
-	static $done = false;
-	if ( $done || is_admin() || ! is_front_page() || ! flxs_site_opt( 'home_section' ) ) {
-		return $html;
-	}
-	$cls = (string) ( $block['attrs']['className'] ?? '' );
-	if ( 'core/group' !== ( $block['blockName'] ?? '' ) || ! preg_match( '/(^|\s)flx-stats(\s|$)/', $cls ) ) {
-		return $html;
-	}
-	$done = true;
-	return $html . flxs_events_section_html();
-}
-
-/* ---------- Kısa kodlar ---------- */
-add_shortcode( 'flxs_etkinlikler', 'flxs_events_section_html' );
-add_shortcode(
-	'flxs_etkinlik',
-	function ( $atts ) {
-		$a = shortcode_atts( array( 'id' => 0 ), $atts );
-		$e = (int) $a['id'] ? flxs_get_event( (int) $a['id'] ) : ( is_singular( 'etkinlik' ) ? flxs_event_by_post( get_the_ID() ) : null );
-		return $e ? flxs_event_panel_html( $e ) : '';
-	}
-);
-add_shortcode(
-	'flxs_fidan_sayaci',
-	function ( $atts ) {
-		$a = shortcode_atts( array( 'etkinlik' => '', 'ek' => 0 ), $atts );
-		if ( '' !== (string) $a['etkinlik'] ) {
-			$e = flxs_get_event( (int) $a['etkinlik'] );
-			$n = $e ? flxs_event_fidan( $e )['fidan'] : 0;
-		} else {
-			$n = (int) flxs_site_opt( 'site_base' );
-			foreach ( flxs_event_totals() as $t ) {
-				$n += (int) $t['fidan'];
-			}
-			foreach ( flxs_get_events() as $e ) {
-				$n += (int) $e['base_count'];
-			}
-		}
-		return esc_html( flxs_n( $n + (int) $a['ek'] ) );
-	}
-);
-
-/* Etkinlik arşiv/kart listelerinde (tema sorgu blokları) başlığın altına küçük fidan rozeti */
-add_filter( 'render_block_core/post-title', 'flxs_event_title_badge', 10, 3 );
-function flxs_event_title_badge( $html, $block, $instance ) {
-	if ( is_admin() || is_singular() || empty( $instance->context['postId'] ) || 'etkinlik' !== get_post_type( $instance->context['postId'] ) ) {
-		return $html;
-	}
-	$e = flxs_event_by_post( (int) $instance->context['postId'] );
-	if ( ! $e ) {
-		return $html;
-	}
-	flxs_site_assets();
-	$f = flxs_event_fidan( $e );
-	return $html . '<p class="flxs-ev-badge">' . flxs_ico( 'tree' ) . ' <b>' . flxs_n( $f['fidan'] ) . '</b> ' . esc_html( flxs_fidan_word( $f['fidan'], 'closed' === $e['status'] ) ) . '</p>';
 }

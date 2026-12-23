@@ -6,6 +6,9 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/providers.php';
+require_once dirname( __DIR__ ) . '/util.php';
+
 abstract class FLXSM_Google_Base extends FLXSM_Provider {
 
 	public function app() {

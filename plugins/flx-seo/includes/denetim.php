@@ -9,6 +9,8 @@
  * Filtreler: `flxseo_audit_findings` (birleşik liste), `flxseo_audit_local_checks` (yerel bulgular, HTML ve başlıklarla),
  * `flxseo_psi_categories` (PageSpeed kategorileri).
  *
+ * @flx-lazy flx_system_checks
+ * @flx-lazy-order 12
  * @package flx-seo
  */
 
@@ -21,7 +23,7 @@ const FLXSEO_PSI_ENDPOINT = 'https://www.googleapis.com/pagespeedonline/v5/runPa
 /** Öncelik sırası (küçük = önemli).
  * @return array<string, array{0: int, 1: string}>
  */
-function flxseo_audit_priorities() {
+function flxseo_audit_priorities__lazy() {
 	return array(
 		'critical' => array( 0, __( 'Critical', 'flx-seo' ) ),
 		'high'     => array( 1, __( 'High', 'flx-seo' ) ),
@@ -190,7 +192,7 @@ function flxseo_audit_catalog() {
 /**
  * Bulgu nesnesi. Katalogdaki metinler kullanılır; $extra ile detail, items, priority ve title ezilebilir.
  */
-function flxseo_audit_finding( $id, $priority, $items = array(), $detail = '', $source = 'local' ) {
+function flxseo_audit_finding__lazy( $id, $priority, $items = array(), $detail = '', $source = 'local' ) {
 	$cat = flxseo_audit_catalog()[ $id ] ?? null;
 	return array(
 		'id'       => $id,
@@ -1310,7 +1312,7 @@ function flxseo_md_strip( $s ) {
  *
  * @return array<string, mixed>
  */
-function flxseo_audit_report() {
+function flxseo_audit_report__lazy() {
 	$store = flxseo_audit_store();
 	$all   = array();
 	$lists = array( (array) ( $store['local']['findings'] ?? array() ) );

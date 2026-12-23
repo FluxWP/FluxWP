@@ -7,11 +7,9 @@
 
 defined( 'ABSPATH' ) || exit;
 
-final class FLXPOS_Rest {
+require_once __DIR__ . '/helpers.php';
 
-	public static function init() {
-		add_action( 'rest_api_init', array( __CLASS__, 'routes' ) );
-	}
+final class FLXPOS_Rest {
 
 	public static function routes() {
 		register_rest_route(

@@ -2,6 +2,7 @@
 /**
  * System check rows (flx_system_checks). Cheap: options, constants and files only.
  *
+ * @flx-lazy flx_system_checks, admin_notices
  * @package FLX_GraphQL
  */
 
@@ -12,7 +13,7 @@ defined( 'ABSPATH' ) || exit;
  *
  * @return list<array<string,string>>
  */
-function flx_gql_check_rows(): array {
+function flx_gql_check_rows__lazy(): array {
 	$source = __( 'Flux GraphQL', 'flx-graphql' );
 	$page   = admin_url( 'options-general.php?page=flx-graphql' );
 	$s      = flx_gql_state();

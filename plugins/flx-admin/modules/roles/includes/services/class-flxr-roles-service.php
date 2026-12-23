@@ -11,6 +11,13 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/access.php';
+require_once dirname( __DIR__ ) . '/account.php';
+require_once dirname( __DIR__ ) . '/people.php';
+require_once dirname( __DIR__ ) . '/phone.php';
+require_once dirname( __DIR__ ) . '/referral.php';
+require_once dirname( __DIR__ ) . '/status.php';
+
 /**
  * @phpstan-type FlxrSaveRole array{key: string, capabilities?: list<string>|null, home?: string|null}
  */

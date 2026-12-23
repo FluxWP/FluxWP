@@ -1,4 +1,8 @@
 <?php
+/**
+ * @flx-lazy flxc_message_received
+ * @flx-lazy-order 13
+ */
 defined( 'ABSPATH' ) || exit;
 
 /*
@@ -38,7 +42,7 @@ function flxc_auto_replies( $message_id, $chat ) {
 }
 
 /** Şu an mesai saati mi? (Site saat dilimine göre) */
-function flxc_is_open_hours( $ts = null ) {
+function flxc_is_open_hours__lazy( $ts = null ) {
 	$tz   = wp_timezone();
 	$dt   = new DateTime( '@' . ( $ts ? $ts : time() ) );
 	$dt->setTimezone( $tz );

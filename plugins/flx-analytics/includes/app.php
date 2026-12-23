@@ -2,6 +2,7 @@
 /**
  * Flux App manifesti (`analytics`). Uçlar hazır: flxan/v1/dashboard, report, realtime, list.
  *
+ * @flx-lazy flxapp_modules
  * @package flx-analytics
  */
 
@@ -13,7 +14,7 @@ defined( 'ABSPATH' ) || exit;
  * @param mixed $node
  * @return mixed
  */
-function flxan_app_texts( $node, $domain ) {
+function flxan_app_texts__lazy( $node, $domain ) {
 	if ( ! is_array( $node ) ) {
 		return $node;
 	}
@@ -26,35 +27,6 @@ function flxan_app_texts( $node, $domain ) {
 	}
 	return $node;
 }
-
-add_action(
-	'plugins_loaded',
-	function () {
-		if ( ! function_exists( 'flxapp_manifest_file' ) ) {
-			return;
-		}
-		add_filter(
-			'flxapp_manifest',
-			function ( $m ) {
-				$loaded            = flxapp_manifest_file(
-					FLXAN_DIR . 'app/manifest.json',
-					'flx-analytics',
-					array(
-						'version' => FLXAN_VERSION,
-						'caps'    => array(
-							'view' => array( 'manage_options', 'flxan_view' ),
-						),
-					)
-				);
-				$m['analytics'] = flxan_app_texts( $loaded, 'flx-analytics' );
-				return $m;
-			},
-			10,
-			2
-		);
-	},
-	20
-);
 
 /*
  * Flux App: the statistics screens are native screens (the same React screens as wp-admin, @fluxwp/modules

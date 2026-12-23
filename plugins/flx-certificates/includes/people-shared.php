@@ -7,35 +7,18 @@
  * Owned here: the `created_by` column (who added the person in Certificates, used for staff scope) and the
  * one-time move of the old {prefix}flxs_people table.
  *
+ * @flx-lazy flx_person_in_use, flx_person_merged
  * @package flx-certificates
  */
 
 defined( 'ABSPATH' ) || exit;
-
-add_filter(
-	'flx_people_columns',
-	static function ( $cols ) {
-		$cols['created_by'] = 'bigint(20) unsigned NOT NULL DEFAULT 0';
-		return $cols;
-	}
-);
-
-add_action( 'after_setup_theme', 'flxs_people_upgrade', 2 ); // after flx-brand core (0) and Flux CRM's move (1)
-
-function flxs_people_upgrade() {
-	if ( ! function_exists( 'flx_people_ready' ) || get_option( 'flxs_people_shared' ) ) {
-		return;
-	}
-	flx_people_ready();
-	flxs_migrate_people();
-}
 
 /**
  * Moves {prefix}flxs_people into the shared table. Ids are kept when free; a person who is already in the shared
  * table (same phone, then same e-mail) is reused and only gets the empty fields filled. Certificate, message and
  * log references follow the new ids. Safe to run again: it does nothing once the old table is gone.
  */
-function flxs_migrate_people() {
+function flxs_migrate_people__lazy() {
 	global $wpdb;
 	static $running = false;
 	if ( $running ) {
@@ -138,14 +121,14 @@ function flxs_migrate_people() {
 }
 
 /** Marks a person as used by Flux PDF & Certificates (shared link `certificates`), so other packages see it on the person. */
-function flxs_person_mark( $id ) {
+function flxs_person_mark__lazy( $id ) {
 	if ( $id && function_exists( 'flx_person_link' ) ) {
 		flx_person_link( (int) $id, 'certificates', (string) (int) $id );
 	}
 }
 
 /** SQL condition: people Flux PDF & Certificates uses (tied with the `certificates` link or holding a certificate). */
-function flxs_people_mine_sql( $alias = 'p' ) {
+function flxs_people_mine_sql__lazy( $alias = 'p' ) {
 	global $wpdb;
 	$a = $alias ? $alias . '.' : '';
 	return "(EXISTS (SELECT 1 FROM {$wpdb->prefix}flx_people_links fl WHERE fl.contact_id = {$a}id AND fl.source = 'certificates') OR {$a}id IN (SELECT person_id FROM " . flxs_table( 'certificates' ) . '))';

@@ -7,6 +7,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/rehber.php';
+
 /**
  * Untyped legacy values (options, the audit report) → typed values. The services never trust a stored shape.
  */

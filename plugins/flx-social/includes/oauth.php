@@ -2,9 +2,16 @@
 /**
  * Hesap bağlama: OAuth başlat → sağlayıcı → callback → (birden çok sayfa/kanal varsa) seçim.
  * Callback herkese açık uçtur; güven state (tek kullanımlık, 15 dk, kullanıcıya bağlı) ile sağlanır.
+ *
+ * @flx-lazy rest_api_init
+ * @flx-lazy-order 8
  */
 
 defined( 'ABSPATH' ) || exit;
+
+require_once __DIR__ . '/providers.php';
+require_once __DIR__ . '/store.php';
+require_once __DIR__ . '/util.php';
 
 add_action(
 	'rest_api_init',
@@ -46,7 +53,7 @@ add_action(
 	}
 );
 
-function flxsm_app_url( $hash = '' ) {
+function flxsm_app_url__lazy( $hash = '' ) {
 	return admin_url( 'admin.php?page=flx-social' ) . ( $hash ? '#' . $hash : '' );
 }
 

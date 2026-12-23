@@ -2,13 +2,13 @@
 /**
  * Yönetim menüsü. Ekranlar React'tir (flux-ui.php).
  *
+ * @flx-lazy admin_menu, admin_page_access_denied, admin_head
  * @package flx-mail
  */
 
 defined( 'ABSPATH' ) || exit;
 
 require_once __DIR__ . '/flux-ui.php';
-require_once __DIR__ . '/page-connections.php';
 
 add_action(
 	'admin_menu',

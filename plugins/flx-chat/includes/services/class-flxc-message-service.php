@@ -8,6 +8,13 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/automation.php';
+require_once dirname( __DIR__ ) . '/evolution.php';
+require_once dirname( __DIR__ ) . '/ingest.php';
+require_once dirname( __DIR__ ) . '/rest.php';
+require_once dirname( __DIR__ ) . '/send.php';
+require_once dirname( __DIR__ ) . '/store.php';
+
 final class FLXC_Message_Service {
 
 	/**

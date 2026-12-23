@@ -1,5 +1,9 @@
 <?php
-/** Diğer FluxWP paketleriyle bağlar: Flux App (masaüstü/mobil), Flux Admin, Flux AI. */
+/**
+ * Diğer FluxWP paketleriyle bağlar: Flux App (masaüstü/mobil), Flux Admin, Flux AI.
+ *
+ * @flx-lazy flxapp_modules, flxa_app_screens, flxa_apps, flxai_systems
+ */
 
 defined( 'ABSPATH' ) || exit;
 

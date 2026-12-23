@@ -3,13 +3,14 @@
  * WordPress hooks: cache tags on content changes (→ revalidate webhook), CORS for the front ends, preview
  * links, sitemaps with front-end addresses, and what WordPress does with its own theme pages.
  *
+ * @flx-lazy flx_gql_purged, transition_post_status, post_updated, before_delete_post, wp_update_nav_menu, flx_gql_cors_origins, preview_post_link, wp_sitemaps_index_entry
  * @package FLX_Headless
  */
 
 defined( 'ABSPATH' ) || exit;
 
 /** Purges tags (Flux GraphQL cache + front ends) and queues page addresses for the webhook. */
-function flxhl_purge( array $tags, array $paths = array() ): void {
+function flxhl_purge__lazy( array $tags, array $paths = array() ): void {
 	$tags  = array_values( array_map( 'strval', $tags ) );
 	$paths = array_values( array_map( 'strval', $paths ) );
 	if ( function_exists( 'flx_gql_purge' ) ) {
@@ -97,29 +98,12 @@ add_action(
 		}
 	}
 );
-foreach ( array( 'edited_term', 'delete_term', 'created_term' ) as $flxhl_hook ) {
-	add_action(
-		$flxhl_hook,
-		static function ( $term_id ) {
-			flxhl_purge( array( 'flx-headless:term:' . (int) $term_id, 'flx-headless:routes', FLXHL_Site_Service::MENU_TAG ) );
-		}
-	);
-}
 add_action(
 	'wp_update_nav_menu',
 	static function () {
 		flxhl_purge( array( FLXHL_Site_Service::MENU_TAG, FLXHL_Frontend_Service::CACHE_TAG ) );
 	}
 );
-foreach ( array( 'blogname', 'blogdescription', 'site_icon', 'site_logo', 'show_on_front', 'page_on_front', 'page_for_posts', 'permalink_structure', 'wp_page_for_privacy_policy', 'flx_profile', 'theme_mods_' . get_stylesheet(), 'flxl_settings', 'woocommerce_currency' ) as $flxhl_hook ) {
-	add_action(
-		'update_option_' . $flxhl_hook,
-		static function () {
-			flxhl_purge( array( FLXHL_Frontend_Service::CACHE_TAG, FLXHL_Site_Service::MENU_TAG, 'flx-headless:routes' ) );
-		}
-	);
-}
-unset( $flxhl_hook );
 
 /* ------------------------------------------------------------------ */
 /* CORS: every enabled front end may call /graphql from the browser.   */
@@ -183,7 +167,7 @@ add_filter(
 /* ------------------------------------------------------------------ */
 
 /** Front end a sitemap request is for (?flxhl=<id>, or the default one once WordPress pages step aside). */
-function flxhl_sitemap_frontend(): ?FLXHL_Frontend {
+function flxhl_sitemap_frontend__lazy(): ?FLXHL_Frontend {
 	static $fe = false;
 	if ( false !== $fe ) {
 		return $fe;
@@ -198,21 +182,6 @@ function flxhl_sitemap_frontend(): ?FLXHL_Frontend {
 	return $fe;
 }
 
-foreach ( array( 'wp_sitemaps_posts_entry', 'wp_sitemaps_taxonomies_entry', 'wp_sitemaps_users_entry' ) as $flxhl_hook ) {
-	add_filter(
-		$flxhl_hook,
-		static function ( $entry ) {
-			$fe = flxhl_sitemap_frontend();
-			if ( null === $fe || ! is_array( $entry ) || empty( $entry['loc'] ) ) {
-				return $entry;
-			}
-			$entry['loc'] = FLXHL_Frontend_Service::to_front( flxhl_str( $entry['loc'] ), $fe );
-			return $entry;
-		},
-		50
-	);
-}
-unset( $flxhl_hook );
 add_filter(
 	'wp_sitemaps_index_entry',
 	static function ( $entry ) {
@@ -234,7 +203,7 @@ add_filter(
 /* ------------------------------------------------------------------ */
 
 /** Whether this front-end request stays on WordPress (cart, checkout, account, previews, editors). */
-function flxhl_keep_wp_page(): bool {
+function flxhl_keep_wp_page__lazy(): bool {
 	if ( null !== flxhl_page_frontend() ) {
 		return true; // The front end's own whole-page request (page-mode.php).
 	}
@@ -255,41 +224,3 @@ function flxhl_keep_wp_page(): bool {
 	}
 	return flxhl_path_is_backend( $path );
 }
-
-add_action(
-	'template_redirect',
-	static function () {
-		$mode = FLXHL_Frontend_Service::raw()['wp_front'];
-		if ( 'keep' === $mode || flxhl_keep_wp_page() ) {
-			return;
-		}
-		$fe = FLXHL_Frontend_Service::default();
-		if ( null === $fe ) {
-			return;
-		}
-		$uri  = isset( $_SERVER['REQUEST_URI'] ) ? flxhl_str( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '/'; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
-		$path = FLXHL_Frontend_Service::front_path( $uri );
-		if ( null === $path ) {
-			return;
-		}
-		if ( 'redirect' === $mode ) {
-			wp_redirect( $fe->url . $path, 301, 'Flux Headless' ); // phpcs:ignore WordPress.Security.SafeRedirect.wp_redirect_wp_redirect -- the front end is an address the administrator entered.
-			exit;
-		}
-		header( 'Link: <' . esc_url_raw( $fe->url . $path ) . '>; rel="canonical"', false );
-	},
-	1
-);
-add_filter(
-	'wp_robots',
-	static function ( $robots ) {
-		if ( 'noindex' !== FLXHL_Frontend_Service::raw()['wp_front'] || is_admin() || ( function_exists( 'is_graphql_request' ) && is_graphql_request() ) || flxhl_keep_wp_page() ) {
-			return $robots;
-		}
-		$robots            = flxhl_arr( $robots );
-		$robots['noindex'] = true;
-		unset( $robots['index'] );
-		return $robots;
-	},
-	99
-);

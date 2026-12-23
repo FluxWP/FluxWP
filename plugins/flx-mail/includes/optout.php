@@ -8,13 +8,14 @@
  * - Tanıtım mesajlarının altına çıkış satırı eklenir ("Bu tarz mesajlar istemiyorsanız IPTAL yazın.").
  * - Gelen mesaj Flux Chat'ten (`flxc_message_received`) okunur; başka kaynaklar `flxi_handle_inbound()` çağırır.
  *
+ * @flx-lazy flxc_message_received, flxc_external_source
  * @package flx-mail
  */
 
 defined( 'ABSPATH' ) || exit;
 
 /** Tanıtım (izin şartlı, IPTAL'e uyar) mı, bilgilendirme mi? */
-function flxi_message_kind( $kind ) {
+function flxi_message_kind__lazy( $kind ) {
 	return 'info' === $kind ? 'info' : 'marketing';
 }
 
@@ -66,7 +67,7 @@ function flxi_optin_default_words() {
  *
  * @return string 'out' | 'in' | ''
  */
-function flxi_optout_match( $text ) {
+function flxi_optout_match__lazy( $text ) {
 	if ( ! flxi_setting( 'optout_enabled' ) ) {
 		return '';
 	}
@@ -84,7 +85,7 @@ function flxi_optout_match( $text ) {
 }
 
 /** Kişi bu kanalda tanıtım mesajlarından çıkmış mı? */
-function flxi_optout_has( $channel, $to ) {
+function flxi_optout_has__lazy( $channel, $to ) {
 	global $wpdb;
 	$key = flxi_optout_key( $channel, $to );
 	if ( '' === $key || ( 'email' !== $channel && function_exists( 'flxi_is_wa_group' ) && flxi_is_wa_group( $to ) ) ) {
@@ -188,7 +189,7 @@ function flxi_optout_sync_person( $channel, $to, $allow ) {
 }
 
 /** Çıkış listesi (yönetim ekranı). */
-function flxi_optout_list( $channel = '', $limit = 200, $search = '' ) {
+function flxi_optout_list__lazy( $channel = '', $limit = 200, $search = '' ) {
 	global $wpdb;
 	$sql = 'SELECT * FROM ' . flxi_table( 'optouts' ) . ' WHERE 1=1';
 	$prm = array();
@@ -205,7 +206,7 @@ function flxi_optout_list( $channel = '', $limit = 200, $search = '' ) {
 	return (array) $wpdb->get_results( $wpdb->prepare( $sql, $prm ), ARRAY_A ); // phpcs:ignore
 }
 
-function flxi_optout_count( $channel = '' ) {
+function flxi_optout_count__lazy( $channel = '' ) {
 	global $wpdb;
 	$t = flxi_table( 'optouts' );
 	return $channel ? (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM $t WHERE channel = %s", $channel ) ) : (int) $wpdb->get_var( "SELECT COUNT(*) FROM $t" ); // phpcs:ignore
@@ -224,7 +225,7 @@ function flxi_optout_footer( $channel ) {
 }
 
 /** Metnin altına çıkış satırını ekler (zaten varsa eklemez). */
-function flxi_optout_append( $text, $channel ) {
+function flxi_optout_append__lazy( $text, $channel ) {
 	$foot = flxi_optout_footer( $channel );
 	$text = (string) $text;
 	if ( '' === $foot || false !== mb_stripos( $text, $foot ) ) {
@@ -234,7 +235,7 @@ function flxi_optout_append( $text, $channel ) {
 }
 
 /** Kişiye IPTAL / BAŞLA onayı (boş: gönderilmez). */
-function flxi_optout_reply_text( $dir ) {
+function flxi_optout_reply_text__lazy( $dir ) {
 	$k = 'out' === $dir ? 'optout_reply' : 'optin_reply';
 	$t = trim( (string) flxi_setting( $k ) );
 	if ( '' !== $t ) {
@@ -313,7 +314,7 @@ add_action(
 );
 
 /** Flux Mail'in gönderdiği WhatsApp mesaj kimlikleri (son 3 gün, en çok 1000). */
-function flxi_remember_sent_id( $wa_id ) {
+function flxi_remember_sent_id__lazy( $wa_id ) {
 	if ( '' === $wa_id ) {
 		return;
 	}
@@ -366,7 +367,7 @@ function flxi_pending_hash( $body ) {
  * Göndermeden ÖNCE bırakılan işaret (2 dk): Evolution'ın "fromMe" echo webhook'u HTTP yanıtından önce
  * gelirse Flux Chat bu mesajı telefondan yazılmış sanmasın. Ayrı istekte okunduğu için seçenekte tutulur.
  */
-function flxi_mark_sending( $phone, $body, $campaign_id = 0 ) {
+function flxi_mark_sending__lazy( $phone, $body, $campaign_id = 0 ) {
 	$k = flxi_pending_key( $phone );
 	if ( '' === $k ) {
 		return;

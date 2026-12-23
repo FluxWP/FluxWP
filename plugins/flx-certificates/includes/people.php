@@ -1,12 +1,15 @@
 <?php
+/**
+ * @flx-lazy
+ */
 defined( 'ABSPATH' ) || exit;
 
-function flxs_get_person( $id ) {
+function flxs_get_person__lazy( $id ) {
 	global $wpdb;
 	return $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . flxs_table( 'people' ) . ' WHERE id = %d', $id ), ARRAY_A );
 }
 
-function flxs_find_person_by_phone( $phone ) {
+function flxs_find_person_by_phone__lazy( $phone ) {
 	global $wpdb;
 	$phone = flxs_normalize_phone( $phone );
 	if ( ! $phone ) {
@@ -15,7 +18,7 @@ function flxs_find_person_by_phone( $phone ) {
 	return $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . flxs_table( 'people' ) . ' WHERE phone = %s ORDER BY id LIMIT 1', $phone ), ARRAY_A );
 }
 
-function flxs_find_person_by_email( $email ) {
+function flxs_find_person_by_email__lazy( $email ) {
 	global $wpdb;
 	$email = strtolower( sanitize_email( $email ) );
 	if ( ! $email ) {
@@ -30,7 +33,7 @@ function flxs_find_person_by_email( $email ) {
  *
  * @return array|WP_Error [ 'person' => array, 'created' => bool, 'notes' => string[] ]
  */
-function flxs_upsert_person( $name, $phone_raw, $email_raw, $person_id = 0 ) {
+function flxs_upsert_person__lazy( $name, $phone_raw, $email_raw, $person_id = 0 ) {
 	global $wpdb;
 	$name  = trim( sanitize_text_field( $name ) );
 	$phone = flxs_normalize_phone( $phone_raw );
@@ -134,7 +137,7 @@ function flxs_search_people( $term, $limit = 10, $scope = false ) {
 	);
 }
 
-function flxs_person_public( $p ) {
+function flxs_person_public__lazy( $p ) {
 	if ( ! $p ) {
 		return null;
 	}

@@ -8,6 +8,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/ai-tools.php';
+
 final class FLXCRM_Settings_Service {
 
 	/**

@@ -2,12 +2,15 @@
 /**
  * Panel erişimi: Personel ve İdareci wp-admin'e girer (WooCommerce müşteri gibi Hesabım'a atmasın),
  * girişten sonra seçilen ekrana gider.
+ *
+ * @flx-lazy woocommerce_prevent_admin_access, woocommerce_disable_admin_bar, login_redirect
+ * @flx-lazy-order 25
  */
 
 defined( 'ABSPATH' ) || exit;
 
 /** Kullanıcının Flux Roles rolü ('' = yok). Birden fazlaysa flxr_roles() sırasındaki ilki (Yönetici > İdareci > Personel > eklenenler). */
-function flxr_user_role( $user = null ) {
+function flxr_user_role__lazy( $user = null ) {
 	$user = $user ? $user : wp_get_current_user();
 	if ( ! $user instanceof WP_User || ! $user->exists() ) {
 		return '';
@@ -51,7 +54,7 @@ function flxr_home_choices() {
 }
 
 /** Kullanıcının açılış adresi. */
-function flxr_home_url( $user ) {
+function flxr_home_url__lazy( $user ) {
 	$role = flxr_user_role( $user );
 	if ( ! $role ) {
 		return '';
@@ -97,30 +100,4 @@ add_filter(
 	},
 	99,
 	3
-);
-
-/* Panel ana sayfası (Başlangıç) seçilmediyse oraya gelen Personel/İdareci açılış ekranına gider. */
-add_action(
-	'admin_init',
-	function () {
-		global $pagenow;
-		if ( 'index.php' !== $pagenow || wp_doing_ajax() || ! empty( $_GET['page'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
-			return;
-		}
-		$user = wp_get_current_user();
-		$role = flxr_user_role( $user );
-		if ( ! $role || $user->has_cap( 'edit_posts' ) ) {
-			return;
-		}
-		$home = (array) flxr_setting( 'home' );
-		if ( 'dashboard' === ( $home[ $role ] ?? 'auto' ) ) {
-			return;
-		}
-		$url = flxr_home_url( $user );
-		if ( $url && false === strpos( $url, 'index.php' ) ) {
-			wp_safe_redirect( $url );
-			exit;
-		}
-	},
-	0
 );

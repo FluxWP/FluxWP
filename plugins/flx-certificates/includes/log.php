@@ -1,11 +1,14 @@
 <?php
+/**
+ * @flx-lazy flxs_daily
+ */
 defined( 'ABSPATH' ) || exit;
 
 /**
  * Denetim kaydı. Kim, ne zaman, neyi, hangi IP'den yaptı.
  * $context içindeki gizli alanlar (şifre, key, token) maskelenir.
  */
-function flxs_log( $action, $object_type = '', $object_id = 0, $message = '', $context = array(), $user_id = null ) {
+function flxs_log__lazy( $action, $object_type = '', $object_id = 0, $message = '', $context = array(), $user_id = null ) {
 	global $wpdb;
 	if ( null === $user_id ) {
 		$user_id = get_current_user_id();

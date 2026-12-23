@@ -8,6 +8,8 @@
  * - `pre_get_avatar_data` ile get_avatar(), get_avatar_url(), REST avatar_urls her yerde bunu kullanır.
  * - Düzenleme: profil özet kartındaki avatar (assets/js/profile.js), ajax `flxa_avatar` (upload | remove | style).
  * - Filtre `flxa_avatar_presets` ( array $presets ) ön ayar renkleri: id => array( renk1, renk2 ).
+ *
+ * @flx-lazy pre_get_avatar_data, wp_ajax_flxa_avatar, wp_ajax_flxa_avatar_svg, wp_ajax_nopriv_flxa_avatar_svg
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -158,7 +160,7 @@ function flxa_avatar_data( $args, $id_or_email ) {
 }
 
 /** Profil ekranına verilecek avatar durumu. */
-function flxa_avatar_state( $user ) {
+function flxa_avatar_state__lazy( $user ) {
 	$d      = flxa_avatar_defaults( $user );
 	$photo  = flxa_avatar_photo_url( $user->ID, 160 );
 	$presets = array();

@@ -28,27 +28,15 @@ define( 'FLXAN_FILE', __FILE__ );
 define( 'FLXAN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'FLXAN_URL', plugin_dir_url( __FILE__ ) );
 
+require_once __DIR__ . '/includes/flx-autoload.php'; // Classes and lazy files load when they are first used (tools/lazy).
 require_once FLXAN_DIR . 'includes/collect.php';
 require_once FLXAN_DIR . 'includes/settings.php';
-require_once FLXAN_DIR . 'includes/agent.php';
 require_once FLXAN_DIR . 'includes/aggregator.php';
-require_once FLXAN_DIR . 'includes/stats.php';
-require_once FLXAN_DIR . 'includes/journeys.php';
 require_once FLXAN_DIR . 'includes/tracker.php';
-require_once FLXAN_DIR . 'includes/rest.php';
-require_once FLXAN_DIR . 'includes/events.php';
 require_once FLXAN_DIR . 'includes/public.php';
-require_once FLXAN_DIR . 'includes/mcp.php';
-require_once FLXAN_DIR . 'includes/system-checks.php';
 require_once FLXAN_DIR . 'includes/telemetry-hub.php';
-require_once FLXAN_DIR . 'includes/dashboard.php'; // widget'lar + REST /dashboard (REST isteği is_admin değildir)
-require_once FLXAN_DIR . 'includes/app.php';
-require_once FLXAN_DIR . 'includes/services/class-flxan-service.php';
-require_once FLXAN_DIR . 'includes/services/class-flxan-telemetry-service.php';
-require_once FLXAN_DIR . 'includes/flux-ui.php';
-require_once FLXAN_DIR . 'includes/import.php'; // functions only; the service also runs inside a GraphQL request
+require_once FLXAN_DIR . 'includes/boot.php'; // What every request needs.
 if ( is_admin() ) {
-	require_once FLXAN_DIR . 'includes/admin.php';
 }
 
 /*

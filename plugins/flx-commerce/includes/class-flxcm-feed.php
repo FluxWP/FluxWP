@@ -13,14 +13,6 @@ final class FLXCM_Feed {
 
 	const LIMIT = 5000;
 
-	public static function init() {
-		add_action( 'init', array( __CLASS__, 'serve' ), 20 );
-		add_action( 'woocommerce_update_product', array( __CLASS__, 'flush' ) );
-		add_action( 'woocommerce_new_product', array( __CLASS__, 'flush' ) );
-		add_action( 'woocommerce_product_set_stock', array( __CLASS__, 'flush' ) );
-		add_action( 'woocommerce_variation_set_stock', array( __CLASS__, 'flush' ) );
-	}
-
 	public static function flush() {
 		delete_transient( 'flxcm_feed_google' );
 	}
