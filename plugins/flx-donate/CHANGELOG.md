@@ -10,13 +10,16 @@
 - Kaydedilmemiş değişiklik varken sayfadan ayrılırken uyarı verilir (tür, iş ortağı, rapor ve ayar formları). Ayarlarda başka bir sekmeye geçince yazılanlar silinmez.
 - Aynı sayfada birden çok form varken ödeme kutusu kendi formunun düğmesini bulur (Flux Forms 2.15.0 ile).
 
+## 2.70.1
+
+- Koyu temada bağış formundaki tür adları, tutarlar ve seçili dönem okunur (temanın koyu bağlantı rengi).
+
 ## 2.70.0
 
 - Bağış, bağışçı, tür ve ayar sayfaları medya kütüphanesini ve telefon alanını beklemeden, sayfa yenilenmeden açılır.
 - Ziyaretçi sayfaları daha hafif: "Bağış seçenekleri" bloğunun bağış türleri yalnız editörde okunur; sözleşme ve gizlilik sayfaları her istekte değil, yalnız sayfa yayından kalkınca, silinince ya da değişince yeniden kontrol edilir.
 - Ekranlar panelin renklerini birebir kullanıyor: düğme, menü, sekme ve satırların üzerinde, basılı, seçili ve odak halleri her yerde aynı. Koyu temada kart ve alanlar çevresiyle aynı tonda; telefonda açılır menüler alttan tam genişlikte açılır.
 - Sayfalar daha az iş yükler: ayarlar tek sorguda okunur, eklentinin dosyaları her açılışta yeniden taranmaz, ekranın verisi yalnız gereken GraphQL şemasıyla hazırlanır (Flux GraphQL 0.10.0 ile).
-- Koyu temada bağış formundaki tür adları, tutarlar ve seçili dönem okunur (temanın koyu bağlantı rengi).
 
 ## 2.69.3
 
