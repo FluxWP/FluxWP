@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.25.0
+
+- Takvim: soldaki hızlı seçim bölümü bej yerine panelin kendi yüzey renginde.
+- Koyu tema: FluxWP ekranlarındaki kod kutuları ve kod düzenleyicisi kendi renklerini korur.
+
 ## 1.24.0
 
 - **Panelin bütün renkleri tek elden:** sol menü, üst çubuk, düğmeler, bağlantılar, sekmeler, tablo satırları ve alanlar üzerine gelince, basınca, seçilince ve klavye odağında her yerde aynı davranır. Düğmeler üzerine gelince siyaha dönmez. WordPress renk şemaları menüyü değiştirmez; alt menüde beyaz üstüne beyaz yazı kalmadı.

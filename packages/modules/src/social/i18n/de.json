@@ -404,5 +404,8 @@
   "{n} posts with errors": "{n} Beiträge mit Fehlern",
   "{n} problems": "{n} Probleme",
   "{n} records updated.": "{n}-Datensätze aktualisiert.",
-  "{n} selected": "{n} ausgewählt"
+  "{n} selected": "{n} ausgewählt",
+  "Previous page": "Vorherige Seite",
+  "Next page": "Nächste Seite",
+  "Hashtags": "Hashtags"
 }

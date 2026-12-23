@@ -150,12 +150,15 @@ def main():
     os.makedirs(os.path.join(SCREEN, 'i18n'), exist_ok=True)
     for lang, loc in LOCALES.items():
         pack = {} if lang == 'en' else messages(loc).get('messages', {})
+        path = os.path.join(SCREEN, 'i18n', lang + '.json')
+        # Words that only the screen has are translated in its own dictionary: they stay.
+        own = json.load(open(path, encoding='utf-8')) if os.path.exists(path) else {}
         out = {}
         for k in screen:
-            v = tr_of(k) if lang == 'tr' else pack.get(k)
+            v = own.get(k) or (tr_of(k) if lang == 'tr' else pack.get(k))
             if v:
                 out[k] = v
-        with open(os.path.join(SCREEN, 'i18n', lang + '.json'), 'w', encoding='utf-8') as f:
+        with open(path, 'w', encoding='utf-8') as f:
             json.dump(out, f, ensure_ascii=False, indent=1)
             f.write('\n')
     print(f'{len(php)} PHP strings, {len(tr)} Turkish; {len(screen)} screen strings')

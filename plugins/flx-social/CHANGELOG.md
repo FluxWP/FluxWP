@@ -1,5 +1,14 @@
 # Değişiklik günlüğü
 
+## 0.7.0
+
+- Bütün ekranlar panelin yeni ortak parçalarına geçti: pano, paylaşımlar, onaylar, takvim, hesaplar, ayarlar, oluşturucu, gönderi ayrıntısı ve ortam seçici öteki Flux ekranlarıyla aynı görünür ve aynı davranır. İşleyiş, veriler ve yetkiler değişmedi.
+- Menüler, pencereler ve sekmeler klavyeyle tam kullanılır: ok tuşları, Enter ve Esc çalışır, kapanınca odak geldiği düğmeye döner. Ekran okuyucular simge düğmelerin ve alanların adını okur.
+- Ağların kendi renkleri ve gönderi önizlemesi ağın görünümünde kalır.
+- Telefonda pencereler, menüler ve gönderi satırları ekrana sığar.
+- Düzeltildi: gönderi ayrıntısında onaylayan yokken satırda tek başına "0" görünmüyor.
+- Düzeltildi: paylaşım zamanı için saat yazmadan yalnız gün seçilince seçim kaybolmuyor; saat 10.00, o saat geçtiyse bir saat sonrası gelir.
+
 ## 0.6.4
 
 - Ekran tam sayfa düzenini koruyarak sayfa yenilenmeden açılıyor (Flux GraphQL 0.10.0 gerekir).

@@ -1,12 +1,32 @@
 // Composer: pick accounts, shared and per-account text/media/options, AI help, live preview, schedule or share.
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useFlxMutation } from '@fluxwp/graphql/react';
 import { FlxSocialAiWrite, FlxSocialPostCreate, FlxSocialPostUpdate } from '@fluxwp/graphql/operations';
 import type { FlxSocialAiMode, FlxSocialPostAction, FlxSocialTargetInput } from '@fluxwp/graphql/types';
-import { DatePicker, Modal } from '@fluxwp/ui';
+import { AlarmClock, Check as Tick, ChevronDown, ChevronLeft, CircleAlert, Hash, ImagePlus, MessageCircle, Play, Sparkles, X } from 'lucide-react';
+import { Check, DatePicker } from '@fluxwp/ui';
+import {
+  Badge,
+  Button,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+  Field,
+  Input,
+  SelectField,
+  SelectOption,
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+  Textarea,
+} from '@fluxwp/ui/reui';
 import { Avatar, NetDot, StatusBadge, STATUS_KEYS, errorText, payloadError, useSocial, type Account, type Media, type Post } from './common';
 import { camelKey, cleanOptions, optionDefs, textLength, type OptKey } from './options';
 import { MediaPicker } from './MediaPicker';
+import { Blank, Note, Win } from './parts';
 
 interface Tg {
   content: string | null;
@@ -76,7 +96,6 @@ export function Composer({ post, presetAt, onClose, onSaved }: { post: Post | nu
   const [leave, setLeave] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [aiBusy, setAiBusy] = useState(false);
-  const textRef = useRef<HTMLTextAreaElement>(null);
   const [now] = useState(() => Math.floor(Date.now() / 1000));
 
   const touch = () => setDirty(true);
@@ -217,24 +236,21 @@ export function Composer({ post, presetAt, onClose, onSaved }: { post: Post | nu
 
   if (!active.length) {
     return (
-      <Modal title={t('New post')} onClose={onClose}>
-        <div className="flxsm-empty">
-          <h2>{t('No accounts yet')}</h2>
-          <p>{cfg.canManage ? t('Connect a social media account first.') : t('Ask an administrator to connect an account.')}</p>
+      <Win title={t('New post')} onClose={onClose}>
+        <Blank title={t('No accounts yet')} text={cfg.canManage ? t('Connect a social media account first.') : t('Ask an administrator to connect an account.')}>
           {cfg.canManage && (
-            <button
+            <Button
               type="button"
-              className="flxsm-btn is-primary"
               onClick={() => {
                 onClose();
                 s.go('accounts');
               }}
             >
               {t('Connect an account')}
-            </button>
+            </Button>
           )}
-        </div>
-      </Modal>
+        </Blank>
+      </Win>
     );
   }
 
@@ -242,8 +258,77 @@ export function Composer({ post, presetAt, onClose, onSaved }: { post: Post | nu
   const own = cur ? tgOf(cur.databaseId) : null;
   const sharedCount = (list: number[]) => list.filter((x) => tgOf(x).content === null);
 
+  const times: [string, string][] = [
+    ['hour', t('In 1 hour')],
+    ['today', t('Today 19:00')],
+    ['tomorrow10', t('Tomorrow 10:00')],
+    ['tomorrow19', t('Tomorrow 19:00')],
+    ['weekend', t('Weekend 11:00')],
+  ];
+  const footer = (
+    <>
+      <DatePicker
+        time
+        locale={s.locale}
+        aria-label={t('Time to share')}
+        value={future ? s.tsToInput(at) : ''}
+        min={s.tsToInput(now)}
+        onChange={(v) => {
+          setAt(v ? s.inputToTs(v) : 0);
+          touch();
+        }}
+      />
+      <DropdownMenu modal={false}>
+        <DropdownMenuTrigger asChild>
+          <Button type="button" variant="outline">
+            <AlarmClock /> {t('Quick time')} <ChevronDown />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="start" data-flxa-modal="" data-flxa-nodim="">
+          {times.map(([id, label]) => (
+            <DropdownMenuItem key={id} onSelect={() => quick(id)}>
+              {label}
+            </DropdownMenuItem>
+          ))}
+          {at > 0 && (
+            <>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onSelect={() => quick('none')}>{t('Remove the time')}</DropdownMenuItem>
+            </>
+          )}
+        </DropdownMenuContent>
+      </DropdownMenu>
+      <span className="flxsm-muted flxsm-small">{cfg.timezone}</span>
+      {errors.length > 0 && (
+        <Badge variant="destructive-light" size="lg" title={errors.join('\n')}>
+          <CircleAlert /> {t('{n} problems', { n: errors.length })}
+        </Badge>
+      )}
+      <span className="flxsm-grow" />
+      <Button type="button" variant="outline" disabled={!!busy} onClick={() => save('DRAFT')}>
+        {t('Save draft')}
+      </Button>
+      {cfg.canPublish ? (
+        <>
+          {post?.status === 'PENDING' && (
+            <Button type="button" variant="outline" disabled={!!busy} onClick={() => save('APPROVE')}>
+              {t('Approve')}
+            </Button>
+          )}
+          <Button type="button" disabled={!!busy} onClick={() => save(future ? 'SCHEDULE' : 'NOW')}>
+            {future ? t('Schedule') : t('Share now')}
+          </Button>
+        </>
+      ) : (
+        <Button type="button" disabled={!!busy} onClick={() => save('SUBMIT')}>
+          {t('Send for approval')}
+        </Button>
+      )}
+    </>
+  );
+
   return (
-    <Modal title={post ? t('Edit post') : t('New post')} onClose={close} wide>
+    <Win title={post ? t('Edit post') : t('New post')} onClose={close} size="xl" footer={footer}>
       <div className="flxsm-cmp">
         <div className="flxsm-cmp-left">
           {post && (
@@ -251,132 +336,144 @@ export function Composer({ post, presetAt, onClose, onSaved }: { post: Post | nu
               <StatusBadge status={post.status} label={t(STATUS_KEYS[post.status])} />
             </p>
           )}
-          {post?.note && post.status === 'DRAFT' && <div className="flxsm-notice">{t('The approver left a note: {note}', { note: post.note })}</div>}
-          {locked.length > 0 && <div className="flxsm-notice">{t('Published on {n} accounts; change that copy with Details › Edit on the network.', { n: locked.length })}</div>}
+          {post?.note && post.status === 'DRAFT' && <Note>{t('The approver left a note: {note}', { note: post.note })}</Note>}
+          {locked.length > 0 && <Note>{t('Published on {n} accounts; change that copy with Details › Edit on the network.', { n: locked.length })}</Note>}
 
-          <div className="flxsm-label">
-            {t('Accounts')} <small className="flxsm-muted">{t('The post goes to every selected account; each can get its own text.')}</small>
-          </div>
-          <div className="flxsm-apick">
-            {active.map((a) => {
-              const on = sel.includes(a.databaseId);
-              return (
-                <button
-                  key={a.id}
-                  type="button"
-                  className={'flxsm-apick-b' + (on ? ' is-on' : '') + (a.status === 'EXPIRED' ? ' is-bad' : '')}
-                  title={a.network + ' › ' + a.name}
-                  aria-pressed={on}
-                  onClick={() => {
-                    setSel(on ? sel.filter((x) => x !== a.databaseId) : [...sel, a.databaseId]);
-                    touch();
-                  }}
-                >
-                  <Avatar src={a.avatar} name={a.name} size={38} />
-                  <NetDot provider={a.provider} size={14} />
-                  {on && <span className="flxsm-apick-ck">✓</span>}
-                </button>
-              );
-            })}
-          </div>
+          <Field group label={t('Accounts')} help={t('The post goes to every selected account; each can get its own text.')}>
+            <AccountPick
+              accounts={active}
+              value={sel}
+              onChange={(ids) => {
+                setSel(ids);
+                touch();
+              }}
+            />
+          </Field>
 
-          <div className="flxsm-ctabs" role="tablist">
-            <button type="button" role="tab" aria-selected={tab === 'all'} className={'flxsm-ctab' + (tab === 'all' ? ' is-on' : '')} onClick={() => setTab('all')}>
-              {t('Shared text')}
-            </button>
-            {sel.map((id) => {
-              const a = acc(id);
-              if (!a) return null;
-              const errs = problems(a, textOf(id), mediaOf(id), tgOf(id).options, t);
-              const custom = tgOf(id).content !== null || !!tgOf(id).media;
-              return (
-                <button key={id} type="button" role="tab" aria-selected={tab === id} className={'flxsm-ctab' + (tab === id ? ' is-on' : '') + (errs.length ? ' is-err' : '')} title={errs.join('\n')} onClick={() => setTab(id)}>
-                  <Avatar src={a.avatar} name={a.name} size={20} />
-                  <span>{a.name}</span>
-                  {custom && <i className="flxsm-ctab-dot" title={t('Own text')} />}
-                  {errs.length > 0 && <span aria-hidden>!</span>}
-                </button>
-              );
-            })}
-          </div>
-
-          {tab === 'all' || !cur || !own ? (
-            <div className="flxsm-ceditor">
-              <textarea
-                ref={textRef}
-                rows={7}
-                value={content}
-                placeholder={t('What do you want to share?')}
-                aria-label={t('Shared text')}
-                onChange={(e) => {
-                  setContent(e.target.value);
-                  touch();
-                }}
-              />
-              <Counters text={content} ids={sharedCount(sel)} />
-              <div className="flxsm-ctext-foot">
-                {cfg.signature && (
-                  <button
-                    type="button"
-                    className="flxsm-btn is-ghost"
-                    title={cfg.signature}
-                    onClick={() => {
-                      setContent((c) => c.replace(/\s+$/, '') + (c ? '\n\n' : '') + cfg.signature);
+          <Tabs value={String(tab)} onValueChange={(v) => setTab(v === 'all' ? 'all' : Number(v))}>
+            <TabsList variant="line" className="flxsm-tabs" aria-label={t('Accounts')}>
+              <TabsTrigger value="all">{t('Shared text')}</TabsTrigger>
+              {sel.map((id) => {
+                const a = acc(id);
+                if (!a) return null;
+                const errs = problems(a, textOf(id), mediaOf(id), tgOf(id).options, t);
+                const custom = tgOf(id).content !== null || !!tgOf(id).media;
+                return (
+                  <TabsTrigger key={id} value={String(id)} className={errs.length ? 'is-err' : undefined} title={errs.join('\n') || undefined}>
+                    <Avatar src={a.avatar} name={a.name} size={20} />
+                    <span>{a.name}</span>
+                    {custom && <i className="flxsm-ctab-dot" role="img" aria-label={t('Own text')} title={t('Own text')} />}
+                    {errs.length > 0 && <CircleAlert aria-hidden="true" />}
+                  </TabsTrigger>
+                );
+              })}
+            </TabsList>
+            <TabsContent value={String(tab)} className="flxsm-ceditor">
+              {tab === 'all' || !cur || !own ? (
+                <>
+                  <Textarea
+                    rows={7}
+                    value={content}
+                    placeholder={t('What do you want to share?')}
+                    aria-label={t('Shared text')}
+                    onChange={(e) => {
+                      setContent(e.target.value);
                       touch();
                     }}
-                  >
-                    {t('Add signature')}
-                  </button>
-                )}
-                {cfg.ai && <AiBar busy={aiBusy} onRun={(m, x) => ai(m, null, x)} multi={sel.length > 1} limitFor={() => limitOf(sel.map(acc))} />}
-              </div>
-              <MediaStrip list={media} onChange={(l) => { setMedia(l); touch(); }} onAdd={() => setPicker({ target: null })} />
-              <p className="flxsm-muted flxsm-small">{t('Tip: Instagram, TikTok and YouTube need an image or video; X takes up to 4 images.')}</p>
-            </div>
-          ) : (
-            <div className="flxsm-ceditor">
-              <div className="flxsm-cown">
-                <Avatar src={cur.avatar} name={cur.name} size={28} />
-                <strong>
-                  {cur.network} › {cur.name}
-                </strong>
-                <span className="flxsm-grow" />
-                <label className="flxsm-chk">
-                  <input type="checkbox" checked={own.content !== null} onChange={(e) => patch(cur.databaseId, { content: e.target.checked ? textOf(cur.databaseId) : null })} />
-                  <span>{t('Own text for this account')}</span>
-                </label>
-              </div>
-              <textarea rows={7} disabled={own.content === null} value={own.content ?? content} aria-label={t('Text for {name}', { name: cur.name })} onChange={(e) => patch(cur.databaseId, { content: e.target.value })} />
-              <Counters text={textOf(cur.databaseId)} ids={[cur.databaseId]} />
-              {cfg.ai && own.content !== null && <AiBar busy={aiBusy} onRun={(m, x) => ai(m, cur.databaseId, x)} multi={false} limitFor={() => limitOf([cur])} />}
-              <label className="flxsm-chk">
-                <input type="checkbox" checked={!!own.media} onChange={(e) => patch(cur.databaseId, { media: e.target.checked ? [...media] : null })} />
-                <span>{t('Own images/videos for this account')}</span>
-              </label>
-              {own.media && <MediaStrip list={own.media} onChange={(l) => patch(cur.databaseId, { media: l })} onAdd={() => setPicker({ target: cur.databaseId })} />}
-              <Options account={cur} value={own.options} onChange={(o) => patch(cur.databaseId, { options: o })} />
-            </div>
-          )}
+                  />
+                  <Counters text={content} ids={sharedCount(sel)} />
+                  <div className="flxsm-ctext-foot">
+                    {cfg.signature && (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        title={cfg.signature}
+                        onClick={() => {
+                          setContent((c) => c.replace(/\s+$/, '') + (c ? '\n\n' : '') + cfg.signature);
+                          touch();
+                        }}
+                      >
+                        {t('Add signature')}
+                      </Button>
+                    )}
+                    {cfg.ai && <AiBar busy={aiBusy} onRun={(m, x) => ai(m, null, x)} multi={sel.length > 1} limitFor={() => limitOf(sel.map(acc))} />}
+                  </div>
+                  <MediaStrip
+                    list={media}
+                    onChange={(l) => {
+                      setMedia(l);
+                      touch();
+                    }}
+                    onAdd={() => setPicker({ target: null })}
+                  />
+                  <p className="flxsm-muted flxsm-small">{t('Tip: Instagram, TikTok and YouTube need an image or video; X takes up to 4 images.')}</p>
+                </>
+              ) : (
+                <>
+                  <div className="flxsm-cown">
+                    <strong>
+                      {cur.network} › {cur.name}
+                    </strong>
+                    <Check checked={own.content !== null} onChange={(on) => patch(cur.databaseId, { content: on ? textOf(cur.databaseId) : null })}>
+                      {t('Own text for this account')}
+                    </Check>
+                  </div>
+                  <Textarea rows={7} disabled={own.content === null} value={own.content ?? content} aria-label={t('Text for {name}', { name: cur.name })} onChange={(e) => patch(cur.databaseId, { content: e.target.value })} />
+                  <Counters text={textOf(cur.databaseId)} ids={[cur.databaseId]} />
+                  {cfg.ai && own.content !== null && <AiBar busy={aiBusy} onRun={(m, x) => ai(m, cur.databaseId, x)} multi={false} limitFor={() => limitOf([cur])} />}
+                  <Check checked={!!own.media} onChange={(on) => patch(cur.databaseId, { media: on ? [...media] : null })}>
+                    {t('Own images/videos for this account')}
+                  </Check>
+                  {own.media && <MediaStrip list={own.media} onChange={(l) => patch(cur.databaseId, { media: l })} onAdd={() => setPicker({ target: cur.databaseId })} />}
+                  <Options key={cur.id} account={cur} value={own.options} onChange={(o) => patch(cur.databaseId, { options: o })} />
+                </>
+              )}
+            </TabsContent>
+          </Tabs>
 
-          <details className="flxsm-cextra" open={!!(title || tags || repeat)}>
+          <details className="flxsm-more-opts" open={!!(title || tags || repeat)}>
             <summary>{t('More (internal title, tags, repeat)')}</summary>
-            <label className="flxsm-field">
-              <span>{t('Internal title (only shown in the list)')}</span>
-              <input type="text" maxLength={190} value={title} onChange={(e) => { setTitle(e.target.value); touch(); }} />
-            </label>
-            <label className="flxsm-field">
-              <span>{t('Tags (comma separated, for filtering)')}</span>
-              <input type="text" value={tags} onChange={(e) => { setTags(e.target.value); touch(); }} />
-            </label>
-            <label className="flxsm-field">
-              <span>{t('Share again after this many days (0 = no)')}</span>
-              <input type="number" min={0} max={365} value={repeat} onChange={(e) => { setRepeat(Math.max(0, Number(e.target.value) || 0)); touch(); }} />
-            </label>
+            <div className="flxsm-stack">
+              <Field label={t('Internal title (only shown in the list)')}>
+                <Input
+                  type="text"
+                  maxLength={190}
+                  value={title}
+                  onChange={(e) => {
+                    setTitle(e.target.value);
+                    touch();
+                  }}
+                />
+              </Field>
+              <Field label={t('Tags (comma separated, for filtering)')}>
+                <Input
+                  type="text"
+                  value={tags}
+                  onChange={(e) => {
+                    setTags(e.target.value);
+                    touch();
+                  }}
+                />
+              </Field>
+              <Field label={t('Share again after this many days (0 = no)')}>
+                <Input
+                  type="number"
+                  min={0}
+                  max={365}
+                  value={repeat}
+                  onChange={(e) => {
+                    setRepeat(Math.max(0, Number(e.target.value) || 0));
+                    touch();
+                  }}
+                />
+              </Field>
+            </div>
           </details>
         </div>
 
-        <div className="flxsm-cmp-right">
-          <div className="flxsm-label">{t('Preview')}</div>
+        <section className="flxsm-cmp-right" aria-label={t('Preview')}>
+          <h3>{t('Preview')}</h3>
           {!sel.length ? (
             <p className="flxsm-muted">{t('Pick an account and the preview shows here.')}</p>
           ) : (
@@ -386,70 +483,7 @@ export function Composer({ post, presetAt, onClose, onSaved }: { post: Post | nu
             })
           )}
           {tab === 'all' && sel.length > 3 && <p className="flxsm-muted flxsm-small">{t('+{n} more accounts; see the tabs.', { n: sel.length - 3 })}</p>}
-        </div>
-      </div>
-
-      <div className="flxsm-cmp-foot">
-        <label className="flxsm-when">
-          <span className="flxsm-sr">{t('Time to share')}</span>
-          <DatePicker
-            time
-            aria-label={t('Time to share')}
-            value={future ? s.tsToInput(at) : ''}
-            min={s.tsToInput(now)}
-            onChange={(v) => {
-              setAt(v ? s.inputToTs(v) : 0);
-              touch();
-            }}
-          />
-        </label>
-        <select
-          aria-label={t('Quick time')}
-          value=""
-          onChange={(e) => {
-            if (e.target.value) quick(e.target.value);
-          }}
-        >
-          <option value="">{t('Quick time')}</option>
-          <option value="hour">{t('In 1 hour')}</option>
-          <option value="today">{t('Today 19:00')}</option>
-          <option value="tomorrow10">{t('Tomorrow 10:00')}</option>
-          <option value="tomorrow19">{t('Tomorrow 19:00')}</option>
-          <option value="weekend">{t('Weekend 11:00')}</option>
-          {at > 0 && <option value="none">{t('Remove the time')}</option>}
-        </select>
-        <span className="flxsm-muted flxsm-small">{cfg.timezone}</span>
-        {errors.length > 0 && (
-          <span className="flxsm-bad" title={errors.join('\n')}>
-            ! {t('{n} problems', { n: errors.length })}
-          </span>
-        )}
-        <span className="flxsm-grow" />
-        <button type="button" className="flxsm-btn" disabled={!!busy} onClick={() => save('DRAFT')}>
-          {t('Save draft')}
-        </button>
-        {cfg.canPublish ? (
-          <>
-            {post?.status === 'PENDING' && (
-              <button type="button" className="flxsm-btn" disabled={!!busy} onClick={() => save('APPROVE')}>
-                {t('Approve')}
-              </button>
-            )}
-            {future ? (
-              <button type="button" className="flxsm-btn is-primary" disabled={!!busy} onClick={() => save('SCHEDULE')}>
-                {t('Schedule')}
-              </button>
-            ) : (
-              <button type="button" className="flxsm-btn is-primary" disabled={!!busy} onClick={() => save('NOW')}>
-                {t('Share now')}
-              </button>
-            )}
-          </>
-        ) : (
-          <button type="button" className="flxsm-btn is-primary" disabled={!!busy} onClick={() => save('SUBMIT')}>
-            {t('Send for approval')}
-          </button>
-        )}
+        </section>
       </div>
 
       {picker && (
@@ -465,19 +499,24 @@ export function Composer({ post, presetAt, onClose, onSaved }: { post: Post | nu
         />
       )}
       {leave && (
-        <Modal title={t('Unsaved changes')} onClose={() => setLeave(false)}>
-          <p className="flxsm-confirm">{t('There are unsaved changes. Close anyway?')}</p>
-          <div className="flxsm-actions">
-            <button type="button" className="flxsm-btn" onClick={() => setLeave(false)}>
-              {t('Keep editing')}
-            </button>
-            <button type="button" className="flxsm-btn is-danger" onClick={onClose}>
-              {t('Close')}
-            </button>
-          </div>
-        </Modal>
+        <Win
+          title={t('Unsaved changes')}
+          onClose={() => setLeave(false)}
+          footer={
+            <>
+              <Button type="button" variant="outline" onClick={() => setLeave(false)}>
+                {t('Keep editing')}
+              </Button>
+              <Button type="button" variant="destructive" onClick={onClose}>
+                {t('Close')}
+              </Button>
+            </>
+          }
+        >
+          <p>{t('There are unsaved changes. Close anyway?')}</p>
+        </Win>
       )}
-    </Modal>
+    </Win>
   );
 
   function Counters({ text, ids }: { text: string; ids: number[] }) {
@@ -492,7 +531,7 @@ export function Composer({ post, presetAt, onClose, onSaved }: { post: Post | nu
           const max = a.caps.maxText;
           return (
             <span key={a.provider} className={'flxsm-counter' + (n > max ? ' is-over' : n > max * 0.9 ? ' is-near' : '')} title={a.network}>
-              <NetDot provider={a.provider} size={14} /> {n}/{max.toLocaleString(s.locale)}
+              <NetDot provider={a.provider} size={14} plain /> {n}/{max.toLocaleString(s.locale)}
             </span>
           );
         })}
@@ -513,29 +552,29 @@ function AiBar({ busy, onRun, multi, limitFor }: { busy: boolean; onRun: (m: Flx
   const [brief, setBrief] = useState('');
   return (
     <div className="flxsm-aibar">
-      <button type="button" className="flxsm-btn is-ghost" disabled={busy} onClick={() => setAsk((v) => !v)}>
-        ✨ {t('Write with AI')}
-      </button>
-      <button type="button" className="flxsm-btn is-ghost" disabled={busy} title={t('Fix and polish')} onClick={() => onRun('IMPROVE')}>
+      <Button type="button" variant="ghost" size="sm" disabled={busy} aria-expanded={ask} onClick={() => setAsk((v) => !v)}>
+        <Sparkles className={busy ? 'spin' : undefined} /> {t('Write with AI')}
+      </Button>
+      <Button type="button" variant="ghost" size="sm" disabled={busy} title={t('Fix and polish')} onClick={() => onRun('IMPROVE')}>
         {t('Polish')}
-      </button>
-      <button type="button" className="flxsm-btn is-ghost" disabled={busy} onClick={() => onRun('SHORTEN', { limit: limitFor() })}>
+      </Button>
+      <Button type="button" variant="ghost" size="sm" disabled={busy} onClick={() => onRun('SHORTEN', { limit: limitFor() })}>
         {t('Shorten')}
-      </button>
-      <button type="button" className="flxsm-btn is-ghost" disabled={busy} onClick={() => onRun('HASHTAGS')}>
-        #
-      </button>
-      <button type="button" className="flxsm-btn is-ghost" disabled={busy} onClick={() => onRun('TRANSLATE', { to: 'English' })}>
+      </Button>
+      <Button type="button" variant="ghost" size="icon-sm" disabled={busy} aria-label={t('Hashtags')} title={t('Hashtags')} onClick={() => onRun('HASHTAGS')}>
+        <Hash />
+      </Button>
+      <Button type="button" variant="ghost" size="sm" disabled={busy} onClick={() => onRun('TRANSLATE', { to: 'English' })}>
         {t('Translate to English')}
-      </button>
+      </Button>
       {multi && (
-        <button type="button" className="flxsm-btn is-ghost" disabled={busy} title={t('Writes a separate text for each account in the style of its network')} onClick={() => onRun('ADAPT')}>
+        <Button type="button" variant="ghost" size="sm" disabled={busy} title={t('Writes a separate text for each account in the style of its network')} onClick={() => onRun('ADAPT')}>
           {t('Adapt to networks')}
-        </button>
+        </Button>
       )}
       {ask && (
         <form
-          className="flxsm-ai-ask"
+          className="flxsm-inline"
           onSubmit={(e) => {
             e.preventDefault();
             if (!brief.trim()) return;
@@ -544,12 +583,43 @@ function AiBar({ busy, onRun, multi, limitFor }: { busy: boolean; onRun: (m: Flx
             setBrief('');
           }}
         >
-          <input type="text" autoFocus value={brief} placeholder={t('What should the AI write?')} onChange={(e) => setBrief(e.target.value)} />
-          <button type="submit" className="flxsm-btn is-primary">
-            {t('Write')}
-          </button>
+          <Input type="text" autoFocus value={brief} placeholder={t('What should the AI write?')} aria-label={t('What should the AI write?')} onChange={(e) => setBrief(e.target.value)} />
+          <Button type="submit">{t('Write')}</Button>
         </form>
       )}
+    </div>
+  );
+}
+
+/** Round account buttons: a post or a rule can go to several accounts. */
+export function AccountPick({ accounts, value, onChange }: { accounts: Account[]; value: number[]; onChange: (ids: number[]) => void }) {
+  return (
+    <div className="flxsm-apick">
+      {accounts.map((a) => {
+        const on = value.includes(a.databaseId);
+        const name = a.network + ' › ' + a.name;
+        return (
+          <Button
+            key={a.id}
+            type="button"
+            variant="ghost"
+            size={null}
+            className={'flxsm-apick-b' + (a.status === 'EXPIRED' ? ' is-bad' : '')}
+            title={name}
+            aria-label={name}
+            aria-pressed={on}
+            onClick={() => onChange(on ? value.filter((x) => x !== a.databaseId) : [...value, a.databaseId])}
+          >
+            <Avatar src={a.avatar} name={a.name} size={38} />
+            <NetDot provider={a.provider} size={16} plain />
+            {on && (
+              <span className="flxsm-ck">
+                <Tick size={11} aria-hidden="true" />
+              </span>
+            )}
+          </Button>
+        );
+      })}
     </div>
   );
 }
@@ -560,30 +630,34 @@ function MediaStrip({ list, onChange, onAdd }: { list: Media[]; onChange: (l: Me
     <div className="flxsm-cmedia">
       {list.map((m, i) => (
         <div key={m.databaseId} className="flxsm-mtile" title={m.name}>
-          {m.kind === 'video' && !m.thumb ? <video src={m.url} muted preload="metadata" /> : <img src={m.thumb || m.url} alt="" />}
-          {m.kind === 'video' && <span className="flxsm-mkind">▶ {m.duration ? Math.round(m.duration) + ' s' : ''}</span>}
+          {m.kind === 'video' && !m.thumb ? <video src={m.url} muted preload="metadata" /> : <img src={m.thumb || m.url} alt={m.name} />}
+          {m.kind === 'video' && (
+            <span className="flxsm-mkind">
+              <Play size={10} aria-hidden="true" /> {m.duration ? Math.round(m.duration) + ' s' : ''}
+            </span>
+          )}
           <div className="flxsm-mtile-acts">
             {i > 0 && (
-              <button type="button" aria-label={t('Move left')} onClick={() => onChange([...list.slice(0, i - 1), m, list[i - 1]!, ...list.slice(i + 1)])}>
-                ‹
-              </button>
+              <Button type="button" variant="ghost" size={null} aria-label={t('Move left')} title={t('Move left')} onClick={() => onChange([...list.slice(0, i - 1), m, list[i - 1]!, ...list.slice(i + 1)])}>
+                <ChevronLeft className="flxsm-flip" />
+              </Button>
             )}
-            <button type="button" aria-label={t('Remove')} onClick={() => onChange(list.filter((_, j) => j !== i))}>
-              ×
-            </button>
+            <Button type="button" variant="ghost" size={null} aria-label={t('Remove')} title={t('Remove')} onClick={() => onChange(list.filter((_, j) => j !== i))}>
+              <X />
+            </Button>
           </div>
         </div>
       ))}
-      <button type="button" className="flxsm-madd" onClick={onAdd}>
-        <span aria-hidden>＋</span>
+      <Button type="button" variant="outline" size={null} className="flxsm-madd" onClick={onAdd}>
+        <ImagePlus />
         <span>{t('Image / video')}</span>
-      </button>
+      </Button>
     </div>
   );
 }
 
 function Options({ account, value, onChange }: { account: Account; value: Record<string, unknown>; onChange: (v: Record<string, unknown>) => void }) {
-  const { t } = useSocial();
+  const { t, locale } = useSocial();
   const keys = (account.caps.options as string[]).map(camelKey);
   const defs = optionDefs(account, t);
   if (!keys.length) return null;
@@ -595,55 +669,68 @@ function Options({ account, value, onChange }: { account: Account; value: Record
     onChange(n);
   };
   return (
-    <div className="flxsm-copts">
-      <div className="flxsm-label">{t('{net} options', { net: account.network })}</div>
+    <section className="flxsm-copts">
+      <h3>{t('{net} options', { net: account.network })}</h3>
       <div className="flxsm-copts-g">
         {keys.map((k) => {
           const d = defs[k];
           if (!d) return null;
-          if (d.when && !(Object.keys(d.when) as OptKey[]).every((w) => {
-            let cur = get(w);
-            if (cur === undefined || cur === '') cur = defs[w]?.opts?.[0]?.[0] ?? '';
-            return d.when?.[w]?.includes(String(cur));
-          })) return null;
+          const shown =
+            !d.when ||
+            (Object.keys(d.when) as OptKey[]).every((w) => {
+              let cur = get(w);
+              if (cur === undefined || cur === '') cur = defs[w]?.opts?.[0]?.[0] ?? '';
+              return d.when?.[w]?.includes(String(cur));
+            });
+          if (!shown) return null;
           const v = get(k);
           if (d.type === 'check') {
             return (
-              <label key={k} className="flxsm-chk flxsm-copt">
-                <input type="checkbox" checked={v === undefined ? !!d.def : !!v} onChange={(e) => set(k, e.target.checked)} />
-                <span>{d.label}</span>
-              </label>
+              <Check key={k} checked={v === undefined ? !!d.def : !!v} onChange={(on) => set(k, on)}>
+                {d.label}
+              </Check>
             );
           }
           return (
-            <label key={k} className={'flxsm-copt' + (d.type === 'area' ? ' is-wide' : '')}>
-              <span>
-                {d.label}
-                {d.req ? ' *' : ''}
-              </span>
+            <Field key={k} label={d.label} required={d.req} help={d.hint} className={d.type === 'area' ? 'is-wide' : undefined}>
               {d.type === 'select' ? (
-                <select value={String(v ?? '')} onChange={(e) => set(k, e.target.value)}>
+                <SelectField value={String(v ?? '') || (d.opts?.[0]?.[0] ?? '')} onValueChange={(nv) => set(k, nv)}>
                   {d.opts?.map(([val, label]) => (
-                    <option key={val} value={val}>
+                    <SelectOption key={val} value={val}>
                       {label}
-                    </option>
+                    </SelectOption>
                   ))}
-                </select>
+                </SelectField>
               ) : d.type === 'area' ? (
-                <textarea rows={2} value={String(v ?? '')} onChange={(e) => set(k, e.target.value)} />
+                <Textarea rows={2} value={String(v ?? '')} onChange={(e) => set(k, e.target.value)} />
               ) : d.type === 'tags' ? (
-                <input type="text" value={Array.isArray(v) ? (v as string[]).join(', ') : ''} onChange={(e) => set(k, e.target.value.split(',').map((x) => x.trim()).filter(Boolean))} />
+                <TagsInput value={Array.isArray(v) ? (v as string[]) : []} onChange={(list) => set(k, list)} />
               ) : d.type === 'date' ? (
-                <DatePicker value={String(v ?? '')} onChange={(nv) => set(k, nv)} />
+                <DatePicker locale={locale} aria-label={d.label} value={String(v ?? '')} onChange={(nv) => set(k, nv)} />
               ) : (
-                <input type={d.type === 'url' ? 'url' : 'text'} maxLength={d.max} value={String(v ?? '')} onChange={(e) => set(k, e.target.value)} />
+                <Input type={d.type === 'url' ? 'url' : 'text'} maxLength={d.max} value={String(v ?? '')} onChange={(e) => set(k, e.target.value)} />
               )}
-              {d.hint && <small className="flxsm-muted">{d.hint}</small>}
-            </label>
+            </Field>
           );
         })}
       </div>
-    </div>
+    </section>
+  );
+}
+
+/** Comma separated words. The typed text stays as it is, so a comma does not vanish while writing. */
+function TagsInput({ value, onChange, ...input }: { value: string[]; onChange: (v: string[]) => void; id?: string }) {
+  const [text, setText] = useState(value.join(', '));
+  return (
+    <Input
+      {...input}
+      type="text"
+      value={text}
+      onChange={(e) => {
+        setText(e.target.value);
+        onChange(e.target.value.split(',').map((x) => x.trim()).filter(Boolean));
+      }}
+    />
   );
 }
 
@@ -672,14 +759,14 @@ function Preview({ account, text, media, options }: { account: Account; text: st
         <div className={'flxsm-pv-media is-n' + Math.min(media.length, 4)}>
           {media.slice(0, 4).map((m, i) => (
             <div key={m.databaseId} className="flxsm-pv-m">
-              {m.kind === 'video' && !m.thumb ? <video src={m.url} muted preload="metadata" /> : <img src={m.thumb || m.url} alt="" />}
-              {m.kind === 'video' && <span className="flxsm-pv-play">▶</span>}
+              {m.kind === 'video' && !m.thumb ? <video src={m.url} muted preload="metadata" /> : <img src={m.thumb || m.url} alt={m.alt || ''} />}
+              {m.kind === 'video' && <span className="flxsm-pv-play"><Play size={22} aria-hidden="true" /></span>}
               {i === 3 && media.length > 4 && <span className="flxsm-pv-more">+{media.length - 4}</span>}
             </div>
           ))}
         </div>
       )}
-      {first && <div className="flxsm-pv-comment">💬 {first}</div>}
+      {first && <div className="flxsm-pv-comment"><MessageCircle size={13} aria-hidden="true" /> {first}</div>}
       {errs.length > 0 && (
         <ul className="flxsm-pv-errs">
           {errs.map((e) => (

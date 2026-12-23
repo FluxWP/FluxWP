@@ -421,7 +421,7 @@ input:is([type=checkbox],[type=radio])[type=checkbox][role=switch][aria-invalid=
 .chk__msg{margin:6px 0 0;margin-inline-start:calc(var(--flux-check-size,20px) + 10px);color:var(--flux-danger);font-size:var(--flux-font-sm);font-weight:700}
 
 /* tarih seçici: React ekranlarında renkler --flux-* belirteçlerinden (koyu renkler date.css'te) */
-.flx-dp:not([data-theme=dark]),.flx-dp-shade:not([data-theme=dark]){--flx-dp-bg:var(--flux-surface,#fff);--flx-dp-ink:var(--flux-text,#0F172A);--flx-dp-muted:var(--flux-text-muted,#64748B);--flx-dp-line:var(--flux-border,#E2E6EC);--flx-dp-p:var(--flux-primary,#1F2937);--flx-dp-on:var(--flux-primary-contrast,#fff);--flx-dp-hov:var(--flux-hover,#F1F3F5)}
+.flx-dp:not([data-theme=dark]),.flx-dp-shade:not([data-theme=dark]){--flx-dp-bg:var(--flux-surface,#fff);--flx-dp-ink:var(--flux-text,#0F172A);--flx-dp-muted:var(--flux-text-muted,#64748B);--flx-dp-line:var(--flux-border,#E2E6EC);--flx-dp-p:var(--flux-primary,#1F2937);--flx-dp-on:var(--flux-primary-contrast,#fff);--flx-dp-hov:var(--flux-hover,#F1F3F5);--flx-dp-tint:var(--flux-hover,#F1F3F5)}
 .flx-dp{--flx-dp-font:var(--flux-font-family,inherit)}
 .flx-dt{min-height:40px;border:1px solid var(--flux-border);border-radius:var(--flux-radius-md);background:var(--flux-bg);color:var(--flux-text);font-size:var(--flux-font-md);font-weight:400}
 .flx-dt:hover:not(:disabled){border-color:color-mix(in srgb,var(--flux-primary) 40%,var(--flux-border))}

@@ -404,5 +404,8 @@
   "{n} posts with errors": "{n}の投稿にエラーが発生しました",
   "{n} problems": "{n} 問題",
   "{n} records updated.": "{n}レコードが更新されました。",
-  "{n} selected": "{n}が選択されました"
+  "{n} selected": "{n}が選択されました",
+  "Previous page": "前のページ",
+  "Next page": "次のページ",
+  "Hashtags": "ハッシュタグ"
 }

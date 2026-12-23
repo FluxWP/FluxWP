@@ -4,14 +4,18 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
 import { FlxSocialAppUpdate, FlxSocialLog, FlxSocialSettings, FlxSocialSettingsUpdate, FlxSocialTickKeyReveal } from '@fluxwp/graphql/operations';
 import type { FlxSocialSettingsQuery } from '@fluxwp/graphql/types';
-import { Icon, Loading } from '@fluxwp/ui';
-import { Avatar, NetDot, errorText, payloadError, useSocial } from './common';
+import { Check as Tick, ChevronDown, Copy, ExternalLink, Eye, Globe, KeyRound, ListTree, Plus, RefreshCw, Settings, type LucideIcon } from 'lucide-react';
+import { Check, Loading } from '@fluxwp/ui';
+import { Badge, Button, Field, Input, Segmented, SelectField, SelectOption, Tabs, TabsContent, TabsList, TabsTrigger, Textarea } from '@fluxwp/ui/reui';
+import { NetDot, errorText, payloadError, useSocial } from './common';
+import { AccountPick } from './Composer';
+import { Box, Note } from './parts';
 
 type Data = FlxSocialSettingsQuery;
 type AppRow = Data['flxSocialApps'][number];
 const TABS = ['general', 'apps', 'networks', 'auto', 'log'] as const;
-const TAB_ICONS: Record<string, string> = { general: 'settings', apps: 'key', networks: 'admin-site', auto: 'update', log: 'list-view' };
 type Tab = (typeof TABS)[number];
+const TAB_ICONS: Record<Tab, LucideIcon> = { general: Settings, apps: KeyRound, networks: Globe, auto: RefreshCw, log: ListTree };
 
 export function SettingsPage({ tab }: { tab?: string | undefined }) {
   const s = useSocial();
@@ -20,20 +24,23 @@ export function SettingsPage({ tab }: { tab?: string | undefined }) {
   const q = useFlxQuery(FlxSocialSettings, {});
   const labels: Record<Tab, string> = { general: t('General'), apps: t('Apps'), networks: t('Network settings'), auto: t('Automatic sharing'), log: t('Log') };
   return (
-    <div className="flxsm-settings">
-      <nav className="flxsm-tabs flxsm-stabs">
-        {TABS.map((x) => (
-          <button key={x} type="button" className={'flxsm-tab' + (cur === x ? ' is-on' : '')} onClick={() => s.go('settings', { tab: x })}>
-            <Icon name={TAB_ICONS[x]} size={15} />
-            <span>{labels[x]}</span>
-          </button>
-        ))}
-      </nav>
-      <div className="flxsm-sbody">
+    <Tabs value={cur} onValueChange={(x) => s.go('settings', { tab: x })} className="flxsm-settings">
+      <TabsList variant="line" className="flxsm-tabs" aria-label={t('Settings')}>
+        {TABS.map((x) => {
+          const Mark = TAB_ICONS[x];
+          return (
+            <TabsTrigger key={x} value={x}>
+              <Mark aria-hidden="true" />
+              {labels[x]}
+            </TabsTrigger>
+          );
+        })}
+      </TabsList>
+      <TabsContent value={cur} className="flxsm-sbody">
         {q.isLoading ? (
           <Loading />
         ) : q.isError || !q.data ? (
-          <div className="flxsm-notice is-error">{errorText(q.error, t('Something went wrong.'))}</div>
+          <Note kind="error">{errorText(q.error, t('Something went wrong.'))}</Note>
         ) : cur === 'general' ? (
           <General data={q.data} />
         ) : cur === 'apps' ? (
@@ -45,8 +52,8 @@ export function SettingsPage({ tab }: { tab?: string | undefined }) {
         ) : (
           <LogTab />
         )}
-      </div>
-    </div>
+      </TabsContent>
+    </Tabs>
   );
 }
 
@@ -69,36 +76,15 @@ function useSaveSettings() {
   });
 }
 
-function Toggle({ checked, onChange, label, hint }: { checked: boolean; onChange: (v: boolean) => void; label: string; hint?: string }) {
+/** Card title with the marks of its networks. */
+function NetTitle({ nets, children }: { nets: string[]; children: ReactNode }) {
   return (
-    <div className="flxsm-sfield is-check">
-      <label className="flxsm-chk">
-        <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} />
-        <span>{label}</span>
-      </label>
-      {hint && <small className="flxsm-muted">{hint}</small>}
-    </div>
-  );
-}
-
-function SField({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
-  return (
-    <div className="flxsm-sfield">
-      <label>{label}</label>
+    <span className="flxsm-nettitle">
+      {nets.map((n) => (
+        <NetDot key={n} provider={n} size={20} plain />
+      ))}
       {children}
-      {hint && <small className="flxsm-muted">{hint}</small>}
-    </div>
-  );
-}
-
-function Card({ title, children }: { title: ReactNode; children: ReactNode }) {
-  return (
-    <section className="flxsm-card">
-      <div className="flxsm-card-h">
-        <h3>{title}</h3>
-      </div>
-      {children}
-    </section>
+    </span>
   );
 }
 
@@ -111,23 +97,20 @@ function General({ data }: { data: Data }) {
   const save = useSaveSettings();
   return (
     <>
-      <Card title={t('Approval and signature')}>
-        <Toggle
-          checked={d.approval}
-          onChange={(v) => save.mutate({ input: { approval: v } })}
-          label={t('Posts of people who cannot publish wait for approval')}
-          hint={t('Permissions come from Flux Roles: Social media: prepare / publish / manage posts.')}
-        />
-        <Toggle checked={d.utm} onChange={(v) => save.mutate({ input: { utm: v } })} label={t('Add UTM tags to site links (utm_source=network)')} hint={t('See how many visits each network brings in Analytics.')} />
-        <SField label={t('Ready signature (added with one click in the composer)')}>
-          <textarea rows={2} value={sig} onChange={(e) => setSig(e.target.value)} />
-        </SField>
-        <div className="flxsm-row">
-          <button type="button" className="flxsm-btn" disabled={save.isPending} onClick={() => save.mutate({ input: { signature: sig } })}>
-            <Icon name="check" size={15} /> {t('Save signature')}
-          </button>
-        </div>
-      </Card>
+      <Box title={t('Approval and signature')}>
+        <Check checked={d.approval} onChange={(v) => save.mutate({ input: { approval: v } })} note={t('Permissions come from Flux Roles: Social media: prepare / publish / manage posts.')}>
+          {t('Posts of people who cannot publish wait for approval')}
+        </Check>
+        <Check checked={d.utm} onChange={(v) => save.mutate({ input: { utm: v } })} note={t('See how many visits each network brings in Analytics.')}>
+          {t('Add UTM tags to site links (utm_source=network)')}
+        </Check>
+        <Field label={t('Ready signature (added with one click in the composer)')}>
+          <Textarea rows={2} value={sig} onChange={(e) => setSig(e.target.value)} />
+        </Field>
+        <Button type="button" variant="outline" disabled={save.isPending} onClick={() => save.mutate({ input: { signature: sig } })}>
+          <Tick /> {t('Save signature')}
+        </Button>
+      </Box>
       <TickBox maskedUrl={d.tickUrl} last={d.lastTick?.timestamp ?? 0} />
     </>
   );
@@ -143,120 +126,78 @@ function Networks({ data }: { data: Data }) {
   const [mv, setMv] = useState(d.metaVersion);
   return (
     <>
-      <Card
-        title={
-          <>
-            <NetDot provider="x" size={18} /> X (Twitter)
-          </>
-        }
-      >
-        <SField label={t('API tier')} hint={t('The free tier allows few posts a month and reads no metrics. Paid tiers (Basic/Pro or pay per use) bring metrics too.')}>
-          <select value={d.xTier} onChange={(e) => save.mutate({ input: { xTier: e.target.value } })}>
+      <Box title={<NetTitle nets={['x']}>X (Twitter)</NetTitle>}>
+        <Field label={t('API tier')} help={t('The free tier allows few posts a month and reads no metrics. Paid tiers (Basic/Pro or pay per use) bring metrics too.')}>
+          <SelectField value={d.xTier} onValueChange={(v) => save.mutate({ input: { xTier: v } })}>
             {d.xTiers.map((x) => (
-              <option key={x.id} value={x.id}>
+              <SelectOption key={x.id} value={x.id}>
                 {x.name}
-              </option>
+              </SelectOption>
             ))}
-          </select>
-        </SField>
-        <Toggle checked={d.xPremium} onChange={(v) => save.mutate({ input: { xPremium: v } })} label={t('X Premium account (long posts, 25,000 characters)')} />
-        <SField label={t('Monthly post limit (0 = no limit)')} hint={t('Sent this month: {n}. At the limit new X posts are refused (to stay within the tier quota).', { n: d.xMonth })}>
-          <div className="flxsm-row">
-            <input type="number" min={0} style={{ maxWidth: 140 }} value={lim} onChange={(e) => setLim(e.target.value)} />
-            <button type="button" className="flxsm-btn" onClick={() => save.mutate({ input: { xMonthLimit: Math.max(0, Number(lim) || 0) } })}>
-              <Icon name="check" size={15} /> {t('Save')}
-            </button>
+          </SelectField>
+        </Field>
+        <Check checked={d.xPremium} onChange={(v) => save.mutate({ input: { xPremium: v } })}>
+          {t('X Premium account (long posts, 25,000 characters)')}
+        </Check>
+        <Field group label={t('Monthly post limit (0 = no limit)')} help={t('Sent this month: {n}. At the limit new X posts are refused (to stay within the tier quota).', { n: d.xMonth })}>
+          <div className="flxsm-inline is-short">
+            <Input type="number" min={0} value={lim} aria-label={t('Monthly post limit (0 = no limit)')} onChange={(e) => setLim(e.target.value)} />
+            <Button type="button" variant="outline" onClick={() => save.mutate({ input: { xMonthLimit: Math.max(0, Number(lim) || 0) } })}>
+              <Tick /> {t('Save')}
+            </Button>
           </div>
-        </SField>
-      </Card>
-      <Card
-        title={
-          <>
-            <NetDot provider="tiktok" size={18} /> TikTok
-          </>
-        }
-      >
-        <SField label={t('Sharing mode')} hint={t('Direct publishing needs your TikTok app to pass the audit; until then videos are visible only to you. Draft mode needs no audit.')}>
-          <div className="flxsm-seg is-small">
-            {(
-              [
-                ['inbox', t('Draft (lands in the TikTok app inbox)')],
-                ['direct', t('Direct publish')],
-              ] as const
-            ).map(([id, label]) => (
-              <button key={id} type="button" className={d.tiktokMode === id ? 'is-on' : ''} onClick={() => save.mutate({ input: { tiktokMode: id } })}>
-                {label}
-              </button>
-            ))}
+        </Field>
+      </Box>
+      <Box title={<NetTitle nets={['tiktok']}>TikTok</NetTitle>}>
+        <Field group label={t('Sharing mode')} help={t('Direct publishing needs your TikTok app to pass the audit; until then videos are visible only to you. Draft mode needs no audit.')}>
+          <Segmented
+            aria-label={t('Sharing mode')}
+            className="flxsm-wrap"
+            value={d.tiktokMode}
+            onValueChange={(v) => save.mutate({ input: { tiktokMode: v } })}
+            options={[
+              { value: 'inbox', label: t('Draft (lands in the TikTok app inbox)') },
+              { value: 'direct', label: t('Direct publish') },
+            ]}
+          />
+        </Field>
+      </Box>
+      <Box title={<NetTitle nets={['pinterest']}>Pinterest</NetTitle>}>
+        <Check checked={d.pinSandbox} onChange={(v) => save.mutate({ input: { pinSandbox: v } })} note={t('Turn on while your Pinterest app has no Standard access yet; pins are created only in the sandbox.')}>
+          {t('Sandbox (trial access)')}
+        </Check>
+      </Box>
+      <Box title={<NetTitle nets={['linkedin']}>LinkedIn</NetTitle>}>
+        <Check checked={d.liOrg} onChange={(v) => save.mutate({ input: { liOrg: v } })} note={t('Needs Community Management API approval. Without it turn this off; only the personal profile connects.')}>
+          {t('Also list the company pages I manage')}
+        </Check>
+      </Box>
+      <Box title={<NetTitle nets={['facebook', 'instagram']}>Meta</NetTitle>}>
+        <Field group label={t('Graph API version')} help={t('Meta retires old versions after two years; upgrade here when needed (e.g. v25.0).')}>
+          <div className="flxsm-inline is-short">
+            <Input type="text" value={mv} aria-label={t('Graph API version')} onChange={(e) => setMv(e.target.value)} />
+            <Button type="button" variant="outline" onClick={() => save.mutate({ input: { metaVersion: mv.trim() } })}>
+              <Tick /> {t('Save')}
+            </Button>
           </div>
-        </SField>
-      </Card>
-      <Card
-        title={
-          <>
-            <NetDot provider="pinterest" size={18} /> Pinterest
-          </>
-        }
-      >
-        <Toggle
-          checked={d.pinSandbox}
-          onChange={(v) => save.mutate({ input: { pinSandbox: v } })}
-          label={t('Sandbox (trial access)')}
-          hint={t('Turn on while your Pinterest app has no Standard access yet; pins are created only in the sandbox.')}
-        />
-      </Card>
-      <Card
-        title={
-          <>
-            <NetDot provider="linkedin" size={18} /> LinkedIn
-          </>
-        }
-      >
-        <Toggle
-          checked={d.liOrg}
-          onChange={(v) => save.mutate({ input: { liOrg: v } })}
-          label={t('Also list the company pages I manage')}
-          hint={t('Needs Community Management API approval. Without it turn this off; only the personal profile connects.')}
-        />
-      </Card>
-      <Card
-        title={
-          <>
-            <NetDot provider="facebook" size={18} /> <NetDot provider="instagram" size={18} /> Meta
-          </>
-        }
-      >
-        <SField label={t('Graph API version')} hint={t('Meta retires old versions after two years; upgrade here when needed (e.g. v25.0).')}>
-          <div className="flxsm-row">
-            <input type="text" style={{ maxWidth: 120 }} value={mv} onChange={(e) => setMv(e.target.value)} />
-            <button type="button" className="flxsm-btn" onClick={() => save.mutate({ input: { metaVersion: mv.trim() } })}>
-              <Icon name="check" size={15} /> {t('Save')}
-            </button>
-          </div>
-        </SField>
-      </Card>
-      <Card
-        title={
-          <>
-            <NetDot provider="whatsapp" size={18} /> WhatsApp
-          </>
-        }
-      >
+        </Field>
+      </Box>
+      <Box title={<NetTitle nets={['whatsapp']}>WhatsApp</NetTitle>}>
         {d.waChoices.length ? (
-          <SField label={t('Evolution connection (Flux Mail)')}>
-            <select value={d.waConn} onChange={(e) => save.mutate({ input: { waConn: Number(e.target.value) } })}>
-              <option value={0}>{t('Default connection')}</option>
+          <Field label={t('Evolution connection (Flux Mail)')}>
+            <SelectField value={d.waConn} onValueChange={(v) => save.mutate({ input: { waConn: Number(v) } })}>
+              <SelectOption value={0}>{t('Default connection')}</SelectOption>
               {d.waChoices.map((x) => (
-                <option key={x.id} value={x.id}>
+                <SelectOption key={x.id} value={x.id}>
                   {x.name}
-                </option>
+                </SelectOption>
               ))}
-            </select>
-          </SField>
+            </SelectField>
+          </Field>
         ) : (
           <p className="flxsm-muted">{t('No WhatsApp (Evolution) connection in Flux Mail; Flux Chat settings are used.')}</p>
         )}
-      </Card>
+      </Box>
     </>
   );
 }
@@ -275,29 +216,29 @@ function TickBox({ maskedUrl, last }: { maskedUrl: string; last: number }) {
     onError: (e) => s.toast(errorText(e, t('Something went wrong.')), 'error'),
   });
   return (
-    <Card title={t('Scheduled posts')}>
+    <Box title={t('Scheduled posts')}>
       <p>
         {t(
           'Where WP-Cron is unreliable, scheduled posts need an outside trigger every minute. Create a job at cron-job.org (free) that calls this address every minute. The panel also triggers it while open and when a post is saved.',
         )}
       </p>
-      <SField label={t('Trigger address (keep it secret)')}>
-        <div className="flxsm-row flxsm-copy">
-          <input type="text" readOnly value={url || maskedUrl} onFocus={() => !url && !reveal.isPending && reveal.mutate({ input: {} })} />
-          <button
+      <Field group label={t('Trigger address (keep it secret)')}>
+        <div className="flxsm-inline">
+          <Input type="text" readOnly value={url || maskedUrl} className="flxsm-mono" aria-label={t('Trigger address (keep it secret)')} onFocus={() => !url && !reveal.isPending && reveal.mutate({ input: {} })} />
+          <Button
             type="button"
-            className="flxsm-btn"
+            variant="outline"
             disabled={reveal.isPending}
             onClick={() => {
               if (url) void navigator.clipboard?.writeText(url).then(() => s.toast(t('Copied.')));
               else reveal.mutate({ input: {} });
             }}
           >
-            <Icon name="clipboard" size={15} /> {url ? t('Copy') : t('Show address')}
-          </button>
-          <button
+            {url ? <Copy /> : <Eye />} {url ? t('Copy') : t('Show address')}
+          </Button>
+          <Button
             type="button"
-            className="flxsm-btn"
+            variant="outline"
             onClick={() =>
               s.confirm({
                 title: t('Make a new key'),
@@ -308,17 +249,17 @@ function TickBox({ maskedUrl, last }: { maskedUrl: string; last: number }) {
               })
             }
           >
-            <Icon name="update" size={15} /> {t('New key')}
-          </button>
+            <RefreshCw /> {t('New key')}
+          </Button>
         </div>
-      </SField>
-      <ul className="flxsm-beats">
-        <li>
-          <span>{t('External trigger')}</span>
-          <strong className={last && last > Date.now() / 1000 - 600 ? 'flxsm-up' : 'flxsm-down'}>{last ? s.fmt(last) : t('never')}</strong>
-        </li>
-      </ul>
-    </Card>
+      </Field>
+      <p className="flxsm-beat">
+        <span>{t('External trigger')}</span>
+        <Badge variant={last && last > Date.now() / 1000 - 600 ? 'success-light' : 'warning-light'} size="lg">
+          {last ? s.fmt(last) : t('never')}
+        </Badge>
+      </p>
+    </Box>
   );
 }
 
@@ -326,7 +267,7 @@ function Apps({ apps }: { apps: AppRow[] }) {
   const { t } = useSocial();
   return (
     <div className="flxsm-apps">
-      <p className="flxsm-muted flxsm-lead">{t('Open your own developer app for each network and enter its keys here. Secret keys are stored encrypted and never shown again; type a new one to change it.')}</p>
+      <p className="flxsm-lead">{t('Open your own developer app for each network and enter its keys here. Secret keys are stored encrypted and never shown again; type a new one to change it.')}</p>
       {apps.map((a) => (
         <AppCard key={a.id} app={a} />
       ))}
@@ -354,19 +295,19 @@ function AppCard({ app }: { app: AppRow }) {
   });
   const dirty = Object.keys(vals).length > 0;
   return (
-    <details className={'flxsm-appd' + (app.ready ? ' is-ready' : '')} id={'app-' + app.id}>
+    <details className="flxsm-appd" id={'app-' + app.id}>
       <summary>
         <span className="flxsm-app-nets">
           {app.connect.map((c) => (
-            <NetDot key={c.provider + c.for} provider={c.provider} size={22} />
+            <NetDot key={c.provider + c.for} provider={c.provider} size={22} plain />
           ))}
         </span>
         <strong>{app.label}</strong>
         <span className="flxsm-grow" />
-        <span className={'flxsm-st is-' + (app.ready ? 'published' : 'draft')}>{app.ready ? t('Ready') : app.fields.length ? t('No key') : t('Not connected')}</span>
-        <span className="flxsm-chev" aria-hidden="true">
-          ⌄
-        </span>
+        <Badge radius="full" variant={app.ready ? 'success-light' : 'secondary'}>
+          {app.ready ? t('Ready') : app.fields.length ? t('No key') : t('Not connected')}
+        </Badge>
+        <ChevronDown size={16} className="flxsm-chev" aria-hidden="true" />
       </summary>
       <form
         className="flxsm-app-b"
@@ -379,49 +320,45 @@ function AppCard({ app }: { app: AppRow }) {
         {app.console && (
           <p>
             <a href={app.console} target="_blank" rel="noopener noreferrer">
-              <Icon name="external" size={13} /> {t('Open the developer console')}
+              <ExternalLink size={13} aria-hidden="true" /> {t('Open the developer console')}
             </a>
           </p>
         )}
         {app.redirect && (
-          <SField label={t('Redirect (callback) address')}>
-            <div className="flxsm-row flxsm-copy">
-              <input type="text" readOnly value={app.redirect} />
-              <button type="button" className="flxsm-btn" onClick={() => void navigator.clipboard?.writeText(app.redirect).then(() => s.toast(t('Copied.')))}>
-                <Icon name="clipboard" size={15} /> {t('Copy')}
-              </button>
+          <Field group label={t('Redirect (callback) address')}>
+            <div className="flxsm-inline">
+              <Input type="text" readOnly value={app.redirect} className="flxsm-mono" aria-label={t('Redirect (callback) address')} />
+              <Button type="button" variant="outline" onClick={() => void navigator.clipboard?.writeText(app.redirect).then(() => s.toast(t('Copied.')))}>
+                <Copy /> {t('Copy')}
+              </Button>
             </div>
-          </SField>
+          </Field>
         )}
         {app.fields.length > 0 && (
           <div className="flxsm-copts-g">
             {app.fields.map((f) => (
-              <div key={f.key} className="flxsm-copt">
-                <label>
-                  {f.label}
-                  {f.optional && !f.label.includes('(') ? ' (' + t('optional') + ')' : ''}
-                </label>
-                <input
+              <Field key={f.key} label={f.label + (f.optional && !f.label.includes('(') ? ' (' + t('optional') + ')' : '')}>
+                <Input
                   type={f.secret ? 'password' : 'text'}
-                  autoComplete="off"
+                  autoComplete={f.secret ? 'new-password' : 'off'}
                   value={vals[f.key] ?? (f.secret ? '' : f.value)}
                   placeholder={f.secret ? (f.isSet ? t('Saved. Type to replace.') : t('Not set')) : f.placeholder}
                   onChange={(e) => setVals((v) => ({ ...v, [f.key]: e.target.value }))}
                 />
-              </div>
+              </Field>
             ))}
           </div>
         )}
         <div className="flxsm-row">
           {app.fields.length > 0 && (
-            <button type="submit" className="flxsm-btn is-primary" disabled={!dirty || save.isPending}>
-              <Icon name="check" size={15} /> {t('Save')}
-            </button>
+            <Button type="submit" disabled={!dirty || save.isPending}>
+              <Tick /> {t('Save')}
+            </Button>
           )}
           {app.ready && (
-            <button type="button" className="flxsm-btn" onClick={() => s.go('accounts')}>
-              <Icon name="plus-alt" size={15} /> {t('Connect account')}
-            </button>
+            <Button type="button" variant="outline" onClick={() => s.go('accounts')}>
+              <Plus /> {t('Connect account')}
+            </Button>
           )}
         </div>
       </form>
@@ -438,63 +375,45 @@ function Auto({ data }: { data: Data }) {
   const toggle = <T,>(list: T[], v: T, on: boolean) => (on ? [...list, v] : list.filter((x) => x !== v));
   return (
     <>
-      <Card title={t('Share when a post is published on the site')}>
-        <Toggle checked={a.enabled} onChange={(v) => setA({ ...a, enabled: v })} label={t('On')} />
-        <SField label={t('Which content types')}>
+      <Box title={t('Share when a post is published on the site')}>
+        <Check checked={a.enabled} onChange={(v) => setA({ ...a, enabled: v })}>
+          {t('On')}
+        </Check>
+        <Field group label={t('Which content types')}>
           <div className="flxsm-row">
             {d.postTypes.map((p) => (
-              <label key={p.id} className="flxsm-chk">
-                <input type="checkbox" checked={a.postTypes.includes(p.id)} onChange={(e) => setA({ ...a, postTypes: toggle(a.postTypes, p.id, e.target.checked) })} />
-                <span>{p.name}</span>
-              </label>
+              <Check key={p.id} checked={a.postTypes.includes(p.id)} onChange={(on) => setA({ ...a, postTypes: toggle(a.postTypes, p.id, on) })}>
+                {p.name}
+              </Check>
             ))}
           </div>
-        </SField>
-        <SField label={t('Which accounts')}>
+        </Field>
+        <Field group label={t('Which accounts')}>
           {s.accounts.length ? (
-            <div className="flxsm-apick">
-              {s.accounts.map((acc) => {
-                const on = a.accounts.includes(acc.databaseId);
-                return (
-                  <button
-                    key={acc.id}
-                    type="button"
-                    className={'flxsm-apick-b' + (on ? ' is-on' : '')}
-                    title={acc.network + ' › ' + acc.name}
-                    aria-pressed={on}
-                    onClick={() => setA({ ...a, accounts: toggle(a.accounts, acc.databaseId, !on) })}
-                  >
-                    <Avatar src={acc.avatar} name={acc.name} size={36} />
-                    <span className="flxsm-apick-ck">
-                      <Icon name="check" size={11} />
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
+            <AccountPick accounts={s.accounts} value={a.accounts} onChange={(ids) => setA({ ...a, accounts: ids })} />
           ) : (
             <p className="flxsm-muted">{t('Connect an account first.')}</p>
           )}
-        </SField>
-        <SField label={t('Text template')} hint={t('Available: {title} {excerpt} {link} {site} {author} {category} {tags}. The link builds the network preview card.')}>
-          <textarea rows={5} value={a.template} onChange={(e) => setA({ ...a, template: e.target.value })} />
-        </SField>
-        <Toggle checked={a.image} onChange={(v) => setA({ ...a, image: v })} label={t('Add the featured image')} />
-        <SField label={t('What to do')}>
-          <select style={{ maxWidth: 320 }} value={a.mode} onChange={(e) => setA({ ...a, mode: e.target.value })}>
-            <option value="draft">{t('Make a draft (I review and send it)')}</option>
-            <option value="schedule">{t('Schedule it automatically')}</option>
-          </select>
-        </SField>
-        <SField label={t('Minutes until it is shared (when scheduling)')}>
-          <input type="number" min={0} max={1440} style={{ maxWidth: 120 }} value={a.delay} onChange={(e) => setA({ ...a, delay: Math.max(0, Number(e.target.value) || 0) })} />
-        </SField>
-        <div className="flxsm-row">
-          <button type="button" className="flxsm-btn is-primary" disabled={save.isPending} onClick={() => save.mutate({ input: { auto: a } })}>
-            <Icon name="check" size={15} /> {t('Save')}
-          </button>
-        </div>
-      </Card>
+        </Field>
+        <Field label={t('Text template')} help={t('Available: {title} {excerpt} {link} {site} {author} {category} {tags}. The link builds the network preview card.')}>
+          <Textarea rows={5} value={a.template} onChange={(e) => setA({ ...a, template: e.target.value })} />
+        </Field>
+        <Check checked={a.image} onChange={(v) => setA({ ...a, image: v })}>
+          {t('Add the featured image')}
+        </Check>
+        <Field label={t('What to do')} className="is-short">
+          <SelectField value={a.mode} onValueChange={(v) => setA({ ...a, mode: v })}>
+            <SelectOption value="draft">{t('Make a draft (I review and send it)')}</SelectOption>
+            <SelectOption value="schedule">{t('Schedule it automatically')}</SelectOption>
+          </SelectField>
+        </Field>
+        <Field label={t('Minutes until it is shared (when scheduling)')} className="is-short">
+          <Input type="number" min={0} max={1440} value={a.delay} onChange={(e) => setA({ ...a, delay: Math.max(0, Number(e.target.value) || 0) })} />
+        </Field>
+        <Button type="button" disabled={save.isPending} onClick={() => save.mutate({ input: { auto: a } })}>
+          <Tick /> {t('Save')}
+        </Button>
+      </Box>
       <p className="flxsm-muted flxsm-small">{t('Runs once per post. Accounts that do not fit a network rule (e.g. Instagram without an image) stay in the draft.')}</p>
     </>
   );
@@ -511,9 +430,9 @@ function LogTab() {
       <div className="flxsm-row">
         <p className="flxsm-muted">{t('Last 200 entries (kept for 45 days).')}</p>
         <span className="flxsm-grow" />
-        <button type="button" className="flxsm-btn" disabled={q.isFetching} onClick={() => void q.refetch()}>
-          <Icon name="update" size={15} /> {t('Refresh')}
-        </button>
+        <Button type="button" variant="outline" size="sm" disabled={q.isFetching} onClick={() => void q.refetch()}>
+          <RefreshCw className={q.isFetching ? 'spin' : undefined} /> {t('Refresh')}
+        </Button>
       </div>
       <div className="flxsm-log">
         {q.isLoading ? (
@@ -531,7 +450,7 @@ function LogTab() {
                 <span className="flxsm-loglv">{r.level}</span>
                 {a && (
                   <span className="flxsm-logacc">
-                    <NetDot provider={a.provider} size={13} />
+                    <NetDot provider={a.provider} size={14} plain />
                     {a.name}
                   </span>
                 )}

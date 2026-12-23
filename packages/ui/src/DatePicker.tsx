@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent as RKeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
+import { PopupLayer } from './layer';
 import { useOverlay } from './overlay';
 import STR from './date-languages.json';
 
@@ -153,6 +154,8 @@ function themeOf(el: Element | null): 'dark' | 'light' {
   return h.contains('flxa-dark') || h.contains('flxfw-dark') || h.contains('flxg-dark') || h.contains('dark') ? 'dark' : 'light';
 }
 
+const focusDay = (el: HTMLElement | null) => el?.querySelector<HTMLElement>('.flx-dp-day[tabindex="0"], .flx-dp-cell[tabindex="0"]')?.focus({ preventScroll: true });
+
 const Ico = ({ d, s = 18 }: { d: string; s?: number }) => (
   <svg viewBox="0 0 24 24" width={s} height={s} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" dangerouslySetInnerHTML={{ __html: d }} />
 );
@@ -222,7 +225,7 @@ export function DateCalendar({ value, onPick, onCancel, time, quick = true, min,
   useEffect(() => {
     if (!wantFocus.current) return;
     wantFocus.current = false;
-    ref.current?.querySelector<HTMLElement>('.flx-dp-day[tabindex="0"], .flx-dp-cell[tabindex="0"]')?.focus({ preventScroll: true });
+    focusDay(ref.current);
   });
   const q = !quick ? [] : Array.isArray(quick) ? quick : defaultQuick(s, locale, ws);
   const commit = (d: string) => {
@@ -591,7 +594,7 @@ export function DatePicker({ value, onChange, placeholder, disabled, id, name, c
   // Flux Admin (body.flxa) içinde klasik ekrandaki tarih düğmesiyle aynı görünüm: .flxa-date (beyaz zemin, ok).
   const flxa = typeof document !== 'undefined' && document.body.classList.contains('flxa');
   const popup = open ? (
-    <div ref={pop}>
+    <PopupLayer ref={pop} onFocus={() => focusDay(pop.current)} onClose={() => close(true)}>
       {sheet && <div className="flx-dp-shade" data-theme={themeOf(btn.current)} onMouseDown={() => close(false)} />}
       <DateCalendar
         {...rest}
@@ -606,7 +609,7 @@ export function DatePicker({ value, onChange, placeholder, disabled, id, name, c
         }}
         onCancel={() => close(true)}
       />
-    </div>
+    </PopupLayer>
   ) : null;
   return (
     <span ref={wrap} className="flx-dt-wrap">

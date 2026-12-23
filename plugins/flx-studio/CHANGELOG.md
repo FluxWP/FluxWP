@@ -1,5 +1,12 @@
 # Flux Studio — Değişiklikler
 
+## 0.9.0
+
+- Bütün ekranlar panelin yeni ortak parçalarına geçti: galeri, klasörler, üretim çubuğu, görüntüleyici, alan düzenleyici, fikir üretme, kişiler, pano ve ayarlar öteki Flux ekranlarıyla aynı görünür ve aynı davranır. İşleyiş, veriler, kısayollar ve yetkiler değişmedi.
+- Menüler ve pencereler klavyeyle tam kullanılır: ok tuşları, Enter ve Esc çalışır, kapanınca odak geldiği düğmeye döner. Ekran okuyucular simge düğmelerin adını okur.
+- Ekranın kendi açık / koyu seçimi panelden farklı olduğunda menüler, pencereler ve onay kutuları da ekranın seçimine uyar.
+- Telefonda klasörler yan pencerede, menüler alttan açılır ve ekrana sığar.
+
 ## 0.8.7
 
 - Ekran tam sayfa düzenini koruyarak sayfa yenilenmeden açılıyor (Flux GraphQL 0.10.0 gerekir).

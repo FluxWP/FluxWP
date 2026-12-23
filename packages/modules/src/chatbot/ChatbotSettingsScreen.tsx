@@ -234,7 +234,7 @@ function ChatbotSettings() {
 
       <StatGroup>
         <Stat icon={<MessageCircle aria-hidden="true" />} label={t('Chats')} value={String(st.total)} note={t('last 30 days')} />
-        <Stat icon={<Sparkles aria-hidden="true" />} label={t('Solved by the assistant')} value={st.total ? '%' + st.resolved : '–'} note={t('without an agent')} tone="success" />
+        <Stat icon={<Sparkles aria-hidden="true" />} label={t('Solved by the assistant')} value={st.total ? new Intl.NumberFormat(i18n.language, { style: 'percent' }).format(st.resolved / 100) : '–'} note={t('without an agent')} tone="success" />
         <Stat icon={<Users aria-hidden="true" />} label={t('Lead')} value={String(st.leads)} note={t('left contact details')} />
         {a.shopActive && <Stat icon={<ShoppingCart aria-hidden="true" />} label={t('Orders after chat')} value={String(st.orders)} note={t('within 7 days')} />}
         <Stat

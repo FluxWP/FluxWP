@@ -3,9 +3,12 @@
 import { useRef, useState } from 'react';
 import { useFlxMutation, useFlxQuery } from '@fluxwp/graphql/react';
 import { FlxSocialMedia, FlxSocialMediaAdd, FlxSocialMediaImport, FlxSocialStudioMedia } from '@fluxwp/graphql/operations';
-import { Loading, Modal } from '@fluxwp/ui';
+import { Check, ChevronLeft, ChevronRight, Link, Play, Search, Upload } from 'lucide-react';
+import { Loading } from '@fluxwp/ui';
+import { Button, Input, Segmented } from '@fluxwp/ui/reui';
 import { useHost } from '../host';
 import { errorText, payloadError, useSocial, type Media } from './common';
+import { Win } from './parts';
 
 interface Item {
   key: string;
@@ -94,57 +97,76 @@ export function MediaPicker({ onClose, onPick }: { onClose: () => void; onPick: 
     }
   };
 
+  const pages = lib.data?.flxSocialMedia.pages ?? 1;
+  const find = () => {
+    if (search.trim() === q) return;
+    setQ(search.trim());
+    setPage(1);
+  };
   const loading = tab === 'lib' ? lib.isLoading : studio.isLoading;
   return (
-    <Modal title={t('Pick images or videos')} onClose={onClose} wide>
-      <div className="flxsm-mp-top">
+    <Win
+      title={t('Pick images or videos')}
+      onClose={onClose}
+      size="lg"
+      footer={
+        <>
+          <span className="flxsm-muted flxsm-first" aria-live="polite">
+            {chosen.length ? t('{n} selected', { n: chosen.length }) : ''}
+          </span>
+          <Button type="button" variant="outline" onClick={onClose}>
+            {t('Cancel')}
+          </Button>
+          <Button type="button" disabled={!chosen.length || busy} onClick={() => void finish()}>
+            {t('Add')}
+          </Button>
+        </>
+      }
+    >
+      <div className="flxsm-row">
         {cfg.studio && (
-          <div className="flxsm-seg" role="group">
-            <button type="button" className={tab === 'lib' ? 'is-on' : ''} onClick={() => setTab('lib')}>
-              {t('Media library')}
-            </button>
-            <button type="button" className={tab === 'studio' ? 'is-on' : ''} onClick={() => setTab('studio')}>
-              {t('Flux Studio')}
-            </button>
-          </div>
+          <Segmented
+            aria-label={t('Pick images or videos')}
+            value={tab}
+            onValueChange={setTab}
+            options={[
+              { value: 'lib', label: t('Media library') },
+              { value: 'studio', label: t('Flux Studio') },
+            ]}
+          />
         )}
         {tab === 'lib' && (
-          <input
-            type="search"
-            value={search}
-            placeholder={t('Search')}
-            aria-label={t('Search')}
-            onChange={(e) => setSearch(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') {
-                setQ(search.trim());
-                setPage(1);
-              }
-            }}
-            onBlur={() => {
-              if (search.trim() !== q) {
-                setQ(search.trim());
-                setPage(1);
-              }
-            }}
-          />
+          <div className="flxsm-searchbox">
+            <Search size={16} aria-hidden="true" />
+            <Input
+              type="search"
+              value={search}
+              placeholder={t('Search')}
+              aria-label={t('Search')}
+              onChange={(e) => setSearch(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') find();
+              }}
+              onBlur={find}
+            />
+          </div>
         )}
         <span className="flxsm-grow" />
         {cfg.canUpload && (
           <>
-            <button type="button" className="flxsm-btn" disabled={busy} onClick={() => file.current?.click()}>
-              {t('Upload')}
-            </button>
-            <button type="button" className="flxsm-btn" disabled={busy} onClick={() => setUrlOpen((v) => !v)}>
-              {t('Add from address')}
-            </button>
+            <Button type="button" variant="outline" disabled={busy} onClick={() => file.current?.click()}>
+              <Upload /> {t('Upload')}
+            </Button>
+            <Button type="button" variant="outline" disabled={busy} aria-expanded={urlOpen} onClick={() => setUrlOpen((v) => !v)}>
+              <Link /> {t('Add from address')}
+            </Button>
             <input ref={file} type="file" hidden multiple accept="image/*,video/*" onChange={(e) => void upload(e.target.files)} />
           </>
         )}
       </div>
       {urlOpen && (
         <form
-          className="flxsm-mp-url"
+          className="flxsm-inline"
           onSubmit={(e) => {
             e.preventDefault();
             if (!url.trim()) return;
@@ -158,10 +180,10 @@ export function MediaPicker({ onClose, onPick }: { onClose: () => void; onPick: 
               });
           }}
         >
-          <input type="url" value={url} placeholder="https://…" onChange={(e) => setUrl(e.target.value)} />
-          <button type="submit" className="flxsm-btn is-primary" disabled={busy}>
+          <Input type="url" value={url} autoFocus placeholder="https://…" aria-label={t('Add from address')} onChange={(e) => setUrl(e.target.value)} />
+          <Button type="submit" disabled={busy}>
             {t('Add')}
-          </button>
+          </Button>
         </form>
       )}
       {loading ? (
@@ -173,36 +195,34 @@ export function MediaPicker({ onClose, onPick }: { onClose: () => void; onPick: 
           {items.map((it) => {
             const on = chosen.some((x) => x.key === it.key);
             return (
-              <button key={it.key} type="button" className={'flxsm-mp-i' + (on ? ' is-on' : '')} title={it.name} aria-pressed={on} onClick={() => toggle(it)}>
+              <Button key={it.key} type="button" variant="ghost" size={null} className="flxsm-mp-i" title={it.name} aria-label={it.name} aria-pressed={on} onClick={() => toggle(it)}>
                 {it.kind === 'video' && !it.thumb ? <video src={it.url} muted preload="metadata" /> : <img src={it.thumb || it.url} alt="" loading="lazy" />}
-                {it.kind === 'video' && <span className="flxsm-mkind">▶</span>}
-                {on && <span className="flxsm-mp-ck">✓</span>}
-              </button>
+                {it.kind === 'video' && (
+                  <span className="flxsm-mkind">
+                    <Play size={10} aria-hidden="true" />
+                  </span>
+                )}
+                {on && (
+                  <span className="flxsm-ck">
+                    <Check size={12} aria-hidden="true" />
+                  </span>
+                )}
+              </Button>
             );
           })}
         </div>
       )}
-      {tab === 'lib' && (lib.data?.flxSocialMedia.pages ?? 1) > 1 && (
-        <p className="flxsm-pager">
-          <button type="button" className="flxsm-btn is-ghost" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>
-            ‹
-          </button>
-          <span className="flxsm-muted">{t('Page {n} of {total}', { n: page, total: lib.data?.flxSocialMedia.pages ?? 1 })}</span>
-          <button type="button" className="flxsm-btn is-ghost" disabled={page >= (lib.data?.flxSocialMedia.pages ?? 1)} onClick={() => setPage((p) => p + 1)}>
-            ›
-          </button>
-        </p>
+      {tab === 'lib' && pages > 1 && (
+        <div className="flxsm-pager">
+          <Button type="button" variant="ghost" size="icon-sm" aria-label={t('Previous page')} disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>
+            <ChevronLeft className="flxsm-flip" />
+          </Button>
+          <span className="flxsm-muted">{t('Page {n} of {total}', { n: page, total: pages })}</span>
+          <Button type="button" variant="ghost" size="icon-sm" aria-label={t('Next page')} disabled={page >= pages} onClick={() => setPage((p) => p + 1)}>
+            <ChevronRight className="flxsm-flip" />
+          </Button>
+        </div>
       )}
-      <div className="flxsm-actions">
-        <span className="flxsm-muted">{chosen.length ? t('{n} selected', { n: chosen.length }) : ''}</span>
-        <span className="flxsm-grow" />
-        <button type="button" className="flxsm-btn" onClick={onClose}>
-          {t('Cancel')}
-        </button>
-        <button type="button" className="flxsm-btn is-primary" disabled={!chosen.length || busy} onClick={() => void finish()}>
-          {t('Add')}
-        </button>
-      </div>
-    </Modal>
+    </Win>
   );
 }
