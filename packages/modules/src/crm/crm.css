@@ -90,7 +90,7 @@
 .flxcrm-step{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:8px}
 .flxcrm-roles{display:grid;gap:8px}
 .flxcrm-roles>li{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0}
-.flxcrm-roles .cn-input[type=text]{flex:0 1 280px;width:auto;min-width:0}
+.flxcrm-roles .cn-input[type=text]{flex:1 1 150px;width:auto;min-width:0;max-width:280px}
 /* Events */
 .flxcrm-events{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:16px}
 .flxcrm-app .cn-card.flxcrm-event{gap:0;padding:0;overflow:hidden}

@@ -154,6 +154,7 @@
   .flxfrm-app .cn-card.flxfrm-flowbar{position:static}
   .flxfrm-range>.is-last{margin-inline-start:0}
   .flxfrm-app .cn-table-cell.flxfrm-preview{width:auto;max-width:none}
+  .flxfrm-app .flxfrm-preview>.flxfrm-clip{min-width:0;white-space:normal;overflow-wrap:anywhere}
   .flxfrm-app .cn-table-cell.flxfrm-flowcell{min-width:0}
   .flxfrm-replies>li,.flxfrm-replies>li.is-staff{margin-inline:0}
   .flxfrm-fields>div,.flxfrm-var,.flxfrm-channel{grid-template-columns:minmax(0,1fr)}
