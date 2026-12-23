@@ -1,13 +1,13 @@
 /* Flux Backup screen: layout only. Controls, cards, tables and windows come from @fluxwp/ui/reui. */
 .flxy-app.flx-reui{color:var(--flux-text);font-size:14px;line-height:1.5}
-.flxy-app>.flx-page__body,.flxy-stack{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+.flxy-app>.flx-page__body{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
 .flxy-app :where(p,ul,dl,dd){margin:0}
 .flxy-app small{color:var(--flux-text-muted);font-size:12.5px;font-weight:400}
 .flxy-app .flxy-sub{color:var(--flux-text-muted);font-size:13px;overflow-wrap:anywhere}
 .flxy-app .flxy-failed{color:var(--flux-danger)}
 .flxy-app .flxy-num{text-align:end;white-space:nowrap;font-variant-numeric:tabular-nums}
 .flxy-nowrap{white-space:nowrap}
-.flxy-acts,.flxy-unit,.flxy-keep{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.flxy-unit,.flxy-keep{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .flxy-app .cn-button.flxy-title{justify-content:flex-start;font-weight:600;text-align:start;white-space:normal}
 .flxy-dot{display:inline-block;flex:none;width:10px;height:10px;border-radius:3px}
 .flxy-app .flxy-type{gap:6px}
@@ -61,7 +61,7 @@
   .flxy-app .flx-data__table .flxy-cell{justify-items:end}
   .flxy-app .flx-data__table .flxy-title{text-align:end}
   .flxy-app .flx-data__table .flxy-contents{max-width:none}
-  .flxy-app .flx-data__table .flxy-acts{justify-content:flex-end}
+  .flxy-app .flx-data__table .flx-acts{justify-content:flex-end}
   .flxy-meta{grid-template-columns:minmax(0,1fr);gap:2px}
   .flxy-meta dd{margin-bottom:8px}
 }

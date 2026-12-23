@@ -1,8 +1,10 @@
 // Shared pieces of the Backups screen: the context the panels use, byte formatting, the type badge.
-import { createContext, useContext, type ReactNode } from 'react';
-import { Alert, AlertAction, AlertDescription, Badge, Card, CardAction, CardContent, CardHeader, CardTitle } from '@fluxwp/ui/reui';
+import { createContext, useContext } from 'react';
+import { Badge } from '@fluxwp/ui/reui';
 import type { FlxBackupHealthFieldsFragment, FlxBackupJobFieldsFragment, FlxBackupRowFragment } from '@fluxwp/graphql/types';
 import type { Translate } from './i18n';
+
+export { Note, Section } from '../parts';
 
 export type Job = FlxBackupJobFieldsFragment;
 export type Row = FlxBackupRowFragment;
@@ -54,31 +56,6 @@ export function TypeBadge({ label, color }: { label: string; color: string }) {
       <Dot color={color} />
       {label}
     </Badge>
-  );
-}
-
-/** A message in the page. */
-export function Note({ tone, role, children, action }: { tone: 'success' | 'warning' | 'destructive' | 'default'; role?: 'alert' | 'status' | 'note'; children: ReactNode; action?: ReactNode }) {
-  return (
-    <Alert variant={tone} role={role ?? (tone === 'destructive' ? 'alert' : 'status')}>
-      <AlertDescription>{children}</AlertDescription>
-      {action && <AlertAction>{action}</AlertAction>}
-    </Alert>
-  );
-}
-
-/** One titled block of a page. */
-export function Section({ title, actions, children }: { title: string; actions?: ReactNode; children: ReactNode }) {
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle role="heading" aria-level={2}>
-          {title}
-        </CardTitle>
-        {actions && <CardAction className="flxy-acts">{actions}</CardAction>}
-      </CardHeader>
-      <CardContent className="flxy-stack">{children}</CardContent>
-    </Card>
   );
 }
 

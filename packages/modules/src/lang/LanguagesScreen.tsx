@@ -4,7 +4,7 @@
 // remove, add from the catalog), translated content types, fallback, switcher style and place, the
 // automatic language for visitors (mode, suggested language, home countries, country info), the site
 // texts per language and the AI translation note.
-import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
 import { createGraphQLClient } from '@fluxwp/graphql';
@@ -17,10 +17,6 @@ import {
   AlertAction,
   AlertDescription,
   Button,
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
   Field,
   Input,
   SaveBar,
@@ -37,6 +33,7 @@ import {
 import { X } from 'lucide-react';
 import { useHost } from '../host';
 import { guardNavigation } from '../leaveGuard';
+import { Section } from '../parts';
 import { translator } from './i18n';
 import './lang.css';
 
@@ -82,19 +79,6 @@ const draftOf = (s: Settings): Draft => {
     texts,
   };
 };
-
-function Section({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle role="heading" aria-level={2}>
-          {title}
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="flxl-stack">{children}</CardContent>
-    </Card>
-  );
-}
 
 export function LanguagesScreen() {
   const host = useHost();
@@ -197,7 +181,7 @@ function Languages() {
         </Alert>
       )}
 
-      <form className="flxl-stack" onSubmit={submit}>
+      <form className="flx-stack" onSubmit={submit}>
         <Section title={t("Languages")}>
           <Table className="flxl-langs">
             <TableHeader>

@@ -62,7 +62,7 @@ function columnsOf(c: Pick<Ctx, 't' | 'go' | 'busy' | 'openRestore' | 'askDelete
       locked: true,
       minPreset: 'simple',
       render: (r) => (
-        <div className="flxy-acts">
+        <div className="flx-acts">
           {r.status === 'OK' && (
             <>
               <Button asChild variant="outline" size="sm">
@@ -118,7 +118,7 @@ export function BackupList() {
     <>
       <div className="flxy-listinfo">
         <p className="flxy-sub">{t('Backups are stored in %s. Hostinger does not include this folder in its own backups: download important backups to your computer.', q.data.flxBackupHealth.folder)}</p>
-        <span className="flxy-acts">
+        <span className="flx-acts">
           <strong>{t('Total %s', counts.usedLabel)}</strong>
           <Button type="button" variant="outline" size="sm" disabled={q.isFetching} onClick={() => void q.refetch()}>
             <RefreshCw aria-hidden="true" />
@@ -161,7 +161,7 @@ export function BackupList() {
           label: (r) => t('Select') + ': ' + r.title,
           allowed: (r) => r.status !== 'RUNNING',
           actions: (
-            <div className="flxy-acts">
+            <div className="flx-acts">
               <Button type="button" variant="destructive" size="sm" disabled={busy} onClick={() => askDelete([...sel], () => setSel(new Set()))}>
                 {t('Delete selected')} ({nf.format(sel.size)})
               </Button>

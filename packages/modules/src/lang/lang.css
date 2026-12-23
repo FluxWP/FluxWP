@@ -1,6 +1,6 @@
 /* Languages screen: layout only. Controls, cards and the table come from @fluxwp/ui/reui. */
 .flxl-app.flx-reui{color:var(--flux-text);font-size:14px;line-height:1.5}
-.flxl-app>.flx-page__body,.flxl-stack{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+.flxl-app>.flx-page__body{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
 .flxl-app :where(p,h3){margin:0}
 .flxl-app .flxl-texts{display:grid;gap:14px}
 .flxl-app .flxl-texts>h3{font-size:14px;font-weight:600}

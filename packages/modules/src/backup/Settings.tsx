@@ -79,7 +79,7 @@ export function Settings() {
     ['OFF', t('Off')],
   ];
   return (
-    <form className="flxy-stack flxy-form" noValidate onSubmit={submit}>
+    <form className="flx-stack flxy-form" noValidate onSubmit={submit}>
       <Section title={t('Storage')}>
         <Field
           layout="row"

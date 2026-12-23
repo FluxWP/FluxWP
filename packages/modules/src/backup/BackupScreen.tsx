@@ -270,7 +270,7 @@ function BackupDialog({ t, core, busy, onClose, onStart }: { t: Ctx['t']; core: 
   };
   return (
     <Window title={t('Back up now')} onClose={onClose}>
-      <form className="flxy-stack" onSubmit={submit}>
+      <form className="flx-stack" onSubmit={submit}>
         <Field group label={t('Backup type')}>
           <div className="flxy-choices">
             {opts.map(([v, title, sub]) => (
@@ -343,7 +343,7 @@ function RestoreDialog({ t, row, safety, busy, onClose, onStart }: { t: Ctx['t']
           </DialogFooter>
         </>
       ) : (
-        <form className="flxy-stack" onSubmit={next}>
+        <form className="flx-stack" onSubmit={next}>
           <div className="flxy-parts">
             {r.database && !mismatch && (
               <Check checked={db} onChange={setDb}>
