@@ -1,0 +1,28 @@
+.flx-s.flx-s-site-footer{padding-block-end:1.5rem;font-size:1rem}
+.flx-s-site-footer .flx-logo img{height:3.5rem!important}
+.flx-sf__contact{display:grid;align-content:start;justify-items:start}
+.flx-sf__top{display:grid;gap:2.5rem 3rem}
+.flx-sf__brand p{max-width:38ch;margin-block-start:.75rem;color:var(--s-muted);line-height:1.6}
+.flx-s .flx-sf__title{margin-block-end:.75rem;font-size:1.0625rem;line-height:1.4}
+.flx-s-site-footer .wp-block-navigation{font-size:1rem;font-weight:500;color:inherit}
+.flx-s-site-footer .wp-block-navigation__container{gap:0}
+.flx-s .flx-sf__menu a{display:block;min-width:2.75rem;padding-block:.6rem;color:inherit}
+.flx-s .flx-sf__menu a:not(:hover){text-decoration:none}
+.flx-sf__brand .flx-social{margin-block-start:1.5rem}
+.flx-sf__end{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem 2rem;margin-block-start:clamp(2.5rem,2rem + 2vw,4rem);padding-block-start:1.25rem;border-block-start:1px solid var(--s-line);color:var(--s-muted);font-size:.875rem}
+.flx-s-site-footer.flx-s .flx-lang a.is-current{color:var(--s-head)}
+.flx-s-site-footer :is(.flx-lang a,.flx-credit){min-width:2.75rem;min-height:2.75rem}
+.flx-s-site-footer.flx-s .flx-lang a{padding-block:0;line-height:2.75rem;text-align:center}
+.flx-sf__legal{display:flex;flex-wrap:wrap;gap:0 1.5rem;padding:0;list-style:none}
+.flx-s .flx-sf__legal a{display:block;padding-block:.75rem}
+.flx-s .flx-sf__legal a:not(:hover){color:inherit;text-decoration:none}
+@media (min-width:600px){.flx-sf__top{grid-template-columns:1fr 1fr}}
+@media (min-width:960px){.flx-sf__top{grid-template-columns:minmax(0,1.7fr);grid-auto-columns:minmax(0,1fr);grid-auto-flow:column}}
+
+.flx-look-simple .flx-sf__top{display:flex;flex-direction:column;align-items:center;gap:1.5rem;text-align:center}
+.flx-look-simple .flx-contact{text-align:start}
+.flx-look-simple .flx-sf__contact{display:flex;flex-wrap:wrap;justify-content:center;gap:0 1.75rem}
+.flx-s-site-footer.flx-look-simple .wp-block-navigation__container{justify-content:center;gap:0 1.75rem}
+
+.flx-sf__call{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1.5rem 3rem;--_g:clamp(2.5rem,2rem + 3vw,4.5rem);margin-block-end:var(--_g);padding-block-end:var(--_g);border-block-end:1px solid var(--s-line)}
+.flx-sf__line{flex:1 1 20rem;max-width:22ch;color:var(--s-head);font-family:var(--wp--preset--font-family--heading);font-size:clamp(1.9rem,1.3rem + 2.6vw,3.25rem);font-weight:800;line-height:1.1}

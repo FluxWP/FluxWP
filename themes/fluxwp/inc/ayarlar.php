@@ -153,18 +153,26 @@ add_filter(
 			return $html;
 		}
 		$done = true;
+		if ( str_contains( $p->post_content, 'wp:flx/section' ) && str_contains( $p->post_content, '#cerez-tercihleri' ) ) {
+			return $html; // A page of sections that links to the preferences in its text: no button above its heading.
+		}
 		return '<div class="wp-block-buttons flx-cookie-open flx-cookie-change"><div class="wp-block-button is-style-outline"><a class="wp-block-button__link wp-element-button" href="#cerez-tercihleri">' . esc_html__( 'Change cookie preferences', 'fluxwp' ) . '</a></div></div>' . $html;
 	},
 	9
 );
 
 function flx_ayar_policy_url() {
-	$id = (int) flx_ayar( 'cookie_page' );
-	if ( ! $id || 'publish' !== get_post_status( $id ) ) {
-		$page = get_page_by_path( 'cerez-politikasi' );
-		$id   = $page && 'publish' === $page->post_status ? $page->ID : 0;
-	}
-	return $id ? get_permalink( $id ) : '';
+	return flx_page_url( // inc/links.php keeps the answer.
+		'cookie',
+		static function () {
+			$id = (int) flx_ayar( 'cookie_page' );
+			if ( ! $id || 'publish' !== get_post_status( $id ) ) {
+				$page = get_page_by_path( 'cerez-politikasi' );
+				$id   = $page && 'publish' === $page->post_status ? $page->ID : 0;
+			}
+			return $id ? (string) get_permalink( $id ) : '';
+		}
+	);
 }
 
 /* ---------- Yönetim sayfası ---------- */
@@ -374,7 +382,7 @@ function flx_cookie_footer() {
 	wp_print_inline_script_tag( 'window.flxConsent=' . wp_json_encode( $config ) . ';' );
 	wp_print_script_tag(
 		array(
-			'src'   => add_query_arg( 'ver', FLX_VERSION, get_theme_file_uri( 'assets/js/cerez.js' ) ),
+			'src'   => add_query_arg( 'ver', FLX_VERSION, get_theme_file_uri( 'assets/js/cerez.min.js' ) ),
 			'defer' => true,
 		)
 	);
@@ -437,7 +445,8 @@ function flx_youtube_facade( $html, $block ) {
 add_filter( 'render_block_core/embed', 'flx_youtube_facade', 20, 2 );
 
 /**
- * Ön ayar / AI için ayar şeması (Flux Setup `flx_settings_schema`). Açıklamalar makine içindir (AI, ön ayar yazarı).
+ * Ön ayar / AI için ayar şeması (Flux Setup `flx_settings_schema`). `note` makine içindir
+ * (AI, ön ayar yazarı; çevrilmez), `label` ve `desc` ekranda insana görünür (çevrilir).
  */
 add_filter(
 	'flx_settings_schema',
@@ -446,7 +455,7 @@ add_filter(
 		$f                = function ( $type, $desc, $extra = array() ) {
 			return array(
 				'type' => $type,
-				'desc' => $desc,
+				'note' => $desc,
 			) + $extra;
 		};
 		$fields           = array(
@@ -486,12 +495,55 @@ add_filter(
 			'auth_panel_title' => $f( 'string', 'Big line on the picture panel (Flux Lang: tema_auth_panel_title).' ),
 			'auth_panel_text' => $f( 'string', 'Sentence under it on the picture panel (Flux Lang: tema_auth_panel_text).' ),
 		);
+		// What a person reads (Flux Setup › Presets, GraphQL descriptions). Values such as "shop" are written as they are stored.
+		$words = array(
+			'site_visibility'         => array( __( 'Site visibility', 'fluxwp' ), __( 'auto: the site is open. coming-soon: visitors only see the coming-soon page. store: only the store pages show a coming-soon notice (needs WooCommerce).', 'fluxwp' ) ),
+			'coming_soon_title'       => array( __( 'Coming-soon title', 'fluxwp' ), __( 'Entire-site coming-soon title; empty uses the translated default.', 'fluxwp' ) ),
+			'coming_soon_text'        => array( __( 'Coming-soon message', 'fluxwp' ), __( 'Entire-site coming-soon message; empty uses the translated default.', 'fluxwp' ) ),
+			'coming_soon_store_title' => array( __( 'Store notice title', 'fluxwp' ), __( 'Store-notice title; empty uses the default for the site type.', 'fluxwp' ) ),
+			'coming_soon_store_text'  => array( __( 'Store notice message', 'fluxwp' ), __( 'Store-notice message; empty uses the default for the site type.', 'fluxwp' ) ),
+			'coming_soon_email'       => array( __( 'Coming-soon contact email', 'fluxwp' ), __( 'Public contact email shown on the coming-soon page; empty shows none.', 'fluxwp' ) ),
+			'decoration_pattern'      => array( __( 'Background decoration', 'fluxwp' ), __( 'Background decoration of title bands, menus and consent cards.', 'fluxwp' ) ),
+			'news_intro'              => array( __( 'News introduction', 'fluxwp' ), __( 'Text at the top of the news page; empty uses the translated default.', 'fluxwp' ) ),
+			'table_head'              => array( __( 'Table header background', 'fluxwp' ), __( 'Colour of table headers in pages, Flux Wiki and WooCommerce (#RRGGBB); empty uses the palette.', 'fluxwp' ) ),
+			'cookie_enabled'          => array( __( 'Cookie banner', 'fluxwp' ), __( 'Show the cookie banner on the first visit.', 'fluxwp' ) ),
+			'cookie_title'            => array( __( 'Cookie banner title', 'fluxwp' ), '' ),
+			'cookie_text'             => array( __( 'Cookie banner text', 'fluxwp' ), __( 'Banner text; links allowed.', 'fluxwp' ) ),
+			'cookie_accept'           => array( __( 'Cookie banner: accept button', 'fluxwp' ), '' ),
+			'cookie_reject'           => array( __( 'Cookie banner: necessary only button', 'fluxwp' ), '' ),
+			'cookie_more'             => array( __( 'Cookie banner: policy link', 'fluxwp' ), __( 'Empty hides the link.', 'fluxwp' ) ),
+			'cookie_page'             => array( __( 'Cookie policy page', 'fluxwp' ), '' ),
+			'cookie_position'         => array( __( 'Cookie banner layout', 'fluxwp' ), __( 'card: a card in the corner. bar: a strip along the bottom.', 'fluxwp' ) ),
+			'ga4_id'                  => array( __( 'GA4 measurement ID', 'fluxwp' ), __( 'Google Analytics 4 measurement ID (G-XXXXXXX).', 'fluxwp' ) ),
+			'ga_mode'                 => array( __( 'Google Analytics and consent', 'fluxwp' ), __( 'consent: loads without cookies and waits for consent. after: loads only after consent.', 'fluxwp' ) ),
+			'dark_mode'               => array( __( 'Dark mode', 'fluxwp' ), __( 'auto: follows the visitor’s device. off: always light.', 'fluxwp' ) ),
+			'animasyon'               => array( __( 'Scroll animations', 'fluxwp' ), __( 'Scroll reveal animations.', 'fluxwp' ) ),
+			'sayfalama'               => array( __( 'Archive pages', 'fluxwp' ), __( 'sonsuz: more posts load while scrolling. numara: page numbers.', 'fluxwp' ) ),
+			'site_mod'                => array( __( 'Site type', 'fluxwp' ), __( 'shop: online store (WooCommerce). donation: donation site (Flux Donate).', 'fluxwp' ) ),
+			'aktif_kart'              => array( __( 'Active campaign card', 'fluxwp' ), '' ),
+			'aktif_kampanya'          => array( __( 'Active campaign', 'fluxwp' ), '' ),
+			'bank_holder'             => array( __( 'Bank account: holder', 'fluxwp' ), __( 'Shown to customers who pay by bank transfer.', 'fluxwp' ) ),
+			'bank_iban'               => array( __( 'Bank account: IBAN', 'fluxwp' ), __( 'IBAN (TR + 24 digits); empty clears it.', 'fluxwp' ) ),
+			'auth_style'              => array( __( 'Sign-in window: layout', 'fluxwp' ), __( 'card: one column. split: a picture beside the form.', 'fluxwp' ) ),
+			'auth_logo'               => array( __( 'Sign-in window: logo', 'fluxwp' ), __( 'Show the header logo at the top of the sign-in window.', 'fluxwp' ) ),
+			'auth_title'              => array( __( 'Sign-in window: heading', 'fluxwp' ), __( 'Sign-in window heading; empty uses the translated default.', 'fluxwp' ) ),
+			'auth_text'               => array( __( 'Sign-in window: text under the heading', 'fluxwp' ), __( 'Line under the sign-in window heading; empty shows none.', 'fluxwp' ) ),
+			'auth_image'              => array( __( 'Sign-in window: picture', 'fluxwp' ), __( 'Picture beside the form; without one a colour panel is shown.', 'fluxwp' ) ),
+			'auth_badge'              => array( __( 'Sign-in window: picture label', 'fluxwp' ), __( 'Small label on the picture; empty hides it.', 'fluxwp' ) ),
+			'auth_panel_title'        => array( __( 'Sign-in window: picture title', 'fluxwp' ), '' ),
+			'auth_panel_text'         => array( __( 'Sign-in window: picture text', 'fluxwp' ), '' ),
+		);
 		foreach ( $fields as $k => $v ) {
 			$fields[ $k ]['default'] = $d[ $k ] ?? null;
+			$fields[ $k ]['label']   = $words[ $k ][0];
+			if ( '' !== $words[ $k ][1] ) {
+				$fields[ $k ]['desc'] = $words[ $k ][1];
+			}
 		}
 		$s['flx_ayarlar'] = array(
 			'graphql' => 'theme_settings', // flxSettings { themeSettings { … } } for presets and AI; the Theme Settings screen uses flxThemeSettings.
-			'label'  => 'FluxWP theme settings (Appearance > Theme Settings)',
+			'label'  => __( 'FluxWP theme settings', 'fluxwp' ),
+			'note'   => 'Appearance > Theme Settings',
 			'fields' => $fields,
 		);
 		return $s;

@@ -1,0 +1,12 @@
+.flx-s .flx-team__name{font-size:clamp(1.0625rem,1rem + .25vw,1.1875rem);line-height:1.3}
+.flx-team__role{margin-block-start:.15rem!important;color:var(--_at);font-size:.9375rem;font-weight:600;line-height:1.4}
+.flx-team__text{margin-block-start:.5rem!important;color:var(--s-muted);font-size:.9375rem;line-height:1.55}
+.flx-team__none{display:grid;place-items:center;border:1px solid var(--s-line);background:var(--_disc);color:var(--_at);font-weight:700}
+.flx-look-cards .flx-team{gap:clamp(1.75rem,1.3rem + 1.4vw,2.5rem) var(--s-gap)}
+.flx-look-cards .flx-team__pic{margin-block-end:1rem}
+.flx-look-cards .flx-team__none{aspect-ratio:4/5;font-size:clamp(2rem,1.5rem + 2vw,3.25rem)}
+.flx-look-list .flx-team{gap:0 clamp(2rem,5vw,5rem)}
+.flx-look-list .flx-team li{display:grid;grid-template-columns:4.5rem minmax(0,1fr);gap:1.25rem;align-items:start;padding-block:1.5rem;border-block-start:1px solid var(--s-line)}
+.flx-look-list .flx-team__pic{width:4.5rem;height:4.5rem;border-radius:50%;font-size:1.25rem}
+@media (max-width:599px){.flx-look-cards .flx-team{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:600px) and (max-width:1023px){.flx-look-cards .flx-team.flx-c4{grid-template-columns:repeat(3,minmax(0,1fr))}}

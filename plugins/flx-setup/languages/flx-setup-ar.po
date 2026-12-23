@@ -142,20 +142,29 @@ msgstr "ولم تعد التغييرات المختارة متاحة، وكرر�
 msgid "Also select the required items: %s"
 msgstr "اختيار البنود المطلوبة: %s"
 
+msgid "An earlier change was interrupted. Continue it or undo it first."
+msgstr "توقف تغيير سابق قبل اكتماله. تابعه أو تراجع عنه أولاً."
+
+msgid "Another change is being applied right now. Try again in a few minutes."
+msgstr "يجري الآن تطبيق تغيير آخر. حاول مجددًا بعد بضع دقائق."
+
+msgid "Record not found."
+msgstr "لم يتم العثور على السجل."
+
 msgid "Preset not found."
 msgstr "لم يتم العثور على الإعداد المسبق."
 
 msgid "Migration not found."
 msgstr "لم يتم العثور على الهجرة."
 
+msgid "This update needs the following, active and up to date: %s. Update them in FluxWP Panel › Packages, then try again."
+msgstr "يتطلب هذا التحديث أن يكون ما يلي مفعّلًا ومحدّثًا: %s. حدّثه من FluxWP Panel › الحزم ثم أعد المحاولة."
+
 msgid "%s activated."
 msgstr "تم تفعيل %s."
 
 msgid "Settings synced (%s)"
 msgstr "تمت مزامنة الإعدادات (%s)"
-
-msgid "Record not found."
-msgstr "لم يتم العثور على السجل."
 
 msgid "Exported from %1$s on %2$s."
 msgstr "تم التصدير من %1$s على %2$s."
@@ -535,14 +544,26 @@ msgstr "بقع الموقع"
 msgid "theme %s"
 msgstr "موضوع %s"
 
+msgid "Added"
+msgstr "تمت الإضافة"
+
+msgid "Changed"
+msgstr "تم التغيير"
+
+msgid "Same"
+msgstr "نفسه"
+
+msgid "Already filled, kept"
+msgstr "ممتلئ مسبقًا، تم الإبقاء عليه"
+
+msgid "Changed by hand, kept"
+msgstr "عُدّل يدويًا، تم الإبقاء عليه"
+
 msgid "Will be added"
 msgstr "سيتم إضافتها"
 
 msgid "Will change"
 msgstr "سوف تتغير"
-
-msgid "Same"
-msgstr "نفسه"
 
 msgid "Filled, kept"
 msgstr "ممتلئ، محفوظ"
@@ -643,11 +664,35 @@ msgstr "\"%s\" يجب أن تكون قائمة."
 msgid "content[%d]: \"type\" and \"key\" are required."
 msgstr "المحتوى[%d]: مطلوب \"النوع\" و\"المفتاح\"."
 
+msgid "variants.%s: a name is required, and its key uses lowercase letters, digits, - and _."
+msgstr "variants.%s: الاسم مطلوب، ويتكون مفتاحه من أحرف صغيرة وأرقام و- و_."
+
 msgid "%s: secret fields (password, key, token) cannot be in a preset."
 msgstr "%s: لا يمكن أن تكون الحقول السرية (كلمة المرور، المفتاح، الرمز المميز) في إعداد مسبق."
 
 msgid "The \"%s\" option cannot be written by a preset."
 msgstr "لا يمكن كتابة الخيار \"%s\" بواسطة إعداد مسبق."
+
+msgid "%1$s: \"purpose\" must be one of: %2$s."
+msgstr "%1$s: يجب أن تكون \"purpose\" إحدى القيم: %2$s."
+
+msgid "%s: only a page or a post can have \"sections\"."
+msgstr "%s: يمكن أن تحتوي الصفحة أو المقالة فقط على \"sections\"."
+
+msgid "%s: use \"sections\" or \"body\", not both."
+msgstr "%s: استخدم \"sections\" أو \"body\"، وليس كليهما."
+
+msgid "%s: \"sections\" must be a list of at most 60 sections."
+msgstr "%s: يجب أن تكون \"sections\" قائمة من 60 قسمًا على الأكثر."
+
+msgid "%s: \"key\" is required, uses lowercase letters, digits, - and _, and is used once on a page."
+msgstr "%s: \"key\" مطلوب، ويتكون من أحرف صغيرة وأرقام و- و_، ويُستخدم مرة واحدة في الصفحة."
+
+msgid "%s: \"data\" must be an object with field names."
+msgstr "%s: يجب أن يكون \"data\" كائنًا بأسماء الحقول."
+
+msgid "%1$s: unknown fields: %2$s. The texts and pictures of a section go in \"data\"."
+msgstr "%1$s: حقول غير معروفة: %2$s. توضع نصوص القسم وصوره في \"data\"."
 
 msgid "%1$s: \"%2$s\" is not in the settings schema; it is written but the plugin may not use it."
 msgstr "%1$s: \"%2$s\" غير موجود في مخطط الإعدادات؛ إنه مكتوب ولكن البرنامج المساعد قد لا يستخدمه."
@@ -868,6 +913,12 @@ msgstr "وضع تحديث للاحتفاظ بالاحتياطيات على صف�
 msgid "Enter 1 to 365 days."
 msgstr "أدخل من 1 إلى 365 يوماً"
 
+msgid "A page you chose is no longer on the site. Choose another one."
+msgstr "إحدى الصفحات التي اخترتها لم تعد موجودة في الموقع. اختر صفحة أخرى."
+
+msgid "Pages"
+msgstr "الصفحات"
+
 msgid "Admin"
 msgstr "لوحة الإدارة"
 
@@ -892,9 +943,6 @@ msgstr "إعدادات القالب"
 msgid "%s settings"
 msgstr "إعدادات %s"
 
-msgid "Pages"
-msgstr "الصفحات"
-
 msgid "Menus"
 msgstr "القوائم"
 
@@ -910,8 +958,14 @@ msgstr "المقالات والمحتوى الآخر"
 msgid "Colour palette, fonts and block styles"
 msgstr "لوحة الألوان والخطوط وأنماط المكونات"
 
+msgid "shown in place of the menu you have now; yours is not deleted"
+msgstr "تظهر بدل قائمتك الحالية، ولا تُحذف قائمتك"
+
 msgid "The text is the same; the layout or other details differ."
 msgstr "النص نفسه؛ يختلف التخطيط أو تفاصيل أخرى."
+
+msgid "With the layout of the home page. Your home page changes only when this is selected."
+msgstr "مع تخطيط الصفحة الرئيسية. لا تتغير صفحتك الرئيسية إلا إذا اختير هذا."
 
 msgid "A page"
 msgstr "صفحة"
@@ -924,6 +978,36 @@ msgstr "قيمة الإعداد المسبق %s. بمجرد تطبيقه، لن 
 
 msgid "Conflict: %s also writes this value; the last one applied wins."
 msgstr "الصراع: يكتب %s هذه القيمة أيضًا؛ آخر تطبيق يفوز."
+
+msgid "From your site: %s"
+msgstr "من موقعك: %s"
+
+msgid "You deleted this section; it does not come back by itself."
+msgstr "لقد حذفت هذا القسم؛ ولن يعود من تلقاء نفسه."
+
+msgid "The preset no longer has this section."
+msgstr "لم يعد هذا القسم موجودًا في الإعداد المسبق."
+
+msgid "You changed this text or setting yourself."
+msgstr "لقد غيّرت هذا النص أو الإعداد بنفسك."
+
+msgid "new page"
+msgstr "صفحة جديدة"
+
+msgid "added below what is on your page"
+msgstr "يُضاف أسفل محتوى صفحتك"
+
+msgid "replaces the content of your page; the old one stays in its revisions"
+msgstr "يحل محل محتوى صفحتك؛ ويبقى القديم في مراجعاتها"
+
+msgid "your own page stays as it is"
+msgstr "تبقى صفحتك كما هي"
+
+msgid "you deleted this page; it is not made again"
+msgstr "لقد حذفت هذه الصفحة؛ ولن تُنشأ مجددًا"
+
+msgid "you changed this page yourself"
+msgstr "لقد غيّرت هذه الصفحة بنفسك"
 
 msgid "Site name"
 msgstr "اسم الموقع"
@@ -1045,6 +1129,9 @@ msgstr "لا يمكن تثبيت المكونات الإضافية المفقو�
 msgid "Done."
 msgstr "تم."
 
+msgid "Step %1$d of %2$d is done."
+msgstr "اكتملت الخطوة %1$d من %2$d."
+
 msgid "Applied: %d changes."
 msgstr "تم التطبيق: تغييرات %d."
 
@@ -1114,6 +1201,105 @@ msgstr "تعذّر حفظ الإعداد المسبق: مجلد الرفع غي�
 msgid "\"%s\" imported. You can preview and apply it."
 msgstr "تم استيراد \"%s\". يمكنك معاينة وتطبيقه."
 
+msgid "Only pages and posts have a preview."
+msgstr "المعاينة متاحة للصفحات والمقالات فقط."
+
+msgid "This preview has expired, was already opened, or belongs to someone else. Ask for a new one."
+msgstr "انتهت صلاحية هذه المعاينة أو فُتحت من قبل أو تخص شخصًا آخر. اطلب معاينة جديدة."
+
+msgid "Preview"
+msgstr "معاينة"
+
+msgid "Preview: nothing is applied yet. The link worked once; open it again from the Presets screen."
+msgstr "معاينة: لم يُطبَّق شيء بعد. عمل الرابط مرة واحدة؛ افتحه مجددًا من شاشة الإعدادات المسبقة."
+
+msgid "Look"
+msgstr "المظهر"
+
+msgid "Background"
+msgstr "الخلفية"
+
+msgid "Spacing"
+msgstr "المسافات"
+
+msgid "Visibility"
+msgstr "الظهور"
+
+msgid "Link name"
+msgstr "اسم الرابط"
+
+msgid "Change of the page \"%s\""
+msgstr "تغيير في الصفحة \"%s\""
+
+msgid "The page of this change is no longer there. Reject the change."
+msgstr "لم تعد صفحة هذا التغيير موجودة. ارفض التغيير."
+
+msgid "You are not allowed to edit the page of this change."
+msgstr "لا يُسمح لك بتحرير صفحة هذا التغيير."
+
+msgid "Page sections need Flux Blocks, which is not active."
+msgstr "تحتاج أقسام الصفحات إلى Flux Blocks، وهو غير مفعّل."
+
+msgid "The page was changed after this was proposed. What you see is the difference to the page as it is now."
+msgstr "تغيّرت الصفحة بعد هذا الاقتراح. ما تراه هو الفرق عن الصفحة كما هي الآن."
+
+msgid "A part of this change no longer fits the page:"
+msgstr "لم يعد جزء من هذا التغيير يناسب الصفحة:"
+
+msgid "New section"
+msgstr "قسم جديد"
+
+msgid "Section changes"
+msgstr "يتغير القسم"
+
+msgid "Section moves"
+msgstr "ينتقل القسم"
+
+msgid "Section is removed"
+msgstr "يُزال القسم"
+
+msgid "Everything on the page is replaced"
+msgstr "يُستبدل كل ما في الصفحة"
+
+msgid "Place %s"
+msgstr "الموضع %s"
+
+msgid "Whole page"
+msgstr "الصفحة كاملة"
+
+msgid "The page has been changed in the meantime. Look at the difference again before you approve."
+msgstr "تغيّرت الصفحة في هذه الأثناء. راجع الفرق مجددًا قبل الموافقة."
+
+msgid "These parts do not work without the others:"
+msgstr "لا تعمل هذه الأجزاء من دون غيرها:"
+
+msgid "%s: its sections need Flux Blocks, which is not active; the page was left out."
+msgstr "%s: تحتاج أقسامها إلى Flux Blocks غير المفعّل؛ تُركت الصفحة."
+
+msgid "Summary"
+msgstr "الملخص"
+
+msgid "Parent page"
+msgstr "الصفحة الأم"
+
+msgid "Page layout"
+msgstr "تخطيط الصفحة"
+
+msgid "Featured image"
+msgstr "الصورة البارزة"
+
+msgid "the section type \"%s\" does not exist on this site, skipped."
+msgstr "نوع القسم \"%s\" غير موجود في هذا الموقع، جرى تخطيه."
+
+msgid "cannot be read, skipped."
+msgstr "تتعذر قراءته، جرى تخطيه."
+
+msgid "the section on the page belongs to a plugin that is off, skipped."
+msgstr "القسم الموجود في الصفحة يخص إضافة متوقفة، جرى تخطيه."
+
+msgid "Order of the sections"
+msgstr "ترتيب الأقسام"
+
 msgid "Connected · %d package"
 msgid_plural "Connected · %d packages"
 msgstr[0] "متصل · حزم %d"
@@ -1125,6 +1311,78 @@ msgstr[5] "متصل · حزم %d"
 
 msgid "Leave empty to use the default server. https only."
 msgstr "اتركه فارغًا لاستخدام الخادم الافتراضي. https فقط."
+
+msgid "chosen in the site's settings"
+msgstr "مختارة في إعدادات الموقع"
+
+msgid "by its name"
+msgstr "حسب الاسم"
+
+msgid "by its address"
+msgstr "حسب العنوان"
+
+msgid "by its layout"
+msgstr "حسب التخطيط"
+
+msgid "by what is on it"
+msgstr "حسب المحتوى"
+
+msgid "About page"
+msgstr "صفحة من نحن"
+
+msgid "Contact page"
+msgstr "صفحة الاتصال"
+
+msgid "Donation page"
+msgstr "صفحة التبرع"
+
+msgid "Privacy page"
+msgstr "صفحة الخصوصية"
+
+msgid "Cookie page"
+msgstr "صفحة ملفات تعريف الارتباط"
+
+msgid "Shop page"
+msgstr "صفحة المتجر"
+
+msgid "you kept your own page last time"
+msgstr "أبقيت صفحتك في المرة السابقة"
+
+msgid "this preset made or filled it"
+msgstr "أنشأها أو ملأها هذا الإعداد المسبق"
+
+msgid "(no title)"
+msgstr "(بلا عنوان)"
+
+msgid "site name"
+msgstr "اسم الموقع"
+
+msgid "tagline"
+msgstr "الشعار النصي"
+
+msgid "site logo"
+msgstr "شعار الموقع"
+
+msgid "site icon"
+msgstr "أيقونة الموقع"
+
+msgid "shop address"
+msgstr "عنوان المتجر"
+
+msgid "sender of the shop emails"
+msgstr "مرسل رسائل المتجر"
+
+msgid "page \"%s\""
+msgstr "الصفحة \"%s\""
+
+msgid "header and footer"
+msgstr "الترويسة والتذييل"
+
+msgid "menu"
+msgstr "القائمة"
+
+msgid "widgets"
+msgstr "الودجات"
 
 msgid "Upload a PNG, JPG, WebP or GIF."
 msgstr "قم بتحميل PNG أو JPG أو WebP أو GIF."
@@ -1996,17 +2254,11 @@ msgstr "املأ القيم الفارغة فقط"
 msgid "Compare again"
 msgstr "قارن مرة أخرى"
 
-msgid "Remove the preset? Settings it wrote go back to their old values (your manual changes stay), pages it created become drafts."
-msgstr "هل تريد إزالة الإعداد المسبق؟ تعود الإعدادات التي كتبها إلى قيمها القديمة (تبقى تغييراتك اليدوية)، وتصبح الصفحات التي أنشأها مسودات."
-
 msgid "Remove preset"
 msgstr "إزالة الإعداد المسبق"
 
 msgid "Pending updates"
 msgstr "التحديثات المعلقة"
-
-msgid "Preview"
-msgstr "معاينة"
 
 msgid "Skip"
 msgstr "تخطي"
@@ -2043,9 +2295,6 @@ msgstr "لم يتم تطبيق أي شيء حتى الآن."
 
 msgid "Time"
 msgstr "الوقت"
-
-msgid "Undo this change?"
-msgstr "هل تريد التراجع عن هذا التغيير؟"
 
 msgid "Export this site as a preset"
 msgstr "تصدير هذا الموقع كإعداد مسبق"

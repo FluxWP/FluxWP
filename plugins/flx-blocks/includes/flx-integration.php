@@ -161,7 +161,7 @@ add_action(
 	function () {
 		$blocks = (array) apply_filters(
 			'flxbk_i18n_blocks',
-			array( 'flx/advancedheading', 'flx/singlebtn', 'flx/listitem', 'flx/infobox', 'flx/testimonial', 'flx/image', 'flx/countup', 'flx/pane', 'flx/tabs', 'flx/progress-bar', 'flx/table-data', 'flx/navigation-link', 'flx/advancedgallery', 'flx/countdown', 'flx/show-more' )
+			array( 'flx/advancedheading', 'flx/singlebtn', 'flx/listitem', 'flx/infobox', 'flx/testimonial', 'flx/image', 'flx/countup', 'flx/pane', 'flx/tabs', 'flx/progress-bar', 'flx/table-data', 'flx/navigation-link', 'flx/advancedgallery', 'flx/countdown', 'flx/show-more', 'flx/section' )
 		);
 		foreach ( $blocks as $name ) {
 			add_filter( 'render_block_' . $name, 'flxbk_i18n_render_block', 5, 2 );

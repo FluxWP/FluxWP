@@ -1,0 +1,51 @@
+/*! part: slider
+ * Swiper slider and quotes
+ * needs: flx-slider flx-swiper flx-quote flx-stars
+ */
+:root{
+  --flx-i-chev-l:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 5l-7 7 7 7'/%3E%3C/svg%3E");
+}
+
+/* Ok butonları */
+.flx-swiper-prev,.flx-swiper-next{position:absolute;top:50%;z-index:5;width:52px;height:52px;margin-top:-26px;border-radius:50%;border:1.5px solid rgba(255,255,255,.7);background:rgba(255,255,255,.12);backdrop-filter:blur(8px);cursor:pointer;transition:background .2s,transform .2s,border-color .2s}
+.flx-swiper-prev{inset-inline-start:clamp(.75rem,2vw,1.75rem)}
+.flx-swiper-next{inset-inline-end:clamp(.75rem,2vw,1.75rem)}
+.flx-swiper-prev::after,.flx-swiper-next::after{content:"";position:absolute;inset:14px;background:#fff;-webkit-mask:var(--flx-i-chev-l) center/contain no-repeat;mask:var(--flx-i-chev-l) center/contain no-repeat}
+.flx-swiper-next::after{-webkit-mask-image:var(--flx-i-chev-r);mask-image:var(--flx-i-chev-r)}
+.flx-swiper-prev:hover,.flx-swiper-next:hover{background:var(--flx-leaf);border-color:var(--flx-leaf);transform:scale(1.06)}
+
+/* Sayfalama */
+.flx-slider{--swiper-pagination-bullet-horizontal-gap:8px}
+.flx-slider .swiper-pagination-bullet{width:10px;height:10px;opacity:1;background:rgba(255,255,255,.55);transition:width .25s,background .25s;border-radius:99px}
+.flx-slider .swiper-pagination-bullet-active{width:30px;background:#fff}
+
+/* Otomatik geçiş çubuğu */
+.flx-swiper-progress{position:absolute;inset-inline-start:0;inset-inline-end:0;bottom:0;height:4px;z-index:6;background:rgba(255,255,255,.18)}
+.flx-swiper-progress span{display:block;height:100%;background:var(--flx-leaf);transform-origin:left;transform:scaleX(0)}
+
+/* ---------- Topluluk yorumları ---------- */
+.flx-quotes{position:relative;background:var(--flx-surface);border-radius:var(--flx-radius);box-shadow:var(--flx-shadow);padding:1.4rem 1.4rem 3.4rem}
+.flx-quotes .swiper-pagination{inset-inline-start:1.4rem!important;bottom:1.15rem!important;width:auto!important;text-align:start}
+.flx-quotes .swiper-pagination-bullet{background:var(--flx-line);width:8px;height:8px}
+.flx-quotes .swiper-pagination-bullet-active{background:var(--flx-primary);width:22px}
+.flx-quotes .flx-swiper-prev,.flx-quotes .flx-swiper-next{top:auto;bottom:.8rem;margin:0;width:34px;height:34px;background:#fff;border-color:var(--flx-line);backdrop-filter:none}
+.flx-quotes .flx-swiper-prev{inset-inline-start:auto;inset-inline-end:3.4rem}
+.flx-quotes .flx-swiper-next{inset-inline-end:1rem}
+.flx-quotes .flx-swiper-prev::after,.flx-quotes .flx-swiper-next::after{inset:9px;background:var(--flx-ink)}
+.flx-quotes .flx-swiper-prev:hover::after,.flx-quotes .flx-swiper-next:hover::after{background:#fff}
+.flx-quotes.swiper{overflow:hidden}
+.flx-quote .wp-block-image img{width:64px;height:64px;border-radius:50%;object-fit:cover}
+.flx-quote .wp-block-image{margin:0;flex:none}
+.flx-stars{color:#F2B300;letter-spacing:.1em;font-size:.95rem;margin:.1rem 0 0!important}
+.flx-quote .wp-block-quote{margin:0;padding:0;font-size:var(--wp--preset--font-size--small);font-style:italic}
+.flx-quote .wp-block-quote p{margin:0}
+
+/* ---------- Arama modalı ---------- */
+.flx-quotes.swiper{padding:1.4rem 1.4rem 3.4rem}
+
+/* Yorum kartı: isim (H3, H4 boyutunda) */
+.flx-quote-name{font-size:var(--wp--preset--font-size--medium)!important;margin:0}
+
+/* Slider: Swiper başlamadan önce yalnızca ilk slayt görünür (alt alta dizilme/zıplama olmaz). Editörde hepsi görünür. */
+body:not(.editor-styles-wrapper) .flx-slider:not(.swiper)>:not(:first-child){display:none!important}
+body:not(.editor-styles-wrapper) .flx-slider:not(.swiper){overflow:hidden}

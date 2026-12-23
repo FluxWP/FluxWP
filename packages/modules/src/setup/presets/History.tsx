@@ -28,7 +28,7 @@ export function PresetHistory() {
   const q = useFlxQuery(FlxSetupPresetHistory, { page }, { placeholderData: keepPreviousData });
 
   const undo = async (e: Entry) => {
-    if (!(await confirmDialog(t('Undo this change?')))) return;
+    if (!(await confirmDialog(t('Undo this change? What it changed goes back to how it was; pages it created move to the trash.')))) return;
     setBusy(e.run);
     try {
       const r = await send(FlxSetupPresetRevert, { input: { run: e.run } }, (x) => x.flxSetupPresetRevert);

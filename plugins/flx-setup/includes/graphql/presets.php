@@ -38,6 +38,44 @@ function flxk_gql_preset_result(): array {
 			},
 		),
 		'problems'  => array( 'type' => '[String!]', 'description' => __( 'What could not be written.', 'flx-setup' ) ),
+		'finished'  => array( 'type' => 'Boolean', 'description' => __( 'All steps are done. When false, go on with flxSetupPresetContinue.', 'flx-setup' ) ),
+		'done'      => array( 'type' => 'Int', 'description' => __( 'Steps done.', 'flx-setup' ) ),
+		'total'     => array( 'type' => 'Int', 'description' => __( 'All steps of this change; 0 when it was done at once.', 'flx-setup' ) ),
+	);
+}
+
+/**
+ * Choices of the screen that change what a preset does, as the service takes them.
+ *
+ * @param array<mixed> $args Arguments or input.
+ * @return array{pages:array<string,array{mode:string,id:int}>,site:bool,variant:string,base:string}
+ */
+function flxk_gql_preset_more( array $args ): array {
+	$pages = array();
+	foreach ( FLXK_Val::rows( $args['pages'] ?? array() ) as $p ) {
+		$pages[ FLXK_Val::str( $p['key'] ?? '' ) ] = array(
+			'mode' => FLXK_Val::str( $p['mode'] ?? '' ),
+			'id'   => FLXK_Val::int( $p['pageId'] ?? 0 ),
+		);
+	}
+	return array(
+		'pages'   => $pages,
+		'site'    => ! empty( $args['siteData'] ),
+		'variant' => flx_gql_str( $args['variant'] ?? '' ),
+		'base'    => flx_gql_str( $args['base'] ?? '' ),
+	);
+}
+
+/**
+ * Arguments of those choices, the same for a preview, a link and applying.
+ *
+ * @return array<string,array<string,mixed>>
+ */
+function flxk_gql_preset_choices(): array {
+	return array(
+		'pages'    => array( 'type' => '[FlxSetupPresetPageInput!]', 'description' => __( 'What to do with each page of the preset; pages left out get what fits the site.', 'flx-setup' ) ),
+		'siteData' => array( 'type' => 'Boolean', 'description' => __( 'Fill empty organisation details with the ones of this site (its name, logo, menu links) instead of the examples of the preset.', 'flx-setup' ) ),
+		'variant'  => array( 'type' => 'String', 'description' => __( 'Start of the preset; empty picks the one that fits.', 'flx-setup' ) ),
 	);
 }
 
@@ -76,6 +114,20 @@ flx_gql_enum(
 			'MANUAL' => array( 'value' => 'manual', 'description' => __( 'Changed by hand after the preset wrote it; kept unless forced.', 'flx-setup' ) ),
 			'KEEP'   => array( 'value' => 'keep', 'description' => __( 'Has a value and only empty ones are filled in; kept unless forced.', 'flx-setup' ) ),
 			'SAME'   => array( 'value' => 'same', 'description' => __( 'Already the same.', 'flx-setup' ) ),
+		),
+	)
+);
+
+flx_gql_enum(
+	'FlxSetupPresetPageMode',
+	array(
+		'description' => __( 'What happens to a page of a preset.', 'flx-setup' ),
+		'values'      => array(
+			'NEW'     => array( 'value' => 'new', 'description' => __( 'A new page is made.', 'flx-setup' ) ),
+			'APPEND'  => array( 'value' => 'append', 'description' => __( 'Its sections go below what a page of the site already has.', 'flx-setup' ) ),
+			'REPLACE' => array( 'value' => 'replace', 'description' => __( 'Its sections take the place of the content of a page of the site; the old content stays in its revisions.', 'flx-setup' ) ),
+			'SKIP'    => array( 'value' => 'skip', 'description' => __( 'The page of the site stays as it is.', 'flx-setup' ) ),
+			'UPDATE'  => array( 'value' => 'update', 'description' => __( 'The page the preset made before is brought up to date; what was changed by hand stays.', 'flx-setup' ) ),
 		),
 	)
 );
@@ -125,6 +177,20 @@ flx_gql_type(
 );
 
 flx_gql_type(
+	'FlxSetupPresetVariant',
+	array(
+		'description' => __( 'A start of a preset: the same look with the pages of one sector.', 'flx-setup' ),
+		'fields'      => array(
+			'id'             => array( 'type' => 'String!', 'description' => __( 'Id of the start.', 'flx-setup' ) ),
+			'name'           => array( 'type' => 'String!', 'description' => __( 'Name.', 'flx-setup' ) ),
+			'description'    => array( 'type' => 'String!', 'description' => __( 'What it sets up.', 'flx-setup' ) ),
+			'missingPlugins' => array( 'type' => '[String!]!', 'description' => __( 'Plugins to install or activate first; empty when the user may not install plugins.', 'flx-setup' ) ),
+			'blocked'        => array( 'type' => 'Boolean!', 'description' => __( 'It needs plugins this user may not install.', 'flx-setup' ) ),
+		),
+	)
+);
+
+flx_gql_type(
 	'FlxSetupPreset',
 	array(
 		'description' => __( 'A preset on this site.', 'flx-setup' ),
@@ -140,6 +206,9 @@ flx_gql_type(
 			'missing'        => array( 'type' => '[String!]!', 'description' => __( 'Requirements this site does not meet, as text.', 'flx-setup' ) ),
 			'missingPlugins' => array( 'type' => '[String!]!', 'description' => __( 'Plugins to install or activate first; empty when the user may not install plugins.', 'flx-setup' ) ),
 			'updates'        => array( 'type' => '[FlxSetupPresetUpdate!]!', 'description' => __( 'Pending updates, oldest first.', 'flx-setup' ) ),
+			'variants'       => array( 'type' => '[FlxSetupPresetVariant!]!', 'description' => __( 'Starts to choose from; empty when the preset has only one.', 'flx-setup' ) ),
+			'variant'        => array( 'type' => 'String!', 'description' => __( 'Start that was applied, or else the one that fits this site; empty without starts.', 'flx-setup' ) ),
+			'newContent'     => array( 'type' => 'Boolean!', 'description' => __( 'The preset file is newer than what was applied.', 'flx-setup' ) ),
 		),
 	)
 );
@@ -153,7 +222,23 @@ flx_gql_type(
 			'title'  => array( 'type' => 'String!', 'description' => __( 'Its note.', 'flx-setup' ) ),
 			'source' => array( 'type' => 'String!', 'description' => __( 'Who proposed it: AI, MCP or PANEL.', 'flx-setup' ) ),
 			'user'   => array( 'type' => 'String!', 'description' => __( 'User it was proposed for; empty when unknown.', 'flx-setup' ) ),
+			'client' => array( 'type' => 'String!', 'description' => __( 'Name of the access key an outside client used; empty when there is none.', 'flx-setup' ) ),
+			'page'   => array( 'type' => 'String!', 'description' => __( 'Page whose sections change; empty for other changes.', 'flx-setup' ) ),
 			'at'     => array( 'type' => 'String!', 'description' => __( 'When, in the user\'s language.', 'flx-setup' ) ),
+		),
+	)
+);
+
+flx_gql_type(
+	'FlxSetupPresetUnfinished',
+	array(
+		'description' => __( 'A change that was interrupted. Go on with it or undo it before anything else is applied.', 'flx-setup' ),
+		'fields'      => array(
+			'run'   => array( 'type' => 'String!', 'description' => __( 'Id of the change.', 'flx-setup' ) ),
+			'title' => array( 'type' => 'String!', 'description' => __( 'Preset, update or patch.', 'flx-setup' ) ),
+			'done'  => array( 'type' => 'Int!', 'description' => __( 'Steps done.', 'flx-setup' ) ),
+			'total' => array( 'type' => 'Int!', 'description' => __( 'All steps.', 'flx-setup' ) ),
+			'at'    => array( 'type' => 'String!', 'description' => __( 'When it last wrote something, in the user\'s language.', 'flx-setup' ) ),
 		),
 	)
 );
@@ -163,8 +248,10 @@ flx_gql_type(
 	array(
 		'description' => __( 'Presets of this site and the changes that wait for approval.', 'flx-setup' ),
 		'fields'      => array(
-			'presets' => array( 'type' => '[FlxSetupPreset!]!', 'description' => __( 'Presets the theme and plugins bring, and imported ones.', 'flx-setup' ) ),
-			'patches' => array( 'type' => '[FlxSetupPresetPatch!]!', 'description' => __( 'Waiting changes, newest first.', 'flx-setup' ) ),
+			'presets'    => array( 'type' => '[FlxSetupPreset!]!', 'description' => __( 'Presets the theme and plugins bring, and imported ones.', 'flx-setup' ) ),
+			'patches'    => array( 'type' => '[FlxSetupPresetPatch!]!', 'description' => __( 'Waiting changes, newest first.', 'flx-setup' ) ),
+			'unfinished' => array( 'type' => 'FlxSetupPresetUnfinished', 'description' => __( 'Change that was interrupted; null when there is none.', 'flx-setup' ) ),
+			'siteFilled' => array( 'type' => 'Boolean!', 'description' => __( 'The site already has its own content; start with filling only what is empty.', 'flx-setup' ) ),
 		),
 	)
 );
@@ -199,14 +286,15 @@ flx_gql_type(
 	array(
 		'description' => __( 'One change of a preview.', 'flx-setup' ),
 		'fields'      => array(
-			'target' => array( 'type' => 'String!', 'description' => __( 'Technical key; send it back to apply the change.', 'flx-setup' ) ),
-			'parent' => array( 'type' => 'String', 'description' => __( 'Key of the item this is a part of (a section of a page); null for a whole item.', 'flx-setup' ) ),
-			'what'   => array( 'type' => 'String!', 'description' => __( 'Name in plain words.', 'flx-setup' ) ),
-			'detail' => array( 'type' => 'String!', 'description' => __( 'Second line: type, address or what the setting does.', 'flx-setup' ) ),
-			'status' => array( 'type' => 'FlxSetupPresetStatus!', 'description' => __( 'What applying does.', 'flx-setup' ) ),
-			'old'    => array( 'type' => 'FlxSetupPresetValue!', 'description' => __( 'Value now.', 'flx-setup' ) ),
-			'new'    => array( 'type' => 'FlxSetupPresetValue!', 'description' => __( 'Value after applying.', 'flx-setup' ) ),
-			'note'   => array( 'type' => 'String!', 'description' => __( 'Another preset writes the same value; empty when none does.', 'flx-setup' ) ),
+			'target'     => array( 'type' => 'String!', 'description' => __( 'Technical key; send it back to apply the change.', 'flx-setup' ) ),
+			'parent'     => array( 'type' => 'String', 'description' => __( 'Key of the item this is a part of (a section of a page); null for a whole item.', 'flx-setup' ) ),
+			'what'       => array( 'type' => 'String!', 'description' => __( 'Name in plain words.', 'flx-setup' ) ),
+			'detail'     => array( 'type' => 'String!', 'description' => __( 'Second line: type, address or what the setting does.', 'flx-setup' ) ),
+			'status'     => array( 'type' => 'FlxSetupPresetStatus!', 'description' => __( 'What applying does.', 'flx-setup' ) ),
+			'old'        => array( 'type' => 'FlxSetupPresetValue!', 'description' => __( 'Value now.', 'flx-setup' ) ),
+			'new'        => array( 'type' => 'FlxSetupPresetValue!', 'description' => __( 'Value after applying.', 'flx-setup' ) ),
+			'note'       => array( 'type' => 'String!', 'description' => __( 'Another preset writes the same value; empty when none does.', 'flx-setup' ) ),
+			'canPreview' => array( 'type' => 'Boolean!', 'description' => __( 'flxSetupPresetPreviewLink shows it on the real site.', 'flx-setup' ) ),
 		),
 	)
 );
@@ -238,15 +326,60 @@ flx_gql_type(
 );
 
 flx_gql_type(
+	'FlxSetupPresetPage',
+	array(
+		'description' => __( 'A page of a preset and where it goes on this site.', 'flx-setup' ),
+		'fields'      => array(
+			'key'     => array( 'type' => 'String!', 'description' => __( 'Key of the page in the preset.', 'flx-setup' ) ),
+			'title'   => array( 'type' => 'String!', 'description' => __( 'Its title.', 'flx-setup' ) ),
+			'purpose' => array( 'type' => 'String!', 'description' => __( 'What it is for (home, contact, donation page…), in the user\'s language; empty when it has no special use.', 'flx-setup' ) ),
+			'mode'    => array( 'type' => 'FlxSetupPresetPageMode!', 'description' => __( 'What happens to it.', 'flx-setup' ) ),
+			'pageId'  => array( 'type' => 'Int!', 'description' => __( 'Page of the site it goes to or that has the same use; 0 when there is none.', 'flx-setup' ) ),
+			'page'    => array( 'type' => 'String!', 'description' => __( 'Title of that page.', 'flx-setup' ) ),
+			'reason'  => array( 'type' => 'String!', 'description' => __( 'How that page was found, in the user\'s language.', 'flx-setup' ) ),
+		),
+	)
+);
+
+flx_gql_type(
+	'FlxSetupPresetSitePage',
+	array(
+		'description' => __( 'A page of this site a page of the preset can go to.', 'flx-setup' ),
+		'fields'      => array(
+			'id'     => array( 'type' => 'Int!', 'description' => __( 'Page ID.', 'flx-setup' ) ),
+			'title'  => array( 'type' => 'String!', 'description' => __( 'Title.', 'flx-setup' ) ),
+			'path'   => array( 'type' => 'String!', 'description' => __( 'Address on the site.', 'flx-setup' ) ),
+			'status' => array( 'type' => 'String!', 'description' => __( 'Status in WordPress (publish, draft…).', 'flx-setup' ) ),
+		),
+	)
+);
+
+flx_gql_type(
+	'FlxSetupPresetDetail',
+	array(
+		'description' => __( 'A detail of the organisation found on this site while the profile is empty there.', 'flx-setup' ),
+		'fields'      => array(
+			'label'  => array( 'type' => 'String!', 'description' => __( 'Field.', 'flx-setup' ) ),
+			'value'  => array( 'type' => 'String!', 'description' => __( 'What was found.', 'flx-setup' ) ),
+			'source' => array( 'type' => 'String!', 'description' => __( 'Where, in the user\'s language.', 'flx-setup' ) ),
+		),
+	)
+);
+
+flx_gql_type(
 	'FlxSetupPresetPreview',
 	array(
 		'description' => __( 'What applying would do.', 'flx-setup' ),
 		'fields'      => array(
-			'title'    => array( 'type' => 'String!', 'description' => __( 'Preset, update or patch.', 'flx-setup' ) ),
-			'mode'     => array( 'type' => 'FlxSetupPresetMode!', 'description' => __( 'Mode the plan was made with.', 'flx-setup' ) ),
-			'counts'   => array( 'type' => 'FlxSetupPresetCounts!', 'description' => __( 'Number of changes by status.', 'flx-setup' ) ),
-			'warnings' => array( 'type' => '[String!]!', 'description' => __( 'What the site cannot take.', 'flx-setup' ) ),
-			'groups'   => array( 'type' => '[FlxSetupPresetGroup!]!', 'description' => __( 'Changes, grouped.', 'flx-setup' ) ),
+			'title'     => array( 'type' => 'String!', 'description' => __( 'Preset, update or patch.', 'flx-setup' ) ),
+			'mode'      => array( 'type' => 'FlxSetupPresetMode!', 'description' => __( 'Mode the plan was made with.', 'flx-setup' ) ),
+			'counts'    => array( 'type' => 'FlxSetupPresetCounts!', 'description' => __( 'Number of changes by status.', 'flx-setup' ) ),
+			'warnings'  => array( 'type' => '[String!]!', 'description' => __( 'What the site cannot take.', 'flx-setup' ) ),
+			'groups'    => array( 'type' => '[FlxSetupPresetGroup!]!', 'description' => __( 'Changes, grouped.', 'flx-setup' ) ),
+			'pages'     => array( 'type' => '[FlxSetupPresetPage!]!', 'description' => __( 'Pages of the preset that are made of sections, with where each goes; empty for updates and patches.', 'flx-setup' ) ),
+			'sitePages' => array( 'type' => '[FlxSetupPresetSitePage!]!', 'description' => __( 'Pages of the site to choose from (at most 100).', 'flx-setup' ) ),
+			'details'   => array( 'type' => '[FlxSetupPresetDetail!]!', 'description' => __( 'What siteData would use.', 'flx-setup' ) ),
+			'base'      => array( 'type' => 'String!', 'description' => __( 'State of the page a waiting change of sections was compared with; send it back when applying.', 'flx-setup' ) ),
 		),
 	)
 );
@@ -367,6 +500,18 @@ flx_gql_input(
 	)
 );
 
+flx_gql_input(
+	'FlxSetupPresetPageInput',
+	array(
+		'description' => __( 'What to do with a page of a preset.', 'flx-setup' ),
+		'fields'      => array(
+			'key'    => array( 'type' => 'String!', 'description' => __( 'Key of the page in the preset.', 'flx-setup' ) ),
+			'mode'   => array( 'type' => 'FlxSetupPresetPageMode!', 'description' => __( 'What happens to it.', 'flx-setup' ) ),
+			'pageId' => array( 'type' => 'Int', 'description' => __( 'Page of the site it goes to; needed for APPEND and REPLACE when none was found.', 'flx-setup' ) ),
+		),
+	)
+);
+
 /* ---------- Queries ---------- */
 
 flx_gql_query(
@@ -391,14 +536,15 @@ flx_gql_query(
 			'update' => array( 'type' => 'String', 'description' => __( 'Update id when previewing an update.', 'flx-setup' ) ),
 			'mode'   => array( 'type' => 'FlxSetupPresetMode', 'description' => __( 'Mode for a preset (default: APPLY).', 'flx-setup' ) ),
 			'same'   => array( 'type' => 'Boolean', 'description' => __( 'Also list the values that are already the same.', 'flx-setup' ) ),
-		),
+		) + flxk_gql_preset_choices(),
 		'resolve'     => static fn( $root, array $args ): array => flxk_gql_ok(
 			FLXK_Presets_Service::preview(
 				flx_gql_str( $args['kind'] ?? '' ),
 				flx_gql_str( $args['id'] ?? '' ),
 				flx_gql_str( $args['update'] ?? '' ),
 				flx_gql_str( $args['mode'] ?? 'apply' ),
-				! empty( $args['same'] )
+				! empty( $args['same'] ),
+				flxk_gql_preset_more( $args )
 			)
 		),
 	)
@@ -451,7 +597,8 @@ flx_gql_mutation(
 			'mode'     => array( 'type' => 'FlxSetupPresetMode', 'description' => __( 'Mode for a preset (default: APPLY).', 'flx-setup' ) ),
 			'selected' => array( 'type' => '[String!]!', 'description' => __( 'Keys of the changes to write.', 'flx-setup' ) ),
 			'force'    => array( 'type' => '[String!]', 'description' => __( 'Keys of kept values to overwrite as well.', 'flx-setup' ) ),
-		),
+			'base'     => array( 'type' => 'String', 'description' => __( 'State from the preview of a waiting change of sections; the change is refused when the page is different by now.', 'flx-setup' ) ),
+		) + flxk_gql_preset_choices(),
 		'output'      => flxk_gql_preset_result(),
 		'resolve'     => static fn( array $input ) => FLXK_Presets_Service::apply(
 			flx_gql_str( $input['kind'] ?? '' ),
@@ -459,7 +606,54 @@ flx_gql_mutation(
 			flx_gql_str( $input['update'] ?? '' ),
 			flx_gql_str( $input['mode'] ?? 'apply' ),
 			flxk_gql_strings( $input['selected'] ?? array() ),
-			flxk_gql_strings( $input['force'] ?? array() )
+			flxk_gql_strings( $input['force'] ?? array() ),
+			flxk_gql_preset_more( $input )
+		),
+	)
+);
+
+flx_gql_mutation(
+	'flxSetupPresetContinue',
+	array(
+		'description' => __( 'Goes on with a change that needs several requests or that was interrupted. Repeat until finished is true.', 'flx-setup' ),
+		'cap'         => static fn(): bool => flxk_gql_presets_cap(),
+		'input'       => array(
+			'run' => array( 'type' => 'String!', 'description' => __( 'Id of the change.', 'flx-setup' ) ),
+		),
+		'output'      => flxk_gql_preset_result(),
+		'resolve'     => static fn( array $input ) => FLXK_Presets_Service::proceed( flx_gql_str( $input['run'] ?? '' ) ),
+	)
+);
+
+flx_gql_mutation(
+	'flxSetupPresetPreviewLink',
+	array(
+		'description' => __( 'Makes a link that shows a page the way applying would leave it. It works once, for an hour, and only for this user. The site does not change.', 'flx-setup' ),
+		'cap'         => static fn(): bool => flxk_gql_presets_cap(),
+		'input'       => array(
+			'kind'     => array( 'type' => 'FlxSetupPresetKind!', 'description' => __( 'What to preview.', 'flx-setup' ) ),
+			'id'       => array( 'type' => 'String!', 'description' => __( 'Preset id, or the patch id for a patch.', 'flx-setup' ) ),
+			'update'   => array( 'type' => 'String', 'description' => __( 'Update id when previewing an update.', 'flx-setup' ) ),
+			'mode'     => array( 'type' => 'FlxSetupPresetMode', 'description' => __( 'Mode for a preset (default: APPLY).', 'flx-setup' ) ),
+			'target'   => array( 'type' => 'String!', 'description' => __( 'Key of the page (a row with canPreview).', 'flx-setup' ) ),
+			'selected' => array( 'type' => '[String!]!', 'description' => __( 'Keys of the changes to show.', 'flx-setup' ) ),
+			'force'    => array( 'type' => '[String!]', 'description' => __( 'Keys of kept values to show overwritten.', 'flx-setup' ) ),
+			'frame'    => array( 'type' => 'Boolean', 'description' => __( 'For a small picture inside the admin: without the admin bar and the line that says it is a preview.', 'flx-setup' ) ),
+		) + flxk_gql_preset_choices(),
+		'output'      => array(
+			'after'  => array( 'type' => 'String', 'description' => __( 'Address of the page after applying.', 'flx-setup' ) ),
+			'before' => array( 'type' => 'String', 'description' => __( 'Address of the page now; empty when it does not exist yet.', 'flx-setup' ) ),
+		),
+		'resolve'     => static fn( array $input ) => FLXK_Presets_Service::preview_link(
+			flx_gql_str( $input['kind'] ?? '' ),
+			flx_gql_str( $input['id'] ?? '' ),
+			flx_gql_str( $input['update'] ?? '' ),
+			flx_gql_str( $input['mode'] ?? 'apply' ),
+			flxk_gql_preset_more( $input ),
+			flxk_gql_strings( $input['selected'] ?? array() ),
+			flxk_gql_strings( $input['force'] ?? array() ),
+			flx_gql_str( $input['target'] ?? '' ),
+			! empty( $input['frame'] )
 		),
 	)
 );
@@ -467,7 +661,7 @@ flx_gql_mutation(
 flx_gql_mutation(
 	'flxSetupPresetRemove',
 	array(
-		'description' => __( 'Takes a preset back: values it wrote return to what they were, values changed by hand stay, pages it made become drafts.', 'flx-setup' ),
+		'description' => __( 'Takes a preset back: values it wrote return to what they were, values changed by hand stay, pages it made go to the trash.', 'flx-setup' ),
 		'cap'         => static fn(): bool => flxk_gql_presets_cap(),
 		'input'       => array(
 			'id' => array( 'type' => 'String!', 'description' => __( 'Preset id.', 'flx-setup' ) ),
@@ -515,13 +709,14 @@ flx_gql_mutation(
 		'description' => __( 'Installs and activates the plugins a preset needs that are still missing.', 'flx-setup' ),
 		'cap'         => static fn(): bool => flxk_gql_presets_cap() && current_user_can( 'install_plugins' ) && current_user_can( 'activate_plugins' ),
 		'input'       => array(
-			'id' => array( 'type' => 'String!', 'description' => __( 'Preset id.', 'flx-setup' ) ),
+			'id'      => array( 'type' => 'String!', 'description' => __( 'Preset id.', 'flx-setup' ) ),
+			'variant' => array( 'type' => 'String', 'description' => __( 'Start of the preset; empty picks the one that fits.', 'flx-setup' ) ),
 		),
 		'output'      => array(
 			'lines' => array( 'type' => '[FlxSetupLine!]', 'description' => __( 'What happened.', 'flx-setup' ) ),
 		),
 		'resolve'     => static function ( array $input ) {
-			$r = FLXK_Presets_Service::requirements( flx_gql_str( $input['id'] ?? '' ) );
+			$r = FLXK_Presets_Service::requirements( flx_gql_str( $input['id'] ?? '' ), flx_gql_str( $input['variant'] ?? '' ) );
 			return $r instanceof WP_Error ? $r : array( 'lines' => $r );
 		},
 	)

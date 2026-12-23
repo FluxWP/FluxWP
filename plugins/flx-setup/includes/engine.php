@@ -7,6 +7,7 @@
  *   wp:<option>                WordPress çekirdek option'ı (blogname, page_on_front…)
  *   option:<option>:<yol>      eklenti ayarı (option dizisi içindeki yol)
  *   content:<tür>:<key>        içerik (sayfa, şablon, parça, stil, menü, paket türleri)
+ *   content:page:<key>#<bölüm> bölüm verisiyle tarif edilen sayfanın bir bölümü (FLXK_Sections_Service)
  *   media:<key>                medya kütüphanesi dosyası
  *
  * Durumlar: add (yok, eklenecek) · change (değişecek) · same (zaten aynı) · keep (dolu, "yalnız boşları doldur"da
@@ -16,6 +17,8 @@
  *
  * Her uygulama bir "çalıştırma"dır (run): yazılan hedeflerin eski değerleri ve oluşturulan içerikler run kaydında
  * saklanır, run tek başına geri alınabilir. Ön ayarı kaldırmak = o ön ayarın run'larını tersten geri almak.
+ * Çalıştırma küçük adımlardan oluşur (bir görsel, bir sayfa, bir ayar kaydı): her adımın yedeği yazmadan önce
+ * kaydedilir. Yarıda kesilen çalıştırma kaldığı yerden sürer (flxk_run_continue) ya da geri alınır.
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -32,7 +35,7 @@ function flxk_base_of( array $p ) {
 function flxk_theme_items( array $p ) {
 	$items = array();
 	$th    = isset( $p['theme'] ) && is_array( $p['theme'] ) ? $p['theme'] : array();
-	$need  = (string) ( $p['requires']['theme'] ?? '' );
+	$need  = trim( explode( '>=', (string) ( $p['requires']['theme'] ?? '' ) )[0] );
 	if ( '' !== $need && get_stylesheet() !== $need && get_template() !== $need ) {
 		return $items; // Şablonlar başka tema için: bu temada yazılmaz (panelde "eksik: tema" uyarısı).
 	}
@@ -61,18 +64,163 @@ function flxk_theme_items( array $p ) {
 /* ---------- Yer tutucular ---------- */
 
 /**
+ * Sitenin kendi yazılar sayfası; ön ayarın boş yazılar sayfası ("purpose": "blog") onun yerine açılmaz. Yoksa 0.
+ */
+function flxk_own_blog( array $item ) {
+	if ( 'page' !== ( $item['type'] ?? '' ) || 'blog' !== ( $item['purpose'] ?? '' ) || ! empty( $item['body'] ) || isset( $item['sections'] ) ) {
+		return 0;
+	}
+	$id = 'page' === get_option( 'show_on_front' ) ? (int) get_option( 'page_for_posts' ) : 0;
+	return $id && 'publish' === get_post_status( $id ) && (string) get_post_meta( $id, '_flxk_key', true ) !== (string) ( $item['key'] ?? '' ) ? $id : 0;
+}
+
+/**
+ * Değer tek başına bir gönderme ("@page:iletisim") ve gösterdiği şey ne sitede ne de bu planda var. Böyle bir değer
+ * yazılmaz: sahibinin seçtiği sayfa 0 ile silinmesin.
+ *
+ * @param mixed               $v   Ön ayardaki değer.
+ * @param mixed               $new Çözülmüş değer.
+ * @param array<string,mixed> $p   Planlanan ön ayar (parçası).
+ */
+function flxk_ref_missing( $v, $new, array $p ) {
+	if ( ! is_string( $v ) || ( $new !== $v && 0 !== $new ) || ! preg_match( '/^@([a-z_]+):(.+)$/', $v, $m ) ) {
+		return false;
+	}
+	if ( 'media' === $m[1] ) {
+		return ! isset( $p['media'][ $m[2] ] );
+	}
+	foreach ( (array) ( $p['content'] ?? array() ) as $item ) {
+		if ( is_array( $item ) && ( $item['type'] ?? '' ) === $m[1] && (string) ( $item['key'] ?? '' ) === $m[2] ) {
+			return false;
+		}
+	}
+	return true;
+}
+
+/** Ön ayarın açmadığı, sitede karşılığı olan sayfalar: [ anahtar => ID ]. Bağlantılar onlara gider. */
+function flxk_own_pages( array $p ) {
+	$out = array();
+	foreach ( (array) ( $p['content'] ?? array() ) as $item ) {
+		$id = is_array( $item ) ? flxk_own_blog( $item ) : 0;
+		if ( $id ) {
+			$out[ (string) $item['key'] ] = $id;
+		}
+	}
+	return $out;
+}
+
+/**
  * Bağlam: profil (sitedeki + şablondaki), oluşturulan kayıtların ID'leri.
  */
-function flxk_context( array $p, $preset_id = '' ) {
+function flxk_context( array $p, $preset_id = '', array $opts = array() ) {
+	$pages   = flxk_pages_choice( $opts );
+	$skipped = array();
+	foreach ( $pages as $key => $c ) {
+		if ( 'skip' === $c['mode'] && ! $c['id'] ) {
+			$skipped[] = 'page:' . $key;
+		}
+	}
+	$slugs = (array) ( $opts['slugs'] ?? array() );
+	foreach ( (array) ( $p['content'] ?? array() ) as $item ) {
+		if ( is_array( $item ) && ! empty( $item['slug'] ) && is_string( $item['slug'] ) && false === strpos( $item['slug'], '{' ) ) {
+			$slugs[ ( $item['type'] ?? '' ) . ':' . ( $item['key'] ?? '' ) ] = $item['slug'];
+		}
+	}
+	$refs = '' === (string) $preset_id ? array() : FLXK_Sections_Service::refs( (string) $preset_id, $pages );
+	foreach ( (array) ( $opts['own'] ?? flxk_own_pages( $p ) ) as $key => $id ) {
+		$refs['page'][ (string) $key ] = (int) $id;
+	}
 	return array(
+		'slugs'   => $slugs, // Bağlantı, adresi anahtarından farklı olan mevcut sayfayı da bulur.
 		'preset'  => (string) $preset_id,
 		'profile' => flxk_merge( flxk_profile_all(), (array) ( $p['profile'] ?? array() ) ),
-		'refs'    => array(),
+		'refs'    => $refs,
+		'skipped' => $skipped,
 		'dry'     => false,
 		'dir'     => $p['dir'] ?? '',
 	);
 }
 
+/** Sayfa seçimi (opts.pages): [ sayfa anahtarı => { mode: new|append|replace|skip, id } ]. */
+function flxk_pages_choice( array $opts ) {
+	$out = array();
+	foreach ( (array) ( $opts['pages'] ?? array() ) as $key => $c ) {
+		$mode = is_array( $c ) ? (string) ( $c['mode'] ?? '' ) : '';
+		if ( in_array( $mode, FLXK_Sections_Service::MODES, true ) ) {
+			$out[ (string) $key ] = array(
+				'mode' => $mode,
+				'id'   => (int) ( $c['id'] ?? 0 ),
+			);
+		}
+	}
+	return $out;
+}
+
+/**
+ * Atlanan sayfaya bağlı olanları da çıkarır: menüdeki satırı, o sayfayı gösteren WordPress ayarı, ana sayfa
+ * atlandıysa ana sayfa şablonu. Böylece kendi ana sayfasını koruyan sitede ana sayfa değişmez.
+ */
+function flxk_without_skipped( array $p, array $opts ) {
+	$gone = array();
+	$home = (string) ( $p['wp']['page_on_front'] ?? '' );
+	foreach ( flxk_pages_choice( $opts ) as $key => $c ) {
+		if ( 'skip' !== $c['mode'] ) {
+			continue;
+		}
+		if ( '@page:' . $key === $home ) {
+			unset( $p['theme']['templates']['front-page'], $p['wp']['page_on_front'], $p['wp']['show_on_front'] );
+		}
+		if ( ! $c['id'] ) {
+			$gone[] = '@page:' . $key;
+		}
+	}
+	if ( ! $gone ) {
+		return $p;
+	}
+	foreach ( (array) ( $p['wp'] ?? array() ) as $name => $v ) {
+		if ( is_string( $v ) && in_array( $v, $gone, true ) ) {
+			unset( $p['wp'][ $name ] );
+		}
+	}
+	$clean = static function ( array $items ) use ( &$clean, $gone ) {
+		$out = array();
+		foreach ( $items as $it ) {
+			if ( ! is_array( $it ) || ( isset( $it['page'] ) && in_array( $it['page'], $gone, true ) ) ) {
+				continue;
+			}
+			if ( ! empty( $it['children'] ) && is_array( $it['children'] ) ) {
+				$it['children'] = $clean( $it['children'] );
+			}
+			$out[] = $it;
+		}
+		return $out;
+	};
+	foreach ( (array) ( $p['content'] ?? array() ) as $i => $item ) {
+		if ( 'navigation' === ( $item['type'] ?? '' ) && isset( $item['items'] ) && is_array( $item['items'] ) ) {
+			$p['content'][ $i ]['items'] = $clean( $item['items'] );
+		}
+	}
+	return $p;
+}
+
+/** Sitede yayımlanmış bir menü var mı? */
+function flxk_site_has_menu() {
+	return (bool) get_posts(
+		array(
+			'post_type'      => 'wp_navigation',
+			'post_status'    => 'publish',
+			'fields'         => 'ids',
+			'posts_per_page' => 1,
+			'no_found_rows'  => true,
+		)
+	);
+}
+
+/**
+ * @param string              $type Tür.
+ * @param string              $key  Anahtar.
+ * @param array<string,mixed> $ctx  Bağlam.
+ */
 function flxk_ref_id( $type, $key, array &$ctx ) {
 	if ( isset( $ctx['refs'][ $type ][ $key ] ) ) {
 		return (int) $ctx['refs'][ $type ][ $key ];
@@ -84,7 +232,7 @@ function flxk_ref_id( $type, $key, array &$ctx ) {
 	if ( empty( $imp[ $type ]['find'] ) ) {
 		return 0;
 	}
-	$id                              = (int) call_user_func( $imp[ $type ]['find'], array( 'key' => $key ) );
+	$id                              = (int) call_user_func( $imp[ $type ]['find'], array( 'key' => $key ) + ( isset( $ctx['slugs'][ $type . ':' . $key ] ) ? array( 'slug' => $ctx['slugs'][ $type . ':' . $key ] ) : array() ) );
 	$ctx['refs'][ $type ][ $key ] = $id;
 	return $id;
 }
@@ -97,6 +245,15 @@ function flxk_ref_url( $type, $key, array &$ctx ) {
 	if ( 'media' === $type ) {
 		return (string) wp_get_attachment_url( $id );
 	}
+	if ( 'page' === $type || 'post' === $type ) {
+		$post = get_post( $id );
+		if ( $post && 'draft' === $post->post_status && '' !== $post->post_name && flxk_find_by_key( $post->post_type, $key ) === $id ) {
+			$post              = clone $post; // Birazdan yayımlanacak: kalıcı adresi şimdiden belli.
+			$post->post_status = 'publish';
+			$post->filter      = 'sample';
+			return (string) get_permalink( $post );
+		}
+	}
 	$imp = flxk_importers();
 	if ( ! empty( $imp[ $type ]['url'] ) ) {
 		return (string) call_user_func( $imp[ $type ]['url'], $id );
@@ -104,7 +261,13 @@ function flxk_ref_url( $type, $key, array &$ctx ) {
 	return '#';
 }
 
-/** Değerdeki yer tutucuları çözer (diziler dahil). */
+/**
+ * Değerdeki yer tutucuları çözer (diziler dahil).
+ *
+ * @param mixed               $v   Değer.
+ * @param array<string,mixed> $ctx Bağlam.
+ * @return mixed
+ */
 function flxk_resolve( $v, array &$ctx ) {
 	if ( is_array( $v ) ) {
 		foreach ( $v as $k => $x ) {
@@ -412,11 +575,14 @@ function flxk_decide( $preset_id, $target, $exists, $cur, $new, array $st, array
 /**
  * Şablonun (ya da yamanın) siteye etkisini çıkarır. Hiçbir şey yazmaz.
  *
+ * @param array $opts mode, force, only; pages (sayfa seçimi, flxk_pages_choice), whole (belge sitenin tamamını tarif
+ *                    eder: ön ayarın tabanı; migration ve yama yalnız andığı bölümlere dokunur)
  * @return array{ops: array, warnings: string[]}
  */
 function flxk_plan( $preset_id, array $p, array $opts = array() ) {
 	$st   = flxk_state( $preset_id );
-	$ctx  = flxk_context( $p, $preset_id );
+	$p    = flxk_without_skipped( $p, $opts );
+	$ctx  = flxk_context( $p, $preset_id, $opts );
 	$ctx['plan'] = true;
 	$ops  = array();
 	$warn = array();
@@ -442,12 +608,24 @@ function flxk_plan( $preset_id, array $p, array $opts = array() ) {
 		$ops[]                           = $op;
 	}
 
-	foreach ( flxk_flatten( (array) ( $p['profile'] ?? array() ) ) as $path => $v ) {
-		$all   = flxk_profile_all();
-		$cur   = flxk_path_get( $all, $path, FLXK_ABSENT );
-		$new   = flxk_resolve( $v, $ctx );
-		$ops[] = flxk_decide( $preset_id, 'profile:' . $path, FLXK_ABSENT !== $cur, $cur, $new, $st, $opts ) + array( 'section' => 'profile' );
+	foreach ( (array) ( $opts['stand_in'] ?? array() ) as $type => $ids ) { // Önizleme: henüz olmayan sayfa ve görsellerin yerine geçenler.
+		foreach ( (array) $ids as $key => $id ) {
+			$ctx['refs'][ $type ][ $key ] = $id;
+		}
 	}
+
+	$all       = flxk_profile_all();
+	$effective = $all;
+	foreach ( flxk_flatten( (array) ( $p['profile'] ?? array() ) ) as $path => $v ) {
+		$cur = flxk_path_get( $all, $path, FLXK_ABSENT );
+		$new = flxk_resolve( $v, $ctx );
+		$op  = flxk_decide( $preset_id, 'profile:' . $path, FLXK_ABSENT !== $cur, FLXK_ABSENT === $cur ? null : $cur, $new, $st, $opts ) + array( 'section' => 'profile' );
+		if ( $op['apply'] ) {
+			$effective = flxk_path_set( $effective, $path, $v );
+		}
+		$ops[] = $op;
+	}
+	$ctx['profile'] = $effective; // Metinlerdeki {profile.*}: korunan değer sitedekidir, ön ayarınki değil.
 
 	$imp   = flxk_importers();
 	$items = array_merge( flxk_theme_items( $p ), (array) ( $p['content'] ?? array() ) );
@@ -459,6 +637,15 @@ function flxk_plan( $preset_id, array $p, array $opts = array() ) {
 			$warn[] = sprintf( __( 'Content type "%s" does not exist on this site, skipped.', 'flx-setup' ), $type );
 			continue;
 		}
+		if ( FLXK_Sections_Service::handles( $item ) ) {
+			$part = FLXK_Sections_Service::plan( (string) $preset_id, $item, $ctx, $st, $opts );
+			$ops  = array_merge( $ops, $part['ops'] );
+			$warn = array_merge( $warn, $part['warnings'] );
+			continue;
+		}
+		if ( flxk_own_blog( $item ) ) {
+			continue;
+		}
 		$T        = $imp[ $type ];
 		$resolved = flxk_resolve( $item, $ctx );
 		$id       = (int) call_user_func( $T['find'], $resolved );
@@ -466,6 +653,11 @@ function flxk_plan( $preset_id, array $p, array $opts = array() ) {
 		$new      = (array) call_user_func( $T['data'], $resolved );
 		$same     = $id ? ( isset( $T['same'] ) ? (bool) call_user_func( $T['same'], $new, $cur ) : flxk_hash( $new ) === flxk_hash( $cur ) ) : false;
 		$op       = flxk_decide( $preset_id, 'content:' . $type . ':' . $key, (bool) $id, $cur, $new, $st, $opts, $same );
+		if ( 'navigation' === $type && ! $id && 'add' === $op['status'] && 'fill' === ( $opts['mode'] ?? 'apply' ) && flxk_site_has_menu() ) {
+			$forced       = ! empty( $opts['force'] ) && ( true === $opts['force'] || in_array( $op['target'], (array) $opts['force'], true ) );
+			$op['status'] = $forced ? 'add' : 'keep'; // Tema en yeni menüyü gösterir: sitenin kendi menüsü yerinde kalır.
+			$op['apply']  = $forced;
+		}
 		$op      += array(
 			'section' => 'content',
 			'type'    => $type,
@@ -491,8 +683,11 @@ function flxk_plan( $preset_id, array $p, array $opts = array() ) {
 			continue;
 		}
 		$exists = false !== get_option( $name, false );
-		$cur    = get_option( $name );
+		$cur    = flxk_option_value( $name );
 		$new    = flxk_resolve( $v, $ctx );
+		if ( flxk_ref_missing( $v, $new, $p ) ) {
+			continue;
+		}
 		if ( 'WPLANG' === $name && '' !== $new && 'en_US' !== $new && ! in_array( $new, get_available_languages(), true ) ) {
 			/* translators: %s: dil kodu */
 			$warn[] = sprintf( __( 'The %s language pack is not installed; the site language was not set (Settings › General).', 'flx-setup' ), $new );
@@ -517,6 +712,9 @@ function flxk_plan( $preset_id, array $p, array $opts = array() ) {
 			}
 			$cur   = flxk_path_get( $stored, $path, FLXK_ABSENT );
 			$new   = flxk_resolve( $v, $ctx );
+			if ( flxk_ref_missing( $v, $new, $p ) ) {
+				continue;
+			}
 			$new   = flxk_is_keyed_list( $new ) && FLXK_ABSENT !== $cur ? flxk_merge( $cur, $new ) : $new;
 			$same  = FLXK_ABSENT !== $cur && ( flxk_hash( $cur ) === flxk_hash( $new ) || ( is_scalar( $cur ) && is_scalar( $new ) && (string) $cur === (string) $new ) );
 			$ops[] = flxk_decide( $preset_id, 'option:' . $opt . ':' . $path, FLXK_ABSENT !== $cur, FLXK_ABSENT === $cur ? null : $cur, $new, $st, $opts, $same ) + array(
@@ -527,17 +725,65 @@ function flxk_plan( $preset_id, array $p, array $opts = array() ) {
 		}
 	}
 
+	flxk_tie_front( $ops );
 	if ( isset( $opts['only'] ) ) {
 		foreach ( $ops as &$op ) {
 			$op['selected'] = in_array( $op['target'], (array) $opts['only'], true );
 			$op['apply'] = $op['apply'] && $op['selected'];
 		}
 		unset( $op );
+		// Seçilen bölümün sayfası da yazılır (yeni sayfa, değiştirilen sayfa).
+		$parents = array();
+		foreach ( $ops as $op ) {
+			if ( $op['apply'] && false !== strpos( $op['target'], '#' ) ) {
+				$parents[ strstr( $op['target'], '#', true ) ] = true;
+			}
+		}
+		foreach ( $ops as &$op ) {
+			if ( ! empty( $op['page'] ) && isset( $parents[ $op['target'] ] ) && ! $op['selected'] && in_array( $op['place'], array( 'new', 'replace' ), true ) ) {
+				$op['selected'] = true;
+				$op['apply']    = true;
+			}
+		}
+		unset( $op );
+		flxk_tie_front( $ops );
 	}
 	return array(
 		'ops'      => $ops,
 		'warnings' => array_values( array_unique( $warn ) ),
 	);
+}
+
+/** Ana sayfa seçimiyle birlikte gelenler: tek başına yazılırsa sitenin ana sayfası boş ya da yanlış görünür. */
+const FLXK_FRONT = array( 'wp:show_on_front', 'content:template:front-page' );
+
+/** Ana sayfa ayarı yazılıyorsa düzeni ve "ana sayfa bir sayfa olsun" ayarı da yazılır, yazılmıyorsa onlar da kalır. */
+function flxk_tie_front( array &$ops ) {
+	$lead = null;
+	foreach ( $ops as $op ) {
+		if ( 'wp:page_on_front' === $op['target'] ) {
+			$lead = $op;
+		}
+	}
+	if ( null === $lead || 'same' === $lead['status'] ) {
+		return;
+	}
+	foreach ( $ops as &$op ) {
+		if ( ! in_array( $op['target'], FLXK_FRONT, true ) || 'same' === $op['status'] ) {
+			continue;
+		}
+		$op['tied']  = true;
+		$op['apply'] = $lead['apply'];
+		if ( ! $lead['apply'] ) {
+			$op['status'] = 'manual' === $lead['status'] ? 'manual' : 'keep';
+		} elseif ( in_array( $op['status'], array( 'keep', 'manual' ), true ) ) {
+			$op['status'] = 'change';
+		}
+		if ( isset( $lead['selected'] ) ) {
+			$op['selected'] = $lead['selected'];
+		}
+	}
+	unset( $op );
 }
 
 /** Plan özeti: durum => sayı. */
@@ -576,10 +822,12 @@ function flxk_execute( $preset_id, array $p, array $opts = array(), array $meta 
 		if ( array_diff( $opts['only'], $known ) ) {
 			return new WP_Error( 'selection', __( 'The selected changes are no longer available. Refresh the preview.', 'flx-setup' ) );
 		}
-		$check_ctx = flxk_context( $p, $preset_id );
+		$check_ctx = flxk_context( $p, $preset_id, $opts );
 		$missing = array();
 		foreach ( $check['ops'] as $op ) {
-			if ( empty( $op['apply'] ) ) { continue; }
+			if ( empty( $op['apply'] ) || ! empty( $op['page'] ) || isset( $op['part'] ) || 'navigation' === ( $op['type'] ?? '' ) ) {
+				continue; // Bölümde ve menüde karşılığı olmayan bağlantı boş kalmaz, çıkar.
+			}
 			$values = array( $op['item'] ?? $op['new'] );
 			array_walk_recursive( $values, static function ( $value ) use ( &$missing, &$check_ctx, $opts ) {
 				if ( ! is_string( $value ) ) { return; }
@@ -595,12 +843,58 @@ function flxk_execute( $preset_id, array $p, array $opts = array(), array $meta 
 			return new WP_Error( 'selection', sprintf( __( 'Also select the required items: %s', 'flx-setup' ), implode( ', ', array_unique( $missing ) ) ) );
 		}
 	}
-	$st  = flxk_state( $preset_id ) + array(
+	if ( ! empty( $opts['pages'] ) ) {
+		$p = flxk_without_skipped( $p, $opts );
+	}
+	if ( isset( $p['wp']['page_on_front'] ) ) { // Adımlar ayrı ayrı planlanır: ana sayfayla gelenler burada belli olur.
+		foreach ( flxk_plan( $preset_id, $p, $opts )['ops'] as $op ) {
+			if ( empty( $op['tied'] ) ) {
+				continue;
+			}
+			if ( $op['apply'] ) {
+				$opts['only']  = isset( $opts['only'] ) ? array_merge( $opts['only'], array( $op['target'] ) ) : null;
+				$opts['force'] = true === ( $opts['force'] ?? null ) ? true : array_merge( (array) ( $opts['force'] ?? array() ), array( $op['target'] ) );
+			} elseif ( 'wp:show_on_front' === $op['target'] ) {
+				unset( $p['wp']['show_on_front'] );
+			} else {
+				unset( $p['theme']['templates']['front-page'] );
+			}
+		}
+	}
+	$open = flxk_unfinished();
+	if ( $open ) {
+		return new WP_Error( 'unfinished', __( 'An earlier change was interrupted. Continue it or undo it first.', 'flx-setup' ), array( 'run' => (string) array_key_first( $open ) ) );
+	}
+	if ( ! flxk_lock() ) {
+		return new WP_Error( 'busy', __( 'Another change is being applied right now. Try again in a few minutes.', 'flx-setup' ) );
+	}
+	$st = flxk_state( $preset_id ) + array(
 		'owned'      => array(),
 		'migrations' => array(),
 		'runs'       => array(),
 	);
-	$ctx = flxk_context( $p, $preset_id );
+
+	// Adımlar: medya, profil, yeni sayfaların taslakları, içerik; sonra wp ve ayarlar (yeni sayfaların ID'leri çözülsün).
+	$todo = array();
+	foreach ( array_keys( (array) ( $p['media'] ?? array() ) ) as $key ) {
+		$todo[] = array( 'media', (string) $key );
+	}
+	if ( ! empty( $p['profile'] ) ) {
+		$todo[] = array( 'profile', '' );
+	}
+	$items = array_values( array_merge( flxk_theme_items( $p ), (array) ( $p['content'] ?? array() ) ) );
+	if ( array_filter( $items, array( 'FLXK_Sections_Service', 'handles' ) ) ) {
+		$todo[] = array( 'shells', '' );
+	}
+	foreach ( array_keys( $items ) as $i ) {
+		$todo[] = array( 'content', $i );
+	}
+	if ( ! empty( $p['wp'] ) ) {
+		$todo[] = array( 'wp', '' );
+	}
+	foreach ( array_keys( (array) ( $p['settings'] ?? array() ) ) as $opt ) {
+		$todo[] = array( 'settings', (string) $opt );
+	}
 	$run = array(
 		'id'      => wp_generate_uuid4(),
 		'preset'  => $preset_id,
@@ -608,60 +902,241 @@ function flxk_execute( $preset_id, array $p, array $opts = array(), array $meta 
 		'title'   => $meta['title'] ?? '',
 		'source'  => $meta['source'] ?? 'panel',
 		'mig'     => $meta['migration'] ?? '',
+		'patch'   => $meta['patch'] ?? '',
 		'backup'  => array(),
 		'created' => array(),
 		'written' => array(),
+		'owned'   => array(),
+		'pages'   => array(),
 		'errors'  => array(),
+		'job'     => array(
+			'doc'    => $p,
+			'full'   => isset( $opts['only'] ) ? $full_p : null,
+			'items'  => $items,
+			'opts'   => array_intersect_key( $opts, array_flip( array( 'mode', 'force', 'only', 'pages', 'whole' ) ) ) + array(
+				'slugs' => flxk_context( $p, '', $opts )['slugs'],
+				'own'   => $opts['own'] ?? flxk_own_pages( $p ),
+			),
+			'auto'   => ! empty( $meta['auto'] ),
+			'tries'  => 0,
+			'todo'   => $todo,
+			'done'   => 0,
+			'counts' => array(),
+		),
 	);
-
-	// 1. aşama: profil, medya, içerik. 2. aşama: wp ve ayarlar yeniden planlanır (yeni sayfaların ID'leri çözülsün).
-	$first  = $p;
-	unset( $first['wp'], $first['settings'] );
-	$second = array_intersect_key( $p, array_flip( array( 'format', 'profile', 'wp', 'settings', 'dir' ) ) );
-	$counts = array();
-
-	$plan1 = flxk_plan( $preset_id, $first, $opts );
-	flxk_execute_ops( $plan1['ops'], $p, $ctx, $run, $st );
-	if ( ! empty( $second['wp'] ) || ! empty( $second['settings'] ) ) {
-		flxk_save_state( $preset_id, $st ); // Profil hedefleri artık sahipli; 2. planda tekrar sayılmasın.
-		$plan2 = flxk_plan( $preset_id, array_diff_key( $second, array( 'profile' => 1 ) ), $opts );
-		flxk_execute_ops( $plan2['ops'], $p, $ctx, $run, $st );
-		$plan1['ops'] = array_merge( $plan1['ops'], $plan2['ops'] );
-	}
-	$counts = flxk_plan_counts( $plan1 );
-
 	$st['runs'][]     = $run['id'];
 	$st['applied_at'] = $st['applied_at'] ?? current_time( 'mysql' );
+	if ( ! empty( $meta['variant'] ) ) {
+		$st['variant'] = (string) $meta['variant'];
+	}
+	flxk_save_run( $run );
+	flxk_save_state( $preset_id, $st );
+	flxk_mark_unfinished( $run );
+	$res = flxk_run_steps( $run, (float) ( $opts['budget'] ?? 0 ) );
+	flxk_unlock();
+	return $res;
+}
+
+/* ---------- Adım adım çalıştırma ---------- */
+
+/** Aynı anda tek çalıştırma. İstek ölürse kapanışta bırakılır, süreç öldürülürse 10 dakikada düşer. */
+function flxk_lock() {
+	require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
+	if ( ! WP_Upgrader::create_lock( 'flxk_run', 10 * MINUTE_IN_SECONDS ) ) {
+		return false;
+	}
+	$GLOBALS['flxk_locked'] = true;
+	register_shutdown_function(
+		static function () {
+			if ( ! empty( $GLOBALS['flxk_locked'] ) ) {
+				flxk_unlock();
+			}
+		}
+	);
+	return true;
+}
+
+function flxk_unlock() {
+	$GLOBALS['flxk_locked'] = false;
+	WP_Upgrader::release_lock( 'flxk_run' );
+}
+
+function flxk_save_run( array $run ) {
+	update_option( 'flxk_run_' . $run['id'], $run, false );
+}
+
+/** Yarıda kalmış çalıştırmalar: [ run => { preset, title, kind, at, auto } ]. */
+function flxk_unfinished() {
+	$u = get_option( 'flxk_unfinished', array() );
+	return is_array( $u ) ? $u : array();
+}
+
+/** Çalıştırmayı bitmemiş diye işaretler; $done ise işareti kaldırır. */
+function flxk_mark_unfinished( array $run, $done = false ) {
+	$all = flxk_unfinished();
+	unset( $all[ $run['id'] ] );
+	if ( ! $done ) {
+		$all[ $run['id'] ] = array(
+			'preset' => $run['preset'],
+			'title'  => $run['title'],
+			'kind'   => $run['kind'],
+			'at'     => time(),
+			'auto'   => ! empty( $run['job']['auto'] ),
+			'done'   => (int) ( $run['job']['done'] ?? 0 ),
+			'left'   => count( (array) ( $run['job']['todo'] ?? array() ) ),
+		);
+	}
+	update_option( 'flxk_unfinished', $all, false );
+}
+
+/**
+ * Yarıda kalan çalıştırmayı sürdürür.
+ *
+ * @param float $budget saniye; 0 = bitene kadar
+ * @return array|WP_Error özet; bitmediyse 'finished' => false
+ */
+function flxk_run_continue( $run_id, $budget = 0.0 ) {
+	if ( ! flxk_lock() ) {
+		return new WP_Error( 'busy', __( 'Another change is being applied right now. Try again in a few minutes.', 'flx-setup' ) );
+	}
+	$run = flxk_run( $run_id );
+	if ( ! $run || empty( $run['job'] ) ) {
+		flxk_unlock();
+		return new WP_Error( 'run', __( 'Record not found.', 'flx-setup' ) );
+	}
+	++$run['job']['tries'];
+	$res = flxk_run_steps( $run, (float) $budget );
+	flxk_unlock();
+	return $res;
+}
+
+/** Sıradaki adımları yapar. Her adımdan sonra run ve durum kaydedilir. */
+function flxk_run_steps( array $run, $budget ) {
+	$start = microtime( true );
+	while ( $run['job']['todo'] ) {
+		list( $kind, $what ) = $run['job']['todo'][0];
+		$st                  = flxk_state( $run['preset'] );
+		flxk_run_step( $run, $st, (string) $kind, $what );
+		array_shift( $run['job']['todo'] );
+		++$run['job']['done'];
+		unset( $run['doing'] );
+		flxk_save_state( $run['preset'], $st );
+		flxk_save_run( $run );
+		if ( $budget && $run['job']['todo'] && microtime( true ) - $start >= $budget ) {
+			flxk_mark_unfinished( $run );
+			return array(
+				'run'      => $run['id'],
+				'preset'   => $run['preset'],
+				'finished' => false,
+				'done'     => $run['job']['done'],
+				'total'    => $run['job']['done'] + count( $run['job']['todo'] ),
+				'written'  => count( $run['written'] ),
+				'counts'   => $run['job']['counts'],
+				'errors'   => $run['errors'],
+			);
+		}
+	}
+	return flxk_run_finish( $run );
+}
+
+/** Tek adım: belgenin o parçası yeniden planlanır (site bu arada değişmiş olabilir) ve yazılır. */
+function flxk_run_step( array &$run, array &$st, $kind, $what ) {
+	$p    = $run['job']['doc'];
+	$opts = $run['job']['opts'];
+	$part = array_intersect_key( $p, array( 'format' => 1, 'dir' => 1, '_site' => 1 ) );
+	switch ( $kind ) {
+		case 'media':
+			$part['media'] = array( $what => $p['media'][ $what ] );
+			break;
+		case 'profile':
+			$part['profile'] = $p['profile'];
+			break;
+		case 'shells':
+			$ctx = flxk_context( $part, $run['preset'], $opts );
+			FLXK_Sections_Service::shells( (string) $run['preset'], $run['job']['items'], $ctx, $run, $st, $opts );
+			foreach ( $run['pages'] as $t => $entry ) { // "Yeni sayfa" seçimi artık belli bir sayfadır.
+				if ( ! empty( $entry['created'] ) && 0 === strpos( $t, 'content:page:' ) ) {
+					$run['job']['opts']['pages'][ substr( $t, 13 ) ] = array(
+						'mode' => 'update',
+						'id'   => (int) $entry['id'],
+					);
+				}
+			}
+			return;
+		case 'content':
+			$part['content'] = array( $run['job']['items'][ $what ] );
+			break;
+		case 'wp':
+			$part['wp'] = $p['wp'];
+			break;
+		case 'settings':
+			$part['settings'] = array( $what => $p['settings'][ $what ] );
+			break;
+	}
+	$plan = flxk_plan( $run['preset'], $part, $opts );
+	foreach ( flxk_plan_counts( $plan ) as $status => $n ) {
+		$run['job']['counts'][ $status ] = ( $run['job']['counts'][ $status ] ?? 0 ) + $n;
+	}
+	$ctx = flxk_context( $part, $run['preset'], $opts );
+	flxk_execute_ops( $plan['ops'], $part, $ctx, $run, $st );
+}
+
+/** Çalıştırmayı kapatır: durum, kalan sayısı, geçmiş, önbellek. */
+function flxk_run_finish( array $run ) {
+	$preset_id        = $run['preset'];
+	$job              = $run['job'];
+	$p                = $job['doc'];
+	$opts             = $job['opts'];
+	$st               = flxk_state( $preset_id );
 	$st['updated_at'] = current_time( 'mysql' );
 	if ( ! empty( $p['version'] ) ) {
 		$st['ver'] = (string) $p['version'];
-	}
-	$remaining = 0;
-	if ( isset( $opts['only'] ) ) {
-		flxk_save_state( $preset_id, $st );
-		$after = flxk_plan( $preset_id, $full_p, array( 'mode' => $opts['mode'] ?? 'apply' ) );
-		foreach ( $after['ops'] as $op ) {
-			if ( 'same' !== $op['status'] ) { ++$remaining; }
+		if ( 'base' === $run['kind'] ) {
+			$st['content_ver'] = (string) $p['version'];
 		}
 	}
-	if ( 'migration' === $run['kind'] && ! empty( $meta['migration'] ) && ! $remaining ) {
-		$st['migrations'][ $meta['migration'] ] = array(
+	flxk_save_state( $preset_id, $st );
+	$remaining = 0;
+	if ( isset( $opts['only'] ) ) {
+		$after = flxk_plan( $preset_id, (array) $job['full'], array( 'mode' => $opts['mode'] ?? 'apply' ) + array_intersect_key( $opts, array( 'pages' => 1, 'whole' => 1 ) ) );
+		foreach ( $after['ops'] as $op ) {
+			if ( 'same' !== $op['status'] ) {
+				++$remaining;
+			}
+		}
+	}
+	if ( 'migration' === $run['kind'] && ! empty( $run['mig'] ) && ! $remaining ) {
+		$st['migrations'][ $run['mig'] ] = array(
 			'at'     => current_time( 'mysql' ),
 			'status' => 'applied',
 		);
+		if ( empty( $st['content_ver'] ) && array_filter( (array) ( $p['content'] ?? array() ), array( 'FLXK_Sections_Service', 'handles' ) ) ) {
+			// Sayfalar bölümlere geçti: sonraki sürümlerin metinleri artık "Yenilikleri gör" ile sunulur.
+			$st['content_ver'] = (string) ( flxk_get_preset( $preset_id )['version'] ?? '' );
+		}
+		flxk_save_state( $preset_id, $st );
 	}
-	flxk_save_state( $preset_id, $st );
-	update_option( 'flxk_run_' . $run['id'], $run, false );
+	if ( ! empty( $run['patch'] ) ) {
+		$all = flxk_patches();
+		if ( isset( $all[ $run['patch'] ] ) ) {
+			$all[ $run['patch'] ]['status'] = $remaining ? 'pending' : 'applied';
+			$all[ $run['patch'] ]['run']    = $run['id'];
+			flxk_save_patches( $all );
+		}
+	}
+	unset( $run['job'] );
+	flxk_save_run( $run );
+	flxk_mark_unfinished( $run, true );
 
 	$summary = array(
-		'run'     => $run['id'],
-		'preset'  => $preset_id,
-		'kind'    => $run['kind'],
-		'title'   => $run['title'],
-		'source'  => $run['source'],
-		'written' => count( $run['written'] ),
-		'counts'  => $counts,
-		'errors'  => $run['errors'],
+		'run'       => $run['id'],
+		'preset'    => $preset_id,
+		'kind'      => $run['kind'],
+		'title'     => $run['title'],
+		'source'    => $run['source'],
+		'written'   => count( $run['written'] ),
+		'counts'    => $job['counts'],
+		'errors'    => $run['errors'],
 		'remaining' => $remaining,
 	);
 	flxk_log( $summary );
@@ -670,7 +1145,25 @@ function flxk_execute( $preset_id, array $p, array $opts = array(), array $meta 
 	}
 	do_action( 'flxk_applied', $preset_id, $summary );
 	do_action( 'litespeed_purge_all' );
-	return $summary;
+	return $summary + array( 'finished' => true );
+}
+
+/** Kendiliğinden başlayan (güncelleme sonrası) çalıştırma yarıda kaldıysa sürdürür: 2 dakika sonra, en çok 3 kez. */
+add_action( 'admin_init', 'flxk_resume_auto', 4 );
+function flxk_resume_auto() {
+	if ( wp_doing_ajax() || ! current_user_can( flxk_cap() ) ) {
+		return;
+	}
+	foreach ( flxk_unfinished() as $id => $u ) {
+		if ( empty( $u['auto'] ) || time() - (int) $u['at'] < 2 * MINUTE_IN_SECONDS ) {
+			continue;
+		}
+		$run = flxk_run( $id );
+		if ( $run && (int) ( $run['job']['tries'] ?? 0 ) < 3 ) {
+			flxk_run_continue( $id );
+		}
+		return;
+	}
 }
 
 /** Plan adımlarını uygular; run ve durum kaydını günceller. */
@@ -678,9 +1171,19 @@ function flxk_execute_ops( array $ops, array $p, array &$ctx, array &$run, array
 	$profile_dirty = false;
 	$profile       = flxk_profile_all();
 	$options       = array();
+	$pages         = array();
+	$back_up       = static function ( $t, $old ) use ( &$run ) {
+		if ( ! isset( $run['backup'][ $t ] ) ) { // Yarıda kalıp yinelenen adım ilk yedeği ezmez.
+			$run['backup'][ $t ] = $old;
+		}
+	};
 
 	foreach ( $ops as $op ) {
 		$t = $op['target'];
+		if ( ! empty( $op['page'] ) || isset( $op['part'] ) ) {
+			$pages[ explode( '#', $t )[0] ][] = $op; // Bölümler sayfasıyla birlikte, tek kayıtta yazılır.
+			continue;
+		}
 		if ( 'same' === $op['status'] && ( ! isset( $op['selected'] ) || $op['selected'] ) ) {
 			// Reconcile older importer shapes only when the full current value matches the preset.
 			$st['owned'][ $t ] = flxk_target_hash( $t );
@@ -699,7 +1202,7 @@ function flxk_execute_ops( array $ops, array $p, array &$ctx, array &$run, array
 				$path                 = substr( $t, 8 );
 				$new                  = flxk_resolve( flxk_path_get( (array) $p['profile'], $path ), $ctx );
 				$profile              = flxk_path_set( $profile, $path, $new );
-				$run['backup'][ $t ]  = null === $op['old'] ? FLXK_ABSENT : $op['old'];
+				$back_up( $t, null === $op['old'] ? FLXK_ABSENT : $op['old'] );
 				$run['written'][ $t ] = flxk_hash( $new );
 				$profile_dirty        = true;
 				break;
@@ -712,7 +1215,7 @@ function flxk_execute_ops( array $ops, array $p, array &$ctx, array &$run, array
 						$run['errors'][] = $t . ': ' . $bk->get_error_message();
 						break;
 					}
-					$run['backup'][ $t ]  = $bk;
+					$back_up( $t, $bk );
 					$run['written'][ $t ] = flxk_hash( 'media' );
 					break;
 				}
@@ -729,7 +1232,21 @@ function flxk_execute_ops( array $ops, array $p, array &$ctx, array &$run, array
 			case 'content':
 				$T    = flxk_importers()[ $op['type'] ];
 				$item = flxk_resolve( $op['item'], $ctx );
-				$id   = call_user_func( $T['save'], $item, (int) $op['id'] );
+				$post = $op['id'] && in_array( $op['type'], array( 'page', 'post', 'navigation', 'template', 'part', 'styles' ), true );
+				$revs = $post ? FLXK_Sections_Service::revision_ids( (int) $op['id'] ) : array();
+				if ( $op['id'] ) {
+					$back_up(
+						$t,
+						array(
+							'id'   => (int) $op['id'],
+							'data' => $op['old'],
+							'snap' => $post ? FLXK_Sections_Service::snapshot( (int) $op['id'] ) : array(),
+						)
+					);
+				}
+				$run['doing'] = $t;
+				flxk_save_run( $run );
+				$id = call_user_func( $T['save'], $item, (int) $op['id'] );
 				if ( is_wp_error( $id ) ) {
 					$run['errors'][] = $t . ': ' . $id->get_error_message();
 					break;
@@ -737,11 +1254,8 @@ function flxk_execute_ops( array $ops, array $p, array &$ctx, array &$run, array
 				$ctx['refs'][ $op['type'] ][ $op['key'] ] = (int) $id;
 				if ( ! $op['id'] ) {
 					$run['created'][ $op['type'] . ':' . $op['key'] ] = (int) $id;
-				} else {
-					$run['backup'][ $t ] = array(
-						'id'   => (int) $id,
-						'data' => $op['old'],
-					);
+				} elseif ( $post ) {
+					$run['backup'][ $t ]['revs'] = array_values( array_diff( FLXK_Sections_Service::revision_ids( (int) $id ), $revs ) );
 				}
 				$run['written'][ $t ] = flxk_hash( call_user_func( $T['read'], (int) $id ) );
 				break;
@@ -749,7 +1263,8 @@ function flxk_execute_ops( array $ops, array $p, array &$ctx, array &$run, array
 			case 'wp':
 				$name                 = substr( $t, 3 );
 				$new                  = flxk_resolve( $p['wp'][ $name ], $ctx );
-				$run['backup'][ $t ]  = null === $op['old'] ? FLXK_ABSENT : $op['old'];
+				$back_up( $t, null === $op['old'] ? FLXK_ABSENT : $op['old'] );
+				flxk_save_run( $run );
 				update_option( $name, $new );
 				$run['written'][ $t ] = flxk_target_hash( $t );
 				break;
@@ -765,13 +1280,24 @@ function flxk_execute_ops( array $ops, array $p, array &$ctx, array &$run, array
 				if ( flxk_is_keyed_list( $new ) && FLXK_ABSENT !== $old ) {
 					$new = flxk_merge( $old, $new );
 				}
-				$run['backup'][ $t ]  = $old;
+				$back_up( $t, $old );
 				$options[ $opt ]      = flxk_path_set( $options[ $opt ], $op['path'], $new );
 				$run['written'][ $t ] = flxk_hash( $new );
 				break;
 		}
 	}
 
+	foreach ( $pages as $group ) {
+		FLXK_Sections_Service::write( (string) $run['preset'], $group, $ctx, $run, $st );
+	}
+	if ( $profile_dirty || $options ) {
+		foreach ( $profile_dirty ? array_merge( array( 'flx_profile' ), array_keys( $options ) ) : array_keys( $options ) as $opt ) {
+			if ( false === get_option( $opt, false ) ) {
+				$run['fresh'][ $opt ] = true; // Kayıt hiç yoktu: geri alınca boş kalırsa silinir.
+			}
+		}
+		flxk_save_run( $run );
+	}
 	if ( $profile_dirty ) {
 		update_option( 'flx_profile', $profile );
 	}
@@ -781,12 +1307,20 @@ function flxk_execute_ops( array $ops, array $p, array &$ctx, array &$run, array
 		flxk_guard_option( $opt, is_array( $before ) ? $before : array(), $run['written'] );
 		do_action( 'flxk_option_written', $opt, get_option( $opt ) );
 	}
-	foreach ( $run['written'] as $t => $h ) {
+	foreach ( $ops as $op ) {
+		$t = $op['target'];
+		if ( ! empty( $op['page'] ) || isset( $op['part'] ) || ! isset( $run['written'][ $t ] ) || empty( $op['apply'] ) ) {
+			continue;
+		}
+		$h = $run['written'][ $t ];
 		if ( 0 === strpos( $t, 'option:' ) || 0 === strpos( $t, 'profile:' ) ) {
 			$h                    = flxk_target_hash( $t ); // Eklentinin sanitize sonrası kaydettiği hal.
 			$run['written'][ $t ] = $h;
 		}
-		$st['owned'][ $t ] = $h;
+		if ( isset( $st['owned'][ $t ] ) && ! isset( $run['owned'][ $t ] ) ) {
+			$run['owned'][ $t ] = $st['owned'][ $t ]; // Geri alınca önceki çalıştırmanın sahipliği döner.
+		}
+		$st['owned'][ $t ] = isset( $p['_site'][ substr( $t, 8 ) ] ) && 0 === strpos( $t, 'profile:' ) ? 'site' : $h; // Sitenin kendi bilgisi: ön ayar sonra ezmez.
 		flxk_release_owners( $t, $run['preset'] ?? '' ); // Son yazan sahip olur; diğer ön ayarda sahte "elle değiştirilmiş" çıkmaz.
 	}
 }
@@ -805,24 +1339,31 @@ function flxk_release_owners( $target, $except ) {
  * Ön ayarı ilk kez uygular: taban + o anki tüm migration'lar.
  *
  * @param string $mode apply | fill
+ * @param array  $more pages (sayfa seçimi), variant (başlangıç), site (sitenin kendi bilgileri: yol => değer),
+ *                     budget (saniye; dolunca kalan adımlar flxk_run_continue ile sürer), auto
  */
-function flxk_apply_preset( $id, $mode = 'apply', $force = array(), $only = null ) {
-	$p = flxk_get_preset( $id );
+function flxk_apply_preset( $id, $mode = 'apply', $force = array(), $only = null, array $more = array() ) {
+	$variant = (string) ( $more['variant'] ?? '' );
+	$p       = flxk_get_preset( $id, $variant );
 	if ( ! $p ) {
 		return new WP_Error( 'preset', __( 'Preset not found.', 'flx-setup' ) );
 	}
-	$st  = flxk_state( $id );
 	$res = flxk_execute(
 		$id,
-		flxk_base_of( $p ),
+		flxk_with_site_details( flxk_base_of( $p ), (array) ( $more['site'] ?? array() ) ),
 		array(
-			'mode'  => $mode,
-			'force' => $force,
-			'only'  => $only,
+			'mode'   => $mode,
+			'force'  => $force,
+			'only'   => $only,
+			'pages'  => (array) ( $more['pages'] ?? array() ),
+			'budget' => (float) ( $more['budget'] ?? 0 ),
+			'whole'  => true,
 		),
 		array(
-			'kind'  => 'base',
-			'title' => $p['name'],
+			'kind'    => 'base',
+			'title'   => $p['name'],
+			'variant' => (string) ( $p['variant'] ?? '' ),
+			'auto'    => ! empty( $more['auto'] ),
 		)
 	);
 	if ( is_wp_error( $res ) ) {
@@ -838,7 +1379,7 @@ function flxk_apply_preset( $id, $mode = 'apply', $force = array(), $only = null
 	}
 	// İlk kurulumda mevcut migration'lar tabanın parçası sayılır: sırayla uygulanır.
 	foreach ( (array) ( $p['migrations'] ?? array() ) as $m ) {
-		if ( empty( $m['id'] ) || isset( $st['migrations'][ $m['id'] ] ) ) {
+		if ( empty( $m['id'] ) || isset( $st['migrations'][ $m['id'] ] ) || flxk_unfinished() ) {
 			continue;
 		}
 		$need = flxk_inactive_plugins( (array) ( $m['requires'] ?? array() ) );
@@ -851,6 +1392,18 @@ function flxk_apply_preset( $id, $mode = 'apply', $force = array(), $only = null
 	}
 	flxk_save_state( $id, flxk_state( $id ) + $st );
 	return $res;
+}
+
+/**
+ * Sitenin kendi bilgileri (ad, telefon, sosyal hesaplar…) ön ayarın profilinin yerine geçer: yol => değer.
+ * Motor bunları kullanıcının sayar; ön ayar güncellemeleri ezmez.
+ */
+function flxk_with_site_details( array $p, array $site ) {
+	foreach ( $site as $path => $value ) {
+		$p['profile']                  = flxk_path_set( (array) ( $p['profile'] ?? array() ), (string) $path, $value );
+		$p['_site'][ (string) $path ] = true;
+	}
+	return $p;
 }
 
 function flxk_migration( $id, $mig_id ) {
@@ -887,6 +1440,11 @@ function flxk_apply_migration( $id, $mig_id, array $opts = array() ) {
 	if ( ! $m ) {
 		return new WP_Error( 'migration', __( 'Migration not found.', 'flx-setup' ) );
 	}
+	$need = flxk_unmet( (array) ( $m['requires'] ?? array() ) );
+	if ( $need ) {
+		/* translators: %s: plugin and theme names with the version needed, separated by commas */
+		return new WP_Error( 'requirements', sprintf( __( 'This update needs the following, active and up to date: %s. Update them in FluxWP Panel › Packages, then try again.', 'flx-setup' ), implode( ', ', $need ) ) );
+	}
 	return flxk_execute(
 		$id,
 		$m,
@@ -895,6 +1453,7 @@ function flxk_apply_migration( $id, $mig_id, array $opts = array() ) {
 			'kind'      => 'migration',
 			'title'     => (string) ( $m['title'] ?? $mig_id ),
 			'migration' => $mig_id,
+			'auto'      => ! empty( $opts['auto'] ),
 		)
 	);
 }
@@ -926,6 +1485,39 @@ function flxk_inactive_plugins( array $req ) {
 		$slug = preg_replace( '/[<>=].*$/', '', (string) $r );
 		if ( '' !== $slug && empty( $active[ $slug ] ) ) {
 			$out[] = $slug;
+		}
+	}
+	return $out;
+}
+
+/**
+ * Bir migration'ın "requires" listesinden karşılanmayanlar, okunur adla: etkin olmayan ya da istenen sürümden eski
+ * eklentiler ("plugins": ["flx-blocks>=0.6.0"]) ve tema ("theme": "fluxwp>=0.11.0"). Yalnız ">=" sürüm eki bilinir.
+ *
+ * @return string[] ör. array( 'Flux Blocks 0.6.0' )
+ */
+function flxk_unmet( array $req ) {
+	$active = array();
+	foreach ( (array) get_option( 'active_plugins', array() ) as $file ) {
+		$active[ dirname( $file ) ] = WP_PLUGIN_DIR . '/' . $file;
+	}
+	$out = array();
+	foreach ( (array) ( $req['plugins'] ?? array() ) as $need ) {
+		list( $slug, $min ) = array_map( 'trim', explode( '>=', (string) $need, 2 ) ) + array( 1 => '' );
+		if ( '' === $slug ) {
+			continue;
+		}
+		$path = $active[ $slug ] ?? '';
+		$data = '' !== $path && is_readable( $path ) ? get_file_data( $path, array( 'name' => 'Plugin Name', 'version' => 'Version' ) ) : array();
+		if ( ! $data || ( '' !== $min && version_compare( $data['version'], $min, '<' ) ) ) {
+			$out[] = trim( ( ! empty( $data['name'] ) ? $data['name'] : $slug ) . ' ' . $min );
+		}
+	}
+	list( $slug, $min ) = array_map( 'trim', explode( '>=', (string) ( $req['theme'] ?? '' ), 2 ) ) + array( 1 => '' );
+	if ( '' !== $slug ) {
+		$theme = wp_get_theme( get_template() );
+		if ( get_template() !== $slug || ( '' !== $min && version_compare( (string) $theme->get( 'Version' ), $min, '<' ) ) ) {
+			$out[] = trim( ( get_template() === $slug ? (string) $theme->get( 'Name' ) : $slug ) . ' ' . $min );
 		}
 	}
 	return $out;
@@ -982,7 +1574,7 @@ function flxk_install_plugins( array $slugs ) {
  */
 add_action( 'admin_init', 'flxk_auto_migrations' );
 function flxk_auto_migrations() {
-	if ( wp_doing_ajax() || ! current_user_can( flxk_cap() ) ) {
+	if ( wp_doing_ajax() || ! current_user_can( flxk_cap() ) || flxk_unfinished() ) {
 		return;
 	}
 	foreach ( array_keys( flxk_state() ) as $id ) {
@@ -999,7 +1591,7 @@ function flxk_auto_migrations() {
 				}
 				continue;
 			}
-			flxk_apply_migration( $id, $m['id'] );
+			flxk_apply_migration( $id, $m['id'], array( 'auto' => true ) );
 		}
 	}
 }
@@ -1050,15 +1642,7 @@ function flxk_guard_option( $opt, array $before, array $written ) {
 	if ( flxk_hash( $fixed ) === flxk_hash( $after ) ) {
 		return;
 	}
-	// Ham yazım: düzeltmeyi eklentinin sanitize'ı yeniden bozmasın.
-	global $wp_filter;
-	$hook  = 'sanitize_option_' . $opt;
-	$saved = $wp_filter[ $hook ] ?? null;
-	unset( $wp_filter[ $hook ] );
-	update_option( $opt, $fixed );
-	if ( null !== $saved ) {
-		$wp_filter[ $hook ] = $saved; // phpcs:ignore WordPress.WP.GlobalVariablesOverride
-	}
+	flxk_update_option_raw( $opt, $fixed ); // Düzeltmeyi eklentinin sanitize'ı yeniden bozmasın.
 }
 
 /* ---------- Ön ayar güncellenince eşitle ---------- */
@@ -1093,7 +1677,11 @@ function flxk_sync_preset( $id, $force = false ) {
 		flxk_save_state( $id, $st );
 	}
 	$part = flxk_settings_part( $p );
-	$opts = array( 'mode' => (string) ( $st['mode'] ?? 'apply' ) );
+	$opts = array(
+		'mode'  => (string) ( $st['mode'] ?? 'apply' ),
+		'slugs' => flxk_context( $p, '', array() )['slugs'], // Yalnız ayarlar yazılır; sayfalara giden göndermeler yine çözülür.
+		'own'   => flxk_own_pages( $p ),
+	);
 	$plan = flxk_plan( $id, $part, $opts );
 	$todo = array_filter(
 		$plan['ops'],
@@ -1114,6 +1702,7 @@ function flxk_sync_preset( $id, $force = false ) {
 			'kind'  => 'sync',
 			/* translators: %s: ön ayar sürümü */
 			'title' => sprintf( __( 'Settings synced (%s)', 'flx-setup' ), $ver ),
+			'auto'  => true,
 		)
 	);
 }
@@ -1121,7 +1710,7 @@ function flxk_sync_preset( $id, $force = false ) {
 /** Eklenti güncellemesinden sonra: ayarları eşitle, sonra "auto" migration'lar (aşağıda) çalışır. */
 add_action( 'admin_init', 'flxk_sync_presets', 9 );
 function flxk_sync_presets() {
-	if ( wp_doing_ajax() || ! current_user_can( flxk_cap() ) || ! apply_filters( 'flxk_auto_sync', true ) ) {
+	if ( wp_doing_ajax() || ! current_user_can( flxk_cap() ) || flxk_unfinished() || ! apply_filters( 'flxk_auto_sync', true ) ) {
 		return;
 	}
 	foreach ( array_keys( flxk_state() ) as $id ) {
@@ -1137,7 +1726,8 @@ function flxk_run( $run_id ) {
 }
 
 /**
- * Bir run'ı geri alır. Sonradan elle değiştirilen hedeflere dokunmaz. Oluşturulan içerik pasife alınır.
+ * Bir run'ı geri alır. Sonradan elle değiştirilen hedeflere dokunmaz. Oluşturulan sayfa, yazı ve menü çöp kutusuna
+ * gider. Yarıda kalmış çalıştırma da böyle geri alınır; bu işlem yarıda kalırsa yeniden çağrılınca sürer.
  *
  * @return array|WP_Error geri yüklenen/atlanan sayıları
  */
@@ -1146,6 +1736,9 @@ function flxk_revert_run( $run_id ) {
 	if ( ! $run ) {
 		return new WP_Error( 'run', __( 'Record not found.', 'flx-setup' ) );
 	}
+	if ( ! flxk_lock() ) {
+		return new WP_Error( 'busy', __( 'Another change is being applied right now. Try again in a few minutes.', 'flx-setup' ) );
+	}
 	$pid      = $run['preset'];
 	$st       = flxk_state( $pid );
 	$restored = 0;
@@ -1153,9 +1746,16 @@ function flxk_revert_run( $run_id ) {
 	$profile  = flxk_profile_all();
 	$pdirty   = false;
 	$options  = array();
+	$release  = static function ( $t ) use ( &$st, $run ) {
+		if ( isset( $run['owned'][ $t ] ) ) {
+			$st['owned'][ $t ] = $run['owned'][ $t ]; // Değeri önceki çalıştırma yazmıştı.
+		} else {
+			unset( $st['owned'][ $t ] );
+		}
+	};
 	foreach ( $run['backup'] as $t => $old ) {
 		$cur_hash = flxk_target_hash( $t );
-		if ( isset( $run['written'][ $t ] ) && $cur_hash !== $run['written'][ $t ] ) {
+		if ( isset( $run['written'][ $t ] ) && $cur_hash !== $run['written'][ $t ] && 0 !== strpos( $t, 'media:' ) ) {
 			$skipped[] = $t; // Sonradan değişmiş.
 			continue;
 		}
@@ -1177,44 +1777,79 @@ function flxk_revert_run( $run_id ) {
 			$options[ $opt ] = flxk_path_set( $options[ $opt ], $path, $old, FLXK_ABSENT === $old );
 		} elseif ( 0 === strpos( $t, 'media:' ) && is_array( $old ) ) {
 			flxk_media_restore( $old );
-		} elseif ( 0 === strpos( $t, 'content:' ) && is_array( $old ) && ! empty( $old['data'] ) ) {
+		} elseif ( 0 === strpos( $t, 'content:' ) && is_array( $old ) && isset( $old['data'] ) ) {
 			list( , $type ) = explode( ':', $t, 3 );
 			$T             = flxk_importers()[ $type ] ?? null;
-			if ( $T ) {
+			if ( ! empty( $old['snap'] ) ) { // Satır olduğu gibi döner: tarih ve revizyonlar dahil.
+				FLXK_Sections_Service::put_back( (int) $old['id'], $old['snap'] );
+				foreach ( (array) ( $old['revs'] ?? array() ) as $rev ) {
+					if ( 'revision' === get_post_type( (int) $rev ) ) {
+						wp_delete_post_revision( (int) $rev );
+					}
+				}
+				if ( 'styles' === $type && class_exists( 'WP_Theme_JSON_Resolver' ) ) {
+					WP_Theme_JSON_Resolver::clean_cached_data();
+				}
+			} elseif ( $T && $old['data'] ) {
 				call_user_func( $T['save'], flxk_content_restore_item( $type, $t, $old['data'] ), (int) $old['id'] );
 			}
 		}
-		unset( $st['owned'][ $t ] );
+		$release( $t );
 		++$restored;
 	}
 	if ( $pdirty ) {
-		update_option( 'flx_profile', $profile );
+		if ( ! $profile && ! empty( $run['fresh']['flx_profile'] ) ) {
+			delete_option( 'flx_profile' );
+		} else {
+			update_option( 'flx_profile', $profile );
+		}
 	}
 	foreach ( $options as $opt => $val ) {
-		update_option( $opt, $val );
+		if ( ! $val && ! empty( $run['fresh'][ $opt ] ) ) {
+			delete_option( $opt );
+			continue;
+		}
+		flxk_update_option_raw( $opt, $val );
 	}
 	foreach ( $run['created'] as $ck => $id ) {
 		list( $type, $key ) = explode( ':', $ck, 2 );
 		if ( 'media' === $type ) {
-			unset( $st['owned'][ 'media:' . $key ] );
+			$release( 'media:' . $key );
 			continue; // Medya kütüphanede kalır.
 		}
 		$T = flxk_importers()[ $type ] ?? null;
-		if ( $T && ! empty( $T['disable'] ) ) {
+		if ( in_array( $type, array( 'page', 'post', 'navigation', 'product' ), true ) ) {
+			wp_trash_post( (int) $id );
+		} elseif ( $T && ! empty( $T['disable'] ) ) {
 			call_user_func( $T['disable'], (int) $id );
 		}
-		unset( $st['owned'][ 'content:' . $type . ':' . $key ] );
+		$release( 'content:' . $type . ':' . $key );
 		++$restored;
+	}
+	foreach ( (array) ( $run['pages'] ?? array() ) as $t => $entry ) {
+		$r         = FLXK_Sections_Service::undo( (string) $pid, (string) $t, (array) $entry );
+		$restored += $r['restored'];
+		$skipped   = array_merge( $skipped, $r['skipped'] );
+		$release( $t );
+		if ( ! empty( $entry['record'] ) ) {
+			$st['owned'][ $t ] = flxk_target_hash( $t );
+		}
 	}
 	$st['runs'] = array_values( array_diff( (array) ( $st['runs'] ?? array() ), array( $run_id ) ) );
 	if ( ! empty( $run['mig'] ) ) {
 		unset( $st['migrations'][ $run['mig'] ] );
 	}
+	if ( ! $st['runs'] && empty( $st['migrations'] ) && FLXK_SITE !== $pid ) {
+		$st = null; // Uygulanmış hiçbir şey kalmadı: ön ayar yeniden "uygulanmadı" görünür.
+		delete_option( 'flxk_pages_' . $pid );
+	}
 	flxk_save_state( $pid, $st );
 	delete_option( 'flxk_run_' . $run_id );
+	flxk_mark_unfinished( $run, true );
+	flxk_unlock();
 	$res = array(
 		'restored' => $restored,
-		'skipped'  => $skipped,
+		'skipped'  => array_values( array_unique( $skipped ) ),
 	);
 	flxk_log(
 		array(
@@ -1224,12 +1859,24 @@ function flxk_revert_run( $run_id ) {
 			'run'    => $run_id,
 			'counts' => array(
 				'restored' => $restored,
-				'manual'   => count( $skipped ),
+				'manual'   => count( $res['skipped'] ),
 			),
 		)
 	);
 	do_action( 'litespeed_purge_all' );
 	return $res;
+}
+
+/** Option'ı eklentinin sanitize'ından geçirmeden yazar: geri almada eski değer birebir dönsün. */
+function flxk_update_option_raw( $opt, $value ) {
+	global $wp_filter;
+	$hook  = 'sanitize_option_' . $opt;
+	$saved = $wp_filter[ $hook ] ?? null;
+	unset( $wp_filter[ $hook ] );
+	update_option( $opt, $value );
+	if ( null !== $saved ) {
+		$wp_filter[ $hook ] = $saved; // phpcs:ignore WordPress.WP.GlobalVariablesOverride
+	}
 }
 
 /** İçerik geri yüklemesi için okunan veriyi importer'ın beklediği öğeye çevirir. */
@@ -1249,6 +1896,12 @@ function flxk_content_restore_item( $type, $target, array $data ) {
 	return $item + $data;
 }
 
+/** Çekirdek option: sayı metne çevrilir. WordPress yazdığı istekte sayı, sonraki istekte metin döndürür. */
+function flxk_option_value( $name, $absent = false ) {
+	$v = get_option( $name, $absent );
+	return is_int( $v ) || is_float( $v ) ? (string) $v : $v;
+}
+
 /** Hedefin sitedeki güncel değerinin hash'i (elle değişiklik tespiti). */
 function flxk_target_hash( $t ) {
 	if ( 0 === strpos( $t, 'profile:' ) ) {
@@ -1256,7 +1909,7 @@ function flxk_target_hash( $t ) {
 		return flxk_hash( $v );
 	}
 	if ( 0 === strpos( $t, 'wp:' ) ) {
-		$v = get_option( substr( $t, 3 ), FLXK_ABSENT );
+		$v = flxk_option_value( substr( $t, 3 ), FLXK_ABSENT );
 		return flxk_hash( false === $v ? FLXK_ABSENT : $v );
 	}
 	if ( 0 === strpos( $t, 'option:' ) ) {
@@ -1293,6 +1946,7 @@ function flxk_remove_preset( $id ) {
 		}
 	}
 	flxk_save_state( $id, null );
+	delete_option( 'flxk_pages_' . $id );
 	flxk_log(
 		array(
 			'preset' => $id,

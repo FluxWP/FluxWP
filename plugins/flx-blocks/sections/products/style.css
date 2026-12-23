@@ -1,0 +1,16 @@
+.flx-products{padding:0;list-style:none}
+.flx-products li{position:relative;display:flex;flex-direction:column}
+.flx-products .flx-media{display:grid;place-items:center;color:var(--s-muted);font-size:2rem}
+.flx-s .flx-products__name{margin-block-start:1rem;font-size:1.0625rem;line-height:1.4}
+.flx-s .flx-products__name a{color:inherit;text-decoration:none}
+.flx-products li:hover .flx-products__name a{text-decoration:underline;text-decoration-thickness:2px}
+.flx-products__price{margin-block-start:.3rem;color:var(--s-fg);font-weight:700;font-variant-numeric:tabular-nums}
+.flx-products__price del{color:var(--s-muted);font-weight:400;opacity:1}
+.flx-products__price ins{background:none;color:inherit;text-decoration:none}
+.flx-products__badge{position:absolute;inset-block-start:.75rem;inset-inline-start:.75rem;padding:.3em .8em;border-radius:var(--wp--custom--radius--pill,999px);background:var(--s-accent);color:var(--s-accent-fg);font-size:.875rem;font-weight:700;line-height:1.4}
+.flx-products__all{justify-content:center}
+.flx-products__view{margin-inline:calc(-1*var(--_x));padding:6px var(--_x) 1rem;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding-inline:var(--_x)}
+.flx-look-row .flx-products{display:flex;gap:var(--s-gap)}
+.flx-look-row .flx-products li{flex:0 0 min(70vw,17.5rem);scroll-snap-align:start}
+@media (max-width:599px){.flx-look-grid .flx-products{--_c:2;gap:1.75rem 1rem}}
+@media (max-width:359px){.flx-look-grid .flx-products{--_c:1}}

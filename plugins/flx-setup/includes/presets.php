@@ -18,19 +18,35 @@ function flxk_preset_activated( $id ) {
 	update_option( 'flxk_install_queue', array_values( array_unique( $q ) ), false );
 }
 
-/** Boş site: yalnız WordPress'in örnek sayfaları var, ön ayar uygulanmamış. */
+/** Boş site: yalnız WordPress'in örnek içeriği ve WooCommerce'in kendi sayfaları var, ön ayar uygulanmamış. */
 function flxk_site_is_fresh() {
 	if ( flxk_state() ) {
 		return false;
 	}
-	$n = (int) wp_count_posts( 'page' )->publish + (int) wp_count_posts( 'post' )->publish;
-	return $n <= 3;
+	$shop = array();
+	foreach ( array( 'shop', 'cart', 'checkout', 'myaccount', 'refund_returns' ) as $name ) {
+		$shop[] = (int) get_option( 'woocommerce_' . $name . '_page_id' );
+	}
+	foreach ( get_posts(
+		array(
+			'post_type'      => array( 'page', 'post' ),
+			'post_status'    => 'publish',
+			'posts_per_page' => 20,
+			'no_found_rows'  => true,
+		)
+	) as $p ) {
+		$sample = 1 === $p->ID || ( 2 === $p->ID && false !== strpos( $p->post_content, '/wp-admin/' ) );
+		if ( ! $sample && ! in_array( $p->ID, $shop, true ) ) {
+			return false;
+		}
+	}
+	return true;
 }
 
 add_action( 'admin_init', 'flxk_process_install_queue', 5 );
 function flxk_process_install_queue() {
 	$q = (array) get_option( 'flxk_install_queue', array() );
-	if ( ! $q || ! current_user_can( flxk_cap() ) || wp_doing_ajax() ) {
+	if ( ! $q || ! current_user_can( flxk_cap() ) || wp_doing_ajax() || flxk_unfinished() ) {
 		return;
 	}
 	$fresh = flxk_site_is_fresh();
@@ -44,7 +60,7 @@ function flxk_process_install_queue() {
 			continue;
 		}
 		if ( $fresh ) {
-			flxk_apply_preset( $id, 'apply' );
+			flxk_apply_preset( $id, 'apply', array(), null, array( 'auto' => true ) );
 		} else {
 			$left[] = $id;
 		}
@@ -87,8 +103,15 @@ function flxk_requirements_missing( array $p ) {
 	return $miss;
 }
 
-function flxk_status_label( $s ) {
-	$l = array(
+/** What an operation will do; $done: what it did (history). */
+function flxk_status_label( $s, $done = false ) {
+	$l = $done ? array(
+		'add'    => __( 'Added', 'flx-setup' ),
+		'change' => __( 'Changed', 'flx-setup' ),
+		'same'   => __( 'Same', 'flx-setup' ),
+		'keep'   => __( 'Already filled, kept', 'flx-setup' ),
+		'manual' => __( 'Changed by hand, kept', 'flx-setup' ),
+	) : array(
 		'add'    => __( 'Will be added', 'flx-setup' ),
 		'change' => __( 'Will change', 'flx-setup' ),
 		'same'   => __( 'Same', 'flx-setup' ),

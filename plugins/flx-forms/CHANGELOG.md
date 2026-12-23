@@ -1,5 +1,9 @@
 # Değişiklikler
 
+## 2.14.3
+
+- Telefon alanında başta seçili ülke `flxf_phone_country` filtresiyle verilebilir (`tr`, `lv` gibi); verilmezse bugünkü gibi ziyaretçi seçer.
+
 ## 2.14.2
 
 - Form listesi, form oluşturucu, yanıtlar, otomasyonlar ve ödemeler sayfa yenilenmeden açılır; form oluşturucunun dosyaları yalnız o sayfada, gerektiğinde gelir.

@@ -9,7 +9,7 @@
     "format": { "const": "flx-preset/1" },
     "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_-]{1,40}$" },
     "name": { "type": "string" },
-    "version": { "type": "integer", "minimum": 1 },
+    "version": { "type": ["integer", "string"], "description": "Değişince ayarlar eşitlenir, sayfaların yenilikleri panelde gösterilir. \"1.2.0\" ya da 3." },
     "description": { "type": "string" },
     "license": { "type": "string" },
     "requires": {
@@ -66,6 +66,8 @@
           "key": { "type": "string" },
           "title": { "type": "string" },
           "slug": { "type": "string" },
+          "purpose": { "enum": ["home", "about", "contact", "donate", "privacy", "cookies", "shop", "blog"], "description": "Sayfanın işi. Sitede aynı işi gören sayfa bulunur ve panelde onun için ne yapılacağı sorulur." },
+          "sections": { "type": "array", "maxItems": 60, "items": { "$ref": "#/$defs/section" }, "description": "page ve post: sayfa bölümleri (Flux Blocks). body ile birlikte kullanılmaz." },
           "body": { "$ref": "#/$defs/body" },
           "status": { "type": "string" },
           "template": { "type": "string" },
@@ -74,6 +76,29 @@
           "items": { "type": "array", "description": "navigation: [{ label, url | page: \"@page:key\", children }]" }
         },
         "additionalProperties": true
+      }
+    },
+    "variants": {
+      "type": "object",
+      "minProperties": 1,
+      "description": "Başlangıçlar: aynı ön ayarın farklı kurum türleri için halleri. Seçilen, üstteki alanlarla derin birleşir; aynı type + key içerik onunkiyle değişir.",
+      "propertyNames": { "pattern": "^[a-z0-9][a-z0-9_-]{0,40}$" },
+      "additionalProperties": {
+        "type": "object",
+        "required": ["name"],
+        "properties": {
+          "name": { "type": "string" },
+          "description": { "type": "string" },
+          "when": { "type": ["string", "array"], "items": { "type": "string" }, "description": "Bu eklenti (slug ya da slug listesi) etkinse ilk seçili gelen başlangıç." },
+          "default": { "type": "boolean", "description": "Ön ayar, başlangıçları yokken uygulanmışsa bu sayılır." },
+          "requires": { "$ref": "#/properties/requires" },
+          "profile": { "$ref": "#/properties/profile" },
+          "wp": { "$ref": "#/properties/wp" },
+          "settings": { "$ref": "#/properties/settings" },
+          "theme": { "$ref": "#/properties/theme" },
+          "content": { "oneOf": [ { "$ref": "#/properties/content" }, { "$ref": "#/$defs/file" } ] },
+          "media": { "$ref": "#/properties/media" }
+        }
       }
     },
     "media": {
@@ -108,6 +133,24 @@
     }
   },
   "$defs": {
+    "file": { "type": "object", "properties": { "$file": { "type": "string" } }, "required": ["$file"] },
+    "section": {
+      "type": "object",
+      "required": ["key"],
+      "additionalProperties": false,
+      "description": "Türler, alanları, görünüm ve zeminleri: docs/flx-blocks/SECTIONS.md ya da flxbk_section_types aracı.",
+      "properties": {
+        "key": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_-]{0,57}$", "description": "Sayfada bir kez. Hedef: content:page:<sayfa>#<key>. Yayınlandıktan sonra değişmez." },
+        "type": { "type": "string", "description": "Yeni bölümde zorunlu. Var olan bölümün yaması tür yazmaz." },
+        "look": { "type": "string" },
+        "tone": { "type": "string" },
+        "pad": { "enum": ["none", "s", "m", "l"] },
+        "hide": { "enum": ["", "mobile", "desktop"] },
+        "anchor": { "type": "string" },
+        "data": { "type": "object", "description": "Alan => değer. Yer tutucular ve @page: / @media: burada da çalışır. Yamada null alanı siler." },
+        "remove": { "type": "boolean", "description": "Yalnız yama ve migration: bölümü kaldırır." }
+      }
+    },
     "node": {
       "oneOf": [
         { "type": "string", "description": "markup parçası" },

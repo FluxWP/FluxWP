@@ -1,5 +1,9 @@
 # Değişiklikler
 
+## 2.70.1
+
+- Koyu temada bağış formundaki tür adları, tutarlar ve seçili dönem okunur (temanın koyu bağlantı rengi).
+
 ## 2.70.0
 
 - Bağış, bağışçı, tür ve ayar sayfaları medya kütüphanesini ve telefon alanını beklemeden, sayfa yenilenmeden açılır.

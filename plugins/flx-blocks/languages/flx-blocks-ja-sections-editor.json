@@ -1,0 +1,273 @@
+{
+  "domain": "messages",
+  "locale_data": {
+    "messages": {
+      "": {
+        "domain": "messages",
+        "lang": "ja",
+        "plural-forms": "nplurals=1; plural=0;"
+      },
+      "This field is required.": [
+        "このフィールドは必須です。"
+      ],
+      "Link": [
+        "リンク"
+      ],
+      "What to list": [
+        "一覧にするもの"
+      ],
+      "Try again": [
+        "もう一度試す"
+      ],
+      "The sections could not be loaded.": [
+        "セクションを読み込めませんでした。"
+      ],
+      "Sections": [
+        "セクション"
+      ],
+      "Ready pages": [
+        "完成ページ"
+      ],
+      "Find a section": [
+        "セクションを探す"
+      ],
+      "No section with these words.": [
+        "この言葉のセクションはありません。"
+      ],
+      "Start with a ready page": [
+        "完成ページから始める"
+      ],
+      "Add a section": [
+        "セクションを追加"
+      ],
+      "Tone": [
+        "色調"
+      ],
+      "Content": [
+        "コンテンツ"
+      ],
+      "Look": [
+        "見た目"
+      ],
+      "Something is missing or too long": [
+        "足りない項目か、長すぎる項目があります"
+      ],
+      "Space above and below": [
+        "上下の余白"
+      ],
+      "None": [
+        "なし"
+      ],
+      "Small": [
+        "小"
+      ],
+      "Normal": [
+        "標準"
+      ],
+      "Large": [
+        "大"
+      ],
+      "Shown on": [
+        "表示する画面"
+      ],
+      "All screens": [
+        "すべての画面"
+      ],
+      "Only large screens": [
+        "大きな画面のみ"
+      ],
+      "Only phones": [
+        "スマートフォンのみ"
+      ],
+      "The preview could not be drawn. Your text is safe.": [
+        "プレビューを表示できませんでした。テキストは無事です。"
+      ],
+      "Nothing to show yet: fill in the fields on the right. Visitors see nothing here.": [
+        "まだ表示するものがありません。右の項目を入力してください。訪問者にはここは何も見えません。"
+      ],
+      "Duplicate section": [
+        "セクションを複製"
+      ],
+      "Delete section": [
+        "セクションを削除"
+      ],
+      "The preview is not up to date. Your text is safe.": [
+        "プレビューは最新ではありません。テキストは無事です。"
+      ],
+      "Page section": [
+        "ページセクション"
+      ],
+      "Pick what this part of the page should be, or start with a ready page.": [
+        "ページのこの部分を何にするか選ぶか、完成ページから始めてください。"
+      ],
+      "Section “%s” is not available": [
+        "セクション「%s」は使えません"
+      ],
+      "The theme or plugin that draws it is off. What was written is kept and comes back with it; visitors see nothing here.": [
+        "これを表示するテーマまたはプラグインが無効です。書いた内容は保管され、有効にすると戻ります。訪問者にはここは何も見えません。"
+      ],
+      "The sections could not be loaded. Your text is safe; reload the page to try again.": [
+        "セクションを読み込めませんでした。テキストは無事です。ページを再読み込みしてもう一度お試しください。"
+      ],
+      "Choose…": [
+        "選択…"
+      ],
+      "How many": [
+        "件数"
+      ],
+      "Order": [
+        "並び順"
+      ],
+      "Newest first": [
+        "新しい順"
+      ],
+      "Oldest first": [
+        "古い順"
+      ],
+      "By title": [
+        "タイトル順"
+      ],
+      "By page order": [
+        "ページ順"
+      ],
+      "Only these categories": [
+        "これらのカテゴリーのみ"
+      ],
+      "Flux Donate has no donation types yet.": [
+        "Flux Donate にはまだ寄付の種類がありません。"
+      ],
+      "There are no forms yet. Make one in Flux Forms.": [
+        "フォームはまだありません。Flux Forms で作成してください。"
+      ],
+      "none": [
+        "なし"
+      ],
+      "Choose an icon": [
+        "アイコンを選ぶ"
+      ],
+      "Remove the icon": [
+        "アイコンを外す"
+      ],
+      "Find an icon": [
+        "アイコンを探す"
+      ],
+      "No icon with this name.": [
+        "この名前のアイコンはありません。"
+      ],
+      "This page is not there any more, or is not public.": [
+        "このページはもう存在しないか、公開されていません。"
+      ],
+      "choose a page or address": [
+        "ページまたはアドレスを選ぶ"
+      ],
+      "Choose a page or address": [
+        "ページまたはアドレスを選ぶ"
+      ],
+      "Remove the link": [
+        "リンクを外す"
+      ],
+      "Words of the link": [
+        "リンクの文字"
+      ],
+      "Open in a new tab": [
+        "新しいタブで開く"
+      ],
+      "%1$s moved to place %2$d.": [
+        "%1$sを %2$d 番目に移動しました。"
+      ],
+      "%s deleted.": [
+        "%sを削除しました。"
+      ],
+      "Actions for %s": [
+        "%s の操作"
+      ],
+      "Move up": [
+        "上へ移動"
+      ],
+      "Move down": [
+        "下へ移動"
+      ],
+      "Duplicate": [
+        "複製"
+      ],
+      "Delete": [
+        "削除"
+      ],
+      "At most %d": [
+        "最大 %d"
+      ],
+      "Add: %s": [
+        "追加：%s"
+      ],
+      "You are not allowed to use the media library.": [
+        "メディアライブラリを使う権限がありません。"
+      ],
+      "Choose a picture": [
+        "画像を選ぶ"
+      ],
+      "Point that stays visible": [
+        "常に見える点"
+      ],
+      "Replace": [
+        "置き換え"
+      ],
+      "Crop point": [
+        "切り抜きの中心"
+      ],
+      "Remove": [
+        "外す"
+      ],
+      "What the picture shows": [
+        "画像の内容"
+      ],
+      "For people who cannot see it, and for search engines.": [
+        "画像を見られない人と検索エンジンのために。"
+      ],
+      "Only decoration": [
+        "装飾のみ"
+      ],
+      "YouTube or Vimeo address": [
+        "YouTube または Vimeo のアドレス"
+      ],
+      "Only YouTube and Vimeo addresses work here.": [
+        "ここで使えるのは YouTube と Vimeo のアドレスだけです。"
+      ],
+      "Or choose a file": [
+        "またはファイルを選ぶ"
+      ],
+      "Page sections": [
+        "ページセクション"
+      ],
+      "Build the page from ready designed sections; you only fill in words and pictures.": [
+        "デザイン済みのセクションでページを組み立てます。入れるのは言葉と画像だけです。"
+      ],
+      "Ready page": [
+        "完成ページ"
+      ],
+      "Formatting": [
+        "書式"
+      ],
+      "Bold": [
+        "太字"
+      ],
+      "Italic": [
+        "斜体"
+      ],
+      "%d characters too long: the end will be cut off.": [
+        "%d 文字超過：末尾が切り取られます。"
+      ],
+      "block title\u0004Page section": [
+        "ページセクション"
+      ],
+      "block description\u0004A ready designed part of a page: pick a type, fill in the words and pictures.": [
+        "デザイン済みのページの一部。種類を選び、言葉と画像を入れます。"
+      ],
+      "block keyword\u0004section": [
+        "セクション"
+      ],
+      "block keyword\u0004page": [
+        "ページ"
+      ]
+    }
+  }
+}

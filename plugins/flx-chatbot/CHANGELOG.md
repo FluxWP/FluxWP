@@ -1,5 +1,9 @@
 # Flux AI Chatbot
 
+## 0.7.8
+
+- Sohbet botu Flux Blocks sayfa bölümlerindeki yazıları da okur; bölümlerle kurulan sayfalar bilgi kaynağı olarak eksik kalmaz.
+
 ## 0.7.7
 
 - Ayarlar ekranı medya kütüphanesini beklemeden, sayfa yenilenmeden açılır.

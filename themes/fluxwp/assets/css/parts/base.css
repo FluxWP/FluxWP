@@ -1,0 +1,508 @@
+/*! part: base
+ * Reset, type, buttons, helpers, header, menu, footer
+ * always
+ */
+:root{
+  --flx-i-leaf:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 19c0-9 6-14 15-14 0 9-5 15-14 15z'/%3E%3Cpath d='M5 19l8-8'/%3E%3C/svg%3E");
+  --flx-i-sprout:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 21v-9'/%3E%3Cpath d='M12 12C7 12 5 9 5 5c5 0 7 3 7 7z'/%3E%3Cpath d='M12 10c4 0 7-2 7-6-4 0-7 2-7 6z'/%3E%3C/svg%3E");
+  --flx-i-heart:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 20s-7.5-4.6-7.5-10.2A4.2 4.2 0 0 1 12 7.3a4.2 4.2 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z'/%3E%3C/svg%3E");
+  --flx-i-arrow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E");
+  --flx-i-chev-r:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 5l7 7-7 7'/%3E%3C/svg%3E");
+  --flx-i-menu:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M4 7h16M4 12h11M4 17h16'/%3E%3C/svg%3E");
+  --flx-i-close:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E");
+  --flx-i-plus:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='M12 5v14M5 12h14'/%3E%3C/svg%3E");
+  --flx-i-minus:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='M5 12h14'/%3E%3C/svg%3E");
+}
+/* Local fonts with the measurements of Nunito and Nunito Sans: the text does not move when the real files arrive.
+   Only the letters those two have; others (arrows, Arabic …) come from the system font, as before. */
+@font-face{font-family:"Nunito Fallback";src:local("Arial Bold"),local("Arial-BoldMT"),local("Liberation Sans Bold"),local("Roboto Bold");font-weight:600 900;size-adjust:99.5%;ascent-override:101%;descent-override:35%;line-gap-override:0%;unicode-range:U+0-2BA,U+2BD-2FF,U+1E00-1EFF,U+2000-206F,U+20A0-20C0,U+2122,U+2191,U+2193,U+2212}
+@font-face{font-family:"Nunito Sans Fallback";src:local("Arial"),local("ArialMT"),local("Liberation Sans"),local("Roboto");font-weight:400 599;size-adjust:100.9%;ascent-override:100.1%;descent-override:34.7%;line-gap-override:0%;unicode-range:U+0-2BA,U+2BD-2FF,U+1E00-1EFF,U+2000-206F,U+20A0-20C0,U+2122,U+2191,U+2193,U+2212}
+@font-face{font-family:"Nunito Sans Fallback";src:local("Arial Bold"),local("Arial-BoldMT"),local("Liberation Sans Bold"),local("Roboto Bold");font-weight:600 700;size-adjust:97.6%;ascent-override:103.5%;descent-override:35.9%;line-gap-override:0%;unicode-range:U+0-2BA,U+2BD-2FF,U+1E00-1EFF,U+2000-206F,U+20A0-20C0,U+2122,U+2191,U+2193,U+2212}
+@keyframes flx-menu-in{from{opacity:0}to{opacity:1}}
+@keyframes flx-menu-card{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes flx-beat{0%,100%{transform:scale(1)}25%{transform:scale(1.25)}45%{transform:scale(.95)}60%{transform:scale(1.15)}}
+:root{--flx-decoration-pattern:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22120%22%20height%3D%22120%22%20viewBox%3D%220%200%20120%20120%22%3E%3Cg%20fill%3D%22white%22%3E%3Ccircle%20cx%3D%2215%22%20cy%3D%2215%22%20r%3D%221.6%22%2F%3E%3Ccircle%20cx%3D%2275%22%20cy%3D%2215%22%20r%3D%221.6%22%2F%3E%3Ccircle%20cx%3D%2215%22%20cy%3D%2275%22%20r%3D%221.6%22%2F%3E%3Ccircle%20cx%3D%2275%22%20cy%3D%2275%22%20r%3D%221.6%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E")}
+.flx-decoration--leaves{--flx-decoration-pattern:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120' fill='none' stroke='white' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 44c0-14 9-22 23-22 0 14-8 23-22 23z'/%3E%3Cpath d='M18 44l12-12'/%3E%3Cpath d='M86 104V90M86 90c-7 0-10-4-10-10 7 0 10 4 10 10zM86 87c6 0 10-3 10-9-6 0-10 3-10 9z'/%3E%3Ccircle cx='96' cy='26' r='2.2'/%3E%3Ccircle cx='34' cy='92' r='1.6'/%3E%3C/svg%3E")}
+.flx-decoration--none{--flx-decoration-pattern:none}
+
+/* ==========================================================================
+   Örnek Vakfı: tema stilleri
+   Renk/yazı tipi değerleri theme.json preset'lerinden gelir (var(--wp--preset--...)).
+   ========================================================================== */
+:root{
+  --flx-primary:var(--wp--preset--color--primary);
+  --flx-primary-dark:var(--wp--preset--color--primary-dark);
+  --flx-leaf:var(--wp--preset--color--leaf);
+  --flx-ink:var(--wp--preset--color--ink);
+  --flx-text:var(--wp--preset--color--text);
+  --flx-mint:var(--wp--preset--color--mint);
+  --flx-mint-soft:var(--wp--preset--color--mint-soft);
+  --flx-line:var(--wp--preset--color--line);
+  --flx-table-head:var(--wp--preset--color--table-head,#F1F2F4);
+  --flx-radius:var(--wp--custom--radius--card,16px);
+  --flx-radius-media:var(--wp--custom--radius--media,24px);
+  --flx-radius-control:var(--wp--custom--radius--control,12px);
+  --flx-pill:var(--wp--custom--radius--pill,999px);
+  --flx-shadow:var(--wp--custom--shadow--card,0 10px 30px color-mix(in srgb,var(--flx-shade) 8%,transparent));
+  --flx-surface:#fff;
+  --flx-surface-glass:rgba(255,255,255,.92);
+  /* Paletten türetilen tonlar. Ön ayar ya da stil, theme.json settings.custom.color / custom.dark ile sabitleyebilir. */
+  --flx-brand:var(--wp--preset--color--primary);
+  --flx-shade:var(--wp--preset--color--ink);
+  --flx-deep:var(--wp--custom--color--deep,color-mix(in srgb,var(--wp--preset--color--ink) 55%,#000));
+  --flx-band-mid:var(--wp--custom--color--band-mid,color-mix(in srgb,var(--wp--preset--color--primary-dark) 78%,#000));
+  --flx-band-end:var(--wp--custom--color--band-end,color-mix(in srgb,var(--wp--preset--color--primary-dark) 58%,#000));
+  --flx-media:var(--wp--custom--color--media,color-mix(in srgb,var(--wp--preset--color--ink) 40%,#000));
+  --flx-tint:var(--wp--custom--color--tint,color-mix(in srgb,var(--wp--preset--color--primary) 25%,#fff));
+  --flx-menu-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='4' fill='%231F2937'/%3E%3C/svg%3E");
+  /* Koyu mod */
+  --flx-d-table-head:var(--wp--custom--dark--table-head,color-mix(in srgb,var(--flx-d-ink) 8%,var(--flx-d-surface)));
+  --flx-d-bg:var(--wp--custom--dark--bg,color-mix(in srgb,var(--wp--preset--color--ink) 38%,#000));
+  --flx-d-surface:var(--wp--custom--dark--surface,color-mix(in srgb,var(--wp--preset--color--ink) 55%,#000));
+  --flx-d-ink:var(--wp--custom--dark--ink,color-mix(in srgb,var(--wp--preset--color--primary) 8%,#fff));
+  --flx-d-text:var(--wp--custom--dark--text,color-mix(in srgb,var(--wp--preset--color--primary) 18%,#b4b8c4));
+  --flx-d-primary:var(--wp--custom--dark--primary,color-mix(in srgb,var(--wp--preset--color--primary) 85%,#fff));
+  --flx-d-mint:var(--wp--custom--dark--mint,color-mix(in srgb,var(--wp--preset--color--primary) 20%,var(--flx-d-surface)));
+  --flx-d-mint-soft:var(--wp--custom--dark--mint-soft,color-mix(in srgb,var(--wp--preset--color--primary) 10%,var(--flx-d-bg)));
+  --flx-d-line:var(--wp--custom--dark--line,color-mix(in srgb,var(--wp--preset--color--primary) 28%,var(--flx-d-bg)));
+  --flx-d-link:var(--wp--custom--dark--link,color-mix(in srgb,var(--wp--preset--color--primary) 45%,#fff));
+}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *{transition:none!important;animation:none!important}
+}
+:where(a,button,input):focus-visible{outline:3px solid var(--flx-leaf);outline-offset:2px}
+
+/* ---------- Simge (block style) ---------- */
+[class*="is-style-icon-"]::before{
+  content:"";display:inline-block;flex:none;width:1.15em;height:1.15em;margin-inline-end:.45em;vertical-align:-.18em;
+  background:currentColor;-webkit-mask:var(--flx-icon) center/contain no-repeat;mask:var(--flx-icon) center/contain no-repeat;
+}
+
+/* ---------- Yardımcılar ---------- */
+.flx-eyebrow{font-family:var(--wp--preset--font-family--heading);font-weight:800;font-size:var(--wp--preset--font-size--x-small);letter-spacing:.14em;text-transform:uppercase;color:var(--flx-primary)}
+.flx-link-arrow a,.flx-link-arrow{font-family:var(--wp--preset--font-family--heading);font-weight:800;font-size:var(--wp--preset--font-size--small);color:var(--flx-primary);text-decoration:none}
+.flx-link-arrow a::after,.flx-btn-arrow .wp-block-button__link::after{content:"";display:inline-block;width:1em;height:1em;margin-inline-start:.45em;vertical-align:-.15em;background:currentColor;-webkit-mask:var(--flx-i-arrow) center/contain no-repeat;mask:var(--flx-i-arrow) center/contain no-repeat;transition:transform .15s}
+.flx-link-arrow a:hover::after,.flx-btn-arrow .wp-block-button__link:hover::after{transform:translateX(3px)}
+.flx-btn-heart .wp-block-button__link::before{content:"";display:inline-block;width:1.1em;height:1.1em;margin-inline-end:.5em;vertical-align:-.2em;background:currentColor;-webkit-mask:var(--flx-i-heart) center/contain no-repeat;mask:var(--flx-i-heart) center/contain no-repeat}
+.wp-block-button.is-style-outline .wp-block-button__link{border-width:1.5px}
+.wp-block-button__link{transition:background-color .15s,color .15s,transform .15s}
+.wp-block-button__link:hover{transform:translateY(-1px)}
+.flx-pill{display:inline-flex!important;align-items:center;width:max-content;max-width:100%;padding:.3em .9em;border-radius:var(--flx-pill);font-family:var(--wp--preset--font-family--heading);font-weight:800;font-size:var(--wp--preset--font-size--x-small);line-height:1.5}
+.flx-hand{font-family:var(--wp--preset--font-family--hand);font-weight:600;line-height:1.05}
+
+/* ---------- Header ---------- */
+.flx-header{background:var(--flx-surface);box-shadow:0 1px 0 var(--flx-line)}
+.flx-brand .wp-block-site-title{line-height:1}
+.flx-brand .wp-block-site-title a{display:inline-flex;align-items:center;gap:.4rem;color:var(--flx-ink);text-decoration:none}
+.flx-brand .wp-block-site-title a::before{content:"";width:2.1rem;height:2.1rem;background:var(--flx-primary);-webkit-mask:var(--flx-i-leaf) center/contain no-repeat;mask:var(--flx-i-leaf) center/contain no-repeat}
+.flx-brand .wp-block-site-tagline{margin:0;padding-inline-start:2.5rem;font-family:var(--wp--preset--font-family--heading);font-weight:800;font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;color:var(--flx-primary);line-height:1.2}
+.flx-header .wp-block-navigation a{text-decoration:none}
+.flx-header .wp-block-navigation a:hover{color:var(--flx-primary)}
+.flx-header .wp-block-search__button{background:transparent;color:var(--flx-ink);border:0}
+
+/* ---------- Bölüm başlık satırı ---------- */
+.flx-section-head{gap:1rem 2rem}
+.flx-section-head h2{margin:0}
+.flx-section-head>p:not(.flx-link-arrow){max-width:44ch;font-size:var(--wp--preset--font-size--small);margin:0}
+
+/* ---------- Footer ---------- */
+.flx-footer{color:rgba(255,255,255,.82)}
+.flx-footer a{color:#fff;text-decoration:none}
+.flx-footer a:hover{text-decoration:underline}
+.flx-footer h4{color:#fff;font-size:var(--wp--preset--font-size--small)}
+.flx-footer .flx-brand .wp-block-site-title a,.flx-footer .flx-brand .wp-block-site-tagline{color:#fff}
+.flx-footer .flx-brand .wp-block-site-title a::before{background:#fff}
+.flx-footer .wp-block-navigation{font-size:var(--wp--preset--font-size--small);font-weight:600}
+.flx-footer .flx-stamp{position:static;color:#fff;transform:rotate(-6deg)}
+.flx-footer .wp-block-social-links .wp-social-link{background:transparent!important;color:#fff!important}
+
+/* ---------- İçerik sayfaları ---------- */
+.wp-block-post-template.is-layout-grid .wp-block-post{height:100%}
+.wp-block-query-pagination{font-family:var(--wp--preset--font-family--heading);font-weight:800}
+.flx-header-part{position:sticky;top:0;z-index:50}
+.admin-bar .flx-header-part{top:var(--wp-admin--admin-bar--height,32px)}
+@media (max-width:600px){.admin-bar .flx-header-part{top:0}}
+
+/* ---------- Erişilebilirlik ve düzeltmeler ---------- */
+.screen-reader-text{border:0;clip:rect(1px,1px,1px,1px);clip-path:inset(50%);height:1px;margin:-1px;overflow:hidden;padding:0;position:absolute!important;width:1px;word-wrap:normal!important}
+.screen-reader-text:focus{background:#fff;clip:auto!important;clip-path:none;color:var(--flx-ink);display:block;height:auto;inset-inline-start:5px;padding:12px 20px;top:5px;width:auto;z-index:100000}
+.flx-footer .wp-block-navigation,.flx-footer .wp-block-navigation a{color:rgba(255,255,255,.85)}
+.flx-footer .wp-block-navigation a:hover{color:#fff}
+.flx-footer .flx-stamp{font-size:1.5rem;max-width:none;margin-top:1rem!important}
+@media (max-width:600px){
+  .flx-header .wp-block-site-title{font-size:1.15rem!important;white-space:nowrap}
+  .flx-header .wp-block-button__link{padding:.6em 1em;font-size:.8rem;white-space:nowrap}
+  .flx-header .flx-btn-heart .wp-block-button__link::before{display:none}
+  .flx-header .alignwide{gap:.6rem!important}
+  .flx-header .wp-block-search{display:none}
+  .flx-header .flx-brand{min-width:0}
+  .flx-brand .wp-block-site-tagline{padding-inline-start:2.1rem;letter-spacing:.14em}
+  .flx-header .flx-brand .wp-block-site-title a::before{width:1.7rem;height:1.7rem}
+}
+
+/* ---------- Footer'ı kısa sayfalarda en alta it ---------- */
+.wp-site-blocks{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+.admin-bar .wp-site-blocks{min-height:calc(100dvh - var(--wp-admin--admin-bar--height,32px))}
+.wp-site-blocks>footer{margin-top:auto!important}
+.wp-site-blocks>main{width:100%;flex:1 0 auto;min-height:calc(100vh - var(--flx-header-h,76px));min-height:calc(100dvh - var(--flx-header-h,76px))}
+.admin-bar .wp-site-blocks>main{min-height:calc(100dvh - var(--flx-header-h,76px) - var(--wp-admin--admin-bar--height,32px))}
+
+/* ---------- Arama modalı ---------- */
+html.flx-modal-open{overflow:hidden}
+
+/* ---------- Logo ---------- */
+.flx-logo{margin:0;line-height:0;flex:none}
+.flx-logo a{display:inline-block}
+.flx-logo img{height:54px!important;width:auto!important;max-width:none}
+.flx-footer .flx-logo img{height:62px!important}
+@media (max-width:600px){.flx-header .flx-logo img{height:40px!important}}
+
+/* Aç butonu */
+.flx-header .wp-block-navigation__responsive-container-open{
+  display:none;align-items:center;gap:.45rem;height:44px;padding-block:0 0;padding-inline:.8rem .95rem;border-radius:14px;
+  background:var(--flx-primary);color:#fff;font-family:var(--wp--preset--font-family--heading);font-weight:800;font-size:.85rem;
+  box-shadow:0 6px 16px -6px color-mix(in srgb,var(--flx-brand) 60%,transparent);transition:background .2s,transform .15s
+}
+.flx-header .wp-block-navigation__responsive-container-open svg{display:none}
+.flx-header .wp-block-navigation__responsive-container-open::before{content:"";width:1.3rem;height:1.3rem;background:#fff;-webkit-mask:var(--flx-i-menu) center/contain no-repeat;mask:var(--flx-i-menu) center/contain no-repeat}
+.flx-header .wp-block-navigation__responsive-container-open::after{content:attr(data-label)}
+.flx-header .wp-block-navigation__responsive-container-open:hover{background:var(--flx-primary-dark)}
+.flx-header .wp-block-navigation__responsive-container-open:active{transform:scale(.96)}
+@media (max-width:599px){
+  .flx-header .wp-block-navigation__responsive-container-open:not(.always-shown){display:inline-flex}
+  .flx-header .wp-block-navigation{order:3}
+}
+
+/* Açılan panel */
+.flx-header .wp-block-navigation__responsive-container.is-menu-open{
+  --flx-menu-pattern:var(--flx-decoration-pattern);
+  padding:0!important;color:var(--flx-ink)!important;
+  background:
+    radial-gradient(600px 300px at 110% -10%,color-mix(in srgb,var(--flx-leaf) 28%,transparent),transparent 60%),
+    radial-gradient(500px 300px at -20% 110%,color-mix(in srgb,var(--flx-brand) 18%,transparent),transparent 60%),
+    var(--flx-mint-soft)!important;
+  animation:flx-menu-in .3s ease both
+}
+.flx-header .wp-block-navigation__responsive-container.is-menu-open::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.08;background:var(--flx-primary);-webkit-mask:var(--flx-menu-pattern) 0 0/120px 120px repeat;mask:var(--flx-menu-pattern) 0 0/120px 120px repeat}
+.flx-header .is-menu-open .wp-block-navigation__responsive-close,
+.flx-header .is-menu-open .wp-block-navigation__responsive-dialog{position:relative;min-height:100%;max-width:none!important}
+.flx-header .is-menu-open .wp-block-navigation__responsive-dialog{padding:1.1rem 16px 2rem;display:flex;flex-direction:column}
+.flx-header .is-menu-open .wp-block-navigation__responsive-dialog::before{
+  content:var(--flx-menu-name,"");display:block;height:44px;width:200px;margin:0 0 1.4rem;
+  background:var(--flx-menu-logo,none) left center/contain no-repeat;
+  font-family:var(--wp--preset--font-family--heading);font-weight:800;font-size:1.35rem;line-height:44px;color:var(--flx-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+}
+
+/* Kapat */
+.flx-header .is-menu-open .wp-block-navigation__responsive-container-close{
+  top:1.1rem!important;inset-inline-end:16px!important;width:44px;height:44px;border-radius:14px;
+  background:var(--flx-surface)!important;border:1.5px solid var(--flx-line)!important;display:grid;place-items:center;color:var(--flx-ink)
+}
+.flx-header .is-menu-open .wp-block-navigation__responsive-container-close svg{display:none}
+.flx-header .is-menu-open .wp-block-navigation__responsive-container-close::before{content:"";width:1.2rem;height:1.2rem;background:var(--flx-ink);-webkit-mask:var(--flx-i-close) center/contain no-repeat;mask:var(--flx-i-close) center/contain no-repeat}
+
+/* Kart menü */
+.flx-header .is-menu-open .wp-block-navigation__responsive-container-content{padding-top:0!important;align-items:stretch!important}
+.flx-header .is-menu-open .wp-block-navigation__container{display:grid!important;grid-template-columns:1fr;gap:.65rem!important;width:100%}
+.flx-header .is-menu-open .wp-block-navigation-item{width:100%;opacity:0;animation:flx-menu-card .45s cubic-bezier(.2,.7,.2,1) forwards}
+.flx-header .is-menu-open .wp-block-navigation-item:nth-child(1){animation-delay:.05s}
+.flx-header .is-menu-open .wp-block-navigation-item:nth-child(2){animation-delay:.1s}
+.flx-header .is-menu-open .wp-block-navigation-item:nth-child(3){animation-delay:.15s}
+.flx-header .is-menu-open .wp-block-navigation-item:nth-child(4){animation-delay:.2s}
+.flx-header .is-menu-open .wp-block-navigation-item:nth-child(5){animation-delay:.25s}
+.flx-header .is-menu-open .wp-block-navigation-item:nth-child(n+6){animation-delay:.3s}
+.flx-header .is-menu-open .wp-block-navigation-item__content{
+  position:relative;box-sizing:border-box;display:flex!important;align-items:center;gap:.85rem;width:100%;
+  padding:1rem 3rem 1rem 1rem!important;border-radius:18px;background:var(--flx-surface-glass);
+  border:1.5px solid var(--flx-line);box-shadow:0 4px 14px -8px color-mix(in srgb,var(--flx-shade) 18%,transparent);
+  font-family:var(--wp--preset--font-family--heading);font-weight:800;font-size:1.12rem;color:var(--flx-ink)!important;
+  transition:border-color .2s,transform .15s,background .2s
+}
+.flx-header .is-menu-open .wp-block-navigation-item__content::before{
+  content:"";flex:none;width:2.4rem;height:2.4rem;border-radius:var(--flx-radius-control);
+  background:var(--flx-mint) center/1.25rem no-repeat;
+  -webkit-mask:none;mask:none;
+  background-image:var(--flx-menu-icon)
+}
+.flx-header .is-menu-open .wp-block-navigation-item__content::after{
+  content:"";position:absolute;inset-inline-end:1.1rem;top:50%;width:1.1rem;height:1.1rem;margin-top:-.55rem;background:var(--flx-primary);
+  -webkit-mask:var(--flx-i-chev-r) center/contain no-repeat;mask:var(--flx-i-chev-r) center/contain no-repeat
+}
+.flx-header .is-menu-open .wp-block-navigation-item__content:hover,
+.flx-header .is-menu-open .wp-block-navigation-item__content:focus-visible{border-color:var(--flx-primary);background:var(--flx-surface)}
+.flx-header .is-menu-open .wp-block-navigation-item__content:active{transform:scale(.98)}
+.flx-header .is-menu-open .current-menu-item>.wp-block-navigation-item__content,
+.flx-header .is-menu-open [aria-current="page"]{border-color:var(--flx-primary);background:var(--flx-surface)}
+
+/* Alt bilgi: kurum sloganı (Kurum profili › Slogan; boşsa yok) */
+.flx-header .is-menu-open .wp-block-navigation__responsive-container-content::after{
+  content:var(--flx-menu-slogan,none);order:10;display:block;margin:1.8rem auto 0;text-align:center;
+  font-family:var(--wp--preset--font-family--hand);font-weight:600;font-size:1.6rem;color:var(--flx-primary);transform:rotate(-3deg)
+}
+
+/* 0.5.28: menü altında Hesabım, Sepet, Bağış Yap */
+.flx-mnav-actions{display:none}
+.flx-header .is-menu-open .flx-mnav-actions{order:5;display:grid;grid-template-columns:1fr 1fr;gap:.65rem;width:100%;margin-top:1.1rem;padding-top:1.1rem;border-top:1.5px dashed var(--flx-line);opacity:0;animation:flx-menu-card .45s cubic-bezier(.2,.7,.2,1) .3s forwards}
+.flx-mnav-btn{position:relative;display:flex;align-items:center;justify-content:center;gap:.55rem;min-height:52px;padding:.8rem 1rem;border-radius:16px;box-sizing:border-box;
+  background:var(--flx-surface);border:1.5px solid var(--flx-line);color:var(--flx-ink)!important;text-decoration:none!important;
+  font-family:var(--wp--preset--font-family--heading);font-weight:800;font-size:1rem;transition:border-color .2s,transform .15s,background .2s}
+.flx-mnav-btn .flx-ic{width:1.3rem;height:1.3rem;color:var(--flx-primary);flex:none}
+.flx-mnav-btn:hover,.flx-mnav-btn:focus-visible{border-color:var(--flx-primary)}
+.flx-mnav-btn:active{transform:scale(.97)}
+.flx-mnav-count{min-width:1.35rem;height:1.35rem;padding:0 .35rem;border-radius:99px;background:var(--flx-leaf);color:#fff;font-size:.75rem;line-height:1.35rem;text-align:center;box-sizing:border-box}
+.flx-mnav-count[hidden]{display:none}
+.flx-mnav-donate{grid-column:1/-1;min-height:56px;background:var(--flx-primary);border-color:var(--flx-primary);color:#fff!important;font-size:1.08rem;box-shadow:0 10px 22px -10px color-mix(in srgb,var(--flx-brand) 70%,transparent)}
+.flx-mnav-donate .flx-ic{color:#fff}
+.flx-mnav-donate:hover,.flx-mnav-donate:focus-visible{background:var(--flx-primary-dark);border-color:var(--flx-primary-dark)}
+html.has-modal-open .flx-header-part{z-index:100000}
+@media (max-width:440px){
+  .flx-header .wp-block-navigation__responsive-container-open{width:46px;height:46px;padding:0;justify-content:center;border-radius:14px}
+  .flx-header .wp-block-navigation__responsive-container-open::after{content:none}
+  .flx-header .wp-block-navigation__responsive-container-open::before{width:1.45rem;height:1.45rem}
+  .flx-header .flx-logo img{height:36px!important}
+}
+
+/* ---------- v0.3.6: Header menü hover ---------- */
+.flx-header .wp-block-navigation__responsive-container:not(.is-menu-open) .wp-block-navigation-item__content{position:relative;padding-block:.35rem;transition:color .25s}
+.flx-header .wp-block-navigation__responsive-container:not(.is-menu-open) .wp-block-navigation-item__content::after{content:"";position:absolute;left:50%;bottom:-2px;width:100%;height:3px;border-radius:3px;background:var(--flx-nav-line,var(--flx-primary));transform:translateX(-50%) scaleX(0);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+body.flx-decoration--leaves .flx-header .wp-block-navigation__responsive-container:not(.is-menu-open) .wp-block-navigation-item__content::before{content:"";position:absolute;left:50%;top:-.95rem;width:.9rem;height:.9rem;margin-inline-start:-.45rem;background:var(--flx-leaf);-webkit-mask:var(--flx-i-sprout) center/contain no-repeat;mask:var(--flx-i-sprout) center/contain no-repeat;opacity:0;transform:translateY(6px) scale(.4) rotate(-20deg);transition:opacity .3s,transform .4s cubic-bezier(.3,1.6,.5,1)}
+.flx-header .wp-block-navigation__responsive-container:not(.is-menu-open) .wp-block-navigation-item__content:is(:hover,:focus-visible)::after,
+.flx-header .wp-block-navigation__responsive-container:not(.is-menu-open) .current-menu-item>.wp-block-navigation-item__content::after{transform:translateX(-50%) scaleX(1)}
+body.flx-decoration--leaves .flx-header .wp-block-navigation__responsive-container:not(.is-menu-open) .wp-block-navigation-item__content:is(:hover,:focus-visible)::before{opacity:1;transform:none}
+
+/* Kayan alt çizgi (main.js): hover'daki öğeye kayar; JS varsa öğe başına ::after çizgisi kapanır */
+.flx-header .flx-nav-slide{position:relative}
+.flx-header .flx-nav-slide .wp-block-navigation-item__content::after{display:none}
+.flx-header .flx-nav-ind{position:absolute;left:0;top:0;height:3px;margin:-5px 0 0;border-radius:3px;background:var(--flx-nav-line,var(--flx-primary));opacity:0;pointer-events:none;list-style:none;transition:transform .35s cubic-bezier(.2,.8,.2,1),width .35s cubic-bezier(.2,.8,.2,1),opacity .2s}
+
+/* Header butonları: normal ve hover rengi tema renginden (--flx-hbtn-* ile ön ayar değiştirebilir) */
+.flx-header{--flx-hbtn-bg:var(--flx-primary);--flx-hbtn-fg:#fff;--flx-hbtn-hover-bg:var(--flx-primary-dark);--flx-hbtn-hover-fg:var(--flx-hbtn-fg)}
+.flx-header .wp-block-button:not(.is-style-outline) .wp-block-button__link{background:var(--flx-hbtn-bg);color:var(--flx-hbtn-fg)}
+.flx-header .wp-block-button:not(.is-style-outline) .wp-block-button__link:is(:hover,:focus-visible){background:var(--flx-hbtn-hover-bg);color:var(--flx-hbtn-hover-fg)}
+.flx-header .wp-block-search__button{box-sizing:border-box;width:2.6rem;height:2.6rem;min-width:0;padding:0;margin:0;display:inline-flex;align-items:center;justify-content:center;flex:none;aspect-ratio:1;border-radius:50%;transition:background .25s,color .25s,transform .35s cubic-bezier(.3,1.6,.5,1)}
+.flx-header .wp-block-search__button:hover{background:var(--flx-mint);color:var(--flx-primary);transform:rotate(-12deg) scale(1.08)}
+.flx-header .flx-btn-heart .wp-block-button__link{transition:transform .25s,box-shadow .25s,background .25s}
+.flx-header .flx-btn-heart .wp-block-button__link:hover{box-shadow:0 10px 24px color-mix(in srgb,var(--flx-brand) 28%,transparent)}
+.flx-header .flx-btn-heart .wp-block-button__link:hover::before{animation:flx-beat .9s ease-in-out infinite}
+.flx-footer .wp-block-social-link{transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+.flx-footer .wp-block-social-link:hover{transform:translateY(-3px) scale(1.12)}
+.flx-footer .wp-block-navigation-item__content{transition:transform .25s,color .25s}
+.flx-footer .wp-block-navigation-item__content:hover{transform:translateX(4px)}
+
+/* ---------- v0.3.6: Çerez banner'ı ---------- */
+.flx-cookie-open{display:none}
+/* Not in the cookie part: that part only loads with the notice, these stay after the visitor has chosen. */
+.flx-cookie-on .flx-cookie-open{display:block}
+.flx-cookie-on .flx-cookie-open.flx-cookie-change{display:flex;margin:0 0 var(--wp--preset--spacing--40)}
+
+/* ---------- v0.4.3: Dark mode (cihaz koyu moddaysa; Tema Ayarları'ndan kapatılabilir) ---------- */
+@media (prefers-color-scheme:dark){
+  html:has(body.flx-dark){background:var(--flx-d-bg);color-scheme:dark}
+  body.flx-dark{
+    --wp--preset--color--ink:var(--flx-d-ink);
+    --wp--preset--color--text:var(--flx-d-text);
+    --wp--preset--color--primary:var(--flx-d-primary);
+    --wp--preset--color--mint:var(--flx-d-mint);
+    --wp--preset--color--mint-soft:var(--flx-d-mint-soft);
+    --wp--preset--color--line:var(--flx-d-line);
+    --flx-primary:var(--flx-d-primary);
+    --flx-ink:var(--flx-d-ink);
+    --flx-text:var(--flx-d-text);
+    --flx-mint:var(--flx-d-mint);
+    --flx-mint-soft:var(--flx-d-mint-soft);
+    --flx-line:var(--flx-d-line);
+    --wp--preset--color--table-head:var(--flx-d-table-head);
+    --flx-table-head:var(--flx-d-table-head);
+    --flx-surface:var(--flx-d-surface);
+    --flx-surface-glass:color-mix(in srgb,var(--flx-surface) 94%,transparent);
+    --flx-shadow:0 10px 30px rgba(0,0,0,.35);
+    background-color:var(--flx-d-bg)!important;color:var(--wp--preset--color--text)
+  }
+  body.flx-dark .flx-header{box-shadow:0 1px 0 var(--flx-line)}
+  body.flx-dark .flx-header .wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation__responsive-dialog::before{background-image:var(--flx-menu-logo-dark,var(--flx-menu-logo,none))!important}
+  body.flx-dark .flx-header .wp-block-navigation__responsive-container.is-menu-open{
+    background:radial-gradient(600px 300px at 110% -10%,color-mix(in srgb,var(--flx-leaf) 16%,transparent),transparent 60%),radial-gradient(500px 300px at -20% 110%,color-mix(in srgb,var(--flx-primary) 18%,transparent),transparent 60%),var(--flx-d-bg)!important}
+  body.flx-dark .flx-header .wp-block-navigation__responsive-container.is-menu-open::before{opacity:.12}
+  body.flx-dark .flx-header .wp-block-search__button,body.flx-dark .flx-header .wp-block-navigation a{color:var(--flx-ink)}
+  body.flx-dark .wp-block-image img[src*="turkiye-harita"]{filter:brightness(.92);border-radius:var(--flx-radius-media)}
+  body.flx-dark .wp-block-button__link.has-white-background-color{color:var(--flx-primary-dark)!important}
+}
+
+/* ---------- Header: dil seçici, hesap ve sepet ---------- */
+.flx-lang{display:inline-flex;align-items:center;padding:3px;border:1.5px solid var(--flx-line);border-radius:var(--flx-pill);font-family:var(--wp--preset--font-family--heading);font-weight:800;font-size:.72rem;letter-spacing:.06em;line-height:1}
+.flx-lang a{display:block;padding:.42rem .55rem;border-radius:var(--flx-pill);color:var(--flx-text);text-decoration:none;transition:background .15s,color .15s}
+.flx-lang a:hover{color:var(--flx-primary)}
+.flx-lang a.is-current{background:var(--flx-primary);color:#fff}
+.flx-hs{display:inline-flex;align-items:center;gap:.15rem}
+.flx-hs__btn,.flx-hs .wc-block-mini-cart__button{position:relative;display:inline-grid;place-items:center;width:42px;height:42px;padding:0!important;border:0;border-radius:50%;background:transparent;color:var(--flx-ink);text-decoration:none;cursor:pointer;transition:background .15s,color .15s}
+.flx-hs__btn:hover,.flx-hs .wc-block-mini-cart__button:hover{background:var(--flx-mint);color:var(--flx-primary)}
+.flx-hs__btn .flx-ic,.flx-hs .wc-block-mini-cart__icon{width:23px;height:23px}
+.flx-hs__account.is-logged-in::after{content:"";position:absolute;inset-inline-end:9px;bottom:9px;width:8px;height:8px;border-radius:50%;background:var(--flx-leaf);box-shadow:0 0 0 2px var(--flx-surface)}
+.flx-hs .wc-block-mini-cart{display:inline-flex!important;margin:0}
+.flx-hs .wc-block-mini-cart__amount{display:none}
+.flx-hs .wc-block-mini-cart__quantity-badge{position:relative;display:inline-grid;place-items:center}
+.flx-hs .wc-block-mini-cart__badge{position:absolute;top:-6px;inset-inline-end:-9px;min-width:18px;height:18px;padding:0 4px;border-radius:var(--flx-pill);background:var(--flx-leaf)!important;color:#fff!important;font:800 .66rem/18px var(--wp--preset--font-family--heading);border:2px solid var(--flx-surface)}
+@media (max-width:600px){
+  .flx-lang{display:none}
+  .flx-hs__btn,.flx-hs .wc-block-mini-cart__button{width:34px;height:34px}
+  .flx-hs__btn .flx-ic,.flx-hs .wc-block-mini-cart__icon{width:21px;height:21px}
+  .flx-header .alignwide{gap:.6rem!important}
+  .flx-header .alignwide>.wp-block-group{gap:.3rem!important}
+  .flx-hs__account.is-logged-in::after{inset-inline-end:5px;bottom:5px}
+}
+
+/* Orta genişlik (tablet / küçük laptop): menü ve buton tek satırda kalsın, dar aralıkta hamburger. */
+.flx-header .wp-block-navigation-item__content,.flx-header .flx-btn-heart .wp-block-button__link{white-space:nowrap}
+@media (max-width:1240px){
+  .flx-header .alignwide{gap:1rem!important}
+  .flx-header .wp-block-navigation{--navigation-layout-gap:1.1rem;gap:1.1rem!important}
+  .flx-header .flx-logo img{width:200px!important;height:auto!important}
+}
+@media (min-width:601px) and (max-width:1079px){
+  .flx-header .wp-block-navigation{margin-inline-start:auto}
+  .flx-header .wp-block-navigation__responsive-container-open:not(.always-shown){display:flex}
+  .flx-header .wp-block-navigation__responsive-container:not(.hidden-by-default):not(.is-menu-open){display:none}
+}
+@media (min-width:601px) and (max-width:900px){
+  .flx-header .alignwide{gap:.6rem!important}
+  .flx-header .flx-logo img{width:170px!important}
+  .flx-header .flx-btn-heart .wp-block-button__link{padding-inline:1.1em!important}
+}
+@media (min-width:601px) and (max-width:720px){
+  .flx-lang{display:none}
+  .flx-header .flx-logo img{width:150px!important}
+  .flx-header .wp-block-navigation__responsive-container-open{padding-inline:.7rem!important}
+}
+@media (max-width:430px){
+  .flx-header .flx-logo img{width:136px!important;height:auto!important}
+  .flx-header .flx-btn-heart .wp-block-button__link{padding-inline:.85em!important}
+  .flx-header .flx-btn-heart .wp-block-button__link::before{display:none}
+}
+@media (max-width:389px){.flx-header .flx-logo img{width:120px!important}}
+@media (max-width:370px){
+  .flx-header .flx-logo img{width:104px!important}
+  .flx-header .flx-btn-heart .wp-block-button__link{font-size:.8rem!important}
+}
+
+/* Sayfa geçişi: header yerinde kalır, içerik yumuşak geçer (Chrome/Edge/Safari 18.2+). */
+.flx-header-part{view-transition-name:flx-header}
+::view-transition-group(flx-header){animation:none}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.18s}
+
+/* Ödeme sayfası header'ı: logo + güvenli ödeme rozeti, menü/sepet yok. */
+.flx-checkout-header .flx-logo{flex:none}
+@media (max-width:600px){
+  .flx-checkout-header .flx-logo{max-width:150px}
+  .flx-checkout-header .flx-logo img{width:150px!important;height:auto}
+}
+
+/* Masaüstü: 6 başlık 1320px'ten itibaren; 1080–1319 arası Gönüllü Ol ve Marka İş Birlikleri gizlenir (menü panelinde durur); 1080 altı menü butonu */
+@media (min-width:600px) and (max-width:1079px){
+  .flx-header .wp-block-navigation__responsive-container-open:not(.always-shown){display:inline-flex}
+  .flx-header .wp-block-navigation__responsive-container:not(.hidden-by-default):not(.is-menu-open){display:none}
+  .flx-header .wp-block-navigation{order:3}
+  .flx-header .alignwide>.wp-block-navigation~.wp-block-group{margin-inline-start:auto}
+  .flx-header .alignwide{justify-content:flex-start!important}
+  .flx-header .alignwide>.wp-block-navigation{margin-inline-start:0}
+}
+.flx-header .flx-mainnav{font-size:.95rem}
+.flx-header .wp-block-navigation__responsive-container:not(.is-menu-open) .flx-mnav-social{display:none}
+
+/* Masaüstü açılır menü */
+.flx-header .wp-block-navigation__responsive-container:not(.is-menu-open) .wp-block-navigation-submenu__toggle{margin-inline-start:.15rem}
+.flx-header .wp-block-navigation__responsive-container:not(.is-menu-open) .wp-block-navigation__submenu-container{
+  min-width:270px!important;padding:.5rem!important;margin-top:.4rem;border:1px solid var(--flx-line)!important;border-radius:16px;
+  background:var(--flx-surface)!important;color:var(--flx-ink)!important;box-shadow:0 22px 48px -18px color-mix(in srgb,var(--flx-deep) 35%,transparent);
+  opacity:0;transform:translateY(6px);transition:opacity .2s,transform .2s,visibility .2s
+}
+.flx-header .wp-block-navigation__responsive-container:not(.is-menu-open) .has-child:is(:hover,:focus-within)>.wp-block-navigation__submenu-container{opacity:1;transform:none}
+
+/* Üst başlıkla alt menü arasında boşluk kalınca hover kopmasın */
+.flx-header .wp-block-navigation__responsive-container:not(.is-menu-open) .wp-block-navigation__submenu-container::before{content:"";position:absolute;inset-inline-start:0;inset-inline-end:0;top:-.8rem;height:.8rem}
+.flx-header .wp-block-navigation__responsive-container:not(.is-menu-open) .wp-block-navigation__submenu-container .wp-block-navigation-item__content{
+  display:block;padding:.6rem .85rem!important;border-radius:10px;font-weight:600;font-size:.92rem;line-height:1.35;white-space:normal;transition:background .2s,color .2s
+}
+.flx-header .wp-block-navigation__responsive-container:not(.is-menu-open) .wp-block-navigation__submenu-container .wp-block-navigation-item__content::before,
+.flx-header .wp-block-navigation__responsive-container:not(.is-menu-open) .wp-block-navigation__submenu-container .wp-block-navigation-item__content::after{display:none}
+.flx-header .wp-block-navigation__responsive-container:not(.is-menu-open) .wp-block-navigation__submenu-container .wp-block-navigation-item__content:is(:hover,:focus-visible){background:var(--flx-mint-soft);color:var(--flx-primary)}
+
+/* Mobil panel: alt başlıklar akordeon */
+.flx-header .is-menu-open .wp-block-navigation__submenu-icon{display:none!important}
+.flx-header .is-menu-open .has-child:not(.flx-open)>.wp-block-navigation__submenu-container{display:none!important}
+.flx-header .is-menu-open .has-child>.wp-block-navigation-item__content::after{-webkit-mask-image:var(--flx-i-plus);mask-image:var(--flx-i-plus)}
+.flx-header .is-menu-open .has-child.flx-open>.wp-block-navigation-item__content::after{-webkit-mask-image:var(--flx-i-minus);mask-image:var(--flx-i-minus)}
+.flx-header .is-menu-open .has-child.flx-open>.wp-block-navigation-item__content{border-color:var(--flx-primary);background:var(--flx-surface)}
+.flx-header .is-menu-open .wp-block-navigation__submenu-container{
+  display:grid!important;gap:.15rem;width:auto!important;margin:.45rem 0 .2rem 1.6rem!important;padding:.15rem 0 .15rem .9rem!important;
+  border-inline-start:2px solid var(--flx-mint)!important;background:none!important
+}
+.flx-header .is-menu-open .wp-block-navigation__submenu-container .wp-block-navigation-item{opacity:1;animation:flx-menu-card .3s cubic-bezier(.2,.7,.2,1) both}
+.flx-header .is-menu-open .wp-block-navigation__submenu-container .wp-block-navigation-item__content{
+  padding:.7rem 2.2rem .7rem .8rem!important;border:0;border-radius:var(--flx-radius-control);background:none;box-shadow:none;
+  font-family:inherit;font-weight:600;font-size:1rem;line-height:1.35
+}
+.flx-header .is-menu-open .wp-block-navigation__submenu-container .wp-block-navigation-item__content::before{display:none}
+.flx-header .is-menu-open .wp-block-navigation__submenu-container .wp-block-navigation-item__content::after{inset-inline-end:.6rem;width:.9rem;height:.9rem;margin-top:-.45rem;opacity:.6}
+.flx-header .is-menu-open .wp-block-navigation__submenu-container .wp-block-navigation-item__content:is(:hover,:focus-visible){background:var(--flx-surface)}
+
+/* Menü altı: sosyal ikonlar */
+.flx-header .is-menu-open .flx-mnav-social{order:6;display:flex!important;justify-content:center;gap:1.1rem;width:100%;margin:1.3rem 0 0!important;padding:0!important;opacity:0;animation:flx-menu-card .45s cubic-bezier(.2,.7,.2,1) .35s forwards}
+.flx-header .is-menu-open .flx-mnav-social .wp-social-link{width:auto;opacity:1;animation:none;color:var(--flx-primary)}
+.flx-header .is-menu-open .flx-mnav-social .wp-social-link a{display:grid!important;place-items:center;width:48px;height:48px;padding:0!important;border-radius:14px;border:1.5px solid var(--flx-line);background:var(--flx-surface-glass);box-shadow:none}
+.flx-header .is-menu-open .flx-mnav-social .wp-social-link a::before,.flx-header .is-menu-open .flx-mnav-social .wp-social-link a::after{display:none}
+.flx-header .is-menu-open .flx-mnav-social .wp-social-link svg{width:22px;height:22px;fill:currentColor}
+.flx-header .is-menu-open .wp-block-navigation__container{grid-template-columns:minmax(0,1fr)}
+.flx-header .is-menu-open .wp-block-navigation-item{min-width:0}
+.flx-header .is-menu-open .wp-block-navigation__submenu-container .wp-block-navigation-item__content{white-space:normal;min-width:0}
+@media (min-width:1080px){
+  .flx-header .flx-mainnav .wp-block-navigation__container{flex-wrap:nowrap;gap:1.15rem}
+  .flx-header .flx-mainnav .wp-block-navigation__container:has(>.wp-block-pages-list__item){flex-wrap:wrap}
+  .flx-header .flx-mainnav .wp-block-navigation-item__content{white-space:nowrap}
+}
+@media (min-width:1320px) and (max-width:1439px){
+  .flx-header .flx-mainnav{font-size:.88rem}
+  .flx-header .flx-mainnav .wp-block-navigation__container{gap:.95rem}
+}
+@media (min-width:1080px) and (max-width:1319px){
+  .flx-header .flx-mainnav .wp-block-navigation__container{gap:.95rem}
+  .flx-header .wp-block-navigation__responsive-container:not(.is-menu-open) .wp-block-navigation-item:is(.flx-nav-extra,:has(>a[href*="gonullu-ol"]),:has(>a[href*="marka-is-birlikleri"])){display:none}
+}
+
+/* ---------- v0.5.36: iyzico — footer sözleşme linkleri ve ödeme logoları ---------- */
+.flx-footer-legal{margin-top:var(--wp--preset--spacing--50)!important;gap:1rem 2rem}
+.flx-pay-logos{width:min(100%,342px);aspect-ratio:456/32;margin:0!important;color:transparent!important;font-size:0;overflow:hidden;background:url("../../images/odeme/iyzico-logo-band-white.svg") left center/contain no-repeat}
+
+/* ---------- v0.5.40: mobil menüde dil seçici (Flux Lang) ---------- */
+.flx-header .wp-block-navigation__responsive-container:not(.is-menu-open) .flx-mnav-lang{display:none}
+.flx-header .is-menu-open .flx-mnav-lang{display:flex;justify-content:center;width:100%;margin:1.3rem 0 0;opacity:0;animation:flx-menu-card .45s cubic-bezier(.2,.7,.2,1) .3s forwards}
+.flx-header .is-menu-open .flx-mnav-lang .flx-lang{display:inline-flex;font-size:.85rem}
+.flx-header .is-menu-open .flx-mnav-lang .flx-lang a{padding:.6rem .9rem}
+
+/* ---------- v0.5.42: yasal linkler İletişim sütununda; Çerez Politikası'nda tercih düğmesi ---------- */
+.flx-footer .flx-footer-legal-links{margin-top:1rem;font-size:var(--wp--preset--font-size--small);font-weight:400}
+
+/* Mobil footer: her şey ortalı */
+@media (max-width:781px){
+  .flx-footer .wp-block-columns,.flx-footer .wp-block-column{text-align:center}
+  .flx-footer .wp-block-site-logo,.flx-footer .flx-logo{margin-inline:auto!important;display:flex;justify-content:center}
+  .flx-footer .wp-block-column>p{margin-inline:auto;max-width:42ch}
+  .flx-footer .wp-block-navigation,.flx-footer .wp-block-navigation__container{justify-content:center!important;align-items:center!important}
+  .flx-footer .wp-block-social-links{justify-content:center!important}
+  .flx-footer .flx-stamp{text-align:center;margin-inline:auto!important}
+  .flx-footer .flx-footer-legal,.flx-footer .alignwide.is-layout-flex{justify-content:center!important;text-align:center}
+  .flx-footer .wp-block-navigation-item__content:hover{transform:none}
+}
+
+/* ---------- v0.7.7: ödeme logoları listesi (Tema Ayarları › Ödeme logoları) ---------- */
+.flx-pay-logos.flx-pay-logos--list{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem .8rem;width:auto;aspect-ratio:auto;font-size:inherit;color:inherit!important;overflow:visible;background:none}
+.flx-pay-logo{display:inline-flex;align-items:center;line-height:0}
+.flx-pay-logo img{display:block;height:22px;width:auto;max-width:160px}
+.flx-pay-logo--band img{height:24px;max-width:min(100%,342px)}
+.flx-pay-logo--chip{padding:5px 10px;border-radius:6px;background:#fff}
+
+/* ---------- v0.11.0: page sections among older content ---------- */
+/* A section on its own ground does not touch the content above or below it. On the page's own ground its padding is that space. */
+.entry-content>:not(.flx-s,.screen-reader-text,style,script,link)+.flx-s:is(:not(.flx-tone-base),.flx-pad-none),
+.entry-content>.flx-s:is(:not(.flx-tone-base),.flx-pad-none)+:not(.flx-s,.screen-reader-text,style,script,link){margin-block-start:clamp(3.5rem,2.4rem + 4.4vw,6.5rem)}

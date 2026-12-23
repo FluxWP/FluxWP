@@ -95,9 +95,9 @@ function flxseo_donate_url() {
 	return (string) apply_filters( 'flxseo_donate_url', '' );
 }
 
-/** Sayfadaki core/details bloklarından soru-cevap listesi. */
+/** Sayfadaki soru-cevap listesi: core/details blokları ve başka eklentilerin ekledikleri (filtre flxseo_faq_items; Flux Blocks bölümleri). */
 function flxseo_faq_items( $post ) {
-	if ( ! $post || ! has_block( 'core/details', $post ) ) {
+	if ( ! $post ) {
 		return array();
 	}
 	$out  = array();
@@ -117,8 +117,10 @@ function flxseo_faq_items( $post ) {
 			}
 		}
 	};
-	$walk( parse_blocks( $post->post_content ) );
-	return $out;
+	if ( has_block( 'core/details', $post ) ) {
+		$walk( parse_blocks( $post->post_content ) );
+	}
+	return (array) apply_filters( 'flxseo_faq_items', $out, $post );
 }
 
 add_filter(

@@ -1,0 +1,11 @@
+.flx-soc{display:flex;flex-wrap:wrap;gap:.75rem;padding:0;list-style:none}
+.flx-s-social:has(.is-center) .flx-soc{justify-content:center}
+.flx-s .flx-soc a{display:flex;align-items:center;justify-content:center;gap:1rem;color:var(--s-head);text-decoration:none}
+.flx-soc svg{flex:none;width:1.6rem;height:1.6rem;fill:currentColor}
+.flx-look-icons .flx-soc a{width:3.5rem;height:3.5rem;border:2px solid var(--s-line);border-radius:50%}
+.flx-look-icons .flx-soc a:hover{border-color:var(--s-accent);background:var(--s-accent);color:var(--s-accent-fg)}
+.flx-look-cards .flx-soc{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,16rem),1fr))}
+.flx-s.flx-look-cards .flx-soc a{justify-content:flex-start;padding:1.1rem 1.25rem;color:var(--s-card-fg)}
+.flx-look-cards .flx-soc a:hover{border-color:var(--_at)}
+.flx-soc span{display:grid;min-width:0;line-height:1.4}
+.flx-soc bdi{overflow:hidden;color:var(--s-muted);font-size:.9375rem;text-overflow:ellipsis}

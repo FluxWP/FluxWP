@@ -55,7 +55,7 @@ function flxk_core_importers() {
 				if ( ! $id ) {
 					$slug = $item['slug'] ?? $item['key'];
 					$p    = get_page_by_path( (string) $slug, OBJECT, $pt );
-					$id   = $p ? (int) $p->ID : 0;
+					$id   = $p && $pt === $p->post_type ? (int) $p->ID : 0; // WordPress also returns a picture with this slug.
 				}
 				return $id;
 			},
@@ -204,6 +204,14 @@ function flxk_core_importers() {
 				'title'   => $p->post_title,
 				'content' => $p->post_content,
 			) : array();
+		},
+		'same'    => function ( $new, $cur ) {
+			// Sayfaya bağlı satırda adres türevdir: sayfa sonradan ana sayfa olunca kısalır, menü değişmiş sayılmaz.
+			$plain = static function ( $d ) {
+				$d['content'] = preg_replace( '/("type":"page","id":[1-9]\d*),"url":"[^"]*"/', '$1', (string) ( $d['content'] ?? '' ) );
+				return $d;
+			};
+			return flxk_hash( $plain( $new ) ) === flxk_hash( $plain( $cur ) );
 		},
 		'save'    => function ( $item, $id ) {
 			$d   = flxk_importers()['navigation']['data']( $item );

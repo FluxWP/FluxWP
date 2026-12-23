@@ -1,0 +1,23 @@
+query FlxSectionTypes($slug: String) {
+  flxSectionTypes(slug: $slug) {
+    slug
+    title
+    description
+    icon
+    category
+    source
+    keywords
+    looks {
+      key
+      label
+    }
+    tones {
+      key
+      label
+    }
+    jsonSchema
+    example
+    inner
+    note
+  }
+}

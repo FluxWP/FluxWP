@@ -1,0 +1,19 @@
+/* The sticky header leaves the bar behind: 2.75rem, or what view.js measures when the words wrap. */
+.flx-s.flx-s-topbar{padding-block:0;font-size:.875rem;line-height:1.4}
+.flx-tb{display:flex;align-items:center;justify-content:space-between;gap:1.5rem;min-height:2.75rem}
+.flx-look-note .flx-tb{justify-content:center}
+.flx-tb__note{padding-block:.35rem;text-align:center;text-wrap:balance}
+.flx-s-topbar a.flx-tb__link{font-weight:700;padding-block:.75rem}
+.flx-tb .flx-contact a{display:inline-block;line-height:2.75rem}
+.flx-tb__contact{display:flex;gap:1.5rem;white-space:nowrap}
+.flx-tb br{display:none}
+.flx-s .flx-tb__social{gap:.25rem}
+.flx-s .flx-tb__social a:not(:hover){background:none;color:inherit}
+.flx-header-part:has(.flx-s-topbar){top:calc(-1*var(--flx-tb-h,2.75rem))}
+.admin-bar .flx-header-part:has(.flx-s-topbar){top:calc(var(--wp-admin--admin-bar--height,32px) - var(--flx-tb-h,2.75rem))}
+@media (max-width:781px){
+	.flx-look-info .flx-tb__social,.flx-tb .flx-contact--address{display:none}
+	.flx-look-info .flx-tb,.flx-tb__contact{justify-content:center;width:100%}
+}
+@media (max-width:600px){.admin-bar .flx-header-part:has(.flx-s-topbar){top:calc(-1*var(--flx-tb-h,2.75rem))}}
+@media (max-width:479px){.flx-tb .flx-contact~.flx-contact{display:none}}

@@ -80,7 +80,7 @@ msgid "Forms"
 msgstr "النماذج"
 
 msgid "Form"
-msgstr "النموذج"
+msgstr "نموذج"
 
 msgid "Form Archives"
 msgstr "الاستمارة"
@@ -155,7 +155,7 @@ msgid "requires a unique entry and this value has already been used"
 msgstr "يتطلب دخولاً فريداً، وقد تم بالفعل استخدام هذه القيمة"
 
 msgid "Item"
-msgstr "البند"
+msgstr "عنصر"
 
 msgid "Toggle autoplay"
 msgstr "تَهْزُّ آلياً"
@@ -191,10 +191,10 @@ msgid "Pause autoplay"
 msgstr "وقف التشغيل الآلي"
 
 msgid "carousel"
-msgstr "carousel"
+msgstr "عرض دوّار"
 
 msgid "slide"
-msgstr "الازدحام"
+msgstr "شريحة"
 
 msgid "Select a slide to show"
 msgstr "إختار الشريحة لتظهر"
@@ -236,10 +236,10 @@ msgid "%1$s out of %2$s Stars"
 msgstr "%1$s من طراز %2$s"
 
 msgid "Play"
-msgstr "العب"
+msgstr "تشغيل"
 
 msgid "Pause"
-msgstr "وقفة"
+msgstr "إيقاف مؤقت"
 
 msgid "Unmute"
 msgstr "غير مقصود"
@@ -365,7 +365,7 @@ msgid "My patterns"
 msgstr "أنماطي"
 
 msgid "Home"
-msgstr "الصفحة الرئيسية"
+msgstr "الرئيسية"
 
 msgid "Unknown action."
 msgstr "عمل غير معروف."
@@ -386,7 +386,7 @@ msgid "Make a duplicate from this."
 msgstr "اصنعي نسخة من هذا"
 
 msgid "Duplicate"
-msgstr "مكررة"
+msgstr "تكرار"
 
 msgid "No post to duplicate has been supplied!"
 msgstr "لم يتم توفير أي وظيفة للازدواجية!"
@@ -1727,7 +1727,7 @@ msgid "form"
 msgstr "الشكل"
 
 msgid "button"
-msgstr "الزر"
+msgstr "زر"
 
 msgid "icon"
 msgstr "أيقونة"
@@ -1754,10 +1754,10 @@ msgid "number"
 msgstr "العدد"
 
 msgid "Text"
-msgstr "نص"
+msgstr "النص"
 
 msgid "header"
-msgstr "الرأس"
+msgstr "ترويسة"
 
 msgid "svg"
 msgstr "Svg"
@@ -2385,3 +2385,2236 @@ msgstr "غموض"
 
 msgid "menu"
 msgstr "القائمة"
+
+msgid "People and care"
+msgstr "الناس والرعاية"
+
+msgid "Places"
+msgstr "الأماكن"
+
+msgid "Life and nature"
+msgstr "الحياة والطبيعة"
+
+msgid "Money and work"
+msgstr "المال والعمل"
+
+msgid "Contact and time"
+msgstr "التواصل والوقت"
+
+msgid "Things"
+msgstr "الأشياء"
+
+msgid "Signs"
+msgstr "الرموز"
+
+msgid "Home page"
+msgstr "الصفحة الرئيسية"
+
+msgid "About us"
+msgstr "من نحن"
+
+msgid "Contact"
+msgstr "اتصل بنا"
+
+msgid "Donation page"
+msgstr "صفحة التبرع"
+
+msgid "Legal text"
+msgstr "نص قانوني"
+
+msgid "FluxWP ready pages"
+msgstr "صفحات FluxWP الجاهزة"
+
+msgid "Seven neighbours and one kitchen"
+msgstr "سبعة جيران ومطبخ واحد"
+
+msgid "The first meals were cooked at home and carried by hand."
+msgstr "طُهيت الوجبات الأولى في البيت وحُملت باليد."
+
+msgid "An association with members"
+msgstr "جمعية لها أعضاء"
+
+msgid "We were registered, opened our office and published our first yearly report."
+msgstr "سجّلنا الجمعية وافتتحنا مكتبنا ونشرنا أول تقرير سنوي."
+
+msgid "The mobile clinic sets off"
+msgstr "العيادة المتنقلة تنطلق"
+
+msgid "A doctor and a nurse started visiting villages without a health centre."
+msgstr "بدأ فريق طبي بزيارة القرى التي لا يوجد فيها مركز صحي."
+
+msgid "How we came here"
+msgstr "كيف وصلنا إلى هنا"
+
+msgid "Call, write or come by. We answer messages within one working day."
+msgstr "اتصل أو اكتب أو زرنا. نرد على الرسائل خلال يوم عمل واحد."
+
+msgid "Donate"
+msgstr "تبرّع"
+
+msgid "Choose a purpose and an amount. You get your receipt by e-mail straight away."
+msgstr "اختر الغرض والمبلغ، ويصلك الإيصال فورًا بالبريد الإلكتروني."
+
+msgid "Privacy notice"
+msgstr "إشعار الخصوصية"
+
+msgid "Which details we keep, why, for how long, and what you can ask of us."
+msgstr "ما البيانات التي نحتفظ بها، ولماذا، وإلى متى، وما الذي يمكنك طلبه منا."
+
+msgid "Who is responsible"
+msgstr "الجهة المسؤولة"
+
+msgid "Write the name, address and e-mail of the organisation here."
+msgstr "اكتب هنا اسم المنظمة وعنوانها وبريدها الإلكتروني."
+
+msgid "What we collect"
+msgstr "ما الذي نجمعه"
+
+msgid "List the details each form asks for, and why it needs them."
+msgstr "اذكر البيانات التي يطلبها كل نموذج وسبب الحاجة إليها."
+
+msgid "How long we keep it"
+msgstr "مدة الاحتفاظ"
+
+msgid "Say how long you keep each kind of detail, and which law asks for it."
+msgstr "اذكر مدة الاحتفاظ بكل نوع من البيانات والقانون الذي يطلب ذلك."
+
+msgid "Your rights"
+msgstr "حقوقك"
+
+msgid "Explain how somebody can see, correct or delete their details."
+msgstr "اشرح كيف يمكن للشخص الاطلاع على بياناته أو تصحيحها أو حذفها."
+
+msgid "This preview has expired, was already opened, or belongs to someone else. Ask for a new one."
+msgstr "انتهت صلاحية هذه المعاينة أو سبق فتحها أو أنها تخص شخصًا آخر. اطلب معاينة جديدة."
+
+msgid "Preview"
+msgstr "معاينة"
+
+msgid "Preview: this change is not saved. The link worked once; ask for a new one to see it again."
+msgstr "معاينة: لم يُحفظ هذا التغيير. عمل الرابط مرة واحدة؛ اطلب رابطًا جديدًا لرؤيته مجددًا."
+
+msgid "FluxWP sections: page opening"
+msgstr "أقسام FluxWP: افتتاحية الصفحة"
+
+msgid "FluxWP sections: content"
+msgstr "أقسام FluxWP: المحتوى"
+
+msgid "FluxWP sections: people and trust"
+msgstr "أقسام FluxWP: الناس والثقة"
+
+msgid "FluxWP sections: donate and contact"
+msgstr "أقسام FluxWP: التبرع والتواصل"
+
+msgid "An object with field names is expected."
+msgstr "المتوقع كائن يحتوي على أسماء الحقول."
+
+msgid "There is no such field. Fields: %s"
+msgstr "لا يوجد حقل كهذا. الحقول: %s"
+
+msgid "This field is required."
+msgstr "هذا الحقل مطلوب."
+
+msgid "A text is expected."
+msgstr "المتوقع نص."
+
+msgid "The text is too long: %1$d characters, at most %2$d."
+msgstr "النص طويل جدًا: %1$d حرفًا، والحد الأقصى %2$d."
+
+msgid "A list is expected."
+msgstr "المتوقع قائمة."
+
+msgid "The list has %1$d items; %2$d to %3$d are allowed."
+msgstr "في القائمة %1$d عناصر؛ المسموح من %2$d إلى %3$d."
+
+msgid "This value is not allowed. Use one of: %s"
+msgstr "هذه القيمة غير مسموحة. استخدم إحدى القيم: %s"
+
+msgid "This value cannot be used here."
+msgstr "لا يمكن استخدام هذه القيمة هنا."
+
+msgid "There is no icon with this name."
+msgstr "لا توجد أيقونة بهذا الاسم."
+
+msgid "There is no image with this ID in the media library."
+msgstr "لا توجد صورة بهذا المعرّف في مكتبة الوسائط."
+
+msgid "There is no page with this ID."
+msgstr "لا توجد صفحة بهذا المعرّف."
+
+msgid "Plain"
+msgstr "بسيط"
+
+msgid "Small label"
+msgstr "عنوان علوي صغير"
+
+msgid "A few words above the heading."
+msgstr "بضع كلمات فوق العنوان."
+
+msgid "Introduction"
+msgstr "المقدمة"
+
+msgid "Heading alignment"
+msgstr "محاذاة العنوان"
+
+msgid "Start"
+msgstr "في البداية"
+
+msgid "Center"
+msgstr "في الوسط"
+
+msgid "Legal name"
+msgstr "الاسم القانوني"
+
+msgid "Tagline"
+msgstr "الشعار"
+
+msgid "About"
+msgstr "نبذة"
+
+msgid "Founded"
+msgstr "سنة التأسيس"
+
+msgid "Registration number"
+msgstr "رقم التسجيل"
+
+msgid "Tax office"
+msgstr "مكتب الضرائب"
+
+msgid "Tax number"
+msgstr "الرقم الضريبي"
+
+msgid "Address"
+msgstr "العنوان"
+
+msgid "WhatsApp"
+msgstr "WhatsApp"
+
+msgid "Email"
+msgstr "البريد الإلكتروني"
+
+msgid "Map"
+msgstr "الخريطة"
+
+msgid "Bank"
+msgstr "البنك"
+
+msgid "Account holder"
+msgstr "صاحب الحساب"
+
+msgid "IBAN"
+msgstr "IBAN"
+
+msgid "Open the map"
+msgstr "افتح الخريطة"
+
+msgid "Play the video"
+msgstr "شغّل الفيديو"
+
+msgid "(opens in a new tab)"
+msgstr "(يفتح في تبويب جديد)"
+
+msgid "Show the map"
+msgstr "أظهر الخريطة"
+
+msgid "The map is loaded from Google when you click."
+msgstr "تُحمّل الخريطة من Google عند النقر."
+
+msgid "Copied"
+msgstr "تم النسخ"
+
+msgid "Copy"
+msgstr "نسخ"
+
+msgid "Path"
+msgstr "مسار الصفحة"
+
+msgid "Section types"
+msgstr "أنواع الأقسام"
+
+msgid "Read the sections of a page"
+msgstr "قراءة أقسام صفحة"
+
+msgid "Preview a change of sections"
+msgstr "معاينة تغيير في الأقسام"
+
+msgid "Change the sections of a page"
+msgstr "تغيير أقسام صفحة"
+
+msgid "Send the `base` value you got when reading the page."
+msgstr "أرسل قيمة `base` التي حصلت عليها عند قراءة الصفحة."
+
+msgid "The change is not applied. Show the preview link to the person; it waits for approval."
+msgstr "لم يُطبّق التغيير. اعرض رابط المعاينة على الشخص؛ فهو بانتظار الموافقة."
+
+msgid "Page colour"
+msgstr "لون الصفحة"
+
+msgid "Soft"
+msgstr "هادئ"
+
+msgid "Brand colour"
+msgstr "لون العلامة"
+
+msgid "Dark"
+msgstr "داكن"
+
+msgid "Accent colour"
+msgstr "لون التمييز"
+
+msgid "You are not allowed to edit this page."
+msgstr "لا يُسمح لك بتحرير هذه الصفحة."
+
+msgid "This kind of content has no sections."
+msgstr "لا توجد أقسام في هذا النوع من المحتوى."
+
+msgid "The page has been changed since you read it. Read it again and repeat your change."
+msgstr "تغيّرت الصفحة منذ أن قرأتها. اقرأها مرة أخرى وأعد إجراء التغيير."
+
+msgid "A list of 1 to %d operations is expected."
+msgstr "المتوقع قائمة من 1 إلى %d من العمليات."
+
+msgid "Unknown operation. Use add, update, move, remove or replace_all."
+msgstr "عملية غير معروفة. استخدم add أو update أو move أو remove أو replace_all."
+
+msgid "The page would be too large."
+msgstr "ستصبح الصفحة كبيرة جدًا."
+
+msgid "%s: added"
+msgstr "%s: أُضيف"
+
+msgid "The type of this section is not available now, so it cannot be changed. It can be moved or removed."
+msgstr "نوع هذا القسم غير متاح الآن، لذلك لا يمكن تغييره. يمكن نقله أو إزالته."
+
+msgid "The type of a section cannot be changed: remove it and add another."
+msgstr "لا يمكن تغيير نوع القسم: أزله وأضف قسمًا آخر."
+
+msgid "%1$s: %2$s changed from “%3$s” to “%4$s”"
+msgstr "%1$s: تغيّر %2$s من «%3$s» إلى «%4$s»"
+
+msgid "Say where to: after, before or at."
+msgstr "حدّد المكان: after أو before أو at."
+
+msgid "%1$s: moved from place %2$d to %3$d"
+msgstr "%1$s: نُقل من الموضع %2$d إلى %3$d"
+
+msgid "%s: removed"
+msgstr "%s: أُزيل"
+
+msgid "A list of sections is expected."
+msgstr "المتوقع قائمة أقسام."
+
+msgid "%d other block: removed"
+msgid_plural "%d other blocks: removed"
+msgstr[0] "%d مكوّنات أخرى: أُزيلت"
+msgstr[1] "مكوّن آخر (%d): أُزيل"
+msgstr[2] "مكوّنان آخران (%d): أُزيلا"
+msgstr[3] "%d مكوّنات أخرى: أُزيلت"
+msgstr[4] "%d مكوّنًا آخر: أُزيلت"
+msgstr[5] "%d مكوّن آخر: أُزيلت"
+
+msgid "A section is expected."
+msgstr "المتوقع قسم."
+
+msgid "There is no section with this key. Keys on the page: %s"
+msgstr "لا يوجد قسم بهذا المفتاح. المفاتيح في الصفحة: %s"
+
+msgid "`at` is a number from 0, \"start\" or \"end\"."
+msgstr "قيمة `at` رقم يبدأ من 0 أو \"start\" أو \"end\"."
+
+msgid "There is no such section type. Types: %s"
+msgstr "لا يوجد نوع قسم كهذا. الأنواع: %s"
+
+msgid "A key has small letters, digits and \"-\", and is used once on a page."
+msgstr "يتكوّن المفتاح من أحرف لاتينية صغيرة وأرقام و\"-\"، ويُستخدم مرة واحدة في الصفحة."
+
+msgid "There is no such item in the list."
+msgstr "لا يوجد عنصر كهذا في القائمة."
+
+msgid "%1$s: %2$s was filled in"
+msgstr "%1$s: مُلئ %2$s"
+
+msgid "%1$s: %2$s was emptied"
+msgstr "%1$s: أُفرغ %2$s"
+
+msgid "%1$s: %2$s changed"
+msgstr "%1$s: تغيّر %2$s"
+
+msgid "%1$s: the order of %2$s changed"
+msgstr "%1$s: تغيّر ترتيب %2$s"
+
+msgid "%1$s, %3$s %2$d"
+msgstr "%1$s، %3$s %2$d"
+
+msgid "%1$s: %2$s “%3$s” was removed or changed"
+msgstr "%1$s: أُزيل أو تغيّر %2$s «%3$s»"
+
+msgid "%1$s: %2$s “%3$s” was added"
+msgstr "%1$s: أُضيف %2$s «%3$s»"
+
+msgid "“%1$s” (%2$s)"
+msgstr "«%1$s» (%2$s)"
+
+msgid "on"
+msgstr "مفعّل"
+
+msgid "off"
+msgstr "معطّل"
+
+msgid "%d item"
+msgid_plural "%d items"
+msgstr[0] "%d عناصر"
+msgstr[1] "عنصر واحد (%d)"
+msgstr[2] "عنصران (%d)"
+msgstr[3] "%d عناصر"
+msgstr[4] "%d عنصرًا"
+msgstr[5] "%d عنصر"
+
+msgid "look"
+msgstr "المظهر"
+
+msgid "tone"
+msgstr "درجة اللون"
+
+msgid "space"
+msgstr "المسافة"
+
+msgid "visibility"
+msgstr "الظهور"
+
+msgid "anchor"
+msgstr "المرساة"
+
+msgid "%s has this page open in the editor now. Saving there will not take in this change."
+msgstr "هذه الصفحة مفتوحة الآن في المحرر لدى %s. الحفظ هناك سيُفقد هذا التغيير."
+
+msgid "Somebody"
+msgstr "شخص ما"
+
+msgid "Bank account"
+msgstr "حساب بنكي"
+
+msgid "Bank accounts"
+msgstr "الحسابات البنكية"
+
+msgid "Accounts for bank transfers; read from the site's payment settings, so there is one place to change them."
+msgstr "حسابات للتحويل البنكي؛ تُقرأ من إعدادات الدفع في الموقع، فيكفي تغييرها في مكان واحد."
+
+msgid "transfer"
+msgstr "تحويل"
+
+msgid "account"
+msgstr "حساب"
+
+msgid "Cards"
+msgstr "بطاقات"
+
+msgid "Rows"
+msgstr "صفوف"
+
+msgid "Note"
+msgstr "ملاحظة"
+
+msgid "What to write in the description of the transfer."
+msgstr "ما يُكتب في وصف التحويل."
+
+msgid "Give by bank transfer"
+msgstr "تبرّع بتحويل بنكي"
+
+msgid "Write <strong>your name and the purpose</strong> in the description. Send us your e-mail address if you want a receipt."
+msgstr "اكتب <strong>اسمك والغرض من التبرع</strong> في الوصف. أرسل إلينا بريدك الإلكتروني إن أردت إيصالًا."
+
+msgid "Programmes, services or pages side by side, with a picture or an icon."
+msgstr "برامج أو خدمات أو صفحات جنبًا إلى جنب، مع صورة أو أيقونة."
+
+msgid "services"
+msgstr "خدمات"
+
+msgid "programmes"
+msgstr "برامج"
+
+msgid "features"
+msgstr "مزايا"
+
+msgid "Picture on top"
+msgstr "الصورة في الأعلى"
+
+msgid "Text only"
+msgstr "نص فقط"
+
+msgid "Text on the picture"
+msgstr "النص فوق الصورة"
+
+msgid "Card"
+msgstr "بطاقة"
+
+msgid "Picture"
+msgstr "صورة"
+
+msgid "Title"
+msgstr "العنوان"
+
+msgid "Link"
+msgstr "الرابط"
+
+msgid "The whole card becomes clickable."
+msgstr "تصبح البطاقة كلها قابلة للنقر."
+
+msgid "Link to all"
+msgstr "رابط إلى الكل"
+
+msgid "Columns"
+msgstr "الأعمدة"
+
+msgid "Automatic"
+msgstr "تلقائي"
+
+msgid "Picture shape"
+msgstr "شكل الصورة"
+
+msgid "Landscape"
+msgstr "أفقي"
+
+msgid "Square"
+msgstr "مربع"
+
+msgid "Portrait"
+msgstr "عمودي"
+
+msgid "What your support does"
+msgstr "ماذا يصنع دعمك"
+
+msgid "Four programmes, one address. Choose the one that is close to your heart."
+msgstr "أربعة برامج وعنوان واحد. اختر الأقرب إلى قلبك."
+
+msgid "Community kitchen"
+msgstr "مطبخ الحي"
+
+msgid "A hot meal every weekday for 320 people, cooked and carried by volunteers."
+msgstr "وجبة ساخنة في كل يوم عمل لـ 320 شخصًا، يطهوها ويوصلها متطوعون."
+
+msgid "About the kitchen"
+msgstr "عن المطبخ"
+
+msgid "Scholarships"
+msgstr "المنح الدراسية"
+
+msgid "Monthly support and a mentor for students, from ninth grade to graduation."
+msgstr "دعم شهري ومرشد للطلاب، من الصف التاسع حتى التخرج."
+
+msgid "About scholarships"
+msgstr "عن المنح"
+
+msgid "Mobile clinic"
+msgstr "العيادة المتنقلة"
+
+msgid "A doctor and a nurse visit eleven villages that have no health centre."
+msgstr "يزور فريق طبي إحدى عشرة قرية لا يوجد فيها مركز صحي."
+
+msgid "About the clinic"
+msgstr "عن العيادة"
+
+msgid "Get directions"
+msgstr "الاتجاهات"
+
+msgid "Address, phone and e-mail from the organisation profile, with a form or a map."
+msgstr "العنوان والهاتف والبريد من ملف المنظمة، مع نموذج أو خريطة."
+
+msgid "address"
+msgstr "عنوان"
+
+msgid "phone"
+msgstr "هاتف"
+
+msgid "map"
+msgstr "خريطة"
+
+msgid "Details and form"
+msgstr "البيانات ونموذج"
+
+msgid "Details and map"
+msgstr "البيانات وخريطة"
+
+msgid "Details to show"
+msgstr "البيانات المعروضة"
+
+msgid "Filled in once under Flux Setup › Organisation. Empty ones are not shown."
+msgstr "تُملأ مرة واحدة في Flux Setup › الملف التعريفي للمنظمة. لا تظهر الحقول الفارغة."
+
+msgid "More details"
+msgstr "بيانات أخرى"
+
+msgid "Detail"
+msgstr "معلومة"
+
+msgid "Heading of the form"
+msgstr "عنوان النموذج"
+
+msgid "Place on the map"
+msgstr "المكان على الخريطة"
+
+msgid "An address or the name of the place. Empty: the address of the organisation. The map loads after a click."
+msgstr "عنوان أو اسم المكان. إن تُرك فارغًا يُستخدم عنوان المنظمة. تُحمّل الخريطة بعد النقر."
+
+msgid "Come by, call or write"
+msgstr "زرنا أو اتصل أو اكتب"
+
+msgid "The door is open on weekdays. The coffee is always on."
+msgstr "الباب مفتوح في أيام العمل، والقهوة جاهزة دائمًا."
+
+msgid "Opening hours"
+msgstr "ساعات العمل"
+
+msgid "Monday to Friday 09:00 – 18:00\nSaturday 10:00 – 14:00"
+msgstr "من الاثنين إلى الجمعة 09:00 – 18:00\nالسبت 10:00 – 14:00"
+
+msgid "How to get here"
+msgstr "كيف تصل إلينا"
+
+msgid "Two minutes on foot from the central station, step-free entrance on the left."
+msgstr "دقيقتان سيرًا من المحطة المركزية، والمدخل بلا درجات على اليسار."
+
+msgid "Call to action"
+msgstr "دعوة إلى إجراء"
+
+msgid "One sentence and one or two buttons, before visitors leave the page."
+msgstr "جملة واحدة وزر أو زران قبل أن يغادر الزائر الصفحة."
+
+msgid "banner"
+msgstr "لافتة"
+
+msgid "donate"
+msgstr "تبرع"
+
+msgid "Band"
+msgstr "شريط"
+
+msgid "Box"
+msgstr "صندوق"
+
+msgid "On a picture"
+msgstr "فوق صورة"
+
+msgid "First button"
+msgstr "الزر الأول"
+
+msgid "Second button"
+msgstr "الزر الثاني"
+
+msgid "One meal costs less than a coffee"
+msgstr "الوجبة الواحدة أرخص من فنجان قهوة"
+
+msgid "Join 1,240 people who give every month."
+msgstr "انضم إلى 1,240 شخصًا يتبرعون كل شهر."
+
+msgid "Give monthly"
+msgstr "تبرّع شهريًا"
+
+msgid "Give once"
+msgstr "تبرّع مرة واحدة"
+
+msgid "I give for"
+msgstr "أتبرع من أجل"
+
+msgid "You choose the amount on the next page."
+msgstr "تختار المبلغ في الصفحة التالية."
+
+msgid "%1$s of %2$s"
+msgstr "%1$s من %2$s"
+
+msgid "from %s"
+msgstr "ابتداءً من %s"
+
+msgid "Donation form, cards of your donation types, or a quick choice of purpose and amount."
+msgstr "نموذج تبرع، أو بطاقات لأنواع التبرع لديك، أو اختيار سريع للغرض والمبلغ."
+
+msgid "donation"
+msgstr "تبرع"
+
+msgid "gift"
+msgstr "هدية"
+
+msgid "campaign"
+msgstr "حملة"
+
+msgid "Donation types"
+msgstr "أنواع التبرع"
+
+msgid "Quick start"
+msgstr "بداية سريعة"
+
+msgid "This section needs Flux Donate."
+msgstr "يحتاج هذا القسم إلى Flux Donate."
+
+msgid "Type"
+msgstr "النوع"
+
+msgid "None chosen: every type that is open now."
+msgstr "دون اختيار: كل الأنواع المفتوحة الآن."
+
+msgid "Donation type"
+msgstr "نوع التبرع"
+
+msgid "Where the cards lead. Empty: the page set in Flux Donate."
+msgstr "إلى أين تقود البطاقات. إن تُرك فارغًا: الصفحة المحددة في Flux Donate."
+
+msgid "Empty: the donation options of the shop, or the form linked to the donation type."
+msgstr "إن تُرك فارغًا: خيارات التبرع في المتجر، أو النموذج المرتبط بنوع التبرع."
+
+msgid "Reasons to trust"
+msgstr "أسباب الثقة"
+
+msgid "Reason"
+msgstr "سبب"
+
+msgid "Show how much was raised"
+msgstr "أظهر المبلغ الذي جُمع"
+
+msgid "Choose what you want to support"
+msgstr "اختر ما تريد دعمه"
+
+msgid "Your gift is used for the purpose you choose."
+msgstr "يُستخدم تبرعك للغرض الذي تختاره."
+
+msgid "Your receipt arrives by e-mail straight away"
+msgstr "يصلك الإيصال فورًا بالبريد الإلكتروني"
+
+msgid "Payment on the bank's own secure page"
+msgstr "الدفع في صفحة البنك الآمنة"
+
+msgid "Used within thirty days"
+msgstr "يُستخدم خلال ثلاثين يومًا"
+
+msgid "Organisation details"
+msgstr "بيانات المنظمة"
+
+msgid "Legal name, tax number, address: read from the organisation profile, so they are the same everywhere."
+msgstr "الاسم القانوني والرقم الضريبي والعنوان: تُقرأ من ملف المنظمة، فتكون واحدة في كل مكان."
+
+msgid "imprint"
+msgstr "بيانات قانونية"
+
+msgid "tax number"
+msgstr "الرقم الضريبي"
+
+msgid "company"
+msgstr "شركة"
+
+msgid "Table"
+msgstr "جدول"
+
+msgid "More lines"
+msgstr "أسطر إضافية"
+
+msgctxt "line of a list"
+msgid "Line"
+msgstr "سطر"
+
+msgid "Value"
+msgstr "القيمة"
+
+msgid "Copy buttons"
+msgstr "أزرار النسخ"
+
+msgid "Official details"
+msgstr "البيانات الرسمية"
+
+msgid "For invoices, agreements and applications."
+msgstr "للفواتير والاتفاقيات والطلبات."
+
+msgid "Board"
+msgstr "مجلس الإدارة"
+
+msgid "Seven members, elected every two years"
+msgstr "سبعة أعضاء يُنتخبون كل سنتين"
+
+msgid "Auditor"
+msgstr "التدقيق"
+
+msgid "Independent auditor, report published every spring"
+msgstr "تدقيق مستقل، ويُنشر التقرير كل ربيع"
+
+msgid "Questions and answers"
+msgstr "أسئلة وأجوبة"
+
+msgid "Frequent questions; the answers open on a click and search engines read them."
+msgstr "أسئلة متكررة؛ تُفتح الإجابات بالنقر وتقرؤها محركات البحث."
+
+msgid "faq"
+msgstr "أسئلة شائعة"
+
+msgid "help"
+msgstr "مساعدة"
+
+msgid "accordion"
+msgstr "أكورديون"
+
+msgid "Beside the heading"
+msgstr "بجانب العنوان"
+
+msgid "Boxes"
+msgstr "صناديق"
+
+msgid "Questions"
+msgstr "الأسئلة"
+
+msgid "Question"
+msgstr "سؤال"
+
+msgid "Answer"
+msgstr "إجابة"
+
+msgid "Leave an empty line to start a new paragraph."
+msgstr "اترك سطرًا فارغًا لبدء فقرة جديدة."
+
+msgid "First answer open"
+msgstr "الإجابة الأولى مفتوحة"
+
+msgid "Before you give"
+msgstr "قبل أن تتبرع"
+
+msgid "Do I get a receipt?"
+msgstr "هل أحصل على إيصال؟"
+
+msgid "Yes. It is sent by e-mail within minutes. If you give in cash or by bank transfer, write your e-mail address in the description."
+msgstr "نعم. يُرسل بالبريد الإلكتروني خلال دقائق. إن تبرعت نقدًا أو بتحويل بنكي، فاكتب بريدك الإلكتروني في الوصف."
+
+msgid "Can I stop a monthly gift?"
+msgstr "هل يمكنني إيقاف التبرع الشهري؟"
+
+msgid "At any time, with one click in your account or with a short message to us. You do not have to give a reason."
+msgstr "في أي وقت، بنقرة واحدة في حسابك أو برسالة قصيرة إلينا. لا حاجة إلى ذكر السبب."
+
+msgid "How much is spent on administration?"
+msgstr "كم يُنفق على الإدارة؟"
+
+msgid "Eight percent last year: rent, bookkeeping and the bank. The kitchen, the clinic and the scholarships took the rest."
+msgstr "ثمانية بالمئة في العام الماضي: الإيجار والمحاسبة والبنك. وذهب الباقي إلى المطبخ والعيادة والمنح."
+
+msgid "Can my company give?"
+msgstr "هل يمكن لشركتي أن تتبرع؟"
+
+msgid "Yes. We send the documents your accountant needs. Write to us before a large transfer."
+msgstr "نعم. نرسل المستندات التي يحتاجها محاسبكم. اكتبوا إلينا قبل تحويل مبلغ كبير."
+
+msgid "Free content"
+msgstr "محتوى حر"
+
+msgid "Any blocks you like, on the ground and with the space of a section."
+msgstr "أي مكوّنات تريدها، بخلفية القسم ومسافاته."
+
+msgid "blocks"
+msgstr "مكوّنات"
+
+msgid "custom"
+msgstr "مخصص"
+
+msgid "empty"
+msgstr "فارغ"
+
+msgid "Width"
+msgstr "العرض"
+
+msgid "Reading width"
+msgstr "عرض القراءة"
+
+msgid "Full width"
+msgstr "العرض الكامل"
+
+msgid "%1$d of %2$d"
+msgstr "%1$d من %2$d"
+
+msgid "Opening slides"
+msgstr "شرائح الافتتاح"
+
+msgid "Up to six large pictures with text; visitors move them on, or they change by themselves."
+msgstr "حتى ست صور كبيرة مع نص؛ يحركها الزائر أو تتبدل من تلقاء نفسها."
+
+msgid "slider"
+msgstr "شرائح"
+
+msgid "Picture beside the text"
+msgstr "الصورة بجانب النص"
+
+msgid "Slides"
+msgstr "الشرائح"
+
+msgctxt "picture of a slider"
+msgid "Slide"
+msgstr "شريحة"
+
+msgid "Change by itself"
+msgstr "تتبدل تلقائيًا"
+
+msgid "Every seven seconds, with a pause button. Stops when somebody touches it, and never starts for people who asked for less motion."
+msgstr "كل سبع ثوانٍ، مع زر إيقاف مؤقت. تتوقف عند لمسها، ولا تبدأ أبدًا لدى من طلب حركة أقل."
+
+msgid "Winter campaign"
+msgstr "حملة الشتاء"
+
+msgid "A warm room for forty families"
+msgstr "غرفة دافئة لأربعين عائلة"
+
+msgid "We pay the heating of families with small children until the end of March."
+msgstr "ندفع تكاليف التدفئة لعائلات لديها أطفال صغار حتى نهاية مارس."
+
+msgid "Give heating support"
+msgstr "ادعم التدفئة"
+
+msgid "How families are chosen"
+msgstr "كيف نختار العائلات"
+
+msgid "Volunteers"
+msgstr "المتطوعون"
+
+msgid "Two hours a week change a week"
+msgstr "ساعتان في الأسبوع تغيّران أسبوعًا"
+
+msgid "Cook, drive, read aloud or keep the books. We find the place that suits you."
+msgstr "اطبخ أو قُد السيارة أو اقرأ بصوت عالٍ أو أمسك الحسابات. نجد لك المكان المناسب."
+
+msgid "Become a volunteer"
+msgstr "كن متطوعًا"
+
+msgid "Yearly report"
+msgstr "التقرير السنوي"
+
+msgid "Where every gift went last year"
+msgstr "أين ذهب كل تبرع في العام الماضي"
+
+msgid "Income, spending and the auditor's letter, on twenty-four pages."
+msgstr "الإيرادات والمصروفات وخطاب المدقق في أربع وعشرين صفحة."
+
+msgid "Read the report"
+msgstr "اقرأ التقرير"
+
+msgid "Opening"
+msgstr "الافتتاحية"
+
+msgid "The first thing visitors see: a strong sentence, one or two buttons and a picture."
+msgstr "أول ما يراه الزائر: جملة قوية وزر أو زران وصورة."
+
+msgid "hero"
+msgstr "واجهة"
+
+msgid "welcome"
+msgstr "ترحيب"
+
+msgid "Centred"
+msgstr "في الوسط"
+
+msgid "Low"
+msgstr "منخفض"
+
+msgid "Note under the buttons"
+msgstr "ملاحظة تحت الأزرار"
+
+msgid "Facts"
+msgstr "أرقام"
+
+msgid "Fact"
+msgstr "رقم"
+
+msgid "Short numbers that build trust, in one row."
+msgstr "أرقام قصيرة تبني الثقة، في صف واحد."
+
+msgid "Number"
+msgstr "العدد"
+
+msgid "What it is"
+msgstr "ماذا يعني"
+
+msgid "Side of the picture"
+msgstr "جهة الصورة"
+
+msgid "After the text"
+msgstr "بعد النص"
+
+msgid "Before the text"
+msgstr "قبل النص"
+
+msgid "Neighbourhood solidarity association"
+msgstr "جمعية تضامن الحي"
+
+msgid "Nobody in this city should eat alone"
+msgstr "لا ينبغي أن يأكل أحد وحيدًا في هذه المدينة"
+
+msgid "We cook, carry and sit down together. Your gift becomes a hot meal, a school year or a doctor at the door."
+msgstr "نطبخ ونوصل ونجلس معًا إلى المائدة. يتحول تبرعك إلى وجبة ساخنة أو سنة دراسية أو طبيب عند الباب."
+
+msgid "See our work"
+msgstr "شاهد عملنا"
+
+msgid "hot meals every weekday"
+msgstr "وجبات ساخنة كل يوم عمل"
+
+msgid "students with a scholarship"
+msgstr "طلاب لديهم منحة"
+
+msgid "villages on the clinic route"
+msgstr "قرى على طريق العيادة"
+
+msgid "List"
+msgstr "قائمة"
+
+msgid "Reasons, conditions or promises as a list that is quick to read."
+msgstr "أسباب أو شروط أو وعود في قائمة سريعة القراءة."
+
+msgid "reasons"
+msgstr "أسباب"
+
+msgid "checklist"
+msgstr "قائمة تحقق"
+
+msgid "Ticks"
+msgstr "علامات صح"
+
+msgid "Numbers"
+msgstr "أرقام"
+
+msgid "Icons"
+msgstr "أيقونات"
+
+msgid "Lines"
+msgstr "خطوط"
+
+msgid "What we promise"
+msgstr "ما نعد به"
+
+msgid "A receipt for every gift"
+msgstr "إيصال لكل تبرع"
+
+msgid "It arrives by e-mail within minutes, also for cash."
+msgstr "يصل بالبريد الإلكتروني خلال دقائق، حتى للتبرع النقدي."
+
+msgid "Open accounts"
+msgstr "حسابات مفتوحة"
+
+msgid "Income and spending are published every three months."
+msgstr "تُنشر الإيرادات والمصروفات كل ثلاثة أشهر."
+
+msgid "Safe details"
+msgstr "بيانات آمنة"
+
+msgid "We never share a name or a number, and never publish a face without consent."
+msgstr "لا نشارك أبدًا اسمًا أو رقمًا، ولا ننشر وجهًا دون موافقة."
+
+msgid "Your gift goes where you said"
+msgstr "يذهب تبرعك إلى حيث قلت"
+
+msgid "When a goal is reached we ask before we move the rest."
+msgstr "عند بلوغ الهدف نسألك قبل توجيه الباقي إلى مكان آخر."
+
+msgid "Page title"
+msgstr "عنوان الصفحة"
+
+msgid "Heading and introduction of an inner page, with the path to it."
+msgstr "عنوان صفحة داخلية ومقدمتها، مع المسار إليها."
+
+msgid "title"
+msgstr "عنوان"
+
+msgid "breadcrumb"
+msgstr "مسار التنقل"
+
+msgid "Coloured band"
+msgstr "شريط ملوّن"
+
+msgid "Show the path to the page"
+msgstr "أظهر مسار الصفحة"
+
+msgid "Nine neighbours, one kitchen and sixteen years. This is who we are and how we decide."
+msgstr "تسعة جيران ومطبخ واحد وستة عشر عامًا. من نحن وكيف نقرر."
+
+msgid "People"
+msgstr "الأشخاص"
+
+msgid "The board, the team or the teachers, with a picture and a role."
+msgstr "مجلس الإدارة أو الفريق أو المعلمون، مع صورة ودور."
+
+msgid "team"
+msgstr "فريق"
+
+msgid "board"
+msgstr "مجلس"
+
+msgid "staff"
+msgstr "موظفون"
+
+msgid "Portraits"
+msgstr "صور شخصية"
+
+msgid "Person"
+msgstr "شخص"
+
+msgid "Role"
+msgstr "الدور"
+
+msgid "About the person"
+msgstr "عن الشخص"
+
+msgid "An e-mail address or a profile."
+msgstr "بريد إلكتروني أو ملف شخصي."
+
+msgid "The board"
+msgstr "مجلس الإدارة"
+
+msgid "Seven volunteers, elected by the members every two years. Nobody on the board is paid."
+msgstr "سبعة متطوعين ينتخبهم الأعضاء كل سنتين. لا يتقاضى أحد في المجلس أجرًا."
+
+msgid "Chair"
+msgstr "رئاسة المجلس"
+
+msgid "Retired head teacher; started the scholarship fund."
+msgstr "إدارة مدرسية سابقة؛ صاحب فكرة صندوق المنح."
+
+msgid "Treasurer"
+msgstr "أمانة الصندوق"
+
+msgid "Accountant; publishes the figures every three months."
+msgstr "محاسبة؛ نشر الأرقام كل ثلاثة أشهر."
+
+msgid "Kitchen"
+msgstr "المطبخ"
+
+msgid "Has lit the stoves on Mondays since the first winter."
+msgstr "إشعال المواقد كل يوم اثنين منذ الشتاء الأول."
+
+msgid "Clinic"
+msgstr "العيادة"
+
+msgid "Family doctor; plans the route of the mobile clinic."
+msgstr "طب الأسرة؛ تخطيط مسار العيادة المتنقلة."
+
+msgid "Untitled"
+msgstr "بلا عنوان"
+
+msgid "Latest posts"
+msgstr "أحدث المقالات"
+
+msgid "News, projects or any other posts; new ones appear by themselves."
+msgstr "أخبار أو مشاريع أو مقالات أخرى؛ تظهر الجديدة تلقائيًا."
+
+msgid "news"
+msgstr "أخبار"
+
+msgid "blog"
+msgstr "مدونة"
+
+msgid "articles"
+msgstr "مقالات"
+
+msgid "One large"
+msgstr "واحد كبير"
+
+msgid "What to list"
+msgstr "ما الذي يُعرض"
+
+msgid "Show the date"
+msgstr "أظهر التاريخ"
+
+msgid "Show the category"
+msgstr "أظهر التصنيف"
+
+msgid "Show a summary"
+msgstr "أظهر ملخصًا"
+
+msgid "News from the field"
+msgstr "أخبار من الميدان"
+
+msgid "All news"
+msgstr "كل الأخبار"
+
+msgid "Text and picture"
+msgstr "نص وصورة"
+
+msgid "A story, a programme or a promise beside a picture or a video."
+msgstr "قصة أو برنامج أو وعد بجانب صورة أو فيديو."
+
+msgid "picture"
+msgstr "صورة"
+
+msgid "video"
+msgstr "فيديو"
+
+msgid "about"
+msgstr "نبذة"
+
+msgid "Video"
+msgstr "فيديو"
+
+msgid "In a box"
+msgstr "داخل صندوق"
+
+msgid "Points"
+msgstr "نقاط"
+
+msgid "Point"
+msgstr "نقطة"
+
+msgid "With a video: the picture shown before it plays."
+msgstr "مع الفيديو: الصورة التي تظهر قبل التشغيل."
+
+msgid "Caption"
+msgstr "تعليق الصورة"
+
+msgid "Who or what is in the picture, and where."
+msgstr "من أو ماذا في الصورة، وأين."
+
+msgid "A table that has not been cleared since 2009"
+msgstr "مائدة لم تُرفع منذ عام 2009"
+
+msgid "Every weekday at six in the morning four volunteers light the stoves. By noon the pots are empty: 320 portions, half of them carried to the doors of people who cannot come."
+msgstr "في كل يوم عمل عند السادسة صباحًا يشعل أربعة متطوعين المواقد. عند الظهر تفرغ القدور: 320 وجبة، نصفها يُحمل إلى أبواب من لا يستطيعون المجيء."
+
+msgid "The menu is written by a dietitian"
+msgstr "يضع القائمة اختصاصي تغذية"
+
+msgid "Nobody is asked why they came"
+msgstr "لا يُسأل أحد لماذا جاء"
+
+msgid "The kitchen is open to visitors on Fridays"
+msgstr "المطبخ مفتوح للزوار أيام الجمعة"
+
+msgid "Support the kitchen"
+msgstr "ادعم المطبخ"
+
+msgid "Cook with us"
+msgstr "اطبخ معنا"
+
+msgid "Steps"
+msgstr "خطوات"
+
+msgid "How something works, or a history, step by step."
+msgstr "كيف يسير أمر ما، أو تاريخ، خطوة بخطوة."
+
+msgid "process"
+msgstr "عملية"
+
+msgid "how it works"
+msgstr "كيف يعمل"
+
+msgid "timeline"
+msgstr "خط زمني"
+
+msgid "Side by side"
+msgstr "جنبًا إلى جنب"
+
+msgid "Timeline"
+msgstr "خط زمني"
+
+msgid "Step"
+msgstr "خطوة"
+
+msgid "Label instead of the number"
+msgstr "تسمية بدل الرقم"
+
+msgid "A year or a duration."
+msgstr "سنة أو مدة."
+
+msgid "How your gift travels"
+msgstr "رحلة تبرعك"
+
+msgid "You choose"
+msgstr "أنت تختار"
+
+msgid "A purpose and an amount, once or every month."
+msgstr "الغرض والمبلغ، مرة واحدة أو كل شهر."
+
+msgid "We confirm"
+msgstr "نحن نؤكد"
+
+msgid "Your receipt arrives by e-mail straight away."
+msgstr "يصلك الإيصال فورًا بالبريد الإلكتروني."
+
+msgid "It is used"
+msgstr "يُستخدم التبرع"
+
+msgid "Within thirty days, for the purpose you chose."
+msgstr "خلال ثلاثين يومًا، للغرض الذي اخترته."
+
+msgid "You hear back"
+msgstr "تصلك الأخبار"
+
+msgid "With photos and the numbers, in the next report."
+msgstr "مع الصور والأرقام في التقرير التالي."
+
+msgid "Last changed:"
+msgstr "آخر تغيير:"
+
+msgid "Print"
+msgstr "طباعة"
+
+msgid "Contents"
+msgstr "المحتويات"
+
+msgid "Heading and text in a comfortable reading width; also for legal pages, with a table of contents."
+msgstr "عنوان ونص بعرض مريح للقراءة؛ يصلح أيضًا للصفحات القانونية مع فهرس للمحتويات."
+
+msgid "paragraph"
+msgstr "فقرة"
+
+msgid "legal"
+msgstr "قانوني"
+
+msgid "privacy"
+msgstr "خصوصية"
+
+msgid "One column"
+msgstr "عمود واحد"
+
+msgid "Heading beside the text"
+msgstr "العنوان بجانب النص"
+
+msgid "Two columns"
+msgstr "عمودان"
+
+msgid "Legal text with contents"
+msgstr "نص قانوني مع فهرس"
+
+msgid "Parts"
+msgstr "أجزاء"
+
+msgid "Part"
+msgstr "جزء"
+
+msgid "Subheading"
+msgstr "عنوان فرعي"
+
+msgid "An empty line starts a new paragraph. Lines starting with \"- \" make a list, lines like \"| a | b |\" a table."
+msgstr "السطر الفارغ يبدأ فقرة جديدة. الأسطر التي تبدأ بـ \"- \" تصبح قائمة، والأسطر من نوع \"| a | b |\" تصبح جدولًا."
+
+msgid "Link below the text"
+msgstr "رابط تحت النص"
+
+msgid "Last changed"
+msgstr "آخر تغيير"
+
+msgid "A date, as visitors should read it."
+msgstr "تاريخ كما ينبغي أن يقرأه الزائر."
+
+msgid "Print button"
+msgstr "زر الطباعة"
+
+msgid "A neighbourhood that looks after its own"
+msgstr "حي يعتني بأهله"
+
+msgid "The association was founded by nine neighbours who shared one kitchen. Today it runs a community centre, a scholarship fund and a mobile clinic."
+msgstr "أسس الجمعية تسعة جيران تقاسموا مطبخًا واحدًا. وهي تدير اليوم مركزًا مجتمعيًا وصندوق منح وعيادة متنقلة."
+
+msgid "How we started"
+msgstr "كيف بدأنا"
+
+msgid "In the winter of 2009 a burst pipe left forty flats without heating. Neighbours cooked together for three weeks, and nobody wanted to stop when the heating came back.<br><br>The kitchen became a weekly table, the table became an association."
+msgstr "في شتاء 2009 انفجر أنبوب فبقيت أربعون شقة بلا تدفئة. طبخ الجيران معًا ثلاثة أسابيع، ولم يرغب أحد في التوقف عندما عادت التدفئة.<br><br>صار المطبخ مائدة أسبوعية، وصارت المائدة جمعية."
+
+msgid "How we work"
+msgstr "كيف نعمل"
+
+msgid "Every request is visited by two volunteers. Decisions are taken by a board of seven that meets on the first Monday of the month, and the minutes are open to members."
+msgstr "يزور متطوعان صاحب كل طلب. ويتخذ القرارات مجلس من سبعة أعضاء يجتمع في أول اثنين من كل شهر، والمحاضر مفتوحة للأعضاء."
+
+msgid "Try again"
+msgstr "حاول مرة أخرى"
+
+msgid "The sections could not be loaded."
+msgstr "تعذر تحميل الأقسام."
+
+msgid "Sections"
+msgstr "الأقسام"
+
+msgid "Ready pages"
+msgstr "صفحات جاهزة"
+
+msgid "Find a section"
+msgstr "ابحث عن قسم"
+
+msgid "No section with these words."
+msgstr "لا يوجد قسم بهذه الكلمات."
+
+msgid "Start with a ready page"
+msgstr "ابدأ بصفحة جاهزة"
+
+msgid "Add a section"
+msgstr "أضف قسمًا"
+
+msgid "Tone"
+msgstr "درجة اللون"
+
+msgid "Content"
+msgstr "المحتوى"
+
+msgid "Look"
+msgstr "المظهر"
+
+msgid "Something is missing or too long"
+msgstr "هناك شيء ناقص أو طويل جدًا"
+
+msgid "Space above and below"
+msgstr "المسافة في الأعلى والأسفل"
+
+msgid "Shown on"
+msgstr "يظهر على"
+
+msgid "All screens"
+msgstr "كل الشاشات"
+
+msgid "Only large screens"
+msgstr "الشاشات الكبيرة فقط"
+
+msgid "Only phones"
+msgstr "الهواتف فقط"
+
+msgid "The preview could not be drawn. Your text is safe."
+msgstr "تعذر رسم المعاينة. نصك محفوظ."
+
+msgid "Nothing to show yet: fill in the fields on the right. Visitors see nothing here."
+msgstr "لا شيء للعرض بعد: املأ الحقول الجانبية. لا يرى الزوار شيئًا هنا."
+
+msgid "Duplicate section"
+msgstr "كرّر القسم"
+
+msgid "Delete section"
+msgstr "احذف القسم"
+
+msgid "The preview is not up to date. Your text is safe."
+msgstr "المعاينة ليست محدّثة. نصك محفوظ."
+
+msgid "Page section"
+msgstr "قسم صفحة"
+
+msgid "Pick what this part of the page should be, or start with a ready page."
+msgstr "اختر ما سيكون عليه هذا الجزء من الصفحة، أو ابدأ بصفحة جاهزة."
+
+msgid "Section “%s” is not available"
+msgstr "القسم «%s» غير متاح"
+
+msgid "The theme or plugin that draws it is off. What was written is kept and comes back with it; visitors see nothing here."
+msgstr "القالب أو الإضافة التي ترسمه معطّلة. يبقى ما كُتب محفوظًا ويعود معها؛ لا يرى الزوار شيئًا هنا."
+
+msgid "The sections could not be loaded. Your text is safe; reload the page to try again."
+msgstr "تعذر تحميل الأقسام. نصك محفوظ؛ أعد تحميل الصفحة للمحاولة مجددًا."
+
+msgid "Choose…"
+msgstr "اختر…"
+
+msgid "How many"
+msgstr "العدد"
+
+msgid "Order"
+msgstr "الترتيب"
+
+msgid "Newest first"
+msgstr "الأحدث أولًا"
+
+msgid "Oldest first"
+msgstr "الأقدم أولًا"
+
+msgid "By title"
+msgstr "حسب العنوان"
+
+msgid "By page order"
+msgstr "حسب ترتيب الصفحات"
+
+msgid "Only these categories"
+msgstr "هذه التصنيفات فقط"
+
+msgid "Flux Donate has no donation types yet."
+msgstr "لا توجد أنواع تبرع في Flux Donate بعد."
+
+msgid "There are no forms yet. Make one in Flux Forms."
+msgstr "لا توجد نماذج بعد. أنشئ نموذجًا في Flux Forms."
+
+msgid "none"
+msgstr "لا شيء"
+
+msgid "Choose an icon"
+msgstr "اختر أيقونة"
+
+msgid "Remove the icon"
+msgstr "أزل الأيقونة"
+
+msgid "Find an icon"
+msgstr "ابحث عن أيقونة"
+
+msgid "No icon with this name."
+msgstr "لا توجد أيقونة بهذا الاسم."
+
+msgid "This page is not there any more, or is not public."
+msgstr "لم تعد هذه الصفحة موجودة أو أنها غير عامة."
+
+msgid "choose a page or address"
+msgstr "اختر صفحة أو عنوانًا"
+
+msgid "Choose a page or address"
+msgstr "اختر صفحة أو عنوانًا"
+
+msgid "Remove the link"
+msgstr "أزل الرابط"
+
+msgid "Words of the link"
+msgstr "نص الرابط"
+
+msgid "Open in a new tab"
+msgstr "افتح في تبويب جديد"
+
+msgid "%1$s moved to place %2$d."
+msgstr "نُقل %1$s إلى الموضع %2$d."
+
+msgid "%s deleted."
+msgstr "حُذف %s."
+
+msgid "Actions for %s"
+msgstr "إجراءات %s"
+
+msgid "Move up"
+msgstr "انقل إلى الأعلى"
+
+msgid "Move down"
+msgstr "انقل إلى الأسفل"
+
+msgid "At most %d"
+msgstr "%d كحد أقصى"
+
+msgid "Add: %s"
+msgstr "أضف: %s"
+
+msgid "You are not allowed to use the media library."
+msgstr "لا يُسمح لك باستخدام مكتبة الوسائط."
+
+msgid "Choose a picture"
+msgstr "اختر صورة"
+
+msgid "Point that stays visible"
+msgstr "النقطة التي تبقى ظاهرة"
+
+msgid "Replace"
+msgstr "استبدال"
+
+msgid "Crop point"
+msgstr "نقطة الاقتصاص"
+
+msgid "Remove"
+msgstr "إزالة"
+
+msgid "What the picture shows"
+msgstr "ما الذي تُظهره الصورة"
+
+msgid "For people who cannot see it, and for search engines."
+msgstr "لمن لا يستطيع رؤيتها ولمحركات البحث."
+
+msgid "Only decoration"
+msgstr "للزينة فقط"
+
+msgid "YouTube or Vimeo address"
+msgstr "عنوان YouTube أو Vimeo"
+
+msgid "Only YouTube and Vimeo addresses work here."
+msgstr "تعمل هنا عناوين YouTube وVimeo فقط."
+
+msgid "Or choose a file"
+msgstr "أو اختر ملفًا"
+
+msgid "Page sections"
+msgstr "أقسام الصفحة"
+
+msgid "Build the page from ready designed sections; you only fill in words and pictures."
+msgstr "ابنِ الصفحة من أقسام مصممة مسبقًا؛ ما عليك سوى إضافة الكلمات والصور."
+
+msgid "Ready page"
+msgstr "صفحة جاهزة"
+
+msgid "Formatting"
+msgstr "التنسيق"
+
+msgid "Bold"
+msgstr "عريض"
+
+msgid "Italic"
+msgstr "مائل"
+
+msgid "%d characters too long: the end will be cut off."
+msgstr "زيادة %d من الأحرف: ستُقطع النهاية."
+
+msgctxt "block title"
+msgid "Page section"
+msgstr "قسم صفحة"
+
+msgctxt "block description"
+msgid "A ready designed part of a page: pick a type, fill in the words and pictures."
+msgstr "جزء مصمم مسبقًا من الصفحة: اختر نوعًا واملأ الكلمات والصور."
+
+msgctxt "block keyword"
+msgid "section"
+msgstr "قسم"
+
+msgctxt "block keyword"
+msgid "page"
+msgstr "صفحة"
+
+msgid "Two to six figures with a few words each. The numbers are in the page itself, not counted up by a script."
+msgstr "من رقمين إلى ستة أرقام مع بضع كلمات لكل منها. الأرقام مكتوبة في الصفحة نفسها ولا يعدّها برنامج."
+
+msgid "statistics"
+msgstr "إحصاءات"
+
+msgid "figures"
+msgstr "أرقام"
+
+msgid "impact"
+msgstr "أثر"
+
+msgid "As it should be read: 1,240 or 98%."
+msgstr "كما يجب أن يُقرأ: 1,240 أو 98%."
+
+msgid "What it counts"
+msgstr "ما الذي يعدّه"
+
+msgid "Explanation"
+msgstr "شرح"
+
+msgid "Source or date"
+msgstr "المصدر أو التاريخ"
+
+msgid "Where the numbers come from, such as \"Annual report 2025\"."
+msgstr "مصدر الأرقام، مثل «التقرير السنوي 2025»."
+
+msgid "A year in our neighbourhood"
+msgstr "عام في حيّنا"
+
+msgid "meals served"
+msgstr "وجبة قُدّمت"
+
+msgid "Cooked on 254 weekdays."
+msgstr "طُهيت في 254 يوم عمل."
+
+msgid "students supported"
+msgstr "طالبًا مدعومًا"
+
+msgid "Nineteen of them graduated this summer."
+msgstr "تخرّج تسعة عشر منهم هذا الصيف."
+
+msgid "villages visited"
+msgstr "قرية زرناها"
+
+msgid "By the mobile clinic, twice a month."
+msgstr "بالعيادة المتنقلة، مرتين في الشهر."
+
+msgid "goes to the work"
+msgstr "يذهب إلى العمل"
+
+msgid "Six percent pays for the office."
+msgstr "ستة بالمئة لمصاريف المكتب."
+
+msgid "Source: annual report, audited"
+msgstr "المصدر: التقرير السنوي المدقّق"
+
+msgid "Gallery"
+msgstr "معرض الصور"
+
+msgid "Pictures side by side. A click shows one large; the arrow keys go to the next."
+msgstr "صور جنبًا إلى جنب. النقر يكبّر الصورة ومفاتيح الأسهم تنتقل إلى التالية."
+
+msgid "photos"
+msgstr "صور"
+
+msgid "pictures"
+msgstr "صور"
+
+msgid "album"
+msgstr "ألبوم"
+
+msgid "Grid"
+msgstr "شبكة"
+
+msgid "Mosaic"
+msgstr "فسيفساء"
+
+msgid "Strip that scrolls sideways"
+msgstr "شريط يُمرَّر جانبيًا"
+
+msgid "Pictures"
+msgstr "الصور"
+
+msgid "Show large on click"
+msgstr "تكبير عند النقر"
+
+msgid "From the kitchen, the classroom and the road"
+msgstr "من المطبخ والصف والطريق"
+
+msgid "Taken by our volunteers, with the consent of everyone you see."
+msgstr "التقطها متطوعونا بموافقة كل من يظهر فيها."
+
+msgid "The kitchen before noon"
+msgstr "المطبخ قبل الظهر"
+
+msgid "First lesson of the year"
+msgstr "أول درس في العام"
+
+msgid "The clinic on the road"
+msgstr "العيادة على الطريق"
+
+msgid "Packing the winter boxes"
+msgstr "تجهيز صناديق الشتاء"
+
+msgid "Volunteers on a Friday"
+msgstr "متطوعون يوم جمعة"
+
+msgid "The long table"
+msgstr "المائدة الطويلة"
+
+msgid "Show picture %d large"
+msgstr "تكبير الصورة %d"
+
+msgid "Large picture"
+msgstr "صورة كبيرة"
+
+msgid "Previous picture"
+msgstr "الصورة السابقة"
+
+msgid "Next picture"
+msgstr "الصورة التالية"
+
+msgid "Quotes"
+msgstr "آراء"
+
+msgid "What members, customers or volunteers say, with their name and role."
+msgstr "ما يقوله الأعضاء أو العملاء أو المتطوعون، مع الاسم والصفة."
+
+msgid "testimonials"
+msgstr "شهادات"
+
+msgid "reviews"
+msgstr "تقييمات"
+
+msgid "opinions"
+msgstr "آراء"
+
+msgid "One at a time"
+msgstr "واحد في كل مرة"
+
+msgid "Quote"
+msgstr "رأي"
+
+msgid "What was said"
+msgstr "ما قيل"
+
+msgid "Without quotation marks; they are added."
+msgstr "بدون علامات اقتباس؛ تُضاف تلقائيًا."
+
+msgid "Who they are"
+msgstr "من هم"
+
+msgid "In their own words"
+msgstr "بكلماتهم"
+
+msgid "I came for the soup and stayed for the people. Now I cook on Thursdays."
+msgstr "جئت من أجل الحساء وبقيت من أجل الناس. والآن أطبخ أيام الخميس."
+
+msgid "Elif, 41"
+msgstr "أليف، 41"
+
+msgid "Volunteer since 2019"
+msgstr "متطوعة منذ 2019"
+
+msgid "The scholarship paid for my books. The mentor kept me at university when I wanted to give up."
+msgstr "غطّت المنحة ثمن كتبي. وأبقاني المرشد في الجامعة حين أردت التوقف."
+
+msgid "Mert, 23"
+msgstr "ميرت، 23"
+
+msgid "Engineer, former scholar"
+msgstr "مهندس، حاصل سابق على منحة"
+
+msgid "They send a short report every spring. I know exactly what my gift did."
+msgstr "يرسلون تقريرًا قصيرًا كل ربيع. أعرف تمامًا ما الذي حققه تبرعي."
+
+msgid "Anna, 58"
+msgstr "آنا، 58"
+
+msgid "Monthly donor"
+msgstr "متبرعة شهرية"
+
+msgid "Previous quote"
+msgstr "الرأي السابق"
+
+msgid "Next quote"
+msgstr "الرأي التالي"
+
+msgid "Logos"
+msgstr "الشعارات"
+
+msgid "Partners, supporters or the press. Each logo can link to its owner."
+msgstr "الشركاء أو الداعمون أو الصحافة. يمكن لكل شعار أن يرتبط بموقع صاحبه."
+
+msgid "partners"
+msgstr "شركاء"
+
+msgid "sponsors"
+msgstr "رعاة"
+
+msgid "brands"
+msgstr "علامات تجارية"
+
+msgid "Moving row"
+msgstr "صف متحرك"
+
+msgid "Logo"
+msgstr "شعار"
+
+msgid "Read out for the logo; shown when there is no picture."
+msgstr "يُقرأ بدلًا من الشعار، ويظهر عند عدم وجود صورة."
+
+msgid "White ground behind the logos"
+msgstr "خلفية بيضاء خلف الشعارات"
+
+msgid "Keeps dark logos visible on coloured sections and in dark mode."
+msgstr "تُبقي الشعارات الداكنة مرئية في الأقسام الملونة والوضع الداكن."
+
+msgid "We work with"
+msgstr "نعمل مع"
+
+msgid "City library"
+msgstr "مكتبة المدينة"
+
+msgid "Harbour bakery"
+msgstr "مخبز الميناء"
+
+msgid "North clinic"
+msgstr "عيادة الشمال"
+
+msgid "Green transport"
+msgstr "النقل الأخضر"
+
+msgid "Open school"
+msgstr "المدرسة المفتوحة"
+
+msgid "Stop the movement"
+msgstr "إيقاف الحركة"
+
+msgid "Products"
+msgstr "المنتجات"
+
+msgid "A live list from the shop: picture, name and price. Hidden and private products stay out."
+msgstr "قائمة مباشرة من المتجر: الصورة والاسم والسعر. لا تظهر المنتجات المخفية والخاصة."
+
+msgid "shop"
+msgstr "متجر"
+
+msgid "store"
+msgstr "دكان"
+
+msgid "prices"
+msgstr "أسعار"
+
+msgid "Row that scrolls sideways"
+msgstr "صف يُمرَّر جانبيًا"
+
+msgid "Which products"
+msgstr "أي المنتجات"
+
+msgid "From our shop"
+msgstr "من متجرنا"
+
+msgid "Every purchase pays for a meal."
+msgstr "كل عملية شراء تموّل وجبة."
+
+msgid "Sale"
+msgstr "تخفيض"
+
+msgid "Sold out"
+msgstr "نفد"
+
+msgid "A form made in Flux Forms, with a heading and a few words beside it."
+msgstr "نموذج من Flux Forms مع عنوان وبضع كلمات بجانبه."
+
+msgid "application"
+msgstr "طلب"
+
+msgid "contact"
+msgstr "اتصال"
+
+msgid "survey"
+msgstr "استبيان"
+
+msgid "Below the heading"
+msgstr "أسفل العنوان"
+
+msgid "In a box beside the text"
+msgstr "في مربع بجانب النص"
+
+msgid "Good to know"
+msgstr "من المفيد معرفته"
+
+msgid "Apply for the scholarship"
+msgstr "قدّم طلب المنحة"
+
+msgid "It takes about ten minutes."
+msgstr "يستغرق نحو عشر دقائق."
+
+msgid "Have your student certificate at hand."
+msgstr "جهّز شهادة القيد الدراسي."
+
+msgid "We answer within two weeks."
+msgstr "نردّ خلال أسبوعين."
+
+msgid "Choose a form."
+msgstr "اختر نموذجًا."
+
+msgid "Newsletter"
+msgstr "النشرة البريدية"
+
+msgid "A short sign-up form in one line with its heading. The form is made in Flux Forms (an e-mail field and the consent)."
+msgstr "نموذج اشتراك قصير بجانب عنوانه. يُنشأ النموذج في Flux Forms (حقل بريد وموافقة)."
+
+msgid "sign up"
+msgstr "تسجيل"
+
+msgid "e-mail list"
+msgstr "قائمة بريدية"
+
+msgid "subscribe"
+msgstr "اشتراك"
+
+msgid "Sign-up form"
+msgstr "نموذج الاشتراك"
+
+msgid "Small print"
+msgstr "نص صغير"
+
+msgid "How often you write and how to stop, with a link to the privacy page."
+msgstr "عدد مرات المراسلة وكيفية التوقف، مع رابط لصفحة الخصوصية."
+
+msgid "One letter a month"
+msgstr "رسالة واحدة في الشهر"
+
+msgid "What we did, what it cost and where help is needed."
+msgstr "ماذا فعلنا وكم كلّف وأين نحتاج إلى المساعدة."
+
+msgid "You can stop with one click in every letter."
+msgstr "يمكنك التوقف بنقرة واحدة في كل رسالة."
+
+msgid "Social accounts"
+msgstr "الحسابات الاجتماعية"
+
+msgid "The accounts of the organisation profile, as icons or as cards. Nothing is loaded from the networks."
+msgstr "حسابات ملف المؤسسة كأيقونات أو بطاقات. لا يُحمَّل شيء من الشبكات."
+
+msgid "follow"
+msgstr "متابعة"
+
+msgid "Cards with the account name"
+msgstr "بطاقات باسم الحساب"
+
+msgid "Follow our work"
+msgstr "تابعوا عملنا"
+
+msgid "Photos from the kitchen, news from the road."
+msgstr "صور من المطبخ وأخبار من الطريق."
+
+msgid "Prices"
+msgstr "الأسعار"
+
+msgid "Two to four packages with their price and what they include; as cards or as a comparison table."
+msgstr "من باقتين إلى أربع مع السعر والمحتوى؛ كبطاقات أو كجدول مقارنة."
+
+msgid "packages"
+msgstr "باقات"
+
+msgid "plans"
+msgstr "خطط"
+
+msgid "membership"
+msgstr "عضوية"
+
+msgid "Comparison table"
+msgstr "جدول مقارنة"
+
+msgid "Packages"
+msgstr "الباقات"
+
+msgid "Package"
+msgstr "باقة"
+
+msgid "For whom"
+msgstr "لمن"
+
+msgid "Price"
+msgstr "السعر"
+
+msgid "With the currency, as it should be read."
+msgstr "مع العملة، كما يجب أن يُقرأ."
+
+msgid "Per"
+msgstr "لكل"
+
+msgid "Such as \"a month\" or \"once\"."
+msgstr "مثل «شهريًا» أو «مرة واحدة»."
+
+msgid "What it includes"
+msgstr "ما الذي تتضمنه"
+
+msgid "One per line. In the table, lines with the same words share a row."
+msgstr "واحد في كل سطر. في الجدول تتشارك السطور المتطابقة صفًا واحدًا."
+
+msgid "Point this one out"
+msgstr "أبرز هذه"
+
+msgid "Such as \"Most chosen\"."
+msgstr "مثل «الأكثر اختيارًا»."
+
+msgid "Become a member"
+msgstr "كن عضوًا"
+
+msgid "Members decide at the general meeting and keep the kitchen open all year."
+msgstr "يقرر الأعضاء في الجمعية العامة ويُبقون المطبخ مفتوحًا طوال العام."
+
+msgid "Friend"
+msgstr "صديق"
+
+msgid "a month"
+msgstr "شهريًا"
+
+msgid "Become a friend"
+msgstr "كن صديقًا"
+
+msgid "Member"
+msgstr "عضو"
+
+msgid "Most chosen"
+msgstr "الأكثر اختيارًا"
+
+msgid "Supporter"
+msgstr "داعم"
+
+msgid "Become a supporter"
+msgstr "كن داعمًا"
+
+msgid "Rows and columns: opening hours, dates, technical data, a comparison. On phones it scrolls sideways and the first column stays."
+msgstr "صفوف وأعمدة: ساعات العمل والمواعيد والبيانات التقنية والمقارنات. على الهاتف يُمرَّر جانبيًا ويبقى العمود الأول."
+
+msgid "rows"
+msgstr "صفوف"
+
+msgid "comparison"
+msgstr "مقارنة"
+
+msgid "hours"
+msgstr "ساعات"
+
+msgid "Comparison with one column pointed out"
+msgstr "مقارنة مع إبراز عمود واحد"
+
+msgid "Column titles"
+msgstr "عناوين الأعمدة"
+
+msgid "Column"
+msgstr "عمود"
+
+msgid "Row"
+msgstr "صف"
+
+msgid "Write + for yes and - for no. Columns without a title are not shown."
+msgstr "اكتب + لنعم و - للا. لا تظهر الأعمدة التي بلا عنوان."
+
+msgid "Column 1"
+msgstr "العمود 1"
+
+msgid "Column 2"
+msgstr "العمود 2"
+
+msgid "Column 3"
+msgstr "العمود 3"
+
+msgid "Column 4"
+msgstr "العمود 4"
+
+msgid "Column 5"
+msgstr "العمود 5"
+
+msgid "Column 6"
+msgstr "العمود 6"
+
+msgid "Column to point out"
+msgstr "العمود المراد إبرازه"
+
+msgid "Below the table"
+msgstr "أسفل الجدول"
+
+msgid "When you can reach us"
+msgstr "متى يمكنكم الوصول إلينا"
+
+msgid "Day"
+msgstr "اليوم"
+
+msgid "Office"
+msgstr "المكتب"
+
+msgid "Monday to Thursday"
+msgstr "من الاثنين إلى الخميس"
+
+msgid "Friday"
+msgstr "الجمعة"
+
+msgid "Saturday"
+msgstr "السبت"
+
+msgid "Your own file, YouTube or Vimeo. The player loads only after a click, so visitors are not followed before."
+msgstr "ملفك الخاص أو YouTube أو Vimeo. لا يُحمَّل المشغّل إلا بعد النقر، فلا يُتتبَّع الزوار قبله."
+
+msgid "film"
+msgstr "فيلم"
+
+msgid "Videos"
+msgstr "الفيديوهات"
+
+msgid "Picture before it plays"
+msgstr "الصورة قبل التشغيل"
+
+msgid "A day in the kitchen"
+msgstr "يوم في المطبخ"
+
+msgid "From the first pot to the last plate"
+msgstr "من أول قدر إلى آخر طبق"
+
+msgid "A morning with the clinic"
+msgstr "صباح مع العيادة"
+
+msgid "What a scholarship changes"
+msgstr "ما الذي تغيّره منحة"
+
+msgid "Play: %s"
+msgstr "تشغيل: %s"
+
+msgid "Notice"
+msgstr "تنبيه"
+
+msgid "A short message that stands out: changed hours, an urgent appeal, a warning about fraud."
+msgstr "رسالة قصيرة بارزة: تغيير الساعات أو نداء عاجل أو تحذير من الاحتيال."
+
+msgid "announcement"
+msgstr "إعلان"
+
+msgid "warning"
+msgstr "تحذير"
+
+msgid "urgent"
+msgstr "عاجل"
+
+msgid "Information"
+msgstr "معلومة"
+
+msgid "We never ask for card details on the phone"
+msgstr "لا نطلب بيانات البطاقة عبر الهاتف أبدًا"
+
+msgid "If somebody calls in our name and asks for money, hang up and tell us."
+msgstr "إذا اتصل أحد باسمنا وطلب مالًا، فأغلق الخط وأبلغنا."
+
+msgid "Report a call"
+msgstr "أبلغ عن مكالمة"
+
+msgid "Warning:"
+msgstr "تحذير:"
+
+msgid "Events"
+msgstr "الفعاليات"
+
+msgid "Events with their date, place and goal; an event that is over moves to the past ones by itself."
+msgstr "فعاليات بتاريخها ومكانها وهدفها، والفعالية المنتهية تنتقل تلقائياً إلى الفعاليات السابقة."
+
+msgid "calendar"
+msgstr "تقويم"
+
+msgid "date"
+msgstr "تاريخ"
+
+msgid "meeting"
+msgstr "اجتماع"
+
+msgid "Which events"
+msgstr "أي الفعاليات"
+
+msgid "Upcoming, then past"
+msgstr "القادمة ثم السابقة"
+
+msgid "Only upcoming"
+msgstr "القادمة فقط"
+
+msgid "Only past"
+msgstr "السابقة فقط"
+
+msgid "Number of events"
+msgstr "عدد الفعاليات"
+
+msgid "Button of an upcoming event"
+msgstr "زر الفعالية القادمة"
+
+msgid "Such as \"Donate\" or \"Join\". A past event has no button."
+msgstr "مثل «تبرع» أو «شارك». لا يظهر زر للفعالية السابقة."
+
+msgid "Show the goal and how far it is"
+msgstr "إظهار الهدف ومدى التقدم"
+
+msgid "Join us"
+msgstr "شاركنا"
+
+msgid "All events"
+msgstr "كل الفعاليات"
+
+msgid "Past event"
+msgstr "فعالية سابقة"
+
+msgid "The place will be announced"
+msgstr "سيُعلن عن المكان"
+
+msgid "Goal: %s"
+msgstr "الهدف: %s"
+
+msgid "Details"
+msgstr "التفاصيل"
+
+msgid "Today"
+msgstr "اليوم"
+
+msgid "Take the packages from the price list of the site"
+msgstr "أخذ الباقات من قائمة أسعار الموقع"
+
+msgid "When a plugin offers one, its names and prices are shown and follow it. Otherwise the packages below are."
+msgstr "إذا وفّرت إضافة قائمة أسعار ظهرت أسماؤها وأسعارها وتغيّرت معها، وإلا تظهر الباقات أدناه."
+
+msgid "Price for a year"
+msgstr "السعر لسنة"
+
+msgid "With both prices, visitors choose between monthly and yearly."
+msgstr "عند وجود السعرين يختار الزائر بين الشهري والسنوي."
+
+msgid "Per, for a year"
+msgstr "وحدة السعر السنوي"
+
+msgid "Such as \"a year\"."
+msgstr "مثل «سنويًا»."
+
+msgid "Words beside \"Yearly\""
+msgstr "النص بجانب «سنوي»"
+
+msgid "Such as \"2 months free\"."
+msgstr "مثل «شهران مجاناً»."
+
+msgid "2 months free"
+msgstr "شهران مجاناً"
+
+msgid "a year"
+msgstr "سنويًا"
+
+msgid "Payment"
+msgstr "الدفع"
+
+msgid "Monthly"
+msgstr "شهري"
+
+msgid "Yearly"
+msgstr "سنوي"
+
+msgctxt "date of an event"
+msgid "l, F j, Y"
+msgstr "l، j F Y"

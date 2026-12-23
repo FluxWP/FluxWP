@@ -1,0 +1,8 @@
+.flx-s-notice:not(.flx-pad-l,.flx-pad-none){--s-pad:clamp(1.25rem,1rem + 1vw,1.75rem)}
+.flx-notice{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:1rem 1.25rem}
+.flx-notice__ic{align-self:start;width:1.75rem;height:1.75rem;color:var(--_at)}
+.flx-notice__title{color:var(--s-head);font-size:1.125rem;font-weight:800;line-height:1.4}
+.flx-notice__text{max-width:68ch;line-height:1.55}
+.flx-notice .flx-btn{grid-column:2;justify-self:start}
+@media (min-width:782px){.flx-notice{grid-template-columns:auto minmax(0,1fr) auto}.flx-notice .flx-btn{grid-column:auto}}
+.flx-look-warn .flx-notice{padding:clamp(1rem,.8rem + 1vw,1.5rem);border:2px solid var(--_at);border-radius:var(--s-radius)}

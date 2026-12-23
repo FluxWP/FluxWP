@@ -1,5 +1,24 @@
 # Değişiklikler
 
+## 0.11.0
+
+- **Sayfa yalnız kullandığı stili ve betiği yükler.** Tek 172 KB'lık stil dosyası 24 parçaya ayrıldı; her sayfada ortak parça (40 KB) ve o sayfada geçen parçalar gelir. Arama, giriş ve sepet pencerelerinin stili ilk dokunuşta ya da boş anda yüklenir. Kaydırıcı kitaplığı yalnız eski slayt bloğu olan sayfada kalır. Sayfaların görünüşü değişmez (`tools/tests/theme`: önce ve sonra karşılaştırması).
+- **Üst ve alt bölüm için hazır düzenler** (Flux Blocks 0.6.0 ile): üst bölüm klasik, logo ortada, iletişim şeritli ve saydam; alt bölüm sütunlu, sade ve geniş. Site Düzenleyici › Desenler'den seçilir, bilgiler kurum profilinden ve WordPress menüsünden gelir. Telefonda menünün kapatma düğmesi başparmağın altındadır. Hiçbir sitenin üst ve alt bölümü kendiliğinden değişmez; Flux Blocks kapatılırsa temanın kendi üst ve alt bölümü gösterilir.
+- **Saydam üst bölüm** yalnız yazıları okunabiliyorsa ilk bölümün üstüne gelir (koyu resim ya da yeterli kontrastlı zemin); yoksa kendi zeminini korur.
+- **Bölümlerden kurulan sayfalar** tam genişlik şablonuyla açılır, başlık iki kez yazılmaz ve sayfada her zaman tek H1 olur.
+- **Bölümlerden kurulan ana sayfa:** ana sayfa olarak seçilen sayfada bölüm varsa o sayfanın içeriği gösterilir. Ana sayfası boş ya da bölümsüz olan sitelerde görünüm aynı kalır; sitede kaydedilmiş ana sayfa şablonuna dokunulmaz.
+- Eski içeriğin altına ya da üstüne eklenen renkli bölüm içeriğe yapışmaz; sayfanın başlığı da yerinde kalır.
+- **Üç hazır başlangıç** (Ön ayarlar ekranında): işletme, dernek ve mağaza. Sayfaları bölümlerden kurulur, örnek görselleri temayla gelir; mağaza başlangıcı ürünleri fiyatıyla gösterir (WooCommerce kapalıyken bu bölüm görünmez). Eski örnek logolar (`preset/assets`) temadan kalktı.
+- Ön ayarlar ekranında tema ayarlarının adı ve açıklaması kullanıcının dilinde (on dil). AI ve ön ayar yazarı için olan İngilizce açıklama `note` alanında durur.
+- **Marka renkleri:** kurum profilinde renk varsa site paleti ondan üretilir; bütün yazı ve düğme renkleri en az 4,5:1 kontrastla. Düzenleyicide elle seçilmiş renk ya da stil varsa dokunulmaz. **Güncellenen site yeniden boyanmaz:** profilde önceden duran renkler, siz birini değiştirene kadar görünüşü değiştirmez. Kapatmak için: `add_filter( 'flx_brand_palette', '__return_false' )`.
+- **Çerez tercihleri** bağlantısı alt bölüm düzenlerinde, yasal bağlantıların yanında: ziyaretçi kararını istediği an değiştirir (çerez bildirimi açıkken görünür).
+- Bölümlerden kurulan çerez sayfası tercihlere metninin içinden bağlanıyorsa başlığın üstüne ayrıca düğme eklenmez.
+- Tablet ve telefondaki menü düğmesinin yazısı ziyaretçinin dilinde (önceden her dilde "Menü").
+- Menüsü olmayan sitede sayfa listesi geçerli HTML ile, menünün kendi ögeleri olarak basılır; ekran okuyucular boş liste okumaz.
+- Yazı tipi gelene kadar kullanılan yedek yazı aynı ölçüde: yazılar yerinden oynamaz.
+- Bağış ve çerez politikası sayfalarının adresi önbellekte durur, sayfa değişince ya da silinince yenilenir.
+- Yeni metinler on dilde (`tools/strings.json`).
+
 ## 0.10.12
 
 - Tema Ayarları'nda Ön ayarlar, Kurum profili, Geçmiş ve Dışa / içe aktar artık aynı ekranın sekmeleri: geçiş anında, sayfa yenilenmez, yazdıklarınız kaybolmaz (FluxWP Panel 1.10.0 gerekir). Panel yoksa sekmeler görünmez.

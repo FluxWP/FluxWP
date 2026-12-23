@@ -173,7 +173,7 @@ msgid "requires a unique entry and this value has already been used"
 msgstr "requer uma entrada única e esse valor já foi usado"
 
 msgid "Item"
-msgstr "Artigo"
+msgstr "Item"
 
 msgid "Photo Gallery Carousel"
 msgstr "Galeria de Fotos Carousel"
@@ -188,7 +188,7 @@ msgid "Display lightbox image:"
 msgstr "Exibir imagem da caixa de luz:"
 
 msgid "Previous slide"
-msgstr "Corrediça anterior"
+msgstr "Slide anterior"
 
 msgid "Next slide"
 msgstr "Próximo slide"
@@ -209,10 +209,10 @@ msgid "Start autoplay"
 msgstr "Iniciar autoplay"
 
 msgid "carousel"
-msgstr "Carousa"
+msgstr "carrossel"
 
 msgid "slide"
-msgstr "slide slide"
+msgstr "slide"
 
 msgid "Select a slide to show"
 msgstr "Selecione um slide para mostrar"
@@ -257,10 +257,10 @@ msgid "Progressbar Label"
 msgstr "Etiqueta da barra de progresso"
 
 msgid "Play"
-msgstr "Jogar"
+msgstr "Reproduzir"
 
 msgid "Pause"
-msgstr "Pausa"
+msgstr "Pausar"
 
 msgid "Unmute"
 msgstr "Sem dúvida"
@@ -386,7 +386,7 @@ msgid "My patterns"
 msgstr "Os meus padrões"
 
 msgid "Home"
-msgstr "Página inicial"
+msgstr "Início"
 
 msgid "Unknown action."
 msgstr "Ação desconhecida."
@@ -1807,7 +1807,7 @@ msgid "Hover"
 msgstr "Hover"
 
 msgid "Normal"
-msgstr "Normais"
+msgstr "Normal"
 
 msgid "Active"
 msgstr "Ativo"
@@ -1936,7 +1936,7 @@ msgid "Text"
 msgstr "Texto"
 
 msgid "header"
-msgstr "Cabeçalho"
+msgstr "cabeçalho"
 
 msgid "svg"
 msgstr "Svg."
@@ -2612,3 +2612,2228 @@ msgstr "Imbecil"
 
 msgid "menu"
 msgstr "menu"
+
+msgid "People and care"
+msgstr "Pessoas e cuidado"
+
+msgid "Places"
+msgstr "Lugares"
+
+msgid "Life and nature"
+msgstr "Vida e natureza"
+
+msgid "Money and work"
+msgstr "Dinheiro e trabalho"
+
+msgid "Contact and time"
+msgstr "Contato e tempo"
+
+msgid "Things"
+msgstr "Objetos"
+
+msgid "Signs"
+msgstr "Sinais"
+
+msgid "Home page"
+msgstr "Página inicial"
+
+msgid "About us"
+msgstr "Quem somos"
+
+msgid "Contact"
+msgstr "Contato"
+
+msgid "Donation page"
+msgstr "Página de doação"
+
+msgid "Legal text"
+msgstr "Texto legal"
+
+msgid "FluxWP ready pages"
+msgstr "Páginas prontas do FluxWP"
+
+msgid "Seven neighbours and one kitchen"
+msgstr "Sete vizinhos e uma cozinha"
+
+msgid "The first meals were cooked at home and carried by hand."
+msgstr "As primeiras refeições foram feitas em casa e levadas a pé."
+
+msgid "An association with members"
+msgstr "Uma associação com membros"
+
+msgid "We were registered, opened our office and published our first yearly report."
+msgstr "Fizemos o registro, abrimos o escritório e publicamos nosso primeiro relatório anual."
+
+msgid "The mobile clinic sets off"
+msgstr "A clínica móvel pega a estrada"
+
+msgid "A doctor and a nurse started visiting villages without a health centre."
+msgstr "Uma equipe médica começou a visitar povoados sem posto de saúde."
+
+msgid "How we came here"
+msgstr "Como chegamos até aqui"
+
+msgid "Call, write or come by. We answer messages within one working day."
+msgstr "Ligue, escreva ou venha. Respondemos em até um dia útil."
+
+msgid "Donate"
+msgstr "Doar"
+
+msgid "Choose a purpose and an amount. You get your receipt by e-mail straight away."
+msgstr "Escolha uma finalidade e um valor. O recibo chega na hora por e-mail."
+
+msgid "Privacy notice"
+msgstr "Aviso de privacidade"
+
+msgid "Which details we keep, why, for how long, and what you can ask of us."
+msgstr "Quais dados guardamos, por quê, por quanto tempo e o que você pode nos pedir."
+
+msgid "Who is responsible"
+msgstr "Quem é responsável"
+
+msgid "Write the name, address and e-mail of the organisation here."
+msgstr "Escreva aqui o nome, o endereço e o e-mail da organização."
+
+msgid "What we collect"
+msgstr "O que coletamos"
+
+msgid "List the details each form asks for, and why it needs them."
+msgstr "Liste os dados que cada formulário pede e por que são necessários."
+
+msgid "How long we keep it"
+msgstr "Por quanto tempo guardamos"
+
+msgid "Say how long you keep each kind of detail, and which law asks for it."
+msgstr "Diga por quanto tempo você guarda cada tipo de dado e qual lei exige isso."
+
+msgid "Your rights"
+msgstr "Seus direitos"
+
+msgid "Explain how somebody can see, correct or delete their details."
+msgstr "Explique como alguém pode ver, corrigir ou apagar os próprios dados."
+
+msgid "This preview has expired, was already opened, or belongs to someone else. Ask for a new one."
+msgstr "Esta prévia expirou, já foi aberta ou é de outra pessoa. Peça uma nova."
+
+msgid "Preview"
+msgstr "Prévia"
+
+msgid "Preview: this change is not saved. The link worked once; ask for a new one to see it again."
+msgstr "Prévia: esta alteração não foi salva. O link funcionou uma vez; peça outro para vê-la de novo."
+
+msgid "FluxWP sections: page opening"
+msgstr "Seções do FluxWP: abertura da página"
+
+msgid "FluxWP sections: content"
+msgstr "Seções do FluxWP: conteúdo"
+
+msgid "FluxWP sections: people and trust"
+msgstr "Seções do FluxWP: pessoas e confiança"
+
+msgid "FluxWP sections: donate and contact"
+msgstr "Seções do FluxWP: doação e contato"
+
+msgid "An object with field names is expected."
+msgstr "É esperado um objeto com nomes de campos."
+
+msgid "There is no such field. Fields: %s"
+msgstr "Esse campo não existe. Campos: %s"
+
+msgid "This field is required."
+msgstr "Este campo é obrigatório."
+
+msgid "A text is expected."
+msgstr "É esperado um texto."
+
+msgid "The text is too long: %1$d characters, at most %2$d."
+msgstr "O texto é longo demais: %1$d caracteres, no máximo %2$d."
+
+msgid "A list is expected."
+msgstr "É esperada uma lista."
+
+msgid "The list has %1$d items; %2$d to %3$d are allowed."
+msgstr "A lista tem %1$d itens; são permitidos de %2$d a %3$d."
+
+msgid "This value is not allowed. Use one of: %s"
+msgstr "Este valor não é permitido. Use um destes: %s"
+
+msgid "This value cannot be used here."
+msgstr "Este valor não pode ser usado aqui."
+
+msgid "There is no icon with this name."
+msgstr "Não há ícone com este nome."
+
+msgid "There is no image with this ID in the media library."
+msgstr "Não há imagem com este ID na biblioteca de mídia."
+
+msgid "There is no page with this ID."
+msgstr "Não há página com este ID."
+
+msgid "Plain"
+msgstr "Simples"
+
+msgid "Small label"
+msgstr "Rótulo pequeno"
+
+msgid "A few words above the heading."
+msgstr "Algumas palavras acima do título."
+
+msgid "Introduction"
+msgstr "Introdução"
+
+msgid "Heading alignment"
+msgstr "Alinhamento do título"
+
+msgid "Start"
+msgstr "No início"
+
+msgid "Center"
+msgstr "No centro"
+
+msgid "Legal name"
+msgstr "Razão social"
+
+msgid "Tagline"
+msgstr "Slogan"
+
+msgid "About"
+msgstr "Sobre"
+
+msgid "Founded"
+msgstr "Fundação"
+
+msgid "Registration number"
+msgstr "Número de registro"
+
+msgid "Tax office"
+msgstr "Repartição fiscal"
+
+msgid "Tax number"
+msgstr "CNPJ"
+
+msgid "Address"
+msgstr "Endereço"
+
+msgid "WhatsApp"
+msgstr "WhatsApp"
+
+msgid "Email"
+msgstr "E-mail"
+
+msgid "Map"
+msgstr "Mapa"
+
+msgid "Bank"
+msgstr "Banco"
+
+msgid "Account holder"
+msgstr "Titular da conta"
+
+msgid "IBAN"
+msgstr "IBAN"
+
+msgid "Open the map"
+msgstr "Abrir o mapa"
+
+msgid "Play the video"
+msgstr "Reproduzir o vídeo"
+
+msgid "(opens in a new tab)"
+msgstr "(abre em nova aba)"
+
+msgid "Show the map"
+msgstr "Mostrar o mapa"
+
+msgid "The map is loaded from Google when you click."
+msgstr "O mapa é carregado do Google quando você clica."
+
+msgid "Copied"
+msgstr "Copiado"
+
+msgid "Copy"
+msgstr "Copiar"
+
+msgid "Path"
+msgstr "Caminho"
+
+msgid "Section types"
+msgstr "Tipos de seção"
+
+msgid "Read the sections of a page"
+msgstr "Ler as seções de uma página"
+
+msgid "Preview a change of sections"
+msgstr "Pré-visualizar uma alteração de seções"
+
+msgid "Change the sections of a page"
+msgstr "Alterar as seções de uma página"
+
+msgid "Send the `base` value you got when reading the page."
+msgstr "Envie o valor `base` que você recebeu ao ler a página."
+
+msgid "The change is not applied. Show the preview link to the person; it waits for approval."
+msgstr "A alteração não foi aplicada. Mostre o link da prévia à pessoa; ela aguarda aprovação."
+
+msgid "Page colour"
+msgstr "Cor da página"
+
+msgid "Soft"
+msgstr "Suave"
+
+msgid "Brand colour"
+msgstr "Cor da marca"
+
+msgid "Dark"
+msgstr "Escuro"
+
+msgid "Accent colour"
+msgstr "Cor de destaque"
+
+msgid "You are not allowed to edit this page."
+msgstr "Você não tem permissão para editar esta página."
+
+msgid "This kind of content has no sections."
+msgstr "Este tipo de conteúdo não tem seções."
+
+msgid "The page has been changed since you read it. Read it again and repeat your change."
+msgstr "A página mudou desde que você a leu. Leia de novo e repita a alteração."
+
+msgid "A list of 1 to %d operations is expected."
+msgstr "É esperada uma lista de 1 a %d operações."
+
+msgid "Unknown operation. Use add, update, move, remove or replace_all."
+msgstr "Operação desconhecida. Use add, update, move, remove ou replace_all."
+
+msgid "The page would be too large."
+msgstr "A página ficaria grande demais."
+
+msgid "%s: added"
+msgstr "%s: adicionada"
+
+msgid "The type of this section is not available now, so it cannot be changed. It can be moved or removed."
+msgstr "O tipo desta seção não está disponível agora, por isso ela não pode ser alterada. Pode ser movida ou removida."
+
+msgid "The type of a section cannot be changed: remove it and add another."
+msgstr "O tipo de uma seção não pode ser alterado: remova-a e adicione outra."
+
+msgid "%1$s: %2$s changed from “%3$s” to “%4$s”"
+msgstr "%1$s: %2$s mudou de “%3$s” para “%4$s”"
+
+msgid "Say where to: after, before or at."
+msgstr "Diga o lugar: after, before ou at."
+
+msgid "%1$s: moved from place %2$d to %3$d"
+msgstr "%1$s: movida da posição %2$d para a %3$d"
+
+msgid "%s: removed"
+msgstr "%s: removida"
+
+msgid "A list of sections is expected."
+msgstr "É esperada uma lista de seções."
+
+msgid "%d other block: removed"
+msgid_plural "%d other blocks: removed"
+msgstr[0] "%d outro bloco: removido"
+msgstr[1] "%d outros blocos: removidos"
+
+msgid "A section is expected."
+msgstr "É esperada uma seção."
+
+msgid "There is no section with this key. Keys on the page: %s"
+msgstr "Não há seção com esta chave. Chaves da página: %s"
+
+msgid "`at` is a number from 0, \"start\" or \"end\"."
+msgstr "`at` é um número a partir de 0, \"start\" ou \"end\"."
+
+msgid "There is no such section type. Types: %s"
+msgstr "Esse tipo de seção não existe. Tipos: %s"
+
+msgid "A key has small letters, digits and \"-\", and is used once on a page."
+msgstr "Uma chave tem letras minúsculas, números e \"-\", e é usada uma vez por página."
+
+msgid "There is no such item in the list."
+msgstr "Esse item não existe na lista."
+
+msgid "%1$s: %2$s was filled in"
+msgstr "%1$s: %2$s foi preenchido"
+
+msgid "%1$s: %2$s was emptied"
+msgstr "%1$s: %2$s foi esvaziado"
+
+msgid "%1$s: %2$s changed"
+msgstr "%1$s: %2$s mudou"
+
+msgid "%1$s: the order of %2$s changed"
+msgstr "%1$s: a ordem de %2$s mudou"
+
+msgid "%1$s, %3$s %2$d"
+msgstr "%1$s, %3$s %2$d"
+
+msgid "%1$s: %2$s “%3$s” was removed or changed"
+msgstr "%1$s: %2$s “%3$s” foi removido ou alterado"
+
+msgid "%1$s: %2$s “%3$s” was added"
+msgstr "%1$s: %2$s “%3$s” foi adicionado"
+
+msgid "“%1$s” (%2$s)"
+msgstr "“%1$s” (%2$s)"
+
+msgid "on"
+msgstr "ligado"
+
+msgid "off"
+msgstr "desligado"
+
+msgid "%d item"
+msgid_plural "%d items"
+msgstr[0] "%d item"
+msgstr[1] "%d itens"
+
+msgid "look"
+msgstr "aparência"
+
+msgid "tone"
+msgstr "tom"
+
+msgid "space"
+msgstr "espaço"
+
+msgid "visibility"
+msgstr "visibilidade"
+
+msgid "anchor"
+msgstr "âncora"
+
+msgid "%s has this page open in the editor now. Saving there will not take in this change."
+msgstr "%s está com esta página aberta no editor. Se salvar por lá, esta alteração se perde."
+
+msgid "Somebody"
+msgstr "Alguém"
+
+msgid "Bank account"
+msgstr "Conta bancária"
+
+msgid "Bank accounts"
+msgstr "Contas bancárias"
+
+msgid "Accounts for bank transfers; read from the site's payment settings, so there is one place to change them."
+msgstr "Contas para transferência; lidas das configurações de pagamento do site, então há um só lugar para alterar."
+
+msgid "transfer"
+msgstr "transferência"
+
+msgid "account"
+msgstr "conta"
+
+msgid "Cards"
+msgstr "Cartões"
+
+msgid "Rows"
+msgstr "Linhas"
+
+msgid "Note"
+msgstr "Observação"
+
+msgid "What to write in the description of the transfer."
+msgstr "O que escrever na descrição da transferência."
+
+msgid "Give by bank transfer"
+msgstr "Doar por transferência"
+
+msgid "Write <strong>your name and the purpose</strong> in the description. Send us your e-mail address if you want a receipt."
+msgstr "Escreva <strong>seu nome e a finalidade</strong> na descrição. Se quiser um recibo, envie seu e-mail para nós."
+
+msgid "Programmes, services or pages side by side, with a picture or an icon."
+msgstr "Programas, serviços ou páginas lado a lado, com imagem ou ícone."
+
+msgid "services"
+msgstr "serviços"
+
+msgid "programmes"
+msgstr "programas"
+
+msgid "features"
+msgstr "recursos"
+
+msgid "Picture on top"
+msgstr "Imagem no topo"
+
+msgid "Text only"
+msgstr "Só texto"
+
+msgid "Text on the picture"
+msgstr "Texto sobre a imagem"
+
+msgid "Card"
+msgstr "Cartão"
+
+msgid "Picture"
+msgstr "Imagem"
+
+msgid "Title"
+msgstr "Título"
+
+msgid "Link"
+msgstr "Link"
+
+msgid "The whole card becomes clickable."
+msgstr "O cartão inteiro fica clicável."
+
+msgid "Link to all"
+msgstr "Link para todos"
+
+msgid "Columns"
+msgstr "Colunas"
+
+msgid "Automatic"
+msgstr "Automático"
+
+msgid "Picture shape"
+msgstr "Formato da imagem"
+
+msgid "Landscape"
+msgstr "Paisagem"
+
+msgid "Square"
+msgstr "Quadrado"
+
+msgid "Portrait"
+msgstr "Retrato"
+
+msgid "What your support does"
+msgstr "O que o seu apoio faz"
+
+msgid "Four programmes, one address. Choose the one that is close to your heart."
+msgstr "Quatro programas, um endereço. Escolha o que fala ao seu coração."
+
+msgid "Community kitchen"
+msgstr "Cozinha comunitária"
+
+msgid "A hot meal every weekday for 320 people, cooked and carried by volunteers."
+msgstr "Uma refeição quente todo dia útil para 320 pessoas, feita e entregue por voluntários."
+
+msgid "About the kitchen"
+msgstr "Sobre a cozinha"
+
+msgid "Scholarships"
+msgstr "Bolsas de estudo"
+
+msgid "Monthly support and a mentor for students, from ninth grade to graduation."
+msgstr "Apoio mensal e mentoria para estudantes, do nono ano à formatura."
+
+msgid "About scholarships"
+msgstr "Sobre as bolsas"
+
+msgid "Mobile clinic"
+msgstr "Clínica móvel"
+
+msgid "A doctor and a nurse visit eleven villages that have no health centre."
+msgstr "Uma equipe médica visita onze povoados que não têm posto de saúde."
+
+msgid "About the clinic"
+msgstr "Sobre a clínica"
+
+msgid "Get directions"
+msgstr "Como chegar"
+
+msgid "Address, phone and e-mail from the organisation profile, with a form or a map."
+msgstr "Endereço, telefone e e-mail do perfil da organização, com formulário ou mapa."
+
+msgid "address"
+msgstr "endereço"
+
+msgid "phone"
+msgstr "telefone"
+
+msgid "map"
+msgstr "mapa"
+
+msgid "Details and form"
+msgstr "Dados e formulário"
+
+msgid "Details and map"
+msgstr "Dados e mapa"
+
+msgid "Details to show"
+msgstr "Dados a mostrar"
+
+msgid "Filled in once under Flux Setup › Organisation. Empty ones are not shown."
+msgstr "Preenchidos uma vez em Flux Setup › Perfil da organização. Os vazios não aparecem."
+
+msgid "More details"
+msgstr "Mais dados"
+
+msgid "Detail"
+msgstr "Dado"
+
+msgid "Heading of the form"
+msgstr "Título do formulário"
+
+msgid "Place on the map"
+msgstr "Lugar no mapa"
+
+msgid "An address or the name of the place. Empty: the address of the organisation. The map loads after a click."
+msgstr "Um endereço ou o nome do lugar. Vazio: o endereço da organização. O mapa carrega depois de um clique."
+
+msgid "Come by, call or write"
+msgstr "Venha, ligue ou escreva"
+
+msgid "The door is open on weekdays. The coffee is always on."
+msgstr "A porta fica aberta nos dias úteis. Sempre tem café."
+
+msgid "Opening hours"
+msgstr "Horário de funcionamento"
+
+msgid "Monday to Friday 09:00 – 18:00\nSaturday 10:00 – 14:00"
+msgstr "Segunda a sexta 9h – 18h\nSábado 10h – 14h"
+
+msgid "How to get here"
+msgstr "Como chegar aqui"
+
+msgid "Two minutes on foot from the central station, step-free entrance on the left."
+msgstr "Dois minutos a pé da estação central, entrada sem degraus à esquerda."
+
+msgid "Call to action"
+msgstr "Chamada para ação"
+
+msgid "One sentence and one or two buttons, before visitors leave the page."
+msgstr "Uma frase e um ou dois botões, antes que o visitante saia da página."
+
+msgid "banner"
+msgstr "banner"
+
+msgid "donate"
+msgstr "doar"
+
+msgid "Band"
+msgstr "Faixa"
+
+msgid "Box"
+msgstr "Caixa"
+
+msgid "On a picture"
+msgstr "Sobre uma imagem"
+
+msgid "First button"
+msgstr "Primeiro botão"
+
+msgid "Second button"
+msgstr "Segundo botão"
+
+msgid "One meal costs less than a coffee"
+msgstr "Uma refeição custa menos que um café"
+
+msgid "Join 1,240 people who give every month."
+msgstr "Junte-se a 1.240 pessoas que doam todo mês."
+
+msgid "Give monthly"
+msgstr "Doar todo mês"
+
+msgid "Give once"
+msgstr "Doar uma vez"
+
+msgid "I give for"
+msgstr "Quero doar para"
+
+msgid "You choose the amount on the next page."
+msgstr "O valor é escolhido na próxima página."
+
+msgid "%1$s of %2$s"
+msgstr "%1$s de %2$s"
+
+msgid "from %s"
+msgstr "a partir de %s"
+
+msgid "Donation form, cards of your donation types, or a quick choice of purpose and amount."
+msgstr "Formulário de doação, cartões dos seus tipos de doação ou escolha rápida de finalidade e valor."
+
+msgid "donation"
+msgstr "doação"
+
+msgid "gift"
+msgstr "presente"
+
+msgid "campaign"
+msgstr "campanha"
+
+msgid "Donation types"
+msgstr "Tipos de doação"
+
+msgid "Quick start"
+msgstr "Início rápido"
+
+msgid "This section needs Flux Donate."
+msgstr "Esta seção precisa do Flux Donate."
+
+msgid "Type"
+msgstr "Tipo"
+
+msgid "None chosen: every type that is open now."
+msgstr "Nenhum escolhido: todos os tipos abertos agora."
+
+msgid "Donation type"
+msgstr "Tipo de doação"
+
+msgid "Where the cards lead. Empty: the page set in Flux Donate."
+msgstr "Para onde os cartões levam. Vazio: a página definida no Flux Donate."
+
+msgid "Empty: the donation options of the shop, or the form linked to the donation type."
+msgstr "Vazio: as opções de doação da loja ou o formulário ligado ao tipo de doação."
+
+msgid "Reasons to trust"
+msgstr "Motivos para confiar"
+
+msgid "Reason"
+msgstr "Motivo"
+
+msgid "Show how much was raised"
+msgstr "Mostrar quanto foi arrecadado"
+
+msgid "Choose what you want to support"
+msgstr "Escolha o que quer apoiar"
+
+msgid "Your gift is used for the purpose you choose."
+msgstr "Sua doação é usada na finalidade que você escolher."
+
+msgid "Your receipt arrives by e-mail straight away"
+msgstr "O recibo chega na hora por e-mail"
+
+msgid "Payment on the bank's own secure page"
+msgstr "Pagamento na página segura do banco"
+
+msgid "Used within thirty days"
+msgstr "Usado em até trinta dias"
+
+msgid "Organisation details"
+msgstr "Dados da organização"
+
+msgid "Legal name, tax number, address: read from the organisation profile, so they are the same everywhere."
+msgstr "Razão social, CNPJ, endereço: lidos do perfil da organização, então são iguais em todo lugar."
+
+msgid "imprint"
+msgstr "dados legais"
+
+msgid "tax number"
+msgstr "cnpj"
+
+msgid "company"
+msgstr "empresa"
+
+msgid "Table"
+msgstr "Tabela"
+
+msgid "More lines"
+msgstr "Mais linhas"
+
+msgctxt "line of a list"
+msgid "Line"
+msgstr "Linha"
+
+msgid "Value"
+msgstr "Valor"
+
+msgid "Copy buttons"
+msgstr "Botões de copiar"
+
+msgid "Official details"
+msgstr "Dados oficiais"
+
+msgid "For invoices, agreements and applications."
+msgstr "Para notas fiscais, contratos e inscrições."
+
+msgid "Board"
+msgstr "Diretoria"
+
+msgid "Seven members, elected every two years"
+msgstr "Sete membros, eleitos a cada dois anos"
+
+msgid "Auditor"
+msgstr "Auditoria"
+
+msgid "Independent auditor, report published every spring"
+msgstr "Auditoria independente, relatório publicado toda primavera"
+
+msgid "Questions and answers"
+msgstr "Perguntas e respostas"
+
+msgid "Frequent questions; the answers open on a click and search engines read them."
+msgstr "Perguntas frequentes; as respostas abrem com um clique e os buscadores as leem."
+
+msgid "faq"
+msgstr "perguntas frequentes"
+
+msgid "help"
+msgstr "ajuda"
+
+msgid "accordion"
+msgstr "acordeão"
+
+msgid "Beside the heading"
+msgstr "Ao lado do título"
+
+msgid "Boxes"
+msgstr "Caixas"
+
+msgid "Questions"
+msgstr "Perguntas"
+
+msgid "Question"
+msgstr "Pergunta"
+
+msgid "Answer"
+msgstr "Resposta"
+
+msgid "Leave an empty line to start a new paragraph."
+msgstr "Deixe uma linha vazia para começar um novo parágrafo."
+
+msgid "First answer open"
+msgstr "Primeira resposta aberta"
+
+msgid "Before you give"
+msgstr "Antes de doar"
+
+msgid "Do I get a receipt?"
+msgstr "Recebo um recibo?"
+
+msgid "Yes. It is sent by e-mail within minutes. If you give in cash or by bank transfer, write your e-mail address in the description."
+msgstr "Sim. Ele é enviado por e-mail em minutos. Se doar em dinheiro ou por transferência, escreva seu e-mail na descrição."
+
+msgid "Can I stop a monthly gift?"
+msgstr "Posso parar uma doação mensal?"
+
+msgid "At any time, with one click in your account or with a short message to us. You do not have to give a reason."
+msgstr "A qualquer momento, com um clique na sua conta ou com uma mensagem curta. Não é preciso dar um motivo."
+
+msgid "How much is spent on administration?"
+msgstr "Quanto é gasto com administração?"
+
+msgid "Eight percent last year: rent, bookkeeping and the bank. The kitchen, the clinic and the scholarships took the rest."
+msgstr "Oito por cento no ano passado: aluguel, contabilidade e banco. O resto foi para a cozinha, a clínica e as bolsas."
+
+msgid "Can my company give?"
+msgstr "Minha empresa pode doar?"
+
+msgid "Yes. We send the documents your accountant needs. Write to us before a large transfer."
+msgstr "Sim. Enviamos os documentos de que sua contabilidade precisa. Escreva para nós antes de uma transferência grande."
+
+msgid "Free content"
+msgstr "Conteúdo livre"
+
+msgid "Any blocks you like, on the ground and with the space of a section."
+msgstr "Os blocos que você quiser, com o fundo e o espaço de uma seção."
+
+msgid "blocks"
+msgstr "blocos"
+
+msgid "custom"
+msgstr "personalizado"
+
+msgid "empty"
+msgstr "vazio"
+
+msgid "Width"
+msgstr "Largura"
+
+msgid "Reading width"
+msgstr "Largura de leitura"
+
+msgid "Full width"
+msgstr "Largura total"
+
+msgid "%1$d of %2$d"
+msgstr "%1$d de %2$d"
+
+msgid "Opening slides"
+msgstr "Slides de abertura"
+
+msgid "Up to six large pictures with text; visitors move them on, or they change by themselves."
+msgstr "Até seis imagens grandes com texto; o visitante avança ou elas trocam sozinhas."
+
+msgid "slider"
+msgstr "slider"
+
+msgid "Picture beside the text"
+msgstr "Imagem ao lado do texto"
+
+msgid "Slides"
+msgstr "Slides"
+
+msgctxt "picture of a slider"
+msgid "Slide"
+msgstr "Slide"
+
+msgid "Change by itself"
+msgstr "Trocar sozinho"
+
+msgid "Every seven seconds, with a pause button. Stops when somebody touches it, and never starts for people who asked for less motion."
+msgstr "A cada sete segundos, com botão de pausa. Para quando alguém toca e nunca começa para quem pediu menos movimento."
+
+msgid "Winter campaign"
+msgstr "Campanha de inverno"
+
+msgid "A warm room for forty families"
+msgstr "Um quarto quente para quarenta famílias"
+
+msgid "We pay the heating of families with small children until the end of March."
+msgstr "Pagamos o aquecimento de famílias com crianças pequenas até o fim de março."
+
+msgid "Give heating support"
+msgstr "Apoiar o aquecimento"
+
+msgid "How families are chosen"
+msgstr "Como as famílias são escolhidas"
+
+msgid "Volunteers"
+msgstr "Voluntários"
+
+msgid "Two hours a week change a week"
+msgstr "Duas horas por semana mudam uma semana"
+
+msgid "Cook, drive, read aloud or keep the books. We find the place that suits you."
+msgstr "Cozinhe, dirija, leia em voz alta ou cuide das contas. Achamos o lugar que combina com você."
+
+msgid "Become a volunteer"
+msgstr "Seja voluntário"
+
+msgid "Yearly report"
+msgstr "Relatório anual"
+
+msgid "Where every gift went last year"
+msgstr "Para onde foi cada doação no ano passado"
+
+msgid "Income, spending and the auditor's letter, on twenty-four pages."
+msgstr "Receitas, despesas e a carta da auditoria, em vinte e quatro páginas."
+
+msgid "Read the report"
+msgstr "Ler o relatório"
+
+msgid "Opening"
+msgstr "Abertura"
+
+msgid "The first thing visitors see: a strong sentence, one or two buttons and a picture."
+msgstr "A primeira coisa que o visitante vê: uma frase forte, um ou dois botões e uma imagem."
+
+msgid "hero"
+msgstr "destaque"
+
+msgid "welcome"
+msgstr "boas-vindas"
+
+msgid "Centred"
+msgstr "Centralizado"
+
+msgid "Low"
+msgstr "Baixo"
+
+msgid "Note under the buttons"
+msgstr "Observação abaixo dos botões"
+
+msgid "Facts"
+msgstr "Números"
+
+msgid "Fact"
+msgstr "Número"
+
+msgid "Short numbers that build trust, in one row."
+msgstr "Números curtos que geram confiança, em uma linha."
+
+msgid "Number"
+msgstr "Número"
+
+msgid "What it is"
+msgstr "O que é"
+
+msgid "Side of the picture"
+msgstr "Lado da imagem"
+
+msgid "After the text"
+msgstr "Depois do texto"
+
+msgid "Before the text"
+msgstr "Antes do texto"
+
+msgid "Neighbourhood solidarity association"
+msgstr "Associação de solidariedade do bairro"
+
+msgid "Nobody in this city should eat alone"
+msgstr "Ninguém nesta cidade deveria comer sozinho"
+
+msgid "We cook, carry and sit down together. Your gift becomes a hot meal, a school year or a doctor at the door."
+msgstr "Cozinhamos, levamos e sentamos à mesa juntos. Sua doação vira uma refeição quente, um ano escolar ou uma visita médica em casa."
+
+msgid "See our work"
+msgstr "Conheça nosso trabalho"
+
+msgid "hot meals every weekday"
+msgstr "refeições quentes todo dia útil"
+
+msgid "students with a scholarship"
+msgstr "estudantes com bolsa"
+
+msgid "villages on the clinic route"
+msgstr "povoados na rota da clínica"
+
+msgid "List"
+msgstr "Lista"
+
+msgid "Reasons, conditions or promises as a list that is quick to read."
+msgstr "Motivos, condições ou promessas em uma lista rápida de ler."
+
+msgid "reasons"
+msgstr "motivos"
+
+msgid "checklist"
+msgstr "lista de verificação"
+
+msgid "Ticks"
+msgstr "Marcas de seleção"
+
+msgid "Numbers"
+msgstr "Números"
+
+msgid "Icons"
+msgstr "Ícones"
+
+msgid "Lines"
+msgstr "Linhas"
+
+msgid "What we promise"
+msgstr "O que prometemos"
+
+msgid "A receipt for every gift"
+msgstr "Um recibo para cada doação"
+
+msgid "It arrives by e-mail within minutes, also for cash."
+msgstr "Chega por e-mail em minutos, também para dinheiro."
+
+msgid "Open accounts"
+msgstr "Contas abertas"
+
+msgid "Income and spending are published every three months."
+msgstr "Receitas e despesas são publicadas a cada três meses."
+
+msgid "Safe details"
+msgstr "Dados protegidos"
+
+msgid "We never share a name or a number, and never publish a face without consent."
+msgstr "Nunca compartilhamos um nome ou número e nunca publicamos um rosto sem autorização."
+
+msgid "Your gift goes where you said"
+msgstr "Sua doação vai para onde você disse"
+
+msgid "When a goal is reached we ask before we move the rest."
+msgstr "Quando uma meta é atingida, perguntamos antes de usar o restante em outra coisa."
+
+msgid "Page title"
+msgstr "Título da página"
+
+msgid "Heading and introduction of an inner page, with the path to it."
+msgstr "Título e introdução de uma página interna, com o caminho até ela."
+
+msgid "title"
+msgstr "título"
+
+msgid "breadcrumb"
+msgstr "trilha"
+
+msgid "Coloured band"
+msgstr "Faixa colorida"
+
+msgid "Show the path to the page"
+msgstr "Mostrar o caminho da página"
+
+msgid "Nine neighbours, one kitchen and sixteen years. This is who we are and how we decide."
+msgstr "Nove vizinhos, uma cozinha e dezesseis anos. Quem somos e como decidimos."
+
+msgid "People"
+msgstr "Pessoas"
+
+msgid "The board, the team or the teachers, with a picture and a role."
+msgstr "A diretoria, a equipe ou os professores, com foto e função."
+
+msgid "team"
+msgstr "equipe"
+
+msgid "board"
+msgstr "diretoria"
+
+msgid "staff"
+msgstr "funcionários"
+
+msgid "Portraits"
+msgstr "Retratos"
+
+msgid "Person"
+msgstr "Pessoa"
+
+msgid "Role"
+msgstr "Função"
+
+msgid "About the person"
+msgstr "Sobre a pessoa"
+
+msgid "An e-mail address or a profile."
+msgstr "Um e-mail ou um perfil."
+
+msgid "The board"
+msgstr "A diretoria"
+
+msgid "Seven volunteers, elected by the members every two years. Nobody on the board is paid."
+msgstr "Sete voluntários, eleitos pelos membros a cada dois anos. Ninguém na diretoria é pago."
+
+msgid "Chair"
+msgstr "Presidência"
+
+msgid "Retired head teacher; started the scholarship fund."
+msgstr "Dirigiu uma escola até se aposentar; criou o fundo de bolsas."
+
+msgid "Treasurer"
+msgstr "Tesouraria"
+
+msgid "Accountant; publishes the figures every three months."
+msgstr "Contabilidade; publica os números a cada três meses."
+
+msgid "Kitchen"
+msgstr "Cozinha"
+
+msgid "Has lit the stoves on Mondays since the first winter."
+msgstr "Acende os fogões às segundas desde o primeiro inverno."
+
+msgid "Clinic"
+msgstr "Clínica"
+
+msgid "Family doctor; plans the route of the mobile clinic."
+msgstr "Medicina de família; planeja a rota da clínica móvel."
+
+msgid "Untitled"
+msgstr "Sem título"
+
+msgid "Latest posts"
+msgstr "Posts recentes"
+
+msgid "News, projects or any other posts; new ones appear by themselves."
+msgstr "Notícias, projetos ou outros posts; os novos aparecem sozinhos."
+
+msgid "news"
+msgstr "notícias"
+
+msgid "blog"
+msgstr "blog"
+
+msgid "articles"
+msgstr "artigos"
+
+msgid "One large"
+msgstr "Um grande"
+
+msgid "What to list"
+msgstr "O que listar"
+
+msgid "Show the date"
+msgstr "Mostrar a data"
+
+msgid "Show the category"
+msgstr "Mostrar a categoria"
+
+msgid "Show a summary"
+msgstr "Mostrar um resumo"
+
+msgid "News from the field"
+msgstr "Notícias de campo"
+
+msgid "All news"
+msgstr "Todas as notícias"
+
+msgid "Text and picture"
+msgstr "Texto e imagem"
+
+msgid "A story, a programme or a promise beside a picture or a video."
+msgstr "Uma história, um programa ou uma promessa ao lado de uma imagem ou vídeo."
+
+msgid "picture"
+msgstr "imagem"
+
+msgid "video"
+msgstr "vídeo"
+
+msgid "about"
+msgstr "sobre"
+
+msgid "Video"
+msgstr "Vídeo"
+
+msgid "In a box"
+msgstr "Em uma caixa"
+
+msgid "Points"
+msgstr "Pontos"
+
+msgid "Point"
+msgstr "Ponto"
+
+msgid "With a video: the picture shown before it plays."
+msgstr "Com vídeo: a imagem mostrada antes de reproduzir."
+
+msgid "Caption"
+msgstr "Legenda"
+
+msgid "Who or what is in the picture, and where."
+msgstr "Quem ou o que está na imagem, e onde."
+
+msgid "A table that has not been cleared since 2009"
+msgstr "Uma mesa posta desde 2009"
+
+msgid "Every weekday at six in the morning four volunteers light the stoves. By noon the pots are empty: 320 portions, half of them carried to the doors of people who cannot come."
+msgstr "Todo dia útil, às seis da manhã, quatro voluntários acendem os fogões. Ao meio-dia as panelas estão vazias: 320 porções, metade levada até a porta de quem não pode vir."
+
+msgid "The menu is written by a dietitian"
+msgstr "O cardápio é feito por especialista em nutrição"
+
+msgid "Nobody is asked why they came"
+msgstr "Ninguém é questionado sobre por que veio"
+
+msgid "The kitchen is open to visitors on Fridays"
+msgstr "A cozinha recebe visitas às sextas"
+
+msgid "Support the kitchen"
+msgstr "Apoiar a cozinha"
+
+msgid "Cook with us"
+msgstr "Cozinhe com a gente"
+
+msgid "Steps"
+msgstr "Etapas"
+
+msgid "How something works, or a history, step by step."
+msgstr "Como algo funciona, ou uma história, passo a passo."
+
+msgid "process"
+msgstr "processo"
+
+msgid "how it works"
+msgstr "como funciona"
+
+msgid "timeline"
+msgstr "linha do tempo"
+
+msgid "Side by side"
+msgstr "Lado a lado"
+
+msgid "Timeline"
+msgstr "Linha do tempo"
+
+msgid "Step"
+msgstr "Etapa"
+
+msgid "Label instead of the number"
+msgstr "Rótulo no lugar do número"
+
+msgid "A year or a duration."
+msgstr "Um ano ou uma duração."
+
+msgid "How your gift travels"
+msgstr "O caminho da sua doação"
+
+msgid "You choose"
+msgstr "Você escolhe"
+
+msgid "A purpose and an amount, once or every month."
+msgstr "Uma finalidade e um valor, uma vez ou todo mês."
+
+msgid "We confirm"
+msgstr "Nós confirmamos"
+
+msgid "Your receipt arrives by e-mail straight away."
+msgstr "O recibo chega na hora por e-mail."
+
+msgid "It is used"
+msgstr "Ela é usada"
+
+msgid "Within thirty days, for the purpose you chose."
+msgstr "Em até trinta dias, na finalidade escolhida."
+
+msgid "You hear back"
+msgstr "Você recebe notícias"
+
+msgid "With photos and the numbers, in the next report."
+msgstr "Com fotos e números, no próximo relatório."
+
+msgid "Last changed:"
+msgstr "Última alteração:"
+
+msgid "Print"
+msgstr "Imprimir"
+
+msgid "Contents"
+msgstr "Sumário"
+
+msgid "Heading and text in a comfortable reading width; also for legal pages, with a table of contents."
+msgstr "Título e texto em uma largura confortável de leitura; também para páginas legais, com sumário."
+
+msgid "paragraph"
+msgstr "parágrafo"
+
+msgid "legal"
+msgstr "jurídico"
+
+msgid "privacy"
+msgstr "privacidade"
+
+msgid "One column"
+msgstr "Uma coluna"
+
+msgid "Heading beside the text"
+msgstr "Título ao lado do texto"
+
+msgid "Two columns"
+msgstr "Duas colunas"
+
+msgid "Legal text with contents"
+msgstr "Texto legal com sumário"
+
+msgid "Parts"
+msgstr "Partes"
+
+msgid "Part"
+msgstr "Parte"
+
+msgid "Subheading"
+msgstr "Subtítulo"
+
+msgid "An empty line starts a new paragraph. Lines starting with \"- \" make a list, lines like \"| a | b |\" a table."
+msgstr "Uma linha vazia começa um novo parágrafo. Linhas que começam com \"- \" formam uma lista; linhas como \"| a | b |\", uma tabela."
+
+msgid "Link below the text"
+msgstr "Link abaixo do texto"
+
+msgid "Last changed"
+msgstr "Última alteração"
+
+msgid "A date, as visitors should read it."
+msgstr "Uma data, como o visitante deve ler."
+
+msgid "Print button"
+msgstr "Botão de imprimir"
+
+msgid "A neighbourhood that looks after its own"
+msgstr "Um bairro que cuida dos seus"
+
+msgid "The association was founded by nine neighbours who shared one kitchen. Today it runs a community centre, a scholarship fund and a mobile clinic."
+msgstr "A associação foi fundada por nove vizinhos que dividiam uma cozinha. Hoje mantém um centro comunitário, um fundo de bolsas e uma clínica móvel."
+
+msgid "How we started"
+msgstr "Como começamos"
+
+msgid "In the winter of 2009 a burst pipe left forty flats without heating. Neighbours cooked together for three weeks, and nobody wanted to stop when the heating came back.<br><br>The kitchen became a weekly table, the table became an association."
+msgstr "No inverno de 2009, um cano estourado deixou quarenta apartamentos sem aquecimento. Os vizinhos cozinharam juntos por três semanas, e ninguém quis parar quando o aquecimento voltou.<br><br>A cozinha virou uma mesa semanal, e a mesa virou uma associação."
+
+msgid "How we work"
+msgstr "Como trabalhamos"
+
+msgid "Every request is visited by two volunteers. Decisions are taken by a board of seven that meets on the first Monday of the month, and the minutes are open to members."
+msgstr "Dois voluntários visitam cada pedido. As decisões são de uma diretoria de sete pessoas que se reúne na primeira segunda-feira do mês, e as atas são abertas aos membros."
+
+msgid "Try again"
+msgstr "Tentar novamente"
+
+msgid "The sections could not be loaded."
+msgstr "Não foi possível carregar as seções."
+
+msgid "Sections"
+msgstr "Seções"
+
+msgid "Ready pages"
+msgstr "Páginas prontas"
+
+msgid "Find a section"
+msgstr "Buscar uma seção"
+
+msgid "No section with these words."
+msgstr "Nenhuma seção com essas palavras."
+
+msgid "Start with a ready page"
+msgstr "Começar com uma página pronta"
+
+msgid "Add a section"
+msgstr "Adicionar uma seção"
+
+msgid "Tone"
+msgstr "Tom"
+
+msgid "Content"
+msgstr "Conteúdo"
+
+msgid "Look"
+msgstr "Aparência"
+
+msgid "Something is missing or too long"
+msgstr "Falta algo ou há texto longo demais"
+
+msgid "Space above and below"
+msgstr "Espaço acima e abaixo"
+
+msgid "Shown on"
+msgstr "Aparece em"
+
+msgid "All screens"
+msgstr "Todas as telas"
+
+msgid "Only large screens"
+msgstr "Só telas grandes"
+
+msgid "Only phones"
+msgstr "Só celulares"
+
+msgid "The preview could not be drawn. Your text is safe."
+msgstr "Não foi possível gerar a prévia. Seu texto está seguro."
+
+msgid "Nothing to show yet: fill in the fields on the right. Visitors see nothing here."
+msgstr "Ainda não há nada para mostrar: preencha os campos à direita. Os visitantes não veem nada aqui."
+
+msgid "Duplicate section"
+msgstr "Duplicar seção"
+
+msgid "Delete section"
+msgstr "Excluir seção"
+
+msgid "The preview is not up to date. Your text is safe."
+msgstr "A prévia não está atualizada. Seu texto está seguro."
+
+msgid "Page section"
+msgstr "Seção de página"
+
+msgid "Pick what this part of the page should be, or start with a ready page."
+msgstr "Escolha o que esta parte da página deve ser ou comece com uma página pronta."
+
+msgid "Section “%s” is not available"
+msgstr "A seção “%s” não está disponível"
+
+msgid "The theme or plugin that draws it is off. What was written is kept and comes back with it; visitors see nothing here."
+msgstr "O tema ou plugin que a exibe está desativado. O que foi escrito fica guardado e volta com ele; os visitantes não veem nada aqui."
+
+msgid "The sections could not be loaded. Your text is safe; reload the page to try again."
+msgstr "Não foi possível carregar as seções. Seu texto está seguro; recarregue a página para tentar de novo."
+
+msgid "Choose…"
+msgstr "Escolher…"
+
+msgid "How many"
+msgstr "Quantos"
+
+msgid "Order"
+msgstr "Ordem"
+
+msgid "Newest first"
+msgstr "Mais recentes primeiro"
+
+msgid "Oldest first"
+msgstr "Mais antigos primeiro"
+
+msgid "By title"
+msgstr "Por título"
+
+msgid "By page order"
+msgstr "Pela ordem das páginas"
+
+msgid "Only these categories"
+msgstr "Só estas categorias"
+
+msgid "Flux Donate has no donation types yet."
+msgstr "O Flux Donate ainda não tem tipos de doação."
+
+msgid "There are no forms yet. Make one in Flux Forms."
+msgstr "Ainda não há formulários. Crie um no Flux Forms."
+
+msgid "none"
+msgstr "nenhum"
+
+msgid "Choose an icon"
+msgstr "Escolher um ícone"
+
+msgid "Remove the icon"
+msgstr "Remover o ícone"
+
+msgid "Find an icon"
+msgstr "Buscar um ícone"
+
+msgid "No icon with this name."
+msgstr "Nenhum ícone com este nome."
+
+msgid "This page is not there any more, or is not public."
+msgstr "Esta página não existe mais ou não é pública."
+
+msgid "choose a page or address"
+msgstr "escolher uma página ou endereço"
+
+msgid "Choose a page or address"
+msgstr "Escolher uma página ou endereço"
+
+msgid "Remove the link"
+msgstr "Remover o link"
+
+msgid "Words of the link"
+msgstr "Texto do link"
+
+msgid "Open in a new tab"
+msgstr "Abrir em nova aba"
+
+msgid "%1$s moved to place %2$d."
+msgstr "%1$s: movido para a posição %2$d."
+
+msgid "%s deleted."
+msgstr "%s: excluído."
+
+msgid "Actions for %s"
+msgstr "Ações para %s"
+
+msgid "Move up"
+msgstr "Mover para cima"
+
+msgid "Move down"
+msgstr "Mover para baixo"
+
+msgid "At most %d"
+msgstr "No máximo %d"
+
+msgid "Add: %s"
+msgstr "Adicionar: %s"
+
+msgid "You are not allowed to use the media library."
+msgstr "Você não tem permissão para usar a biblioteca de mídia."
+
+msgid "Choose a picture"
+msgstr "Escolher uma imagem"
+
+msgid "Point that stays visible"
+msgstr "Ponto que fica visível"
+
+msgid "Replace"
+msgstr "Substituir"
+
+msgid "Crop point"
+msgstr "Ponto de corte"
+
+msgid "Remove"
+msgstr "Remover"
+
+msgid "What the picture shows"
+msgstr "O que a imagem mostra"
+
+msgid "For people who cannot see it, and for search engines."
+msgstr "Para quem não pode vê-la e para os buscadores."
+
+msgid "Only decoration"
+msgstr "Só decoração"
+
+msgid "YouTube or Vimeo address"
+msgstr "Endereço do YouTube ou Vimeo"
+
+msgid "Only YouTube and Vimeo addresses work here."
+msgstr "Só endereços do YouTube e do Vimeo funcionam aqui."
+
+msgid "Or choose a file"
+msgstr "Ou escolher um arquivo"
+
+msgid "Page sections"
+msgstr "Seções de página"
+
+msgid "Build the page from ready designed sections; you only fill in words and pictures."
+msgstr "Monte a página com seções já desenhadas; você só preenche textos e imagens."
+
+msgid "Ready page"
+msgstr "Página pronta"
+
+msgid "Formatting"
+msgstr "Formatação"
+
+msgid "Bold"
+msgstr "Negrito"
+
+msgid "Italic"
+msgstr "Itálico"
+
+msgid "%d characters too long: the end will be cut off."
+msgstr "%d caracteres a mais: o final será cortado."
+
+msgctxt "block title"
+msgid "Page section"
+msgstr "Seção de página"
+
+msgctxt "block description"
+msgid "A ready designed part of a page: pick a type, fill in the words and pictures."
+msgstr "Uma parte da página já desenhada: escolha um tipo e preencha textos e imagens."
+
+msgctxt "block keyword"
+msgid "section"
+msgstr "seção"
+
+msgctxt "block keyword"
+msgid "page"
+msgstr "página"
+
+msgid "Two to six figures with a few words each. The numbers are in the page itself, not counted up by a script."
+msgstr "De dois a seis números com algumas palavras cada. Os números estão na própria página, não são contados por um script."
+
+msgid "statistics"
+msgstr "estatísticas"
+
+msgid "figures"
+msgstr "números"
+
+msgid "impact"
+msgstr "impacto"
+
+msgid "As it should be read: 1,240 or 98%."
+msgstr "Como deve ser lido: 1.240 ou 98%."
+
+msgid "What it counts"
+msgstr "O que é contado"
+
+msgid "Explanation"
+msgstr "Explicação"
+
+msgid "Source or date"
+msgstr "Fonte ou data"
+
+msgid "Where the numbers come from, such as \"Annual report 2025\"."
+msgstr "De onde vêm os números, como \"Relatório anual 2025\"."
+
+msgid "A year in our neighbourhood"
+msgstr "Um ano no nosso bairro"
+
+msgid "meals served"
+msgstr "refeições servidas"
+
+msgid "Cooked on 254 weekdays."
+msgstr "Preparadas em 254 dias úteis."
+
+msgid "students supported"
+msgstr "estudantes apoiados"
+
+msgid "Nineteen of them graduated this summer."
+msgstr "Dezenove se formaram neste verão."
+
+msgid "villages visited"
+msgstr "vilarejos visitados"
+
+msgid "By the mobile clinic, twice a month."
+msgstr "Pela clínica móvel, duas vezes por mês."
+
+msgid "goes to the work"
+msgstr "vai para o trabalho"
+
+msgid "Six percent pays for the office."
+msgstr "Seis por cento paga o escritório."
+
+msgid "Source: annual report, audited"
+msgstr "Fonte: relatório anual auditado"
+
+msgid "Gallery"
+msgstr "Galeria"
+
+msgid "Pictures side by side. A click shows one large; the arrow keys go to the next."
+msgstr "Imagens lado a lado. Um clique mostra uma ampliada; as setas passam para a próxima."
+
+msgid "photos"
+msgstr "fotos"
+
+msgid "pictures"
+msgstr "imagens"
+
+msgid "album"
+msgstr "álbum"
+
+msgid "Grid"
+msgstr "Grade"
+
+msgid "Mosaic"
+msgstr "Mosaico"
+
+msgid "Strip that scrolls sideways"
+msgstr "Faixa que rola para o lado"
+
+msgid "Pictures"
+msgstr "Imagens"
+
+msgid "Show large on click"
+msgstr "Ampliar ao clicar"
+
+msgid "From the kitchen, the classroom and the road"
+msgstr "Da cozinha, da sala de aula e da estrada"
+
+msgid "Taken by our volunteers, with the consent of everyone you see."
+msgstr "Feitas por nossos voluntários, com o consentimento de todos que aparecem."
+
+msgid "The kitchen before noon"
+msgstr "A cozinha antes do meio-dia"
+
+msgid "First lesson of the year"
+msgstr "Primeira aula do ano"
+
+msgid "The clinic on the road"
+msgstr "A clínica na estrada"
+
+msgid "Packing the winter boxes"
+msgstr "Montando as caixas de inverno"
+
+msgid "Volunteers on a Friday"
+msgstr "Voluntários numa sexta-feira"
+
+msgid "The long table"
+msgstr "A mesa comprida"
+
+msgid "Show picture %d large"
+msgstr "Ampliar a imagem %d"
+
+msgid "Large picture"
+msgstr "Imagem ampliada"
+
+msgid "Previous picture"
+msgstr "Imagem anterior"
+
+msgid "Next picture"
+msgstr "Próxima imagem"
+
+msgid "Quotes"
+msgstr "Depoimentos"
+
+msgid "What members, customers or volunteers say, with their name and role."
+msgstr "O que dizem membros, clientes ou voluntários, com nome e função."
+
+msgid "testimonials"
+msgstr "depoimentos"
+
+msgid "reviews"
+msgstr "avaliações"
+
+msgid "opinions"
+msgstr "opiniões"
+
+msgid "One at a time"
+msgstr "Um de cada vez"
+
+msgid "Quote"
+msgstr "Depoimento"
+
+msgid "What was said"
+msgstr "O que foi dito"
+
+msgid "Without quotation marks; they are added."
+msgstr "Sem aspas; elas são adicionadas."
+
+msgid "Who they are"
+msgstr "Quem são"
+
+msgid "In their own words"
+msgstr "Nas palavras deles"
+
+msgid "I came for the soup and stayed for the people. Now I cook on Thursdays."
+msgstr "Vim pela sopa e fiquei pelas pessoas. Agora cozinho às quintas."
+
+msgid "Elif, 41"
+msgstr "Elif, 41"
+
+msgid "Volunteer since 2019"
+msgstr "Voluntária desde 2019"
+
+msgid "The scholarship paid for my books. The mentor kept me at university when I wanted to give up."
+msgstr "A bolsa pagou meus livros. Meu mentor me manteve na universidade quando eu queria desistir."
+
+msgid "Mert, 23"
+msgstr "Mert, 23"
+
+msgid "Engineer, former scholar"
+msgstr "Engenheiro, ex-bolsista"
+
+msgid "They send a short report every spring. I know exactly what my gift did."
+msgstr "Toda primavera eles enviam um relatório curto. Sei exatamente o que minha doação fez."
+
+msgid "Anna, 58"
+msgstr "Anna, 58"
+
+msgid "Monthly donor"
+msgstr "Doadora mensal"
+
+msgid "Previous quote"
+msgstr "Depoimento anterior"
+
+msgid "Next quote"
+msgstr "Próximo depoimento"
+
+msgid "Logos"
+msgstr "Logotipos"
+
+msgid "Partners, supporters or the press. Each logo can link to its owner."
+msgstr "Parceiros, apoiadores ou a imprensa. Cada logotipo pode levar ao site do dono."
+
+msgid "partners"
+msgstr "parceiros"
+
+msgid "sponsors"
+msgstr "patrocinadores"
+
+msgid "brands"
+msgstr "marcas"
+
+msgid "Moving row"
+msgstr "Linha em movimento"
+
+msgid "Logo"
+msgstr "Logotipo"
+
+msgid "Read out for the logo; shown when there is no picture."
+msgstr "Lido em voz alta para o logotipo; exibido quando não há imagem."
+
+msgid "White ground behind the logos"
+msgstr "Fundo branco atrás dos logotipos"
+
+msgid "Keeps dark logos visible on coloured sections and in dark mode."
+msgstr "Mantém logotipos escuros visíveis em seções coloridas e no modo escuro."
+
+msgid "We work with"
+msgstr "Trabalhamos com"
+
+msgid "City library"
+msgstr "Biblioteca municipal"
+
+msgid "Harbour bakery"
+msgstr "Padaria do porto"
+
+msgid "North clinic"
+msgstr "Clínica Norte"
+
+msgid "Green transport"
+msgstr "Transporte Verde"
+
+msgid "Open school"
+msgstr "Escola aberta"
+
+msgid "Stop the movement"
+msgstr "Parar o movimento"
+
+msgid "Products"
+msgstr "Produtos"
+
+msgid "A live list from the shop: picture, name and price. Hidden and private products stay out."
+msgstr "Uma lista ao vivo da loja: imagem, nome e preço. Produtos ocultos e privados ficam de fora."
+
+msgid "shop"
+msgstr "loja"
+
+msgid "store"
+msgstr "comércio"
+
+msgid "prices"
+msgstr "preços"
+
+msgid "Row that scrolls sideways"
+msgstr "Linha que rola para o lado"
+
+msgid "Which products"
+msgstr "Quais produtos"
+
+msgid "From our shop"
+msgstr "Da nossa loja"
+
+msgid "Every purchase pays for a meal."
+msgstr "Cada compra paga uma refeição."
+
+msgid "Sale"
+msgstr "Promoção"
+
+msgid "Sold out"
+msgstr "Esgotado"
+
+msgid "A form made in Flux Forms, with a heading and a few words beside it."
+msgstr "Um formulário feito no Flux Forms, com um título e algumas palavras ao lado."
+
+msgid "application"
+msgstr "inscrição"
+
+msgid "contact"
+msgstr "contato"
+
+msgid "survey"
+msgstr "pesquisa"
+
+msgid "Below the heading"
+msgstr "Abaixo do título"
+
+msgid "In a box beside the text"
+msgstr "Em uma caixa ao lado do texto"
+
+msgid "Good to know"
+msgstr "Bom saber"
+
+msgid "Apply for the scholarship"
+msgstr "Inscreva-se para a bolsa"
+
+msgid "It takes about ten minutes."
+msgstr "Leva cerca de dez minutos."
+
+msgid "Have your student certificate at hand."
+msgstr "Tenha em mãos seu comprovante de matrícula."
+
+msgid "We answer within two weeks."
+msgstr "Respondemos em até duas semanas."
+
+msgid "Choose a form."
+msgstr "Escolha um formulário."
+
+msgid "Newsletter"
+msgstr "Boletim"
+
+msgid "A short sign-up form in one line with its heading. The form is made in Flux Forms (an e-mail field and the consent)."
+msgstr "Um formulário curto de inscrição ao lado do título. É feito no Flux Forms (um campo de e-mail e o consentimento)."
+
+msgid "sign up"
+msgstr "inscrever-se"
+
+msgid "e-mail list"
+msgstr "lista de e-mails"
+
+msgid "subscribe"
+msgstr "assinar"
+
+msgid "Sign-up form"
+msgstr "Formulário de inscrição"
+
+msgid "Small print"
+msgstr "Letras miúdas"
+
+msgid "How often you write and how to stop, with a link to the privacy page."
+msgstr "Com que frequência você escreve e como parar, com um link para a página de privacidade."
+
+msgid "One letter a month"
+msgstr "Uma carta por mês"
+
+msgid "What we did, what it cost and where help is needed."
+msgstr "O que fizemos, quanto custou e onde é preciso ajuda."
+
+msgid "You can stop with one click in every letter."
+msgstr "Você pode parar com um clique em cada carta."
+
+msgid "Social accounts"
+msgstr "Redes sociais"
+
+msgid "The accounts of the organisation profile, as icons or as cards. Nothing is loaded from the networks."
+msgstr "As contas do perfil da organização, como ícones ou cartões. Nada é carregado das redes."
+
+msgid "follow"
+msgstr "seguir"
+
+msgid "Cards with the account name"
+msgstr "Cartões com o nome da conta"
+
+msgid "Follow our work"
+msgstr "Acompanhe nosso trabalho"
+
+msgid "Photos from the kitchen, news from the road."
+msgstr "Fotos da cozinha, notícias da estrada."
+
+msgid "Prices"
+msgstr "Preços"
+
+msgid "Two to four packages with their price and what they include; as cards or as a comparison table."
+msgstr "De dois a quatro pacotes com preço e o que incluem; em cartões ou em tabela comparativa."
+
+msgid "packages"
+msgstr "pacotes"
+
+msgid "plans"
+msgstr "planos"
+
+msgid "membership"
+msgstr "associação"
+
+msgid "Comparison table"
+msgstr "Tabela comparativa"
+
+msgid "Packages"
+msgstr "Pacotes"
+
+msgid "Package"
+msgstr "Pacote"
+
+msgid "For whom"
+msgstr "Para quem"
+
+msgid "Price"
+msgstr "Preço"
+
+msgid "With the currency, as it should be read."
+msgstr "Com a moeda, como deve ser lido."
+
+msgid "Per"
+msgstr "Por"
+
+msgid "Such as \"a month\" or \"once\"."
+msgstr "Como \"por mês\" ou \"uma vez\"."
+
+msgid "What it includes"
+msgstr "O que inclui"
+
+msgid "One per line. In the table, lines with the same words share a row."
+msgstr "Um por linha. Na tabela, linhas iguais compartilham a mesma fileira."
+
+msgid "Point this one out"
+msgstr "Destacar este"
+
+msgid "Such as \"Most chosen\"."
+msgstr "Como \"Mais escolhido\"."
+
+msgid "Become a member"
+msgstr "Torne-se membro"
+
+msgid "Members decide at the general meeting and keep the kitchen open all year."
+msgstr "Os membros decidem na assembleia e mantêm a cozinha aberta o ano todo."
+
+msgid "Friend"
+msgstr "Amigo"
+
+msgid "a month"
+msgstr "por mês"
+
+msgid "Become a friend"
+msgstr "Torne-se amigo"
+
+msgid "Member"
+msgstr "Membro"
+
+msgid "Most chosen"
+msgstr "Mais escolhido"
+
+msgid "Supporter"
+msgstr "Apoiador"
+
+msgid "Become a supporter"
+msgstr "Torne-se apoiador"
+
+msgid "Rows and columns: opening hours, dates, technical data, a comparison. On phones it scrolls sideways and the first column stays."
+msgstr "Linhas e colunas: horários, datas, dados técnicos, uma comparação. No celular rola para o lado e a primeira coluna fica."
+
+msgid "rows"
+msgstr "linhas"
+
+msgid "comparison"
+msgstr "comparação"
+
+msgid "hours"
+msgstr "horários"
+
+msgid "Comparison with one column pointed out"
+msgstr "Comparação com uma coluna destacada"
+
+msgid "Column titles"
+msgstr "Títulos das colunas"
+
+msgid "Column"
+msgstr "Coluna"
+
+msgid "Row"
+msgstr "Linha"
+
+msgid "Write + for yes and - for no. Columns without a title are not shown."
+msgstr "Escreva + para sim e - para não. Colunas sem título não são exibidas."
+
+msgid "Column 1"
+msgstr "Coluna 1"
+
+msgid "Column 2"
+msgstr "Coluna 2"
+
+msgid "Column 3"
+msgstr "Coluna 3"
+
+msgid "Column 4"
+msgstr "Coluna 4"
+
+msgid "Column 5"
+msgstr "Coluna 5"
+
+msgid "Column 6"
+msgstr "Coluna 6"
+
+msgid "Column to point out"
+msgstr "Coluna em destaque"
+
+msgid "Below the table"
+msgstr "Abaixo da tabela"
+
+msgid "When you can reach us"
+msgstr "Quando você pode nos encontrar"
+
+msgid "Day"
+msgstr "Dia"
+
+msgid "Office"
+msgstr "Escritório"
+
+msgid "Monday to Thursday"
+msgstr "Segunda a quinta"
+
+msgid "Friday"
+msgstr "Sexta-feira"
+
+msgid "Saturday"
+msgstr "Sábado"
+
+msgid "Your own file, YouTube or Vimeo. The player loads only after a click, so visitors are not followed before."
+msgstr "Seu próprio arquivo, YouTube ou Vimeo. O player só carrega após um clique, sem rastrear visitantes antes."
+
+msgid "film"
+msgstr "filme"
+
+msgid "Videos"
+msgstr "Vídeos"
+
+msgid "Picture before it plays"
+msgstr "Imagem antes de reproduzir"
+
+msgid "A day in the kitchen"
+msgstr "Um dia na cozinha"
+
+msgid "From the first pot to the last plate"
+msgstr "Da primeira panela ao último prato"
+
+msgid "A morning with the clinic"
+msgstr "Uma manhã com a clínica"
+
+msgid "What a scholarship changes"
+msgstr "O que uma bolsa muda"
+
+msgid "Play: %s"
+msgstr "Reproduzir: %s"
+
+msgid "Notice"
+msgstr "Aviso"
+
+msgid "A short message that stands out: changed hours, an urgent appeal, a warning about fraud."
+msgstr "Uma mensagem curta em destaque: mudança de horário, apelo urgente, alerta de fraude."
+
+msgid "announcement"
+msgstr "anúncio"
+
+msgid "warning"
+msgstr "alerta"
+
+msgid "urgent"
+msgstr "urgente"
+
+msgid "Information"
+msgstr "Informação"
+
+msgid "We never ask for card details on the phone"
+msgstr "Nunca pedimos dados do cartão por telefone"
+
+msgid "If somebody calls in our name and asks for money, hang up and tell us."
+msgstr "Se alguém ligar em nosso nome pedindo dinheiro, desligue e nos avise."
+
+msgid "Report a call"
+msgstr "Denunciar uma ligação"
+
+msgid "Warning:"
+msgstr "Atenção:"
+
+msgid "Events"
+msgstr "Eventos"
+
+msgid "Events with their date, place and goal; an event that is over moves to the past ones by itself."
+msgstr "Eventos com data, local e meta; o que termina passa sozinho para os anteriores."
+
+msgid "calendar"
+msgstr "calendário"
+
+msgid "date"
+msgstr "data"
+
+msgid "meeting"
+msgstr "reunião"
+
+msgid "Which events"
+msgstr "Quais eventos"
+
+msgid "Upcoming, then past"
+msgstr "Próximos e depois anteriores"
+
+msgid "Only upcoming"
+msgstr "Só próximos"
+
+msgid "Only past"
+msgstr "Só anteriores"
+
+msgid "Number of events"
+msgstr "Número de eventos"
+
+msgid "Button of an upcoming event"
+msgstr "Botão de um próximo evento"
+
+msgid "Such as \"Donate\" or \"Join\". A past event has no button."
+msgstr "Como “Doar” ou “Participar”. Um evento anterior não tem botão."
+
+msgid "Show the goal and how far it is"
+msgstr "Mostrar a meta e o andamento"
+
+msgid "Join us"
+msgstr "Participe conosco"
+
+msgid "All events"
+msgstr "Todos os eventos"
+
+msgid "Past event"
+msgstr "Evento anterior"
+
+msgid "The place will be announced"
+msgstr "O local será anunciado"
+
+msgid "Goal: %s"
+msgstr "Meta: %s"
+
+msgid "Details"
+msgstr "Detalhes"
+
+msgid "Today"
+msgstr "Hoje"
+
+msgid "Take the packages from the price list of the site"
+msgstr "Usar os pacotes da lista de preços do site"
+
+msgid "When a plugin offers one, its names and prices are shown and follow it. Otherwise the packages below are."
+msgstr "Se um plugin oferecer uma lista, os nomes e preços vêm dela e mudam com ela. Caso contrário, aparecem os pacotes abaixo."
+
+msgid "Price for a year"
+msgstr "Preço por um ano"
+
+msgid "With both prices, visitors choose between monthly and yearly."
+msgstr "Com os dois preços, os visitantes escolhem entre mensal e anual."
+
+msgid "Per, for a year"
+msgstr "Período do preço anual"
+
+msgid "Such as \"a year\"."
+msgstr "Como “por ano”."
+
+msgid "Words beside \"Yearly\""
+msgstr "Texto ao lado de “Anual”"
+
+msgid "Such as \"2 months free\"."
+msgstr "Como “2 meses grátis”."
+
+msgid "2 months free"
+msgstr "2 meses grátis"
+
+msgid "a year"
+msgstr "por ano"
+
+msgid "Payment"
+msgstr "Pagamento"
+
+msgid "Monthly"
+msgstr "Mensal"
+
+msgid "Yearly"
+msgstr "Anual"
+
+msgctxt "date of an event"
+msgid "l, F j, Y"
+msgstr "l, j \\d\\e F \\d\\e Y"

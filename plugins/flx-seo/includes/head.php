@@ -21,6 +21,19 @@ function flxseo_clean( $text, $len = 160 ) {
 }
 
 /**
+ * İçeriğin okunabilir hali: Flux Blocks bölümlerinin yazıları ve görselleri blok özniteliğinde durur,
+ * `flx_readable_content` onları başlık, paragraf ve görsel olarak açar. Diğer içerik aynen kalır.
+ */
+function flxseo_readable( $post ) {
+	static $memo = array();
+	$raw = (string) $post->post_content;
+	if ( ( $memo[ $post->ID ][0] ?? null ) !== $raw ) {
+		$memo = array( $post->ID => array( $raw, (string) apply_filters( 'flx_readable_content', $raw, $post ) ) );
+	}
+	return $memo[ $post->ID ][1];
+}
+
+/**
  * Sayfa için otomatik açıklama: SEO alanı › özet › içeriğin başı.
  */
 function flxseo_post_description( $post ) {
@@ -36,13 +49,14 @@ function flxseo_post_description( $post ) {
 		return flxseo_clean( $post->post_excerpt );
 	}
 	// Başlık bloklarını atlayıp paragraflardan özet çıkar.
-	$text = '';
+	$text    = '';
+	$content = flxseo_readable( $post );
 	// Kısa paragraflar (etiket, rozet, adres satırı) atlanır.
-	if ( preg_match_all( '#<p[^>]*>(.*?)</p>#is', $post->post_content, $m ) ) {
+	if ( preg_match_all( '#<p[^>]*>(.*?)</p>#is', $content, $m ) ) {
 		$long = array_filter( $m[1], fn( $p ) => mb_strlen( trim( wp_strip_all_tags( $p ) ) ) >= 40 );
 		$text = implode( ' ', $long ? $long : $m[1] );
 	}
-	return flxseo_clean( $text ? $text : $post->post_content );
+	return flxseo_clean( $text ? $text : $content );
 }
 
 function flxseo_description() {
@@ -255,8 +269,9 @@ function flxseo_image( $post = null ) {
 		if ( $custom ) {
 			return array( 'url' => $custom, 'width' => 0, 'height' => 0, 'alt' => '' );
 		}
-		$id = get_post_thumbnail_id( $post );
-		if ( ! $id && preg_match( '/wp-image-(\d+)/', $post->post_content, $m ) ) {
+		$id      = get_post_thumbnail_id( $post );
+		$content = $id ? '' : flxseo_readable( $post );
+		if ( ! $id && preg_match( '/wp-image-(\d+)/', $content, $m ) ) {
 			$id = (int) $m[1];
 		}
 		if ( $id ) {
@@ -265,7 +280,7 @@ function flxseo_image( $post = null ) {
 				return array( 'id' => (int) $id, 'url' => $src[0], 'width' => $src[1], 'height' => $src[2], 'alt' => get_post_meta( $id, '_wp_attachment_image_alt', true ) );
 			}
 		}
-		if ( preg_match( '/<img[^>]+src="([^"]+)"/i', $post->post_content, $m ) ) {
+		if ( preg_match( '/<img[^>]+src="([^"]+)"/i', $content ? $content : $post->post_content, $m ) ) {
 			return array( 'url' => $m[1], 'width' => 0, 'height' => 0, 'alt' => '' );
 		}
 	}
