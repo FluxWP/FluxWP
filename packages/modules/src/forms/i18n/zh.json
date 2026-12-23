@@ -455,7 +455,7 @@
   "since {d}": "自 {d}",
   "up": "向上",
   "vs previous period": "与上一时期相比",
-  "vs previous {n} days": "v {n} 天",
+  "vs previous {n} days": "与前 {n} 天相比",
   "{n} days": "{n}天",
   "{n} files deleted.": "{n} 删除文档。",
   "{n} forms": "{n} 形式",

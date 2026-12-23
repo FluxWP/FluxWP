@@ -455,7 +455,7 @@
   "since {d}": "desde {d}",
   "up": "Levanta-te.",
   "vs previous period": "vs período anterior",
-  "vs previous {n} days": "vs anterior {n} dias",
+  "vs previous {n} days": "em relação aos {n} dias anteriores",
   "{n} days": "{n} dias",
   "{n} files deleted.": "{n} arquivos excluídos.",
   "{n} forms": "{n} formulários",

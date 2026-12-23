@@ -91,7 +91,9 @@
 .flxan-options>.is-last{grid-template-columns:auto minmax(0,1fr);align-items:center}
 .flxan-options>.is-last .cn-field-head .cn-label{white-space:nowrap}
 .flxan-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));align-items:start;gap:12px}
-.flxan-flow{overflow:auto hidden;padding-bottom:6px}
+.flxan-flow{overflow:auto hidden;padding-bottom:6px;direction:ltr}
+/* The way runs from left to right in every language (the lines are drawn so); the words keep their own direction. */
+[dir=rtl] .flxan-flow :is(.flxan-node,.flxan-sankey__col){direction:rtl}
 .flxan-sankey{position:relative}
 .flxan-sankey__links{position:absolute;inset:0 auto auto 0}
 .flxan-link{fill:none;stroke-opacity:.28;transition:stroke-opacity .15s}

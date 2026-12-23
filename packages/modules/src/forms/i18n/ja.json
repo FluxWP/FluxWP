@@ -455,7 +455,7 @@
   "since {d}": "それ以来 {d}",
   "up": "アップ",
   "vs previous period": "前の期間との比較",
-  "vs previous {n} days": "以前と比べて {n} 日",
+  "vs previous {n} days": "前の {n} 日間との比較",
   "{n} days": "{n}日",
   "{n} files deleted.": "{n} ファイルを削除しました。",
   "{n} forms": "{n} 形態",
