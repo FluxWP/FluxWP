@@ -1638,3 +1638,12 @@ msgstr "Integrations"
 
 msgid "AI"
 msgstr "AI"
+
+msgid "Full: %1$s MB of %2$s MB is in use."
+msgstr "已满：共 %2$s MB，已用 %1$s MB。"
+
+msgid "Not working well: only %s%% of the PHP files are found ready in memory; it should be above 90%%."
+msgstr "运行不佳：只有 %s%% 的 PHP 文件已在内存中准备好；正常应高于 90%%。"
+
+msgid "OPcache keeps the PHP files of your site ready to run in memory. When there is no room, the server prepares them again on every visit, and the dashboard and all pages get slow. Ask your hosting support to raise the opcache.memory_consumption setting to %d MB or more, and deactivate the plugins you do not use."
+msgstr "OPcache 把您网站的 PHP 文件以可直接运行的形式保存在内存中。空间不足时，服务器每次访问都要重新准备这些文件，仪表盘和所有页面都会变慢。请联系主机服务商的客服，把 opcache.memory_consumption 设置提高到 %d MB 或更多，并停用您不使用的插件。"

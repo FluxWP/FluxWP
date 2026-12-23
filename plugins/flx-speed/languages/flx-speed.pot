@@ -772,6 +772,15 @@ msgstr ""
 msgid "On: compiled PHP files are kept in memory."
 msgstr ""
 
+msgid "Full: %1$s MB of %2$s MB is in use."
+msgstr ""
+
+msgid "Not working well: only %s%% of the PHP files are found ready in memory; it should be above 90%%."
+msgstr ""
+
+msgid "OPcache keeps the PHP files of your site ready to run in memory. When there is no room, the server prepares them again on every visit, and the dashboard and all pages get slow. Ask your hosting support to raise the opcache.memory_consumption setting to %d MB or more, and deactivate the plugins you do not use."
+msgstr ""
+
 msgid "Looks enabled but its status cannot be read (restricted by the server)."
 msgstr ""
 

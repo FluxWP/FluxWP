@@ -119,6 +119,35 @@ add_filter(
 );
 
 /**
+ * Why OPcache does not help although it is on: it is full (less than 5 % free), or it finds less than 90 % of the
+ * files. A cache that has just started misses every file once, so the rate counts only after many reads.
+ *
+ * @param array<string,mixed> $opc opcache_get_status( false ).
+ * @return string Message with what to do, or an empty string when all is well.
+ */
+function flxp_opcache_problem( array $opc ): string {
+	$memory = (array) ( $opc['memory_usage'] ?? array() );
+	$stats  = (array) ( $opc['opcache_statistics'] ?? array() );
+	$used   = (float) ( $memory['used_memory'] ?? 0 ) + (float) ( $memory['wasted_memory'] ?? 0 );
+	$total  = $used + (float) ( $memory['free_memory'] ?? 0 );
+	$reads  = (float) ( $stats['hits'] ?? 0 ) + (float) ( $stats['misses'] ?? 0 );
+	$rate   = $reads > 0 ? 100 * (float) ( $stats['hits'] ?? 0 ) / $reads : 100.0;
+	$mb     = static fn( float $bytes ): string => number_format_i18n( $bytes / MB_IN_BYTES );
+
+	if ( ! empty( $opc['cache_full'] ) || ( $total > 0 && ( $total - $used ) / $total < 0.05 ) ) {
+		/* translators: 1: used MB, 2: total MB */
+		$what = sprintf( __( 'Full: %1$s MB of %2$s MB is in use.', 'flx-speed' ), $mb( $used ), $mb( $total ) );
+	} elseif ( $reads >= 50000 && $rate < 90 ) {
+		/* translators: %s: percentage */
+		$what = sprintf( __( 'Not working well: only %s%% of the PHP files are found ready in memory; it should be above 90%%.', 'flx-speed' ), number_format_i18n( floor( $rate ) ) );
+	} else {
+		return '';
+	}
+	/* translators: %d: megabytes */
+	return $what . ' ' . sprintf( __( 'OPcache keeps the PHP files of your site ready to run in memory. When there is no room, the server prepares them again on every visit, and the dashboard and all pages get slow. Ask your hosting support to raise the opcache.memory_consumption setting to %d MB or more, and deactivate the plugins you do not use.', 'flx-speed' ), max( 256, 2 * (int) round( $total / MB_IN_BYTES ) ) );
+}
+
+/**
  * Sunucu ve veritabanı sağlığı: autoload, cron, disk, yük, OPcache, süresi dolmuş geçici veriler.
  * Özet'teki "Öneriler" ve Başlangıç widget'ı da bunları kullanır.
  */
@@ -197,16 +226,17 @@ function flxp_server_checks__lazy() {
 		);
 	}
 
-	$opc = function_exists( 'opcache_get_status' ) ? @opcache_get_status( false ) : false; // phpcs:ignore
-	$on  = is_array( $opc ) && ! empty( $opc['opcache_enabled'] );
-	$out[] = array(
+	$opc     = function_exists( 'opcache_get_status' ) ? @opcache_get_status( false ) : false; // phpcs:ignore
+	$on      = is_array( $opc ) && ! empty( $opc['opcache_enabled'] );
+	$problem = $on ? flxp_opcache_problem( $opc ) : '';
+	$out[]   = array(
 		'id'           => 'flxp.opcache',
 		'source'       => $src,
 		'group'        => 'Performance',
 		'label'        => 'OPcache',
-		'status'       => $on ? 'ok' : ( false === $opc && ini_get( 'opcache.enable' ) ? 'info' : 'warning' ),
+		'status'       => $on ? ( '' === $problem ? 'ok' : 'warning' ) : ( false === $opc && ini_get( 'opcache.enable' ) ? 'info' : 'warning' ),
 		'message'      => $on
-			? __( 'On: compiled PHP files are kept in memory.', 'flx-speed' )
+			? ( '' === $problem ? __( 'On: compiled PHP files are kept in memory.', 'flx-speed' ) : $problem )
 			: ( false === $opc && ini_get( 'opcache.enable' ) ? __( 'Looks enabled but its status cannot be read (restricted by the server).', 'flx-speed' ) : __( 'Off: PHP files are compiled again on every request. Turn it on in Hostinger › PHP configuration.', 'flx-speed' ) ),
 		'action_url'   => $url( 'server' ),
 		'action_label' => __( 'Server', 'flx-speed' ),

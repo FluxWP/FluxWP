@@ -551,6 +551,9 @@
     "Object cache emptied.": "Протестовые тайники опорожняются.",
     "Communication": "Общение",
     "Integrations": "Интеграции",
-    "AI": "AI"
+    "AI": "AI",
+    "Full: %1$s MB of %2$s MB is in use.": "Заполнен: занято %1$s МБ из %2$s МБ.",
+    "Not working well: only %s%% of the PHP files are found ready in memory; it should be above 90%%.": "Работает плохо: только %s%% файлов PHP уже готовы в памяти, а должно быть больше 90%%.",
+    "OPcache keeps the PHP files of your site ready to run in memory. When there is no room, the server prepares them again on every visit, and the dashboard and all pages get slow. Ask your hosting support to raise the opcache.memory_consumption setting to %d MB or more, and deactivate the plugins you do not use.": "OPcache хранит PHP-файлы вашего сайта в памяти готовыми к запуску. Когда места не остаётся, сервер заново готовит их при каждом посещении, и консоль и все страницы работают медленно. Попросите поддержку хостинга увеличить параметр opcache.memory_consumption до %d МБ или больше и отключите плагины, которыми не пользуетесь."
   }
 }
