@@ -93,6 +93,18 @@ final class FLXBK_Section_Text {
 				$html .= '<p>' . esc_html( implode( ', ', array_filter( array( $a['bank'], $a['holder'], $a['iban_display'], $a['currency'] ), static fn( string $x ): bool => '' !== $x ) ) ) . '</p>';
 			}
 		}
+		if ( 'events' === $clean['type'] ) {
+			foreach ( FLXBK_Section_Sources::events( (string) ( $clean['data']['when'] ?? 'all' ), (int) ( $clean['data']['count'] ?? 3 ) ) as $e ) {
+				$html .= '<p>' . esc_html( implode( ', ', array_filter( array( $e['name'], $e['date_words'], $e['time'], $e['place'], $e['past'] ? __( 'Past event', 'flx-blocks' ) : '' ), static fn( string $x ): bool => '' !== $x ) ) ) . '</p>';
+			}
+		}
+		if ( 'pricing' === $clean['type'] && ! empty( $clean['data']['live'] ) ) {
+			$items = $type['fields']['items'];
+			$rows  = FLXBK_Section_Sources::prices( $items['fields'], (int) $items['max'], array( 'key' => $clean['key'], 'look' => $clean['look'] ) );
+			if ( $rows ) { // The typed packages are not on the page.
+				$html = self::fields( $type['fields'], array( 'items' => $rows ) + $clean['data'], $level );
+			}
+		}
 		/** Filters the readable HTML of a section, e.g. to add what a live section shows. */
 		return (string) apply_filters( 'flx_section_readable', $html, $clean );
 	}

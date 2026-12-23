@@ -21,6 +21,9 @@ final class FLXBK_Section_Context {
 	/** @var string Tone. */
 	public $tone = '';
 
+	/** @var string Name of the section on its page. */
+	public $key = '';
+
 	/** @var string Unique on the page; used in id attributes. */
 	public $uid = '';
 

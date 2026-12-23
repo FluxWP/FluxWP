@@ -83,7 +83,7 @@ if (on('styles')) {
   const shape = (p) => p.evaluate(() => Object.fromEntries([...document.querySelectorAll('.flx-s')].map((s) => {
     const first = s.firstElementChild, o = first?.getBoundingClientRect();
     const key = [...s.classList].filter((c) => /^flx-(s|look)-/.test(c)).join(' ');
-    return [key, first ? [...first.querySelectorAll('*')].filter((e) => !e.closest('svg,form,style,script,.efb,.flx-crumbs') && e.offsetParent).map((e) => { const r = e.getBoundingClientRect(), c = getComputedStyle(e); return [e.className || e.tagName, Math.round(r.left - o.left), Math.round(r.top - o.top), Math.round(r.width), Math.round(r.height), c.borderRadius, c.fontSize, c.textAlign].join(' '); }) : []];
+    return [key, first ? [...first.querySelectorAll('*')].filter((e) => !e.closest('svg,form,style,script,wbr,.efb,.flx-crumbs') && e.offsetParent).map((e) => { const r = e.getBoundingClientRect(), c = getComputedStyle(e); return [e.className || e.tagName, Math.round(r.left - o.left), Math.round(r.top - o.top), Math.round(r.width), Math.round(r.height), c.borderRadius, c.fontSize, c.textAlign].join(' '); }) : []];
   }).reverse()));
   for (const w of [1360, 390]) {
     const p = await open('showcase', { w }), together = await shape(p), out = [];

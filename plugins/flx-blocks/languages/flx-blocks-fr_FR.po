@@ -4767,3 +4767,106 @@ msgstr "Signaler un appel"
 
 msgid "Warning:"
 msgstr "Attention :"
+
+msgid "Events"
+msgstr "Événements"
+
+msgid "Events with their date, place and goal; an event that is over moves to the past ones by itself."
+msgstr "Événements avec leur date, leur lieu et leur objectif ; un événement terminé passe de lui-même dans les événements passés."
+
+msgid "calendar"
+msgstr "calendrier"
+
+msgid "date"
+msgstr "date"
+
+msgid "meeting"
+msgstr "réunion"
+
+msgid "Which events"
+msgstr "Quels événements"
+
+msgid "Upcoming, then past"
+msgstr "À venir, puis passés"
+
+msgid "Only upcoming"
+msgstr "À venir seulement"
+
+msgid "Only past"
+msgstr "Passés seulement"
+
+msgid "Number of events"
+msgstr "Nombre d’événements"
+
+msgid "Button of an upcoming event"
+msgstr "Bouton d’un événement à venir"
+
+msgid "Such as \"Donate\" or \"Join\". A past event has no button."
+msgstr "Par exemple « Faire un don » ou « Participer ». Un événement passé n’a pas de bouton."
+
+msgid "Show the goal and how far it is"
+msgstr "Afficher l’objectif et son avancement"
+
+msgid "Join us"
+msgstr "Rejoignez-nous"
+
+msgid "All events"
+msgstr "Tous les événements"
+
+msgid "Past event"
+msgstr "Événement passé"
+
+msgid "The place will be announced"
+msgstr "Le lieu sera annoncé"
+
+msgid "Goal: %s"
+msgstr "Objectif : %s"
+
+msgid "Details"
+msgstr "Détails"
+
+msgid "Today"
+msgstr "Aujourd’hui"
+
+msgid "Take the packages from the price list of the site"
+msgstr "Prendre les formules dans la liste de prix du site"
+
+msgid "When a plugin offers one, its names and prices are shown and follow it. Otherwise the packages below are."
+msgstr "Si une extension en fournit une, les noms et les prix en viennent et la suivent. Sinon, les formules ci-dessous s’affichent."
+
+msgid "Price for a year"
+msgstr "Prix pour un an"
+
+msgid "With both prices, visitors choose between monthly and yearly."
+msgstr "Avec les deux prix, les visiteurs choisissent entre mensuel et annuel."
+
+msgid "Per, for a year"
+msgstr "Période du prix annuel"
+
+msgid "Such as \"a year\"."
+msgstr "Par exemple « par an »."
+
+msgid "Words beside \"Yearly\""
+msgstr "Texte à côté de « Annuel »"
+
+msgid "Such as \"2 months free\"."
+msgstr "Par exemple « 2 mois offerts »."
+
+msgid "2 months free"
+msgstr "2 mois offerts"
+
+msgid "a year"
+msgstr "par an"
+
+msgid "Payment"
+msgstr "Paiement"
+
+msgid "Monthly"
+msgstr "Mensuel"
+
+msgid "Yearly"
+msgstr "Annuel"
+
+msgctxt "date of an event"
+msgid "l, F j, Y"
+msgstr "l j F Y"

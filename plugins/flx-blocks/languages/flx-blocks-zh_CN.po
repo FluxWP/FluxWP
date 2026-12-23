@@ -4767,3 +4767,106 @@ msgstr "举报来电"
 
 msgid "Warning:"
 msgstr "警告："
+
+msgid "Events"
+msgstr "活动"
+
+msgid "Events with their date, place and goal; an event that is over moves to the past ones by itself."
+msgstr "显示活动的日期、地点和目标;结束的活动会自动归入往期活动。"
+
+msgid "calendar"
+msgstr "日历"
+
+msgid "date"
+msgstr "日期"
+
+msgid "meeting"
+msgstr "会议"
+
+msgid "Which events"
+msgstr "显示哪些活动"
+
+msgid "Upcoming, then past"
+msgstr "即将举行的,然后是往期"
+
+msgid "Only upcoming"
+msgstr "仅即将举行的"
+
+msgid "Only past"
+msgstr "仅往期"
+
+msgid "Number of events"
+msgstr "活动数量"
+
+msgid "Button of an upcoming event"
+msgstr "即将举行活动的按钮"
+
+msgid "Such as \"Donate\" or \"Join\". A past event has no button."
+msgstr "例如“捐款”或“参加”。往期活动没有按钮。"
+
+msgid "Show the goal and how far it is"
+msgstr "显示目标和进度"
+
+msgid "Join us"
+msgstr "欢迎参加"
+
+msgid "All events"
+msgstr "全部活动"
+
+msgid "Past event"
+msgstr "往期活动"
+
+msgid "The place will be announced"
+msgstr "地点待公布"
+
+msgid "Goal: %s"
+msgstr "目标:%s"
+
+msgid "Details"
+msgstr "详情"
+
+msgid "Today"
+msgstr "今天"
+
+msgid "Take the packages from the price list of the site"
+msgstr "使用网站价目表中的套餐"
+
+msgid "When a plugin offers one, its names and prices are shown and follow it. Otherwise the packages below are."
+msgstr "如果有插件提供价目表,名称和价格将取自该表并随之更新;否则显示下方的套餐。"
+
+msgid "Price for a year"
+msgstr "年价"
+
+msgid "With both prices, visitors choose between monthly and yearly."
+msgstr "两个价格都填写时,访客可在按月和按年之间选择。"
+
+msgid "Per, for a year"
+msgstr "年价的单位"
+
+msgid "Such as \"a year\"."
+msgstr "例如“每年”。"
+
+msgid "Words beside \"Yearly\""
+msgstr "“按年”旁的文字"
+
+msgid "Such as \"2 months free\"."
+msgstr "例如“免费 2 个月”。"
+
+msgid "2 months free"
+msgstr "免费 2 个月"
+
+msgid "a year"
+msgstr "每年"
+
+msgid "Payment"
+msgstr "付款方式"
+
+msgid "Monthly"
+msgstr "按月"
+
+msgid "Yearly"
+msgstr "按年"
+
+msgctxt "date of an event"
+msgid "l, F j, Y"
+msgstr "Y年n月j日 l"
