@@ -1,5 +1,10 @@
 # Flux Lang
 
+## 0.7.0
+
+- Diller ekranı panelin yeni ortak görünümünde: dil tablosu, içerik ayarları, dil önerisi ve dile göre metinler ayrı kartlarda, kaydet çubuğu altta.
+- Kaydedilmemiş değişiklikle sayfadan ayrılırken sorulur. Telefonda her dil ayrı kart olur.
+
 ## 0.5.8
 
 - Menü ve sayfa listelerindeki bağlantıların dili tek sorguda okunur; önceden her bağlantı ayrı sorgu açıyordu.

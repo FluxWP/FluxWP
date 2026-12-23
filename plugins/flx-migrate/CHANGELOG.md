@@ -1,5 +1,10 @@
 # Değişiklikler
 
+## 0.4.0
+
+- Aktarımlar, geçmiş ve kalanlar panelin yeni ortak görünümünde. Süren aktarımın aşaması, ilerlemesi ve son kayıtları tek kartta; sayfa yenilenince kaldığı yerden görünür, bağlantı kesilirse "Devam et" ile sürer.
+- Telefonda geçmiş satırları karta dönüşür.
+
 ## 0.3.3
 
 - Ekranlar panelin renklerini birebir kullanıyor: düğme, menü, sekme ve satırların üzerinde, basılı, seçili ve odak halleri her yerde aynı. Koyu temada kart ve alanlar çevresiyle aynı tonda; telefonda açılır menüler alttan tam genişlikte açılır.
