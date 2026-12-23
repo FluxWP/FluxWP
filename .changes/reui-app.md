@@ -1,7 +1,7 @@
 ---
 "@fluxwp/modules": minor
 ---
-Donate: every screen is built from the shared ReUI parts (`Section`, `Field`, `DataTable` + `ListFilters`, `Dialog` / `Sheet`, `Stat`, `SaveBar`); the donation table fits the page, rows open the side panel, forms warn about unsaved changes. `donate.css` only lays things out.
+Donate: every screen is built from the shared ReUI parts (`Section`, `Field`, `DataTable` + `ListFilters`, `Dialog` / `Sheet`, `Stat`, `SaveBar`); the donation table fits the page, rows open the side panel, forms warn about unsaved changes, and settings tabs keep unsaved text. `donate.css` only lays things out.
 Shared parts: `FormSheet` takes `actions` (icon buttons next to close), `FileDrop` takes `hint`, `icon` and `onFiles`.
 WhatsApp: the conversation screen uses the shared ReUI parts and one stylesheet (`flxc.css`); bubble, background and green tones are named variables on `#flxc-app`. Reply, reactions, delete for everyone and the receipt check are back in the message menu.
 Chat assistant, settings and reports: local `Field`, `SaveBar`, `Note`, `Block`, `Bar` and dialog copies are gone.
