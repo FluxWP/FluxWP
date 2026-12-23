@@ -113,7 +113,7 @@ export function PostDetail({ postId, initial, onClose }: { postId: number; initi
         <StatusBadge status={p.status} label={t(STATUS_KEYS[p.status])} />
         {tm > 0 && <span className="flxsm-muted">{s.fmt(tm)}</span>}
         {p.author && <span className="flxsm-muted">{p.author}</span>}
-        {!!p.approvedBy && <span className="flxsm-muted">{t('Approved by {name}', { name: p.approvedBy })}</span>}
+        {!!p.approver && <span className="flxsm-muted">{t('Approved by {name}', { name: p.approver })}</span>}
         <span className="flxsm-grow" />
         {canEdit && (
           <Button

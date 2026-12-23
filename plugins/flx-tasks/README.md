@@ -10,7 +10,7 @@
 Flux Tasks gives the team one place to plan work without another subscription: projects, folders and lists; list, board and calendar views; subtasks, comments with files, notifications and permissions. Meeting lists produce a PDF report, docs are edited block by block, and an assistant on Flux AI can create, update and summarise tasks.
 
 [![Download flx-tasks.zip](https://img.shields.io/badge/Download-flx--tasks.zip-2ea44f?style=for-the-badge&logo=wordpress&logoColor=white)](https://updater.fluxwp.com/v1/download/flx-tasks/latest.zip)<br>
-[All versions](https://github.com/FluxWP/FluxWP/releases?q=flx-tasks-v0&expanded=true)
+[All versions](https://github.com/FluxWP/FluxWP/releases?q=flx-tasks-v3&expanded=true)
 
 [![WordPress 6.5+](https://img.shields.io/badge/WordPress-6.5%2B-21759b?logo=wordpress&logoColor=white)](https://wordpress.org)
 [![PHP 8.1+](https://img.shields.io/badge/PHP-8.1%2B-777bb4?logo=php&logoColor=white)](https://www.php.net)
@@ -76,7 +76,7 @@ Requirements: WordPress 6.5+, PHP 8.1+. Optional: Flux AI (assistant), Flux Cont
 
 **From a zip**
 
-1. Download [flx-tasks.zip](https://updater.fluxwp.com/v1/download/flx-tasks/latest.zip) (always the newest version; older ones are under [All versions](https://github.com/FluxWP/FluxWP/releases?q=flx-tasks-v0&expanded=true)).
+1. Download [flx-tasks.zip](https://updater.fluxwp.com/v1/download/flx-tasks/latest.zip) (always the newest version; older ones are under [All versions](https://github.com/FluxWP/FluxWP/releases?q=flx-tasks-v3&expanded=true)).
 2. **Plugins › Add New › Upload Plugin**, choose the zip, then **Activate**.
 
 **With FluxWP Panel** (recommended on our sites)

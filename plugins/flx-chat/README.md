@@ -10,7 +10,7 @@
 Flux Call Center shows every chat of your WhatsApp line live in the admin: incoming and outgoing messages, ones written on the phone and certificate messages. The team answers with quick replies, labels, assignment and internal notes; donations (Flux Donation) and certificates (Flux Certificate) are recorded from the chat, and an AI assistant can talk to donors, read bank receipts and hand off to a person when needed.
 
 [![Download flx-chat.zip](https://img.shields.io/badge/Download-flx--chat.zip-2ea44f?style=for-the-badge&logo=wordpress&logoColor=white)](https://updater.fluxwp.com/v1/download/flx-chat/latest.zip)<br>
-[All versions](https://github.com/FluxWP/FluxWP/releases?q=flx-chat-v1&expanded=true)
+[All versions](https://github.com/FluxWP/FluxWP/releases?q=flx-chat-v3&expanded=true)
 
 [![WordPress 6.4+](https://img.shields.io/badge/WordPress-6.4%2B-21759b?logo=wordpress&logoColor=white)](https://wordpress.org)
 [![PHP 8.1+](https://img.shields.io/badge/PHP-8.1%2B-777bb4?logo=php&logoColor=white)](https://www.php.net)
@@ -76,7 +76,7 @@ Requirements: WordPress 6.4+, PHP 8.1+. A WhatsApp line through Flux Contact (Ev
 
 **From a zip**
 
-1. Download [flx-chat.zip](https://updater.fluxwp.com/v1/download/flx-chat/latest.zip) (always the newest version; older ones are under [All versions](https://github.com/FluxWP/FluxWP/releases?q=flx-chat-v1&expanded=true)).
+1. Download [flx-chat.zip](https://updater.fluxwp.com/v1/download/flx-chat/latest.zip) (always the newest version; older ones are under [All versions](https://github.com/FluxWP/FluxWP/releases?q=flx-chat-v3&expanded=true)).
 2. **Plugins › Add New › Upload Plugin**, choose the zip, then **Activate**.
 
 **With FluxWP Panel** (recommended on our sites)

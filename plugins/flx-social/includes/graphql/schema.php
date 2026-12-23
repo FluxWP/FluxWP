@@ -446,6 +446,7 @@ flx_gql_type(
 				'author'      => array( 'user', 'String!', __( 'Name of the person who prepared it.', 'flx-social' ) ),
 				'authorId'    => array( 'user_id', 'Int!', __( 'User ID of the author.', 'flx-social' ) ),
 				'approvedBy'  => array( 'approved_by', 'Int!', __( 'User ID of the approver (0: none).', 'flx-social' ) ),
+				'approver'    => array( 'approver', 'String!', __( 'Name of the person who approved it.', 'flx-social' ) ),
 				'created'     => array( 'created', 'FlxDateTime', __( 'When it was created.', 'flx-social' ), 'time' ),
 				'updated'     => array( 'updated', 'FlxDateTime', __( 'When it was last changed.', 'flx-social' ), 'time' ),
 				'targets'     => array( 'targets', '[FlxSocialTarget!]!', __( 'Accounts the post goes to.', 'flx-social' ) ),

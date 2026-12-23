@@ -1,7 +1,8 @@
 # Değişiklikler
 
-## 0.14.0
+## 3.0.0
 
+- Sürüm numarası 3.0.0 oldu: bütün FluxWP eklentileri artık aynı numaradan devam ediyor. Ayarlar ve veriler aynen kalır.
 - OPcache açık ama doluysa Sistem Kontrolü uyarır ve barındırma desteğinden ne isteneceğini söyler; eklentinin dosyaları da yalnız gerektiğinde yüklenir.
 
 ## 0.13.1

@@ -1,7 +1,7 @@
 # Flux Migrate
 
 [![flx-migrate.zip indir](https://img.shields.io/badge/%C4%B0ndir-flx--migrate.zip-2ea44f?style=for-the-badge&logo=wordpress&logoColor=white)](https://updater.fluxwp.com/v1/download/flx-migrate/latest.zip)<br>
-[Tüm sürümler](https://github.com/FluxWP/FluxWP/releases?q=flx-migrate-v0&expanded=true)
+[Tüm sürümler](https://github.com/FluxWP/FluxWP/releases?q=flx-migrate-v3&expanded=true)
 
 Eski paket adlarıyla kurulmuş bir siteyi FluxWP adlarına geçirir. Ad eşlemesi `map.json`'dadır, eklenti kodunda sabit ad yoktur.
 

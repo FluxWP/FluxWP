@@ -195,6 +195,7 @@ function flxsm_post_public__lazy( array $p, $full = true ) {
 		$tout[] = $row;
 	}
 	$u     = $p['user_id'] ? get_userdata( (int) $p['user_id'] ) : null;
+	$ap    = $p['approved_by'] ? get_userdata( (int) $p['approved_by'] ) : null;
 	$names = array();
 	foreach ( $tout as $trow ) {
 		if ( ! empty( $trow['account'] ) ) {
@@ -217,6 +218,7 @@ function flxsm_post_public__lazy( array $p, $full = true ) {
 		'user'         => $u ? $u->display_name : '',
 		'user_id'      => (int) $p['user_id'],
 		'approved_by'  => (int) $p['approved_by'],
+		'approver'     => $ap ? $ap->display_name : '',
 		'created'         => (int) $p['created'],
 		'updated'         => (int) $p['updated'],
 		'targets'         => $tout,

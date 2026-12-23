@@ -458,6 +458,7 @@ final class FLXSM_Post {
 		public readonly int $created,
 		public readonly int $updated,
 		public readonly array $targets,
+		public readonly string $approver = '',
 	) {}
 }
 

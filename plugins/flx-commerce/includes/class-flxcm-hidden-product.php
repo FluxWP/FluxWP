@@ -91,12 +91,13 @@ final class FLXCM_Hidden_Product {
 		if ( 'product' !== $post_type ) {
 			return $args;
 		}
-		$args['meta_query']   = isset( $args['meta_query'] ) ? (array) $args['meta_query'] : array(); // phpcs:ignore WordPress.DB.SlowDBQuery
-		$args['meta_query'][] = array(
+		$shown              = array(
 			'relation' => 'OR',
 			array( 'key' => '_flxcm_hidden', 'compare' => 'NOT EXISTS' ),
 			array( 'key' => '_flxcm_hidden', 'value' => 'yes', 'compare' => '!=' ),
 		);
+		// Another plugin's conditions may be joined with OR: both groups must hold.
+		$args['meta_query'] = empty( $args['meta_query'] ) ? $shown : array( 'relation' => 'AND', (array) $args['meta_query'], $shown ); // phpcs:ignore WordPress.DB.SlowDBQuery
 		return $args;
 	}
 

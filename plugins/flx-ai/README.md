@@ -10,7 +10,7 @@
 Flux AI is the shared AI layer of the FluxWP packages. OpenRouter and Anthropic keys, the model catalogue and prices, prompt caching, a tool registry, the shared MCP server, usage logs, billing and spending limits live here once; Flux Call Center, Flux Contact, Flux Social, Flux Language, Flux Studio and the rest call it instead of talking to AI providers themselves. Authorised users also get a streaming AI chat in the admin that can use those tools.
 
 [![Download flx-ai.zip](https://img.shields.io/badge/Download-flx--ai.zip-2ea44f?style=for-the-badge&logo=wordpress&logoColor=white)](https://updater.fluxwp.com/v1/download/flx-ai/latest.zip)<br>
-[All versions](https://github.com/FluxWP/FluxWP/releases?q=flx-ai-v0&expanded=true)
+[All versions](https://github.com/FluxWP/FluxWP/releases?q=flx-ai-v3&expanded=true)
 
 [![WordPress 6.5+](https://img.shields.io/badge/WordPress-6.5%2B-21759b?logo=wordpress&logoColor=white)](https://wordpress.org)
 [![PHP 8.1+](https://img.shields.io/badge/PHP-8.1%2B-777bb4?logo=php&logoColor=white)](https://www.php.net)
@@ -77,7 +77,7 @@ Requirements: WordPress 6.5+, PHP 8.1+. An OpenRouter or Anthropic API key. Opti
 
 **From a zip**
 
-1. Download [flx-ai.zip](https://updater.fluxwp.com/v1/download/flx-ai/latest.zip) (always the newest version; older ones are under [All versions](https://github.com/FluxWP/FluxWP/releases?q=flx-ai-v0&expanded=true)).
+1. Download [flx-ai.zip](https://updater.fluxwp.com/v1/download/flx-ai/latest.zip) (always the newest version; older ones are under [All versions](https://github.com/FluxWP/FluxWP/releases?q=flx-ai-v3&expanded=true)).
 2. **Plugins › Add New › Upload Plugin**, choose the zip, then **Activate**.
 
 **With FluxWP Panel** (recommended on our sites)

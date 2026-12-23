@@ -10,7 +10,7 @@
 Flux Language makes the site multilingual without a heavy plugin. Each post, page, project or event can have its own English (or German…) version with its own slug, image and SEO; menus and links follow the language, and the language switcher sits in the footer. Visitors from outside Turkey land on English right away, and Flux AI can translate a page in one click.
 
 [![Download flx-lang.zip](https://img.shields.io/badge/Download-flx--lang.zip-2ea44f?style=for-the-badge&logo=wordpress&logoColor=white)](https://updater.fluxwp.com/v1/download/flx-lang/latest.zip)<br>
-[All versions](https://github.com/FluxWP/FluxWP/releases?q=flx-lang-v0&expanded=true)
+[All versions](https://github.com/FluxWP/FluxWP/releases?q=flx-lang-v3&expanded=true)
 
 [![WordPress 6.5+](https://img.shields.io/badge/WordPress-6.5%2B-21759b?logo=wordpress&logoColor=white)](https://wordpress.org)
 [![PHP 8.1+](https://img.shields.io/badge/PHP-8.1%2B-777bb4?logo=php&logoColor=white)](https://www.php.net)
@@ -75,7 +75,7 @@ Requirements: WordPress 6.5+, PHP 8.1+. Optional: Flux AI for one-click translat
 
 **From a zip**
 
-1. Download [flx-lang.zip](https://updater.fluxwp.com/v1/download/flx-lang/latest.zip) (always the newest version; older ones are under [All versions](https://github.com/FluxWP/FluxWP/releases?q=flx-lang-v0&expanded=true)).
+1. Download [flx-lang.zip](https://updater.fluxwp.com/v1/download/flx-lang/latest.zip) (always the newest version; older ones are under [All versions](https://github.com/FluxWP/FluxWP/releases?q=flx-lang-v3&expanded=true)).
 2. **Plugins › Add New › Upload Plugin**, choose the zip, then **Activate**.
 
 **With FluxWP Panel** (recommended on our sites)

@@ -1,5 +1,9 @@
 # Değişiklikler
 
+## 3.0.0
+
+- Sürüm numarası 3.0.0 oldu: bütün FluxWP eklentileri artık aynı numaradan devam ediyor. Ayarlar ve veriler aynen kalır.
+
 ## 0.11.1
 
 - Tema Ayarları ekranı panelin ortak ReUI bileşenleriyle yeniden derlendi; sitenin görünüşü değişmez.

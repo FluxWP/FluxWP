@@ -288,14 +288,12 @@ export function MaskEditor({ item, onSubmit, onClose }: { item: Item; onSubmit: 
   const [busy, setBusy] = useState(false);
   const [enh, setEnh] = useState(false);
 
-  const redraw = () => {
-    const ctx = cv.current?.getContext('2d');
-    if (!ctx || !cv.current) return;
-    paint.current ||= getComputedStyle(cv.current).getPropertyValue('--flxst-paint').trim();
+  /** The strokes in one colour. The eraser is always opaque: with the see-through paint it would remove only a part. */
+  const draw = (ctx: CanvasRenderingContext2D, list: Op[], color: string) => {
     ctx.clearRect(0, 0, cw, ch);
-    for (const o of cur.current ? [...ops.current, cur.current] : ops.current) {
+    for (const o of list) {
       ctx.globalCompositeOperation = o.tool === 'eraser' ? 'destination-out' : 'source-over';
-      ctx.fillStyle = ctx.strokeStyle = paint.current;
+      ctx.fillStyle = ctx.strokeStyle = o.tool === 'eraser' ? 'black' : color;
       if (o.tool === 'rect') ctx.fillRect(Math.min(o.x, o.x2), Math.min(o.y, o.y2), Math.abs(o.x2 - o.x), Math.abs(o.y2 - o.y));
       else {
         ctx.lineWidth = o.size;
@@ -308,6 +306,12 @@ export function MaskEditor({ item, onSubmit, onClose }: { item: Item; onSubmit: 
       }
     }
     ctx.globalCompositeOperation = 'source-over';
+  };
+  const redraw = () => {
+    const ctx = cv.current?.getContext('2d');
+    if (!ctx || !cv.current) return;
+    paint.current ||= getComputedStyle(cv.current).getPropertyValue('--flxst-paint').trim();
+    draw(ctx, cur.current ? [...ops.current, cur.current] : ops.current, paint.current);
     setCount(ops.current.length);
   };
   const pos = (e: RPointerEvent<HTMLCanvasElement>): [number, number] => {
@@ -326,11 +330,17 @@ export function MaskEditor({ item, onSubmit, onClose }: { item: Item; onSubmit: 
     out.width = nw;
     out.height = nh;
     const c = out.getContext('2d');
-    if (!c || !cv.current) return '';
+    // Drawn again opaque: painted pixels must be fully transparent in the mask.
+    const solid = document.createElement('canvas');
+    solid.width = cw;
+    solid.height = ch;
+    const sctx = solid.getContext('2d');
+    if (!c || !sctx) return '';
+    draw(sctx, ops.current, 'black');
     c.fillStyle = 'black';
     c.fillRect(0, 0, nw, nh);
     c.globalCompositeOperation = 'destination-out';
-    c.drawImage(cv.current, 0, 0, nw, nh);
+    c.drawImage(solid, 0, 0, nw, nh);
     return out.toDataURL('image/png');
   };
 

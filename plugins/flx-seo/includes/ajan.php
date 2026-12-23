@@ -32,6 +32,10 @@ function flxseo_llms_txt__lazy( $fresh = false ) {
 		return '- [' . ( '' !== $title ? $title : $url ) . '](' . esc_url_raw( $url ) . ')' . ( '' !== $desc ? ': ' . mb_substr( $desc, 0, 160 ) : '' );
 	};
 	$usable = function ( $p ) use ( $skip ) {
+		// A product the shop does not list (WooCommerce: catalog visibility "hidden") is not announced here either.
+		if ( $p && 'product' === $p->post_type && taxonomy_exists( 'product_visibility' ) && has_term( 'exclude-from-catalog', 'product_visibility', $p ) && has_term( 'exclude-from-search', 'product_visibility', $p ) ) {
+			return false;
+		}
 		return $p && 'publish' === $p->post_status && '' === $p->post_password && ! flxseo_get( $p->ID, 'noindex' ) && ! in_array( (int) $p->ID, $skip, true );
 	};
 

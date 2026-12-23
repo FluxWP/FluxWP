@@ -10,7 +10,7 @@
 Flux Donate WooCommerce'i bir bağış sistemine çevirir: sabit paketli, adetli ya da serbest tutarlı bağış türleri ve kampanyalar, kısa bir bağış formu, kart, havale ve aylık bağış, bağışçı kartları ve Dashboard. Bağış ödenince Flux Certificates sertifikayı hazırlar, WhatsApp'tan ve e-postayla gönderir.
 
 [![flx-donate.zip indir](https://img.shields.io/badge/%C4%B0ndir-flx--donate.zip-2ea44f?style=for-the-badge&logo=wordpress&logoColor=white)](https://updater.fluxwp.com/v1/download/flx-donate/latest.zip)<br>
-[Tüm sürümler](https://github.com/FluxWP/FluxWP/releases?q=flx-donate-v2&expanded=true)
+[Tüm sürümler](https://github.com/FluxWP/FluxWP/releases?q=flx-donate-v3&expanded=true)
 
 [![WordPress 6.4+](https://img.shields.io/badge/WordPress-6.4%2B-21759b?logo=wordpress&logoColor=white)](https://wordpress.org)
 [![PHP 8.1+](https://img.shields.io/badge/PHP-8.1%2B-777bb4?logo=php&logoColor=white)](https://www.php.net)
@@ -76,7 +76,7 @@ Gereksinimler: WordPress 6.4+, PHP 8.1+. WooCommerce 8.0+. İsteğe bağlı: Flu
 
 **Zip ile**
 
-1. [flx-donate.zip](https://updater.fluxwp.com/v1/download/flx-donate/latest.zip) dosyasını indirin (hep en yeni sürüm; eskiler [Tüm sürümler](https://github.com/FluxWP/FluxWP/releases?q=flx-donate-v2&expanded=true) altında).
+1. [flx-donate.zip](https://updater.fluxwp.com/v1/download/flx-donate/latest.zip) dosyasını indirin (hep en yeni sürüm; eskiler [Tüm sürümler](https://github.com/FluxWP/FluxWP/releases?q=flx-donate-v3&expanded=true) altında).
 2. **Eklentiler › Yeni ekle › Eklenti yükle**, zip'i seçin, sonra **Etkinleştir**.
 
 **FluxWP Panel ile** (sitelerimizde önerilen)

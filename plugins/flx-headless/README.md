@@ -1,7 +1,7 @@
 # Flux Headless
 
 [![Download flx-headless.zip](https://img.shields.io/badge/Download-flx--headless.zip-2ea44f?style=for-the-badge&logo=wordpress&logoColor=white)](https://updater.fluxwp.com/v1/download/flx-headless/latest.zip)<br>
-[All versions](https://github.com/FluxWP/FluxWP/releases?q=flx-headless-v0&expanded=true)
+[All versions](https://github.com/FluxWP/FluxWP/releases?q=flx-headless-v3&expanded=true)
 
 Serves this WordPress to one or more headless front ends (Next.js, Nuxt, Astro or any framework) over
 GraphQL. WordPress stays the CMS and the admin; the front ends render the site.

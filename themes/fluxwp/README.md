@@ -5,7 +5,7 @@
 # FluxWP
 
 [![Download fluxwp.zip](https://img.shields.io/badge/Download-fluxwp.zip-2ea44f?style=for-the-badge&logo=wordpress&logoColor=white)](https://updater.fluxwp.com/v1/download/fluxwp/latest.zip)<br>
-[All versions](https://github.com/FluxWP/FluxWP/releases?q=fluxwp-v0&expanded=true)
+[All versions](https://github.com/FluxWP/FluxWP/releases?q=fluxwp-v3&expanded=true)
 
 **A simple, fast WooCommerce block theme. Every part of it (hero, header, footer, home page) is a block pattern or template part, so presets can turn it into a completely different site.**
 

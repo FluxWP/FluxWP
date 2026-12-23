@@ -98,8 +98,6 @@ defined( 'ABSPATH' ) || exit;
 		'wp_sitemaps_post_types' => array( 'includes/sitemap.php' ),
 		'wp_sitemaps_posts_entry' => array( 'includes/sitemap.php' ),
 		'wp_sitemaps_posts_query_args' => array( 'includes/sitemap.php' ),
-		'wp_sitemaps_stylesheet_index_url' => array( 'includes/sitemap.php' ),
-		'wp_sitemaps_stylesheet_url' => array( 'includes/sitemap.php' ),
 		'wp_sitemaps_taxonomies' => array( 'includes/sitemap.php' ),
 		'wp_sitemaps_taxonomies_entry' => array( 'includes/ajan-hazirlik.php' ),
 		'wp_update_nav_menu' => array( 'includes/ajan.php' ),

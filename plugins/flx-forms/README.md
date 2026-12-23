@@ -10,7 +10,7 @@
 Flux Forms is our fork of Easy Form Builder with every feature unlocked and nothing phoning home. Build contact, survey, support and sapling donation forms with 50+ field types, take payments, follow responses on a dashboard and let automations create and send a certificate when a donation is paid.
 
 [![Download flx-forms.zip](https://img.shields.io/badge/Download-flx--forms.zip-2ea44f?style=for-the-badge&logo=wordpress&logoColor=white)](https://updater.fluxwp.com/v1/download/flx-forms/latest.zip)<br>
-[All versions](https://github.com/FluxWP/FluxWP/releases?q=flx-forms-v2&expanded=true)
+[All versions](https://github.com/FluxWP/FluxWP/releases?q=flx-forms-v3&expanded=true)
 
 [![WordPress 6.5+](https://img.shields.io/badge/WordPress-6.5%2B-21759b?logo=wordpress&logoColor=white)](https://wordpress.org)
 [![PHP 8.1+](https://img.shields.io/badge/PHP-8.1%2B-777bb4?logo=php&logoColor=white)](https://www.php.net)
@@ -78,7 +78,7 @@ Requirements: WordPress 6.5+, PHP 8.1+.
 
 **From a zip**
 
-1. Download [flx-forms.zip](https://updater.fluxwp.com/v1/download/flx-forms/latest.zip) (always the newest version; older ones are under [All versions](https://github.com/FluxWP/FluxWP/releases?q=flx-forms-v2&expanded=true)).
+1. Download [flx-forms.zip](https://updater.fluxwp.com/v1/download/flx-forms/latest.zip) (always the newest version; older ones are under [All versions](https://github.com/FluxWP/FluxWP/releases?q=flx-forms-v3&expanded=true)).
 2. **Plugins › Add New › Upload Plugin**, choose the zip, then **Activate**.
 
 **With FluxWP Panel** (recommended on our sites)

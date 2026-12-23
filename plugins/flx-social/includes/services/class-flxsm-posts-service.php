@@ -340,7 +340,8 @@ final class FLXSM_Posts_Service {
 			FLXSM_Cast::int( $p['approved_by'] ?? 0 ),
 			FLXSM_Cast::int( $p['created'] ?? 0 ),
 			FLXSM_Cast::int( $p['updated'] ?? 0 ),
-			$targets
+			$targets,
+			FLXSM_Cast::str( $p['approver'] ?? '' )
 		);
 	}
 

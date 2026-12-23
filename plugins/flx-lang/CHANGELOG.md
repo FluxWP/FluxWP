@@ -1,7 +1,8 @@
 # Flux Lang
 
-## 0.7.1
+## 3.0.0
 
+- Sürüm numarası 3.0.0 oldu: bütün FluxWP eklentileri artık aynı numaradan devam ediyor. Ayarlar ve veriler aynen kalır.
 - Eklentinin dosyaları her istekte değil, yalnız gerektiğinde yüklenir; panel ve site daha az bellek kullanır.
 
 ## 0.7.0

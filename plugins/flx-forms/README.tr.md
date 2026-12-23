@@ -10,7 +10,7 @@
 Flux Forms, Easy Form Builder'ın tüm özellikleri açık ve dışarıya hiçbir şey göndermeyen fork'udur. 50'den fazla alan türüyle iletişim, anket, destek ve fidan bağışı formları kurun, ödeme alın, yanıtları Dashboard'da izleyin; bağış ödenince otomasyonlar sertifikayı oluşturup göndersin.
 
 [![flx-forms.zip indir](https://img.shields.io/badge/%C4%B0ndir-flx--forms.zip-2ea44f?style=for-the-badge&logo=wordpress&logoColor=white)](https://updater.fluxwp.com/v1/download/flx-forms/latest.zip)<br>
-[Tüm sürümler](https://github.com/FluxWP/FluxWP/releases?q=flx-forms-v2&expanded=true)
+[Tüm sürümler](https://github.com/FluxWP/FluxWP/releases?q=flx-forms-v3&expanded=true)
 
 [![WordPress 6.5+](https://img.shields.io/badge/WordPress-6.5%2B-21759b?logo=wordpress&logoColor=white)](https://wordpress.org)
 [![PHP 8.1+](https://img.shields.io/badge/PHP-8.1%2B-777bb4?logo=php&logoColor=white)](https://www.php.net)
@@ -78,7 +78,7 @@ Gereksinimler: WordPress 6.5+, PHP 8.1+.
 
 **Zip ile**
 
-1. [flx-forms.zip](https://updater.fluxwp.com/v1/download/flx-forms/latest.zip) dosyasını indirin (hep en yeni sürüm; eskiler [Tüm sürümler](https://github.com/FluxWP/FluxWP/releases?q=flx-forms-v2&expanded=true) altında).
+1. [flx-forms.zip](https://updater.fluxwp.com/v1/download/flx-forms/latest.zip) dosyasını indirin (hep en yeni sürüm; eskiler [Tüm sürümler](https://github.com/FluxWP/FluxWP/releases?q=flx-forms-v3&expanded=true) altında).
 2. **Eklentiler › Yeni ekle › Eklenti yükle**, zip'i seçin, sonra **Etkinleştir**.
 
 **FluxWP Panel ile** (sitelerimizde önerilen)

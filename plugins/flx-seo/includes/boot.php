@@ -640,3 +640,12 @@ add_action(
 	},
 	1
 );
+
+/**
+ * XSL görünüm katmanı kaldırılır: Chrome XSLT desteğini kaldırıyor ("This site uses XSLT…" uyarısı)
+ * ve arama motorları buna ihtiyaç duymaz. Sitemap düz XML olarak sunulur.
+ */
+if ( version_compare( (string) get_bloginfo( 'version' ), '7.2-alpha', '<' ) ) { // WordPress 7.2 has no such layer and reports the filters as deprecated.
+	add_filter( 'wp_sitemaps_stylesheet_url', '__return_false' );
+	add_filter( 'wp_sitemaps_stylesheet_index_url', '__return_false' );
+}
