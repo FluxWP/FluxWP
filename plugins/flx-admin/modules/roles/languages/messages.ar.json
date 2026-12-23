@@ -121,6 +121,8 @@
     "Search permissions…": "أذونات البحث...",
     "Permissions before the first change are backed up (%s).": "يتم الاحتفاظ بنسخة احتياطية من الأذونات قبل التغيير الأول (%s).",
     "Restore backup": "استعادة النسخة الاحتياطية",
-    "Restore all roles to the backup?": "استعادة كافة الأدوار إلى النسخة الاحتياطية؟"
+    "Restore all roles to the backup?": "استعادة كافة الأدوار إلى النسخة الاحتياطية؟",
+    "Permission": "الصلاحية",
+    "No permission matches.": "لا توجد صلاحية مطابقة."
   }
 }

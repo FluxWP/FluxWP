@@ -3,8 +3,12 @@ import { useEffect, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
 import { FlxAppAdminModules, FlxAppAdminModulesSave } from '@fluxwp/graphql/operations';
-import { Loading } from '@fluxwp/ui';
-import { payloadError, SaveBar, Switch, useScreen } from './common';
+import type { FlxAppAdminModulesQuery } from '@fluxwp/graphql/types';
+import { Check, Loading, type DataTableColumn } from '@fluxwp/ui';
+import { Badge } from '@fluxwp/ui/reui';
+import { FormSave, Lead, List, LoadError, payloadError, useScreen } from './common';
+
+type Mod = FlxAppAdminModulesQuery['flxAppAdminModules'][number];
 
 export function ModulesTab() {
   const { t, tn, told, fail } = useScreen();
@@ -30,77 +34,66 @@ export function ModulesTab() {
   });
 
   if (q.isLoading || (!on && !q.isError)) return <Loading />;
-  if (q.isError || !q.data || !on) return <div className="flxas-notice is-error">{q.error?.message || t('The action could not be completed.')}</div>;
+  if (q.isError || !q.data || !on) return <LoadError error={q.error} />;
   const mods = q.data.flxAppAdminModules;
   const kinds: Record<string, string> = { manifest: t('Manifest'), native: t('Native screen'), web: t('Web view') };
 
+  const toggle = (id: string, v: boolean) => {
+    setOn((o) => {
+      const n = new Set(o);
+      if (v) n.add(id);
+      else n.delete(id);
+      return n;
+    });
+    setDirty(true);
+  };
+  const columns: DataTableColumn<Mod>[] = [
+    {
+      id: 'module',
+      label: t('Module'),
+      minPreset: 'simple',
+      className: 'flxas-col-main',
+      render: (m) => (
+        <span className="flxas-name">
+          <Check switch checked={on.has(m.id)} onChange={(v) => toggle(m.id, v)} note={<span className="flxpp-mono">{m.id}</span>}>
+            <strong>{m.title}</strong>
+          </Check>
+          {m.errors.length > 0 && <Badge variant="destructive-light">{t('Manifest error: %s', m.errors.slice(0, 6).join(', '))}</Badge>}
+        </span>
+      ),
+    },
+    {
+      id: 'kind',
+      label: t('In the app'),
+      minPreset: 'simple',
+      render: (m) => {
+        const kind = on.has(m.id) ? m.kind : 'web';
+        return (
+          <span className="flxpp-row">
+            <Badge variant="secondary">{kinds[kind] ?? kind}</Badge>
+            {kind === 'manifest' && m.screens > 0 && <span className="flxpp-note">{tn('%d screen', '%d screens', m.screens, m.screens)}</span>}
+          </span>
+        );
+      },
+    },
+    { id: 'menu', label: t('Menu'), render: (m) => (m.menu ? <span className="flxpp-code">{m.menu}</span> : <span className="flxpp-note">{t('Separate item')}</span>) },
+    { id: 'cap', label: t('Capability'), render: (m) => (m.cap ? <span className="flxpp-code">{m.cap}</span> : '—') },
+    { id: 'version', label: t('Version'), render: (m) => m.version || '—' },
+  ];
+
   return (
-    <>
-      <p className="flxas-lead">
+    <form
+      className="flxpp-stack"
+      onSubmit={(e) => {
+        e.preventDefault();
+        save.mutate({ input: { on: [...on] } });
+      }}
+    >
+      <Lead>
         {t("Plugin screens in the app. Manifest modules are drawn from the same definition on desktop and mobile; native modules open with the app's own screen. A disabled module's menu opens as an admin page in the app. Who sees what follows capabilities and the role menu.")}
-      </p>
-      {!mods.length ? (
-        <p className="flxas-empty">{t('No modules registered.')}</p>
-      ) : (
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            save.mutate({ input: { on: [...on] } });
-          }}
-        >
-          <div className="flxas-card flxas-table-wrap">
-            <table className="flxas-table">
-              <thead>
-                <tr>
-                  <th>{t('On')}</th>
-                  <th>{t('Module')}</th>
-                  <th>{t('In the app')}</th>
-                  <th>{t('Menu')}</th>
-                  <th>{t('Capability')}</th>
-                  <th>{t('Version')}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {mods.map((m) => {
-                  const isOn = on.has(m.id);
-                  const kind = isOn ? m.kind : 'web';
-                  return (
-                    <tr key={m.id}>
-                      <td data-label={t('On')}>
-                        <Switch
-                          checked={isOn}
-                          label={m.title}
-                          onChange={(v) => {
-                            setOn((o) => {
-                              const n = new Set(o);
-                              if (v) n.add(m.id);
-                              else n.delete(m.id);
-                              return n;
-                            });
-                            setDirty(true);
-                          }}
-                        />
-                      </td>
-                      <td data-label={t('Module')}>
-                        <strong>{m.title}</strong> <code>{m.id}</code>
-                        {m.errors.length > 0 && <div className="flxas-bad">{t('Manifest error: %s', m.errors.slice(0, 6).join(', '))}</div>}
-                      </td>
-                      <td data-label={t('In the app')}>
-                        <span className="flxas-pf">{kinds[kind] ?? kind}</span>
-                        {kind === 'manifest' && m.screens > 0 && <span className="flxas-muted"> {tn('%d screen', '%d screens', m.screens, m.screens)}</span>}
-                      </td>
-                      <td data-label={t('Menu')}>{m.menu ? <code>{m.menu}</code> : <span className="flxas-muted">{t('Separate item')}</span>}</td>
-                      <td data-label={t('Capability')}>{m.cap ? <code>{m.cap}</code> : '—'}</td>
-                      <td data-label={t('Version')}>{m.version || '—'}</td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-          <SaveBar busy={save.isPending} dirty={dirty} />
-        </form>
-      )}
-    </>
+      </Lead>
+      <List<Mod> id="flxas-modules" title={t('Modules')} rows={mods} rowId={(m) => m.id} columns={columns} empty={t('No modules registered.')} />
+      {mods.length > 0 && <FormSave busy={save.isPending} dirty={dirty} />}
+    </form>
   );
 }

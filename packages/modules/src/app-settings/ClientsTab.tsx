@@ -3,8 +3,13 @@ import { useState, type FormEvent } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
 import { FlxAppAdminClientCreate, FlxAppAdminClientDelete, FlxAppAdminClients } from '@fluxwp/graphql/operations';
-import { Loading } from '@fluxwp/ui';
-import { Check, payloadError, Secret, useScreen } from './common';
+import type { FlxAppAdminClientsQuery } from '@fluxwp/graphql/types';
+import { Check, Loading, type DataTableColumn } from '@fluxwp/ui';
+import { Button, Field, Input, Textarea } from '@fluxwp/ui/reui';
+import { Section } from '../panelParts';
+import { List, LoadError, Meta, payloadError, Secret, useScreen } from './common';
+
+type Client = FlxAppAdminClientsQuery['flxAppAdminClients']['clients'][number];
 
 export function ClientsTab() {
   const { t, told, fail, ask } = useScreen();
@@ -42,7 +47,7 @@ export function ClientsTab() {
   });
 
   if (q.isLoading) return <Loading />;
-  if (q.isError || !q.data) return <div className="flxas-notice is-error">{q.error?.message || t('The action could not be completed.')}</div>;
+  if (q.isError || !q.data) return <LoadError error={q.error} />;
   const d = q.data.flxAppAdminClients;
   const kindLabel = (k: string, secret: boolean) => {
     const base = k === 'BUILTIN' ? t('Built-in') : k === 'DYNAMIC' ? t('Self-registered (MCP)') : t('Added manually');
@@ -53,87 +58,69 @@ export function ClientsTab() {
     create.mutate({ input: { name: name.trim(), redirectUris: uris.split(/[\r\n]+/).map((u) => u.trim()).filter(Boolean), confidential: secretOn } });
   };
 
+  const columns: DataTableColumn<Client>[] = [
+    { id: 'name', label: t('Application'), minPreset: 'simple', render: (c) => <strong>{c.name}</strong> },
+    { id: 'client', label: 'client_id', minPreset: 'simple', render: (c) => <span className="flxpp-code">{c.id}</span> },
+    {
+      id: 'uris',
+      label: t('Redirect URIs'),
+      className: 'flxas-col-uris',
+      render: (c) => (
+        <span className="flxas-uris">
+          {c.redirectUris.map((u) => (
+            <span key={u}>{u}</span>
+          ))}
+        </span>
+      ),
+    },
+    { id: 'kind', label: t('Type'), render: (c) => kindLabel(c.kind, c.hasSecret) },
+    {
+      id: 'actions',
+      label: t('Actions'),
+      locked: true,
+      minPreset: 'simple',
+      className: 'flxas-col-end',
+      render: (c) =>
+        c.kind !== 'BUILTIN' && (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => ask({ text: t('Delete the application and all of its sessions?'), action: t('Delete'), run: () => remove.mutate({ input: { id: c.id } }) })}
+          >
+            {t('Delete')}
+          </Button>
+        ),
+    },
+  ];
+
   return (
     <>
       {shown && <Secret title={t('Copy it now; it will not be shown again.')} value={shown} onClose={() => setShown(null)} />}
-      <div className="flxas-card flxas-table-wrap">
-        <table className="flxas-table">
-          <thead>
-            <tr>
-              <th>{t('Application')}</th>
-              <th>client_id</th>
-              <th>{t('Redirect URIs')}</th>
-              <th>{t('Type')}</th>
-              <th />
-            </tr>
-          </thead>
-          <tbody>
-            {d.clients.map((c) => (
-              <tr key={c.id}>
-                <td data-label={t('Application')}>
-                  <strong>{c.name}</strong>
-                </td>
-                <td data-label="client_id">
-                  <code>{c.id}</code>
-                </td>
-                <td data-label={t('Redirect URIs')}>
-                  {c.redirectUris.map((u) => (
-                    <div key={u}>{u}</div>
-                  ))}
-                </td>
-                <td data-label={t('Type')}>{kindLabel(c.kind, c.hasSecret)}</td>
-                <td>
-                  {c.kind !== 'BUILTIN' && (
-                    <button
-                      type="button"
-                      className="flxas-link is-danger"
-                      onClick={() => ask({ text: t('Delete the application and all of its sessions?'), action: t('Delete'), run: () => remove.mutate({ input: { id: c.id } }) })}
-                    >
-                      {t('Delete')}
-                    </button>
-                  )}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <List<Client> id="flxas-clients" title={t('OAuth clients')} rows={d.clients} rowId={(c) => c.id} columns={columns} empty={t('Nothing here yet.')} />
 
-      <h2>{t('Add application')}</h2>
-      <form className="flxas-card" onSubmit={submit}>
-        <p>
-          <label htmlFor="flxas-cn">{t('Name')}</label>
-          <br />
-          <input id="flxas-cn" type="text" required maxLength={80} className="flxas-wide" value={name} onChange={(e) => setName(e.currentTarget.value)} />
-        </p>
-        <p>
-          <label htmlFor="flxas-cu">{t('Redirect URIs (one per line)')}</label>
-          <br />
-          <textarea id="flxas-cu" rows={3} required className="flxas-wide" placeholder="https://ornek.com/oauth/callback" value={uris} onChange={(e) => setUris(e.currentTarget.value)} />
-        </p>
-        <p>
+      <form onSubmit={submit}>
+        <Section title={t('Add application')}>
+          <Field layout="row" id="flxas-cn" label={t('Name')}>
+            <Input required maxLength={80} value={name} onChange={(e) => setName(e.currentTarget.value)} />
+          </Field>
+          <Field layout="row" id="flxas-cu" label={t('Redirect URIs (one per line)')}>
+            <Textarea rows={3} required className="flxpp-mono" placeholder="https://ornek.com/oauth/callback" value={uris} onChange={(e) => setUris(e.currentTarget.value)} />
+          </Field>
           <Check checked={secretOn} onChange={setSecretOn}>
             {t('Generate a client secret (for server-side apps; not needed for desktop/mobile)')}
           </Check>
-        </p>
-        <button type="submit" className="flxas-btn is-primary" disabled={create.isPending}>
-          {t('Add')}
-        </button>
+          <div className="flxpp-row">
+            <Button type="submit" disabled={create.isPending}>
+              {t('Add')}
+            </Button>
+          </div>
+        </Section>
       </form>
 
-      <h2>{t('Connection details')}</h2>
-      <div className="flxas-card">
-        <dl className="flxas-meta">
-          {d.connection.map((c) => (
-            <div key={c.key}>
-              <dt>{c.key}</dt>
-              <dd>
-                <code>{c.label}</code>
-              </dd>
-            </div>
-          ))}
-        </dl>
-      </div>
+      <Section title={t('Connection details')}>
+        <Meta rows={d.connection.map((c): [string, string[]] => [c.key, [c.label]])} />
+      </Section>
     </>
   );
 }

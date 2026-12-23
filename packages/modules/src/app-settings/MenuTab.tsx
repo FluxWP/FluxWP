@@ -1,67 +1,52 @@
 // Application › Menu: the app menu is the role menu of Flux Admin; this lists the items hidden on some platform.
 import { useFlxQuery } from '@fluxwp/graphql/react';
 import { FlxAppAdminMenu } from '@fluxwp/graphql/operations';
-import { Loading } from '@fluxwp/ui';
-import { useScreen } from './common';
+import type { FlxAppAdminMenuQuery } from '@fluxwp/graphql/types';
+import { Loading, type DataTableColumn } from '@fluxwp/ui';
+import { Badge, Button } from '@fluxwp/ui/reui';
+import { Callout, Section } from '../panelParts';
+import { Lead, List, LoadError, useScreen } from './common';
+
+type Row = FlxAppAdminMenuQuery['flxAppAdminMenu']['rows'][number];
 
 export function MenuTab() {
   const { t } = useScreen();
   const q = useFlxQuery(FlxAppAdminMenu, {});
   if (q.isLoading) return <Loading />;
-  if (q.isError || !q.data) return <div className="flxas-notice is-error">{q.error?.message || t('The action could not be completed.')}</div>;
+  if (q.isError || !q.data) return <LoadError error={q.error} />;
   const m = q.data.flxAppAdminMenu;
+  const columns: DataTableColumn<Row>[] = [
+    { id: 'menu', label: t('Menu'), minPreset: 'simple', render: (r) => <strong>{r.menu}</strong> },
+    { id: 'role', label: t('Role'), minPreset: 'simple', render: (r) => r.role },
+    ...m.platforms.map(
+      (p): DataTableColumn<Row> => ({
+        id: p.key,
+        label: p.label,
+        minPreset: 'simple',
+        render: (r) => {
+          const visible = r.platforms.find((x) => x.key === p.key)?.visible ?? true;
+          return <Badge variant={visible ? 'success-light' : 'secondary'}>{visible ? t('Visible') : t('Hidden')}</Badge>;
+        },
+      }),
+    ),
+  ];
   return (
     <>
-      <p className="flxas-lead">
-        {t("The app's side menu is the same as the panel menu for the user's role (order, groups, names, hidden items). Whether each item shows on web, mobile or desktop is chosen in the menu editor. An item with Web off shows only in the app.")}
-      </p>
-      {!m.available || !m.editorUrl ? (
-        <div className="flxas-notice is-warning">{t('Platform selection needs Flux Admin 1.3.0 or later.')}</div>
-      ) : (
-        <>
-          <p>
-            <a className="flxas-btn is-primary" href={m.editorUrl}>
-              {t('Open menu editor')}
-            </a>
-          </p>
-          <h2>{t('Items hidden by platform')}</h2>
-          {!m.rows.length ? (
-            <p className="flxas-empty">{t('None: every item shows everywhere.')}</p>
-          ) : (
-            <div className="flxas-card flxas-table-wrap">
-              <table className="flxas-table">
-                <thead>
-                  <tr>
-                    <th>{t('Role')}</th>
-                    <th>{t('Menu')}</th>
-                    {m.platforms.map((p) => (
-                      <th key={p.key}>{p.label}</th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {m.rows.map((r, i) => (
-                    <tr key={i}>
-                      <td data-label={t('Role')}>{r.role}</td>
-                      <td data-label={t('Menu')}>
-                        <strong>{r.menu}</strong>
-                      </td>
-                      {m.platforms.map((p) => {
-                        const vis = r.platforms.find((x) => x.key === p.key)?.visible ?? true;
-                        return (
-                          <td key={p.key} data-label={p.label}>
-                            <span className={'flxas-pf' + (vis ? ' is-on' : '')}>{vis ? t('Visible') : t('Hidden')}</span>
-                          </td>
-                        );
-                      })}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </>
-      )}
+      <Section title={t('Menu')}>
+        <Lead>
+          {t("The app's side menu is the same as the panel menu for the user's role (order, groups, names, hidden items). Whether each item shows on web, mobile or desktop is chosen in the menu editor. An item with Web off shows only in the app.")}
+        </Lead>
+        {!m.available || !m.editorUrl ? (
+          <Callout>{t('Platform selection needs Flux Admin 1.3.0 or later.')}</Callout>
+        ) : (
+          <div className="flxpp-row">
+            <Button asChild>
+              <a href={m.editorUrl}>{t('Open menu editor')}</a>
+            </Button>
+          </div>
+        )}
+      </Section>
+      {m.available && m.editorUrl && <List<Row> id="flxas-menu" title={t('Items hidden by platform')} rows={m.rows} rowId={(r) => String(m.rows.indexOf(r))} columns={columns} empty={t('None: every item shows everywhere.')} />}
     </>
   );
 }

@@ -33,5 +33,7 @@
  "Copied": "コピーされました",
  "WhatsApp number": "WhatsApp番号",
  "Profile": "プロフィール",
- "Referral link": "紹介リンク"
+ "Referral link": "紹介リンク",
+ "Permission": "権限",
+ "No permission matches.": "一致する権限がありません。"
 }

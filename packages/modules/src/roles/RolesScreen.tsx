@@ -7,24 +7,26 @@
 // their package badges), WordPress and WooCommerce permissions. It replaced Settings › Admin theme › Permissions.
 // Cells are saved with flxAdminCapsSave (first change backed up, restorable); screen after login and referral
 // lifetime with flxRolesSave.
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
 import { createGraphQLClient } from '@fluxwp/graphql';
 import { FlxGraphQLProvider, flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
 import { FlxAdminCapsRestore, FlxAdminCapsSave, FlxAdminCapsScreen, FlxRoleCreate, FlxRoleDelete, FlxRoleReset, FlxRolesSave, FlxRolesScreen } from '@fluxwp/graphql/operations';
 import type { FlxAdminCapsScreenQuery, FlxRolesScreenQuery } from '@fluxwp/graphql/types';
-import { Loading, Modal, Screen } from '@fluxwp/ui';
+import { Loading, Screen } from '@fluxwp/ui';
+import { Button, Field, Input, SaveBar, SelectField, SelectOption } from '@fluxwp/ui/reui';
 import { useHost } from '../host';
+import { Callout, ConfirmDialog, NoticeBar, Section, useLeaveGuard, type PanelConfirm } from '../panelParts';
 import { translator, type Translate } from './i18n';
+import { CapMatrix, type CapGroup } from './CapMatrix';
 import './roles.css';
 
 type Screen = FlxRolesScreenQuery;
 type Caps = FlxAdminCapsScreenQuery['flxAdminCaps'];
 type Col = Caps['roles'][number];
-type Badge = { locked: boolean; broad: boolean; pending: boolean };
 type Notice = { kind: 'success' | 'error'; text: string };
-type Confirm = { text: string; action: string; run: () => void };
 
 /** Role cards and the people query: no member list on this screen any more (Users screen). */
 const VARS = { members: 0 };
@@ -68,11 +70,10 @@ function Roles() {
   const q = useFlxQuery(FlxRolesScreen, VARS);
   const cq = useFlxQuery(FlxAdminCapsScreen, {});
   const [draft, setDraft] = useState<Draft | null>(() => (q.data && cq.data ? draftOf(q.data, cq.data.flxAdminCaps) : null));
-  const [filter, setFilter] = useState('');
-  const [restoreAsk, setRestoreAsk] = useState(false);
   const [dirty, setDirty] = useState(false);
   const [notice, setNotice] = useState<Notice | null>(null);
-  const [confirm, setConfirm] = useState<Confirm | null>(null);
+  const [confirm, setConfirm] = useState<PanelConfirm | null>(null);
+  useLeaveGuard(dirty);
 
   useEffect(() => {
     if (q.data && cq.data && !dirty) setDraft(draftOf(q.data, cq.data.flxAdminCaps));
@@ -121,42 +122,49 @@ function Roles() {
     onError: fail,
   });
 
+  const toggle = useCallback((role: string, keys: readonly string[], on: boolean) => {
+    setDraft((old) => {
+      if (!old) return old;
+      const next = new Set(old.caps[role]);
+      for (const k of keys) on ? next.add(k) : next.delete(k);
+      return { ...old, caps: { ...old.caps, [role]: next } };
+    });
+    setDirty(true);
+  }, []);
+  const cols = useMemo(() => (q.data && cq.data ? columnsOf(q.data, cq.data.flxAdminCaps) : []), [q.data, cq.data]);
+  // FluxWP permissions carry their package's state (installed, waiting for an update, broad, always on).
+  const groups = useMemo<CapGroup[]>(() => {
+    if (!q.data || !cq.data) return [];
+    const packages = new Map(q.data.flxRoleCapabilityGroups.map((g) => ['flxr-' + g.key, g]));
+    const states = new Map(q.data.flxRoleCapabilityGroups.flatMap((g) => g.capabilities.map((c) => [c.key, c] as const)));
+    return cq.data.flxAdminCaps.groups.map((g) => {
+      const pkg = packages.get(g.key);
+      return {
+        key: g.key,
+        label: g.label,
+        plugin: pkg?.plugin ?? '',
+        off: pkg !== undefined && !pkg.active,
+        caps: g.capabilities.map((c) => {
+          const b = states.get(c.key);
+          return { key: c.key, label: c.label || c.key, locked: !!b?.locked, broad: !!b?.broad, pending: !!b?.pending };
+        }),
+      };
+    });
+  }, [q.data, cq.data]);
+
   if (q.isLoading || cq.isLoading || (!draft && !q.isError && !cq.isError)) return <Loading />;
   if (q.isError || cq.isError || !q.data || !cq.data || !draft)
     return (
-      <div className="flxr-app">
-        <div className="flxr-notice is-error">{q.error?.message || cq.error?.message || t('The action could not be completed.')}</div>
+      <div className="flxpp-app flx-reui">
+        <Callout kind="error">{q.error?.message || cq.error?.message || t('The action could not be completed.')}</Callout>
       </div>
     );
 
   const d = q.data;
   const caps = cq.data.flxAdminCaps;
   const roles = d.flxRoles;
-  const cols = columnsOf(d, caps);
   const busy = save.isPending || capsSave.isPending || reset.isPending || restore.isPending;
-  // FluxWP permissions carry their package's state (installed, waiting for an update, broad, always on).
-  const badges = new Map<string, Badge>();
-  const groupOf = new Map<string, Screen['flxRoleCapabilityGroups'][number]>();
-  for (const g of d.flxRoleCapabilityGroups) {
-    groupOf.set('flxr-' + g.key, g);
-    for (const c of g.capabilities) badges.set(c.key, c);
-  }
-  const needle = filter.toLowerCase().trim();
-  const groups = caps.groups
-    .map((g) => ({ ...g, capabilities: g.capabilities.filter((c) => !needle || (c.key + ' ' + c.label).toLowerCase().includes(needle)) }))
-    .filter((g) => g.capabilities.length > 0);
-  const toggle = (role: string, cap: string, on: boolean) => {
-    setDraft((old) => {
-      if (!old) return old;
-      const caps = new Set(old.caps[role]);
-      if (on) caps.add(cap);
-      else caps.delete(cap);
-      return { ...old, caps: { ...old.caps, [role]: caps } };
-    });
-    setDirty(true);
-  };
-  const submit = async (e: FormEvent) => {
-    e.preventDefault();
+  const submit = async () => {
     const days = Number.parseInt(draft.days, 10);
     try {
       const changed = caps.roles
@@ -181,235 +189,141 @@ function Roles() {
     }
   };
 
+  const people = (n: number) => tn('%s person', '%s people', n, n.toLocaleString(i18n.language));
   return (
     <Screen
-      className="flxr-app"
+      className="flxpp-app flxr-roles-app flx-reui"
       width="md"
       icon={host.appIcon}
       title={t('Roles')}
       subtitle={t("Turn on and off what each role can access. A disabled action disappears from the menu and can't be done even by URL. The WordPress Administrator sees everything.")}
+      notice={<NoticeBar notice={notice} onClose={() => setNotice(null)} closeLabel={t('Close')} />}
     >
-      {notice && (
-        <div className={'flxr-notice is-' + notice.kind} role={notice.kind === 'error' ? 'alert' : 'status'}>
-          <span>{notice.text}</span>
-          <button type="button" className="flxr-x" aria-label={t('Close')} onClick={() => setNotice(null)}>
-            ×
-          </button>
-        </div>
-      )}
-
       <div className="flxr-roles">
         {roles.map((r) => (
-          <div key={r.key} className="flxr-card flxr-role">
-            <h2>
-              {r.label}{' '}
-              {host.mode === 'wp' ? (
-                <a className="flxr-count" href={(host.adminUrl ?? '/wp-admin/') + 'users.php?page=flx-users&role=' + encodeURIComponent(r.key)}>
-                  {tn('%s person', '%s people', r.memberCount, r.memberCount.toLocaleString(i18n.language))}
-                </a>
+          <Section
+            key={r.key}
+            title={r.label}
+            actions={
+              host.mode === 'wp' ? (
+                <Button asChild variant="link" size={null}>
+                  <a href={(host.adminUrl ?? '/wp-admin/') + 'users.php?page=flx-users&role=' + encodeURIComponent(r.key)}>{people(r.memberCount)}</a>
+                </Button>
               ) : (
-                <span className="flxr-count">{tn('%s person', '%s people', r.memberCount, r.memberCount.toLocaleString(i18n.language))}</span>
+                <span className="flxpp-note">{people(r.memberCount)}</span>
+              )
+            }
+          >
+            <p className="flxpp-note">{r.description}</p>
+            <div className="flxpp-row flxr-role__end">
+              {r.custom ? (
+                <Button
+                  type="button"
+                  variant="destructive"
+                  size="sm"
+                  onClick={() => setConfirm({ text: t('Delete this role? Its people move to the default role.'), action: t('Delete role'), run: () => remove.mutate({ input: { key: r.key } }) })}
+                >
+                  <Trash2 aria-hidden="true" />
+                  {t('Delete role')}
+                </Button>
+              ) : (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={busy}
+                  onClick={() => setConfirm({ text: t("Reset this role's permissions to the defaults?"), action: t('%s: reset to defaults', r.label), run: () => reset.mutate({ input: { key: r.key } }) })}
+                >
+                  {t('%s: reset to defaults', r.label)}
+                </Button>
               )}
-            </h2>
-            <p>{r.description}</p>
-            {r.custom && (
-              <button
-                type="button"
-                className="flxr-remove"
-                onClick={() => setConfirm({ text: t('Delete this role? Its people move to the default role.'), action: t('Delete role'), run: () => remove.mutate({ input: { key: r.key } }) })}
-              >
-                {t('Delete role')}
-              </button>
-            )}
-          </div>
+            </div>
+          </Section>
         ))}
         <NewRole t={t} busy={create.isPending} onAdd={(name) => create.mutate({ input: { name } })} />
       </div>
 
-      <form onSubmit={(e) => void submit(e)}>
-        {caps.backupAt && (
-          <div className="flxr-notice is-info" role="status">
-            <span>
-              {t('Permissions before the first change are backed up (%s).', caps.backupAt.label)}{' '}
-              <button type="button" className="flxr-linkbtn" disabled={busy} onClick={() => setRestoreAsk(true)}>
-                {t('Restore backup')}
-              </button>
-            </span>
-          </div>
-        )}
-        <div className="flxr-card flxr-matrix-wrap">
-          <table className="flxr-matrix">
-            <thead>
-              <tr>
-                <th scope="col" className="flxr-matrix-name">
-                  <input type="search" className="flxr-matrix-filter" placeholder={t('Search permissions…')} aria-label={t('Search permissions…')} value={filter} onChange={(e) => setFilter(e.currentTarget.value)} />
-                </th>
-                {cols.map((r) => (
-                  <th key={r.key} scope="col" className={'flxr-col' + (r.isAdministrator ? ' is-admin' : '')}>
-                    {r.label}
-                    <small>{tn('%s person', '%s people', r.userCount, r.userCount.toLocaleString(i18n.language))}</small>
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            {groups.map((g) => {
-              const pkg = groupOf.get(g.key);
-              const off = pkg !== undefined && !pkg.active;
-              return (
-                <tbody key={g.key} className={off ? 'is-off' : undefined}>
-                  <tr className="flxr-group">
-                    <th colSpan={cols.length + 1} scope="rowgroup">
-                      {g.label}
-                      {off && pkg.plugin && <span className="flxr-badge"> {t('%s is not installed', pkg.plugin)}</span>}
-                    </th>
-                  </tr>
-                  {g.capabilities.map((c) => {
-                    const b = badges.get(c.key);
-                    return (
-                      <tr key={c.key}>
-                        <th scope="row">
-                          <span className="flxr-label">{c.label || c.key}</span>
-                          {b?.pending && (
-                            <span className="flxr-badge is-wait" title={t('The setting is saved; it takes effect once the plugin is updated to a version that enforces this permission.')}>
-                              {t('Waiting for %s update', pkg?.plugin ?? '')}
-                            </span>
-                          )}
-                          {b?.broad && <span className="flxr-badge is-warn">{t('broad access')}</span>}
-                          <code>{c.key}</code>
-                        </th>
-                        {cols.map((r) => (
-                          <td key={r.key} className={'flxr-col' + (r.isAdministrator ? ' is-admin' : '')}>
-                            <label className="flxr-switch">
-                              <input
-                                type="checkbox"
-                                checked={r.isAdministrator || (draft.caps[r.key]?.has(c.key) ?? false)}
-                                disabled={r.isAdministrator || !!b?.locked}
-                                onChange={(e) => toggle(r.key, c.key, e.currentTarget.checked)}
-                              />
-                              <span aria-hidden="true" />
-                              <span className="flxr-sr">{r.label + ': ' + (c.label || c.key)}</span>
-                            </label>
-                          </td>
-                        ))}
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              );
-            })}
-          </table>
-        </div>
+      {caps.backupAt && (
+        <Callout kind="info">
+          {t('Permissions before the first change are backed up (%s).', caps.backupAt.label)}{' '}
+          <Button type="button" variant="link" size={null} disabled={busy} onClick={() => setConfirm({ text: t('Restore all roles to the backup?'), action: t('Restore backup'), run: () => restore.mutate({ input: { confirm: true } }) })}>
+            {t('Restore backup')}
+          </Button>
+        </Callout>
+      )}
 
-        <div className="flxr-card">
-          <h2>{t('Settings')}</h2>
-          <div className="flxr-form">
-            {roles.map((r) => (
-              <div key={r.key} className="flxr-field">
-                <label htmlFor={'flxr-home-' + r.key}>{t('%s: screen after login', r.label)}</label>
-                <select
-                  id={'flxr-home-' + r.key}
-                  value={draft.home[r.key] ?? 'auto'}
-                  onChange={(e) => {
-                    const v = e.currentTarget.value;
-                    setDraft((o) => o && { ...o, home: { ...o.home, [r.key]: v } });
-                    setDirty(true);
-                  }}
-                >
-                  {d.flxRolesConfig.homeChoices.map((c) => (
-                    <option key={c.key} value={c.key}>
-                      {c.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            ))}
-            <div className="flxr-field">
-              <label htmlFor="flxr-days">{t('Referral link lifetime')}</label>
-              <div>
-                <input
-                  id="flxr-days"
-                  type="number"
-                  min={1}
-                  max={365}
-                  className="flxr-days"
-                  value={draft.days}
-                  onChange={(e) => {
-                    const v = e.currentTarget.value;
-                    setDraft((o) => o && { ...o, days: v });
-                    setDirty(true);
-                  }}
-                />{' '}
-                {t('days')}
-                <p className="flxr-desc">{t('If a visitor who came through a referral link donates within this period, the donation is credited to that person. If they come through another referral link, the latest one wins.')}</p>
-              </div>
-            </div>
-          </div>
-        </div>
+      <CapMatrix t={t} people={people} cols={cols} groups={groups} granted={draft.caps} onToggle={toggle} />
 
-        <div className="flxr-actions">
-          <button type="submit" className="flxr-btn is-primary" disabled={busy}>
-            {t('Save')}
-          </button>
-          {dirty && <span className="flxr-dirty">{t('Unsaved changes')}</span>}
-          {roles
-            .filter((r) => !r.custom)
-            .map((r) => (
-              <button
-                key={r.key}
-                type="button"
-                className="flxr-btn"
-                disabled={busy}
-                onClick={() => setConfirm({ text: t("Reset this role's permissions to the defaults?"), action: t('%s: reset to defaults', r.label), run: () => reset.mutate({ input: { key: r.key } }) })}
+      <form
+        className="flxpp-stack"
+        onSubmit={(e) => {
+          e.preventDefault();
+          void submit();
+        }}
+      >
+        <Section title={t('Settings')}>
+          {roles.map((r) => (
+            <Field key={r.key} layout="row" id={'flxr-home-' + r.key} label={t('%s: screen after login', r.label)}>
+              <SelectField
+                className="flxpp-medium"
+                value={draft.home[r.key] ?? 'auto'}
+                onValueChange={(v) => {
+                  setDraft((o) => o && { ...o, home: { ...o.home, [r.key]: v } });
+                  setDirty(true);
+                }}
               >
-                {t('%s: reset to defaults', r.label)}
-              </button>
-            ))}
-        </div>
+                {d.flxRolesConfig.homeChoices.map((c) => (
+                  <SelectOption key={c.key} value={c.key}>
+                    {c.label}
+                  </SelectOption>
+                ))}
+              </SelectField>
+            </Field>
+          ))}
+          <Field
+            layout="row"
+            label={t('Referral link lifetime')}
+            group
+            help={t('If a visitor who came through a referral link donates within this period, the donation is credited to that person. If they come through another referral link, the latest one wins.')}
+          >
+            <div className="flxpp-row">
+              <Input
+                id="flxr-days"
+                type="number"
+                min={1}
+                max={365}
+                className="flxpp-short"
+                aria-label={t('Referral link lifetime')}
+                value={draft.days}
+                onChange={(e) => {
+                  const v = e.currentTarget.value;
+                  setDraft((o) => o && { ...o, days: v });
+                  setDirty(true);
+                }}
+              />
+              <span>{t('days')}</span>
+            </div>
+          </Field>
+        </Section>
+        <SaveBar label={t('Save')} busy={busy} dirty={dirty} dirtyLabel={t('Unsaved changes')} />
       </form>
 
-      <p className="flxr-muted">
+      <p className="flxpp-note">
         <Linked text={t('People and their roles are on the <a href="%s">Users</a> screen.')} href={(host.adminUrl ?? '/wp-admin/') + 'users.php?page=flx-users'} />
       </p>
 
       {confirm && (
-        <Modal title={confirm.action} onClose={() => setConfirm(null)}>
-          <p className="flxr-confirm">{confirm.text}</p>
-          <div className="flxr-modal-actions">
-            <button type="button" className="flxr-btn" onClick={() => setConfirm(null)}>
-              {t('Cancel')}
-            </button>
-            <button
-              type="button"
-              className="flxr-btn is-danger"
-              onClick={() => {
-                confirm.run();
-                setConfirm(null);
-              }}
-            >
-              {confirm.action}
-            </button>
-          </div>
-        </Modal>
-      )}
-      {restoreAsk && (
-        <Modal title={t('Restore backup')} onClose={() => setRestoreAsk(false)}>
-          <p className="flxr-confirm">{t('Restore all roles to the backup?')}</p>
-          <div className="flxr-modal-actions">
-            <button type="button" className="flxr-btn" onClick={() => setRestoreAsk(false)}>
-              {t('Cancel')}
-            </button>
-            <button
-              type="button"
-              className="flxr-btn is-danger"
-              onClick={() => {
-                restore.mutate({ input: { confirm: true } });
-                setRestoreAsk(false);
-              }}
-            >
-              {t('Restore backup')}
-            </button>
-          </div>
-        </Modal>
+        <ConfirmDialog
+          confirm={{
+            ...confirm,
+            run: () => {
+              confirm.run();
+              setConfirm(null);
+            },
+          }}
+          onClose={() => setConfirm(null)}
+          cancelLabel={t('Cancel')}
+        />
       )}
     </Screen>
   );
@@ -432,11 +346,10 @@ function Linked({ text, href }: { text: string; href: string }) {
 function NewRole({ t, busy, onAdd }: { t: Translate; busy: boolean; onAdd: (name: string) => void }) {
   const [name, setName] = useState('');
   return (
-    <div className="flxr-card flxr-role flxr-newrole">
-      <h2>{t('New role')}</h2>
-      <p>{t('For example Volunteer or Driver. Starts with admin panel access only.')}</p>
+    <Section title={t('New role')}>
+      <p className="flxpp-note">{t('For example Volunteer or Driver. Starts with admin panel access only.')}</p>
       <form
-        className="flxr-add"
+        className="flxpp-row flxr-role__end"
         onSubmit={(e) => {
           e.preventDefault();
           if (name.trim()) {
@@ -445,14 +358,11 @@ function NewRole({ t, busy, onAdd }: { t: Translate; busy: boolean; onAdd: (name
           }
         }}
       >
-        <label className="flxr-sr" htmlFor="flxr-newrole">
-          {t('Role name')}
-        </label>
-        <input id="flxr-newrole" type="text" maxLength={40} required placeholder={t('Role name')} value={name} onChange={(e) => setName(e.currentTarget.value)} />
-        <button type="submit" className="flxr-btn" disabled={busy}>
+        <Input className="is-grow" id="flxr-newrole" type="text" maxLength={40} required aria-label={t('Role name')} placeholder={t('Role name')} value={name} onChange={(e) => setName(e.currentTarget.value)} />
+        <Button type="submit" variant="outline" disabled={busy}>
           {t('Add role')}
-        </button>
+        </Button>
       </form>
-    </div>
+    </Section>
   );
 }

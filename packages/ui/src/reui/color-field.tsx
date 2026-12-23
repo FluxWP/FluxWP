@@ -15,6 +15,8 @@ export interface ColorFieldProps {
   id?: string;
   name?: string;
   disabled?: boolean;
+  /** Codes the form accepts, e.g. `#[0-9A-Fa-f]{6}`: the browser stops the save at any other text. */
+  pattern?: string;
   className?: string;
   'aria-label'?: string;
   'aria-describedby'?: string;
@@ -28,7 +30,7 @@ function hex(value: string | undefined): string | null {
   return /^#[0-9a-f]{3}$/i.test(v) ? '#' + v.slice(1).replace(/./g, '$&$&').toLowerCase() : null;
 }
 
-function ColorField({ value, onValueChange, fallback, resetLabel, swatchOnly, id, name, disabled, className, ...aria }: ColorFieldProps) {
+function ColorField({ value, onValueChange, fallback, resetLabel, swatchOnly, id, name, disabled, pattern, className, ...aria }: ColorFieldProps) {
   const label = aria['aria-label'];
   return (
     <span data-slot="color-field" className={cn('cn-color-field', className)}>
@@ -44,11 +46,13 @@ function ColorField({ value, onValueChange, fallback, resetLabel, swatchOnly, id
         <Input
           {...aria}
           type="text"
+          dir="ltr"
           id={id}
           name={name}
           value={value}
           disabled={disabled}
           maxLength={7}
+          pattern={pattern}
           spellCheck={false}
           autoComplete="off"
           placeholder={fallback || '#1F2937'}

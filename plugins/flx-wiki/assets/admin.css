@@ -1,4 +1,4 @@
-/* Flux Wiki – yönetim: Markdown düzenleyici ve ayarlar. */
+/* Flux Wiki – yönetim: Markdown düzenleyici (klasik ekran). */
 .flxwk-ed{margin:16px 0 8px;border:1px solid var(--flxa-border-strong,#c3c4c7);border-radius:8px;background:var(--flxa-surface,#fff);overflow:hidden}
 .flxwk-ed__bar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;padding:6px 8px;border-bottom:1px solid var(--flxa-border,#dcdcde);background:var(--flxa-surface-2,#f6f7f7)}
 .flxwk-ed__tabs,.flxwk-ed__tools{display:flex;flex-wrap:wrap;gap:2px}
@@ -19,21 +19,5 @@
 /* Önizleme renkleri (tema değişkenleri yönetimde yok). */
 .flxwk-ed__preview{--wk-ink:#1d2327;--wk-text:#3c434a;--wk-accent:#2271b1;--wk-line:#dcdcde;--wk-soft:#f6f7f7;--wk-tint:#f0f0f1;--wk-muted:#646970;--wk-code-bg:#1d2327;--wk-mono:ui-monospace,Menlo,Consolas,monospace;color:var(--wk-text)}
 
-.flxwk-admin__grid{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:20px;align-items:start;margin-top:16px}
-.flxwk-panel{background:var(--flxa-surface,#fff);border:1px solid var(--flxa-border,#dcdcde);border-radius:10px;padding:4px 20px 16px;margin-bottom:20px}
-.flxwk-panel h2{font-size:15px;margin:16px 0 8px}
-.flxwk-panel .form-table th{width:180px}
-.flxwk-radio{display:block;margin:0 0 6px}
-.flxwk-note{padding:10px 12px;border-radius:8px;background:#fcf9e8;border:1px solid #f0e3a6}
-.flxwk-urls{margin:0 0 10px}
-.flxwk-urls li{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;margin:0 0 8px}
-.flxwk-urls li>span{min-width:96px;color:var(--flxa-muted,#646970)}
-.flxwk-urls code{font-size:12px;word-break:break-all}
-@media (max-width:1100px){.flxwk-admin__grid{grid-template-columns:1fr}}
 .flxwk-ed__preview pre code{background:none!important;color:inherit!important;padding:0!important;border:0!important;box-shadow:none!important}
 .flxwk-ed__preview h2{font-size:1.4em}.flxwk-ed__preview h3{font-size:1.15em}
-.flxwk-tabs{margin:12px -20px 4px;padding:0 20px;border-bottom:1px solid var(--flxa-border,#dcdcde)}
-.flxwk-tabs .nav-tab{margin-bottom:-1px}
-.flxwk-base{width:12em;margin:0 2px}
-.flxwk-switch{font-weight:600}
-@media (max-width:782px){.flxwk-tabs{margin-inline:-12px;padding-inline:12px}.flxwk-base{width:9em}.flxwk-panel{padding-inline:12px}}

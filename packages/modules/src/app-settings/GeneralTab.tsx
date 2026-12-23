@@ -4,8 +4,10 @@ import { useQueryClient } from '@tanstack/react-query';
 import { flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
 import { FlxAppAdminSettings, FlxAppAdminSettingsSave } from '@fluxwp/graphql/operations';
 import type { FlxAppAdminSettingsQuery } from '@fluxwp/graphql/types';
-import { Loading } from '@fluxwp/ui';
-import { Check, Field, payloadError, SaveBar, useScreen } from './common';
+import { Check, Loading } from '@fluxwp/ui';
+import { Field, Input, SelectField, SelectOption } from '@fluxwp/ui/reui';
+import { Section } from '../panelParts';
+import { FormSave, Lead, LoadError, payloadError, useScreen } from './common';
 
 type Settings = FlxAppAdminSettingsQuery['flxAppAdminSettings'];
 type Draft = { accessMinutes: string; refreshDays: string; dynamicClients: boolean; webSession: boolean; otpEnabled: boolean; otpCreate: boolean; otpStaff: boolean; phoneSelfVerify: boolean; keysCap: string };
@@ -46,7 +48,7 @@ export function GeneralTab() {
   });
 
   if (q.isLoading || (!draft && !q.isError)) return <Loading />;
-  if (q.isError || !q.data || !draft) return <div className="flxas-notice is-error">{q.error?.message || t('The action could not be completed.')}</div>;
+  if (q.isError || !q.data || !draft) return <LoadError error={q.error} />;
   const s = q.data.flxAppAdminSettings;
   const set = <K extends keyof Draft>(k: K, v: Draft[K]) => {
     setDraft((d) => d && { ...d, [k]: v });
@@ -71,27 +73,35 @@ export function GeneralTab() {
 
   return (
     <form onSubmit={submit}>
-      <p className="flxas-lead">{t('Sign-in, session and panel settings for the desktop (macOS, Windows) and mobile (iOS, Android) app.')}</p>
-      <div className="flxas-card flxas-form">
-        <Field label={t('Access token lifetime')} htmlFor="flxas-am">
-          <input id="flxas-am" type="number" min={5} max={1440} className="flxas-num" value={draft.accessMinutes} onChange={(e) => set('accessMinutes', e.currentTarget.value)} /> {t('minutes')}
+      <Section title={t('General')}>
+        <Lead>{t('Sign-in, session and panel settings for the desktop (macOS, Windows) and mobile (iOS, Android) app.')}</Lead>
+        <Field layout="row" label={t('Access token lifetime')} group>
+          <span className="flxpp-row">
+            <Input type="number" min={5} max={1440} className="flxpp-short" aria-label={t('Access token lifetime')} value={draft.accessMinutes} onChange={(e) => set('accessMinutes', e.currentTarget.value)} />
+            {t('minutes')}
+          </span>
         </Field>
-        <Field label={t('Session lifetime (when unused)')} htmlFor="flxas-rd" desc={t('The period renews while the app is used; after this many days without use, sign-in is required again.')}>
-          <input id="flxas-rd" type="number" min={1} max={365} className="flxas-num" value={draft.refreshDays} onChange={(e) => set('refreshDays', e.currentTarget.value)} /> {t('days')}
+        <Field layout="row" label={t('Session lifetime (when unused)')} group help={t('The period renews while the app is used; after this many days without use, sign-in is required again.')}>
+          <span className="flxpp-row">
+            <Input type="number" min={1} max={365} className="flxpp-short" aria-label={t('Session lifetime (when unused)')} value={draft.refreshDays} onChange={(e) => set('refreshDays', e.currentTarget.value)} />
+            {t('days')}
+          </span>
         </Field>
-        <Field label={t('MCP clients')}>
+        <Field layout="row" label={t('MCP clients')} group>
           <Check checked={draft.dynamicClients} onChange={(v) => set('dynamicClients', v)}>
             {t('Allow self-registration (MCP clients such as Claude connect via OAuth; every connection still needs your approval)')}
           </Check>
         </Field>
-        <Field label={t('Admin session')}>
+        <Field layout="row" label={t('Admin session')} group>
           <Check checked={draft.webSession} onChange={(v) => set('webSession', v)}>
             {t('Let the app open menus without a native screen as admin pages (one-time sign-in link)')}
           </Check>
         </Field>
         <Field
+          layout="row"
           label={t('Sign in with code')}
-          desc={t('Phone codes go out through Flux Call Center (WhatsApp) when that channel is available; otherwise the code is emailed to the account. A phone code signs in only the account whose saved number is exactly that full number. Donations and orders never open or claim an account.')}
+          group
+          help={t('Phone codes go out through Flux Call Center (WhatsApp) when that channel is available; otherwise the code is emailed to the account. A phone code signs in only the account whose saved number is exactly that full number. Donations and orders never open or claim an account.')}
         >
           <Check checked={draft.otpEnabled} onChange={(v) => set('otpEnabled', v)}>
             {t('Let donors sign in with a code sent to their email, or to the phone number saved on their account')}
@@ -104,24 +114,26 @@ export function GeneralTab() {
           </Check>
         </Field>
         <Field
+          layout="row"
           label={t('Own phone number')}
-          desc={t('The code is sent only to that phone (WhatsApp or an SMS provider), never by email. People who can edit posts keep an administrator-managed number unless staff code sign-in is turned on.')}
+          group
+          help={t('The code is sent only to that phone (WhatsApp or an SMS provider), never by email. People who can edit posts keep an administrator-managed number unless staff code sign-in is turned on.')}
         >
           <Check checked={draft.phoneSelfVerify} onChange={(v) => set('phoneSelfVerify', v)}>
             {t('Let a signed-in donor confirm a phone number and save it on their account')}
           </Check>
         </Field>
-        <Field label={t('Can create API keys')} htmlFor="flxas-kc">
-          <select id="flxas-kc" value={draft.keysCap} onChange={(e) => set('keysCap', e.currentTarget.value)}>
+        <Field layout="row" id="flxas-kc" label={t('Can create API keys')}>
+          <SelectField className="flxpp-medium" value={draft.keysCap} onValueChange={(v) => set('keysCap', v)}>
             {s.keysCapChoices.map((c) => (
-              <option key={c.key} value={c.key}>
+              <SelectOption key={c.key} value={c.key}>
                 {c.label}
-              </option>
+              </SelectOption>
             ))}
-          </select>
+          </SelectField>
         </Field>
-      </div>
-      <SaveBar busy={save.isPending} dirty={dirty} />
+        <FormSave busy={save.isPending} dirty={dirty} />
+      </Section>
     </form>
   );
 }

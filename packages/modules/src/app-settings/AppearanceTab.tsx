@@ -1,12 +1,14 @@
 // Application › Appearance: theme, mobile and desktop shell, screens, and the two-platform preview.
 // The site layer is an open versioned document (flxapp_app option); the server sanitizes it exactly as for presets.
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useState, type CSSProperties, type FormEvent } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
 import { FlxAppAdminAppearance, FlxAppAdminAppearanceSave } from '@fluxwp/graphql/operations';
 import type { FlxAppAdminAppearanceQuery } from '@fluxwp/graphql/types';
-import { Loading } from '@fluxwp/ui';
-import { Check, payloadError, SaveBar, useScreen } from './common';
+import { Check, Loading } from '@fluxwp/ui';
+import { ColorField, Field, Input, SelectField, SelectOption } from '@fluxwp/ui/reui';
+import { SearchSelect, Section } from '../panelParts';
+import { FormSave, Lead, LoadError, payloadError, useScreen } from './common';
 
 type Ap = FlxAppAdminAppearanceQuery['flxAppAdminAppearance'];
 type Rec = Record<string, unknown>;
@@ -98,7 +100,7 @@ export function AppearanceTab() {
   });
 
   if (q.isLoading || (!draft && !q.isError)) return <Loading />;
-  if (q.isError || !q.data || !draft) return <div className="flxas-notice is-error">{q.error?.message || t('The action could not be completed.')}</div>;
+  if (q.isError || !q.data || !draft) return <LoadError error={q.error} />;
   const a = q.data.flxAppAdminAppearance;
   const theme = rec(a.theme);
   const set = <K extends keyof Draft>(k: K, v: Draft[K]) => {
@@ -127,213 +129,167 @@ export function AppearanceTab() {
     });
   };
 
-  const TargetSelect = ({ id, value, onChange, empty }: { id: string; value: string; onChange: (v: string) => void; empty?: string }) => (
-    <select id={id} className="flxas-select" value={value} onChange={(e) => onChange(e.currentTarget.value)}>
-      <option value="">{empty ?? '—'}</option>
-      {a.targets.map((g) => (
-        <optgroup key={g.label} label={g.label}>
-          {g.items.map((i) => (
-            <option key={i.key} value={i.key}>
-              {i.label}
-            </option>
-          ))}
-        </optgroup>
-      ))}
-    </select>
-  );
   const fromTheme = (k: 'body' | 'heading') => t('From theme (%s)', str(rec(theme.font)[k]));
+  const targets = (value: string, empty: string) => {
+    const items = a.targets.flatMap((g) => g.items.map((i) => ({ value: i.key, label: i.label, group: g.label })));
+    return [{ value: '', label: empty }, ...items, ...(value && !items.some((i) => i.value === value) ? [{ value, label: label(value) }] : [])];
+  };
+  const patchTab = (i: number, p: Partial<Tab>) => set('tabs', draft.tabs.map((x, j) => (j === i ? { ...x, ...p } : x)));
 
   return (
-    <>
-      <p className="flxas-lead">
-        {t("Appearance of the desktop and mobile app. Empty colours come from the theme (theme.json) and the Flux Admin colour. Menus are filtered by the user's role: an item they cannot see in the admin does not show in the app either.")}
-      </p>
-      <div className="flxas-appearance">
-        <form onSubmit={submit}>
-          <section className="flxas-card">
-            <h2>{t('Theme')}</h2>
-            <div className="flxas-row">
-              <label>
-                {t('Mode')}{' '}
-                <select value={draft.mode} onChange={(e) => set('mode', e.currentTarget.value)}>
-                  {Object.entries(modes).map(([k, l]) => (
-                    <option key={k} value={k}>
-                      {l}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                {t('Corners')}{' '}
-                <select value={draft.radius} onChange={(e) => set('radius', e.currentTarget.value)}>
-                  <option value="">{t('From theme')}</option>
-                  <option value="none">{t('Sharp')}</option>
-                  <option value="small">{t('Slight')}</option>
-                  <option value="medium">{t('Medium')}</option>
-                  <option value="large">{t('Round')}</option>
-                </select>
-              </label>
-              <label>
-                {t('Density')}{' '}
-                <select value={draft.density} onChange={(e) => set('density', e.currentTarget.value)}>
-                  <option value="">{t('From theme')}</option>
-                  <option value="comfortable">{t('Comfortable')}</option>
-                  <option value="compact">{t('Compact')}</option>
-                </select>
-              </label>
-              {(['body', 'heading'] as const).map((k) => (
-                <label key={k}>
-                  {k === 'body' ? t('Font') : t('Heading font')}{' '}
-                  <select value={k === 'body' ? draft.fontBody : draft.fontHeading} onChange={(e) => set(k === 'body' ? 'fontBody' : 'fontHeading', e.currentTarget.value)}>
-                    <option value="">{fromTheme(k)}</option>
-                    {a.fonts.map((f) => (
-                      <option key={f}>{f}</option>
-                    ))}
-                  </select>
-                </label>
-              ))}
-            </div>
-            <table className="flxas-colors">
-              <thead>
-                <tr>
-                  <th />
-                  {a.colorKeys.map((c) => (
-                    <th key={c.key}>{c.label}</th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {(['light', 'dark'] as const).map((m) => (
-                  <tr key={m}>
-                    <th>{m === 'light' ? t('On') : t('Dark')}</th>
-                    {a.colorKeys.map((c) => {
-                      const resolved = str(rec(theme[m])[c.key]);
-                      const typed = draft.colors[m][c.key] ?? '';
-                      return (
-                        <td key={c.key}>
-                          <span className="flxas-swatch" style={{ background: /^#[0-9a-f]{6}$/i.test(typed) ? typed : resolved }} />
-                          <input
-                            type="text"
-                            className="flxas-hex"
-                            maxLength={7}
-                            pattern="#[0-9A-Fa-f]{6}"
-                            placeholder={resolved}
-                            aria-label={(m === 'light' ? t('On') : t('Dark')) + ' ' + c.label}
-                            value={typed}
-                            onChange={(e) => {
-                              const v = e.currentTarget.value;
-                              setDraft((d) => d && { ...d, colors: { ...d.colors, [m]: { ...d.colors[m], [c.key]: v } } });
-                              setDirty(true);
-                            }}
-                          />
-                        </td>
-                      );
-                    })}
-                  </tr>
+    <div className="flxas-appearance">
+      <form className="flxpp-stack" onSubmit={submit}>
+        <Lead>
+          {t("Appearance of the desktop and mobile app. Empty colours come from the theme (theme.json) and the Flux Admin colour. Menus are filtered by the user's role: an item they cannot see in the admin does not show in the app either.")}
+        </Lead>
+        <Section title={t('Theme')}>
+          <div className="flxas-fields">
+            <Field label={t('Mode')}>
+              <SelectField value={draft.mode} onValueChange={(v) => set('mode', v)}>
+                {Object.entries(modes).map(([k, l]) => (
+                  <SelectOption key={k} value={k}>
+                    {l}
+                  </SelectOption>
                 ))}
-              </tbody>
-            </table>
-          </section>
+              </SelectField>
+            </Field>
+            <Field label={t('Corners')}>
+              <SelectField value={draft.radius} onValueChange={(v) => set('radius', v)}>
+                <SelectOption value="">{t('From theme')}</SelectOption>
+                <SelectOption value="none">{t('Sharp')}</SelectOption>
+                <SelectOption value="small">{t('Slight')}</SelectOption>
+                <SelectOption value="medium">{t('Medium')}</SelectOption>
+                <SelectOption value="large">{t('Round')}</SelectOption>
+              </SelectField>
+            </Field>
+            <Field label={t('Density')}>
+              <SelectField value={draft.density} onValueChange={(v) => set('density', v)}>
+                <SelectOption value="">{t('From theme')}</SelectOption>
+                <SelectOption value="comfortable">{t('Comfortable')}</SelectOption>
+                <SelectOption value="compact">{t('Compact')}</SelectOption>
+              </SelectField>
+            </Field>
+            {(['body', 'heading'] as const).map((k) => (
+              <Field key={k} label={k === 'body' ? t('Font') : t('Heading font')}>
+                <SelectField value={k === 'body' ? draft.fontBody : draft.fontHeading} onValueChange={(v) => set(k === 'body' ? 'fontBody' : 'fontHeading', v)}>
+                  <SelectOption value="">{fromTheme(k)}</SelectOption>
+                  {a.fonts.map((f) => (
+                    <SelectOption key={f} value={f}>
+                      {f}
+                    </SelectOption>
+                  ))}
+                </SelectField>
+              </Field>
+            ))}
+          </div>
+          <div className="flxas-colors">
+            {(['light', 'dark'] as const).map((m) => {
+              const mode = m === 'light' ? t('On') : t('Dark');
+              return (
+                <div key={m} role="group" aria-label={mode}>
+                  <h3 className="flxpp-sub">{mode}</h3>
+                  {a.colorKeys.map((c) => (
+                    <Field key={c.key} label={c.label}>
+                      <ColorField
+                        aria-label={mode + ' ' + c.label}
+                        pattern="#[0-9A-Fa-f]{6}"
+                        fallback={str(rec(theme[m])[c.key])}
+                        value={draft.colors[m][c.key] ?? ''}
+                        onValueChange={(v) => {
+                          setDraft((d) => d && { ...d, colors: { ...d.colors, [m]: { ...d.colors[m], [c.key]: v } } });
+                          setDirty(true);
+                        }}
+                      />
+                    </Field>
+                  ))}
+                </div>
+              );
+            })}
+          </div>
+        </Section>
 
-          <section className="flxas-card">
-            <h2>{t('Mobile')}</h2>
-            <div className="flxas-row">
-              <label>
-                {t('Navigation')}{' '}
-                <select value={draft.nav} onChange={(e) => set('nav', e.currentTarget.value)}>
-                  <option value="tabs+drawer">{t('Tab bar + drawer')}</option>
-                  <option value="tabs">{t('Tab bar only')}</option>
-                  <option value="drawer">{t('Drawer only')}</option>
-                </select>
-              </label>
-              <label>
-                {t('Home screen')} <TargetSelect id="flxas-mhome" value={draft.mHome} empty={t('Home')} onChange={(v) => set('mHome', v)} />
-              </label>
-            </div>
-            <h3>{t('Tab bar (up to 5)')}</h3>
-            <p className="flxas-desc">{t('If empty, the Flux Admin mobile bottom bar setting is used. Tabs the user cannot open are hidden; "Menu" always stays reachable.')}</p>
-            <table className="flxas-tabs">
-              <tbody>
-                {draft.tabs.map((tab, i) => {
-                  const patch = (p: Partial<Tab>) => set('tabs', draft.tabs.map((x, j) => (j === i ? { ...x, ...p } : x)));
-                  return (
-                    <tr key={i}>
-                      <th>{i + 1}</th>
-                      <td>
-                        <TargetSelect id={'flxas-tab' + i} value={tab.target} onChange={(v) => patch({ target: v })} />
-                      </td>
-                      <td>
-                        <input type="text" placeholder={t('Label')} aria-label={t('Label')} value={tab.label} onChange={(e) => patch({ label: e.currentTarget.value })} />
-                      </td>
-                      <td>
-                        <input type="text" placeholder={t('Icon (home, chat…)')} aria-label={t('Icon (home, chat…)')} value={tab.icon} onChange={(e) => patch({ icon: e.currentTarget.value })} />
-                      </td>
-                      <td>
-                        <input type="text" placeholder={t('Badge')} aria-label={t('Badge')} value={tab.badge} onChange={(e) => patch({ badge: e.currentTarget.value })} />
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-            <div className="flxas-row">
-              <Check checked={draft.drawer} onChange={(v) => set('drawer', v)}>
-                {t('Drawer (role menu groups)')}
-              </Check>
-              <Check checked={draft.showLogo} onChange={(v) => set('showLogo', v)}>
-                {t('Logo in the top bar')}
-              </Check>
-              <Check checked={draft.mSwitcher} onChange={(v) => set('mSwitcher', v)}>
-                {t('Site switcher')}
-              </Check>
-              <label>
-                {t('Top bar')}{' '}
-                <select value={draft.topStyle} onChange={(e) => set('topStyle', e.currentTarget.value)}>
-                  <option value="large">{t('Large title')}</option>
-                  <option value="compact">{t('Compact')}</option>
-                </select>
-              </label>
-            </div>
-          </section>
+        <Section title={t('Mobile')}>
+          <div className="flxas-fields">
+            <Field label={t('Navigation')}>
+              <SelectField value={draft.nav} onValueChange={(v) => set('nav', v)}>
+                <SelectOption value="tabs+drawer">{t('Tab bar + drawer')}</SelectOption>
+                <SelectOption value="tabs">{t('Tab bar only')}</SelectOption>
+                <SelectOption value="drawer">{t('Drawer only')}</SelectOption>
+              </SelectField>
+            </Field>
+            <Field id="flxas-mhome" label={t('Home screen')}>
+              <SearchSelect value={draft.mHome} onChange={(v) => set('mHome', v)} options={targets(draft.mHome, t('Home'))} />
+            </Field>
+            <Field label={t('Top bar')}>
+              <SelectField value={draft.topStyle} onValueChange={(v) => set('topStyle', v)}>
+                <SelectOption value="large">{t('Large title')}</SelectOption>
+                <SelectOption value="compact">{t('Compact')}</SelectOption>
+              </SelectField>
+            </Field>
+          </div>
+          <div className="flxas-checks">
+            <Check checked={draft.drawer} onChange={(v) => set('drawer', v)}>
+              {t('Drawer (role menu groups)')}
+            </Check>
+            <Check checked={draft.showLogo} onChange={(v) => set('showLogo', v)}>
+              {t('Logo in the top bar')}
+            </Check>
+            <Check checked={draft.mSwitcher} onChange={(v) => set('mSwitcher', v)}>
+              {t('Site switcher')}
+            </Check>
+          </div>
+          <Field label={t('Tab bar (up to 5)')} group help={t('If empty, the Flux Admin mobile bottom bar setting is used. Tabs the user cannot open are hidden; "Menu" always stays reachable.')}>
+            <ol className="flxas-tabs">
+              {draft.tabs.map((tab, i) => {
+                const n = String(i + 1) + '. ';
+                return (
+                  <li key={i}>
+                    <span className="flxpp-note">{i + 1}</span>
+                    <SearchSelect aria-label={n + t('Menu')} value={tab.target} onChange={(v) => patchTab(i, { target: v })} options={targets(tab.target, '—')} />
+                    <Input placeholder={t('Label')} aria-label={n + t('Label')} value={tab.label} onChange={(e) => patchTab(i, { label: e.currentTarget.value })} />
+                    <Input placeholder={t('Icon (home, chat…)')} aria-label={n + t('Icon (home, chat…)')} value={tab.icon} onChange={(e) => patchTab(i, { icon: e.currentTarget.value })} />
+                    <Input placeholder={t('Badge')} aria-label={n + t('Badge')} value={tab.badge} onChange={(e) => patchTab(i, { badge: e.currentTarget.value })} />
+                  </li>
+                );
+              })}
+            </ol>
+          </Field>
+        </Section>
 
-          <section className="flxas-card">
-            <h2>{t('Desktop')}</h2>
-            <div className="flxas-row">
-              <label>
-                {t('Home screen')} <TargetSelect id="flxas-dhome" value={draft.dHome} empty={t('Home')} onChange={(v) => set('dHome', v)} />
-              </label>
-              <Check checked={draft.dSwitcher} onChange={(v) => set('dSwitcher', v)}>
-                {t('Site switcher')}
+        <Section title={t('Desktop')}>
+          <div className="flxas-fields">
+            <Field id="flxas-dhome" label={t('Home screen')}>
+              <SearchSelect value={draft.dHome} onChange={(v) => set('dHome', v)} options={targets(draft.dHome, t('Home'))} />
+            </Field>
+          </div>
+          <Check checked={draft.dSwitcher} onChange={(v) => set('dSwitcher', v)}>
+            {t('Site switcher')}
+          </Check>
+          <p className="flxpp-note">{t("The sidebar follows the role's Flux Admin menu layout (pins and groups). Shortcuts always shown in the command palette (⌘K):")}</p>
+          <div className="flxas-fields">
+            {draft.commands.map((c, i) => (
+              <SearchSelect key={i} aria-label={'⌘K ' + String(i + 1)} value={c} onChange={(v) => set('commands', draft.commands.map((x, j) => (j === i ? v : x)))} options={targets(c, '—')} />
+            ))}
+          </div>
+        </Section>
+
+        <Section title={t('Screens')}>
+          <p className="flxpp-note">{t('A disabled screen does not open natively in the app; that page opens in the web view.')}</p>
+          <div className="flxas-screens">
+            {a.screens.map((s) => (
+              <Check key={s.key} checked={draft.screens[s.key] ?? false} onChange={(v) => set('screens', { ...draft.screens, [s.key]: v })}>
+                {s.label}
               </Check>
-            </div>
-            <p className="flxas-desc">{t("The sidebar follows the role's Flux Admin menu layout (pins and groups). Shortcuts always shown in the command palette (⌘K):")}</p>
-            <div className="flxas-row">
-              {draft.commands.map((c, i) => (
-                <TargetSelect key={i} id={'flxas-cmd' + i} value={c} onChange={(v) => set('commands', draft.commands.map((x, j) => (j === i ? v : x)))} />
-              ))}
-            </div>
-          </section>
+            ))}
+          </div>
+        </Section>
+        <FormSave busy={save.isPending} dirty={dirty} />
+      </form>
 
-          <section className="flxas-card">
-            <h2>{t('Screens')}</h2>
-            <p className="flxas-desc">{t('A disabled screen does not open natively in the app; that page opens in the web view.')}</p>
-            <div className="flxas-screens">
-              {a.screens.map((s) => (
-                <Check key={s.key} checked={draft.screens[s.key] ?? false} onChange={(v) => set('screens', { ...draft.screens, [s.key]: v })}>
-                  {s.label}
-                </Check>
-              ))}
-            </div>
-          </section>
-          <SaveBar busy={save.isPending} dirty={dirty} />
-        </form>
-
-        <aside className="flxas-preview">
-          <h2>{t('Preview')}</h2>
-          <Preview a={a} label={label} />
-        </aside>
-      </div>
-    </>
+      <Section title={t('Preview')} className="flxas-preview">
+        <Preview a={a} label={label} />
+      </Section>
+    </div>
   );
 }
 
@@ -345,7 +301,7 @@ function Preview({ a, label }: { a: Ap; label: (key: string) => string }) {
   const mt = rec(m.theme);
   const style = (mode: 'light' | 'dark') => {
     const c = rec(mt[mode]);
-    return { '--p': str(c.primary), '--op': str(c.onPrimary), '--bg': str(c.bg), '--sf': str(c.surface), '--tx': str(c.text), '--ac': str(c.accent) } as React.CSSProperties;
+    return { '--p': str(c.primary), '--op': str(c.onPrimary), '--bg': str(c.bg), '--sf': str(c.surface), '--tx': str(c.text), '--ac': str(c.accent) } as CSSProperties;
   };
   const brand = rec(m.brand);
   const logo = str(brand.icon) || str(brand.logo);
@@ -354,55 +310,57 @@ function Preview({ a, label }: { a: Ap; label: (key: string) => string }) {
   const sidebar = rec(rec(d.shell).sidebar);
   return (
     <>
-      {(['light', 'dark'] as const).map((mode) => (
-        <div key={mode} className={'flxas-phone is-' + mode} style={style(mode)}>
-          <div className="flxas-phone-top">
-            {logo && !!rec(shell.topbar).show_logo && <img src={logo} alt="" width={20} height={20} />}
-            <strong>{str(brand.name)}</strong>
-          </div>
-          <div className="flxas-phone-body">
-            <div className="flxas-ph-card" />
-            <div className="flxas-ph-card is-half" />
-            <div className="flxas-ph-card is-half" />
-            <div className="flxas-ph-row" />
-            <div className="flxas-ph-row" />
-          </div>
-          <div className="flxas-phone-tabs">
-            {tabs.map((tab, i) => (
-              <span key={i} className={i === 0 ? 'is-on' : ''}>
-                <i />
-                {str(tab.label) || label(str(tab.target))}
-              </span>
-            ))}
-          </div>
-        </div>
-      ))}
-      <div className="flxas-desk" style={style('light')}>
-        <div className="flxas-desk-side">
-          <strong>{str(rec(d.brand).name)}</strong>
-          {list(sidebar.pins).slice(0, 3).map((p, i) => (
-            <span key={'p' + i} className="is-pin">
-              {label(str(p))}
-            </span>
-          ))}
-          {list(sidebar.groups).slice(0, 3).map(rec).map((g, gi) => (
-            <div key={gi} className="flxas-desk-group">
-              {str(g.label) && <em>{str(g.label)}</em>}
-              {list(g.items).slice(0, 4).map((it, i) => (
-                <span key={i}>{label(str(it))}</span>
+      <div className="flxas-devices">
+        {(['light', 'dark'] as const).map((mode) => (
+          <div key={mode} className="flxas-phone" style={style(mode)}>
+            <div className="flxas-phone-top">
+              {logo && !!rec(shell.topbar).show_logo && <img src={logo} alt="" width={20} height={20} />}
+              <strong>{str(brand.name)}</strong>
+            </div>
+            <div className="flxas-phone-body">
+              <div className="flxas-ph-card" />
+              <div className="flxas-ph-card is-half" />
+              <div className="flxas-ph-card is-half" />
+              <div className="flxas-ph-row" />
+              <div className="flxas-ph-row" />
+            </div>
+            <div className="flxas-phone-tabs">
+              {tabs.map((tab, i) => (
+                <span key={i} className={i === 0 ? 'is-on' : ''}>
+                  <i />
+                  {str(tab.label) || label(str(tab.target))}
+                </span>
               ))}
             </div>
-          ))}
-        </div>
-        <div className="flxas-desk-main">
-          <div className="flxas-desk-top">⌘K</div>
-          <div className="flxas-ph-card" />
-          <div className="flxas-ph-row" />
-          <div className="flxas-ph-row" />
-          <div className="flxas-ph-row" />
+          </div>
+        ))}
+        <div className="flxas-desk" style={style('light')}>
+          <div className="flxas-desk-side">
+            <strong>{str(rec(d.brand).name)}</strong>
+            {list(sidebar.pins).slice(0, 3).map((p, i) => (
+              <span key={'p' + i} className="is-pin">
+                {label(str(p))}
+              </span>
+            ))}
+            {list(sidebar.groups).slice(0, 3).map(rec).map((g, gi) => (
+              <div key={gi} className="flxas-desk-group">
+                {str(g.label) && <em>{str(g.label)}</em>}
+                {list(g.items).slice(0, 4).map((it, i) => (
+                  <span key={i}>{label(str(it))}</span>
+                ))}
+              </div>
+            ))}
+          </div>
+          <div className="flxas-desk-main">
+            <div className="flxas-desk-top">⌘K</div>
+            <div className="flxas-ph-card" />
+            <div className="flxas-ph-row" />
+            <div className="flxas-ph-row" />
+            <div className="flxas-ph-row" />
+          </div>
         </div>
       </div>
-      <p className="flxas-desc">{t('Preview uses your role; other roles see their own menus.')}</p>
+      <p className="flxpp-note">{t('Preview uses your role; other roles see their own menus.')}</p>
     </>
   );
 }

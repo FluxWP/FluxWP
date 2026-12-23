@@ -1,19 +1,7 @@
 {
-  "admin": {
-    "raw": 37,
-    "colors": 0
-  },
   "analytics": {
     "raw": 6,
     "colors": 30
-  },
-  "app-settings": {
-    "raw": 47,
-    "colors": 2
-  },
-  "blocks": {
-    "raw": 28,
-    "colors": 2
   },
   "certificates": {
     "raw": 2,
@@ -35,10 +23,6 @@
     "raw": 4,
     "colors": 0
   },
-  "headless": {
-    "raw": 22,
-    "colors": 0
-  },
   "mail": {
     "raw": 12,
     "colors": 162
@@ -51,20 +35,8 @@
     "raw": 57,
     "colors": 1
   },
-  "recaptcha": {
-    "raw": 12,
-    "colors": 1
-  },
   "render-web": {
     "raw": 39,
-    "colors": 1
-  },
-  "review": {
-    "raw": 14,
-    "colors": 0
-  },
-  "roles": {
-    "raw": 58,
     "colors": 1
   },
   "seo": {
@@ -74,9 +46,5 @@
   "whatsapp": {
     "raw": 7,
     "colors": 125
-  },
-  "wiki": {
-    "raw": 50,
-    "colors": 0
   }
 }

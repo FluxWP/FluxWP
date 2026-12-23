@@ -180,6 +180,6 @@
  "Password…": "Şifre…",
  "Nobody matches.": "Eşleşen kimse yok.",
  "No users yet.": "Henüz kullanıcı yok.",
- "Select all": "Tümünü seç",
- "Columns": "Sütunlar"
+ "Permission": "Yetki",
+ "No permission matches.": "Eşleşen yetki yok."
 }
