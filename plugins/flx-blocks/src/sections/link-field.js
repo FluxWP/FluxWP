@@ -4,6 +4,7 @@ import { BaseControl, Button, Popover, TextControl, ToggleControl } from '@wordp
 import { __experimentalLinkControl as LinkControl } from '@wordpress/block-editor';
 import { useEffect, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
+import { plain } from './util';
 
 const pages = new Map();
 const pageOf = ( id ) => {
@@ -48,7 +49,7 @@ export default function LinkField( { id, label, help, value = {}, onChange } ) {
 		change( {
 			page: ofSite || undefined,
 			url: ofSite ? undefined : next.url,
-			label: value.label || ( next.title && next.title !== next.url ? next.title.replace( /<[^>]+>/g, '' ) : value.label ),
+			label: value.label || ( next.title && next.title !== next.url ? plain( next.title ) : value.label ),
 		} );
 		setAnchor( null );
 	};

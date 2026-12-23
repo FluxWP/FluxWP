@@ -19,12 +19,9 @@ export const svg = ( body, size = 24 ) => (
 	/>
 );
 
-export const plain = ( html ) => {
-	const text = String( html ?? '' ).replace( /<br\s*\/?>/gi, ' ' ).replace( /<[^>]+>/g, '' );
-	const box = document.createElement( 'textarea' );
-	box.innerHTML = text;
-	return box.value.trim();
-};
+/** The words of a rich text. The parsed document is never shown: nothing in it runs or loads. */
+export const plain = ( html ) =>
+	new window.DOMParser().parseFromString( String( html ?? '' ).replace( /<br\s*\/?>/gi, ' ' ), 'text/html' ).body.textContent.trim();
 
 /** Is the field shown? `when` names another field (or "look") and the values it must have. */
 export function visible( field, data, look, all ) {
