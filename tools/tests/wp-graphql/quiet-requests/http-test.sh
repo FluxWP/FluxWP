@@ -18,6 +18,9 @@ id="$(php -r 'foreach ( json_decode( file_get_contents( $argv[1] ), true ) as $i
 curl -s -c "$jar" -b 'wordpress_test_cookie=WP%20Cookie%20check' -o /dev/null -d 'log=admin&pwd=admin&testcookie=1' "$url/wp-login.php"
 # The first admin page of a new site activates the SQLite plugin, which starts the option lists again.
 curl -s -b "$jar" -o /dev/null "$url/wp-admin/index.php"
+# Lists of the tests before this one belong to another set of plugins. Such an old list stays in use and only a third
+# of the requests, picked at random, checks it, so a measured request could still be one of those: start without lists.
+curl -s -o /dev/null -H 'X-Flxt-Forget: 1' "$url/wp-json/"
 nonce="X-WP-Nonce: $(curl -s -b "$jar" "$url/wp-admin/admin-ajax.php?action=rest-nonce")"
 
 # check <name> <most single option reads> <curl arguments…>
