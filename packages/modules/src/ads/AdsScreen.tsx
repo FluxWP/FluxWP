@@ -110,6 +110,7 @@ function Ads() {
       tn,
       locale: lang,
       num,
+      pct: (n, digits = 1) => (n / 100).toLocaleString(lang, { style: 'percent', maximumFractionDigits: digits, minimumFractionDigits: digits }),
       roas: (v) => (v === null || v === undefined ? '—' : num(v, v < 10 ? 1 : 0) + 'x'),
       ctx,
       q: route.q,

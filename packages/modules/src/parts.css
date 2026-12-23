@@ -53,9 +53,6 @@
 .flxpt-app.flx-reui .flxpt-sheet{gap:0;overflow:hidden}
 .flxpt-sheet__body{flex:1;align-content:start;padding:4px 16px 16px;overflow:auto;overscroll-behavior:contain}
 .flxpt-app .flxpt-sheet__foot{flex-direction:row;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin:0;border-top:1px solid var(--flux-border)}
-.flxpt-app .cn-button.flxpt-date{justify-content:flex-start;width:100%;font-weight:400}
-.flxpt-app .cn-button.flxpt-date[data-empty]{color:var(--flux-text-muted)}
-.flxpt-app.flx-reui .flxpt-calendar{width:auto;max-width:calc(100vw - 16px);max-height:var(--radix-popover-content-available-height);padding:0;overflow:auto}
 .flxpt-drop{position:relative;display:flex;align-items:center;gap:10px;padding:18px;border:1px dashed var(--flux-border);border-radius:var(--flux-radius-md);background:var(--flux-surface2);cursor:pointer}
 .flxpt-drop:hover{background:var(--flux-hover)}
 .flxpt-drop:focus-within{outline:2px solid var(--flux-focus);outline-offset:2px}

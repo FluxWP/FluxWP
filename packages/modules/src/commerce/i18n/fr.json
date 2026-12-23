@@ -7,7 +7,6 @@
   "%s left": "%s restant",
   "%s new": "%s nouveau",
   "%s open orders": "%s commandes ouvertes",
-  "%s%%": "%s %%",
   "0 = never cancel. Orders with a receipt are not cancelled; stock is restored.": "0 = ne jamais annuler. Les commandes avec reçu ne sont pas annulées ; le stock est reconstitué.",
   "30 days": "30 jours",
   "7 days": "7 jours",

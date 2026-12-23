@@ -23,6 +23,8 @@ export interface Env extends ReturnType<typeof translator> {
   locale: string;
   /** Number in the screen language. */
   num: (n: number, digits?: number) => string;
+  /** A share given in percent, written in the screen language. */
+  pct: (n: number, digits?: number) => string;
   /** Return on ad spend: "3.2x". */
   roas: (v: number | null | undefined) => string;
   ctx: FlxAdsContextFragment;

@@ -7,7 +7,6 @@
   "%s left": "%s izquierda",
   "%s new": "%s nuevo",
   "%s open orders": "%s órdenes abiertas",
-  "%s%%": "%s %%",
   "0 = never cancel. Orders with a receipt are not cancelled; stock is restored.": "0 = nunca cancelar. Los pedidos con recibo no se cancelan; se restablece el stock.",
   "30 days": "30 dias",
   "7 days": "7 dias",

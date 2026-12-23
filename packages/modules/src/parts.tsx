@@ -1,8 +1,8 @@
 // ReUI building blocks shared by the Payments, Store and Ads screens: notices, titled cards, dialogs and side panels.
 // Texts come in as props; the CSS (parts.css) is layout only. Controls themselves are used from @fluxwp/ui/reui.
 import { useEffect, useState, type ReactNode } from 'react';
-import { CalendarDays, ChevronLeft, ChevronRight, CircleAlert, CircleCheck, Ellipsis, FileSpreadsheet, Info, TriangleAlert, X, type LucideIcon } from 'lucide-react';
-import { Avatar, DateCalendar, Empty, formatDate, useOverlay } from '@fluxwp/ui';
+import { ChevronLeft, ChevronRight, CircleAlert, CircleCheck, Ellipsis, FileSpreadsheet, Info, TriangleAlert, X, type LucideIcon } from 'lucide-react';
+import { Avatar, Empty, useOverlay } from '@fluxwp/ui';
 import {
   Alert,
   AlertAction,
@@ -25,9 +25,6 @@ import {
   DropdownMenuContent,
   DropdownMenuTrigger,
   Input,
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
   Sheet,
   SheetContent,
   SheetDescription,
@@ -36,6 +33,7 @@ import {
   SheetTitle,
 } from '@fluxwp/ui/reui';
 import { guardNavigation } from './leaveGuard';
+import { useOpener } from './opener';
 import './parts.css';
 
 export type Tone = 'ok' | 'warn' | 'bad' | 'info' | 'accent';
@@ -201,22 +199,10 @@ export function RowMenu({ label, name, disabled, children }: { label: string; na
 }
 
 /** What had the focus when a dialog opens. A menu item is gone by the time it closes: its menu button stands in. */
-function openedFrom(): HTMLElement | null {
-  const el = document.activeElement;
-  const menu = el?.closest('[role="menu"]')?.getAttribute('aria-labelledby');
-  const from = menu ? document.getElementById(menu) : el;
-  return from instanceof HTMLElement ? from : null;
-}
-
-/** Dialogs open from many rows, without a trigger of their own: the focus goes back to where it was. */
-function useDialogFocus() {
-  const [opener] = useState(openedFrom);
+/** Dialogs open from many rows, without a trigger of their own; the page behind counts them as open windows. */
+function useWindow() {
   useEffect(() => useOverlay.getState().pushOverlay(), []);
-  return (e: Event) => {
-    if (!opener?.isConnected) return;
-    e.preventDefault();
-    opener.focus({ preventScroll: true });
-  };
+  return useOpener();
 }
 
 interface PanelProps {
@@ -231,10 +217,10 @@ interface PanelProps {
 }
 
 export function FormDialog({ title, text, busy, size = 'sm', className, footer, onClose, children }: PanelProps & { size?: 'sm' | 'md' | 'lg' }) {
-  const back = useDialogFocus();
+  const opener = useWindow();
   return (
     <Dialog open onOpenChange={(open) => !open && !busy && onClose()}>
-      <DialogContent className={'flxpt-dialog is-' + size + (className ? ' ' + className : '')} onCloseAutoFocus={back} {...(text ? {} : { 'aria-describedby': undefined })}>
+      <DialogContent ref={opener.ref} className={'flxpt-dialog is-' + size + (className ? ' ' + className : '')} onCloseAutoFocus={opener.restore} {...(text ? {} : { 'aria-describedby': undefined })}>
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           {text && <DialogDescription>{text}</DialogDescription>}
@@ -248,10 +234,10 @@ export function FormDialog({ title, text, busy, size = 'sm', className, footer, 
 
 /** Side panel for a longer form or the details of a record; the buttons stay in view. */
 export function FormSheet({ title, text, busy, size = 'md', className, footer, onClose, children }: PanelProps & { size?: 'sm' | 'md' | 'lg' | 'xl' }) {
-  const back = useDialogFocus();
+  const opener = useWindow();
   return (
     <Sheet open onOpenChange={(open) => !open && !busy && onClose()}>
-      <SheetContent panelSize={size} className={'flxpt-sheet' + (className ? ' ' + className : '')} onCloseAutoFocus={back} {...(text ? {} : { 'aria-describedby': undefined })}>
+      <SheetContent ref={opener.ref} panelSize={size} className={'flxpt-sheet' + (className ? ' ' + className : '')} onCloseAutoFocus={opener.restore} {...(text ? {} : { 'aria-describedby': undefined })}>
         <SheetHeader>
           <SheetTitle>{title}</SheetTitle>
           {text && <SheetDescription>{text}</SheetDescription>}
@@ -303,33 +289,6 @@ export function ConfirmDialog({ title, text, cancel, action, icon: Icon, safe, b
         </>
       )}
     </FormDialog>
-  );
-}
-
-/** The date field of a dialog: its calendar is a layer of the dialog, so it keeps the focus and the clicks. */
-export function DateField({ id, value, onChange, disabled, required, placeholder, ...aria }: { id?: string; value: string; onChange: (v: string) => void; disabled?: boolean; required?: boolean; placeholder: string; 'aria-describedby'?: string }) {
-  const [open, setOpen] = useState(false);
-  return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <Button type="button" variant="outline" id={id} disabled={disabled} className="flxpt-date" data-empty={value ? undefined : true} {...aria}>
-          <CalendarDays aria-hidden="true" />
-          {value ? formatDate(value) : placeholder}
-        </Button>
-      </PopoverTrigger>
-      <PopoverContent align="start" className="flxpt-calendar">
-        <DateCalendar
-          bare
-          value={value}
-          {...(required ? { required } : {})}
-          onPick={(v) => {
-            setOpen(false);
-            if (v !== value) onChange(v);
-          }}
-          onCancel={() => setOpen(false)}
-        />
-      </PopoverContent>
-    </Popover>
   );
 }
 

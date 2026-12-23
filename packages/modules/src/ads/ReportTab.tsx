@@ -12,7 +12,7 @@ type Payment = FlxAdsReportFragment['recent'][number];
 
 /** Flux Ads › Report: which channel, campaign or ad brought which payment, with spend where it is known. */
 export function ReportTab() {
-  const { t, tn, num, roas, go } = useEnv();
+  const { t, tn, num, pct, roas, go } = useEnv();
   const f = useFilter();
   const q = useFlxQuery(FlxAdsReport, { filter: toVars(f.applied) }, { placeholderData: (old) => old });
   if (q.isLoading) return <Loading />;
@@ -77,7 +77,7 @@ export function ReportTab() {
       render: (row) => (
         <span className="flxads-share">
           <Progress value={row.share} aria-label={t('Share') + ' · ' + row.label} />
-          <small>{num(row.share, 1)}%</small>
+          <small>{pct(row.share)}</small>
         </span>
       ),
     },

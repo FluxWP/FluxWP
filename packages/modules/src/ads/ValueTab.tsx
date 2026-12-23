@@ -12,7 +12,7 @@ type Row = FlxAdsValuePageFragment['rows'][number];
 
 /** Flux Ads › Donor value: everything the people an ad brought in gave, against what it cost to win them. */
 export function ValueTab() {
-  const { t, num, roas } = useEnv();
+  const { t, num, pct, roas } = useEnv();
   const f = useFilter({ range: '90', by: 'campaign' });
   const q = useFlxQuery(FlxAdsValue, { filter: toVars(f.applied) }, { placeholderData: (old) => old });
   if (q.isLoading) return <Loading />;
@@ -39,7 +39,7 @@ export function ValueTab() {
     { id: 'days90', label: t('90 days'), className: number, render: (row) => row.ltv90.formatted },
     { id: 'total', label: t('So far'), minPreset: 'simple', className: 'flxpt-num', render: (row) => <span className="flxpt-amount">{row.ltv.formatted}</span> },
     { id: 'person', label: t('Per person'), className: number, render: (row) => row.avg?.formatted ?? <Dash /> },
-    { id: 'again', label: t('Gave again'), className: number, render: (row) => (row.rate === null ? <Dash /> : num(row.rate, 1) + '%') },
+    { id: 'again', label: t('Gave again'), className: number, render: (row) => (row.rate === null ? <Dash /> : pct(row.rate)) },
     {
       id: 'cac',
       label: 'CAC',

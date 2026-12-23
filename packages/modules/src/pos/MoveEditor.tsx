@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { useFlxMutation } from '@fluxwp/graphql/react';
 import { FlxPaymentMoveSave } from '@fluxwp/graphql/operations';
-import { Check } from '@fluxwp/ui';
+import { Check, DatePicker } from '@fluxwp/ui';
 import { Field, Input, SelectField, SelectOption } from '@fluxwp/ui/reui';
 import { ArrowLeftRight, FileText } from 'lucide-react';
-import { DateField, FieldGroup, FormSheet, Note, useLeaveGuard } from '../parts';
+import { FieldGroup, FormSheet, Note, useLeaveGuard } from '../parts';
 import { EditorButtons, msg } from './components';
 import type { Translate } from './i18n';
 import type { Ledger, Move } from './types';
@@ -147,7 +147,7 @@ export function MoveEditor({
               </Field>
             )}
             <Field label={t('Date')}>
-              <DateField value={d.date} disabled={locked} required placeholder={t('Choose…')} onChange={(date) => set({ date })} />
+              <DatePicker value={d.date} disabled={locked} required placeholder={t('Choose…')} onChange={(date) => set({ date })} />
             </Field>
           </div>
           {!locked && (

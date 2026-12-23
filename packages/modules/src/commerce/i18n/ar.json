@@ -7,7 +7,6 @@
   "%s left": "%s اليسار",
   "%s new": "%s جديد",
   "%s open orders": "%s الأوامر المفتوحة",
-  "%s%%": "%s٪",
   "0 = never cancel. Orders with a receipt are not cancelled; stock is restored.": "0 = لا تلغي أبدًا. لا يتم إلغاء الطلبات التي تحتوي على إيصال؛ يتم استعادة المخزون.",
   "30 days": "30 يوما",
   "7 days": "7 أيام",

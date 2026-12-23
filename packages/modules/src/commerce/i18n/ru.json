@@ -7,7 +7,6 @@
   "%s left": "%s слева",
   "%s new": "%s новый",
   "%s open orders": "%s открытые ордера",
-  "%s%%": "%s %",
   "0 = never cancel. Orders with a receipt are not cancelled; stock is restored.": "0 = никогда не отменять. Заказы с чеком не аннулируются; сток восстанавливается.",
   "30 days": "30 дней",
   "7 days": "7 дней",

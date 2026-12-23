@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { useFlxMutation } from '@fluxwp/graphql/react';
 import { FlxPaymentAccountSave } from '@fluxwp/graphql/operations';
-import { Check } from '@fluxwp/ui';
+import { Check, DatePicker } from '@fluxwp/ui';
 import { Field, Input, SelectField, SelectOption } from '@fluxwp/ui/reui';
 import { CalendarDays, Landmark, UserRound } from 'lucide-react';
-import { DateField, FieldGroup, FormSheet, Note, useLeaveGuard } from '../parts';
+import { FieldGroup, FormSheet, Note, useLeaveGuard } from '../parts';
 import { EditorButtons, msg } from './components';
 import type { Translate } from './i18n';
 import type { Ledger, LedgerAccount } from './types';
@@ -191,7 +191,7 @@ export function LedgerEditor({
               <Input inputMode="decimal" className="flxpos-money" value={d.opening} placeholder="0" onChange={(e) => set({ opening: e.currentTarget.value })} />
             </Field>
             <Field label={t('Opening date')}>
-              <DateField value={d.openingAt} placeholder={t('Choose…')} onChange={(openingAt) => set({ openingAt })} />
+              <DatePicker value={d.openingAt} placeholder={t('Choose…')} onChange={(openingAt) => set({ openingAt })} />
             </Field>
             <Field label={t('Note')} className="is-wide">
               <Input value={d.note} onChange={(e) => set({ note: e.currentTarget.value })} />

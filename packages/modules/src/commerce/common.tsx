@@ -67,12 +67,12 @@ export function moneyShort(amount: number, f: MoneyFmt, t: Translate): string {
   return (pos === 'left' || pos === 'left_space' ? sym + (pos === 'left_space' ? ' ' : '') + txt : txt + ' ' + sym).trim();
 }
 
-/** Numbers written the way WordPress writes them in the screen language. */
-export function decimal(n: number, digits: number, lang: string): string {
+/** A share or a change, given in percent (12.3 = 12.3%). */
+export function percent(n: number, digits: number, lang: string, sign = false): string {
   try {
-    return new Intl.NumberFormat(lang, { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(n);
+    return new Intl.NumberFormat(lang, { style: 'percent', minimumFractionDigits: digits, maximumFractionDigits: digits, signDisplay: sign ? 'exceptZero' : 'auto' }).format(n / 100);
   } catch {
-    return n.toFixed(digits);
+    return n.toFixed(digits) + '%';
   }
 }
 
@@ -95,7 +95,7 @@ export const ordersOf = (adminUrl: string | undefined, email: string) => (adminU
 export function Kpi({ lang, icon, label, value, delta, hint }: { lang: string; icon: ReactNode; label: string; value: string; delta?: number | null | undefined; hint?: string | undefined }) {
   const change =
     delta == null ? null : (
-      <span className={'flxcm-delta' + (delta > 0.05 ? ' is-up' : delta < -0.05 ? ' is-down' : '')}>{(delta > 0 ? '+' : '') + decimal(delta, Math.abs(delta) < 10 ? 1 : 0, lang) + '%'}</span>
+      <span className={'flxcm-delta' + (delta > 0.05 ? ' is-up' : delta < -0.05 ? ' is-down' : '')}>{percent(delta, Math.abs(delta) < 10 ? 1 : 0, lang, true)}</span>
     );
   return (
     <Stat

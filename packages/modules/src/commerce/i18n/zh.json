@@ -7,7 +7,6 @@
   "%s left": "%s左",
   "%s new": "%s新",
   "%s open orders": "%s未平仓订单",
-  "%s%%": "%s %",
   "0 = never cancel. Orders with a receipt are not cancelled; stock is restored.": "0 = 永不取消。有收据的订单不会被取消;库存已恢复。",
   "30 days": "30天",
   "7 days": "7天",

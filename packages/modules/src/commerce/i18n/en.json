@@ -60,7 +60,6 @@
   "Lapsed (90 days)": "Lapsed (90 days)",
   "Older orders are not scanned yet.": "Older orders are not scanned yet.",
   "The list fills itself with new orders. To add older orders, press \"Rebuild\"; the scan runs in batches of 100.": "The list fills itself with new orders. To add older orders, press \"Rebuild\"; the scan runs in batches of 100.",
-  "%s%%": "%s%%",
   "Spend per customer": "Spend per customer",
   "No order in 90 days": "No order in 90 days",
   "Name, e-mail, phone, city": "Name, e-mail, phone, city",

@@ -7,7 +7,6 @@
   "%s left": "%s左",
   "%s new": "%s新規",
   "%s open orders": "%sオープンオーダー",
-  "%s%%": "%s%%",
   "0 = never cancel. Orders with a receipt are not cancelled; stock is restored.": "0 = 決してキャンセルしません。領収書のあるご注文はキャンセルされません。在庫が復活しました。",
   "30 days": "30日",
   "7 days": "7日間",

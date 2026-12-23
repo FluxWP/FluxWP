@@ -6,7 +6,7 @@ import type { FlxCommerceReportDaysQuery, FlxCommerceReportProductsQuery } from 
 import { DataTable, DatePicker, formatDate, Loading, PageActions, type DataTableColumn } from '@fluxwp/ui';
 import { Button, Segmented, StatGroup } from '@fluxwp/ui/reui';
 import { EmptyBox, Section } from '../parts';
-import { adminLink, BarsList, decimal, Failed, Kpi, money, moneyShort, RevenueChart, type TabProps } from './common';
+import { adminLink, BarsList, Failed, Kpi, money, moneyShort, percent, RevenueChart, type TabProps } from './common';
 import { csvDownload } from './csv';
 
 type Product = NonNullable<FlxCommerceReportProductsQuery['flxCommerceReportProducts']>['nodes'][number];
@@ -112,7 +112,7 @@ export function ReportsTab({ t, lang, num, q, adminUrl }: TabProps) {
     { id: 'product', label: t('Product'), render: (p) => (p.productId && adminUrl ? <a href={adminLink(adminUrl, `post.php?post=${p.productId}&action=edit`)}>{p.name}</a> : p.name) },
     { id: 'qty', label: t('Qty'), minPreset: 'simple', className: 'flxpt-num flxpt-tabular', render: (p) => num(p.quantity) },
     { id: 'sales', label: t('Net sales'), minPreset: 'simple', className: 'flxpt-num', render: (p) => <span className="flxpt-amount">{money(p.total)}</span> },
-    { id: 'share', label: t('Share'), className: 'flxpt-num flxpt-tabular', render: (p) => (productSum > 0 ? `${decimal((p.total.amount / productSum) * 100, 1, lang)}%` : '—') },
+    { id: 'share', label: t('Share'), className: 'flxpt-num flxpt-tabular', render: (p) => (productSum > 0 ? percent((p.total.amount / productSum) * 100, 1, lang) : '—') },
   ];
 
   return (

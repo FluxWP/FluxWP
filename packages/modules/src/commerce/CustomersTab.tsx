@@ -7,7 +7,7 @@ import type { FlxCommerceCustomersQuery } from '@fluxwp/graphql/types';
 import { DataTable, ListFilters, Loading, PageActions, type DataTableColumn } from '@fluxwp/ui';
 import { Button, Input, Segmented, StatGroup } from '@fluxwp/ui/reui';
 import { CursorPages, EmptyBox, Note, PersonCell, StatusBadge, useTyped } from '../parts';
-import { digitsOnly, errText, Failed, Kpi, money, moneyShort, ordersOf, payloadErr, type TabProps } from './common';
+import { digitsOnly, errText, Failed, Kpi, money, moneyShort, ordersOf, payloadErr, percent, type TabProps } from './common';
 import { csvDownload } from './csv';
 
 type Row = NonNullable<FlxCommerceCustomersQuery['flxCommerceCustomers']>['nodes'][number];
@@ -170,7 +170,7 @@ export function CustomersTab({ t, lang, num, manage, adminUrl, q, tell, go }: Ta
       )}
       <StatGroup>
         <Kpi lang={lang} icon={<Users aria-hidden="true" />} label={t('Customers')} value={num(counts?.all ?? 0)} />
-        <Kpi lang={lang} icon={<RefreshCw aria-hidden="true" />} label={t('Repeat buyers')} value={num(counts?.repeat ?? 0)} hint={counts?.all ? t('%s%%', num(Math.round((counts.repeat / counts.all) * 100))) : undefined} />
+        <Kpi lang={lang} icon={<RefreshCw aria-hidden="true" />} label={t('Repeat buyers')} value={num(counts?.repeat ?? 0)} hint={counts?.all ? percent((counts.repeat / counts.all) * 100, 0, lang) : undefined} />
         <Kpi lang={lang} icon={<Coins aria-hidden="true" />} label={t('Spend per customer')} value={moneyShort(counts?.ltv?.amount ?? 0, list.data?.flxCommerceMoneyFormat, t)} />
         <Kpi lang={lang} icon={<Clock aria-hidden="true" />} label={t('No order in 90 days')} value={num(counts?.lapsed ?? 0)} />
       </StatGroup>
