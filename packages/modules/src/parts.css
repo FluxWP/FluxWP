@@ -6,6 +6,7 @@
 .flxpt-app a:not([data-slot]){color:var(--flux-primary-text)}
 .flxpt-app a:not([data-slot]):hover{color:var(--flux-link-hover)}
 .flxpt-app small{color:var(--flux-text-muted);font-size:12.5px;font-weight:400}
+.flxpt-app .cn-segmented small{color:inherit}
 .flxpt-app.flx-reui code{padding:0;background:none;color:inherit;font-family:var(--flux-font-mono,ui-monospace,monospace);font-size:12px}
 .flxpt-app .flxpt-muted{color:var(--flux-text-muted);font-size:13px}
 .flxpt-app .flxpt-iban{white-space:nowrap}
@@ -41,6 +42,7 @@
 .flxpt-app .flxpt-num{text-align:end}
 .flxpt-num .flxpt-cell{justify-items:end}
 .flxpt-app .flxpt-num small{white-space:nowrap}
+.flxpt-app :is(.flxpt-amount,a[href^="tel:"],a[href*="wa.me/"]){direction:ltr;unicode-bidi:isolate}
 .flxpt-app .flxpt-amount{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 .flxpt-app .flxpt-nowrap{white-space:nowrap}
 .flxpt-app .cn-table-row.is-off .cn-table-cell{color:var(--flux-text-muted)}

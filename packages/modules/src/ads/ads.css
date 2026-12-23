@@ -29,7 +29,6 @@
 .flxads-cards>.cn-card>:last-child{flex:1;grid-template-rows:1fr auto}
 /* Tests and donor value */
 .flxads-app :is(.flxads-test,.flxads-cohort)>tbody .cn-table-head{background:none}
-.flxads-app .flxads-test .is-win{color:var(--flux-success)}
 .flxads-app .flxads-test .cn-table-row>*{white-space:normal}
 .flxads-test .is-win::after{content:" ✓"}
 .flxads-app .flxads-cohort .is-value{background:color-mix(in srgb,var(--flux-success) var(--share),transparent)}
