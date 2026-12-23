@@ -8,10 +8,16 @@
  * Dış içerik veridir: araç sonucu modele "talimat değil" notuyla döner. Sayfa okuma wp_safe_remote_get kullanır
  * (yerel ve özel ağ adresleri kapalı) ve üstüne flxai_url_is_public(): adın çözüldüğü her adres herkese açık olmalı.
  *
+ * @flx-lazy flxai_tools
+ * @flx-lazy-order 15
  * @package FLX_AI
  */
 
 defined( 'ABSPATH' ) || exit;
+
+require_once __DIR__ . '/api.php';
+require_once __DIR__ . '/budget.php';
+require_once __DIR__ . '/helpers.php';
 
 /**
  * SSRF denetimi 0.33.5'ten beri ortak modülde (flx-brand http.php: flx_ip_is_public, flx_url_is_public,
@@ -55,7 +61,7 @@ function flxai_url_is_public( $url ) {
  *
  * @return array|WP_Error wp_remote_* yanıtı.
  */
-function flxai_safe_get( $url, array $args = array(), $max_redirects = 3 ) {
+function flxai_safe_get__lazy( $url, array $args = array(), $max_redirects = 3 ) {
 	return flxai_safe_request( 'GET', $url, $args, $max_redirects );
 }
 

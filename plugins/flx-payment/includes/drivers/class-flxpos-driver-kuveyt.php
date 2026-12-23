@@ -15,6 +15,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/helpers.php';
+
 class FLXPOS_Driver_Kuveyt extends FLXPOS_Driver {
 
 	protected static function h( $s ) {

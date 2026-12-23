@@ -13,10 +13,6 @@ final class FLXCRM_Sync {
 
 	const CHUNK = 100;
 
-	public static function init() {
-		add_action( 'wp_ajax_flxcrm_sync', array( __CLASS__, 'ajax' ) );
-	}
-
 	/**
 	 * Etkin kaynaklar: anahtar => [ ad, sınıf ].
 	 */

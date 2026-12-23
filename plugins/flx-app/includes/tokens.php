@@ -3,6 +3,8 @@
  * Belirteçler: erişim (flxat_), yenileme (flxar_) ve kişisel API anahtarı (flxak_).
  * Veritabanında yalnız sha256 özeti ve son 4 karakter (hint) durur.
  * REST isteklerinde `Authorization: Bearer <belirteç>` (ya da `X-FluxWP-Token`) kullanıcıyı belirler.
+ *
+ * @flx-lazy delete_user, after_password_reset, rest_authentication_errors, graphql_response_status_code, graphql_authentication_errors
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -20,7 +22,7 @@ const FLXAPP_PREFIX = array(
  * @param array  $a    user_id, client_id, app_id, grant_id, name, scope, ttl (sn; 0 = süresiz)
  * @return string
  */
-function flxapp_issue( $kind, array $a ) {
+function flxapp_issue__lazy( $kind, array $a ) {
 	global $wpdb;
 	$token = flxapp_random( FLXAPP_PREFIX[ $kind ] );
 	$now   = time();
@@ -45,7 +47,7 @@ function flxapp_issue( $kind, array $a ) {
 }
 
 /** Belirteç kaydını bulur (iptal/süre kontrolü yapmadan). */
-function flxapp_find( $token ) {
+function flxapp_find__lazy( $token ) {
 	global $wpdb;
 	if ( ! is_string( $token ) || strlen( $token ) < 20 || strlen( $token ) > 200 ) {
 		return null;
@@ -54,17 +56,17 @@ function flxapp_find( $token ) {
 	return $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$t} WHERE hash = %s", flxapp_hash( $token ) ), ARRAY_A ); // phpcs:ignore WordPress.DB
 }
 
-function flxapp_is_live( $row ) {
+function flxapp_is_live__lazy( $row ) {
 	return $row && ! (int) $row['revoked'] && ( ! (int) $row['expires'] || (int) $row['expires'] > time() );
 }
 
-function flxapp_revoke_id( $id ) {
+function flxapp_revoke_id__lazy( $id ) {
 	global $wpdb;
 	$wpdb->update( flxapp_table(), array( 'revoked' => 1 ), array( 'id' => (int) $id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
 }
 
 /** Bir oturumun (grant) tüm erişim ve yenileme belirteçlerini iptal eder. */
-function flxapp_revoke_grant( $grant_id ) {
+function flxapp_revoke_grant__lazy( $grant_id ) {
 	global $wpdb;
 	if ( '' === (string) $grant_id ) {
 		return;
@@ -75,7 +77,7 @@ function flxapp_revoke_grant( $grant_id ) {
 }
 
 /** Kullanıcı silinince ya da parolası değişince tüm belirteçleri iptal. */
-function flxapp_revoke_user( $user_id ) {
+function flxapp_revoke_user__lazy( $user_id ) {
 	global $wpdb;
 	$wpdb->update( flxapp_table(), array( 'revoked' => 1 ), array( 'user_id' => (int) $user_id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
 	do_action( 'flxapp_user_revoked', (int) $user_id );
@@ -89,7 +91,7 @@ add_action(
 );
 
 /** Süresi geçmiş/iptal kayıtları ara sıra temizler (cron'a güvenmeden, istek başına küçük olasılıkla). */
-function flxapp_gc() {
+function flxapp_gc__lazy() {
 	global $wpdb;
 	$t   = flxapp_table();
 	$old = time() - 30 * DAY_IN_SECONDS;
@@ -97,7 +99,7 @@ function flxapp_gc() {
 }
 
 /** İstekteki belirteç (Bearer ya da X-FluxWP-Token). Yalnız bizim öneklerimiz. */
-function flxapp_request_token() {
+function flxapp_request_token__lazy() {
 	$auth = (string) wp_unslash( $_SERVER['HTTP_AUTHORIZATION'] ?? $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ?? '' ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 	if ( '' === $auth && function_exists( 'getallheaders' ) ) {
 		foreach ( (array) getallheaders() as $k => $v ) {
@@ -113,75 +115,17 @@ function flxapp_request_token() {
 	return '';
 }
 
-function flxapp_is_rest_request() {
-	$uri = (string) wp_unslash( $_SERVER['REQUEST_URI'] ?? '' ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
-	return false !== strpos( $uri, '/' . rest_get_url_prefix() . '/' ) || isset( $_GET['rest_route'] ) || flxapp_is_graphql_request(); // phpcs:ignore WordPress.Security.NonceVerification
-}
-
-/**
- * GraphQL isteği (Flux GraphQL, `/graphql`). Belirteç ve `X-Flux-Locale` GraphQL'de de REST'teki gibi çalışır:
- * uygulama aynı başlıklarla hem REST hem GraphQL'e gider.
- */
-function flxapp_is_graphql_request() {
-	return function_exists( 'is_graphql_http_request' ) && is_graphql_http_request();
-}
-
 /**
  * Bu istekte kullanılan belirteç kaydı (yoksa null). REST yanıtları ve /me için.
  */
 /** @return array<string, mixed>|null */
-function flxapp_current_token( $set = null ) {
+function flxapp_current_token__lazy( $set = null ) {
 	static $row = null;
 	if ( null !== $set ) {
 		$row = $set;
 	}
 	return $row;
 }
-
-/*
- * Belirteç gelmişse kullanıcıyı yalnız belirteç belirler. İstek aynı zamanda oturum çerezi taşısa da
- * (uygulamanın web görünümü çerez bırakabilir) çerezdeki kullanıcı yok sayılır: geçerli belirteç kendi
- * kullanıcısını açar, geçersiz ya da süresi dolmuş belirteç çerezle kurtarılmaz (0 döner, aşağıda 401).
- * Başka öneklerdeki Bearer (başka eklentilerin JWT'si vb.) bize gelmez, dokunulmaz.
- */
-add_filter(
-	'determine_current_user',
-	function ( $user_id ) {
-		if ( ! flxapp_is_rest_request() ) {
-			return $user_id;
-		}
-		$token = flxapp_request_token();
-		if ( '' === $token ) {
-			return $user_id;
-		}
-		$row = flxapp_find( $token );
-		if ( ! flxapp_is_live( $row ) || 'refresh' === $row['kind'] ) {
-			return 0;
-		}
-		$user = get_userdata( (int) $row['user_id'] );
-		if ( ! $user ) {
-			return 0;
-		}
-		// GraphQL reaches everything REST does: like the `flx` REST routes it needs the `flx` scope (an `mcp` only token does not).
-		if ( flxapp_is_graphql_request() ) {
-			$have = flxapp_token_scopes( $row );
-			if ( null !== $have && ! in_array( 'flx', $have, true ) ) {
-				$GLOBALS['flxapp_graphql_scope_denied'] = true;
-				return 0;
-			}
-		}
-		flxapp_current_token( $row );
-		if ( time() - (int) $row['last_used'] > 300 ) {
-			global $wpdb;
-			$wpdb->update( flxapp_table(), array( 'last_used' => time(), 'last_ip' => flxapp_ip() ), array( 'id' => (int) $row['id'] ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
-			if ( 1 === wp_rand( 1, 50 ) ) {
-				flxapp_gc();
-			}
-		}
-		return (int) $user->ID;
-	},
-	20
-);
 
 /*
  * Belirteçle gelen REST isteği çerez nonce'u istemez. Çerez de geçerliyse WordPress (rest_cookie_check_errors,

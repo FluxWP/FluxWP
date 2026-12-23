@@ -7,6 +7,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/skills.php';
+
 flx_gql_type(
 	'FlxAiSkill',
 	array(

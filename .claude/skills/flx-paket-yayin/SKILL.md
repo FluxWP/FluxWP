@@ -21,8 +21,10 @@ Akış: kod → sürüm artır → CHANGELOG → yerel test (`bin/test-update.sh
 1. Ana dosyadaki `Version:` başlığını artır (eklenti: `plugins/<slug>/<slug>.php`; tema: `style.css`).
 2. Koddaki sürüm sabitini de aynı yap (`FLXB_VERSION`, `FLX_VERSION` …). Farklı olursa cache-busting ve migration şaşar.
 3. `CHANGELOG.md`'ye en üste `## x.y.z` bölümü: kullanıcının göreceği değişiklikler, Türkçe, kısa maddeler. Bu bölüm release notu olur.
-4. Semver: hata düzeltme patch, yeni özellik minor, uyumsuz API değişikliği major. `-` içeren sürüm (`1.3.0-beta.1`) pre-release,
-   yalnız `beta` kanalındaki siteler görür. Sürüm asla geri gitmez (CI hata verir).
+4. Bütün paketler 3.0.0'dan devam eder. Düzeltme `3.0.1`, yeni özellik `3.1.0`. **Ana sürümü (`4.0.0`) yalnız Ahmet açıkça isterse artır**;
+   uyumsuz bir değişiklik gerekiyorsa sor. `-` içeren sürüm (`1.3.0-beta.1`) pre-release,
+   yalnız `beta` kanalındaki siteler görür. Sürüm asla geri gitmez (CI hata verir; siteler küçük numarayı güncelleme saymaz).
+5. GitHub'da paket başına son 5 release kalır (`bin/prune-releases.py`, yayından sonra kendisi çalışır). Etiketleri silme: eski sürüm etiketten yeniden üretilir.
 
 ## 3. Yerel test: `bin/test-update.sh`
 

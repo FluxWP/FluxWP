@@ -46,14 +46,6 @@ class FXB_Ajax_Advanced_Form {
 	}
 
 	/**
-	 * Class Constructor.
-	 */
-	public function __construct() {
-		add_action( 'wp_ajax_fxb_process_advanced_form_submit', array( $this, 'process_ajax' ) );
-		add_action( 'wp_ajax_nopriv_fxb_process_advanced_form_submit', array( $this, 'process_ajax' ) );
-	}
-
-	/**
 	 * Process the form submit.
 	 */
 	public function process_ajax() {
@@ -933,5 +925,3 @@ Header set X-Robots-Tag "noindex"
 		return false === $namespace || 'http://www.w3.org/2000/svg' === $namespace;
 	}
 }
-
-FXB_Ajax_Advanced_Form::get_instance();

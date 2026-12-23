@@ -7,21 +7,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-require_once FLXCRM_DIR . 'includes/admin/page-contact.php';
-require_once FLXCRM_DIR . 'includes/admin/flux-ui.php';
-
 final class FLXCRM_Admin {
-
-	public static function init() {
-		add_action( 'admin_menu', array( __CLASS__, 'menu' ), 55 );
-		add_filter( 'flx_event_fields', array( 'FLXCRM_Gathering_Service', 'field_labels' ), 5 ); // core field labels (the shared module has no text domain)
-		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'assets' ) );
-		foreach ( array( 'contact_save', 'contact_delete', 'event_add', 'event_delete', 'tag_add', 'tag_remove' ) as $a ) {
-			add_action( 'admin_post_flxcrm_' . $a, array( __CLASS__, 'post_' . $a ) );
-		}
-		add_action( 'wp_ajax_flxcrm_score', array( __CLASS__, 'ajax_score' ) );
-		add_action( 'wp_ajax_flxcrm_timeline', array( __CLASS__, 'ajax_timeline' ) );
-	}
 
 	public static function menu_icon() {
 		$svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#a7aaad" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 2v2"/><path d="M7 22v-2a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v2"/><path d="M8 2v2"/><circle cx="12" cy="11" r="3"/><rect x="3" y="4" width="18" height="18" rx="2"/></svg>';

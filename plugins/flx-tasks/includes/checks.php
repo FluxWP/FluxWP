@@ -3,6 +3,7 @@
  * Sistem kontrolü: FluxWP eklenti/tema ortak sözleşmesi (filter `flx_system_checks`).
  * Her kontrol ucuzdur, dış HTTP isteği yapmaz.
  *
+ * @flx-lazy flx_system_checks
  * @package FLX_Gorev
  */
 
@@ -15,7 +16,7 @@ function flxg_system_checks_filter( $checks ) {
 }
 
 /** @return array[] {id, source, group, label, status ok|warning|error|info, message, action_url?, action_label?} */
-function flxg_system_checks() {
+function flxg_system_checks__lazy() {
 	global $wpdb;
 	$src      = 'Flux Tasks';
 	$settings = admin_url( 'admin.php?page=flx-tasks-ayarlar' );

@@ -6,13 +6,21 @@
  * seçtiği için işleyicide değişiklik gerekmez (çalışan gönderim bozulmaz). O an gönderilmekte olan tek
  * satır biter, sonrakiler bekler. Devam ettirince kaldığı yerden sürer.
  *
+ * @flx-lazy flxi_campaign_features
+ * @flx-lazy-order 28
  * @package flx-mail
  */
 
 defined( 'ABSPATH' ) || exit;
 
+require_once __DIR__ . '/campaign-engagement.php';
+require_once __DIR__ . '/campaigns.php';
+require_once __DIR__ . '/limits.php';
+require_once __DIR__ . '/queue-status.php';
+require_once __DIR__ . '/wa-guard.php';
+
 /** Kampanyayı duraklatır (WhatsApp, e-posta, SMS). @return bool */
-function flxi_pause_campaign( $id ) {
+function flxi_pause_campaign__lazy( $id ) {
 	global $wpdb;
 	$c = flxi_get_campaign( $id );
 	if ( ! $c || ! empty( $c['data']['stopped'] ) || in_array( $c['status'], array( 'done', 'cancelled' ), true ) ) {
@@ -30,7 +38,7 @@ function flxi_pause_campaign( $id ) {
 }
 
 /** Duraklatılan kampanyayı kaldığı yerden sürdürür. @return bool */
-function flxi_resume_campaign( $id ) {
+function flxi_resume_campaign__lazy( $id ) {
 	global $wpdb;
 	$c = flxi_get_campaign( $id );
 	if ( ! $c || ! empty( $c['data']['stopped'] ) ) {
@@ -61,7 +69,7 @@ function flxi_campaign_left( $id ) {
  * bağlantıda sırada önde bekleyen gönderimler, e-postada tur başına gönderim ve posta kutusu günlük kotası
  * hesaba katılır. Tahmindir; sağlayıcı yavaşlığı ve yeniden denemeler süreyi uzatabilir.
  */
-function flxi_campaign_eta( $id ) {
+function flxi_campaign_eta__lazy( $id ) {
 	$c = flxi_get_campaign( $id );
 	if ( ! $c || ! empty( $c['data']['stopped'] ) || ! empty( $c['data']['paused'] ) ) {
 		return null;
@@ -205,7 +213,7 @@ function flxi_wa_guard_simulate( array $conn, $n, $t ) {
  * @return array|null id, name, channel, status (queued|running|paused|done|cancelled|reporting|review), total, sent, failed,
  *                    skipped, left, paused, eta (Unix|null), wait_until, wait_reason
  */
-function flxi_campaign_progress( $id ) {
+function flxi_campaign_progress__lazy( $id ) {
 	$c = flxi_get_campaign( $id );
 	if ( ! $c ) {
 		return null;
@@ -236,7 +244,7 @@ function flxi_campaign_progress( $id ) {
  * @return array rows [ id, name, recipient, status, label, error, sent_at, scheduled_at, delivered, read, replied, optout,
  *               delivered_at, read_at, replied_at ] (tarihler GMT; bilinmeyen null), total
  */
-function flxi_campaign_recipients( $id, array $args = array() ) {
+function flxi_campaign_recipients__lazy( $id, array $args = array() ) {
 	global $wpdb;
 	$t    = flxi_table( 'queue' );
 	$per  = min( 200, max( 1, (int) ( $args['per_page'] ?? 50 ) ) );

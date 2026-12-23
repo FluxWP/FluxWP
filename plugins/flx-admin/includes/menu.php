@@ -6,6 +6,9 @@
  * Seçenek `flxa_menus` = { roles: { <rol | _default>: { entries: [...], bottom: [slug ×4] } } }
  *   entries: { t: 'g', id, label } | { t: 'i', slug, label?, hidden?, sub_hidden?: [slug], pf_off?: [platform] }
  *   pf_off: öğenin gösterilmeyeceği platformlar (web / mobile / desktop; filtre `flxa_menu_platforms`).
+ *
+ * @flx-lazy admin_menu, custom_menu_order, menu_order, wp_ajax_flxa_menu_user
+ * @flx-lazy-order 3
  */
 defined( 'ABSPATH' ) || exit;
 
@@ -13,7 +16,7 @@ add_action( 'admin_menu', 'flxa_menu_apply', PHP_INT_MAX - 5 );
 add_filter( 'custom_menu_order', 'flxa_menu_custom_order', PHP_INT_MAX );
 add_filter( 'menu_order', 'flxa_menu_order', PHP_INT_MAX );
 
-function flxa_menu_state( $key = null, $value = null ) {
+function flxa_menu_state__lazy( $key = null, $value = null ) {
 	static $state = array(
 		'order'  => array(),
 		'groups' => array(),
@@ -34,7 +37,7 @@ function flxa_is_separator( $item ) {
  * Varsayılan gruplar (kayıtlı düzen yoksa): [ id => [ ad, [ menü slug'ları ], kapalı mı ] ].
  * Sık kullanılanlar ayrıca üstte kutucuk olarak sabitlenir (flxa_default_pins). Filtre `flxa_default_groups`.
  */
-function flxa_default_groups() {
+function flxa_default_groups__lazy() {
 	return (array) apply_filters(
 		'flxa_default_groups',
 		array(
@@ -68,7 +71,7 @@ function flxa_default_pins() {
  * @param int $user_id User (0 = current).
  * @return list<string>
  */
-function flxa_user_pins( $user_id = 0 ) {
+function flxa_user_pins__lazy( $user_id = 0 ) {
 	$user_id = $user_id ? $user_id : get_current_user_id();
 	if ( $user_id && ! metadata_exists( 'user', $user_id, 'flxa_pins' ) ) {
 		return flxa_default_pins();
@@ -82,7 +85,7 @@ function flxa_user_pins( $user_id = 0 ) {
  * @param list<string> $slugs Menu links in order.
  * @return list<array<string, mixed>>
  */
-function flxa_default_entries( array $slugs ) {
+function flxa_default_entries__lazy( array $slugs ) {
 	$groups = flxa_default_groups();
 	$bucket = array();
 	foreach ( $groups as $gid => $g ) {
@@ -135,7 +138,7 @@ function flxa_menu_platforms() {
 }
 
 /** Kullanıcının rol düzeninde platforma göre gizlenen öğeler: [ menü slug'ı => [ platform, … ] ]. */
-function flxa_menu_platform_off( $user = null ) {
+function flxa_menu_platform_off__lazy( $user = null ) {
 	$out = array();
 	foreach ( (array) ( flxa_menu_config_for_user( $user )['entries'] ?? array() ) as $e ) {
 		if ( is_array( $e ) && ! empty( $e['slug'] ) && ! empty( $e['pf_off'] ) ) {
@@ -148,13 +151,13 @@ function flxa_menu_platform_off( $user = null ) {
 /**
  * @return array<string, mixed>
  */
-function flxa_menus_option() {
+function flxa_menus_option__lazy() {
 	$o = get_option( 'flxa_menus', array() );
 	return is_array( $o ) ? $o : array();
 }
 
 /** Kullanıcının rolüne ait düzen (ilk eşleşen rol, sonra "_default"). Boş dizi = varsayılan düzen. */
-function flxa_menu_config_for_user( $user = null ) {
+function flxa_menu_config_for_user__lazy( $user = null ) {
 	$user = $user ? $user : wp_get_current_user();
 	$all  = flxa_menus_option();
 	$keys = array_merge( (array) ( $user->roles ?? array() ), array( '_default' ) );
@@ -211,7 +214,7 @@ function flxa_catalog_snapshot() {
 /**
  * @return list<array{slug: string, label: string, cap: string, icon: string, url: string, sub: list<array{slug: string, label: string, cap: string}>}>
  */
-function flxa_menu_catalog() {
+function flxa_menu_catalog__lazy() {
 	$c = get_option( 'flxa_menu_catalog', array() );
 	return is_array( $c ) && ! empty( $c['items'] ) ? $c['items'] : array();
 }
@@ -223,7 +226,7 @@ function flxa_menu_catalog() {
  * @param int    $user_id User (0 = current).
  * @return list<string>
  */
-function flxa_user_list( $key, $user_id = 0 ) {
+function flxa_user_list__lazy( $key, $user_id = 0 ) {
 	$user_id = $user_id ? $user_id : get_current_user_id();
 	$v       = $user_id ? get_user_meta( $user_id, $key, true ) : array();
 	return is_array( $v ) ? array_values( array_unique( array_filter( array_map( 'strval', $v ) ) ) ) : array();
@@ -715,7 +718,7 @@ function flxa_css_string( $s ) {
 }
 
 /** Grup başlıkları ve çizgi simgeler için satır içi CSS. */
-function flxa_menu_inline_css() {
+function flxa_menu_inline_css__lazy() {
 	$css = '';
 	foreach ( (array) flxa_menu_state( 'groups' ) as $id => $g ) {
 		$css .= '#' . $id . ' .separator::after{content:' . flxa_css_string( $g['label'] ) . '}';
@@ -736,7 +739,7 @@ function flxa_menu_inline_css() {
  * Mobil alt bar öğeleri (en fazla 4; "Daha" ayrıca eklenir).
  * Rol düzenindeki `bottom` listesi, yoksa uygun ilk dört varsayılan.
  */
-function flxa_bottom_items() {
+function flxa_bottom_items__lazy() {
 	$all = (array) flxa_menu_state( 'all' );
 	$cfg = flxa_menu_config_for_user();
 	$defaults = flxa_default_bottom();
@@ -795,12 +798,12 @@ function flxa_bottom_items() {
  *
  * @return list<string>
  */
-function flxa_default_bottom() {
+function flxa_default_bottom__lazy() {
 	return array( 'index.php', 'flx-chat', 'flx-tasks', 'flxb-dashboard', 'flxs', 'edit.php?post_type=page', 'upload.php', 'profile.php' );
 }
 
 /** Şu anki ekran bu menü öğesine mi ait. */
-function flxa_is_current_slug( $slug ) {
+function flxa_is_current_slug__lazy( $slug ) {
 	global $parent_file, $plugin_page, $pagenow;
 	if ( $plugin_page && $plugin_page === $slug ) {
 		return true;

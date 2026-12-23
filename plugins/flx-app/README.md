@@ -10,7 +10,7 @@
 Flux App lets the FluxWP desktop and mobile app (and MCP clients such as Claude) sign in to the site with "Log in": OAuth 2.0 with PKCE, personal API keys, and one-time codes for donors. It also tells the app what to show: a role-based menu, native screens registered by the other FluxWP plugins, counters and shortcuts, all managed from one Application page.
 
 [![Download flx-app.zip](https://img.shields.io/badge/Download-flx--app.zip-2ea44f?style=for-the-badge&logo=wordpress&logoColor=white)](https://updater.fluxwp.com/v1/download/flx-app/latest.zip)<br>
-[All versions](https://github.com/FluxWP/FluxWP/releases?q=flx-app-v0&expanded=true)
+[All versions](https://github.com/FluxWP/FluxWP/releases?q=flx-app-v3&expanded=true)
 
 [![WordPress 6.5+](https://img.shields.io/badge/WordPress-6.5%2B-21759b?logo=wordpress&logoColor=white)](https://wordpress.org)
 [![PHP 8.1+](https://img.shields.io/badge/PHP-8.1%2B-777bb4?logo=php&logoColor=white)](https://www.php.net)
@@ -75,7 +75,7 @@ Requirements: WordPress 6.5+, PHP 8.1+. The FluxWP desktop/mobile app or an MCP 
 
 **From a zip**
 
-1. Download [flx-app.zip](https://updater.fluxwp.com/v1/download/flx-app/latest.zip) (always the newest version; older ones are under [All versions](https://github.com/FluxWP/FluxWP/releases?q=flx-app-v0&expanded=true)).
+1. Download [flx-app.zip](https://updater.fluxwp.com/v1/download/flx-app/latest.zip) (always the newest version; older ones are under [All versions](https://github.com/FluxWP/FluxWP/releases?q=flx-app-v3&expanded=true)).
 2. **Plugins › Add New › Upload Plugin**, choose the zip, then **Activate**.
 
 **With FluxWP Panel** (recommended on our sites)

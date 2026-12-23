@@ -1,9 +1,12 @@
 <?php
+/**
+ * @flx-lazy
+ */
 defined( 'ABSPATH' ) || exit;
 
 /* ---------- Sohbetler ---------- */
 
-function flxc_get_chat( $id ) {
+function flxc_get_chat__lazy( $id ) {
 	global $wpdb;
 	return $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . flxc_table( 'chats' ) . ' WHERE id = %d', $id ), ARRAY_A );
 }
@@ -12,7 +15,7 @@ function flxc_get_chat( $id ) {
  * Chat of this account + id. 1.88.0: an individual chat is shared by every account (same number, one chat), so when this
  * account has none the same person's chat on another account is returned (flxc_unify_on).
  */
-function flxc_find_chat( $conn, $jid ) {
+function flxc_find_chat__lazy( $conn, $jid ) {
 	global $wpdb;
 	$row = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . flxc_table( 'chats' ) . ' WHERE conn = %s AND jid = %s', $conn, $jid ), ARRAY_A );
 	if ( ! $row && function_exists( 'flxc_unify_applies' ) && flxc_unify_applies( $conn, $jid ) ) {
@@ -32,7 +35,7 @@ function flxc_find_chat_by_alias( $conn, $jid ) {
 }
 
 /** Sohbetin Evolution'daki tüm kimlikleri (telefon jid'i + @lid). */
-function flxc_chat_jids( $chat ) {
+function flxc_chat_jids__lazy( $chat ) {
 	$meta = flxc_decode( $chat['meta'] );
 	$out  = array( (string) $chat['jid'] );
 	foreach ( (array) ( $meta['jids'] ?? array() ) as $j ) {
@@ -41,7 +44,7 @@ function flxc_chat_jids( $chat ) {
 	return array_values( array_unique( array_filter( $out ) ) );
 }
 
-function flxc_remember_alias( $chat, $jid ) {
+function flxc_remember_alias__lazy( $chat, $jid ) {
 	$jid = (string) $jid;
 	if ( '' === $jid || $jid === $chat['jid'] || false === strpos( $jid, '@' ) ) {
 		return;
@@ -57,7 +60,7 @@ function flxc_remember_alias( $chat, $jid ) {
 	flxc_update_chat( (int) $chat['id'], array( 'meta' => flxc_json( $meta ) ) );
 }
 
-function flxc_find_chat_by_phone( $conn, $phone ) {
+function flxc_find_chat_by_phone__lazy( $conn, $phone ) {
 	global $wpdb;
 	$row = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . flxc_table( 'chats' ) . ' WHERE conn = %s AND phone = %s ORDER BY id LIMIT 1', $conn, $phone ), ARRAY_A );
 	if ( ! $row && '' !== (string) $phone && function_exists( 'flxc_unify_applies' ) && flxc_unify_applies( $conn, $phone . '@s.whatsapp.net' ) ) {
@@ -136,7 +139,7 @@ function flxc_mem_migrate( array $from_chat, array $to_chat ) {
  * @param int $user_id   İşlemi yapan kullanıcı (0: sistem).
  * @return array<string,mixed>|WP_Error birleşen sohbet satırı
  */
-function flxc_merge_chats( $source_id, $target_id, $user_id = 0 ) {
+function flxc_merge_chats__lazy( $source_id, $target_id, $user_id = 0 ) {
 	global $wpdb;
 	$source_id = (int) $source_id;
 	$target_id = (int) $target_id;
@@ -463,7 +466,7 @@ function flxc_link_chat_phone( array $chat, $raw_phone, $user_id = 0 ) {
  *
  * @return array|null sohbet
  */
-function flxc_lid_chat_learn_phone( $conn, $lid_jid, $phone ) {
+function flxc_lid_chat_learn_phone__lazy( $conn, $lid_jid, $phone ) {
 	if ( '' === $phone ) {
 		return null;
 	}
@@ -476,7 +479,7 @@ function flxc_lid_chat_learn_phone( $conn, $lid_jid, $phone ) {
 }
 
 /** Sohbeti bulur ya da oluşturur. @return array chat satırı */
-function flxc_ensure_chat( $conn, $jid, $data = array() ) {
+function flxc_ensure_chat__lazy( $conn, $jid, $data = array() ) {
 	global $wpdb;
 	$chat = flxc_find_chat( $conn, $jid );
 	if ( ! $chat && '@lid' === substr( $jid, -4 ) ) {
@@ -571,7 +574,7 @@ function flxc_ensure_chat( $conn, $jid, $data = array() ) {
  * Bilinen kişi adı (1.43.0): ortak FluxWP kişi tablosundan (Flux CRM, Certificates, Donate, Commerce aynı kayıt).
  * Ortak tablo yoksa (eski paketler) eski sıra: Certificates kişisi, CRM kişisi, Donate bağışçısı. Filtre: flxc_contact_name.
  */
-function flxc_lookup_contact_name( $phone ) {
+function flxc_lookup_contact_name__lazy( $phone ) {
 	global $wpdb;
 	$phone = preg_replace( '/\D+/', '', (string) $phone );
 	$name  = '';
@@ -603,7 +606,7 @@ function flxc_lookup_contact_name( $phone ) {
  * @param array $by 1.41.0: who makes the change (source staff|ai|system|contact, user_id, note) for the
  *                  contact change log. Default: the logged-in user, otherwise the system.
  */
-function flxc_update_chat( $id, array $fields, array $by = array() ) {
+function flxc_update_chat__lazy( $id, array $fields, array $by = array() ) {
 	global $wpdb;
 	$before = null;
 	if ( function_exists( 'flxc_clog_diff' ) && array_intersect( array_keys( $fields ), flxc_clog_fields() ) ) {
@@ -617,7 +620,7 @@ function flxc_update_chat( $id, array $fields, array $by = array() ) {
 	}
 }
 
-function flxc_chat_title( $chat ) {
+function flxc_chat_title__lazy( $chat ) {
 	if ( '' !== (string) $chat['name'] ) {
 		return $chat['name'];
 	}
@@ -628,7 +631,7 @@ function flxc_chat_title( $chat ) {
 }
 
 /** Temsilci bu sohbeti görebilir mi? ("Temsilciler yalnız kendi sohbetlerini görsün" ayarı) */
-function flxc_user_can_see_chat( $chat, $user_id = 0 ) {
+function flxc_user_can_see_chat__lazy( $chat, $user_id = 0 ) {
 	if ( ! $chat ) {
 		return false;
 	}
@@ -663,7 +666,7 @@ function flxc_chat_scope_sql() {
  * Sohbet listesi.
  * @param array $args filter (all|unread|mine|unassigned|closed), q, label, since (rev), limit, offset, conn
  */
-function flxc_query_chats( $args = array() ) {
+function flxc_query_chats__lazy( $args = array() ) {
 	global $wpdb;
 	$args  = wp_parse_args( $args, array( 'filter' => 'all', 'q' => '', 'label' => '', 'since' => 0, 'limit' => 60, 'offset' => 0, 'conn' => '', 'channel' => '', 'count' => false ) );
 	$t     = flxc_table( 'chats' );
@@ -753,7 +756,7 @@ function flxc_query_chats( $args = array() ) {
 	return $wpdb->get_results( $wpdb->prepare( $sql, $prm ), ARRAY_A );
 }
 
-function flxc_unread_total() {
+function flxc_unread_total__lazy() {
 	global $wpdb;
 	$t   = flxc_table( 'chats' );
 	$sql = "SELECT COALESCE(SUM(unread),0) FROM $t WHERE status <> 'closed'";
@@ -790,7 +793,7 @@ function flxc_chats_for_js( array $rows ) {
 	return $out;
 }
 
-function flxc_chat_for_js( $r, $last = null ) {
+function flxc_chat_for_js__lazy( $r, $last = null ) {
 	$meta = flxc_decode( $r['meta'] ?? '' );
 	$typing = get_transient( 'flxc_typing_' . $r['id'] );
 	$bot    = function_exists( 'flxc_bot_chat_status' ) ? flxc_bot_chat_status( $r ) : '';
@@ -838,12 +841,12 @@ function flxc_chat_for_js( $r, $last = null ) {
 
 /* ---------- Mesajlar ---------- */
 
-function flxc_get_message( $id ) {
+function flxc_get_message__lazy( $id ) {
 	global $wpdb;
 	return $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . flxc_table( 'messages' ) . ' WHERE id = %d', $id ), ARRAY_A );
 }
 
-function flxc_find_message_by_wa( $conn, $wa_id ) {
+function flxc_find_message_by_wa__lazy( $conn, $wa_id ) {
 	global $wpdb;
 	if ( '' === (string) $wa_id ) {
 		return null;
@@ -855,7 +858,7 @@ function flxc_find_message_by_wa( $conn, $wa_id ) {
  * Mesaj ekler, sohbetin son mesajını ve okunmamış sayısını günceller.
  * @return int mesaj id
  */
-function flxc_insert_message( array $m, $chat = null ) {
+function flxc_insert_message__lazy( array $m, $chat = null ) {
 	global $wpdb;
 	$m = wp_parse_args(
 		$m,
@@ -926,7 +929,7 @@ function flxc_insert_message( array $m, $chat = null ) {
 	return $id;
 }
 
-function flxc_update_message( $id, array $fields ) {
+function flxc_update_message__lazy( $id, array $fields ) {
 	global $wpdb;
 	if ( isset( $fields['meta'] ) && is_array( $fields['meta'] ) ) {
 		$fields['meta'] = flxc_json( (object) $fields['meta'] );
@@ -953,7 +956,7 @@ function flxc_update_message( $id, array $fields ) {
  * 1.45.0: mesaj metnini düzenlenmiş olarak günceller (panelden ya da WhatsApp'tan gelen düzenleme).
  * İlk metin meta orig_body'de kalır; düzenleyen panel kullanıcısıysa edited_by yazılır.
  */
-function flxc_apply_edit( $m, $body, $user_id = 0 ) {
+function flxc_apply_edit__lazy( $m, $body, $user_id = 0 ) {
 	$meta = flxc_decode( $m['meta'] );
 	if ( ! isset( $meta['orig_body'] ) ) {
 		$meta['orig_body'] = (string) $m['body'];
@@ -966,7 +969,7 @@ function flxc_apply_edit( $m, $body, $user_id = 0 ) {
 	flxc_update_message( $m['id'], array( 'body' => (string) $body, 'meta' => $meta ) );
 }
 
-function flxc_soft_delete_message( $m, $scope, $user_id = 0 ) {
+function flxc_soft_delete_message__lazy( $m, $scope, $user_id = 0 ) {
 	if ( ! is_array( $m ) ) {
 		$m = flxc_get_message( (int) $m );
 	}
@@ -993,7 +996,7 @@ function flxc_revoke_limit_hours() {
 }
 
 /** Bu bağlantıda karşı taraftan silme destekleniyor mu (yalnız Evolution hattı; Cloud API ve site sohbeti desteklemez). */
-function flxc_conn_can_revoke( $conn_id ) {
+function flxc_conn_can_revoke__lazy( $conn_id ) {
 	static $cache = array();
 	$conn_id = (string) $conn_id;
 	if ( ! isset( $cache[ $conn_id ] ) ) {
@@ -1037,12 +1040,12 @@ function flxc_edit_until( $m ) {
 }
 
 /** Durum yalnız ileri gider: pending < sent < delivered < read < played. */
-function flxc_status_rank( $s ) {
+function flxc_status_rank__lazy( $s ) {
 	$r = array( 'failed' => -1, '' => 0, 'pending' => 1, 'sent' => 2, 'delivered' => 3, 'read' => 4, 'played' => 5 );
 	return $r[ $s ] ?? 0;
 }
 
-function flxc_chat_messages( $chat_id, $before_id = 0, $limit = 40 ) {
+function flxc_chat_messages__lazy( $chat_id, $before_id = 0, $limit = 40 ) {
 	global $wpdb;
 	$t = flxc_table( 'messages' );
 	if ( $before_id ) {
@@ -1057,7 +1060,7 @@ function flxc_chat_messages( $chat_id, $before_id = 0, $limit = 40 ) {
 /**
  * Yapay zekâya verilecek geçmiş: son $hours saatteki tüm mesajlar (iki taraf), en az $min, en çok $max mesaj.
  */
-function flxc_recent_messages( $chat_id, $hours = 24, $min = 10, $max = 120 ) {
+function flxc_recent_messages__lazy( $chat_id, $hours = 24, $min = 10, $max = 120 ) {
 	$cut  = ( time() - max( 1, (int) $hours ) * HOUR_IN_SECONDS ) * 1000;
 	$rows = array_reverse( flxc_chat_messages( $chat_id, 0, $max ) );
 	$out  = array();
@@ -1104,7 +1107,7 @@ function flxc_new_incoming_since( $since ) {
 }
 
 /** Listedeki kısa metin. Medyada türün adı. */
-function flxc_preview_text( $m ) {
+function flxc_preview_text__lazy( $m ) {
 	$body = trim( (string) $m['body'] );
 	$labels = array(
 		'image'    => __( 'Photo', 'flx-chat' ),
@@ -1167,7 +1170,7 @@ function flxc_messages_for_js( array $rows ) {
 	return $out;
 }
 
-function flxc_message_for_js( $r, $q = null ) {
+function flxc_message_for_js__lazy( $r, $q = null ) {
 	$meta = flxc_decode( $r['meta'] );
 	// Karşı tarafın sildiği mesaj: içerik bizde saklı, ekip görür ("Silindi" etiketiyle). Yapay zekâ okumaz.
 	$del = 'deleted' === $r['type'] && ! empty( $meta['deleted_type'] ) && 'deleted' !== $meta['deleted_type'];

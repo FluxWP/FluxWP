@@ -2,6 +2,7 @@
 /**
  * Canlı destek saatleri ve devir hedefi.
  *
+ * @flx-lazy
  * @package FLX_Chatbot
  */
 
@@ -12,12 +13,12 @@ defined( 'ABSPATH' ) || exit;
  *
  * @return bool
  */
-function flxcb_flux_chat_active() {
+function flxcb_flux_chat_active__lazy() {
 	return function_exists( 'flxc_insert_message' ) && function_exists( 'flxc_ensure_chat' );
 }
 
 /** Devir nereye: 'flx-chat' | 'inbox' | '' (canlı destek kapalı). */
-function flxcb_handoff_target() {
+function flxcb_handoff_target__lazy() {
 	if ( 'ai' === flxcb_setting( 'mode' ) ) {
 		return '';
 	}
@@ -32,7 +33,7 @@ function flxcb_handoff_target() {
 }
 
 /** Şu an temsilci saati mi. */
-function flxcb_is_online( $ts = null ) {
+function flxcb_is_online__lazy( $ts = null ) {
 	if ( '' === flxcb_handoff_target() ) {
 		return false;
 	}
@@ -63,7 +64,7 @@ function flxcb_is_online( $ts = null ) {
  *
  * @return string
  */
-function flxcb_hours_text() {
+function flxcb_hours_text__lazy() {
 	if ( 'custom' !== flxcb_setting( 'hours_mode' ) ) {
 		return '';
 	}
@@ -107,7 +108,7 @@ function flxcb_day_names( $short = false ) {
 }
 
 /** Ana ekrandaki ekip avatarları: son 30 günde cevap veren temsilciler, yoksa yöneticiler. */
-function flxcb_team() {
+function flxcb_team__lazy() {
 	$cached = get_transient( 'flxcb_team' );
 	if ( is_array( $cached ) ) {
 		return $cached;

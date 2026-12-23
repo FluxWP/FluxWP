@@ -2,27 +2,10 @@
 /**
  * Herkese açık sertifika sayfası: /sertifika/{kod}  ve  /sertifika/{kod}/pdf
  * Temanın header/footer şablon parçalarıyla render edilir; Open Graph etiketleri kişiye özel.
+ *
+ * @flx-lazy
  */
 defined( 'ABSPATH' ) || exit;
-
-add_action( 'init', 'flxs_register_rewrites' );
-add_filter(
-	'query_vars',
-	function ( $v ) {
-		$v[] = 'flxs_kod';
-		$v[] = 'flxs_pdf';
-		$v[] = 'flxs_konum';
-		return $v;
-	}
-);
-
-function flxs_register_rewrites() {
-	$slug = preg_quote( flxs_slug(), '#' );
-	add_rewrite_rule( '^' . $slug . '/([A-Za-z0-9]{6,40})/pdf/?$', 'index.php?flxs_kod=$matches[1]&flxs_pdf=1', 'top' );
-	add_rewrite_rule( '^' . $slug . '/([A-Za-z0-9]{6,40})/?$', 'index.php?flxs_kod=$matches[1]', 'top' );
-	$loc = preg_quote( flxs_location_slug(), '#' );
-	add_rewrite_rule( '^' . $loc . '/([0-9]{1,10}|[0-9]{4}-[0-9]{2}-[0-9]{2})/?$', 'index.php?flxs_konum=$matches[1]', 'top' );
-}
 
 /** Şu an gösterilen sertifika (sayfa isteği boyunca) */
 function flxs_current_certificate( $set = null ) {
@@ -33,9 +16,7 @@ function flxs_current_certificate( $set = null ) {
 	return $cert;
 }
 
-add_action( 'template_redirect', 'flxs_template_redirect', 1 );
-
-function flxs_template_redirect() {
+function flxs_template_redirect__lazy() {
 	if ( '' !== (string) get_query_var( 'flxs_konum' ) ) {
 		flxs_location_redirect( (string) get_query_var( 'flxs_konum' ) );
 		exit;
@@ -101,7 +82,7 @@ function flxs_count_view( $cert ) {
 	$wpdb->query( $wpdb->prepare( 'UPDATE ' . flxs_table( 'certificates' ) . ' SET views = views + 1 WHERE id = %d', $cert['id'] ) );
 }
 
-function flxs_pdf_filename( $cert ) {
+function flxs_pdf_filename__lazy( $cert ) {
 	$name = flxs_certificate_name( $cert );
 	$name = '' !== $name ? $name : 'sertifika';
 	$name = remove_accents( $name . ' ' . $cert['title'] );
@@ -127,7 +108,7 @@ function flxs_serve_pdf( $cert ) {
 	);
 }
 
-function flxs_page_data( $cert ) {
+function flxs_page_data__lazy( $cert ) {
 	$person   = flxs_get_person( $cert['person_id'] );
 	$template = flxs_get_template( $cert['template_id'] );
 	$vars     = flxs_certificate_vars( $cert, $person, $template );
@@ -255,7 +236,7 @@ function flxs_public_files_blocked( $cert ) {
 }
 
 /** Aktif sertifikanın eksik dosyaları: pdf, image, og */
-function flxs_certificate_missing_files( $cert ) {
+function flxs_certificate_missing_files__lazy( $cert ) {
 	if ( 'active' !== $cert['status'] || ! flxs_get_template( $cert['template_id'] ) ) {
 		return array();
 	}
@@ -269,7 +250,7 @@ function flxs_certificate_missing_files( $cert ) {
 }
 
 /** Herkese açık dosya tamamlama için sertifikaya özel imza (sayfa önbelleğinde de geçerli kalır) */
-function flxs_public_file_token( $cert ) {
+function flxs_public_file_token__lazy( $cert ) {
 	return hash_hmac( 'sha256', 'flxs-files|' . $cert['id'] . '|' . $cert['code'], wp_salt( 'auth' ) );
 }
 
@@ -307,7 +288,7 @@ function flxs_renderer_handles() {
 }
 
 /** Çizici scriptlerinin sıralı adresleri (tarayıcıda sonradan yükleme için) */
-function flxs_renderer_scripts() {
+function flxs_renderer_scripts__lazy() {
 	$out = array();
 	foreach ( flxs_renderer_handles() as $h ) {
 		$out[] = add_query_arg( 'ver', $h[1], $h[0] );
@@ -315,7 +296,7 @@ function flxs_renderer_scripts() {
 	return $out;
 }
 
-function flxs_renderer_config() {
+function flxs_renderer_config__lazy() {
 	$fonts    = array();
 	$nosubset = array();
 	foreach ( flxs_fonts() as $id => $f ) {
@@ -341,7 +322,7 @@ function flxs_renderer_config() {
 	);
 }
 
-function flxs_register_renderer() {
+function flxs_register_renderer__lazy() {
 	$deps = array();
 	foreach ( flxs_renderer_handles() as $handle => $h ) {
 		wp_register_script( $handle, $h[0], 'flxs-renderer' === $handle ? $deps : array(), $h[1], true );
@@ -355,9 +336,7 @@ function flxs_register_renderer() {
 
 /* ---------- Sorgulama kısa kodu: [flx_sertifika_sorgula] ---------- */
 
-add_shortcode( 'flx_sertifika_sorgula', 'flxs_lookup_shortcode' );
-
-function flxs_lookup_shortcode() {
+function flxs_lookup_shortcode__lazy() {
 	if ( ! flxs_setting( 'lookup_enabled' ) ) {
 		return '';
 	}

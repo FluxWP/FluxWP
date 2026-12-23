@@ -3,6 +3,7 @@
  * Flux App: the Flux AI screens as native modules (the same React screens as wp-admin, @fluxwp/modules
  * `flxai-admin`, data over GraphQL).
  *
+ * @flx-lazy flxapp_modules
  * @package FLX_AI
  */
 

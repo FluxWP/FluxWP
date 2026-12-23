@@ -1785,3 +1785,12 @@ msgstr "Defer jQuery too"
 
 msgid "jQuery and jQuery Migrate get defer as well. WordPress keeps them blocking when a blocking script depends on them, and Flux Speed keeps them blocking on pages with an inline script that calls jQuery or $ directly."
 msgstr "jQuery and jQuery Migrate get defer as well. WordPress keeps them blocking when a blocking script depends on them, and Flux Speed keeps them blocking on pages with an inline script that calls jQuery or $ directly."
+
+msgid "Full: %1$s MB of %2$s MB is in use."
+msgstr "Full: %1$s MB of %2$s MB is in use."
+
+msgid "Not working well: only %s%% of the PHP files are found ready in memory; it should be above 90%%."
+msgstr "Not working well: only %s%% of the PHP files are found ready in memory; it should be above 90%%."
+
+msgid "OPcache keeps the PHP files of your site ready to run in memory. When there is no room, the server prepares them again on every visit, and the dashboard and all pages get slow. Ask your hosting support to raise the opcache.memory_consumption setting to %d MB or more, and deactivate the plugins you do not use."
+msgstr "OPcache keeps the PHP files of your site ready to run in memory. When there is no room, the server prepares them again on every visit, and the dashboard and all pages get slow. Ask your hosting support to raise the opcache.memory_consumption setting to %d MB or more, and deactivate the plugins you do not use."

@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Flux Files
  * Description:       Modern dosya yöneticisi: site dosyalarına göz at, yükle (sürükle-bırak, büyük dosyalar parça parça), kod editöründe düzenle, ZIP indir/arşivle/aç, izinleri değiştir. Silinenler Çöp kutusu'nda bekler, her kayıtta önceki sürüm saklanır, tüm işlemler Etkinlik'te. Flux AI ve MCP ile dosya listele, oku, ara; yazma ve silme onayla. Uploads içindeki bir klasör [flx_files] kısa koduyla sitede belge kütüphanesi olur.
- * Version:           0.5.0
+ * Version:           3.0.0
  * Requires at least: 6.5
  * Requires PHP:      8.1
  * Requires Plugins:  flx-graphql
@@ -25,24 +25,15 @@ if ( defined( 'FLXFM_VERSION' ) ) {
 	return;
 }
 
-define( 'FLXFM_VERSION', '0.5.0' );
+define( 'FLXFM_VERSION', '3.0.0' );
 define( 'FLXFM_FILE', __FILE__ );
 define( 'FLXFM_DIR', plugin_dir_path( __FILE__ ) );
 define( 'FLXFM_URL', plugin_dir_url( __FILE__ ) );
 
-require_once FLXFM_DIR . 'includes/helpers.php';
-require_once FLXFM_DIR . 'includes/class-flxfm-fs.php';
-require_once FLXFM_DIR . 'includes/store.php';
-require_once FLXFM_DIR . 'includes/services/class-flxfm-dto.php';
-require_once FLXFM_DIR . 'includes/services/class-flxfm-files-service.php';
-require_once FLXFM_DIR . 'includes/rest.php';
-require_once FLXFM_DIR . 'includes/ai.php';
-require_once FLXFM_DIR . 'includes/mcp.php';
-require_once FLXFM_DIR . 'includes/library.php';
-require_once FLXFM_DIR . 'includes/system-checks.php';
+require_once __DIR__ . '/includes/flx-autoload.php'; // Classes and lazy files load when they are first used (tools/lazy).
+require_once FLXFM_DIR . 'includes/boot.php'; // What every request needs.
 require_once FLXFM_DIR . 'includes/app.php';
 if ( is_admin() ) {
-	require_once FLXFM_DIR . 'includes/admin.php';
 }
 
 /*

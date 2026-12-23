@@ -28,13 +28,6 @@ final class FLXB_App {
 	const NS  = 'flxb/v1';
 	const MAX = 500;
 
-	public static function init() {
-		add_filter( 'flxapp_modules', array( __CLASS__, 'modules' ) );
-		add_action( 'flxapp_otp_customer_created', array( __CLASS__, 'customer_created' ), 10, 2 );
-		add_action( 'flxapp_otp_login', array( __CLASS__, 'otp_login' ), 10, 2 );
-		add_action( 'rest_api_init', array( __CLASS__, 'routes' ) );
-	}
-
 	/** Native app screens; staff keep using the donation pages of the admin menu. */
 	public static function modules( $m ) {
 		$m['flxb-donations']    = array(

@@ -1101,5 +1101,8 @@ return array(
   'Cache status' => 'Cache status',
   '%1$s needs the %2$s plugin. It is not installed yet.' => '%1$s needs the %2$s plugin. It is not installed yet.',
   '%1$s needs the %2$s plugin to be active. It is installed but turned off.' => '%1$s needs the %2$s plugin to be active. It is installed but turned off.',
+  'Full: %1$s MB of %2$s MB is in use.' => 'Full: %1$s MB of %2$s MB is in use.',
+  'Not working well: only %s%% of the PHP files are found ready in memory; it should be above 90%%.' => 'Not working well: only %s%% of the PHP files are found ready in memory; it should be above 90%%.',
+  'OPcache keeps the PHP files of your site ready to run in memory. When there is no room, the server prepares them again on every visit, and the dashboard and all pages get slow. Ask your hosting support to raise the opcache.memory_consumption setting to %d MB or more, and deactivate the plugins you do not use.' => 'OPcache keeps the PHP files of your site ready to run in memory. When there is no room, the server prepares them again on every visit, and the dashboard and all pages get slow. Ask your hosting support to raise the opcache.memory_consumption setting to %d MB or more, and deactivate the plugins you do not use.',
  ),
 );

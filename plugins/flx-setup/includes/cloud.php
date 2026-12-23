@@ -32,19 +32,6 @@ final class FLXK_Cloud {
 	const RENEW_EVERY = 3 * DAY_IN_SECONDS;  // Keepalive renews when the last renewal is older.
 	const RETRY_AFTER = 15 * MINUTE_IN_SECONDS; // Between two automatic reconnect tries.
 
-	public static function init(): void {
-		add_action( 'admin_post_flxk_cloud_connect', array( __CLASS__, 'connect' ) );
-		add_action( 'admin_post_flxk_cloud_back', array( __CLASS__, 'back' ) );
-		add_action( 'admin_post_flxk_cloud_refresh', array( __CLASS__, 'refresh_action' ) );
-		add_action( 'admin_post_flxk_cloud_disconnect', array( __CLASS__, 'disconnect' ) );
-		add_action( 'flxu_settings_before', array( __CLASS__, 'card' ) );
-		add_filter( 'flx_system_checks', array( __CLASS__, 'system_checks' ) );
-		add_action( 'rest_api_init', array( __CLASS__, 'rest' ) );
-		add_filter( 'rest_pre_dispatch', array( __CLASS__, 'proof_first' ), 0, 3 );
-		add_action( self::CRON, array( __CLASS__, 'keepalive' ) );
-		add_action( 'init', array( __CLASS__, 'schedule' ) );
-	}
-
 	/** Twice a day: renews the session before it can age and retries a lost one. */
 	public static function schedule(): void {
 		if ( ! wp_next_scheduled( self::CRON ) ) {

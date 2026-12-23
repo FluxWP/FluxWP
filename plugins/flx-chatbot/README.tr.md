@@ -1,7 +1,7 @@
 # Flux AI Chatbot, Live Chat & Customer Support
 
 [![flx-chatbot.zip indir](https://img.shields.io/badge/%C4%B0ndir-flx--chatbot.zip-2ea44f?style=for-the-badge&logo=wordpress&logoColor=white)](https://updater.fluxwp.com/v1/download/flx-chatbot/latest.zip)<br>
-[Tüm sürümler](https://github.com/FluxWP/FluxWP/releases?q=flx-chatbot-v0&expanded=true)
+[Tüm sürümler](https://github.com/FluxWP/FluxWP/releases?q=flx-chatbot-v3&expanded=true)
 
 Siteye yapay zekâ destekli sohbet penceresi. Asistan **Flux AI & MCP** üzerinden sayfalarınızdan, yazılarınızdan,
 WooCommerce ürünlerinizden ve Flux Wiki'den cevap verir; gerekince sohbeti canlı temsilciye devreder. **Flux Chat**

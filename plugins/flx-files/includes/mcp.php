@@ -5,12 +5,15 @@
  * Dış MCP istemcileri varsayılan olarak yalnız okur (Ayarlar › "MCP değişiklik yapabilir").
  * Gizli dosyalar okunmaz; çekirdek ve korumalı dosyalar değiştirilmez; kod dosyaları ayarla açılır; silme çöpe gider.
  *
+ * @flx-lazy flx_mcp_tool_allowed, flx_mcp_tools, flx_mcp_instructions
  * @package FLX_Files
  */
 
 defined( 'ABSPATH' ) || exit;
 
+require_once __DIR__ . '/helpers.php';
 require_once __DIR__ . '/mcp-theme.php';
+require_once __DIR__ . '/store.php';
 
 /** Yazma araçlarının adları. */
 function flxfm_write_tools() {
@@ -18,7 +21,7 @@ function flxfm_write_tools() {
 }
 
 /** Aracı AI/MCP kaynağıyla çalıştırır; hata Exception olur. */
-function flxfm_tool_call( $write, callable $fn ) {
+function flxfm_tool_call__lazy( $write, callable $fn ) {
 	$via = flxfm_is_mcp_request() ? 'mcp' : 'ai';
 	if ( $write && 'mcp' === $via && ! flxfm_opt( 'mcp_write' ) ) {
 		throw new Exception( 'File changes over MCP are turned off. An administrator can allow them in Flux Files › Settings.' );

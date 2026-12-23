@@ -16,25 +16,6 @@ final class FLXCM_Bank {
 
 	const ID = 'flxcm_bank';
 
-	public static function init() {
-		add_action( 'woocommerce_init', array( __CLASS__, 'load_gateway' ) );
-		add_filter( 'woocommerce_payment_gateways', array( __CLASS__, 'register' ) );
-		add_action( 'woocommerce_thankyou_' . self::ID, array( __CLASS__, 'thankyou' ) );
-		add_action( 'woocommerce_view_order', array( __CLASS__, 'view_order' ), 5 );
-		add_action( 'woocommerce_email_before_order_table', array( __CLASS__, 'email' ), 5, 3 );
-		add_action( 'woocommerce_blocks_payment_method_type_registration', array( __CLASS__, 'blocks' ) );
-		add_filter( 'render_block_woocommerce/order-confirmation-status', array( __CLASS__, 'block_confirmation' ) );
-		add_action( 'add_meta_boxes', array( __CLASS__, 'meta_box' ) );
-		add_action( 'admin_post_flxcm_confirm', array( __CLASS__, 'confirm' ) );
-		add_filter( 'woocommerce_order_actions', array( __CLASS__, 'order_action' ), 10, 2 );
-		add_action( 'woocommerce_order_action_flxcm_confirm', array( __CLASS__, 'confirm_action' ) );
-		add_filter( 'manage_woocommerce_page_wc-orders_columns', array( __CLASS__, 'column' ) );
-		add_filter( 'manage_edit-shop_order_columns', array( __CLASS__, 'column' ) );
-		add_action( 'manage_woocommerce_page_wc-orders_custom_column', array( __CLASS__, 'column_value' ), 10, 2 );
-		add_action( 'manage_shop_order_posts_custom_column', array( __CLASS__, 'column_value' ), 10, 2 );
-		add_action( 'flxcm_daily', array( __CLASS__, 'cancel_stale' ) );
-	}
-
 	public static function load_gateway() {
 		if ( class_exists( 'WC_Payment_Gateway' ) && ! class_exists( 'FLXCM_Gateway_Bank' ) ) {
 			require_once FLXCM_DIR . 'includes/gateways/class-flxcm-gateway-bank.php';

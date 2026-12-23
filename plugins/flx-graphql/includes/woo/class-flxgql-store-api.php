@@ -24,6 +24,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/kit/cache.php';
+
 /**
  * Store API transport.
  */
@@ -53,15 +55,6 @@ final class FLXGQL_Store_Api {
 		 * @param bool $on Available.
 		 */
 		return (bool) apply_filters( 'flx_gql_store_api_available', $on );
-	}
-
-	/**
-	 * Hooks: token session, response headers.
-	 */
-	public static function init(): void {
-		add_filter( 'woocommerce_session_handler', array( __CLASS__, 'session_handler' ), 20 );
-		add_filter( 'graphql_response_headers_to_send', array( __CLASS__, 'headers' ), 25 );
-		add_filter( 'graphql_access_control_allow_headers', array( __CLASS__, 'allow_headers' ) );
 	}
 
 	/**

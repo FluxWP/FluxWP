@@ -11,6 +11,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/api.php';
+
 final class FLXB_Admin_Add_Service {
 
 	/** 2.29.0: created_via of orders made on this page. */

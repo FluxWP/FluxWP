@@ -31,10 +31,6 @@ final class FLXB_Boxes {
 
 	const META = 'flxb_boxes';
 
-	public static function init() {
-		add_action( 'wp_ajax_flxb_boxes', array( __CLASS__, 'ajax_save' ) );
-	}
-
 	/** Clean box id. */
 	public static function key( $id ) {
 		return substr( (string) preg_replace( '/[^a-z0-9:_-]/', '', strtolower( (string) $id ) ), 0, 80 );

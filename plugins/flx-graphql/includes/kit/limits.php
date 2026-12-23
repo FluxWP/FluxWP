@@ -7,6 +7,7 @@
  *     its children × page size; packages may set 'complexity' on a field.
  *   - Page size: WPGraphQL connections and flx_gql_paginate() take at most "max_page" records.
  *
+ * @flx-lazy graphql_validation_rules, graphql_connection_max_query_amount
  * @package FLX_GraphQL
  */
 

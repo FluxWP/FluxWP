@@ -5,7 +5,7 @@
 # FluxWP
 
 [![fluxwp.zip indir](https://img.shields.io/badge/%C4%B0ndir-fluxwp.zip-2ea44f?style=for-the-badge&logo=wordpress&logoColor=white)](https://updater.fluxwp.com/v1/download/fluxwp/latest.zip)<br>
-[Tüm sürümler](https://github.com/FluxWP/FluxWP/releases?q=fluxwp-v0&expanded=true)
+[Tüm sürümler](https://github.com/FluxWP/FluxWP/releases?q=fluxwp-v3&expanded=true)
 
 **Sade, hızlı bir WooCommerce block teması. Hero, header, footer ve ana sayfa block pattern ya da şablon parçası; ön ayarlar onu bambaşka bir siteye çevirebilir.**
 

@@ -24,17 +24,6 @@ final class FLXY_Runner {
 	/** @var resource|null */
 	private static $lock = null;
 
-	public static function init(): void {
-		add_action( 'wp_ajax_flxy_step', array( __CLASS__, 'ajax_step' ) );
-		add_action( 'wp_ajax_nopriv_flxy_step', array( __CLASS__, 'ajax_step' ) );
-		add_action( 'wp_ajax_flxy_status', array( __CLASS__, 'ajax_step' ) );
-		add_action( 'wp_ajax_nopriv_flxy_status', array( __CLASS__, 'ajax_step' ) );
-		add_action( 'wp_ajax_flxy_seen', array( __CLASS__, 'ajax_seen' ) );
-		add_action( 'wp_ajax_flxy_tick', array( __CLASS__, 'ajax_tick' ) );
-		add_action( 'wp_ajax_nopriv_flxy_tick', array( __CLASS__, 'ajax_tick' ) );
-		add_action( self::CRON_TICK, array( __CLASS__, 'cron_tick' ) );
-	}
-
 	/** Bir adımın süre bütçesi (saniye). */
 	public static function budget( bool $interactive = false ): float {
 		$max    = (int) ini_get( 'max_execution_time' );

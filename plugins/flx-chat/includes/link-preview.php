@@ -3,12 +3,13 @@
  * Link önizlemesi: adresin og:title / og:description / og:image bilgisi.
  * WhatsApp'taki kartın aynısını mesaj kutusunda ve mesajlarda göstermek için.
  *
+ * @flx-lazy
  * @package FLX_Cagri
  */
 
 defined( 'ABSPATH' ) || exit;
 
-function flxc_rest_link_preview( WP_REST_Request $req ) {
+function flxc_rest_link_preview__lazy( WP_REST_Request $req ) {
 	$url = flxc_lp_clean_url( (string) $req->get_param( 'url' ) );
 	if ( ! $url ) {
 		return new WP_Error( 'flxc_url', __( 'Invalid address.', 'flx-chat' ), array( 'status' => 400 ) );

@@ -2,15 +2,21 @@
 /**
  * Dosyalar: uploads/flx-tasks altında, doğrudan erişime kapalı; yetkili REST isteğiyle sunulur.
  * Görsellerin küçük bir önizlemesi (kart kapağı, yorum küçük resmi) yüklemede üretilir.
+ *
+ * @flx-lazy flxg_daily
+ * @flx-lazy-order 5
  */
 
 defined( 'ABSPATH' ) || exit;
 
-function flxg_is_image( $mime ) {
+require_once __DIR__ . '/helpers.php';
+require_once __DIR__ . '/store.php';
+
+function flxg_is_image__lazy( $mime ) {
 	return in_array( $mime, array( 'image/jpeg', 'image/png', 'image/gif', 'image/webp' ), true );
 }
 
-function flxg_file_row( $r ) {
+function flxg_file_row__lazy( $r ) {
 	return array(
 		'id'      => (int) $r['id'],
 		'task'    => (int) $r['task_id'],
@@ -30,19 +36,19 @@ function flxg_file_row( $r ) {
 	);
 }
 
-function flxg_get_file( $id ) {
+function flxg_get_file__lazy( $id ) {
 	global $wpdb;
 	$r = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . flxg_table( 'files' ) . ' WHERE id = %d', (int) $id ), ARRAY_A ); // phpcs:ignore
 	return $r ? $r : null;
 }
 
-function flxg_task_files( $task_id ) {
+function flxg_task_files__lazy( $task_id ) {
 	global $wpdb;
 	$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM ' . flxg_table( 'files' ) . ' WHERE task_id = %d ORDER BY id', (int) $task_id ), ARRAY_A ); // phpcs:ignore
 	return array_map( 'flxg_file_row', (array) $rows );
 }
 
-function flxg_max_upload_bytes() {
+function flxg_max_upload_bytes__lazy() {
 	$mb = max( 1, (int) flxg_setting( 'max_upload_mb' ) );
 	return min( $mb * MB_IN_BYTES, (int) wp_max_upload_size() );
 }
@@ -54,7 +60,7 @@ function flxg_max_upload_bytes() {
  * @param int   $task_id 0 ise yalnız kullanıcıya ait "bekleyen" dosya.
  * @return array|WP_Error dosya
  */
-function flxg_store_upload( $file, $task_id, $uid, $context = 'pending' ) {
+function flxg_store_upload__lazy( $file, $task_id, $uid, $context = 'pending' ) {
 	global $wpdb;
 	if ( empty( $file['tmp_name'] ) || ! empty( $file['error'] ) ) {
 		$code = (int) ( $file['error'] ?? 0 );
@@ -139,7 +145,7 @@ function flxg_make_thumb( $abs, $stored ) {
 	return is_wp_error( $res ) ? '' : $rel;
 }
 
-function flxg_delete_file( $id ) {
+function flxg_delete_file__lazy( $id ) {
 	global $wpdb;
 	$f = flxg_get_file( $id );
 	if ( ! $f ) {
@@ -156,7 +162,7 @@ function flxg_delete_file( $id ) {
 }
 
 /** Dosyayı tarayıcıya gönderir. */
-function flxg_send_file( $f, $size = '' ) {
+function flxg_send_file__lazy( $f, $size = '' ) {
 	$base = flxg_files_dir();
 	$rel  = 'thumb' === $size && $f['thumb'] ? $f['thumb'] : $f['path'];
 	$abs  = $base . '/' . $rel;

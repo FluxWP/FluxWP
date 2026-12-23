@@ -244,9 +244,6 @@ function flxb_status_label( $status ) {
  * @return array { tone, label, stage ('receipt' | 'payment' | '') }
  */
 function flxb_donation_state( array $d ) {
-	if ( ! class_exists( 'FLXB_Approval' ) ) {
-		require_once FLXB_DIR . 'includes/admin/class-flxb-approval.php';
-	}
 	$stage = FLXB_Approval::stage( $d );
 	if ( 'receipt' === $stage ) {
 		return array( 'receipt', __( 'Receipt awaiting approval', 'flx-donate' ), 'receipt' );
@@ -410,13 +407,3 @@ function flxb_front_dark_mode() {
 	$m = (string) apply_filters( 'flxb_front_dark_mode', 'class' );
 	return in_array( $m, array( 'class', 'auto', 'off' ), true ) ? $m : 'class';
 }
-add_filter(
-	'body_class',
-	function ( $classes ) {
-		$m = flxb_front_dark_mode();
-		if ( 'class' !== $m ) {
-			$classes[] = 'flxb-dark-' . $m;
-		}
-		return $classes;
-	}
-);

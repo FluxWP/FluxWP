@@ -718,5 +718,3 @@ class Flx_Blocks_Countdown_Block extends Flx_Blocks_Abstract_Block implements Su
 		];
 	}
 }
-
-Flx_Blocks_Countdown_Block::get_instance();

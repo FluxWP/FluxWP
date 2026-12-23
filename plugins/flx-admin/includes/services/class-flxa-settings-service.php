@@ -11,6 +11,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/pwa.php';
+
 /**
  * @phpstan-type FlxaColors array{bg: string, side: string, surface: string, text: string}
  * @phpstan-type FlxaTheme array{radius: string, font: string, font_custom: string, font_size: int, density: string, page_width: string, light: FlxaColors, dark: FlxaColors}

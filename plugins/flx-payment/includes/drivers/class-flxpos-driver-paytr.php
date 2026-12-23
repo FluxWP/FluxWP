@@ -15,6 +15,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/helpers.php';
+
 class FLXPOS_Driver_Paytr extends FLXPOS_Driver {
 
 	protected function token( $s ) {

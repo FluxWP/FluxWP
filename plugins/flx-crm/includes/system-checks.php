@@ -1,5 +1,9 @@
 <?php
-/** Ortak sistem kontrolü (`flx_system_checks`). Dış HTTP yok. */
+/**
+ * Ortak sistem kontrolü (`flx_system_checks`). Dış HTTP yok.
+ *
+ * @flx-lazy flx_system_checks, flx_system_checks_versions
+ */
 
 defined( 'ABSPATH' ) || exit;
 

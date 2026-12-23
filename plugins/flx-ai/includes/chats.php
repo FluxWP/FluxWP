@@ -6,6 +6,7 @@
  * (_id, _ts, _page, _thinking, _raw, _raw_model, _usage, _ms, _ok, _name, _args, _error, _rejected).
  * state: pending (onay bekleyen araç çağrı kimlikleri), queue (sıradaki okuma araçları), turn (tur ölçümleri).
  *
+ * @flx-lazy
  * @package FLX_AI
  */
 
@@ -34,14 +35,14 @@ function flxai_chat_decode( $row ) {
 }
 
 /** Sohbet (yalnız sahibi). */
-function flxai_chat_get( $id, $user_id = 0 ) {
+function flxai_chat_get__lazy( $id, $user_id = 0 ) {
 	global $wpdb;
 	$user_id = $user_id ? (int) $user_id : get_current_user_id();
 	$row     = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . flxai_table( 'chats' ) . ' WHERE id = %d AND user_id = %d', (int) $id, $user_id ) ); // phpcs:ignore
 	return flxai_chat_decode( $row );
 }
 
-function flxai_chat_create( $user_id = 0 ) {
+function flxai_chat_create__lazy( $user_id = 0 ) {
 	global $wpdb;
 	$now = time();
 	$wpdb->insert( // phpcs:ignore
@@ -61,7 +62,7 @@ function flxai_chat_create( $user_id = 0 ) {
 	return flxai_chat_get( (int) $wpdb->insert_id, $user_id );
 }
 
-function flxai_chat_save( array $chat ) {
+function flxai_chat_save__lazy( array $chat ) {
 	global $wpdb;
 	$wpdb->update( // phpcs:ignore
 		flxai_table( 'chats' ),
@@ -193,7 +194,7 @@ function flxai_chat_public( array $chat, $since = 0 ) {
 }
 
 /** Son asistan mesajındaki araç çağrılarından verilen kimliklere ait olanlar. */
-function flxai_chat_tool_calls( array $chat, array $ids ) {
+function flxai_chat_tool_calls__lazy( array $chat, array $ids ) {
 	$out = array();
 	for ( $i = count( $chat['messages'] ) - 1; $i >= 0; $i-- ) {
 		$m = $chat['messages'][ $i ];

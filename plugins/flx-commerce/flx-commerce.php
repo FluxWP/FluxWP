@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Flux Commerce
  * Description:       WooCommerce mağazası için satış paneli, müşteriler, aylık/yıllık abonelikler, satış raporları, dekont yüklemeli Havale/EFT, sade ödeme sayfası, ücretsiz kargo çubuğu, Google Merchant ürün feed'i ve WhatsApp/e-posta bildirimleri.
- * Version:           0.10.0
+ * Version:           3.0.0
  * Requires at least: 6.4
  * Requires PHP:      8.1
  * Requires Plugins:  woocommerce, flx-graphql, flx-payment
@@ -27,40 +27,18 @@ if ( defined( 'FLXCM_VERSION' ) ) {
 	return;
 }
 
-define( 'FLXCM_VERSION', '0.10.0' );
+define( 'FLXCM_VERSION', '3.0.0' );
 define( 'FLXCM_DB_VERSION', 2 );
 define( 'FLXCM_FILE', __FILE__ );
 define( 'FLXCM_DIR', plugin_dir_path( __FILE__ ) );
 define( 'FLXCM_URL', plugin_dir_url( __FILE__ ) );
 
+require_once __DIR__ . '/includes/flx-autoload.php'; // Classes and lazy files load when they are first used (tools/lazy).
 require_once FLXCM_DIR . 'includes/helpers.php';
 require_once FLXCM_DIR . 'includes/class-flxcm-install.php';
 require_once FLXCM_DIR . 'includes/class-flxcm-stats.php';
-require_once FLXCM_DIR . 'includes/class-flxcm-customers.php';
-require_once FLXCM_DIR . 'includes/class-flxcm-bank.php';
 require_once FLXCM_DIR . 'includes/class-flxcm-receipts.php';
-require_once FLXCM_DIR . 'includes/class-flxcm-rest.php';
-require_once FLXCM_DIR . 'includes/app-manifest.php';
-require_once FLXCM_DIR . 'includes/class-flxcm-checkout.php';
-require_once FLXCM_DIR . 'includes/class-flxcm-feed.php';
-require_once FLXCM_DIR . 'includes/class-flxcm-notify.php';
-require_once FLXCM_DIR . 'includes/class-flxcm-subscriptions.php';
-require_once FLXCM_DIR . 'includes/class-flxcm-sub-product.php';
-require_once FLXCM_DIR . 'includes/class-flxcm-sub-account.php';
-require_once FLXCM_DIR . 'includes/class-flxcm-hidden-product.php';
-require_once FLXCM_DIR . 'includes/class-flxcm-sub-cards.php';
-require_once FLXCM_DIR . 'includes/system-checks.php';
-require_once FLXCM_DIR . 'includes/services/class-flxcm-customer-service.php';
-require_once FLXCM_DIR . 'includes/services/class-flxcm-subscription-service.php';
-require_once FLXCM_DIR . 'includes/services/class-flxcm-receipt-service.php';
-require_once FLXCM_DIR . 'includes/services/class-flxcm-settings-service.php';
-require_once FLXCM_DIR . 'includes/services/class-flxcm-store-service.php';
-require_once FLXCM_DIR . 'includes/services/class-flxcm-cart-service.php';
-// Customer profile data is shared with GraphQL, which is not an admin request.
-require_once FLXCM_DIR . 'includes/admin/page-customer.php';
-if ( is_admin() ) {
-	require_once FLXCM_DIR . 'includes/admin/class-flxcm-admin.php';
-}
+require_once FLXCM_DIR . 'includes/boot.php'; // What every request needs.
 
 /*
  * Çeviri: kaynak metinler Türkçe; site/kullanıcı dili İngilizce olduğunda languages/ içindeki çeviri kullanılır.
@@ -131,21 +109,114 @@ add_action(
 			add_action( 'admin_notices', 'flxcm_wc_missing_notice' );
 			return;
 		}
-		FLXCM_Customers::init();
-		FLXCM_REST::init();
-		FLXCM_Bank::init();
-		FLXCM_Receipts::init();
-		FLXCM_Checkout::init();
-		FLXCM_Feed::init();
-		FLXCM_Notify::init();
-		FLXCM_Subscriptions::init();
-		FLXCM_Sub_Product::init();
-		FLXCM_Sub_Account::init();
-		FLXCM_Hidden_Product::init();
-		FLXCM_Sub_Cards::init();
+		add_action( 'woocommerce_order_status_changed', array( 'FLXCM_Customers', 'on_status' ), 20, 4 );
+		add_action( 'woocommerce_order_refunded', array( 'FLXCM_Customers', 'on_refund' ), 20 );
+		add_action( 'flxcm_daily', array( 'FLXCM_Customers', 'flush_dirty' ) );
+		add_action( 'wp_ajax_flxcm_rebuild', array( 'FLXCM_Customers', 'ajax_rebuild' ) );
+		add_action( 'wp_ajax_flxcm_note', array( 'FLXCM_Customers', 'ajax_note' ) );
+		add_action( 'admin_post_flxcm_customers_csv', array( 'FLXCM_Customers', 'csv' ) );
+		add_action( 'rest_api_init', array( 'FLXCM_REST', 'routes' ) );
+		add_filter( 'rest_post_dispatch', array( 'FLXCM_REST', 'nocache' ), 10, 3 );
+		add_action( 'woocommerce_init', array( 'FLXCM_Bank', 'load_gateway' ) );
+		add_filter( 'woocommerce_payment_gateways', array( 'FLXCM_Bank', 'register' ) );
+		add_action( 'woocommerce_thankyou_flxcm_bank', array( 'FLXCM_Bank', 'thankyou' ) );
+		add_action( 'woocommerce_view_order', array( 'FLXCM_Bank', 'view_order' ), 5 );
+		add_action( 'woocommerce_email_before_order_table', array( 'FLXCM_Bank', 'email' ), 5, 3 );
+		add_action( 'woocommerce_blocks_payment_method_type_registration', array( 'FLXCM_Bank', 'blocks' ) );
+		add_filter( 'render_block_woocommerce/order-confirmation-status', array( 'FLXCM_Bank', 'block_confirmation' ) );
+		add_action( 'add_meta_boxes', array( 'FLXCM_Bank', 'meta_box' ) );
+		add_action( 'admin_post_flxcm_confirm', array( 'FLXCM_Bank', 'confirm' ) );
+		add_filter( 'woocommerce_order_actions', array( 'FLXCM_Bank', 'order_action' ), 10, 2 );
+		add_action( 'woocommerce_order_action_flxcm_confirm', array( 'FLXCM_Bank', 'confirm_action' ) );
+		add_filter( 'manage_woocommerce_page_wc-orders_columns', array( 'FLXCM_Bank', 'column' ) );
+		add_filter( 'manage_edit-shop_order_columns', array( 'FLXCM_Bank', 'column' ) );
+		add_action( 'manage_woocommerce_page_wc-orders_custom_column', array( 'FLXCM_Bank', 'column_value' ), 10, 2 );
+		add_action( 'manage_shop_order_posts_custom_column', array( 'FLXCM_Bank', 'column_value' ), 10, 2 );
+		add_action( 'flxcm_daily', array( 'FLXCM_Bank', 'cancel_stale' ) );
+		add_action( 'rest_api_init', array( 'FLXCM_Receipts', 'routes' ) );
+		add_action( 'wp_loaded', array( 'FLXCM_Receipts', 'form_post' ), 26 );
+		add_action( 'init', array( 'FLXCM_Receipts', 'serve' ), 5 );
+		add_action( 'woocommerce_before_delete_order', array( 'FLXCM_Receipts', 'forget' ) );
+		add_filter( 'woocommerce_checkout_fields', array( 'FLXCM_Checkout', 'fields' ), 50 );
+		add_filter( 'woocommerce_enable_order_notes_field', array( 'FLXCM_Checkout', 'notes' ), 50 );
+		add_filter( 'pre_option_woocommerce_checkout_company_field', array( 'FLXCM_Checkout', 'block_company' ) );
+		add_filter( 'pre_option_woocommerce_checkout_address_2_field', array( 'FLXCM_Checkout', 'block_address_2' ) );
+		add_action( 'wp_enqueue_scripts', array( 'FLXCM_Checkout', 'assets' ), 20 );
+		add_action( 'woocommerce_before_cart_table', array( 'FLXCM_Checkout', 'bar_echo' ) );
+		add_action( 'woocommerce_before_checkout_form', array( 'FLXCM_Checkout', 'bar_echo' ), 5 );
+		add_action( 'woocommerce_before_mini_cart_contents', array( 'FLXCM_Checkout', 'bar_echo' ) );
+		add_filter( 'woocommerce_add_to_cart_fragments', array( 'FLXCM_Checkout', 'fragments' ) );
+		add_filter( 'render_block_woocommerce/cart', array( 'FLXCM_Checkout', 'bar_block' ) );
+		add_filter( 'render_block_woocommerce/checkout', array( 'FLXCM_Checkout', 'bar_block' ) );
+		foreach ( array( 'woocommerce_shipping_zone_method_added', 'woocommerce_shipping_zone_method_deleted', 'woocommerce_shipping_zone_method_status_toggled', 'woocommerce_update_options_shipping', 'woocommerce_delete_shipping_zone' ) as $h ) {
+			add_action( $h, array( 'FLXCM_Checkout', 'flush_threshold' ) );
+		}
+		add_action( 'init', array( 'FLXCM_Feed', 'serve' ), 20 );
+		add_action( 'woocommerce_update_product', array( 'FLXCM_Feed', 'flush' ) );
+		add_action( 'woocommerce_new_product', array( 'FLXCM_Feed', 'flush' ) );
+		add_action( 'woocommerce_product_set_stock', array( 'FLXCM_Feed', 'flush' ) );
+		add_action( 'woocommerce_variation_set_stock', array( 'FLXCM_Feed', 'flush' ) );
+		add_action( 'flxcm_bank_placed', array( 'FLXCM_Notify', 'bank_placed' ) );
+		add_action( 'flxcm_receipt_uploaded', array( 'FLXCM_Notify', 'receipt_uploaded' ), 10, 2 );
+		add_action( 'flxcm_bank_confirmed', array( 'FLXCM_Notify', 'bank_confirmed' ) );
+		add_action( 'woocommerce_payment_complete', array( 'FLXCM_Notify', 'paid' ) );
+		add_action( 'woocommerce_order_status_processing', array( 'FLXCM_Notify', 'paid' ) );
+		add_action( 'woocommerce_checkout_order_processed', array( 'FLXCM_Subscriptions', 'from_order' ), 20 );
+		add_action( 'woocommerce_store_api_checkout_order_processed', array( 'FLXCM_Subscriptions', 'from_order' ), 20 );
+		add_action( 'woocommerce_order_status_changed', array( 'FLXCM_Subscriptions', 'order_status' ), 20, 4 );
+		add_action( 'woocommerce_payment_complete', array( 'FLXCM_Subscriptions', 'order_paid_id' ), 20 );
+		add_action( 'flxcm_subs_tick', array( 'FLXCM_Subscriptions', 'tick' ) );
+		add_action( 'flxcm_daily', array( 'FLXCM_Subscriptions', 'tick' ), 20 );
+		add_action( 'shutdown', array( 'FLXCM_Subscriptions', 'pump' ) );
+		add_filter( 'flxi_email_types', array( 'FLXCM_Subscriptions', 'email_types' ) );
+		if ( ! wp_next_scheduled( 'flxcm_subs_tick' ) ) {
+			wp_schedule_event( time() + 5 * MINUTE_IN_SECONDS, 'hourly', 'flxcm_subs_tick' );
+		}
+		add_action( 'woocommerce_product_options_general_product_data', array( 'FLXCM_Sub_Product', 'fields' ) );
+		add_action( 'woocommerce_admin_process_product_object', array( 'FLXCM_Sub_Product', 'save' ) );
+		add_filter( 'woocommerce_get_price_html', array( 'FLXCM_Sub_Product', 'price_html' ), 20, 2 );
+		add_action( 'woocommerce_before_add_to_cart_button', array( 'FLXCM_Sub_Product', 'chooser' ) );
+		add_filter( 'woocommerce_add_to_cart_validation', array( 'FLXCM_Sub_Product', 'validate' ), 10, 2 );
+		add_filter( 'woocommerce_add_cart_item_data', array( 'FLXCM_Sub_Product', 'cart_item_data' ), 10, 2 );
+		add_filter( 'woocommerce_get_cart_item_from_session', array( 'FLXCM_Sub_Product', 'from_session' ), 10, 2 );
+		add_action( 'woocommerce_before_calculate_totals', array( 'FLXCM_Sub_Product', 'prices' ), 20 );
+		add_filter( 'woocommerce_get_item_data', array( 'FLXCM_Sub_Product', 'item_data' ), 10, 2 );
+		add_filter( 'woocommerce_cart_item_price', array( 'FLXCM_Sub_Product', 'cart_price' ), 10, 2 );
+		add_filter( 'woocommerce_is_sold_individually', array( 'FLXCM_Sub_Product', 'individually' ), 10, 2 );
+		add_action( 'woocommerce_checkout_create_order_line_item', array( 'FLXCM_Sub_Product', 'line_item' ), 10, 3 );
+		add_filter( 'woocommerce_order_item_display_meta_key', array( 'FLXCM_Sub_Product', 'meta_key' ), 10, 2 );
+		add_filter( 'woocommerce_order_item_display_meta_value', array( 'FLXCM_Sub_Product', 'meta_value' ), 10, 2 );
+		add_filter( 'woocommerce_hidden_order_itemmeta', array( 'FLXCM_Sub_Product', 'hidden_meta' ) );
+		add_filter( 'woocommerce_checkout_registration_required', array( 'FLXCM_Sub_Product', 'require_account' ) );
+		add_filter( 'woocommerce_checkout_registration_enabled', array( 'FLXCM_Sub_Product', 'enable_account' ) );
+		add_filter( 'woocommerce_product_add_to_cart_text', array( 'FLXCM_Sub_Product', 'button_text' ), 10, 2 );
+		add_filter( 'woocommerce_product_single_add_to_cart_text', array( 'FLXCM_Sub_Product', 'button_text' ), 10, 2 );
+		add_filter( 'woocommerce_get_query_vars', array( 'FLXCM_Sub_Account', 'query_vars' ) );
+		add_filter( 'woocommerce_account_menu_items', array( 'FLXCM_Sub_Account', 'menu' ), 20 );
+		add_action( 'woocommerce_account_' . 'subscriptions' . '_endpoint', array( 'FLXCM_Sub_Account', 'render' ) );
+		add_filter( 'woocommerce_endpoint_' . 'subscriptions' . '_title', array( 'FLXCM_Sub_Account', 'title' ) );
+		add_action( 'wp_loaded', array( 'FLXCM_Sub_Account', 'action' ), 30 );
+		add_action( 'init', array( 'FLXCM_Sub_Account', 'maybe_flush' ), 99 );
+		add_action( 'woocommerce_product_options_general_product_data', array( 'FLXCM_Hidden_Product', 'field' ), 5 );
+		add_action( 'woocommerce_admin_process_product_object', array( 'FLXCM_Hidden_Product', 'save' ) );
+		add_action( 'template_redirect', array( 'FLXCM_Hidden_Product', 'guard' ), 5 );
+		add_action( 'woocommerce_before_single_product', array( 'FLXCM_Hidden_Product', 'admin_note' ) );
+		add_filter( 'woocommerce_cart_item_permalink', array( 'FLXCM_Hidden_Product', 'no_link' ), 20, 2 );
+		add_filter( 'woocommerce_order_item_permalink', array( 'FLXCM_Hidden_Product', 'no_order_link' ), 20, 2 );
+		add_filter( 'wp_sitemaps_posts_query_args', array( 'FLXCM_Hidden_Product', 'sitemap' ), 10, 2 );
+		add_filter( 'woocommerce_product_is_visible', array( 'FLXCM_Hidden_Product', 'visible' ), 20, 2 );
+		add_action( 'flxcm_subscription_started', array( 'FLXCM_Sub_Cards', 'capture' ), 5, 2 );
+		add_action( 'flxcm_subscription_renewed', array( 'FLXCM_Sub_Cards', 'capture' ), 5, 2 );
+		add_action( 'flxcm_subscription_ended', array( 'FLXCM_Sub_Cards', 'on_end' ), 5 );
 		FLXCM_Cart_Service::init();
 		if ( is_admin() ) {
-			FLXCM_Admin::init();
+			add_action( 'admin_menu', array( 'FLXCM_Admin', 'register_screens' ), 20 );
+			add_action( 'admin_menu', array( 'FLXCM_Admin', 'menu' ), 60 );
+			add_action( 'admin_enqueue_scripts', array( 'FLXCM_Admin', 'assets' ) );
+			add_action( 'wp_dashboard_setup', array( 'FLXCM_Admin', 'widget' ) );
+			add_action( 'flxcrm_person_card_actions', array( 'FLXCM_Page_Customer', 'crm_actions' ), 10, 2 );
+			add_action( 'flxcrm_person_card_main', array( 'FLXCM_Page_Customer', 'crm_main' ), 10, 2 );
+			add_action( 'flxcrm_person_card_side', array( 'FLXCM_Page_Customer', 'crm_side' ), 5, 2 );
 		}
 		do_action( 'flxcm_loaded' );
 	},

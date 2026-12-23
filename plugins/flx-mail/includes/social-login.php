@@ -8,10 +8,14 @@
  * kanca varsa uygulanır (Nextend Social Login, Site Kit, Super Socializer, Heateor, miniOrange vb.).
  * İstek parametreleri / Referer (`flxi_is_google_request()`) tek başına doğrulama ya da e-posta bastırma hakkı vermez.
  *
+ * @flx-lazy user_register, wp_login, added_user_meta, updated_user_meta, wp_new_user_notification_email, woocommerce_email_enabled_customer_new_account, wp_mail, flxi_mail_context, show_user_profile, edit_user_profile
+ * @flx-lazy-order 12
  * @package flx-mail
  */
 
 defined( 'ABSPATH' ) || exit;
+
+require_once __DIR__ . '/mailer.php';
 
 /** Bilinen Google giriş eklentileri: dosya => ad. */
 function flxi_social_plugins() {
@@ -33,7 +37,7 @@ function flxi_social_plugins() {
 	);
 }
 
-function flxi_active_social_plugins() {
+function flxi_active_social_plugins__lazy() {
 	$active = (array) get_option( 'active_plugins', array() );
 	$out    = array();
 	foreach ( flxi_social_plugins() as $file => $name ) {
@@ -126,7 +130,7 @@ function flxi_user_is_social( $user_id ) {
  * Sağlayıcı kanıtı varsa (veya `$trusted` ile OAuth tamamlanma kancasından çağrıldıysa)
  * kullanıcıyı Google ile giriş yapmış ve doğrulanmış olarak işaretler.
  */
-function flxi_maybe_mark_social_user( $user_id, $trusted = false ) {
+function flxi_maybe_mark_social_user__lazy( $user_id, $trusted = false ) {
 	$user_id = (int) $user_id;
 	if ( ! $user_id ) {
 		return false;
@@ -192,19 +196,8 @@ add_action(
 	3
 );
 
-/** Nextend Social Login: Google OAuth tamamlanıp kullanıcı bağlandığında/oluşturulduğunda tetiklenir. */
-foreach ( array( 'nsl_google_register_new_user', 'nsl_google_login' ) as $flxi_nsl_hook ) {
-	add_action(
-		$flxi_nsl_hook,
-		function ( $user_id ) {
-			flxi_maybe_mark_social_user( $user_id, true );
-		}
-	);
-}
-unset( $flxi_nsl_hook );
-
 /** Yaygın doğrulama eklentilerinin "doğrulandı" kayıtları. */
-function flxi_mark_email_verified( $user_id ) {
+function flxi_mark_email_verified__lazy( $user_id ) {
 	update_user_meta( $user_id, 'flxi_email_verified', time() );
 	$meta = apply_filters(
 		'flxi_verified_meta',

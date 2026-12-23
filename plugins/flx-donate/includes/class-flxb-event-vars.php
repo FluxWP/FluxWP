@@ -23,10 +23,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 final class FLXB_Event_Vars {
 
-	public static function init() {
-		add_filter( 'flx_event_vars', array( __CLASS__, 'vars' ), 20, 3 );
-	}
-
 	/**
 	 * @param array $out       Values from other packages.
 	 * @param int   $event_id  Event.

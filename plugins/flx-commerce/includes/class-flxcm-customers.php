@@ -17,15 +17,6 @@ final class FLXCM_Customers {
 	/** Kirli e-postalar. Anahtar e-posta, değer 1. Olay başına satır yok. */
 	const DIRTY = 'flxcm_customers_dirty';
 
-	public static function init() {
-		add_action( 'woocommerce_order_status_changed', array( __CLASS__, 'on_status' ), 20, 4 );
-		add_action( 'woocommerce_order_refunded', array( __CLASS__, 'on_refund' ), 20 );
-		add_action( 'flxcm_daily', array( __CLASS__, 'flush_dirty' ) );
-		add_action( 'wp_ajax_flxcm_rebuild', array( __CLASS__, 'ajax_rebuild' ) );
-		add_action( 'wp_ajax_flxcm_note', array( __CLASS__, 'ajax_note' ) );
-		add_action( 'admin_post_flxcm_customers_csv', array( __CLASS__, 'csv' ) );
-	}
-
 	public static function on_status( $order_id, $from, $to, $order = null ) {
 		$order = $order instanceof WC_Order ? $order : wc_get_order( $order_id );
 		if ( $order ) {

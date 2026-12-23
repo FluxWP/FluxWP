@@ -7,10 +7,14 @@
  *   kullanıcı onaylayınca aynı çağrı token ile tekrarlanır (CRM ile aynı desen).
  * Her yazma `flxads_tool_log` seçeneğine (son 100) kaydedilir.
  *
+ * @flx-lazy flx_mcp_tools, flxai_tools, flxai_chat_system
+ * @flx-lazy-order 5
  * @package FLX_Ads
  */
 
 defined( 'ABSPATH' ) || exit;
+
+require_once __DIR__ . '/helpers.php';
 
 const FLXADS_TOKEN_TTL = 15 * MINUTE_IN_SECONDS;
 

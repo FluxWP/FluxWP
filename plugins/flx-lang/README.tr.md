@@ -10,7 +10,7 @@
 Flux Lang siteyi ağır bir eklenti olmadan çok dilli yapar. Her yazı, sayfa, proje ya da etkinliğin kendi slug'ı, görseli ve SEO'su olan İngilizce (ya da Almanca…) sürümü olabilir; menüler ve bağlantılar dile uyar, dil seçici alt bilgidedir. Türkiye dışından gelen ziyaretçi doğrudan İngilizce açar; Flux AI bir sayfayı tek tıkla çevirir.
 
 [![flx-lang.zip indir](https://img.shields.io/badge/%C4%B0ndir-flx--lang.zip-2ea44f?style=for-the-badge&logo=wordpress&logoColor=white)](https://updater.fluxwp.com/v1/download/flx-lang/latest.zip)<br>
-[Tüm sürümler](https://github.com/FluxWP/FluxWP/releases?q=flx-lang-v0&expanded=true)
+[Tüm sürümler](https://github.com/FluxWP/FluxWP/releases?q=flx-lang-v3&expanded=true)
 
 [![WordPress 6.5+](https://img.shields.io/badge/WordPress-6.5%2B-21759b?logo=wordpress&logoColor=white)](https://wordpress.org)
 [![PHP 8.1+](https://img.shields.io/badge/PHP-8.1%2B-777bb4?logo=php&logoColor=white)](https://www.php.net)
@@ -75,7 +75,7 @@ Gereksinimler: WordPress 6.5+, PHP 8.1+. İsteğe bağlı: tek tık çeviri içi
 
 **Zip ile**
 
-1. [flx-lang.zip](https://updater.fluxwp.com/v1/download/flx-lang/latest.zip) dosyasını indirin (hep en yeni sürüm; eskiler [Tüm sürümler](https://github.com/FluxWP/FluxWP/releases?q=flx-lang-v0&expanded=true) altında).
+1. [flx-lang.zip](https://updater.fluxwp.com/v1/download/flx-lang/latest.zip) dosyasını indirin (hep en yeni sürüm; eskiler [Tüm sürümler](https://github.com/FluxWP/FluxWP/releases?q=flx-lang-v3&expanded=true) altında).
 2. **Eklentiler › Yeni ekle › Eklenti yükle**, zip'i seçin, sonra **Etkinleştir**.
 
 **FluxWP Panel ile** (sitelerimizde önerilen)

@@ -11,6 +11,26 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/ai.php';
+require_once dirname( __DIR__ ) . '/automation.php';
+require_once dirname( __DIR__ ) . '/beneficiary.php';
+require_once dirname( __DIR__ ) . '/bot-agent.php';
+require_once dirname( __DIR__ ) . '/bot-groups.php';
+require_once dirname( __DIR__ ) . '/bot.php';
+require_once dirname( __DIR__ ) . '/conn-merge.php';
+require_once dirname( __DIR__ ) . '/conn-purge.php';
+require_once dirname( __DIR__ ) . '/connections.php';
+require_once dirname( __DIR__ ) . '/evolution.php';
+require_once dirname( __DIR__ ) . '/ingest.php';
+require_once dirname( __DIR__ ) . '/integrations.php';
+require_once dirname( __DIR__ ) . '/line-health.php';
+require_once dirname( __DIR__ ) . '/mirror.php';
+require_once dirname( __DIR__ ) . '/site-search.php';
+require_once dirname( __DIR__ ) . '/system-checks.php';
+require_once dirname( __DIR__ ) . '/verify.php';
+require_once dirname( __DIR__ ) . '/wacloud.php';
+require_once dirname( __DIR__ ) . '/widgets.php';
+
 final class FLXC_Settings_Service {
 
 	public const CACHE = 'flx-chat:settings';

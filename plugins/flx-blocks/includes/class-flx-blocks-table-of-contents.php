@@ -1004,5 +1004,3 @@ class Flx_Blocks_Table_Of_Contents {
 	}
 
 }
-
-Flx_Blocks_Table_Of_Contents::get_instance();

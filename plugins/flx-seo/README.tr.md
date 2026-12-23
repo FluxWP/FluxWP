@@ -10,7 +10,7 @@
 Flux SEO bir dernek sitesinin bulunması için gerekenleri ekler: meta başlık ve açıklama, canonical, keskin WhatsApp önizlemeli Open Graph, schema (Organization, WebSite, Breadcrumb, Article), sitemap düzenlemeleri, IndexNow, favicon ve tarayıcı önbelleği; her sayfa için SEO kontrolüyle. Yapay zekâ araçları Flux AI'daki ortak FluxWP MCP sunucusuna bağlanır; Claude Desktop, Claude Code, Cursor ya da claude.ai kullanıcıya özel anahtarla içeriği listeler, yazar ve düzeltir.
 
 [![flx-seo.zip indir](https://img.shields.io/badge/%C4%B0ndir-flx--seo.zip-2ea44f?style=for-the-badge&logo=wordpress&logoColor=white)](https://updater.fluxwp.com/v1/download/flx-seo/latest.zip)<br>
-[Tüm sürümler](https://github.com/FluxWP/FluxWP/releases?q=flx-seo-v1&expanded=true)
+[Tüm sürümler](https://github.com/FluxWP/FluxWP/releases?q=flx-seo-v3&expanded=true)
 
 [![WordPress 6.5+](https://img.shields.io/badge/WordPress-6.5%2B-21759b?logo=wordpress&logoColor=white)](https://wordpress.org)
 [![PHP 8.1+](https://img.shields.io/badge/PHP-8.1%2B-777bb4?logo=php&logoColor=white)](https://www.php.net)
@@ -82,7 +82,7 @@ Gereksinimler: WordPress 6.5+, PHP 8.1+. Yapay zekâ erişimi isterseniz bir MCP
 
 **Zip ile**
 
-1. [flx-seo.zip](https://updater.fluxwp.com/v1/download/flx-seo/latest.zip) dosyasını indirin (hep en yeni sürüm; eskiler [Tüm sürümler](https://github.com/FluxWP/FluxWP/releases?q=flx-seo-v1&expanded=true) altında).
+1. [flx-seo.zip](https://updater.fluxwp.com/v1/download/flx-seo/latest.zip) dosyasını indirin (hep en yeni sürüm; eskiler [Tüm sürümler](https://github.com/FluxWP/FluxWP/releases?q=flx-seo-v3&expanded=true) altında).
 2. **Eklentiler › Yeni ekle › Eklenti yükle**, zip'i seçin, sonra **Etkinleştir**.
 
 **FluxWP Panel ile** (sitelerimizde önerilen)

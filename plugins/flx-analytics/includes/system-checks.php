@@ -2,6 +2,7 @@
 /**
  * Ortak Sistem Kontrolü satırları (flx_system_checks) ve düzeltme (flx_system_fixes). Dış HTTP yok.
  *
+ * @flx-lazy flx_system_checks, flx_system_fixes
  * @package flx-analytics
  */
 

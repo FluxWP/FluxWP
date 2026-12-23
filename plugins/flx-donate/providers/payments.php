@@ -141,12 +141,6 @@ final class FLXB_Payments_Rest {
 		'/Emsfb/v1/forms/payment/stripe/card/add' => 'card_add',
 	);
 
-	public static function init() {
-		add_action( 'efb_register_payment_rest_routes', array( __CLASS__, 'routes' ), 1, 1 );
-		add_filter( 'rest_dispatch_request', array( __CLASS__, 'legacy' ), 5, 4 );
-		add_filter( 'rest_dispatch_request', array( __CLASS__, 'guard_final_submit' ), 8, 4 );
-	}
-
 	public static function routes( $public ) {
 		if ( ! is_object( $public ) ) {
 			return;
@@ -359,6 +353,7 @@ final class FLXB_Payments_Rest {
 
 	/** POST forms/payment/confirm {track, ...}. */
 	public static function confirm( $request ) {
+		do_action( 'flx_lazy_load' ); // A payment finishes with one version, even when an update replaces the files meanwhile.
 		$p     = $request->get_json_params();
 		$p     = is_array( $p ) ? $p : array();
 		$track = isset( $p['track'] ) && is_scalar( $p['track'] ) ? sanitize_text_field( (string) $p['track'] ) : '';
@@ -383,6 +378,7 @@ final class FLXB_Payments_Rest {
 	}
 
 	public static function webhook( $request ) {
+		do_action( 'flx_lazy_load' ); // As in confirm().
 		$provider = flxf_payment_provider( (string) $request->get_param( 'provider' ) );
 		if ( ! $provider ) {
 			return new WP_REST_Response( array( 'error' => 'unknown_provider' ), 404 );
@@ -470,7 +466,9 @@ function flxf_payment_reply( array $data, $status = 200 ) {
 	return FLXB_Payments_Rest::reply( $data, $status );
 }
 
-FLXB_Payments_Rest::init();
+add_action( 'efb_register_payment_rest_routes', array( 'FLXB_Payments_Rest', 'routes' ), 1, 1 );
+add_filter( 'rest_dispatch_request', array( 'FLXB_Payments_Rest', 'legacy' ), 5, 4 );
+add_filter( 'rest_dispatch_request', array( 'FLXB_Payments_Rest', 'guard_final_submit' ), 8, 4 );
 
 /* ======================================================================
  * Front-end wiring

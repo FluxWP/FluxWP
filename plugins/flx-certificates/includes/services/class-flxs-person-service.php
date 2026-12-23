@@ -7,6 +7,11 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/log.php';
+require_once dirname( __DIR__ ) . '/people-shared.php';
+require_once dirname( __DIR__ ) . '/people.php';
+require_once dirname( __DIR__ ) . '/rest.php';
+
 /**
  * People reads and writes shared by REST, admin-post and GraphQL.
  *

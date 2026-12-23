@@ -9,12 +9,10 @@
 
 defined( 'ABSPATH' ) || exit;
 
-final class FLXPOS_Order_Box {
+require_once __DIR__ . '/api.php';
+require_once __DIR__ . '/helpers.php';
 
-	public static function init() {
-		add_filter( 'flxb_payment_details', array( __CLASS__, 'donate_details' ), 10, 2 );
-		add_action( 'add_meta_boxes', array( __CLASS__, 'meta_boxes' ), 30 );
-	}
+final class FLXPOS_Order_Box {
 
 	/** Siparişin ödenmiş (yoksa son) Flux POS satış işlemi. */
 	public static function txn( WC_Order $order ) {

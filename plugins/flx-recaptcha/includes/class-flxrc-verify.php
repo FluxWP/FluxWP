@@ -8,6 +8,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once __DIR__ . '/contexts.php';
+
 final class FLXRC_Verify {
 
 	/** POST alanı ve REST başlığı. */

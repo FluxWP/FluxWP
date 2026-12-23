@@ -3,6 +3,7 @@
  * What Flux CRM › Events prints for certificates: the location QR box on the event form and the site section under
  * the list (events-shared.php hooks them). Without Flux CRM the React Events page of this package has its own.
  *
+ * @flx-lazy admin_post_flxs_site_save
  * @package flx-certificates
  */
 
@@ -20,7 +21,7 @@ function flxs_handle_site_save() {
 }
 
 /** Site section of the events, as a form (Flux CRM › Events). */
-function flxs_site_settings_form() {
+function flxs_site_settings_form__lazy() {
 	?>
 	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="flxs-card flxs-form" style="max-width:860px">
 		<?php wp_nonce_field( 'flxs_site_save' ); ?>
@@ -57,7 +58,7 @@ function flxs_event_location_qr_svg( $link ) {
 }
 
 /** Tracked location link of an event with its QR code and visits (Flux CRM event form). */
-function flxs_event_location_qr_box( $e ) {
+function flxs_event_location_qr_box__lazy( $e ) {
 	if ( ! (int) $e['id'] ) {
 		return;
 	}

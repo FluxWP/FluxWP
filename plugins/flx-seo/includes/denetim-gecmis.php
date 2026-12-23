@@ -15,12 +15,18 @@
  * Her adım tek iş yapar (PageSpeed mobil, PageSpeed masaüstü, site içi denetim, canlı güvenlik kontrolü). Web isteğinde PageSpeed en çok 40 sn
  * bekler; zaman aşımı o adımı atlar, kilit iki adımın aynı anda çalışmasını engeller.
  *
+ * @flx-lazy flxseo_audit_done, wp_ajax_nopriv_flxseo_audit_tick, wp_ajax_flxseo_audit_tick, flxseo_audit_cron, update_option_flxseo, flx_mcp_tools
+ * @flx-lazy-order 14
  * @package flx-seo
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
+
+require_once __DIR__ . '/denetim-canli.php';
+require_once __DIR__ . '/denetim-sayfa.php';
+require_once __DIR__ . '/denetim.php';
 
 const FLXSEO_HISTORY_MAX = 90;
 
@@ -128,7 +134,7 @@ function flxseo_audit_next_after( $after ) {
 /**
  * @return int
  */
-function flxseo_audit_next_run() {
+function flxseo_audit_next_run__lazy() {
 	$last = (int) get_option( 'flxseo_audit_last_auto', 0 );
 	if ( ! $last ) {
 		// İlk kez: kurulumdan sonraki ilk planlı saat.
@@ -156,7 +162,7 @@ function flxseo_audit_steps() {
 }
 
 /** Denetim işini ve loopback belirtecini açar. Belirteç iş bitince seçenekle birlikte silinir. */
-function flxseo_audit_open_job() {
+function flxseo_audit_open_job__lazy() {
 	$existing = get_option( 'flxseo_audit_job' );
 	if ( is_array( $existing ) && ! empty( $existing['token'] ) ) {
 		return $existing;
@@ -205,7 +211,7 @@ function flxseo_audit_unlock() {
  *
  * @return string Ne yapıldı (MCP/test için): idle|locked|step:<ad>|done.
  */
-function flxseo_audit_tick( $force = false ) {
+function flxseo_audit_tick__lazy( $force = false ) {
 	$job = get_option( 'flxseo_audit_job' );
 	if ( ! is_array( $job ) ) {
 		$next = flxseo_audit_next_run();
@@ -259,7 +265,7 @@ function flxseo_audit_tick( $force = false ) {
 }
 
 /** Bir sonraki adımı hemen başlatmak için engellemesiz istek. Belirteç gövdede gider, adreste değil. */
-function flxseo_audit_kick() {
+function flxseo_audit_kick__lazy() {
 	$job = get_option( 'flxseo_audit_job' );
 	if ( ! is_array( $job ) || empty( $job['token'] ) ) {
 		return;
@@ -310,48 +316,6 @@ function flxseo_audit_tick_endpoint() {
  * kendi yürütür; loopback'in engelli olduğu sunucuda denetim saatte bir adım ilerler.
  */
 add_action( 'flxseo_audit_cron', 'flxseo_audit_tick' );
-add_action(
-	'init',
-	function () {
-		if ( ! wp_next_scheduled( 'flxseo_audit_cron' ) ) {
-			wp_schedule_event( time() + 300, 'hourly', 'flxseo_audit_cron' );
-		}
-	}
-);
-register_deactivation_hook(
-	FLXSEO_FILE,
-	function () {
-		wp_clear_scheduled_hook( 'flxseo_audit_cron' );
-	}
-);
-
-/*
- * Yedek tetik: cron çalışmasa da herhangi bir PHP isteğinin sonunda (yanıt kullanıcıya gittikten sonra) en çok 5 dakikada bir
- * zamanı kontrol eder. Yanıtı kapatamayan sunucularda yalnız admin-ajax ile başlatır (ziyaretçiyi bekletmez).
- */
-add_action(
-	'shutdown',
-	function () {
-		if ( wp_doing_cron() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) || get_transient( 'flxseo_audit_peek' ) ) {
-			return;
-		}
-		if ( wp_doing_ajax() && isset( $_REQUEST['action'] ) && 'flxseo_audit_tick' === $_REQUEST['action'] ) { // phpcs:ignore WordPress.Security.NonceVerification
-			return;
-		}
-		set_transient( 'flxseo_audit_peek', 1, 5 * MINUTE_IN_SECONDS );
-		$job  = get_option( 'flxseo_audit_job' );
-		$next = flxseo_audit_next_run();
-		if ( ! is_array( $job ) && ( ! $next || time() < $next ) ) {
-			return;
-		}
-		// Ziyaretçi isteğinde PageSpeed çalışmaz: iş ve belirteç yazılır, adım loopback'te yürür.
-		if ( ! is_array( $job ) ) {
-			flxseo_audit_open_job();
-		}
-		flxseo_audit_kick();
-	},
-	100
-);
 
 /* Ayar değişince takvim yeniden hesaplanır (yeni saat bugünden itibaren). */
 add_action(

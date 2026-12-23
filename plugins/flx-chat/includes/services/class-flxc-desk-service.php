@@ -11,6 +11,16 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/avatar.php';
+require_once dirname( __DIR__ ) . '/blocklist.php';
+require_once dirname( __DIR__ ) . '/bot.php';
+require_once dirname( __DIR__ ) . '/export.php';
+require_once dirname( __DIR__ ) . '/integrations.php';
+require_once dirname( __DIR__ ) . '/reminders.php';
+require_once dirname( __DIR__ ) . '/rest.php';
+require_once dirname( __DIR__ ) . '/send.php';
+require_once dirname( __DIR__ ) . '/store.php';
+
 final class FLXC_Desk_Service {
 
 	/**

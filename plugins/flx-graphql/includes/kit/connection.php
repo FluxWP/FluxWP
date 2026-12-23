@@ -12,6 +12,8 @@
  * Cursors are opaque offsets (forward paging: first / after). A page holds at most the
  * "max_page" setting (50 by default, shared hosting).
  *
+ * @flx-lazy flx_gql_register_core
+ * @flx-lazy-order 10
  * @package FLX_GraphQL
  */
 
@@ -53,7 +55,7 @@ add_action(
  * @param string $node        Node type name (FlxTask).
  * @param string $description Optional connection description.
  */
-function flx_gql_connection( string $node, string $description = '' ): bool {
+function flx_gql_connection__lazy( string $node, string $description = '' ): bool {
 	$ok = flx_gql_type(
 		$node . 'Edge',
 		array(
@@ -104,7 +106,7 @@ function flx_gql_connection( string $node, string $description = '' ): bool {
  * @param array<string,mixed> $extra Extra arguments.
  * @return array<string,mixed>
  */
-function flx_gql_connection_args( array $extra = array() ): array {
+function flx_gql_connection_args__lazy( array $extra = array() ): array {
 	return array(
 		'first' => array(
 			'type'        => 'Int',
@@ -150,7 +152,7 @@ function flx_gql_cursor_offset( $cursor ): int {
  * @param array<string,mixed> $args    Field arguments.
  * @param int                 $default Size when "first" is missing.
  */
-function flx_gql_page_size( array $args, int $default = 20 ): int {
+function flx_gql_page_size__lazy( array $args, int $default = 20 ): int {
 	$max   = max( 1, flx_gql_settings()['max_page'] );
 	$first = flx_gql_int( $args['first'] ?? null, $default );
 	return max( 1, min( $max, $first ) );
@@ -164,7 +166,7 @@ function flx_gql_page_size( array $args, int $default = 20 ): int {
  *                                   or a plain list. Ask for $limit + 1 to know whether a next page exists.
  * @return array<string,mixed>
  */
-function flx_gql_paginate( array $args, callable $fetch ): array {
+function flx_gql_paginate__lazy( array $args, callable $fetch ): array {
 	$offset = flx_gql_cursor_offset( $args['after'] ?? null );
 	$limit  = flx_gql_page_size( $args );
 	$res    = flx_gql_normalize_value( call_user_func( $fetch, $offset, $limit + 1 ) );

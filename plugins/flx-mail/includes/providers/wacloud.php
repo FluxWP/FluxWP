@@ -7,6 +7,8 @@
  * Yok: grup mesajlaşması, mesaj düzenleme, geçmiş içe aktarma (findChats/findMessages). 24 saat penceresi dışında
  * yalnız onaylı şablon gider.
  *
+ * @flx-lazy flxi_connection_types, flxi_connection_saved, flxi_connection_deleted, rest_api_init
+ * @flx-lazy-order 16
  * @package flx-mail
  */
 
@@ -76,7 +78,7 @@ function flxi_wacloud_request( array $cfg, $method, $path, $body = null, $timeou
 }
 
 /** Graph hata gövdesinden okunur metin (+ bilinen kodlar Türkçe). */
-function flxi_wacloud_error( $r ) {
+function flxi_wacloud_error__lazy( $r ) {
 	if ( $r['error'] ) {
 		return __( 'Couldn\'t reach Meta:', 'flx-mail' ) . ' ' . $r['error'];
 	}
@@ -125,7 +127,7 @@ function flxi_wacloud_note_inbound( $id, $phone, $ts ) {
  * @param array $payload messaging_product ve to dışındaki alanlar; ör. ['type'=>'reaction','reaction'=>[...]].
  * @return array ok, external_id, error, retry, response
  */
-function flxi_wacloud_post( $id_or_cfg, $to, array $payload ) {
+function flxi_wacloud_post__lazy( $id_or_cfg, $to, array $payload ) {
 	$cfg = is_array( $id_or_cfg ) ? $id_or_cfg : ( flxi_get_connection( (int) $id_or_cfg )['config'] ?? array() );
 	if ( empty( $cfg['phone_id'] ) || empty( $cfg['token'] ) ) {
 		return array( 'ok' => false, 'error' => __( 'Cloud API connection is incomplete.', 'flx-mail' ), 'retry' => false );
@@ -147,7 +149,7 @@ function flxi_wacloud_post( $id_or_cfg, $to, array $payload ) {
  * flxi_send_message sürücüsü. $msg['template'] = ['name', 'lang', 'params' => [...]] verilirse şablon gider
  * (24 saat penceresi dışında tek yol).
  */
-function flxi_wacloud_send( $config, $msg, $conn = array() ) {
+function flxi_wacloud_send__lazy( $config, $msg, $conn = array() ) {
 	if ( flxi_is_wa_group( $msg['recipient'] ) ) {
 		return flxi_wa_group_unsupported();
 	}
@@ -254,7 +256,7 @@ function flxi_wacloud_templates( $id ) {
 }
 
 /** Durum (flxi_wa_state ile aynı biçim): numara bilgisi okunabiliyorsa open. */
-function flxi_wacloud_state( $c ) {
+function flxi_wacloud_state__lazy( $c ) {
 	$info = flxi_wacloud_phone_info( $c['config'] );
 	if ( is_wp_error( $info ) ) {
 		return array( 'state' => 'error', 'error' => $info->get_error_message() );

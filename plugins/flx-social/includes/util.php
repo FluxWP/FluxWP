@@ -9,11 +9,11 @@ function flxsm_crypt_key() {
 	return substr( hash( 'sha256', 'flxsm|' . wp_salt( 'auth' ) . '|' . wp_salt( 'secure_auth' ), true ), 0, 32 );
 }
 
-function flxsm_encrypt( $plain ) {
+function flxsm_encrypt__lazy( $plain ) {
 	return flx_secret_seal( (string) $plain, 'flx-social' );
 }
 
-function flxsm_decrypt( $enc ) {
+function flxsm_decrypt__lazy( $enc ) {
 	if ( ! function_exists( 'flx_secret_open' ) && function_exists( 'flx_brand_boot' ) ) {
 		flx_brand_boot(); // Read before after_setup_theme (e.g. mail sent while plugins load): load the shared core now.
 	}
@@ -51,7 +51,7 @@ function flxsm_secret( $key ) {
 	return isset( $all[ $key ] ) ? flxsm_decrypt( $all[ $key ] ) : '';
 }
 
-function flxsm_set_secret( $key, $value ) {
+function flxsm_set_secret__lazy( $key, $value ) {
 	$all = (array) get_option( 'flxsm_secrets', array() );
 	if ( '' === (string) $value ) {
 		unset( $all[ $key ] );
@@ -61,13 +61,13 @@ function flxsm_set_secret( $key, $value ) {
 	update_option( 'flxsm_secrets', $all, false );
 }
 
-function flxsm_has_secret( $key ) {
+function flxsm_has_secret__lazy( $key ) {
 	$all = (array) get_option( 'flxsm_secrets', array() );
 	return ! empty( $all[ $key ] );
 }
 
 /** Uygulama alanı (herkese açık kısım, ör. client id). */
-function flxsm_app( $provider, $field, $def = '' ) {
+function flxsm_app__lazy( $provider, $field, $def = '' ) {
 	$apps = (array) flxsm_setting( 'apps', array() );
 	return isset( $apps[ $provider ][ $field ] ) && '' !== $apps[ $provider ][ $field ] ? $apps[ $provider ][ $field ] : $def;
 }
@@ -77,8 +77,10 @@ function flxsm_app( $provider, $field, $def = '' ) {
 /**
  * Tek tip HTTP çağrısı. Dönüş: ok, code, json, body, headers, error.
  * $args: headers, body (dizi → form; string → olduğu gibi), json (dizi → JSON gövde), query, timeout, bearer.
+ *
+ * @flx-lazy
  */
-function flxsm_http( $method, $url, array $args = array() ) {
+function flxsm_http__lazy( $method, $url, array $args = array() ) {
 	if ( ! empty( $args['query'] ) ) {
 		$url = add_query_arg( array_map( 'rawurlencode', $args['query'] ), $url );
 	}
@@ -182,7 +184,7 @@ function flxsm_read_chunk( $path, $offset, $len ) {
  * Ek (attachment) bilgisi: id, url, path, mime, kind (image|video|gif), bytes, width, height, thumb.
  * Sağlayıcıların çoğu dosyayı herkese açık adresten kendisi çeker; o yüzden url her zaman https olmalı.
  */
-function flxsm_media_item( $id ) {
+function flxsm_media_item__lazy( $id ) {
 	$id = (int) $id;
 	$p  = $id ? get_post( $id ) : null;
 	if ( ! $p || 'attachment' !== $p->post_type ) {
@@ -217,7 +219,7 @@ function flxsm_media_item( $id ) {
 	);
 }
 
-function flxsm_media_list( $ids ) {
+function flxsm_media_list__lazy( $ids ) {
 	$out = array();
 	foreach ( (array) $ids as $id ) {
 		$m = flxsm_media_item( $id );
@@ -231,7 +233,7 @@ function flxsm_media_list( $ids ) {
 /* ---------------- Metin ---------------- */
 
 /** Site bağlantılarına UTM ekler (ayar açıksa). */
-function flxsm_apply_utm( $text, $provider ) {
+function flxsm_apply_utm__lazy( $text, $provider ) {
 	if ( ! flxsm_setting( 'utm', 1 ) ) {
 		return $text;
 	}
@@ -258,13 +260,13 @@ function flxsm_apply_utm( $text, $provider ) {
 }
 
 /** Uzunluk: sağlayıcıların çoğu karakter sayar (emoji = 1 sayılır, yaklaşık). */
-function flxsm_len( $s ) {
+function flxsm_len__lazy( $s ) {
 	return function_exists( 'mb_strlen' ) ? mb_strlen( (string) $s, 'UTF-8' ) : strlen( (string) $s );
 }
 
 /* ---------------- Günlük ---------------- */
 
-function flxsm_log( $msg, $level = 'info', $account_id = 0, $target_id = 0 ) {
+function flxsm_log__lazy( $msg, $level = 'info', $account_id = 0, $target_id = 0 ) {
 	global $wpdb;
 	$wpdb->insert( // phpcs:ignore WordPress.DB
 		flxsm_table( 'log' ),
@@ -281,22 +283,22 @@ function flxsm_log( $msg, $level = 'info', $account_id = 0, $target_id = 0 ) {
 	}
 }
 
-function flxsm_json( $v ) {
+function flxsm_json__lazy( $v ) {
 	return wp_json_encode( $v, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES );
 }
 
-function flxsm_dec( $s ) {
+function flxsm_dec__lazy( $s ) {
 	$d = json_decode( (string) $s, true );
 	return is_array( $d ) ? $d : array();
 }
 
 /** Callback adresi (sağlayıcı geliştirici panelinde birebir yazılmalı). */
-function flxsm_redirect_uri( $app ) {
+function flxsm_redirect_uri__lazy( $app ) {
 	return rest_url( FLXSM_NS . '/oauth/callback/' . $app );
 }
 
 /** Arayüze giden medya: sunucu dosya yolu çıkarılır. */
-function flxsm_media_public( $ids ) {
+function flxsm_media_public__lazy( $ids ) {
 	return array_map(
 		function ( $m ) {
 			unset( $m['path'] );
@@ -314,7 +316,7 @@ function flxsm_media_public( $ids ) {
  * @param string $url File address.
  * @return int|WP_Error Attachment ID. Error code flxsm_fetch when the file could not be fetched.
  */
-function flxsm_sideload_url( $url ) {
+function flxsm_sideload_url__lazy( $url ) {
 	$url = esc_url_raw( (string) $url );
 	$tmp = function_exists( 'flx_safe_download' ) ? flx_safe_download( $url, 120 ) : new WP_Error( 'flx_url_blocked', 'flx-brand' );
 	if ( is_wp_error( $tmp ) ) {

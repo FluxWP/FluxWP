@@ -7,10 +7,13 @@
  *     N (vars. 50) yeni numaraya mesaj gider; aşılınca kayıt açılır ama mesajlar personele gelir (hat ban riski).
  * B6: AI bütçesi bitince model çağrılmaz; kişiye "mesajınızı ilettik" gider, sohbet ekibe devredilir.
  *
+ * @flx-lazy
  * @package flx-chat
  */
 
 defined( 'ABSPATH' ) || exit;
+
+require_once __DIR__ . '/evolution.php';
 
 /* ---------- B2: numara doğrulama ---------- */
 
@@ -70,7 +73,7 @@ function flxc_staff_new_number_state( $user_id, $phone ) {
  *
  * @return array{send:bool,reason:string,name:string}
  */
-function flxc_staff_number_guard( array $id, $chat, $phone, $commit = false ) {
+function flxc_staff_number_guard__lazy( array $id, $chat, $phone, $commit = false ) {
 	$phone = flxc_normalize_phone( (string) $phone );
 	$conn  = (string) ( $chat['conn'] ?? '' );
 	$look  = flxc_staff_wa_lookup( $conn, $phone );
@@ -99,7 +102,7 @@ function flxc_staff_number_guard( array $id, $chat, $phone, $commit = false ) {
 }
 
 /** Modele ve personele kısa açıklama. */
-function flxc_staff_number_note( array $g, $phone ) {
+function flxc_staff_number_note__lazy( array $g, $phone ) {
 	if ( 'not_on_whatsapp' === $g['reason'] ) {
 		return sprintf( '%s numarası WhatsApp\'ta görünmüyor; bağışçıya mesaj gönderilmez, ödeme bilgileri personele gelir. Personele numarayı kontrol etmesini söyle (yanlış yazılmış olabilir).', flxc_format_phone( $phone ) );
 	}
@@ -138,7 +141,7 @@ function flxc_ai_budget_status() {
  * Ahmet 2026-12-03: bütçenin tamamı kullanılır (bağışçı / personel ayrımı yok). Sınır dolduysa model hiç
  * çağrılmaz; kişiye "mesajınızı ilettik" gider ve sohbet ekibe devredilir (yedek özür mesajı yerine).
  */
-function flxc_ai_budget_exhausted() {
+function flxc_ai_budget_exhausted__lazy() {
 	$b = flxc_ai_budget_status();
 	return $b && $b['spent'] >= $b['limit'];
 }

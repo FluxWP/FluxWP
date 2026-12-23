@@ -11,10 +11,14 @@
  * Yankı üç katmanla elenir: (1) bekleyen giden mesajla eşleşme ve kayıtlı wa_id (ingest.php), (2) son 10 dakikada aynı
  * sohbete giden aynı metin, (3) sohbet başına dakikada en çok 10 mesaj kesici.
  *
+ * @flx-lazy
  * @package FLX_CHAT
  */
 
 defined( 'ABSPATH' ) || exit;
+
+require_once __DIR__ . '/connections.php';
+require_once __DIR__ . '/store.php';
 
 /** Dakikada en çok kaç kendine yazılan mesaj işlenir (yankı döngüsüne karşı son çare). */
 const FLXC_SELF_CHAT_RATE = 10;
@@ -96,7 +100,7 @@ function flxc_self_chat_recent_out( $chat, $body ) {
  * @param array  $opts   ingest seçenekleri (sender, history).
  * @return bool|string
  */
-function flxc_self_chat_inbound( $conn_id, $chat, $jid, array $p, $opts = array() ) {
+function flxc_self_chat_inbound__lazy( $conn_id, $chat, $jid, array $p, $opts = array() ) {
 	if ( ! empty( $opts['history'] ) || ! flxc_self_chat_is_own_jid( $conn_id, $jid, $opts ) ) {
 		return false;
 	}
@@ -117,7 +121,7 @@ function flxc_self_chat_inbound( $conn_id, $chat, $jid, array $p, $opts = array(
  * Kendine yazma testinde bazı köprüler giden mesajı bir de "gelen" (fromMe=false) kopya olarak yollar. Asistanın kendi
  * mesajının kopyası gelen sayılırsa asistan kendine cevap verip döngüye girer: yakın zamanda giden aynı metin atlanır.
  */
-function flxc_self_chat_inbound_copy( $conn_id, $chat, $jid, array $p, $opts = array() ) {
+function flxc_self_chat_inbound_copy__lazy( $conn_id, $chat, $jid, array $p, $opts = array() ) {
 	if ( ! empty( $opts['history'] ) || ! flxc_self_chat_is_own_jid( $conn_id, $jid, $opts ) ) {
 		return false;
 	}
@@ -128,7 +132,7 @@ function flxc_self_chat_inbound_copy( $conn_id, $chat, $jid, array $p, $opts = a
  * Kendi numarana yazma testinde, asistanın (giden) mesajına attığın tepki mi? Asistanın kendi tepkisi gelen mesajın
  * üstünde olur (hedef giden değil), o yüzden hedefi giden olan tepki senindir.
  */
-function flxc_self_chat_reaction( $conn_id, $jid, $target_wa, $opts = array() ) {
+function flxc_self_chat_reaction__lazy( $conn_id, $jid, $target_wa, $opts = array() ) {
 	if ( ! flxc_self_chat_is_own_jid( $conn_id, $jid, $opts ) ) {
 		return false;
 	}

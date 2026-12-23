@@ -38,7 +38,7 @@ interface Css_Projector {
 
 	/**
 	 * The projector's CSS — the unguarded builder, since the enqueue-context gate (the block-editor page
-	 * check) stays in enqueue_editor() and does not apply to a REST request.
+	 * check) stays in Projection\Provider::in_editor() and does not apply to a REST request.
 	 *
 	 *
 	 * @return string

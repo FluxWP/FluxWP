@@ -10,7 +10,7 @@
 Flux CRM sitede zaten olan insanları kişiye dönüştürür: her bağış, sipariş, form ve WhatsApp sohbeti kişi başına tek karta düşer. Herkesi yenilik, sıklık ve değere göre puanlar, kimin uzaklaştığını gösterir ve Flux Mail'den gönderim yapabileceğiniz canlı segmentler tutar.
 
 [![flx-crm.zip indir](https://img.shields.io/badge/%C4%B0ndir-flx--crm.zip-2ea44f?style=for-the-badge&logo=wordpress&logoColor=white)](https://updater.fluxwp.com/v1/download/flx-crm/latest.zip)<br>
-[Tüm sürümler](https://github.com/FluxWP/FluxWP/releases?q=flx-crm-v0&expanded=true)
+[Tüm sürümler](https://github.com/FluxWP/FluxWP/releases?q=flx-crm-v3&expanded=true)
 
 [![WordPress 6.5+](https://img.shields.io/badge/WordPress-6.5%2B-21759b?logo=wordpress&logoColor=white)](https://wordpress.org)
 [![PHP 8.1+](https://img.shields.io/badge/PHP-8.1%2B-777bb4?logo=php&logoColor=white)](https://www.php.net)
@@ -84,7 +84,7 @@ Gereksinimler: WordPress 6.5+, PHP 8.1+. İsteğe bağlı kaynaklar: Flux Donate
 
 **Zip ile**
 
-1. [flx-crm.zip](https://updater.fluxwp.com/v1/download/flx-crm/latest.zip) dosyasını indirin (hep en yeni sürüm; eskiler [Tüm sürümler](https://github.com/FluxWP/FluxWP/releases?q=flx-crm-v0&expanded=true) altında).
+1. [flx-crm.zip](https://updater.fluxwp.com/v1/download/flx-crm/latest.zip) dosyasını indirin (hep en yeni sürüm; eskiler [Tüm sürümler](https://github.com/FluxWP/FluxWP/releases?q=flx-crm-v3&expanded=true) altında).
 2. **Eklentiler › Yeni ekle › Eklenti yükle**, zip'i seçin, sonra **Etkinleştir**.
 
 **FluxWP Panel ile** (sitelerimizde önerilen)

@@ -8,6 +8,15 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/ai.php';
+require_once dirname( __DIR__ ) . '/engine.php';
+require_once dirname( __DIR__ ) . '/providers.php';
+require_once dirname( __DIR__ ) . '/providers/whatsapp.php';
+require_once dirname( __DIR__ ) . '/providers/x.php';
+require_once dirname( __DIR__ ) . '/rest.php';
+require_once dirname( __DIR__ ) . '/stats.php';
+require_once dirname( __DIR__ ) . '/util.php';
+
 final class FLXSM_Admin_Service {
 
 	public const CACHE_TAG = 'flx-social:settings';

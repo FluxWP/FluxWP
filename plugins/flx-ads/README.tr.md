@@ -5,7 +5,7 @@
 [English](README.md)
 
 [![flx-ads.zip indir](https://img.shields.io/badge/%C4%B0ndir-flx--ads.zip-2ea44f?style=for-the-badge&logo=wordpress&logoColor=white)](https://updater.fluxwp.com/v1/download/flx-ads/latest.zip)<br>
-[Tüm sürümler](https://github.com/FluxWP/FluxWP/releases?q=flx-ads-v0&expanded=true)
+[Tüm sürümler](https://github.com/FluxWP/FluxWP/releases?q=flx-ads-v3&expanded=true)
 
 Hangi reklam hangi bağışı getirdi. Flux Ads bağış ve sipariş dönüşümlerini **Meta (Pixel + Conversions API)**, **TikTok (Pixel + Events API)** ve **Google Analytics 4 (Measurement Protocol)**'e gönderir; her kanalın, kampanyanın ve reklamın ne getirdiğini kendi sitenizde gösterir.
 

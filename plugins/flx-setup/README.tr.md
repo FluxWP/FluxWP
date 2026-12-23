@@ -10,7 +10,7 @@
 FluxWP Panel ilk kurulan eklentidir. Kısa bir sihirbazla eklentileri, ön ayarı ve rengi seçersiniz, gerisini o kurar. Sonrasında FluxWP tema ve eklentilerini kendi güncelleme sunucumuz üzerinden WordPress'in normal güncelleme ekranlarına getirir; her değişiklikten önce yedek alınır.
 
 [![flx-setup.zip indir](https://img.shields.io/badge/%C4%B0ndir-flx--setup.zip-2ea44f?style=for-the-badge&logo=wordpress&logoColor=white)](https://updater.fluxwp.com/v1/download/flx-setup/latest.zip)<br>
-[Tüm sürümler](https://github.com/FluxWP/FluxWP/releases?q=flx-setup-v1&expanded=true)
+[Tüm sürümler](https://github.com/FluxWP/FluxWP/releases?q=flx-setup-v3&expanded=true)
 
 [![WordPress 6.6+](https://img.shields.io/badge/WordPress-6.6%2B-21759b?logo=wordpress&logoColor=white)](https://wordpress.org)
 [![PHP 8.1+](https://img.shields.io/badge/PHP-8.1%2B-777bb4?logo=php&logoColor=white)](https://www.php.net)
@@ -86,7 +86,7 @@ Gereksinimler: WordPress 6.6+, PHP 8.1+.
 
 **Zip ile**
 
-1. [flx-setup.zip](https://updater.fluxwp.com/v1/download/flx-setup/latest.zip) dosyasını indirin (hep en yeni sürüm; eskiler [Tüm sürümler](https://github.com/FluxWP/FluxWP/releases?q=flx-setup-v1&expanded=true) altında).
+1. [flx-setup.zip](https://updater.fluxwp.com/v1/download/flx-setup/latest.zip) dosyasını indirin (hep en yeni sürüm; eskiler [Tüm sürümler](https://github.com/FluxWP/FluxWP/releases?q=flx-setup-v3&expanded=true) altında).
 2. **Eklentiler › Yeni ekle › Eklenti yükle**, zip'i seçin, sonra **Etkinleştir**.
 
 **FluxWP Panel ile** (sitelerimizde önerilen)

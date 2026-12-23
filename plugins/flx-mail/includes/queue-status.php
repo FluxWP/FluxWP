@@ -1,6 +1,15 @@
 <?php
-/** Read-only queue snapshots and explicit administrative actions. */
+/**
+ * Read-only queue snapshots and explicit administrative actions.
+ *
+ * @flx-lazy rest_api_init
+ * @flx-lazy-order 32
+ */
 defined( 'ABSPATH' ) || exit;
+
+require_once __DIR__ . '/campaign-control.php';
+require_once __DIR__ . '/campaigns.php';
+require_once __DIR__ . '/netgsm-jobs.php';
 
 function flxi_queue_labels() {
 	return array( 'queued' => __( 'Queued', 'flx-mail' ), 'processing' => __( 'Processing', 'flx-mail' ), 'submitted' => __( 'Accepted; awaiting delivery report', 'flx-mail' ), 'delivered' => __( 'Delivered', 'flx-mail' ), 'sent' => __( 'Sent', 'flx-mail' ), 'failed' => __( 'Failed', 'flx-mail' ), 'skipped' => __( 'Skipped', 'flx-mail' ), 'cancelled' => __( 'Cancelled', 'flx-mail' ), 'paused' => __( 'Paused', 'flx-mail' ), 'unknown' => __( 'Needs review', 'flx-mail' ), 'reporting' => __( 'Awaiting delivery reports', 'flx-mail' ), 'review' => __( 'Needs review', 'flx-mail' ), 'running' => __( 'Sending', 'flx-mail' ), 'done' => __( 'Done', 'flx-mail' ) );

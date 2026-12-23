@@ -3,6 +3,8 @@
  * Yönetim: İstatistikler, Yolculuklar ve Ayarlar menüsü (sayfalar React ekranı, includes/flux-ui.php) ve
  * CSV dışa aktarma (ekranların exportUrl adresi). Klasik PHP sayfası yoktur.
  *
+ * @flx-lazy admin_menu, admin_head, admin_post_flxan_export
+ * @flx-lazy-order 18
  * @package flx-analytics
  */
 
@@ -11,12 +13,6 @@ defined( 'ABSPATH' ) || exit;
 class FLXAN_Admin {
 
 	const SLUG = 'flx-analytics';
-
-	public static function init() {
-		add_action( 'admin_menu', array( __CLASS__, 'menu' ) );
-		add_action( 'admin_head', array( __CLASS__, 'menu_icon' ) );
-		add_action( 'admin_post_flxan_export', array( __CLASS__, 'export' ) );
-	}
 
 	public static function menu() {
 		$cap = current_user_can( 'manage_options' ) ? 'manage_options' : 'flxan_view';
@@ -103,4 +99,6 @@ class FLXAN_Admin {
 		exit;
 	}
 }
-FLXAN_Admin::init();
+add_action( 'admin_menu', array( 'FLXAN_Admin', 'menu' ) );
+add_action( 'admin_head', array( 'FLXAN_Admin', 'menu_icon' ) );
+add_action( 'admin_post_flxan_export', array( 'FLXAN_Admin', 'export' ) );

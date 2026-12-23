@@ -11,6 +11,10 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/rest.php';
+require_once dirname( __DIR__ ) . '/store.php';
+require_once dirname( __DIR__ ) . '/util.php';
+
 /**
  * Safe casts for values that come out of legacy rows, options and provider objects.
  */
@@ -454,6 +458,7 @@ final class FLXSM_Post {
 		public readonly int $created,
 		public readonly int $updated,
 		public readonly array $targets,
+		public readonly string $approver = '',
 	) {}
 }
 

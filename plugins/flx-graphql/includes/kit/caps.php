@@ -20,6 +20,8 @@
  * Client: useFlxViewer() / useFlxCan( cap ) in @fluxwp/graphql/react. The server still checks every
  * field; the viewer only spares the user buttons that would fail.
  *
+ * @flx-lazy flx_gql_register_core
+ * @flx-lazy-order 14
  * @package FLX_GraphQL
  */
 
@@ -31,7 +33,7 @@ defined( 'ABSPATH' ) || exit;
  * @param string ...$caps Capability names.
  * @return Closure(mixed, array<string,mixed>, mixed): bool
  */
-function flx_gql_any_cap( string ...$caps ): Closure {
+function flx_gql_any_cap__lazy( string ...$caps ): Closure {
 	return static function () use ( $caps ): bool {
 		foreach ( $caps as $cap ) {
 			if ( '' !== $cap && current_user_can( $cap ) ) {
@@ -48,7 +50,7 @@ function flx_gql_any_cap( string ...$caps ): Closure {
  * @param string ...$caps Capability names (at least one).
  * @return Closure(mixed, array<string,mixed>, mixed): bool
  */
-function flx_gql_all_caps( string ...$caps ): Closure {
+function flx_gql_all_caps__lazy( string ...$caps ): Closure {
 	return static function () use ( $caps ): bool {
 		if ( ! $caps ) {
 			return false;

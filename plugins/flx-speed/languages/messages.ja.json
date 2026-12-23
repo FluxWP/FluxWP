@@ -551,6 +551,9 @@
     "Object cache emptied.": "オブジェクトキャッシュが空になります。",
     "Communication": "コミュニケーション",
     "Integrations": "インテグレーション",
-    "AI": "AI"
+    "AI": "AI",
+    "Full: %1$s MB of %2$s MB is in use.": "満杯です: %2$s MB のうち %1$s MB を使用中です。",
+    "Not working well: only %s%% of the PHP files are found ready in memory; it should be above 90%%.": "うまく働いていません: メモリーに用意されている PHP ファイルは %s%% だけです。90%% を超えるのが正常です。",
+    "OPcache keeps the PHP files of your site ready to run in memory. When there is no room, the server prepares them again on every visit, and the dashboard and all pages get slow. Ask your hosting support to raise the opcache.memory_consumption setting to %d MB or more, and deactivate the plugins you do not use.": "OPcache は、サイトの PHP ファイルをすぐ実行できる状態でメモリーに保存します。空きがなくなると、サーバーは訪問のたびにファイルを準備し直すため、ダッシュボードとすべてのページが遅くなります。ホスティング会社のサポートに opcache.memory_consumption の設定を %d MB 以上に上げるよう依頼し、使っていないプラグインを無効にしてください。"
   }
 }

@@ -16,14 +16,6 @@ final class FLXB_People {
 
 	const DONE = 'flxb_people_shared';
 
-	public static function init() {
-		add_filter( 'flx_people_columns', array( __CLASS__, 'columns' ) );
-		add_filter( 'flx_people_keys', array( __CLASS__, 'keys' ) );
-		add_action( 'after_setup_theme', array( __CLASS__, 'upgrade' ), 2 ); // after flx-brand core (0) and Flux CRM's move (1)
-		add_filter( 'flx_person_in_use', array( __CLASS__, 'in_use' ), 10, 2 );
-		add_action( 'flx_person_merged', array( __CLASS__, 'merged' ), 10, 2 );
-	}
-
 	/** A donor with gifts or monthly donations is not deleted by another package (Flux CRM merges instead). */
 	public static function in_use( $used, $id ) {
 		global $wpdb;

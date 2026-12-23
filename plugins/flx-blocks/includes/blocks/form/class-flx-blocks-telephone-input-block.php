@@ -87,5 +87,3 @@ class Flx_Blocks_Telephone_Input_Block extends Flx_Blocks_Advanced_Form_Input_Bl
 		return $content;
 	}
 }
-
-Flx_Blocks_Telephone_Input_Block::get_instance();

@@ -37,11 +37,19 @@ final class Provider extends Provider_Contract {
 	public function register(): void {
 		$this->container->singleton( Projector::class );
 
-		// Register the adapters on init at priority 10 — after the token declarations (priority 0) and the
-		// baseline guard (priority 1) so an adapter that depends on declared tokens sees a populated
-		// registry, and on a round increment that leaves room for other code to register adapters before
-		// us. The filter below then looks each adapter up by block.
-		add_action( 'init', [ $this, 'register_adapters' ], 10 );
+		// Register the adapters when the registry is first asked for — after the token declarations and the
+		// baseline guard, so an adapter that depends on declared tokens sees a populated registry. The
+		// filter below then looks each adapter up by block.
+		$this->container->after(
+			Token_Registry::class,
+			function (): void {
+				if ( did_action( 'init' ) ) {
+					$this->register_adapters();
+				} else {
+					add_action( 'init', [ $this, 'register_adapters' ], 0 );
+				}
+			}
+		);
 
 		add_filter(
 			'flxbk_block_default_attributes',

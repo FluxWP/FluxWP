@@ -3,6 +3,8 @@
  * REST: /wp-json/flxan/v1 — c (toplama yedeği), report, list, realtime, page, funnel, journeys, refs, fast-test.
  * Okuma uçları seg (all|guest|members|<rol>) ve rc (''|*|<kod>) süzgeçlerini alır.
  *
+ * @flx-lazy rest_api_init, rest_post_dispatch
+ * @flx-lazy-order 6
  * @package flx-analytics
  */
 

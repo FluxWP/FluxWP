@@ -11,18 +11,20 @@
  *   account, "Add to general inbox" keeps them where they are. Either way the history stays and the account is no longer
  *   a separate account in the call center.
  *
+ * @flx-lazy flxi_connection_deleted, rest_api_init
+ * @flx-lazy-order 19
  * @package flx-chat
  */
 
 defined( 'ABSPATH' ) || exit;
 
 /** Merge chats of the same number across accounts (setting, on by default). */
-function flxc_unify_on() {
+function flxc_unify_on__lazy() {
 	return (bool) flxc_setting( 'unify_phone' );
 }
 
 /** Does cross-account matching apply to this account + id: individual (not group/broadcast) chats on a WhatsApp line. */
-function flxc_unify_applies( $conn, $jid ) {
+function flxc_unify_applies__lazy( $conn, $jid ) {
 	$jid = (string) $jid;
 	return flxc_unify_on() && '' !== $jid && ! flxc_is_group_jid( $jid ) && false === strpos( $jid, '@broadcast' ) && ! flxc_is_virtual_conn( (string) $conn );
 }
@@ -33,7 +35,7 @@ function flxc_unify_applies( $conn, $jid ) {
  * @param string $field jid | phone | alias
  * @return array|null
  */
-function flxc_find_unified_chat( $field, $value, $conn ) {
+function flxc_find_unified_chat__lazy( $field, $value, $conn ) {
 	global $wpdb;
 	$value = (string) $value;
 	if ( '' === $value ) {
@@ -61,7 +63,7 @@ function flxc_find_unified_chat( $field, $value, $conn ) {
  * Can this account send now: live (not archived), its settings are complete and the line is not known to be down.
  * An unknown state counts as usable (a fresh line has none yet).
  */
-function flxc_conn_usable( $id, $reset = false ) {
+function flxc_conn_usable__lazy( $id, $reset = false ) {
 	static $memo = array();
 	if ( $reset ) {
 		$memo = array();
@@ -102,7 +104,7 @@ function flxc_conn_usable( $id, $reset = false ) {
  * @param array<string,mixed> $chat Chat row.
  * @return string|WP_Error connection id
  */
-function flxc_chat_reply_conn( array $chat ) {
+function flxc_chat_reply_conn__lazy( array $chat ) {
 	global $wpdb;
 	$cur = (string) ( $chat['conn'] ?? '' );
 	if ( flxc_is_virtual_conn( $cur ) ) {
@@ -146,7 +148,7 @@ function flxc_chat_reply_conn( array $chat ) {
  * Points the chat at another account (replies go from there). Skips when that account already has a chat with the same id
  * (an old duplicate the background merge has not reached yet).
  */
-function flxc_chat_set_conn( array $chat, $conn ) {
+function flxc_chat_set_conn__lazy( array $chat, $conn ) {
 	global $wpdb;
 	$conn = (string) $conn;
 	if ( '' === $conn || $conn === (string) $chat['conn'] ) {
@@ -166,7 +168,7 @@ function flxc_chat_set_conn( array $chat, $conn ) {
  * An individual chat found through another account (`flxc_ensure_chat`): replies follow the account the person used last,
  * unless an agent pinned one that is still connected.
  */
-function flxc_chat_follow_conn( array $chat, $conn ) {
+function flxc_chat_follow_conn__lazy( array $chat, $conn ) {
 	$conn = (string) $conn;
 	if ( $conn === (string) $chat['conn'] || ! flxc_unify_applies( $conn, (string) $chat['jid'] ) || ! flxc_conn_usable( $conn ) ) {
 		return $chat;
@@ -231,7 +233,7 @@ function flxc_chat_pinned_conn( array $chat ) {
  *
  * @return int people merged
  */
-function flxc_unify_batch( $limit = 100 ) {
+function flxc_unify_batch__lazy( $limit = 100 ) {
 	global $wpdb;
 	if ( ! flxc_unify_on() ) {
 		return 0;
@@ -281,7 +283,7 @@ function flxc_unify_batch( $limit = 100 ) {
 }
 
 /** After a merge: the surviving chat replies from a connected account (its own if connected, else the latest used). */
-function flxc_chat_settle_conn( $chat_id ) {
+function flxc_chat_settle_conn__lazy( $chat_id ) {
 	$chat = flxc_get_chat( (int) $chat_id );
 	if ( ! is_array( $chat ) || flxc_conn_usable( (string) $chat['conn'] ) ) {
 		return;
@@ -291,28 +293,6 @@ function flxc_chat_settle_conn( $chat_id ) {
 		flxc_chat_set_conn( $chat, $to );
 	}
 }
-
-/** Runs the background merge in admin requests until no duplicates are left (once per setting change). */
-const FLXC_UNIFY_REV = 1;
-
-add_action(
-	'admin_init',
-	function () {
-		if ( ! flxc_unify_on() || (int) get_option( 'flxc_unify_rev' ) >= FLXC_UNIFY_REV || get_transient( 'flxc_unify_lock' ) ) {
-			return;
-		}
-		set_transient( 'flxc_unify_lock', 1, MINUTE_IN_SECONDS );
-		$n = flxc_unify_batch( 100 );
-		if ( $n < 100 ) {
-			update_option( 'flxc_unify_rev', FLXC_UNIFY_REV, false );
-		}
-		if ( $n ) {
-			FLXC_Chat_Service::changed();
-			flxc_realtime_ping();
-		}
-		delete_transient( 'flxc_unify_lock' );
-	}
-);
 
 /* ---------- Archive (merge) an account ---------- */
 

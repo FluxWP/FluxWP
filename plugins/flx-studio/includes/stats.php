@@ -3,10 +3,13 @@
  * Yönetici panosu: kullanım, üretimler, harcama. Üretim sayıları Stüdyo kayıtlarından,
  * harcama Flux AI kayıtlarından (source = flx-studio; görsel, video ve metin istekleri) gelir.
  *
+ * @flx-lazy
  * @package FLX_Studio
  */
 
 defined( 'ABSPATH' ) || exit;
+
+require_once __DIR__ . '/ai.php';
 
 /**
  * Pano verisi.

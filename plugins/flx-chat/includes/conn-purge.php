@@ -1,4 +1,8 @@
 <?php
+/**
+ * @flx-lazy flxi_connection_deleted, flxi_connection_delete_options, flxi_connection_delete_notice
+ * @flx-lazy-order 18
+ */
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -8,7 +12,7 @@ defined( 'ABSPATH' ) || exit;
  */
 
 /** Chat connection ids (flxc) that use the Flux Mail connection $mail_id. */
-function flxc_conn_ids_for_mail( $mail_id ) {
+function flxc_conn_ids_for_mail__lazy( $mail_id ) {
 	$ids = array();
 	foreach ( flxc_connections( true ) as $c ) {
 		if ( 'flxi' === $c['source'] && (int) $c['provider_id'] === (int) $mail_id && (int) $mail_id > 0 ) {

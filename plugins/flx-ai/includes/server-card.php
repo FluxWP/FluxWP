@@ -4,19 +4,11 @@
  * Ajanlar sitenin MCP sunucusunu bu kartla bulur: ad, sürüm, uç adresi, taşıma, yetenekler, kimlik doğrulama.
  * Kart araç listesi içermez (araçlar bağlanınca tools/list ile gelir). MCP kapalıysa kart yoktur (404).
  *
+ * @flx-lazy update_option_flxai_settings
  * @package flx-ai
  */
 
 defined( 'ABSPATH' ) || exit;
-
-/** Kart yolları (site köküne göre). */
-function flxai_server_card_paths() {
-	$paths = array( '.well-known/mcp/server-card.json', '.well-known/mcp/server-cards.json', '.well-known/mcp.json' );
-	if ( '' !== flxai_mcp_short_path() ) {
-		$paths[] = flxai_mcp_short_path() . '/server-card';
-	}
-	return $paths;
-}
 
 /** Ters alan adı biçiminde sunucu kimliği: fluxwp.com → com.fluxwp/wordpress. */
 function flxai_server_card_name() {
@@ -28,7 +20,7 @@ function flxai_server_card_name() {
 }
 
 /** Kartın içeriği. */
-function flxai_server_card() {
+function flxai_server_card__lazy() {
 	$url   = flxai_mcp_url();
 	$site  = wp_strip_all_tags( html_entity_decode( get_bloginfo( 'name' ), ENT_QUOTES ) );
 	$desc  = wp_strip_all_tags( html_entity_decode( get_bloginfo( 'description' ), ENT_QUOTES ) );
@@ -89,48 +81,6 @@ function flxai_server_card() {
 	}
 	return (array) apply_filters( 'flx_mcp_server_card', $card );
 }
-
-/* Kart, Flux App ve diğer .well-known yanıtlarından önce (init 0) verilir. */
-add_action(
-	'init',
-	function () {
-		if ( ! in_array( flxai_request_rel_path(), flxai_server_card_paths(), true ) || flxai_mcp_legacy() ) {
-			return;
-		}
-		if ( ! flxai_mcp_enabled() ) {
-			// MCP kapalıyken 404 sayfa önbelleğine girmesin: MCP açılınca kart hemen görünsün (LiteSpeed 404'ü saatlerce veriyordu).
-			if ( ! defined( 'DONOTCACHEPAGE' ) ) {
-				define( 'DONOTCACHEPAGE', true );
-			}
-			do_action( 'litespeed_control_set_nocache', 'flx-ai server card: MCP off' );
-			header( 'X-LiteSpeed-Cache-Control: no-cache' );
-			return;
-		}
-		header( 'Access-Control-Allow-Origin: *' );
-		header( 'Access-Control-Allow-Methods: GET, OPTIONS' );
-		if ( 'OPTIONS' === ( $_SERVER['REQUEST_METHOD'] ?? '' ) ) {
-			exit;
-		}
-		status_header( 200 );
-		header( 'Content-Type: application/json; charset=utf-8' );
-		header( 'Cache-Control: public, max-age=3600' );
-		header( 'X-Robots-Tag: noindex' );
-		echo wp_json_encode( flxai_server_card(), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT );
-		exit;
-	},
-	0
-);
-
-/* Ana sayfadan da duyurulur: <link rel="mcp-server-card">. */
-add_action(
-	'wp_head',
-	function () {
-		if ( flxai_mcp_enabled() && ! flxai_mcp_legacy() && ( is_front_page() || is_home() ) ) {
-			echo '<link rel="mcp-server-card" type="application/json" href="' . esc_url( home_url( '/.well-known/mcp/server-card.json' ) ) . '">' . "\n";
-		}
-	},
-	3
-);
 
 /* MCP aç/kapa değişince kart adreslerinin önbelleği temizlenir (önceden önbelleğe girmiş 404 ya da eski kart kalmasın). */
 add_action(

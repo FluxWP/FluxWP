@@ -3,10 +3,15 @@
  * Flux AI ile "Wiki'ye sor": soruya en uygun sayfalar aranır, Markdown'ları modele verilir,
  * cevap yalnız bu sayfalardan ve kaynak bağlantılarıyla yazılır. Flux AI yoksa özellik görünmez.
  *
+ * @flx-lazy flxai_systems, flxai_sources, flxai_purpose_labels
  * @package FLX_Wiki
  */
 
 defined( 'ABSPATH' ) || exit;
+
+require_once __DIR__ . '/llms.php';
+require_once __DIR__ . '/markdown.php';
+require_once __DIR__ . '/search.php';
 
 /* Flux AI › Bağlı sistemler, kaynak adı, amaç etiketi. */
 add_filter(

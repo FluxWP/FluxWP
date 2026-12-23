@@ -3,10 +3,13 @@
  * Flux AI: editörde "AI ile açıkla" ve "AI ile düzenle". Düzenleme dosyaya yazılmaz; yeni içerik farkıyla gösterilir,
  * kullanıcı uygular ve kendisi kaydeder. Gizli dosyalar (wp-config, .env, anahtarlar) modele hiç gönderilmez.
  *
+ * @flx-lazy flxai_systems, flxai_sources, flxai_purpose_labels
  * @package FLX_Files
  */
 
 defined( 'ABSPATH' ) || exit;
+
+require_once __DIR__ . '/helpers.php';
 
 /* Flux AI › Bağlı sistemler, kaynak adı, amaç etiketleri. */
 add_filter(

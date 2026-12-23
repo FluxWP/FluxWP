@@ -160,7 +160,8 @@ final class FLXF_Automations_Service {
 	}
 
 	/**
-	 * The flow as the editor reads it (open maps stay objects in JSON).
+	 * The flow as the editor reads it (open maps stay objects in JSON). A webhook's signing secret stays on the
+	 * server: the editor learns only that one is saved.
 	 *
 	 * @param array<mixed> $flow Flow.
 	 * @return array<string,mixed>
@@ -175,6 +176,10 @@ final class FLXF_Automations_Service {
 				if ( isset( $a[ $k ] ) && is_array( $a[ $k ] ) ) {
 					$a[ $k ] = (object) $a[ $k ];
 				}
+			}
+			if ( 'webhook' === ( $a['type'] ?? '' ) ) {
+				$a['secret_set'] = '' !== self::str( $a['secret'] ?? '' );
+				$a['secret']     = '';
 			}
 			$actions[] = $a;
 		}
@@ -198,12 +203,39 @@ final class FLXF_Automations_Service {
 		if ( ! $data ) {
 			return self::invalid( 'flow', __( 'Invalid data.', 'flx-forms' ) );
 		}
-		$res = FLXF_Automations::save_flow( $data, absint( self::num( $data['id'] ?? 0 ) ) );
+		$id  = absint( self::num( $data['id'] ?? 0 ) );
+		$res = FLXF_Automations::save_flow( self::keep_secrets( $data, $id ), $id );
 		if ( $res instanceof WP_Error ) {
 			return $res;
 		}
 		$saved = FLXF_Automations::get_flow( self::num( $res ) );
 		return is_array( $saved ) ? self::flow_out( $saved ) : self::invalid( 'flow', __( 'Automation not found.', 'flx-forms' ) );
+	}
+
+	/**
+	 * Puts the saved signing secrets back into the steps whose field was left empty ("secret_set" true).
+	 *
+	 * @param array<mixed> $data Flow from the editor.
+	 * @param int          $id   Flow it is saved over (0: a new one).
+	 * @return array<mixed>
+	 */
+	private static function keep_secrets( array $data, int $id ): array {
+		$old   = $id ? FLXF_Automations::get_flow( $id ) : null;
+		$saved = array();
+		foreach ( is_array( $old ) ? (array) ( $old['actions'] ?? array() ) : array() as $a ) {
+			if ( is_array( $a ) && 'webhook' === ( $a['type'] ?? '' ) ) {
+				$saved[ self::str( $a['id'] ?? '' ) ] = self::str( $a['secret'] ?? '' );
+			}
+		}
+		$actions = is_array( $data['actions'] ?? null ) ? $data['actions'] : array();
+		foreach ( $actions as $i => $a ) {
+			if ( is_array( $a ) && 'webhook' === ( $a['type'] ?? '' ) && ! empty( $a['secret_set'] ) && '' === self::str( $a['secret'] ?? '' ) ) {
+				$a['secret']   = $saved[ self::str( $a['id'] ?? '' ) ] ?? '';
+				$actions[ $i ] = $a;
+			}
+		}
+		$data['actions'] = $actions;
+		return $data;
 	}
 
 	/**

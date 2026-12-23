@@ -2,6 +2,7 @@
 /**
  * Ortak sistem kontrolü (`flx_system_checks`), ayar şeması (`flx_settings_schema`) ve Flux SEO MCP durum aracı. Dış HTTP yok.
  *
+ * @flx-lazy flx_system_checks, flx_system_checks_versions, flx_settings_schema, flxseo_mcp_tools
  * @package FLX_Recaptcha
  */
 

@@ -12,13 +12,13 @@
  * Köprü: sayfa uygulamaya yalnız `{type: title|route|toast|counts|close|dialog, …}` mesajları gönderir (route: `path` + `url`)
  * (ReactNativeWebView, Tauri `flxapp` kanalı ya da `window.parent`); uygulama JS enjekte etmez. Mobil 1.0.2+ `dialog`
  * sorusuna `{type: flxapp:dialog}` ile cevap verir: sitenin onay/uyarı pencereleri telefonun kendi penceresiyle açılır.
+ *
+ * @flx-lazy admin_body_class, admin_head, login_head, enqueue_block_editor_assets, admin_footer
  */
 
 defined( 'ABSPATH' ) || exit;
 
-const FLXAPP_EMBED_COOKIE = 'flxapp_embed';
-
-function flxapp_set_embed_cookie( $on ) {
+function flxapp_set_embed_cookie__lazy( $on ) {
 	if ( headers_sent() ) {
 		return;
 	}
@@ -27,39 +27,8 @@ function flxapp_set_embed_cookie( $on ) {
 	$_COOKIE[ FLXAPP_EMBED_COOKIE ] = $on ? '1' : '';
 }
 
-/** UA'daki uygulama bilgisi: { version, platform: mobile|desktop|'', brand, os } ya da null. */
-function flxapp_embed_agent() {
-	$ua = isset( $_SERVER['HTTP_USER_AGENT'] ) ? (string) $_SERVER['HTTP_USER_AGENT'] : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
-	if ( ! preg_match( '#FLXApp/([0-9][0-9A-Za-z.\-]*)(?:\s*\(([^)]*)\))?#', $ua, $m ) ) {
-		return null;
-	}
-	$parts = array_map( 'trim', explode( ';', (string) ( $m[2] ?? '' ) ) );
-	$pf    = in_array( $parts[0] ?? '', array( 'mobile', 'desktop' ), true ) ? $parts[0] : '';
-	return array(
-		'version'  => $m[1],
-		'platform' => $pf,
-		'brand'    => sanitize_key( $parts[1] ?? '' ),
-		'os'       => sanitize_key( $parts[2] ?? '' ),
-	);
-}
-
-function flxapp_is_embed() {
-	static $on = null;
-	if ( null !== $on ) {
-		return $on;
-	}
-	$q = isset( $_GET['flxapp_embed'] ) ? sanitize_key( wp_unslash( $_GET['flxapp_embed'] ) ) : null; // phpcs:ignore WordPress.Security.NonceVerification
-	if ( null !== $q ) {
-		flxapp_set_embed_cookie( '1' === $q );
-		$on = '1' === $q;
-		return $on;
-	}
-	$on = null !== flxapp_embed_agent() || '1' === ( $_COOKIE[ FLXAPP_EMBED_COOKIE ] ?? '' );
-	return $on;
-}
-
 /** Gömülü görünümün platformu (CSS sınıfı için): mobile | desktop. UA'da yoksa mobile. */
-function flxapp_embed_platform() {
+function flxapp_embed_platform__lazy() {
 	$a = flxapp_embed_agent();
 	return $a && 'desktop' === $a['platform'] ? 'desktop' : 'mobile';
 }
@@ -69,17 +38,6 @@ function flxapp_embed_mode() {
 	$m = sanitize_key( wp_unslash( $_COOKIE['flxapp_mode'] ?? '' ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
 	return in_array( $m, array( 'dark', 'light' ), true ) ? $m : '';
 }
-
-/* Parametre/çerez kararı çıktı başlamadan verilsin. */
-add_action(
-	'init',
-	function () {
-		if ( isset( $_GET['flxapp_embed'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
-			flxapp_is_embed();
-		}
-	},
-	0
-);
 
 add_filter(
 	'admin_body_class',
@@ -149,26 +107,6 @@ add_action(
 	99
 );
 
-/* Ön yüz (Hesabım, bağış sayfası vb.) uygulamada açılınca yönetim çubuğu yok. */
-add_filter(
-	'show_admin_bar',
-	function ( $show ) {
-		return flxapp_is_embed() && flxapp_opt( 'embed_front' ) ? false : $show;
-	},
-	99
-);
-
-add_filter(
-	'body_class',
-	function ( $c ) {
-		if ( flxapp_is_embed() ) {
-			$c[] = 'flxapp-embed';
-			$c[] = 'flxapp-embed-' . flxapp_embed_platform();
-		}
-		return $c;
-	}
-);
-
 /* Giriş sayfası uygulamada (oturum düştü ya da sınırlı mod): site bağlantıları ve dil seçici yok. */
 add_action(
 	'login_head',
@@ -196,40 +134,12 @@ add_action(
  * Uygulama sitenin pencerelerini (onay, uyarı, metin isteme, bildirim) telefonun kendi pencereleriyle açabiliyor mu:
  * Flux App mobil 1.0.2+ (UA). Eski sürümler cevap vermez, sayfa kendi penceresini kullanır.
  */
-function flxapp_embed_native() {
+function flxapp_embed_native__lazy() {
 	$a = flxapp_embed_agent();
 	return $a && 'mobile' === $a['platform'] && version_compare( $a['version'], '1.0.2', '>=' );
 }
 
-/** Yerel pencere köprüsü (assets/embed-native.js): sayfanın başında, pencereler açılmadan önce. */
-function flxapp_embed_native_script() {
-	if ( ! flxapp_is_embed() || ! flxapp_embed_native() ) {
-		return;
-	}
-	$js = (string) file_get_contents( FLXAPP_DIR . 'assets/embed-native.js' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
-	// Uygulamanın bildiği pencere türleri: mobil 1.0.5+ aranabilir seçiciyi (Select) kendi listesiyle açar.
-	$a    = flxapp_embed_agent();
-	$caps = array( 'select' => $a && version_compare( $a['version'], '1.0.5', '>=' ) );
-	echo '<script id="flxapp-native">window.FLXAppCaps=' . wp_json_encode( $caps ) . ';' . $js . '</script>' . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-}
 add_action( 'admin_head', 'flxapp_embed_native_script', 1 );
-add_action( 'wp_head', 'flxapp_embed_native_script', 1 );
 add_action( 'login_head', 'flxapp_embed_native_script', 1 );
 
-/** Köprü betiği: başlık, adres ve başarı bildirimini uygulamaya iletir (yalnız beyaz listeli türler). */
-function flxapp_embed_bridge() {
-	if ( ! flxapp_is_embed() ) {
-		return;
-	}
-	$js = '(function(w,d){function s(m){m.v=1;var j=JSON.stringify(m);try{if(w.ReactNativeWebView){w.ReactNativeWebView.postMessage(j);}else if(w.__TAURI_INTERNALS__&&w.__TAURI_INTERNALS__.invoke){w.__TAURI_INTERNALS__.invoke("plugin:event|emit",{event:"flxapp://bridge",payload:m});}else if(w.parent&&w.parent!==w){w.parent.postMessage(m,"*");}}catch(e){}}'
-		// Başlık: ekranın kendi başlığı (ortak ekran kabuğunun H1'i: kayıt adı, alt sayfa) yoksa sekme başlığı. Ekran
-		// içinde sayfa değişince (React) H1 de değişir: gövde değişiklikleri seyrek (250 ms) yoklanır.
-		. 'var t="",q=0;function title(){q=0;var h=d.querySelector(".flx-page__title h1"),n=((h&&h.textContent)||"").replace(/\s+/g," ").trim()||(d.title||"").split(/ [‹|\u2039\u2014-] /)[0].trim();if(n&&n!==t){t=n.slice(0,120);s({type:"title",title:t});}}'
-		. 's({type:"route",path:w.location.pathname+w.location.search,url:w.location.href});title();if(w.MutationObserver){var el=d.querySelector("title");if(el){new MutationObserver(title).observe(el,{childList:true});}if(d.body){new MutationObserver(function(){if(!q){q=setTimeout(title,250);}}).observe(d.body,{childList:true,subtree:true,characterData:true});}}'
-		. 'var ok=d.querySelector(".notice-success p, #message.updated p");if(ok){s({type:"toast",text:ok.textContent.trim().slice(0,200),tone:"success"});}'
-		. 'w.FLXAppBridge={send:function(type,data){if(["title","route","toast","close","counts"].indexOf(type)>-1){var m=data||{};m.type=type;s(m);}}};'
-		. '})(window,document);';
-	echo '<script id="flxapp-bridge">' . $js . '</script>' . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-}
 add_action( 'admin_footer', 'flxapp_embed_bridge', 99 );
-add_action( 'wp_footer', 'flxapp_embed_bridge', 99 );

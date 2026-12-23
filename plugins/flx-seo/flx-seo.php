@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Flux SEO
  * Description: Meta başlık/açıklama, canonical, Open Graph, schema (Organization, WebSite, Breadcrumb, Article), sitemap ayarları, favicon ve SEO kontrolü. Yapay zekâ asistanları için içerik ve SEO araçları (MCP sunucusu Flux AI'da).
- * Version: 1.19.0
+ * Version: 3.0.0
  * Author: FluxWP
  * Requires at least: 6.5
  * Requires PHP: 8.1
@@ -20,41 +20,19 @@ if ( ! defined( 'ABSPATH' ) ) {
 require_once __DIR__ . '/languages/locale-loader.php'; // Native locale fallback; no Flux Lang dependency.
 require_once __DIR__ . '/includes/flx-brand/loader.php'; // FluxWP signature (tools/brand).
 
-define( 'FLXSEO_VERSION', '1.19.0' );
+define( 'FLXSEO_VERSION', '3.0.0' );
 
 define( 'FLXSEO_FILE', __FILE__ );
 define( 'FLXSEO_DIR', plugin_dir_path( __FILE__ ) );
 define( 'FLXSEO_URL', plugin_dir_url( __FILE__ ) );
 
+require_once __DIR__ . '/includes/flx-autoload.php'; // Classes and lazy files load when they are first used (tools/lazy).
 require FLXSEO_DIR . 'includes/ayarlar.php';
 require FLXSEO_DIR . 'includes/meta.php';
-require FLXSEO_DIR . 'includes/head.php';
-require FLXSEO_DIR . 'includes/og-gorsel.php';
-require FLXSEO_DIR . 'includes/schema.php';
 require FLXSEO_DIR . 'includes/anahtar.php';
-require FLXSEO_DIR . 'includes/sitemap.php';
-require FLXSEO_DIR . 'includes/indexnow.php';
 require FLXSEO_DIR . 'includes/favicon.php';
 require FLXSEO_DIR . 'includes/onbellek.php';
-require FLXSEO_DIR . 'includes/kontrol.php';
-require FLXSEO_DIR . 'includes/denetim.php';
-require FLXSEO_DIR . 'includes/denetim-sayfa.php';
-require FLXSEO_DIR . 'includes/denetim-gecmis.php';
-require FLXSEO_DIR . 'includes/denetim-canli.php';
-require FLXSEO_DIR . 'includes/ajan.php';
-require FLXSEO_DIR . 'includes/ajan-hazirlik.php';
-require FLXSEO_DIR . 'includes/rehber.php';
-require FLXSEO_DIR . 'includes/mcp.php';
-require FLXSEO_DIR . 'includes/php-guvenlik.php';
-require FLXSEO_DIR . 'includes/sistem.php';
-require FLXSEO_DIR . 'includes/mcp-sistem.php';
-require FLXSEO_DIR . 'includes/mcp-siparis.php';
-require FLXSEO_DIR . 'includes/services/class-flxseo-dto.php';
-require FLXSEO_DIR . 'includes/services/class-flxseo-audit-service.php';
-require FLXSEO_DIR . 'includes/services/class-flxseo-settings-service.php';
-require FLXSEO_DIR . 'includes/services/class-flxseo-content-service.php';
-require FLXSEO_DIR . 'includes/app.php';
-require FLXSEO_DIR . 'includes/admin-ui.php';
+require_once FLXSEO_DIR . 'includes/boot.php'; // What every request needs.
 
 /*
  * GraphQL (Flux GraphQL): schema only inside a GraphQL request; the persisted operations the SEO screen sends.

@@ -22,14 +22,6 @@ class FLXF_Automations_Engine {
 	/** In-flight runs of this request, keyed "flow_id|track". */
 	private static $runs = array();
 
-	public static function init() {
-		add_filter( 'flxf_submit_response', array( __CLASS__, 'on_response' ), 10, 2 );
-		add_action( 'efb_after_form_integration', array( __CLASS__, 'on_integration' ), 20, 1 );
-		add_action( 'shutdown', array( __CLASS__, 'on_shutdown' ), 1 );
-		add_action( 'flxf_automations_resume', array( __CLASS__, 'resume' ), 10, 1 );
-		add_action( 'flxf_external_payment', array( __CLASS__, 'on_external_payment' ), 10, 1 );
-	}
-
 	/**
 	 * 2.1.0: a payment settled outside the form (Flux Donate: the WooCommerce order of a form was paid).
 	 * Server-side only (a PHP action, never a request parameter). Runs the "payment completed" and

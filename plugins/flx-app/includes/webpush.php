@@ -11,6 +11,9 @@
  * oturumuna bağlıdır: çıkış ya da oturum süresi bitince o tarayıcıya bildirim gitmez (cihazların OAuth oturumu
  * kuralıyla aynı). Uç adresi ve anahtarlar şifreli saklanır. Push servisi adresi izinli listede olmalı
  * (`flxapp_webpush_hosts` filtresi), başka adrese istek atılmaz.
+ *
+ * @flx-lazy rest_api_init, admin_bar_menu, admin_enqueue_scripts, wp_after_admin_bar_render, flx_system_checks
+ * @flx-lazy-order 16
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -231,7 +234,7 @@ function flxapp_webpush_url( array $msg ): string {
  *
  * @return array{sent: int, failed: int, skipped: int}
  */
-function flxapp_webpush_deliver( array $user_ids, string $event, array $m, array $msg ): array {
+function flxapp_webpush_deliver__lazy( array $user_ids, string $event, array $m, array $msg ): array {
 	$out   = array( 'sent' => 0, 'failed' => 0, 'skipped' => 0 );
 	$vapid = flxapp_webpush_vapid();
 	if ( ! $vapid ) {
@@ -305,7 +308,7 @@ function flxapp_webpush_deliver( array $user_ids, string $event, array $m, array
 }
 
 /** Service worker: push gelince bildirimi gösterir, tıklanınca adresi açar ya da açık sekmeyi öne getirir. */
-function flxapp_webpush_sw(): string {
+function flxapp_webpush_sw__lazy(): string {
 	return <<<'JS'
 /* FluxWP App - Web Push service worker */
 self.addEventListener('install', () => self.skipWaiting());
@@ -330,23 +333,6 @@ self.addEventListener('notificationclick', (e) => {
 });
 JS;
 }
-
-add_action(
-	'init',
-	static function () {
-		if ( ! isset( $_GET['flxapp-sw'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
-			return;
-		}
-		nocache_headers();
-		header( 'Content-Type: application/javascript; charset=utf-8' );
-		header( 'Service-Worker-Allowed: /' );
-		header( 'X-LiteSpeed-Cache-Control: no-cache' );
-		header( 'X-Content-Type-Options: nosniff' );
-		echo flxapp_webpush_sw(); // phpcs:ignore WordPress.Security.EscapeOutput
-		exit;
-	},
-	0
-);
 
 add_action(
 	'rest_api_init',
@@ -383,7 +369,7 @@ add_action(
 );
 
 /** İstemciye: Web Push açık mı, açık anahtar ve service worker adresi. */
-function flxapp_webpush_client_config(): ?array {
+function flxapp_webpush_client_config__lazy(): ?array {
 	if ( ! flxapp_opt( 'push_enabled' ) ) {
 		return null;
 	}
@@ -394,12 +380,6 @@ function flxapp_webpush_client_config(): ?array {
 		'subscribe' => rest_url( 'flxapp/v1/webpush/subscribe' ),
 		'remove'    => rest_url( 'flxapp/v1/webpush/unsubscribe' ),
 	);
-}
-
-/** Yönetim çubuğunda "Bildirimler": bu tarayıcıyı Web Push'a abone eder ya da çıkarır. Tarayıcı desteklemiyorsa görünmez. */
-function flxapp_webpush_bar_visible(): bool {
-	return is_user_logged_in() && is_admin_bar_showing() && null !== flxapp_webpush_client_config()
-		&& (bool) apply_filters( 'flxapp_webpush_show', current_user_can( 'edit_posts' ) );
 }
 
 add_action(
@@ -421,51 +401,7 @@ add_action(
 	80
 );
 
-/** Düğme JS ile açılır (desteklemeyen tarayıcıda gizli kalır). */
-function flxapp_webpush_assets(): void {
-	if ( ! flxapp_webpush_bar_visible() ) {
-		return;
-	}
-	$cfg = flxapp_webpush_client_config();
-	$dep = array();
-	if ( function_exists( 'flx_dialog_enqueue' ) && function_exists( 'flx_field_enqueue' ) ) {
-		flx_dialog_enqueue();
-		flx_field_enqueue();
-		$dep = array( 'flx-dialog', 'flx-field' );
-	}
-	wp_enqueue_style( 'flxapp-webpush', FLXAPP_URL . 'assets/css/webpush.css', $dep, FLXAPP_VERSION );
-	wp_enqueue_script( 'flxapp-webpush', FLXAPP_URL . 'assets/js/webpush.js', $dep, FLXAPP_VERSION, true );
-	$prefs = flxapp_prefs_out( get_current_user_id() );
-	wp_localize_script(
-		'flxapp-webpush',
-		'flxappWebPush',
-		$cfg + array(
-			'scope'  => (string) ( wp_parse_url( home_url( '/' ), PHP_URL_PATH ) ?: '/' ),
-			'nonce'  => wp_create_nonce( 'wp_rest' ),
-			'prefs'  => rest_url( 'flxapp/v1/prefs' ),
-			'events' => $prefs['events'],
-			'i18n'   => array(
-				'off'         => __( 'Notifications', 'flx-app' ),
-				'on'          => __( 'Notifications on', 'flx-app' ),
-				'blocked'     => __( 'Notifications blocked', 'flx-app' ),
-				'turnOn'      => __( 'Get notifications in this browser, also when the site is closed.', 'flx-app' ),
-				'turnOff'     => __( 'Stop notifications in this browser.', 'flx-app' ),
-				'blockedHelp' => __( 'Notifications are blocked for this site in the browser settings.', 'flx-app' ),
-				'failed'      => __( 'Notifications could not be turned on', 'flx-app' ),
-				'title'       => __( 'Notifications', 'flx-app' ),
-				'thisBrowser' => __( 'This browser', 'flx-app' ),
-				'types'       => __( 'Notification types', 'flx-app' ),
-				'typesHelp'   => __( 'Applies to all your devices, also the mobile app.', 'flx-app' ),
-				'noTypes'     => __( 'No notification types are available yet.', 'flx-app' ),
-				'saveFailed'  => __( 'Could not save, try again.', 'flx-app' ),
-				'close'       => __( 'Close', 'flx-app' ),
-			),
-		)
-	);
-	wp_add_inline_style( 'admin-bar', '#wp-admin-bar-flxapp-webpush[hidden]{display:none!important}#wp-admin-bar-flxapp-webpush .ab-icon:before{top:2px}#wp-admin-bar-flxapp-webpush.flxapp-wp-on .ab-icon:before{color:#72aee6}@media screen and (max-width:782px){#wp-admin-bar-flxapp-webpush{display:block}#wp-admin-bar-flxapp-webpush .ab-label{display:none}}' );
-}
 add_action( 'admin_enqueue_scripts', 'flxapp_webpush_assets' );
-add_action( 'wp_enqueue_scripts', 'flxapp_webpush_assets' );
 
 /* Başta gizli: tarayıcı desteklemiyorsa hiç görünmesin. */
 add_action(

@@ -38,9 +38,9 @@ final class Block_Supports {
 			return $metadata;
 		}
 
-		$block = $this->blocks->get( $metadata['name'] );
+		$block = flxbk_is_fse_mode() ? $this->blocks->get( $metadata['name'] ) : null;
 
-		if ( null === $block || ! flxbk_is_fse_mode() ) {
+		if ( null === $block ) {
 			return $metadata;
 		}
 

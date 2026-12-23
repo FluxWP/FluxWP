@@ -4,6 +4,7 @@
  * Sohbet arayüzü bunları sandbox iframe'de çizer; WhatsApp gibi HTML gösteremeyen kanallar
  * flxai_render_widget() ile PNG'ye çevirir (belge: API.md).
  *
+ * @flx-lazy
  * @package FLX_AI
  */
 
@@ -38,7 +39,7 @@ function flxai_widget_palette( $dark = false ) {
  *
  * @param string $mode html: sohbet (HTML+CSS ya da SVG, mermaid) · svg: görsele çevrilecek kanallar (yalnız SVG).
  */
-function flxai_widget_rules( $mode = 'html' ) {
+function flxai_widget_rules__lazy( $mode = 'html' ) {
 	$vars = '--bg, --surface, --text, --muted, --accent, --accent-soft, --border, --warn, --danger';
 	if ( 'svg' === $mode ) {
 		$r = "## Görseller\n"
@@ -63,7 +64,7 @@ function flxai_widget_rules( $mode = 'html' ) {
  *
  * @return array array( 'text' => blokları çıkarılmış metin, 'widgets' => [ { type: widget|mermaid, code } ] )
  */
-function flxai_extract_widgets( $text ) {
+function flxai_extract_widgets__lazy( $text ) {
 	$widgets = array();
 	$clean   = preg_replace_callback(
 		'/^```(widget|mermaid)[^\n]*\n(.*?)\n```[ \t]*$/ms',
@@ -112,13 +113,13 @@ function flxai_widget_document( $code, $dark = false, $width = 720 ) {
 }
 
 /** Yalnız SVG mi (kök <svg>, HTML yok)? */
-function flxai_widget_is_svg( $code ) {
+function flxai_widget_is_svg__lazy( $code ) {
 	$c = trim( preg_replace( '/^<\?xml[^>]*>\s*/i', '', trim( (string) $code ) ) );
 	return (bool) preg_match( '/^<svg[\s>].*<\/svg>$/is', $c ) && ! preg_match( '/<foreignObject|<script/i', $c );
 }
 
 /** Sunucuda hangi çevirici kullanılabilir: utilities | gotenberg | imagick | '' */
-function flxai_widget_renderer() {
+function flxai_widget_renderer__lazy() {
 	if ( flxai_utilities_ready() ) {
 		return 'utilities';
 	}
@@ -148,7 +149,7 @@ function flxai_widget_renderer() {
  * @param array  $args { dark bool, width int (varsayılan: panelde Görsel genişliği, 720), height int (0 = içerik kadar), scale int }
  * @return array|WP_Error array( 'mime' => 'image/png', 'data' => ikili, 'via' => gotenberg|imagick|filter )
  */
-function flxai_render_widget( $code, array $args = array() ) {
+function flxai_render_widget__lazy( $code, array $args = array() ) {
 	$code  = (string) $code;
 	$dark  = ! empty( $args['dark'] );
 	$width = max( 240, min( 2400, (int) ( $args['width'] ?? flxai_render_defaults()['width'] ) ) );

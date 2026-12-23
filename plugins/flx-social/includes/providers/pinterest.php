@@ -6,6 +6,10 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/providers.php';
+require_once dirname( __DIR__ ) . '/store.php';
+require_once dirname( __DIR__ ) . '/util.php';
+
 class FLXSM_Pinterest extends FLXSM_Provider {
 
 	public function id() {

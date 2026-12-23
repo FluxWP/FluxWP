@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Flux Lang
  * Description:       Siteyi çok dilli yapar: /en/ gibi dil adresleri, sayfa, yazı, proje ve etkinlik başına çeviri, dile özgü görsel, hreflang ve canonical, Türkiye dışından gelene İngilizce önerisi, dil seçici; Flux AI & MCP ve Flux AI araçlarına dil desteği.
- * Version:           0.7.0
+ * Version:           3.0.0
  * Requires at least: 6.5
  * Requires PHP:      8.1
  * Requires Plugins:  flx-graphql
@@ -22,30 +22,22 @@ if ( defined( 'FLXL_VERSION' ) ) {
 	return;
 }
 
-define( 'FLXL_VERSION', '0.7.0' );
+define( 'FLXL_VERSION', '3.0.0' );
 define( 'FLXL_FILE', __FILE__ );
 define( 'FLXL_DIR', plugin_dir_path( __FILE__ ) );
 define( 'FLXL_URL', plugin_dir_url( __FILE__ ) );
 
-require_once FLXL_DIR . 'includes/services/class-flxl-dto.php';
+require_once __DIR__ . '/includes/flx-autoload.php'; // Classes and lazy files load when they are first used (tools/lazy).
 require_once FLXL_DIR . 'includes/diller.php';
 require_once FLXL_DIR . 'includes/istek.php';
 require_once FLXL_DIR . 'includes/direction.php';
 require_once FLXL_DIR . 'includes/icerik.php';
-require_once FLXL_DIR . 'includes/baglanti.php';
 require_once FLXL_DIR . 'includes/seo.php';
 require_once FLXL_DIR . 'includes/sitemap.php';
 require_once FLXL_DIR . 'includes/secici.php';
-require_once FLXL_DIR . 'includes/oneri.php';
-require_once FLXL_DIR . 'includes/gorsel.php';
 require_once FLXL_DIR . 'includes/terimler.php';
-require_once FLXL_DIR . 'includes/ceviri.php';
-require_once FLXL_DIR . 'includes/ortak-metin.php';
-require_once FLXL_DIR . 'includes/rest.php';
-require_once FLXL_DIR . 'includes/araclar.php';
+require_once FLXL_DIR . 'includes/boot.php'; // What every request needs.
 require_once FLXL_DIR . 'includes/woocommerce.php';
-require_once FLXL_DIR . 'includes/services/class-flxl-language-service.php';
-require_once FLXL_DIR . 'includes/sistem.php';
 require_once FLXL_DIR . 'includes/app.php';
 if ( is_admin() ) {
 	require_once FLXL_DIR . 'includes/admin.php';

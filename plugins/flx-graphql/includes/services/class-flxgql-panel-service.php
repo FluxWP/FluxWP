@@ -7,6 +7,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/checks.php';
+
 /**
  * Settings and state of Flux GraphQL for its own screen.
  *

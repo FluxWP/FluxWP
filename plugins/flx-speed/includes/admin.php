@@ -13,13 +13,6 @@ class FLXP_Admin {
 
 	const SLUG = 'flx-speed';
 
-	public static function init() {
-		add_action( 'admin_menu', array( __CLASS__, 'menu' ) );
-		add_action( 'admin_menu', array( __CLASS__, 'register_screen' ), 20 );
-		add_action( 'admin_head', array( __CLASS__, 'menu_icon' ) );
-		add_filter( 'submenu_file', array( __CLASS__, 'submenu_file' ) );
-	}
-
 	/** Mount options of the React screen (the Flux GraphQL screen shell adds rest, nonce, locale, site name, admin URL). */
 	public static function flux_options() {
 		$accent = function_exists( 'flxa_accent' ) ? (string) flxa_accent() : '#2c7a64';
@@ -109,4 +102,7 @@ class FLXP_Admin {
 		flx_admin_screen_page();
 	}
 }
-FLXP_Admin::init();
+add_action( 'admin_menu', array( 'FLXP_Admin', 'menu' ) );
+add_action( 'admin_menu', array( 'FLXP_Admin', 'register_screen' ), 20 );
+add_action( 'admin_head', array( 'FLXP_Admin', 'menu_icon' ) );
+add_filter( 'submenu_file', array( 'FLXP_Admin', 'submenu_file' ) );

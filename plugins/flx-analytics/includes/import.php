@@ -3,10 +3,13 @@
  * Koko Analytics'ten geçmiş verinin aktarımı (yalnız okuma; Koko tablolarına dokunulmaz).
  * Flux Analiz'in kurulduğu günden önceki günler aktarılır; tekrar çalıştırmak aynı sonucu verir.
  *
+ * @flx-lazy
  * @package flx-analytics
  */
 
 defined( 'ABSPATH' ) || exit;
+
+require_once __DIR__ . '/agent.php';
 
 function flxan_table_exists( $t ) {
 	global $wpdb;

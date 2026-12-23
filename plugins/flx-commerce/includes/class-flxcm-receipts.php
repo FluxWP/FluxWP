@@ -16,13 +16,6 @@ final class FLXCM_Receipts {
 
 	const MAX = 5;
 
-	public static function init() {
-		add_action( 'rest_api_init', array( __CLASS__, 'routes' ) );
-		add_action( 'wp_loaded', array( __CLASS__, 'form_post' ), 26 );
-		add_action( 'init', array( __CLASS__, 'serve' ), 5 );
-		add_action( 'woocommerce_before_delete_order', array( __CLASS__, 'forget' ) );
-	}
-
 	private static function enqueue_preview() {
 		FLX_Private_Receipt::enqueue(
 			FLXCM_URL,

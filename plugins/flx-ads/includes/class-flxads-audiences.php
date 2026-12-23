@@ -17,6 +17,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once __DIR__ . '/helpers.php';
+
 final class FLXADS_Audiences {
 
 	const OPTION = 'flxads_audiences';
@@ -26,12 +28,6 @@ final class FLXADS_Audiences {
 
 	/** @var array İstek sonunda Meta'dan çıkarılacak kişiler. */
 	private static $drop = array();
-
-	public static function init() {
-		add_action( 'flxads_retry', array( __CLASS__, 'maybe_sync' ) );
-		add_action( 'flxcrm_consent_changed', array( __CLASS__, 'consent_changed' ), 10, 2 );
-		add_action( 'flxcrm_contact_deleting', array( __CLASS__, 'person_gone' ) );
-	}
 
 	/** CRM kurulu ve kişi tablosu hazır mı? */
 	public static function crm_ready() {

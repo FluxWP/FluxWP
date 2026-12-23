@@ -6,6 +6,8 @@
  * ayarlı anahtarla yazıya çevrilir: OpenAI (key_openai) → Gemini (key_gemini) → OpenRouter (key_openrouter).
  * REST: POST flx-ai/v1/transcribe (multipart: file, lang) → { text }.
  *
+ * @flx-lazy rest_api_init
+ * @flx-lazy-order 20
  * @package FluxAI
  */
 
@@ -17,7 +19,7 @@ function flxai_stt_max_bytes() {
 }
 
 /** Kullanılabilir sağlayıcı: 'openai' | 'gemini' | 'openrouter' | ''. */
-function flxai_stt_provider() {
+function flxai_stt_provider__lazy() {
 	foreach ( array( 'openai' => 'key_openai', 'gemini' => 'key_gemini', 'openrouter' => 'key_openrouter' ) as $p => $k ) {
 		if ( '' !== trim( (string) flxai_setting( $k ) ) ) {
 			return $p;

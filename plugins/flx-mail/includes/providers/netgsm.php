@@ -2,10 +2,14 @@
 /**
  * SMS · Netgsm REST v2. Flux Certificates'daki sağlayıcıyla aynı istekler.
  *
+ * @flx-lazy flxi_connection_types
+ * @flx-lazy-order 15
  * @package flx-mail
  */
 
 defined( 'ABSPATH' ) || exit;
+
+require_once dirname( __DIR__ ) . '/netgsm-jobs.php';
 
 add_filter(
 	'flxi_connection_types',

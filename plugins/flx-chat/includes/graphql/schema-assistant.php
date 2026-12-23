@@ -12,6 +12,10 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/bot-editor.php';
+require_once dirname( __DIR__ ) . '/bot-studio.php';
+require_once dirname( __DIR__ ) . '/jobs.php';
+
 $flxc_manage = static fn(): bool => FLXC_Val::bool( flxc_can_manage() );
 /** Field from a type and a description. */
 $flxc_f = static fn( string $type, string $description ): array => array( 'type' => $type, 'description' => $description );

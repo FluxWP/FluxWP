@@ -2,10 +2,18 @@
 /**
  * Ortak Sistem Kontrolü satırları (flx_system_checks) ve düzeltmeleri (flx_system_fixes). Dış HTTP yok.
  *
+ * @flx-lazy flx_system_checks, flx_system_fixes
+ * @flx-lazy-order 42
  * @package FLX_AI
  */
 
 defined( 'ABSPATH' ) || exit;
+
+require_once __DIR__ . '/budget.php';
+require_once __DIR__ . '/helpers.php';
+require_once __DIR__ . '/models.php';
+require_once __DIR__ . '/web.php';
+require_once __DIR__ . '/widgets.php';
 
 add_filter(
 	'flx_system_checks',

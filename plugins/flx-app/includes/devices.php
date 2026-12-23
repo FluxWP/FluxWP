@@ -10,9 +10,16 @@
  *   DELETE /devices/<id>   cihazın oturumunu kapatır ve kaydı siler (POST + X-HTTP-Method-Override: DELETE da olur)
  *
  * Push belirteci veritabanında şifreli (`token_enc`) ve özetli (`token_hash`) durur; hiçbir uçta geri dönmez.
+ *
+ * @flx-lazy flxapp_grant_revoked, flxapp_user_revoked, rest_api_init
+ * @flx-lazy-order 13
  */
 
 defined( 'ABSPATH' ) || exit;
+
+require_once __DIR__ . '/rest.php';
+require_once __DIR__ . '/settings.php';
+require_once __DIR__ . '/tokens.php';
 
 const FLXAPP_DEVICE_PLATFORMS = array( 'ios', 'android', 'macos', 'windows', 'linux', 'web' );
 

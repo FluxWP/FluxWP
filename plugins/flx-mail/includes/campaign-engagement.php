@@ -8,10 +8,15 @@
  * kişinin yazdığı ilk mesaj. IPTAL: bu kampanyadan sonra çıkış (optouts.campaign_id).
  * SMS: Netgsm teslim raporu. E-posta: gönderildi = ulaştı; açılma takibi yok (okundu null).
  *
+ * @flx-lazy flxi_campaign_features
+ * @flx-lazy-order 29
  * @package flx-mail
  */
 
 defined( 'ABSPATH' ) || exit;
+
+require_once __DIR__ . '/campaigns.php';
+require_once __DIR__ . '/optout.php';
 
 /** Cevap penceresi (saniye). */
 function flxi_engagement_window() {
@@ -176,7 +181,7 @@ function flxi_engagement_rows( array $c, array $rows ) {
  *
  * @return array|null sent, delivered, read, replied, optout (bilinmeyen: null), channel, window_hours
  */
-function flxi_campaign_engagement( $id ) {
+function flxi_campaign_engagement__lazy( $id ) {
 	global $wpdb;
 	$c = flxi_get_campaign( $id );
 	if ( ! $c ) {

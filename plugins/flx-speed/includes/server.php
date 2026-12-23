@@ -3,6 +3,7 @@
  * Sunucu, veritabanı, autoload, cron ve OPcache bilgileri.
  * shell_exec kullanılmaz: /proc dosyaları okunur; okunamazsa (open_basedir, Windows) alan boş döner.
  *
+ * @flx-lazy
  * @package flx-speed
  */
 
@@ -296,7 +297,7 @@ function flxp_account_root() {
  *
  * @param float $du_budget Disk taraması için bu çağrıda harcanacak süre (sn).
  */
-function flxp_server_live( $du_budget = 0 ) {
+function flxp_server_live__lazy( $du_budget = 0 ) {
 	$cores = flxp_cpu_cores();
 	$load  = function_exists( 'sys_getloadavg' ) ? @sys_getloadavg() : false; // phpcs:ignore
 	$mem   = flxp_meminfo();
@@ -389,7 +390,7 @@ function flxp_server_live( $du_budget = 0 ) {
 }
 
 /** PHP boyut ifadesini (128M) bayta çevirir. */
-function flxp_bytes( $v ) {
+function flxp_bytes__lazy( $v ) {
 	return function_exists( 'wp_convert_hr_to_bytes' ) ? wp_convert_hr_to_bytes( (string) $v ) : (int) $v;
 }
 
@@ -595,7 +596,7 @@ function flxp_autoload( $limit = 30 ) {
 }
 
 /** Zamanlanmış görevler. */
-function flxp_cron() {
+function flxp_cron__lazy() {
 	$cron  = _get_cron_array();
 	$now   = time();
 	$items = array();
@@ -645,7 +646,7 @@ function flxp_cleanup_jobs() {
  * @param string $job flxp_cleanup_jobs() anahtarı.
  * @return int|WP_Error
  */
-function flxp_cleanup( $job ) {
+function flxp_cleanup__lazy( $job ) {
 	global $wpdb;
 	$n = 0;
 	switch ( $job ) {
@@ -683,13 +684,3 @@ function flxp_cleanup( $job ) {
 	}
 	return $n;
 }
-
-/** Cron gerçekten çalışıyor mu: her cron isteğinde zamanı yazar (en fazla dakikada bir). */
-add_action(
-	'wp_loaded',
-	function () {
-		if ( wp_doing_cron() && (int) get_option( 'flxp_cron_seen', 0 ) < time() - 60 ) {
-			update_option( 'flxp_cron_seen', time(), false );
-		}
-	}
-);

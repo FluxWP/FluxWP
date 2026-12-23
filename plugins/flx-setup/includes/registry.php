@@ -9,17 +9,19 @@
  *
  * Şablonun herhangi bir yerindeki { "$file": "assets/x.html" } nesnesi o dosyanın içeriğiyle değişir
  * (.json ise çözülmüş JSON, değilse metin). Yollar şablon klasörüne göredir, dışına çıkamaz.
+ *
+ * @flx-lazy
  */
 
 defined( 'ABSPATH' ) || exit;
 
-function flxk_upload_dir() {
+function flxk_upload_dir__lazy() {
 	$u = wp_upload_dir( null, false );
 	return trailingslashit( $u['basedir'] ) . 'flx-setup/';
 }
 
 /** @return array<string,string> id => preset.json yolu */
-function flxk_preset_paths() {
+function flxk_preset_paths__lazy() {
 	$paths = array();
 	foreach ( (array) get_option( 'active_plugins', array() ) as $basename ) {
 		$dir = dirname( WP_PLUGIN_DIR . '/' . $basename );
@@ -52,7 +54,7 @@ function flxk_preset_paths() {
 }
 
 /** Bulunan tüm ön ayarlar (yüklenmiş). Hatalı olanlar 'error' alanıyla döner. */
-function flxk_presets( $fresh = false ) {
+function flxk_presets__lazy( $fresh = false ) {
 	static $cache = null;
 	if ( null !== $cache && ! $fresh ) {
 		return $cache;
@@ -79,7 +81,7 @@ function flxk_presets( $fresh = false ) {
  * Ön ayar. Başlangıçları ("variants") varsa seçilen, yoksa uygulanmış olan, o da yoksa siteye uyan ilki tabanla
  * birleşmiş döner ("variant": seçilen).
  */
-function flxk_get_preset( $id, $variant = '' ) {
+function flxk_get_preset__lazy( $id, $variant = '' ) {
 	$all = flxk_presets();
 	$p   = isset( $all[ $id ] ) && empty( $all[ $id ]['error'] ) ? $all[ $id ] : null;
 	if ( ! $p || empty( $p['variants'] ) ) {
@@ -149,7 +151,7 @@ function flxk_load_file( $file ) {
 }
 
 /** JSON metnini (AI/MCP yaması, içe aktarım) ön ayara çevirir. $file referansı yalnız $dir verilirse çözülür. */
-function flxk_load_json( $json, $dir = '' ) {
+function flxk_load_json__lazy( $json, $dir = '' ) {
 	$data = is_array( $json ) ? $json : json_decode( (string) $json, true );
 	if ( ! is_array( $data ) ) {
 		/* translators: %s: JSON hata mesajı */
@@ -197,7 +199,7 @@ function flxk_resolve_files( $node, $dir ) {
 }
 
 /** Şablon klasörü içindeki gerçek yol; dışarı çıkarsa false. */
-function flxk_safe_path( $dir, $rel ) {
+function flxk_safe_path__lazy( $dir, $rel ) {
 	$base = realpath( $dir );
 	$full = realpath( $dir . ltrim( $rel, '/' ) );
 	if ( ! $base || ! $full || 0 !== strpos( $full, $base . DIRECTORY_SEPARATOR ) || ! is_file( $full ) ) {
@@ -207,7 +209,7 @@ function flxk_safe_path( $dir, $rel ) {
 }
 
 /** Temel doğrulama. Ayrıntılı şema: schema/flx-preset.schema.json. */
-function flxk_validate( array $p, $is_patch = false ) {
+function flxk_validate__lazy( array $p, $is_patch = false ) {
 	$errors = array();
 	if ( ( $p['format'] ?? '' ) !== FLXK_FORMAT ) {
 		/* translators: %s: beklenen format */
@@ -333,7 +335,7 @@ function flxk_validate_sections( array $c, $at ) {
  * Ön ayarla yazılabilecek option'lar. WordPress çekirdeğinin güvenlik açısından hassas option'ları
  * (ör. active_plugins, users_can_register, default_role, siteurl) kapalıdır.
  */
-function flxk_option_allowed( $name ) {
+function flxk_option_allowed__lazy( $name ) {
 	$deny = array( 'active_plugins', 'siteurl', 'home', 'admin_email', 'users_can_register', 'default_role', 'wp_user_roles', 'template', 'stylesheet', 'cron', 'flxk_state', 'flxk_history', 'flxk_patches', 'flxk_settings', 'flxk_unfinished', 'auth_key', 'secure_auth_key', 'logged_in_key', 'nonce_key' );
 	$name = (string) $name;
 	if ( in_array( $name, $deny, true ) || flxk_is_secret_key( $name ) || ! preg_match( '/^[a-zA-Z0-9_\-]+$/', $name ) ) {
@@ -343,7 +345,7 @@ function flxk_option_allowed( $name ) {
 }
 
 /** Only expose the exact filenames owned by a preset, including WordPress image sizes. */
-function flxk_public_media_path( $path ) {
+function flxk_public_media_path__lazy( $path ) {
 	static $files = array();
 	$blog = get_current_blog_id();
 	if ( ! isset( $files[ $blog ] ) ) {

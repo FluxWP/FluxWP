@@ -10,7 +10,7 @@
 FluxWP Panel is the first plugin you install. A short wizard picks the plugins, a preset and a colour and installs everything. After that it brings our FluxWP themes and plugins into the normal WordPress update screens through our own update server, with a backup before every change.
 
 [![Download flx-setup.zip](https://img.shields.io/badge/Download-flx--setup.zip-2ea44f?style=for-the-badge&logo=wordpress&logoColor=white)](https://updater.fluxwp.com/v1/download/flx-setup/latest.zip)<br>
-[All versions](https://github.com/FluxWP/FluxWP/releases?q=flx-setup-v1&expanded=true)
+[All versions](https://github.com/FluxWP/FluxWP/releases?q=flx-setup-v3&expanded=true)
 
 [![WordPress 6.6+](https://img.shields.io/badge/WordPress-6.6%2B-21759b?logo=wordpress&logoColor=white)](https://wordpress.org)
 [![PHP 8.1+](https://img.shields.io/badge/PHP-8.1%2B-777bb4?logo=php&logoColor=white)](https://www.php.net)
@@ -86,7 +86,7 @@ Requirements: WordPress 6.6+, PHP 8.1+.
 
 **From a zip**
 
-1. Download [flx-setup.zip](https://updater.fluxwp.com/v1/download/flx-setup/latest.zip) (always the newest version; older ones are under [All versions](https://github.com/FluxWP/FluxWP/releases?q=flx-setup-v1&expanded=true)).
+1. Download [flx-setup.zip](https://updater.fluxwp.com/v1/download/flx-setup/latest.zip) (always the newest version; older ones are under [All versions](https://github.com/FluxWP/FluxWP/releases?q=flx-setup-v3&expanded=true)).
 2. **Plugins › Add New › Upload Plugin**, choose the zip, then **Activate**.
 
 **With FluxWP Panel** (recommended on our sites)

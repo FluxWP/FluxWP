@@ -6,6 +6,8 @@
  * - Flux AI: sohbet araçları ve bağlı sistem kaydı.
  * - Flux App: modül (REST).
  *
+ * @flx-lazy flxi_recipient_sources, flxi_recipients_from_source, flxi_recipient_source_info, flxr_catalog, flxapp_modules, flxai_systems
+ * @flx-lazy-order 7
  * @package FLX_CRM
  */
 
@@ -16,7 +18,7 @@ defined( 'ABSPATH' ) || exit;
 /* ---------------------------------------------------------------- */
 
 /** Kanalın izin alanı: email → consent_email, whatsapp → consent_whatsapp, sms → consent_sms. */
-function flxcrm_channel_consent( $channel ) {
+function flxcrm_channel_consent__lazy( $channel ) {
 	$map = array( 'email' => 'email', 'whatsapp' => 'whatsapp', 'sms' => 'sms' );
 	return $map[ $channel ] ?? 'email';
 }
@@ -25,7 +27,7 @@ function flxcrm_channel_consent( $channel ) {
  * Pazarlama gönderiminde izin şartı. Kapatılırsa (filtre false) segmentteki herkes alıcı olur;
  * yalnız işlem bildirimi gibi izin gerektirmeyen gönderimler için.
  */
-function flxcrm_mail_requires_consent( $channel ) {
+function flxcrm_mail_requires_consent__lazy( $channel ) {
 	return (bool) apply_filters( 'flxcrm_mail_requires_consent', true, $channel );
 }
 

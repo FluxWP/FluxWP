@@ -2,18 +2,19 @@
 /**
  * Flux Ads: ayarlar, gizli değerler, platform tanıma, ortak yardımcılar.
  *
+ * @flx-lazy
  * @package FLX_Ads
  */
 
 defined( 'ABSPATH' ) || exit;
 
 /** Tablo adı: conversions (platformlara gönderim kaydı) | orders (siparişin reklam atfı). */
-function flxads_table( $name ) {
+function flxads_table__lazy( $name ) {
 	global $wpdb;
 	return $wpdb->prefix . 'flxads_' . $name;
 }
 
-function flxads_now() {
+function flxads_now__lazy() {
 	return current_time( 'mysql', true );
 }
 
@@ -46,12 +47,12 @@ function flxads_defaults() {
 	);
 }
 
-function flxads_settings() {
+function flxads_settings__lazy() {
 	$s = get_option( 'flxads_settings', array() );
 	return array_merge( flxads_defaults(), is_array( $s ) ? $s : array() );
 }
 
-function flxads_setting( $key ) {
+function flxads_setting__lazy( $key ) {
 	$s = flxads_settings();
 	return $s[ $key ] ?? null;
 }
@@ -156,7 +157,7 @@ function flxads_decrypt( $stored ) {
 }
 
 /** Gizli değer (wp-config sabiti isteğe bağlı override: FLXADS_META_TOKEN, FLXADS_TIKTOK_TOKEN, FLXADS_GA4_SECRET). */
-function flxads_secret( $key ) {
+function flxads_secret__lazy( $key ) {
 	$const = 'FLXADS_' . strtoupper( (string) $key );
 	if ( defined( $const ) && '' !== (string) constant( $const ) ) {
 		return (string) constant( $const );
@@ -171,7 +172,7 @@ function flxads_mask( $plain ) {
 }
 
 /** GA4 ölçüm kimliği: Flux Ads ayarı, yoksa FluxWP temasının Tema Ayarları'ndaki kimlik. */
-function flxads_ga4_id() {
+function flxads_ga4_id__lazy() {
 	$id = strtoupper( trim( (string) flxads_setting( 'ga4_id' ) ) );
 	if ( '' === $id && function_exists( 'flx_ayar' ) ) {
 		$id = strtoupper( trim( (string) flx_ayar( 'ga4_id' ) ) );
@@ -180,12 +181,12 @@ function flxads_ga4_id() {
 }
 
 /** GA4 etiketini tema zaten yüklüyor mu (çift yüklemeyi önlemek için)? */
-function flxads_theme_loads_ga4() {
+function flxads_theme_loads_ga4__lazy() {
 	return function_exists( 'flx_ayar' ) && '' !== (string) flx_ayar( 'ga4_id' ) && strtoupper( (string) flx_ayar( 'ga4_id' ) ) === flxads_ga4_id();
 }
 
 /** Platform açık ve gerekli kimlik girilmiş mi? $server = sunucu gönderimi için anahtar da gerekli. */
-function flxads_platform_on( $p, $server = false ) {
+function flxads_platform_on__lazy( $p, $server = false ) {
 	$s = flxads_settings();
 	switch ( $p ) {
 		case 'meta':
@@ -199,7 +200,7 @@ function flxads_platform_on( $p, $server = false ) {
 }
 
 /** Dönüşüm gönderilen platformlar. */
-function flxads_platforms() {
+function flxads_platforms__lazy() {
 	return array(
 		'meta'   => 'Meta',
 		'tiktok' => 'TikTok',
@@ -208,7 +209,7 @@ function flxads_platforms() {
 }
 
 /** Atıf parametreleri (URL'den okunur). */
-function flxads_param_keys() {
+function flxads_param_keys__lazy() {
 	return array( 'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'utm_id', 'fbclid', 'gclid', 'gbraid', 'wbraid', 'ttclid', 'msclkid' );
 }
 
@@ -216,7 +217,7 @@ function flxads_param_keys() {
  * Bir dokunuşun (touch) reklam kanalı: meta | google | tiktok | microsoft | other | ''.
  * Tıklama kimliği UTM'den önce gelir. Filtre `flxads_channel`.
  */
-function flxads_channel( array $t ) {
+function flxads_channel__lazy( array $t ) {
 	$src = strtolower( (string) ( $t['utm_source'] ?? '' ) );
 	$med = strtolower( (string) ( $t['utm_medium'] ?? '' ) );
 	$ch  = '';
@@ -252,16 +253,16 @@ function flxads_channel_label( $ch ) {
 }
 
 /** Yetki: görüntüle | yönet. Flux Roles bu yetkileri başka rollere verebilir. */
-function flxads_can( $manage = false ) {
+function flxads_can__lazy( $manage = false ) {
 	return current_user_can( $manage ? 'flxads_manage' : 'flxads_view' ) || current_user_can( 'manage_options' );
 }
 
-function flxads_admin_url( $tab = 'report', array $args = array() ) {
+function flxads_admin_url__lazy( $tab = 'report', array $args = array() ) {
 	return add_query_arg( array_merge( array( 'page' => flxads_page_slug( $tab ) ), $args ), admin_url( 'admin.php' ) );
 }
 
 /** Bölüm → sol menü alt sayfasının kısa adı (Rapor ana sayfadır). */
-function flxads_page_slug( $tab ) {
+function flxads_page_slug__lazy( $tab ) {
 	return in_array( $tab, array( 'campaigns', 'suggestions', 'studio', 'planner', 'experiments', 'value', 'spend', 'audiences', 'log', 'links', 'settings' ), true ) ? 'flx-ads-' . $tab : 'flx-ads';
 }
 
@@ -304,13 +305,13 @@ function flxads_ago( $gmt ) {
 }
 
 /** Meta/TikTok normalizasyonu: trim + küçük harf, SHA-256 hex. */
-function flxads_hash( $v ) {
+function flxads_hash__lazy( $v ) {
 	$v = strtolower( trim( (string) $v ) );
 	return '' === $v ? '' : hash( 'sha256', $v );
 }
 
 /** Telefon: yalnız rakamlar (ülke kodlu E.164, + olmadan), SHA-256. */
-function flxads_hash_phone( $phone ) {
+function flxads_hash_phone__lazy( $phone ) {
 	$p = (string) $phone;
 	if ( function_exists( 'flx_phone_normalize' ) ) {
 		$n = flx_phone_normalize( $p, 'tr' );

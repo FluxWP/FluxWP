@@ -7,13 +7,14 @@
  * Her dosya için: özet hesaplanır, hedef yoksa dosya taşınır, varsa (boyut aynıysa) eski kopya
  * ancak hiçbir mesaj artık onu göstermiyorsa silinir. Sonuç sayıları flxc_media_dedupe seçeneğinde tutulur.
  *
+ * @flx-lazy
  * @package FLX_Cagri
  */
 
 defined( 'ABSPATH' ) || exit;
 
 /** @return array state: done, last_id, moved, merged, freed (bayt), missing */
-function flxc_media_dedupe_state() {
+function flxc_media_dedupe_state__lazy() {
 	$s = get_option( 'flxc_media_dedupe' );
 	return wp_parse_args(
 		is_array( $s ) ? $s : array(),
@@ -26,7 +27,7 @@ function flxc_media_dedupe_state() {
  *
  * @return array state
  */
-function flxc_media_dedupe_run( $limit = 150, $budget = 8.0 ) {
+function flxc_media_dedupe_run__lazy( $limit = 150, $budget = 8.0 ) {
 	global $wpdb;
 	$st = flxc_media_dedupe_state();
 	if ( $st['done'] ) {
@@ -84,30 +85,3 @@ function flxc_media_dedupe_run( $limit = 150, $budget = 8.0 ) {
 	update_option( 'flxc_media_dedupe', $st, false );
 	return $st;
 }
-
-/** Yönetici sayfalarında arka planda, en sık 30 sn'de bir, tek seferde tek parça. */
-add_action(
-	'admin_init',
-	function () {
-		if ( wp_doing_ajax() || ! flxc_can_use() ) {
-			return;
-		}
-		$st = flxc_media_dedupe_state();
-		if ( $st['done'] || get_transient( 'flxc_media_dedupe_lock' ) ) {
-			return;
-		}
-		set_transient( 'flxc_media_dedupe_lock', 1, 30 );
-		add_action(
-			'shutdown',
-			function () {
-				// Sayfa önce kullanıcıya gitsin, iş arkasından çalışsın.
-				if ( function_exists( 'litespeed_finish_request' ) ) {
-					litespeed_finish_request();
-				} elseif ( function_exists( 'fastcgi_finish_request' ) ) {
-					fastcgi_finish_request();
-				}
-				flxc_media_dedupe_run();
-			}
-		);
-	}
-);

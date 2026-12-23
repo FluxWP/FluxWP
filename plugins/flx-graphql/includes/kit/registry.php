@@ -24,6 +24,7 @@
  *   - A resolver may return WP_Error; it becomes an error with a stable code (errors.php).
  *   - Types are written as strings: 'String', 'String!', '[FlxTag!]!'.
  *
+ * @flx-lazy graphql_register_types, graphql_data_loader_classes, graphql_resolve_node_type
  * @package FLX_GraphQL
  */
 
@@ -138,7 +139,7 @@ function flx_gql_wrap_resolver( ?callable $resolve, $cap, ?callable $owner, stri
  * @return mixed
  * @throws FLXGQL_Error When the value is a WP_Error.
  */
-function flx_gql_normalize_value( $value ) {
+function flx_gql_normalize_value__lazy( $value ) {
 	if ( $value instanceof WP_Error ) {
 		throw flx_gql_from_wp_error( $value );
 	}
@@ -180,7 +181,7 @@ interface FLXGQL_Node {
  * @param string $type GraphQL type name.
  * @param int    $id   Database id.
  */
-function flx_gql_global_id( string $type, int $id ): string {
+function flx_gql_global_id__lazy( string $type, int $id ): string {
 	return \GraphQLRelay\Relay::toGlobalId( $type, (string) $id );
 }
 
@@ -191,7 +192,7 @@ function flx_gql_global_id( string $type, int $id ): string {
  * @param string $type Expected GraphQL type name.
  * @throws FLXGQL_Error When the ID belongs to another type.
  */
-function flx_gql_decode_id( $id, string $type ): int {
+function flx_gql_decode_id__lazy( $id, string $type ): int {
 	if ( is_int( $id ) || ( is_string( $id ) && ctype_digit( $id ) ) ) {
 		return (int) $id;
 	}
@@ -310,7 +311,7 @@ function flx_gql_check_type_name( string $name ): bool {
  * @param string              $name   "Flx…" type name.
  * @param array<string,mixed> $config description, fields, interfaces (e.g. ['Node']), node (loader class: implements Node).
  */
-function flx_gql_type( string $name, array $config ): bool {
+function flx_gql_type__lazy( string $name, array $config ): bool {
 	if ( ! flx_gql_check_type_name( $name ) ) {
 		return false;
 	}
@@ -353,7 +354,7 @@ function flx_gql_type( string $name, array $config ): bool {
  * @param string $type  GraphQL type name (global ID prefix).
  * @param string $class FLXGQL_Loader subclass.
  */
-function flx_gql_node_loader( string $type, string $class ): void {
+function flx_gql_node_loader__lazy( string $type, string $class ): void {
 	global $flx_gql_node_loaders;
 	$flx_gql_node_loaders          = is_array( $flx_gql_node_loaders ) ? $flx_gql_node_loaders : array();
 	$flx_gql_node_loaders[ $type ] = $class;
@@ -400,7 +401,7 @@ add_filter(
  * @param string              $name   "Flx…" name.
  * @param array<string,mixed> $config description, fields, resolveType (callable value → type name).
  */
-function flx_gql_interface( string $name, array $config ): bool {
+function flx_gql_interface__lazy( string $name, array $config ): bool {
 	if ( ! flx_gql_check_type_name( $name ) ) {
 		return false;
 	}
@@ -430,7 +431,7 @@ function flx_gql_interface( string $name, array $config ): bool {
  * @param string              $name   "Flx…Input" name.
  * @param array<string,mixed> $config description, fields.
  */
-function flx_gql_input( string $name, array $config ): bool {
+function flx_gql_input__lazy( string $name, array $config ): bool {
 	if ( ! flx_gql_check_type_name( $name ) ) {
 		return false;
 	}
@@ -451,7 +452,7 @@ function flx_gql_input( string $name, array $config ): bool {
  * @param string              $name   "Flx…" name.
  * @param array<string,mixed> $config description, values: [ 'OPEN' => [ 'value' => 'open', 'description' => … ] ].
  */
-function flx_gql_enum( string $name, array $config ): bool {
+function flx_gql_enum__lazy( string $name, array $config ): bool {
 	if ( ! flx_gql_check_type_name( $name ) ) {
 		return false;
 	}
@@ -489,7 +490,7 @@ function flx_gql_enum( string $name, array $config ): bool {
  * @param string              $name   "flx…" field name.
  * @param array<string,mixed> $config type, description, args, cap (required), owner, resolve.
  */
-function flx_gql_query( string $name, array $config ): bool {
+function flx_gql_query__lazy( string $name, array $config ): bool {
 	if ( ! preg_match( '/^flx[A-Z][A-Za-z0-9]*$/', $name ) ) {
 		flx_gql_registration_error( 'RootQuery.' . $name, 'Root fields start with "flx" and are camelCase.' );
 		return false;
@@ -510,7 +511,7 @@ function flx_gql_query( string $name, array $config ): bool {
  * @param string              $name   Field name.
  * @param array<string,mixed> $config Field config (as in flx_gql_type fields).
  */
-function flx_gql_field( string $type, string $name, array $config ): bool {
+function flx_gql_field__lazy( string $type, string $name, array $config ): bool {
 	$ours = str_starts_with( $type, 'Flx' );
 	if ( ! $ours && ! preg_match( '/^flx[A-Z][A-Za-z0-9]*$/', $name ) ) {
 		flx_gql_registration_error( $type . '.' . $name, 'Fields on WordPress types start with "flx".' );
@@ -535,7 +536,7 @@ function flx_gql_field( string $type, string $name, array $config ): bool {
  * @param string              $name   "flx…" verb-first name: flxTaskUpdate.
  * @param array<string,mixed> $config description, input (fields), output (fields), cap (required), owner, resolve.
  */
-function flx_gql_mutation( string $name, array $config ): bool {
+function flx_gql_mutation__lazy( string $name, array $config ): bool {
 	if ( ! preg_match( '/^flx[A-Z][A-Za-z0-9]*$/', $name ) ) {
 		flx_gql_registration_error( 'RootMutation.' . $name, 'Mutation names start with "flx" and are camelCase.' );
 		return false;

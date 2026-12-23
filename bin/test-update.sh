@@ -215,6 +215,8 @@ if [ -n "$prev_zip" ] && [ -f "$prev_zip" ]; then
     fail=0
   fi
   log "güncelleme: $(install_pkg "$new_zip")"
+  # WP-CLI sunucunun OPcache'ini temizleyemez (panelden güncellemede WordPress temizler): eski kopyaların süresi (opcache.revalidate_freq, 2 sn) dolsun.
+  sleep 3
   assert_active "güncelleme sonrası"
   smoke "güncelleme sonrası"
   stop_site

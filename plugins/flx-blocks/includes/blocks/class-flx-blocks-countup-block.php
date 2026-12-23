@@ -357,5 +357,3 @@ class Flx_Blocks_Countup_Block extends Flx_Blocks_Abstract_Block implements Supp
 		wp_register_script( 'flx-blocks-countup', FLXBK_URL . 'includes/assets/js/fxb-countup.min.js', [ 'flxbk-countup' ], FLXBK_VERSION, true );
 	}
 }
-
-Flx_Blocks_Countup_Block::get_instance();

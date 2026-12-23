@@ -3,16 +3,13 @@
  * Alt panel: yönetici çubuğunda özet + sayfanın altında açılan geliştirici paneli.
  * Aynı JS, Kayıtlar ekranında kaydedilmiş bir isteği göstermek için de kullanılır.
  *
+ * @flx-lazy admin_bar_menu
  * @package flx-speed
  */
 
 defined( 'ABSPATH' ) || exit;
 
 class FLXP_Panel {
-
-	public static function init() {
-		add_action( 'admin_bar_menu', array( __CLASS__, 'admin_bar' ), 999 );
-	}
 
 	/** Yönetici çubuğu düğümü; sayılar JS ile doldurulur. */
 	public static function admin_bar( $bar ) {
@@ -101,4 +98,4 @@ class FLXP_Panel {
 		return $out;
 	}
 }
-FLXP_Panel::init();
+add_action( 'admin_bar_menu', array( 'FLXP_Panel', 'admin_bar' ), 999 );

@@ -15,12 +15,14 @@
  * Gönderim yanıt kullanıcıya gittikten sonra yapılır (fastcgi/litespeed_finish_request), cron'a güvenilmez.
  * Expo'ya 100'lük paketler; `DeviceNotRegistered` dönen cihazın belirteci silinir. FCM/APNs için
  * `flxapp_push_send` filtresi. Bildirim verisi: { v: 1, site, user, event, target, params }.
+ *
+ * @flx-lazy flxapp_push, comment_post
  */
 
 defined( 'ABSPATH' ) || exit;
 
 /** Kullanıcının açıp kapatabileceği bildirim türleri: [ id => { title, default, source } ]. */
-function flxapp_push_events() {
+function flxapp_push_events__lazy() {
 	$ev = array(
 		'core.comment' => array(
 			'title'   => __( 'Pending comments', 'flx-app' ),
@@ -51,7 +53,7 @@ function flxapp_push_events() {
 }
 
 /** Kullanıcı bu türü almak istiyor mu (prefs.push, yoksa türün varsayılanı). */
-function flxapp_push_wanted( $user_id, $event, $device_events = '' ) {
+function flxapp_push_wanted__lazy( $user_id, $event, $device_events = '' ) {
 	if ( '' === (string) $event ) {
 		return true;
 	}

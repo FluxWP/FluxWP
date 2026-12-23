@@ -15,12 +15,6 @@ class FLXAN_Aggregator {
 	/** Yolculuk için ziyaret başına saklanan en fazla sayfa. */
 	const SEQ_MAX = 8;
 
-	public static function init() {
-		add_action( 'flxan_aggregate', array( __CLASS__, 'run' ) );
-		add_action( 'flxan_daily', array( __CLASS__, 'daily' ) );
-		add_action( 'shutdown', array( __CLASS__, 'pump' ), PHP_INT_MAX - 10 );
-	}
-
 	/** Kuyruk dosyası. */
 	public static function buffer_file() {
 		return flxan_c_buffer_file( flxan_data_dir(), array( 'token' => (string) get_option( 'flxan_token', 'x' ) ) );
@@ -591,7 +585,8 @@ class FLXAN_Aggregator {
 		delete_option( 'flxan_last_rows' );
 	}
 }
-FLXAN_Aggregator::init();
+add_action( 'flxan_aggregate', array( 'FLXAN_Aggregator', 'run' ) );
+add_action( 'flxan_daily', array( 'FLXAN_Aggregator', 'daily' ) );
 
 /**
  * Sunucu tarafı olay (ör. ödenen bağış). Kuyruğa yazılır, toplayıcı işler.

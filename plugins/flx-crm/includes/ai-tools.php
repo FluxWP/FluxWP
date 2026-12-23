@@ -12,6 +12,7 @@
  * cap (FLXCRM_CAP_VIEW | FLXCRM_CAP_MANAGE), run( $args, $ctx ), preview( $args, $ctx ) (yıkıcı araçlarda onay özeti).
  * Hata için Exception fırlatılır. Kayıt `flxcrm_tools` filtresiyle genişler.
  *
+ * @flx-lazy flxseo_mcp_tools, flxai_tools, flxai_chat_system
  * @package FLX_CRM
  */
 

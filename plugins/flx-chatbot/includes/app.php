@@ -4,6 +4,7 @@
  * @fluxwp/modules `flxcb-settings` and `flxcb-inbox`, data over GraphQL). App versions without the
  * screens open the admin pages instead.
  *
+ * @flx-lazy flxapp_modules, admin_menu
  * @package FLX_Chatbot
  */
 
@@ -43,7 +44,7 @@ add_filter(
  * The admin pages open the same React screens as the FluxWP app (assets/flux/, tools/fluxapp/embed-sync.sh
  * flx-chatbot). There are no classic pages: without Flux GraphQL or the bundle the page says it cannot open.
  */
-function flxcb_flux_available() {
+function flxcb_flux_available__lazy() {
 	return file_exists( FLXCB_DIR . 'assets/flux/flux-modules.js' ) && function_exists( 'flx_gql_ready' ) && function_exists( 'flx_gql_all_caps' ) && flx_gql_ready();
 }
 
@@ -119,7 +120,7 @@ add_action(
 );
 
 /** Enqueues the bundle and mounts the screen of this admin page. */
-function flxcb_flux_assets( $page ) {
+function flxcb_flux_assets__lazy( $page ) {
 	$module = flxcb_flux_pages()[ $page ] ?? '';
 	if ( '' === $module || ( function_exists( 'flx_admin_screen_current' ) && '' !== flx_admin_screen_current() ) ) {
 		return; // The Flux GraphQL screen shell loads the bundle.
@@ -152,7 +153,7 @@ function flxcb_flux_assets( $page ) {
 }
 
 /** Markup the screen mounts into, or the "could not be loaded" box when the screen cannot open. */
-function flxcb_flux_mount() {
+function flxcb_flux_mount__lazy() {
 	if ( function_exists( 'flx_admin_screen_render' ) && flx_admin_screen_render() ) {
 		return;
 	}
@@ -169,43 +170,3 @@ function flxcb_flux_mount() {
 	}
 	echo '</div>';
 }
-
-/*
- * Shared app manifests (app/*.json): the mobile app draws these screens natively over GraphQL.
- * The desktop panel keeps the React screens above, so the manifests are for mobile only. Site chats
- * are left out when Flux Chat shows them in its own inbox.
- */
-add_action(
-	'plugins_loaded',
-	static function () {
-		if ( ! function_exists( 'flxapp_manifest_file' ) ) {
-			return;
-		}
-		add_filter(
-			'flxapp_manifest',
-			static function ( $m ) {
-				$m            = is_array( $m ) ? $m : array();
-				$m['chatbot'] = flxapp_manifest_file(
-					FLXCB_DIR . 'app/manifest.json',
-					'flx-chatbot',
-					array(
-						'version' => FLXCB_VERSION,
-						'caps'    => array( 'view' => 'manage_options' ),
-					)
-				);
-				if ( ! flxcb_fc_unified() ) {
-					$m['chatbot-inbox'] = flxapp_manifest_file(
-						FLXCB_DIR . 'app/inbox.json',
-						'flx-chatbot',
-						array(
-							'version' => FLXCB_VERSION,
-							'caps'    => array( 'view' => 'flxcb_reply' ),
-						)
-					);
-				}
-				return $m;
-			}
-		);
-	},
-	20
-);

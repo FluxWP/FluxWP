@@ -618,8 +618,22 @@ function Editor({ data, initial }: { data: EditorData; initial: Flow }) {
     return (
       <>
         {text('url', t('URL (https only)'), { type: 'url', placeholder: 'https://example.com/hook', note: t('Only https:// URLs to public hosts are allowed.') })}
-        <Field label={t('Signing secret (optional)')} help={t('Adds an X-FLXF-Signature: sha256=HMAC header.')}>
-          <Input type="text" autoComplete="off" value={s(a.secret)} onChange={(e) => set('secret', e.target.value)} />
+        <Field group label={t('Signing secret (optional)')} help={b(a.secret_set) ? t('A secret key is saved. Enter a new one to replace it.') : t('Adds an X-FLXF-Signature: sha256=HMAC header.')}>
+          <div className="flxpt-row flxfrm-secret">
+            <Input
+              type="password"
+              aria-label={t('Signing secret (optional)')}
+              autoComplete="new-password"
+              value={s(a.secret)}
+              placeholder={b(a.secret_set) ? '••••••••' : ''}
+              onChange={(e) => set('secret', e.target.value)}
+            />
+            {b(a.secret_set) ? (
+              <Button variant="outline" type="button" onClick={() => set('secret_set', false)}>
+                {t('Remove')}
+              </Button>
+            ) : null}
+          </div>
         </Field>
       </>
     );

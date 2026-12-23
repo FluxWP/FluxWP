@@ -7,6 +7,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once __DIR__ . '/helpers.php';
+
 final class FLXPOS_Payment {
 
 	/** @var array İşlem kaydı (FLXPOS_Txn). */

@@ -4,13 +4,17 @@
  * yazabilir; WhatsApp'a PNG resim olarak gider, metin her zaman ayrıca gider. Çevirici yoksa (Hostinger'da
  * Imagick SVG ya da Gotenberg adresi gerekir) kural talimata eklenmez, blok gelirse atılır.
  *
+ * @flx-lazy
  * @package FLX_Cagri
  */
 
 defined( 'ABSPATH' ) || exit;
 
+require_once __DIR__ . '/rest.php';
+require_once __DIR__ . '/send.php';
+
 /** Görsel açık mı: ayar + Flux AI görsel API'si + sunucuda bir çevirici. */
-function flxc_widgets_on() {
+function flxc_widgets_on__lazy() {
 	if ( ! (int) flxc_setting( 'bot_widgets' ) || ! function_exists( 'flxai_render_widget' ) || ! function_exists( 'flxai_widget_rules' ) || ! function_exists( 'flxai_extract_widgets' ) ) {
 		return false;
 	}
@@ -22,7 +26,7 @@ function flxc_widgets_on() {
 }
 
 /** Sistem talimatına eklenen bölüm. */
-function flxc_widgets_prompt() {
+function flxc_widgets_prompt__lazy() {
 	if ( ! flxc_widgets_on() ) {
 		return '';
 	}
@@ -36,7 +40,7 @@ function flxc_widgets_prompt() {
  *
  * @return array { text: blokları çıkarılmış metin, codes: [ svg kodu ] } (mermaid sunucuda çevrilmez, atılır)
  */
-function flxc_widgets_split( $reply ) {
+function flxc_widgets_split__lazy( $reply ) {
 	$reply = (string) $reply;
 	if ( false === strpos( $reply, '```' ) ) {
 		return array( 'text' => $reply, 'codes' => array() );
@@ -59,7 +63,7 @@ function flxc_widgets_split( $reply ) {
  *
  * @return array|WP_Error { mime, data }
  */
-function flxc_widget_png( $code, array $args = array() ) {
+function flxc_widget_png__lazy( $code, array $args = array() ) {
 	if ( ! function_exists( 'flxai_render_widget' ) ) {
 		return new WP_Error( 'flxc_widget', __( 'Flux AI has no image support.', 'flx-chat' ) );
 	}
@@ -78,7 +82,7 @@ function flxc_widget_png( $code, array $args = array() ) {
 }
 
 /** Görseli sohbete resim olarak gönderir; olmazsa sohbete sistem satırı düşer, metin zaten gitmiştir. */
-function flxc_widget_send( $chat, $code, $delay = 0, array $args = array() ) {
+function flxc_widget_send__lazy( $chat, $code, $delay = 0, array $args = array() ) {
 	$name = (string) ( $args['name'] ?? 'gorsel.png' );
 	unset( $args['name'] );
 	$png = flxc_widget_png( $code, $args );
@@ -112,7 +116,7 @@ function flxc_widget_send( $chat, $code, $delay = 0, array $args = array() ) {
  * 1.30.1: kişiye giden metinde ham görsel kodu (```widget, ```mermaid, ```svg/```html) hiç kalmaz. Hangi yoldan
  * gelirse gelsin (asistan, hatırlatıcı, rapor) flxc_send bunu son kez temizler.
  */
-function flxc_widgets_strip( $text ) {
+function flxc_widgets_strip__lazy( $text ) {
 	$text = preg_replace( '/^```(?:widget|mermaid|svg|html)[^\n]*\n.*?(?:\n```[ \t]*$|\z)/msi', '', (string) $text );
 	$text = preg_replace( '/<svg\b.*?(?:<\/svg>|\z)/si', '', $text );
 	return trim( preg_replace( "/\n{3,}/", "\n\n", $text ) );

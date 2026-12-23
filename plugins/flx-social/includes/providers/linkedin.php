@@ -6,6 +6,9 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/providers.php';
+require_once dirname( __DIR__ ) . '/util.php';
+
 class FLXSM_LinkedIn extends FLXSM_Provider {
 
 	const API = 'https://api.linkedin.com';

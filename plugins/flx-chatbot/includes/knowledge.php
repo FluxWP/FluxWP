@@ -3,13 +3,14 @@
  * Asistanın bilgi kaynakları: site araması, sayfa metni, ürün araması (kartlarla) ve WooCommerce siparişleri.
  * Yalnız herkese açık, şifresiz, yayımlanmış içerik okunur.
  *
+ * @flx-lazy
  * @package FLX_Chatbot
  */
 
 defined( 'ABSPATH' ) || exit;
 
 /** Aranacak yazı türleri (ürünler ayrı araçta). */
-function flxcb_search_types() {
+function flxcb_search_types__lazy() {
 	$t = array();
 	if ( flxcb_setting( 'ai_src_pages' ) ) {
 		$t[] = 'page';
@@ -23,7 +24,7 @@ function flxcb_search_types() {
 	return (array) apply_filters( 'flxcb_search_post_types', $t );
 }
 
-function flxcb_products_on() {
+function flxcb_products_on__lazy() {
 	return flxcb_setting( 'ai_src_products' ) && function_exists( 'wc_get_product' );
 }
 
@@ -67,7 +68,7 @@ function flxcb_post_text( $post, $max = 6000 ) {
  *
  * @return array[] { id, title, url, type, excerpt }
  */
-function flxcb_search_site( $q, $limit = 5 ) {
+function flxcb_search_site__lazy( $q, $limit = 5 ) {
 	$q     = trim( (string) $q );
 	$types = flxcb_search_types();
 	if ( '' === $q || ! $types ) {
@@ -106,7 +107,7 @@ function flxcb_search_site( $q, $limit = 5 ) {
 }
 
 /** Adres ya da id ile sayfa metni. */
-function flxcb_read_page( $ref ) {
+function flxcb_read_page__lazy( $ref ) {
 	$id = is_numeric( $ref ) ? (int) $ref : url_to_postid( (string) $ref );
 	if ( ! $id && is_string( $ref ) && untrailingslashit( $ref ) === untrailingslashit( home_url() ) ) {
 		$id = (int) get_option( 'page_on_front' );
@@ -152,7 +153,7 @@ function flxcb_product_info( $p ) {
 }
 
 /** Ürün araması. */
-function flxcb_search_products( $q, $limit = 4, $max_price = 0 ) {
+function flxcb_search_products__lazy( $q, $limit = 4, $max_price = 0 ) {
 	if ( ! flxcb_products_on() ) {
 		return array();
 	}
@@ -200,7 +201,7 @@ function flxcb_search_products( $q, $limit = 4, $max_price = 0 ) {
 }
 
 /** Ürün → widget kartı. */
-function flxcb_product_card( array $p ) {
+function flxcb_product_card__lazy( array $p ) {
 	return array(
 		'kind'  => 'product',
 		'title' => $p['name'],
@@ -213,7 +214,7 @@ function flxcb_product_card( array $p ) {
 }
 
 /** Giriş yapmış müşterinin siparişleri. */
-function flxcb_user_orders( $user_id, $number = '' ) {
+function flxcb_user_orders__lazy( $user_id, $number = '' ) {
 	if ( ! $user_id || ! function_exists( 'wc_get_orders' ) ) {
 		return array();
 	}
@@ -249,7 +250,7 @@ function flxcb_user_orders( $user_id, $number = '' ) {
 }
 
 /** Sepet özeti (asistan bağlamı). */
-function flxcb_cart_summary() {
+function flxcb_cart_summary__lazy() {
 	if ( ! function_exists( 'WC' ) || ! WC()->cart ) {
 		return null;
 	}

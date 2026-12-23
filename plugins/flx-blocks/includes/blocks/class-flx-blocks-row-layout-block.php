@@ -1994,5 +1994,3 @@ class Flx_Blocks_Rowlayout_Block extends Flx_Blocks_Abstract_Block implements Su
 		return '';
 	}
 }
-
-Flx_Blocks_Rowlayout_Block::get_instance();

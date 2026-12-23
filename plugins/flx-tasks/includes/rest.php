@@ -2,6 +2,9 @@
 /**
  * REST API: /wp-json/flx-tasks/v1/...
  * Arayüz güncellemeleri POST, silmeyi POST + X-HTTP-Method-Override: DELETE ile gönderir (bazı sunucu güvenlik duvarları PATCH/DELETE'i engelliyor).
+ *
+ * @flx-lazy rest_api_init, rest_post_dispatch
+ * @flx-lazy-order 16
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -12,12 +15,12 @@ function flxg_rest_can_use() {
 	return is_user_logged_in() && current_user_can( 'flxg_use' );
 }
 
-function flxg_bump_structure() {
+function flxg_bump_structure__lazy() {
 	update_option( 'flxg_struct_rev', (int) get_option( 'flxg_struct_rev', 0 ) + 1, true );
 	flxg_realtime_ping();
 }
 
-function flxg_route( $path, $methods, $cb, $perm = 'flxg_rest_can_use' ) {
+function flxg_route__lazy( $path, $methods, $cb, $perm = 'flxg_rest_can_use' ) {
 	register_rest_route(
 		FLXG_NS,
 		$path,
@@ -123,7 +126,7 @@ function flxg_register_routes() {
 	flxg_route( '/doc-pages/(?P<id>\d+)/ai', 'POST', 'flxg_rest_doc_ai', $ai );
 }
 
-function flxg_body( WP_REST_Request $r ) {
+function flxg_body__lazy( WP_REST_Request $r ) {
 	$j = $r->get_json_params();
 	return is_array( $j ) ? $j : $r->get_body_params();
 }
@@ -132,7 +135,7 @@ function flxg_body( WP_REST_Request $r ) {
  * Açılış verisi
  * ====================================================================== */
 
-function flxg_structure( $uid ) {
+function flxg_structure__lazy( $uid ) {
 	$spaces  = array();
 	$lists   = array();
 	$folders = array();
@@ -187,7 +190,7 @@ function flxg_structure( $uid ) {
 	);
 }
 
-function flxg_rest_boot() {
+function flxg_rest_boot__lazy() {
 	$uid = get_current_user_id();
 	$pr  = array();
 	foreach ( flxg_priorities() as $k => $p ) {
@@ -283,7 +286,7 @@ function flxg_rest_space_create( WP_REST_Request $r ) {
 	return array( 'id' => $id ) + flxg_structure( get_current_user_id() );
 }
 
-function flxg_rest_space_get( WP_REST_Request $r ) {
+function flxg_rest_space_get__lazy( WP_REST_Request $r ) {
 	$id    = (int) $r['id'];
 	$space = flxg_get_space( $id );
 	$lists = flxg_visible_list_ids( $id );
@@ -409,7 +412,7 @@ function flxg_rest_list_create( WP_REST_Request $r ) {
 	return array( 'id' => $id ) + flxg_structure( get_current_user_id() );
 }
 
-function flxg_rest_list_get( WP_REST_Request $r ) {
+function flxg_rest_list_get__lazy( WP_REST_Request $r ) {
 	$list = flxg_get_list( (int) $r['id'] );
 	if ( ! $list || ! flxg_can_list( $list ) ) {
 		return flxg_error( 'flxg_404', __( 'List not found or you don\'t have access.', 'flx-tasks' ), 404 );
@@ -618,7 +621,7 @@ function flxg_rest_field_delete( WP_REST_Request $r ) {
  * Görünümler
  * ====================================================================== */
 
-function flxg_rest_home() {
+function flxg_rest_home__lazy() {
 	$uid = get_current_user_id();
 	flxg_remember_scope( 'home' );
 	return array(
@@ -744,7 +747,7 @@ function flxg_scope_lists( WP_REST_Request $r ) {
 	return FLXG_Task_Service::scope_lists( (int) $r->get_param( 'list' ), (int) $r->get_param( 'space' ), get_current_user_id() );
 }
 
-function flxg_rest_tasks( WP_REST_Request $r ) {
+function flxg_rest_tasks__lazy( WP_REST_Request $r ) {
 	$lists = flxg_scope_lists( $r );
 	if ( null === $lists ) {
 		return flxg_error( 'flxg_404', __( 'List not found or you don\'t have access.', 'flx-tasks' ), 404 );
@@ -910,7 +913,7 @@ function flxg_rest_file_upload( WP_REST_Request $r ) {
 	return array( 'file' => $f );
 }
 
-function flxg_file_can_view( $f ) {
+function flxg_file_can_view__lazy( $f ) {
 	if ( ! $f ) {
 		return false;
 	}
@@ -1145,7 +1148,7 @@ function flxg_rest_ai_task( WP_REST_Request $r ) {
 }
 
 /** The scope the user opened last ('list:5', 'space:2' or 'home'). */
-function flxg_last_scope() {
+function flxg_last_scope__lazy() {
 	$v = (string) get_user_meta( get_current_user_id(), 'flxg_last_scope', true );
 	return preg_match( '/^(list|space):\d+$|^home$/', $v ) ? $v : 'home';
 }

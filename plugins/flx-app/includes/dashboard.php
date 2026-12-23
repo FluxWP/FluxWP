@@ -17,9 +17,14 @@
  *   }, 10, 2 );
  *
  * Kart ve liste sırası `order` (varsayılan 50) ile belirlenir. Her kart kullanıcının yetkisine göre eklenir.
+ *
+ * @flx-lazy rest_api_init
+ * @flx-lazy-order 25
  */
 
 defined( 'ABSPATH' ) || exit;
+
+require_once __DIR__ . '/rest.php';
 
 add_action(
 	'rest_api_init',

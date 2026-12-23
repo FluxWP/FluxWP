@@ -3,11 +3,14 @@
  * 1.41.0: contact change log. Every change to what we know about a contact (name, notes, labels,
  * assignee, staff link, blocklist, assistant memory) is written with who made it (agent, assistant,
  * system, the contact), when, and the old and new value. Shown under "Change history" in Contact info.
+ *
+ * @flx-lazy flxc_jobs_tick
+ * @flx-lazy-order 8
  */
 defined( 'ABSPATH' ) || exit;
 
 /** Chat columns that are logged when they change. */
-function flxc_clog_fields() {
+function flxc_clog_fields__lazy() {
 	return array( 'name', 'notes', 'labels', 'assigned_to', 'phone' );
 }
 
@@ -15,7 +18,7 @@ function flxc_clog_fields() {
  * Who makes the next change, when the caller does not say it. A logged-in user (panel, REST) is "staff";
  * webhooks, cron and the assistant run without a user and are "system" unless they say otherwise.
  */
-function flxc_clog_default_by() {
+function flxc_clog_default_by__lazy() {
 	$uid = get_current_user_id();
 	return array(
 		'source'  => $uid ? 'staff' : 'system',
@@ -35,7 +38,7 @@ function flxc_clog_default_by() {
  * @param array  $by      source (staff|ai|system|contact), user_id, note.
  * @return int Entry id (0 when nothing changed).
  */
-function flxc_clog_add( $chat_id, $field, $old, $new, array $by = array() ) {
+function flxc_clog_add__lazy( $chat_id, $field, $old, $new, array $by = array() ) {
 	global $wpdb;
 	$old = (string) $old;
 	$new = (string) $new;
@@ -78,7 +81,7 @@ function flxc_clog_add( $chat_id, $field, $old, $new, array $by = array() ) {
 }
 
 /** Compares the logged columns of a chat before and after an update and writes what changed. */
-function flxc_clog_diff( array $before, array $fields, array $by = array() ) {
+function flxc_clog_diff__lazy( array $before, array $fields, array $by = array() ) {
 	foreach ( flxc_clog_fields() as $f ) {
 		if ( array_key_exists( $f, $fields ) && (string) ( $before[ $f ] ?? '' ) !== (string) $fields[ $f ] ) {
 			flxc_clog_add( (int) $before['id'], $f, (string) ( $before[ $f ] ?? '' ), (string) $fields[ $f ], $by );
@@ -148,7 +151,7 @@ function flxc_clog_for_js( $chat_id, $limit = 50 ) {
  *
  * @return bool Changed.
  */
-function flxc_fill_chat_name( $chat, $name, array $by = array(), $force = false ) {
+function flxc_fill_chat_name__lazy( $chat, $name, array $by = array(), $force = false ) {
 	$name = trim( preg_replace( '/\s+/u', ' ', sanitize_text_field( (string) $name ) ) );
 	$name = mb_substr( $name, 0, 190 );
 	if ( ! $chat || '' === $name || flxc_is_group_jid( (string) $chat['jid'] ) ) {
@@ -162,39 +165,4 @@ function flxc_fill_chat_name( $chat, $name, array $by = array(), $force = false 
 	return true;
 }
 
-/**
- * 1.41.0 one-off backfill: chats that have no name but whose number is known from a donation, certificate
- * or CRM record get that name. Runs in small batches (Hostinger cuts PHP at ~60 s) until it is done.
- */
-function flxc_clog_backfill_names() {
-	if ( get_option( 'flxc_mig_names1410' ) ) {
-		return;
-	}
-	$lock = 'flxc_mig_names_lock';
-	if ( get_transient( $lock ) ) {
-		return;
-	}
-	set_transient( $lock, 1, 60 );
-	global $wpdb;
-	$after = (int) get_option( 'flxc_mig_names_after', 0 );
-	$rows  = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM ' . flxc_table( 'chats' ) . " WHERE id > %d AND name = '' AND phone <> '' ORDER BY id ASC LIMIT 200", $after ), ARRAY_A ); // phpcs:ignore
-	foreach ( (array) $rows as $r ) {
-		$after = (int) $r['id'];
-		if ( flxc_is_group_jid( (string) $r['jid'] ) ) {
-			continue;
-		}
-		$name = flxc_lookup_contact_name( $r['phone'] );
-		if ( '' !== $name ) {
-			flxc_fill_chat_name( $r, $name, array( 'source' => 'system', 'user_id' => 0, 'note' => __( 'Filled from donation and certificate records (one-off update)', 'flx-chat' ) ) );
-		}
-	}
-	if ( count( (array) $rows ) < 200 ) {
-		update_option( 'flxc_mig_names1410', 1, false );
-		delete_option( 'flxc_mig_names_after' );
-	} else {
-		update_option( 'flxc_mig_names_after', $after, false );
-	}
-	delete_transient( $lock );
-}
-add_action( 'admin_init', 'flxc_clog_backfill_names' );
 add_action( 'flxc_jobs_tick', 'flxc_clog_backfill_names' );

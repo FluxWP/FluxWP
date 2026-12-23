@@ -12,6 +12,11 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/ai.php';
+require_once dirname( __DIR__ ) . '/helpers.php';
+require_once dirname( __DIR__ ) . '/library.php';
+require_once dirname( __DIR__ ) . '/store.php';
+
 final class FLXFM_Files_Service {
 
 	public const CACHE_TAG = 'flx-files:fs';

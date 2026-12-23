@@ -2,12 +2,15 @@
 /**
  * Panel erişimi: Personel ve İdareci wp-admin'e girer (WooCommerce müşteri gibi Hesabım'a atmasın),
  * girişten sonra seçilen ekrana gider.
+ *
+ * @flx-lazy woocommerce_prevent_admin_access, woocommerce_disable_admin_bar
+ * @flx-lazy-order 25
  */
 
 defined( 'ABSPATH' ) || exit;
 
 /** Kullanıcının Flux Roles rolü ('' = yok). Birden fazlaysa flxr_roles() sırasındaki ilki (Yönetici > İdareci > Personel > eklenenler). */
-function flxr_user_role( $user = null ) {
+function flxr_user_role__lazy( $user = null ) {
 	$user = $user ? $user : wp_get_current_user();
 	if ( ! $user instanceof WP_User || ! $user->exists() ) {
 		return '';
@@ -51,7 +54,7 @@ function flxr_home_choices() {
 }
 
 /** Kullanıcının açılış adresi. */
-function flxr_home_url( $user ) {
+function flxr_home_url__lazy( $user ) {
 	$role = flxr_user_role( $user );
 	if ( ! $role ) {
 		return '';
@@ -82,45 +85,15 @@ function flxr_user_can_home( $user, $key ) {
 	}
 }
 
-add_filter(
-	'login_redirect',
-	function ( $to, $requested, $user ) {
-		if ( ! $user instanceof WP_User || ! flxr_user_role( $user ) ) {
-			return $to;
-		}
-		// Kullanıcı belirli bir panel sayfasına gitmek istiyorsa ona dokunma.
-		if ( $requested && false === strpos( $requested, 'wp-admin/profile.php' ) && false !== strpos( $requested, 'wp-admin/' ) && ! preg_match( '#wp-admin/?(index\.php)?$#', $requested ) ) {
-			return $to;
-		}
-		$home = flxr_home_url( $user );
-		return $home ? $home : $to;
-	},
-	99,
-	3
-);
-
-/* Panel ana sayfası (Başlangıç) seçilmediyse oraya gelen Personel/İdareci açılış ekranına gider. */
-add_action(
-	'admin_init',
-	function () {
-		global $pagenow;
-		if ( 'index.php' !== $pagenow || wp_doing_ajax() || ! empty( $_GET['page'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
-			return;
-		}
-		$user = wp_get_current_user();
-		$role = flxr_user_role( $user );
-		if ( ! $role || $user->has_cap( 'edit_posts' ) ) {
-			return;
-		}
-		$home = (array) flxr_setting( 'home' );
-		if ( 'dashboard' === ( $home[ $role ] ?? 'auto' ) ) {
-			return;
-		}
-		$url = flxr_home_url( $user );
-		if ( $url && false === strpos( $url, 'index.php' ) ) {
-			wp_safe_redirect( $url );
-			exit;
-		}
-	},
-	0
-);
+/** Girişten sonra rolün açılış ekranı. Kancası boot.php'de: aynı önceliği kullanan Flux Chat'ten önce sıraya girmeli, son söz onun. */
+function flxr_login_redirect__lazy( $to, $requested, $user ) {
+	if ( ! $user instanceof WP_User || ! flxr_user_role( $user ) ) {
+		return $to;
+	}
+	// Kullanıcı belirli bir panel sayfasına gitmek istiyorsa ona dokunma.
+	if ( $requested && false === strpos( $requested, 'wp-admin/profile.php' ) && false !== strpos( $requested, 'wp-admin/' ) && ! preg_match( '#wp-admin/?(index\.php)?$#', $requested ) ) {
+		return $to;
+	}
+	$home = flxr_home_url( $user );
+	return $home ? $home : $to;
+}

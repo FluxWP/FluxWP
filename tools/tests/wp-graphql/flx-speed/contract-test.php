@@ -224,4 +224,19 @@ flxt_same( 0, $r['data']['flxSpeedRecords']['totalCount'] ?? null, 'records: emp
 // The shared capability catalog lists the view capability.
 flxt_ok( isset( flx_gql_capabilities()['flxp_view'] ), 'capabilities: flxp_view is in the catalog' );
 
+// OPcache that is on but full, or that rarely finds a file.
+do_action( 'flx_lazy_load' );
+$opcache = static fn( int $used, int $free, int $hits, int $misses ): string => flxp_opcache_problem(
+	array(
+		'opcache_enabled'    => true,
+		'memory_usage'       => array( 'used_memory' => $used * MB_IN_BYTES, 'free_memory' => $free * MB_IN_BYTES, 'wasted_memory' => 0 ),
+		'opcache_statistics' => array( 'hits' => $hits, 'misses' => $misses ),
+	)
+);
+flxt_same( '', $opcache( 80, 48, 990000, 2000 ), 'opcache: room and a high hit rate is fine' );
+flxt_same( '', $opcache( 40, 88, 0, 1200 ), 'opcache: a cache that has just started is fine' );
+flxt_ok( str_contains( $opcache( 125, 3, 990000, 2000 ), '256' ), 'opcache: less than 5 % free is a problem' );
+flxt_ok( str_contains( $opcache( 500, 12, 990000, 2000 ), '1024' ), 'opcache: the advice is more than there is now' );
+flxt_ok( str_contains( $opcache( 60, 68, 70000, 30000 ), '70%' ) || str_contains( $opcache( 60, 68, 70000, 30000 ), '%70' ), 'opcache: a low hit rate after many reads is a problem' );
+
 flxt_done();

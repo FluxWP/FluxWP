@@ -8,6 +8,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/reports.php';
+
 /** Report rules. */
 final class FLXC_Report_Service {
 

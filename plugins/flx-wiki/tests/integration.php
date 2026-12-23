@@ -16,6 +16,7 @@ function flxai_chat( array $messages, array $opts = array() ) {
 }
 $_SERVER['HTTP_HOST'] = '127.0.0.1:8877';
 require rtrim( $argv[1], '/' ) . '/wp-load.php';
+do_action( 'flx_lazy_load' ); // The cases below call functions that load on their own hook only.
 function check( $ok, $message ) { if ( ! $ok ) { throw new RuntimeException( $message ); } echo "PASS: $message\n"; }
 if ( function_exists( 'flxai_options' ) ) { exit( 'Use a site without the real Flux AI plugin active.' ); }
 $sections = array(

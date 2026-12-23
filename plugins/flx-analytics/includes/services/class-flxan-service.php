@@ -10,10 +10,14 @@
  *
  * Visit collection (endpoint.php, /flxan/v1/c) is not here: it is the public, high-volume write path.
  *
+ * @flx-lazy
  * @package flx-analytics
  */
 
 defined( 'ABSPATH' ) || exit;
+
+require_once dirname( __DIR__ ) . '/agent.php';
+require_once dirname( __DIR__ ) . '/import.php';
 
 /**
  * @phpstan-type Option array{value: string, label: string}

@@ -3,6 +3,7 @@
  * Canlı destek: temsilciye devir, sıra, temsilci cevabı, kapatma, puanlama, mesaj bırakma,
  * e-posta bildirimleri ve potansiyel müşteri kaydı (Flux CRM).
  *
+ * @flx-lazy
  * @package FLX_Chatbot
  */
 
@@ -58,7 +59,7 @@ function flxcb_handoff( $conv, $by = 'visitor', $summary = '' ) {
  * @param array $file { path, name, mime, size } yükleme klasöründeki dosya.
  * @return int mesaj id
  */
-function flxcb_agent_reply( $conv, $user_id, $text, array $file = array(), $ext_id = 0 ) {
+function flxcb_agent_reply__lazy( $conv, $user_id, $text, array $file = array(), $ext_id = 0 ) {
 	if ( ! $conv ) {
 		return 0;
 	}
@@ -98,7 +99,7 @@ function flxcb_agent_reply( $conv, $user_id, $text, array $file = array(), $ext_
 }
 
 /** Sohbeti kapatır. */
-function flxcb_close( $conv, $by = 'visitor' ) {
+function flxcb_close__lazy( $conv, $by = 'visitor' ) {
 	if ( ! $conv || 'closed' === $conv['status'] ) {
 		return;
 	}
@@ -131,7 +132,7 @@ function flxcb_reopen( $conv ) {
 }
 
 /** Potansiyel müşteri: Flux CRM'e kişi ve olay. */
-function flxcb_save_lead( $conv_id, $note = '' ) {
+function flxcb_save_lead__lazy( $conv_id, $note = '' ) {
 	$conv = flxcb_get_conversation( $conv_id );
 	if ( ! $conv || ( '' === (string) $conv['email'] && '' === (string) $conv['phone'] ) ) {
 		return 0;
@@ -431,7 +432,7 @@ function flxcb_ext_for_agent_mime( $mime ) {
 }
 
 /** Ham baytları yükleme klasörüne yazar. Uzantı MIME'den gelir, dosya adından değil. */
-function flxcb_store_bytes( $bin, $mime, $name ) {
+function flxcb_store_bytes__lazy( $bin, $mime, $name ) {
 	$mime = flxcb_mime_base( $mime );
 	if ( flxcb_mime_dangerous( $mime ) ) {
 		return new WP_Error( 'flxcb_file', __( 'This file type can\'t be sent. Send an image, PDF or office document.', 'flx-chatbot' ), array( 'status' => 415 ) );

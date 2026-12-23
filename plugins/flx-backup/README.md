@@ -10,7 +10,7 @@
 Flux Backup takes an automatic backup of the database and the package before every plugin or theme update, runs scheduled full backups, keeps them inside a quota you set and lets you restore just the parts you need. Built for shared hosting: no exec, no mysqldump, small steps that survive timeouts.
 
 [![Download flx-backup.zip](https://img.shields.io/badge/Download-flx--backup.zip-2ea44f?style=for-the-badge&logo=wordpress&logoColor=white)](https://updater.fluxwp.com/v1/download/flx-backup/latest.zip)<br>
-[All versions](https://github.com/FluxWP/FluxWP/releases?q=flx-backup-v1&expanded=true)
+[All versions](https://github.com/FluxWP/FluxWP/releases?q=flx-backup-v3&expanded=true)
 
 [![WordPress 6.5+](https://img.shields.io/badge/WordPress-6.5%2B-21759b?logo=wordpress&logoColor=white)](https://wordpress.org)
 [![PHP 8.1+](https://img.shields.io/badge/PHP-8.1%2B-777bb4?logo=php&logoColor=white)](https://www.php.net)
@@ -74,7 +74,7 @@ Requirements: WordPress 6.5+, PHP 8.1+. The PHP `zip` extension.
 
 **From a zip**
 
-1. Download [flx-backup.zip](https://updater.fluxwp.com/v1/download/flx-backup/latest.zip) (always the newest version; older ones are under [All versions](https://github.com/FluxWP/FluxWP/releases?q=flx-backup-v1&expanded=true)).
+1. Download [flx-backup.zip](https://updater.fluxwp.com/v1/download/flx-backup/latest.zip) (always the newest version; older ones are under [All versions](https://github.com/FluxWP/FluxWP/releases?q=flx-backup-v3&expanded=true)).
 2. **Plugins › Add New › Upload Plugin**, choose the zip, then **Activate**.
 
 **With FluxWP Panel** (recommended on our sites)

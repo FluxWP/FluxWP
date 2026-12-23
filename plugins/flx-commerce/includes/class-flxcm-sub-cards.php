@@ -16,6 +16,7 @@
  *     'charge'   => callable( WC_Order $renewal, array $data, array $sub ): array{ result: paid|failed|uncertain, txn?: string, error?: string },
  *   )
  *
+ * @flx-lazy
  * @package FLX_Commerce
  */
 
@@ -24,12 +25,6 @@ defined( 'ABSPATH' ) || exit;
 final class FLXCM_Sub_Cards {
 
 	const META = '_card';
-
-	public static function init() {
-		add_action( 'flxcm_subscription_started', array( __CLASS__, 'capture' ), 5, 2 );
-		add_action( 'flxcm_subscription_renewed', array( __CLASS__, 'capture' ), 5, 2 );
-		add_action( 'flxcm_subscription_ended', array( __CLASS__, 'on_end' ), 5 );
-	}
 
 	/** @return array<string,array> Kayıtlı sağlayıcılar. */
 	public static function providers() {
@@ -206,7 +201,7 @@ final class FLXCM_Sub_Cards {
 }
 
 /** Sipariş abonelik satırı içeriyor mu (ilk sipariş ya da yenileme). Kart sağlayıcıları kartı saklamak için bakar. */
-function flxcm_order_has_subscription( $order ) {
+function flxcm_order_has_subscription__lazy( $order ) {
 	$order = $order instanceof WC_Order ? $order : wc_get_order( $order );
 	if ( ! $order ) {
 		return false;

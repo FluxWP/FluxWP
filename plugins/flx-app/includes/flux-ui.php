@@ -4,6 +4,8 @@
  * React screens as the FluxWP app (assets/flux/, tools/fluxapp/embed-sync.sh flx-app). There are no classic pages: without Flux GraphQL or the
  * bundle the page says it cannot open.
  *
+ * @flx-lazy admin_menu
+ * @flx-lazy-order 27
  * @package flx-app
  */
 
@@ -14,7 +16,7 @@ function flxapp_flux_module( $page ) {
 	return 'flxapp-settings' === $page ? 'flxapp-settings' : ( 'flx-app' === $page ? 'flxapp-access' : '' );
 }
 
-function flxapp_flux_available() {
+function flxapp_flux_available__lazy() {
 	return file_exists( FLXAPP_DIR . 'assets/flux/flux-modules.js' ) && function_exists( 'flx_gql_ready' ) && function_exists( 'flx_gql_all_caps' ) && flx_gql_ready();
 }
 
@@ -77,7 +79,7 @@ add_action(
 );
 
 /** Styles and script of the shared bundle, mounted on #flxapp-app. */
-function flxapp_flux_assets( $page ) {
+function flxapp_flux_assets__lazy( $page ) {
 	if ( function_exists( 'flx_admin_screen_current' ) && '' !== flx_admin_screen_current() ) {
 		return; // The Flux GraphQL screen shell loads the bundle.
 	}
@@ -107,7 +109,7 @@ function flxapp_flux_assets( $page ) {
 }
 
 /** The mount point (the screen's page body), or the "could not be loaded" box when the screen cannot open. */
-function flxapp_flux_root() {
+function flxapp_flux_root__lazy() {
 	if ( function_exists( 'flx_admin_screen_render' ) && flx_admin_screen_render() ) {
 		return;
 	}

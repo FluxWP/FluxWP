@@ -6,12 +6,19 @@
  *  - Flux AI sohbet talimatı.
  * Rehbere ek bölüm: filtre `flxseo_guide` ( $markdown, $topic, $lang ).
  *
+ * @flx-lazy flx_mcp_tools, flx_mcp_resources, flxai_chat_system
+ * @flx-lazy-order 18
  * @package flx-seo
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
+
+require_once __DIR__ . '/ajan.php';
+require_once __DIR__ . '/denetim-canli.php';
+require_once __DIR__ . '/denetim-sayfa.php';
+require_once __DIR__ . '/denetim.php';
 
 /** Rehber dili: tr ya da en (istenmezse kullanıcı/site dili).
  * @return string

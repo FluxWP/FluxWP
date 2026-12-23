@@ -9,6 +9,9 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once __DIR__ . '/helpers.php';
+require_once __DIR__ . '/store.php';
+
 class FLXFM_FS {
 
 	/** Editörde açılacak en büyük metin dosyası. */

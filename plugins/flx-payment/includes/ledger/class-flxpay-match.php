@@ -32,13 +32,6 @@ final class FLXPAY_Match {
 	const MIN      = 40;
 	const SURE     = 75;
 
-	public static function init() {
-		add_action( 'flxpay_move_saved', array( __CLASS__, 'on_move' ), 20, 3 );
-		add_action( 'flxpay_match_run', array( __CLASS__, 'run_later' ) );
-		add_filter( 'flxpay_match_candidates', array( __CLASS__, 'order_candidates' ), 5, 3 );
-		add_action( 'flxpay_match_accepted', array( __CLASS__, 'accept_order' ), 5, 2 );
-	}
-
 	public static function table() {
 		return $GLOBALS['wpdb']->prefix . 'flx_matches';
 	}

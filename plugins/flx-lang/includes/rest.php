@@ -3,6 +3,8 @@
  * WordPress REST API: çevrilebilir türlere lang ve translations alanları, listelerde ?lang=en süzgeci.
  * Örnek: GET /wp-json/wp/v2/pages?lang=en · POST /wp-json/wp/v2/pages/12 {"lang":"en"}.
  *
+ * @flx-lazy rest_api_init
+ * @flx-lazy-order 15
  * @package flx-lang
  */
 

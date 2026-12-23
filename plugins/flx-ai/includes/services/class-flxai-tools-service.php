@@ -8,6 +8,10 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/helpers.php';
+require_once dirname( __DIR__ ) . '/registry.php';
+require_once dirname( __DIR__ ) . '/tools.php';
+
 final class FLXAI_Tools_Service {
 
 	public const CACHE_TAG = 'flx-ai:tools';

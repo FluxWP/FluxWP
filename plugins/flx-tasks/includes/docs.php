@@ -8,6 +8,9 @@
  * Canlılık websocket değil hafif yoklama ile (paylaşımlı sunucuda süreç sınırı): bkz. flxg_rest_doc_sync.
  *
  * Yetki projeden gelir: görüntüleyen okur, düzenleyen yazar, yönetici dokümanı siler.
+ *
+ * @flx-lazy flxg_daily, rest_api_init
+ * @flx-lazy-order 6
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -30,7 +33,7 @@ function flxg_doc_row( $r ) {
 	);
 }
 
-function flxg_all_docs( $refresh = false ) {
+function flxg_all_docs__lazy( $refresh = false ) {
 	static $cache = null;
 	if ( null === $cache || $refresh ) {
 		global $wpdb;
@@ -42,7 +45,7 @@ function flxg_all_docs( $refresh = false ) {
 	return $cache;
 }
 
-function flxg_get_doc( $id ) {
+function flxg_get_doc__lazy( $id ) {
 	$all = flxg_all_docs();
 	return $all[ (int) $id ] ?? null;
 }
@@ -54,11 +57,11 @@ function flxg_doc_role( $doc, $uid = null ) {
 	return $doc ? flxg_space_role( (int) $doc['space_id'], $uid ) : '';
 }
 
-function flxg_can_doc( $doc, $need = 'view', $uid = null ) {
+function flxg_can_doc__lazy( $doc, $need = 'view', $uid = null ) {
 	return flxg_role_rank( flxg_doc_role( $doc, $uid ) ) >= flxg_role_rank( $need );
 }
 
-function flxg_create_doc( array $d, $uid ) {
+function flxg_create_doc__lazy( array $d, $uid ) {
 	global $wpdb;
 	$now   = flxg_now();
 	$space = (int) $d['space_id'];
@@ -113,7 +116,7 @@ function flxg_update_doc( $id, array $d ) {
 	return flxg_get_doc( $id );
 }
 
-function flxg_delete_doc( $id ) {
+function flxg_delete_doc__lazy( $id ) {
 	global $wpdb;
 	foreach ( $wpdb->get_col( $wpdb->prepare( 'SELECT id FROM ' . flxg_table( 'doc_pages' ) . ' WHERE doc_id = %d', (int) $id ) ) as $pid ) { // phpcs:ignore
 		flxg_purge_page( (int) $pid );
@@ -126,7 +129,7 @@ function flxg_delete_doc( $id ) {
 }
 
 /** Sayfa ağacı değişti (ekleme, ad, sıra, silme): açık istemciler ağacı yeniden ister. */
-function flxg_bump_doc_tree( $doc_id ) {
+function flxg_bump_doc_tree__lazy( $doc_id ) {
 	global $wpdb;
 	$wpdb->query( $wpdb->prepare( 'UPDATE ' . flxg_table( 'docs' ) . ' SET tree_rev = tree_rev + 1, updated_at = %s WHERE id = %d', flxg_now(), (int) $doc_id ) ); // phpcs:ignore
 	flxg_all_docs( true );
@@ -146,14 +149,14 @@ function flxg_page_row( $r ) {
 	);
 }
 
-function flxg_get_page( $id ) {
+function flxg_get_page__lazy( $id ) {
 	global $wpdb;
 	$r = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . flxg_table( 'doc_pages' ) . ' WHERE id = %d', (int) $id ), ARRAY_A ); // phpcs:ignore
 	return $r ? $r : null;
 }
 
 /** Sayfalar, kullanıcının açabildikleri ve koruma alanlarıyla (rol, kilit, kısıtlı erişim, yorum sürümü). */
-function flxg_doc_pages_for( $doc_id, $uid = null ) {
+function flxg_doc_pages_for__lazy( $doc_id, $uid = null ) {
 	return FLXG_Doc_Service::visible( flxg_doc_pages( $doc_id ), null === $uid ? get_current_user_id() : (int) $uid );
 }
 
@@ -163,7 +166,7 @@ function flxg_page_write_error( $page_id ) {
 	return is_wp_error( $ok ) ? $ok : null;
 }
 
-function flxg_doc_pages( $doc_id ) {
+function flxg_doc_pages__lazy( $doc_id ) {
 	global $wpdb;
 	$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM ' . flxg_table( 'doc_pages' ) . ' WHERE doc_id = %d ORDER BY position, id', (int) $doc_id ), ARRAY_A ); // phpcs:ignore
 	return array_map( 'flxg_page_row', (array) $rows );
@@ -214,7 +217,7 @@ function flxg_rest_page_activity( WP_REST_Request $r ) {
 	return array( 'activity' => $out );
 }
 
-function flxg_create_doc_page( $doc_id, array $d, $uid ) {
+function flxg_create_doc_page__lazy( $doc_id, array $d, $uid ) {
 	global $wpdb;
 	$parent = (int) ( $d['parent'] ?? 0 );
 	if ( $parent ) {
@@ -273,7 +276,7 @@ function flxg_purge_page( $pid ) {
 }
 
 /** Blok HTML'i: belge biçimleri + tablo + görev bağlantısı; görsel ve dosya yalnız kimlikle. */
-function flxg_kses_block( $html ) {
+function flxg_kses_block__lazy( $html ) {
 	$allowed = array(
 		'p'          => array( 'style' => true ),
 		'br'         => array(),
@@ -357,7 +360,7 @@ function flxg_kses_block( $html ) {
 	return trim( mb_substr( $html, 0, 200000 ) );
 }
 
-function flxg_page_blocks( $page_id ) {
+function flxg_page_blocks__lazy( $page_id ) {
 	global $wpdb;
 	$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT bid, html, position, rev, user_id FROM ' . flxg_table( 'doc_blocks' ) . ' WHERE page_id = %d AND deleted = 0 ORDER BY position, id', (int) $page_id ), ARRAY_A ); // phpcs:ignore
 	$out  = array();
@@ -388,7 +391,7 @@ function flxg_next_doc_rev( $page_id ) {
  *
  * @return int[] yazılan sürümler
  */
-function flxg_apply_block_ops( $page_id, array $ops, $uid ) {
+function flxg_apply_block_ops__lazy( $page_id, array $ops, $uid ) {
 	global $wpdb;
 	$t    = flxg_table( 'doc_blocks' );
 	$revs = array();
@@ -530,7 +533,7 @@ function flxg_register_doc_routes() {
 }
 
 /** Kullanıcının görebildiği dokümanlar (yapı verisine eklenir). */
-function flxg_visible_docs( $uid ) {
+function flxg_visible_docs__lazy( $uid ) {
 	$out = array();
 	foreach ( flxg_all_docs() as $d ) {
 		$role = flxg_doc_role( $d, $uid );
@@ -601,7 +604,7 @@ function flxg_rest_doc_delete( WP_REST_Request $r ) {
 	return flxg_structure( get_current_user_id() );
 }
 
-function flxg_page_doc( $page ) {
+function flxg_page_doc__lazy( $page ) {
 	return $page ? flxg_get_doc( (int) $page['doc_id'] ) : null;
 }
 
@@ -801,7 +804,7 @@ function flxg_rest_doc_sync( WP_REST_Request $r ) {
  * ====================================================================== */
 
 /** Flux Mail kurulu ve kişi posta kutusunu yönetebiliyor mu? */
-function flxg_can_mail_draft() {
+function flxg_can_mail_draft__lazy() {
 	return function_exists( 'flxi_mailbox_new_draft' ) && function_exists( 'flxi_can_manage' ) && flxi_can_manage();
 }
 

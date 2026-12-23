@@ -7,10 +7,17 @@
  * diff echo printf date basename dirname jq curl wget base64 sha256sum md5sum tee true false sh/bash help.
  * Operatörler: | > >> < << (heredoc) 2> 2>&1 && || ; ve $VAR, VAR=değer, *.md gibi glob.
  *
+ * @flx-lazy flxai_tools, flxai_call_needs_approval
+ * @flx-lazy-order 16
  * @package FLX_AI
  */
 
 defined( 'ABSPATH' ) || exit;
+
+require_once __DIR__ . '/chats.php';
+require_once __DIR__ . '/helpers.php';
+require_once __DIR__ . '/web.php';
+require_once __DIR__ . '/workspace.php';
 
 /** Shell hatası (komut kodu 1 ile biter). */
 class FLXAI_Sh_Error extends Exception {}
@@ -2652,7 +2659,7 @@ class FLXAI_Sh_Jq {
 }
 
 /** Sohbet için shell çalıştırır. */
-function flxai_sh_exec( $cmd, array $ctx ) {
+function flxai_sh_exec__lazy( $cmd, array $ctx ) {
 	if ( ! flxai_ws_ready() ) {
 		throw new Exception( 'The virtual shell needs Flux Files.' );
 	}

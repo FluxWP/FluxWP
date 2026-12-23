@@ -11,6 +11,12 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/ai.php';
+require_once dirname( __DIR__ ) . '/media.php';
+require_once dirname( __DIR__ ) . '/rest.php';
+require_once dirname( __DIR__ ) . '/stats.php';
+require_once dirname( __DIR__ ) . '/store.php';
+
 /**
  * Studio data and actions of the signed-in user.
  */

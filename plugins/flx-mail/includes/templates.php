@@ -8,17 +8,21 @@
  *  - Bulunan e-postalar: başka eklentilerin wp_mail ile gönderdiği, ilk gönderimde otomatik listeye düşen e-postalar
  *    (açma/kapama, gönderen ve kurumsal çerçeve ayarlanır).
  *
+ * @flx-lazy
  * @package flx-mail
  */
 
 defined( 'ABSPATH' ) || exit;
+
+require_once __DIR__ . '/core-emails.php';
+require_once __DIR__ . '/layout.php';
 
 /**
  * Kayıtlı şablonlar.
  * Her şablon: label, group, description, recipient (user|admin), vars (ad => açıklama), defaults (subject, heading, body, button_text, button_url, sender),
  * editable (içerik düzenlenebilir mi), can_disable, sample (önizleme değerleri), wrap_only (yalnız çerçeve + açma/kapama).
  */
-function flxi_email_types() {
+function flxi_email_types__lazy() {
 	static $types = null;
 	if ( null !== $types && ! doing_filter( 'flxi_email_types' ) ) {
 		return $types;
@@ -67,7 +71,7 @@ function flxi_template_overrides() {
 }
 
 /** Şablonun geçerli ayarları: varsayılan + kaydedilen. */
-function flxi_template( $key ) {
+function flxi_template__lazy( $key ) {
 	$types = flxi_email_types();
 	$over  = flxi_template_overrides()[ $key ] ?? array();
 	if ( isset( $types[ $key ] ) ) {
@@ -89,15 +93,15 @@ function flxi_template( $key ) {
 	);
 }
 
-function flxi_not_empty_string( $v ) {
+function flxi_not_empty_string__lazy( $v ) {
 	return ! ( is_string( $v ) && '' === trim( $v ) ) && null !== $v;
 }
 
-function flxi_template_enabled( $key ) {
+function flxi_template_enabled__lazy( $key ) {
 	return (bool) flxi_template( $key )['enabled'];
 }
 
-function flxi_save_template( $key, array $data ) {
+function flxi_save_template__lazy( $key, array $data ) {
 	$all   = flxi_template_overrides();
 	$cur   = $all[ $key ] ?? array();
 	$clean = array();
@@ -129,7 +133,7 @@ function flxi_save_template( $key, array $data ) {
 }
 
 /** Şablonu varsayılana döndürür (açık/kapalı durumu korunur). */
-function flxi_reset_template( $key ) {
+function flxi_reset_template__lazy( $key ) {
 	$all = flxi_template_overrides();
 	if ( isset( $all[ $key ] ) ) {
 		$keep        = array_intersect_key( $all[ $key ], array_flip( array( 'enabled' ) ) );
@@ -143,7 +147,7 @@ function flxi_reset_template( $key ) {
  *
  * @return array subject, html, sender, enabled
  */
-function flxi_build_template( $key, array $vars = array(), array $extra = array() ) {
+function flxi_build_template__lazy( $key, array $vars = array(), array $extra = array() ) {
 	$conf = flxi_template( $key );
 	$t    = $conf['type'];
 	// Önizlemede örnek değerler, gerçek gönderimde boş kalan değişkenler boş metin olur.
@@ -177,7 +181,7 @@ function flxi_build_template( $key, array $vars = array(), array $extra = array(
 }
 
 /** Editörden gelen gövde: blok etiketi yoksa paragraflara çevrilir. */
-function flxi_body_html( $body ) {
+function flxi_body_html__lazy( $body ) {
 	$body = (string) $body;
 	if ( preg_match( '/^\s*\{[a-z0-9_]+_html\}\s*$/i', $body ) ) {
 		return trim( $body );
@@ -192,7 +196,7 @@ function flxi_body_html( $body ) {
 /* Bulunan e-postalar                                                  */
 /* ------------------------------------------------------------------ */
 
-function flxi_discovered() {
+function flxi_discovered__lazy() {
 	$d = get_option( 'flxi_discovered', array() );
 	return is_array( $d ) ? $d : array();
 }
@@ -225,7 +229,7 @@ function flxi_remember_discovered( $key, $source, $caller, $subject ) {
 }
 
 /** Kaynak (eklenti klasörü) için okunur ad. */
-function flxi_source_label( $slug ) {
+function flxi_source_label__lazy( $slug ) {
 	$known = array(
 		'wordpress'                      => 'WordPress',
 		'woocommerce'                    => 'WooCommerce',
@@ -260,7 +264,7 @@ function flxi_source_label( $slug ) {
 }
 
 /** Bulunan e-postanın okunur adı: çağıran fonksiyondan. */
-function flxi_discovered_label( $key, array $d ) {
+function flxi_discovered_label__lazy( $key, array $d ) {
 	$labels = apply_filters(
 		'flxi_discovered_labels',
 		array(

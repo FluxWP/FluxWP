@@ -21,12 +21,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 final class FLXB_Form_Sync {
 
-	public static function init() {
-		add_action( 'flxb_type_saved', array( __CLASS__, 'sync_type' ), 10, 1 );
-		add_filter( 'flxf_sapling_unit_price', array( __CLASS__, 'sapling_unit_price' ), 10, 2 );
-		add_filter( 'flxf_automation_unit_price', array( __CLASS__, 'automation_unit_price' ), 10, 2 );
-	}
-
 	/**
 	 * Unit price of the option behind the "one unit" choice of a form linked to a type (open types
 	 * first), or null.

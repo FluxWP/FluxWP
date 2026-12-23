@@ -11,15 +11,6 @@ final class FLXCM_Sub_Account {
 
 	const ENDPOINT = 'subscriptions';
 
-	public static function init() {
-		add_filter( 'woocommerce_get_query_vars', array( __CLASS__, 'query_vars' ) );
-		add_filter( 'woocommerce_account_menu_items', array( __CLASS__, 'menu' ), 20 );
-		add_action( 'woocommerce_account_' . self::ENDPOINT . '_endpoint', array( __CLASS__, 'render' ) );
-		add_filter( 'woocommerce_endpoint_' . self::ENDPOINT . '_title', array( __CLASS__, 'title' ) );
-		add_action( 'wp_loaded', array( __CLASS__, 'action' ), 30 );
-		add_action( 'init', array( __CLASS__, 'maybe_flush' ), 99 );
-	}
-
 	public static function query_vars( $vars ) {
 		$vars[ self::ENDPOINT ] = self::ENDPOINT;
 		return $vars;

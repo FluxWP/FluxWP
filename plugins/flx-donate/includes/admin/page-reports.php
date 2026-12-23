@@ -15,10 +15,6 @@ final class FLXB_Page_Reports {
 
 	const SLUG = 'flxb-reports';
 
-	public static function init() {
-		add_action( 'admin_post_flxb_report_csv', array( __CLASS__, 'csv' ) );
-	}
-
 	public static function enabled() {
 		return (bool) apply_filters( 'flxb_reports_enabled', ! empty( flxb_setting( 'module_reports', 0 ) ) || flxb_track_enabled() );
 	}

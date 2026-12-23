@@ -34,7 +34,7 @@ fragment FlxSocialTargetRow on FlxSocialTarget {
 }
 
 fragment FlxSocialPostRow on FlxSocialPost {
-  id databaseId status title content tags repeatDays source note author authorId approvedBy
+  id databaseId status title content tags repeatDays source note author authorId approvedBy approver
   media { ...FlxSocialMediaRow }
   scheduledAt { timestamp label }
   publishedAt { timestamp label }

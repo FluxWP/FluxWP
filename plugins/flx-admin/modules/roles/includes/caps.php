@@ -444,14 +444,6 @@ function flxr_sync_gorev() {
 	}
 	update_option( 'flxr_gorev_synced', 1, false );
 }
-add_action(
-	'admin_init',
-	function () {
-		if ( defined( 'FLXG_VERSION' ) && ! get_option( 'flxr_gorev_synced' ) && current_user_can( 'manage_options' ) ) {
-			flxr_sync_gorev();
-		}
-	}
-);
 
 /** Varsayılana döndür: rolün yalnız katalogdaki yetkileri varsayılan hâline gelir. */
 function flxr_reset_role( $role_key ) {
@@ -462,28 +454,6 @@ function flxr_reset_role( $role_key ) {
 		}
 	}
 }
-
-/** Role names are shown in the user's language. */
-add_filter(
-	'gettext_with_context',
-	function ( $translation, $text, $context, $domain ) {
-		if ( 'User role' === $context && 'default' === $domain ) {
-			foreach ( flxr_roles() as $r ) {
-				if ( $r['name'] === $text ) {
-					return $r['label'];
-				}
-			}
-			foreach ( flxr_legacy_role_names() as $key => $old ) {
-				if ( $old === $text && isset( flxr_roles()[ $key ] ) ) {
-					return flxr_roles()[ $key ]['label'];
-				}
-			}
-		}
-		return $translation;
-	},
-	10,
-	4
-);
 
 /** Flux Admin › Yetkiler tablosunda okunur adlar. */
 add_filter(

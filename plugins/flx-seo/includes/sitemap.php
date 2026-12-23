@@ -3,21 +3,14 @@
  * WordPress'in kendi sitemap'i (/wp-sitemap.xml) için düzenlemeler:
  * noindex içerik, mağaza özel sayfaları, yazar ve (ayar açıksa) etiket sitemap'i çıkarılır; lastmod eklenir.
  *
+ * @flx-lazy wp_sitemaps_post_types, wp_sitemaps_taxonomies, wp_sitemaps_posts_query_args, wp_sitemaps_posts_entry, robots_txt
+ * @flx-lazy-order 7
  * @package flx-seo
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
-
-add_filter(
-	'wp_sitemaps_add_provider',
-	function ( $provider, $name ) {
-		return ( 'users' === $name && flxseo_opt( 'noindex_author' ) ) ? false : $provider;
-	},
-	10,
-	2
-);
 
 add_filter(
 	'wp_sitemaps_post_types',
@@ -55,7 +48,7 @@ add_filter(
 			$exclude[] = wc_get_page_id( 'shop' );
 		}
 		$args['post__not_in'] = array_merge( $args['post__not_in'] ?? array(), $exclude );
-		$args['meta_query']   = array(
+		$indexed              = array(
 			'relation' => 'OR',
 			array(
 				'key'     => '_flxseo_noindex',
@@ -66,6 +59,12 @@ add_filter(
 				'value' => '1',
 				'compare' => '!=',
 			),
+		);
+		// Conditions other plugins added (Flux Commerce: hidden products) stay.
+		$args['meta_query']   = empty( $args['meta_query'] ) ? $indexed : array( // phpcs:ignore WordPress.DB.SlowDBQuery
+			'relation' => 'AND',
+			(array) $args['meta_query'],
+			$indexed,
 		);
 		return $args;
 	}
@@ -82,7 +81,7 @@ add_filter(
 );
 
 /** Resolve conventional sitemap aliases only to enabled, nonempty core sitemaps. */
-function flxseo_sitemap_alias( $path ) {
+function flxseo_sitemap_alias__lazy( $path ) {
 	$server = wp_sitemaps_get_server();
 	if ( ! $server->sitemaps_enabled() ) {
 		return '';
@@ -108,22 +107,6 @@ function flxseo_sitemap_alias( $path ) {
 	return '';
 }
 
-/** Conventional sitemap names redirect to the canonical index/child, without masking real routes. */
-add_action(
-	'template_redirect',
-	function () {
-		$path = trim( (string) wp_parse_url( $_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH ), '/' ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
-		if ( is_404() ) {
-			$target = flxseo_sitemap_alias( $path );
-			if ( $target ) {
-				wp_safe_redirect( $target, 301 );
-				exit;
-			}
-		}
-	},
-	1
-);
-
 /**
  * robots.txt: yönetim, sepet ve arama sayfaları taranmasın; sitemap satırı WordPress tarafından eklenir.
  */
@@ -148,13 +131,6 @@ add_filter(
 	20,
 	2
 );
-
-/**
- * XSL görünüm katmanı kaldırılır: Chrome XSLT desteğini kaldırıyor ("This site uses XSLT…" uyarısı)
- * ve arama motorları buna ihtiyaç duymaz. Sitemap düz XML olarak sunulur.
- */
-add_filter( 'wp_sitemaps_stylesheet_url', '__return_false' );
-add_filter( 'wp_sitemaps_stylesheet_index_url', '__return_false' );
 
 /** At least one published product (cached per request). */
 function flxseo_has_products() {

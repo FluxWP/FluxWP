@@ -2,6 +2,8 @@
 /**
  * Sohbet dışa aktarma (tek sohbet ya da toplu, .md / .json) ve yöneticiye özel sohbet geçmişini temizleme.
  *
+ * @flx-lazy admin_post_flxc_export, rest_api_init
+ * @flx-lazy-order 31
  * @package FLX_Cagri
  */
 
@@ -233,7 +235,7 @@ function flxc_export_download() {
  * REST karşılığı (1.35.0): POST flx-chat/v1/chats/{id}/export { format: md|json, mask, notes } → dosya.
  * Yeni arayüz ve uygulama indirme için kullanır; mask ve notes verilmezse açık (panel indirmesiyle aynı).
  */
-function flxc_rest_export( WP_REST_Request $req ) {
+function flxc_rest_export__lazy( WP_REST_Request $req ) {
 	$chat = flxc_rest_chat_or_error( $req['id'] );
 	if ( is_wp_error( $chat ) ) {
 		return $chat;
@@ -309,7 +311,7 @@ function flxc_clear_chat_history( $chat_id, $keep_receipts = true ) {
 }
 
 /** Temizlenen sohbete Evolution geçmişinden eski mesaj geri gelmesin. */
-function flxc_chat_cleared_before( $chat, $ts ) {
+function flxc_chat_cleared_before__lazy( $chat, $ts ) {
 	$meta = flxc_decode( $chat['meta'] ?? '' );
 	return ! empty( $meta['cleared'] ) && (int) $ts <= (int) $meta['cleared'];
 }

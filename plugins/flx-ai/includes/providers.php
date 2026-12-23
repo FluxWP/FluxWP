@@ -7,10 +7,15 @@
  *  _thinking (düşünme özeti), _raw/_raw_model (Anthropic ham blokları, sonraki turda aynen geri gider),
  *  _finish (stop|tool_calls|length|refusal), _usage.
  *
+ * @flx-lazy
  * @package FLX_AI
  */
 
 defined( 'ABSPATH' ) || exit;
+
+require_once __DIR__ . '/cloud.php';
+require_once __DIR__ . '/helpers.php';
+require_once __DIR__ . '/models.php';
 
 /**
  * OpenRouter'a gitmeden önce Flux AI alanları silinir. 0.38.4: $cc verilirse (Claude / Gemini, önbellek açık)
@@ -210,7 +215,7 @@ function flxai_openrouter_cache_family( $model ) {
 	return '';
 }
 
-function flxai_openrouter_request( array $messages, array $opts, $model, $provider = 'openrouter' ) {
+function flxai_openrouter_request__lazy( array $messages, array $opts, $model, $provider = 'openrouter' ) {
 	$conn = flxai_openrouter_conn( $provider, ! empty( $opts['_cloud_retry'] ) );
 	if ( is_wp_error( $conn ) ) {
 		return $conn;
@@ -607,7 +612,7 @@ function flxai_anthropic_tools( array $tools ) {
 	return $out;
 }
 
-function flxai_anthropic_request( array $messages, array $opts, $model ) {
+function flxai_anthropic_request__lazy( array $messages, array $opts, $model ) {
 	$key = flxai_setting( 'key_anthropic' );
 	if ( '' === $key ) {
 		return new WP_Error( 'flxai_key', __( 'No Anthropic (Claude) API key entered (Flux AI & MCP › Settings).', 'flx-ai' ) );

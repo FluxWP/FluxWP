@@ -5,6 +5,7 @@
  * starts on its own route and preloads the first queries of that route; between the pages the screen stays
  * mounted (sectionNavigation.ts). Without Flux GraphQL the page says so.
  *
+ * @flx-lazy admin_menu
  * @package flx-certificates
  */
 
@@ -253,7 +254,7 @@ function flxs_preload_for( string $start ): array {
 }
 
 /** The menu callback of every Certificates page: the shell prints the screen. */
-function flxs_screen_page(): void {
+function flxs_screen_page__lazy(): void {
 	if ( function_exists( 'flx_admin_screen_page' ) ) {
 		flx_admin_screen_page();
 		return;

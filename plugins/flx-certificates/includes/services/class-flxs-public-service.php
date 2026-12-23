@@ -8,6 +8,14 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/certificates.php';
+require_once dirname( __DIR__ ) . '/log.php';
+require_once dirname( __DIR__ ) . '/people.php';
+require_once dirname( __DIR__ ) . '/providers.php';
+require_once dirname( __DIR__ ) . '/public.php';
+require_once dirname( __DIR__ ) . '/queue.php';
+require_once dirname( __DIR__ ) . '/rest.php';
+
 /**
  * Public certificate verification and lookup.
  *

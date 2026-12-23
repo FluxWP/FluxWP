@@ -265,5 +265,3 @@ class Flx_Blocks_Spacer_Block extends Flx_Blocks_Abstract_Block implements Suppo
 		return [ 'dividerWidth', 'tabletDividerWidth', 'mobileDividerWidth', 'dividerWidthUnits' ];
 	}
 }
-
-Flx_Blocks_Spacer_Block::get_instance();

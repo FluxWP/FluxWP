@@ -5,12 +5,14 @@
  * account ID, email, content or device identifier is included in telemetry.
  * Daily keyed account digests stay on this site until the scheduled two-day cleanup; aggregate
  * counts stay 30 days. The hub receives only completed-day cohorts of >=5.
+ *
+ * @flx-lazy rest_post_dispatch, flxk_telemetry_payload, flxapp_usage_cleanup_batch, flxu_settings_after, admin_post_flxapp_usage_consent, flxk_usage_options, flxk_usage_option_save
+ * @flx-lazy-order 14
  */
 defined( 'ABSPATH' ) || exit;
 
 const FLXAPP_USAGE_PREFIX = 'flxapp_usage_day_';
 const FLXAPP_USAGE_SEEN   = 'flxapp_usage_seen_';
-const FLXAPP_USAGE_HOOK   = 'flxapp_usage_cleanup';
 
 function flxapp_usage_allowed() {
 	return '1' === (string) get_option( 'flxapp_usage_share', '' ) && function_exists( 'flxk_telemetry_enabled' ) && flxk_telemetry_enabled();
@@ -52,7 +54,7 @@ function flxapp_usage_count( $user_id, $platform ) {
 	}
 }
 
-function flxapp_usage_cleanup() {
+function flxapp_usage_cleanup__lazy() {
 	global $wpdb;
 	// Use delete_option so persistent option caches cannot retain pruned values.
 	$names = $wpdb->get_col( $wpdb->prepare( "SELECT option_name FROM {$wpdb->options} WHERE (option_name LIKE %s AND CAST(option_value AS UNSIGNED) <= %d) OR (option_name LIKE %s AND option_name < %s) LIMIT 5000", $wpdb->esc_like( FLXAPP_USAGE_SEEN ) . '%', time(), $wpdb->esc_like( FLXAPP_USAGE_PREFIX ) . '%', FLXAPP_USAGE_PREFIX . gmdate( 'Ymd', time() - 30 * DAY_IN_SECONDS ) ) ); // phpcs:ignore WordPress.DB
@@ -92,7 +94,6 @@ function flxapp_usage_payload( $payload ) {
 
 add_filter( 'rest_post_dispatch', 'flxapp_usage_observe', 20, 3 );
 add_filter( 'flxk_telemetry_payload', 'flxapp_usage_payload' );
-add_action( FLXAPP_USAGE_HOOK, 'flxapp_usage_cleanup' );
 add_action( 'flxapp_usage_cleanup_batch', 'flxapp_usage_cleanup' );
 
 /** New scope requires a separate administrator choice, even if general telemetry was already on. */

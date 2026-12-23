@@ -24,10 +24,6 @@ class FLXF_Iletisim {
 
 	const GROUP = 'Flux Forms';
 
-	public static function init() {
-		add_filter( 'flxi_email_types', array( __CLASS__, 'register' ) );
-	}
-
 	/** Send through Flux Mail? */
 	public static function active() {
 		return function_exists( 'flxi_send_email' ) && (bool) apply_filters( 'flxf_use_iletisim', true );

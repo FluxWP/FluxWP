@@ -1,7 +1,7 @@
 # Flux Headless
 
 [![flx-headless.zip indir](https://img.shields.io/badge/%C4%B0ndir-flx--headless.zip-2ea44f?style=for-the-badge&logo=wordpress&logoColor=white)](https://updater.fluxwp.com/v1/download/flx-headless/latest.zip)<br>
-[Tüm sürümler](https://github.com/FluxWP/FluxWP/releases?q=flx-headless-v0&expanded=true)
+[Tüm sürümler](https://github.com/FluxWP/FluxWP/releases?q=flx-headless-v3&expanded=true)
 
 Bu WordPress'i GraphQL ile bir ya da birden fazla headless ön yüze (Next.js, Nuxt, Astro ya da herhangi bir
 framework) sunar. WordPress içerik yönetimi ve panel olarak kalır; siteyi ön yüzler çizer.

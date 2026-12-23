@@ -4,10 +4,13 @@
  * sorgu Türkçe karakterleri katlayarak (ı=i, ş=s …) puanlanır. Başlık > ara başlık > özet > metin.
  * Sonuç en iyi eşleşen ara başlığa (#bolum) bağlanır, metinden vurgulu kısa alıntı döner.
  *
+ * @flx-lazy
  * @package FLX_Wiki
  */
 
 defined( 'ABSPATH' ) || exit;
+
+require_once __DIR__ . '/markdown.php';
 
 /** Markdown'u aranabilir düz metne çevirir. */
 function flxwk_plain( $md ) {

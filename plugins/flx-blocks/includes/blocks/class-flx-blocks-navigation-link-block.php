@@ -888,5 +888,3 @@ class Flx_Blocks_Navigation_Link_Block extends Flx_Blocks_Abstract_Block {
 		return ! empty( $attributes['url'] ) ? $attributes['url'] : '';
 	}
 }
-
-Flx_Blocks_Navigation_Link_Block::get_instance();

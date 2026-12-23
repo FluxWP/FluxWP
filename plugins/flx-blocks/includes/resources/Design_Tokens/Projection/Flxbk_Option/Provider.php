@@ -2,9 +2,7 @@
 
 namespace FluxWP\Blocks\Design_Tokens\Projection\Flxbk_Option;
 
-use FluxWP\Blocks\Design_Tokens\Database\Active_Token_Library_Store;
-use FluxWP\Blocks\Design_Tokens\Database\Token_Store;
-use FluxWP\Blocks\Design_Tokens\Theme_Style_Guide\Style_Guide_Reader;
+use FluxWP\Blocks\Design_Tokens\Signals;
 use FluxWP\Blocks\Core\Provider as Provider_Contract;
 
 /**
@@ -24,14 +22,24 @@ final class Provider extends Provider_Contract {
 		$this->container->singleton( Projector::class );
 		$this->container->singleton( Palette_Filter::class );
 
-		// Boot pass: run late on init (after the registry's declarations are registered on init, and
-		// after the baseline/guard is in place) so the option reflects the current store on every load.
-		// This is the always-on sync.
-		add_action( 'init', $this->container->callback( Projector::class, 'reconcile' ), 20 );
+		// Boot pass: once per page of the site and of wp-admin, so the option reflects the current store
+		// whichever way the store, the theme or the plugin changed. Not on admin-ajax.php: such a call
+		// comes from a page that has done it, and it would load the whole token system.
+		$reconcile = $this->container->callback( Projector::class, 'reconcile' );
+		add_action( 'wp_enqueue_scripts', $reconcile, 0 );
+		add_action(
+			'admin_init',
+			static function () use ( $reconcile ): void {
+				if ( ! wp_doing_ajax() ) {
+					$reconcile();
+				}
+			},
+			0
+		);
 
 		// Immediate re-sync on a token write, so the new values land within the same request.
 		add_action(
-			Token_Store::changed_action(),
+			Signals::TOKENS_CHANGED,
 			$this->container->callback( Projector::class, 'on_tokens_changed' ),
 			10
 		);
@@ -44,7 +52,7 @@ final class Provider extends Provider_Contract {
 		// Ahead of the projector's own listener, so a palette read later in the write request cannot be
 		// answered from a memo built before the write.
 		add_action(
-			Token_Store::changed_action(),
+			Signals::TOKENS_CHANGED,
 			$this->container->callback( Palette_Filter::class, 'on_tokens_changed' ),
 			5
 		);
@@ -53,7 +61,7 @@ final class Provider extends Provider_Contract {
 		// for the same reason a write does. Every input has to clear it or a read after the switch answers
 		// with the previous library's colors.
 		add_action(
-			Active_Token_Library_Store::changed_action(),
+			Signals::LIBRARY_CHANGED,
 			$this->container->callback( Palette_Filter::class, 'on_tokens_changed' ),
 			5
 		);
@@ -67,7 +75,7 @@ final class Provider extends Provider_Contract {
 		$clear = $this->container->callback( Palette_Filter::class, 'on_tokens_changed' );
 
 		foreach ( [ 'add_option_', 'update_option_', 'delete_option_' ] as $prefix ) {
-			add_action( $prefix . Style_Guide_Reader::get_palette_option_key(), $clear, 20 );
+			add_action( $prefix . Signals::PALETTE_OPTION, $clear, 20 );
 		}
 
 		add_action( 'customize_preview_init', $clear, 20 );

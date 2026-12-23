@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.0.0
+
+- Sürüm numarası 3.0.0 oldu: bütün FluxWP eklentileri artık aynı numaradan devam ediyor. Ayarlar ve veriler aynen kalır.
+- Eklentinin dosyaları her istekte değil, yalnız gerektiğinde yüklenir; panel ve site daha az bellek kullanır.
+
 ## 1.26.0
 
 - **Sayfa değişirken pencere artık solup gelmiyor.** WordPress'in ve başka eklentilerin sayfalarında da menü ve üst çubuk yerinde durur, yalnız sağdaki içerik değişir; eski sayfa, yenisi tamamlanana kadar ekranda kalır.

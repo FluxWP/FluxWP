@@ -7,6 +7,8 @@
  * Access-Control-Allow-Origin header, so a browser on a foreign site cannot read the response.
  * Server-to-server calls (no Origin header) and the FluxApp desktop/mobile apps are not affected.
  *
+ * @flx-lazy graphql_response_headers_to_send, graphql_access_control_allow_headers
+ * @flx-lazy-order 19
  * @package FLX_GraphQL
  */
 
@@ -17,7 +19,7 @@ defined( 'ABSPATH' ) || exit;
  *
  * @return array<int,string>
  */
-function flx_gql_cors_origins(): array {
+function flx_gql_cors_origins__lazy(): array {
 	$own = array();
 	foreach ( array( home_url(), site_url() ) as $u ) {
 		$p = wp_parse_url( $u );

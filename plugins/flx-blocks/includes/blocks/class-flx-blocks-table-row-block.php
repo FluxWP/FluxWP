@@ -52,18 +52,6 @@ class Flx_Blocks_Table_Row_Block extends Flx_Blocks_Abstract_Block {
 		return self::$instance;
 	}
 
-	/**
-	 * On init startup register the block.
-	 */
-	public function on_init() {
-		register_block_type(
-			FLXBK_PATH . 'build/blocks/table/children/' . $this->block_name . '/block.json',
-			array(
-				'render_callback' => array( $this, 'render_css' ),
-			)
-		);
-	}
-
 
 	/**
 	 * Builds CSS for block.
@@ -107,5 +95,3 @@ class Flx_Blocks_Table_Row_Block extends Flx_Blocks_Abstract_Block {
 	}
 
 }
-
-Flx_Blocks_Table_Row_Block::get_instance();

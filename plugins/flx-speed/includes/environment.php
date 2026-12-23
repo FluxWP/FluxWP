@@ -2,6 +2,7 @@
 /**
  * Ortam bilgisi: PHP, veritabanı, WordPress, sunucu. Gizli değer içermez.
  *
+ * @flx-lazy
  * @package flx-speed
  */
 

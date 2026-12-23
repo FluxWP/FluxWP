@@ -603,6 +603,9 @@
     "Unknown operation.": "Unknown operation.",
     "Communication": "Communication",
     "Integrations": "Integrations",
-    "AI": "AI"
+    "AI": "AI",
+    "Full: %1$s MB of %2$s MB is in use.": "Full: %1$s MB of %2$s MB is in use.",
+    "Not working well: only %s%% of the PHP files are found ready in memory; it should be above 90%%.": "Not working well: only %s%% of the PHP files are found ready in memory; it should be above 90%%.",
+    "OPcache keeps the PHP files of your site ready to run in memory. When there is no room, the server prepares them again on every visit, and the dashboard and all pages get slow. Ask your hosting support to raise the opcache.memory_consumption setting to %d MB or more, and deactivate the plugins you do not use.": "OPcache keeps the PHP files of your site ready to run in memory. When there is no room, the server prepares them again on every visit, and the dashboard and all pages get slow. Ask your hosting support to raise the opcache.memory_consumption setting to %d MB or more, and deactivate the plugins you do not use."
   }
 }

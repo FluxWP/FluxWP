@@ -1089,5 +1089,3 @@ class Flx_Blocks_Column_Block extends Flx_Blocks_Abstract_Block implements Suppo
 		}
 	}
 }
-
-Flx_Blocks_Column_Block::get_instance();

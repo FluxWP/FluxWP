@@ -1,5 +1,11 @@
 # Değişiklikler
 
+## 3.0.0
+
+- Sürüm numarası 3.0.0 oldu: bütün FluxWP eklentileri artık aynı numaradan devam ediyor. Ayarlar ve veriler aynen kalır.
+- Otomasyondaki webhook imza anahtarı artık ekranda gösterilmez; kayıtlı olduğu yazar, yenisi girilebilir ya da kaldırılabilir.
+- Eklentinin dosyaları her istekte değil, yalnız gerektiğinde yüklenir; panel ve site daha az bellek kullanır.
+
 ## 2.15.0
 
 - Pano, formlar, yanıtlar, otomasyonlar, akış düzenleyicisi, eklentiler ve ayarlar panelin ortak ReUI bileşenleriyle yeniden kuruldu. Form oluşturucu aynen durur.

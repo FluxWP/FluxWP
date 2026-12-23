@@ -5,10 +5,17 @@
  * with (GraphQL flxMailConnections, preloaded) and the save, delete and default flows (GraphQL mutations).
  * The dialogs (QR, test, provider and server settings, Cloud API setup) use the flxi/v1 REST routes.
  *
+ * @flx-lazy
  * @package flx-mail
  */
 
 defined( 'ABSPATH' ) || exit;
+
+require_once dirname( __DIR__ ) . '/providers/evolution.php';
+require_once dirname( __DIR__ ) . '/sertifika.php';
+require_once dirname( __DIR__ ) . '/test-send.php';
+require_once dirname( __DIR__ ) . '/wa-sync.php';
+require_once dirname( __DIR__ ) . '/whatsapp.php';
 
 /**
  * Short name and one-line description of a connection type (type picker, server head, form title).

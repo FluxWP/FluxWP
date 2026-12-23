@@ -1,16 +1,19 @@
 <?php
-/** Netgsm batching and delivery reconciliation. Existing queue vars hold receipt metadata. */
+/**
+ * Netgsm batching and delivery reconciliation. Existing queue vars hold receipt metadata.
+ *
+ * @flx-lazy flxi_netgsm_poll, flxi_daily
+ * @flx-lazy-order 31
+ */
 defined( 'ABSPATH' ) || exit;
-FLX_Background_Pool::register( 'flxi_netgsm_poll', 'flx-mail' );
-add_action( 'flxi_netgsm_poll', 'flxi_netgsm_poll' );
 
-/** Re-arm durable reports after reactivation or a missing cron event. */
-function flxi_netgsm_resume() {
-	if ( wp_next_scheduled( 'flxi_netgsm_poll' ) ) { return; }
-	$active = get_option( 'flxi_netgsm_active', array() );
-	if ( $active ) { flx_background_schedule( 'flxi_netgsm_poll', array(), max( 1, min( $active ) - time() ) ); }
-}
-add_action( 'init', 'flxi_netgsm_resume', 99 );
+require_once __DIR__ . '/blocklist.php';
+require_once __DIR__ . '/campaigns.php';
+require_once __DIR__ . '/mailer.php';
+require_once __DIR__ . '/optout.php';
+require_once __DIR__ . '/providers/netgsm.php';
+require_once __DIR__ . '/wa-guard.php';
+add_action( 'flxi_netgsm_poll', 'flxi_netgsm_poll' );
 
 function flxi_netgsm_batch_key( $token ) { return 'flxi_netgsm_batch_' . md5( $token ); }
 function flxi_netgsm_batch( $token ) { $key = flxi_netgsm_batch_key( $token ); wp_cache_delete( $key, 'options' ); return get_option( $key, array() ); }
@@ -165,7 +168,7 @@ function flxi_netgsm_queue_report( $token ) {
 	flxi_netgsm_registry( $token, max( time() + 1, (int) $batch['last_checked'] + 60 ) ); return true;
 }
 
-function flxi_netgsm_poll() {
+function flxi_netgsm_poll__lazy() {
 	return flx_background_run( 'netgsm-reports', static function () {
 		wp_cache_delete( 'flxi_netgsm_active', 'options' ); $active = get_option( 'flxi_netgsm_active', array() ); asort( $active );
 		foreach ( $active as $token => $due ) {

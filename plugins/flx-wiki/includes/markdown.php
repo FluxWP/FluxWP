@@ -3,12 +3,11 @@
  * Markdown → HTML: Parsedown (MIT) + wiki bağlantıları ([[sayfa]]), uyarı kutuları (> [!NOTE]),
  * başlık kimlikleri ve içindekiler. Çıktı wp_kses_post ile temizlenir.
  *
+ * @flx-lazy
  * @package FLX_Wiki
  */
 
 defined( 'ABSPATH' ) || exit;
-
-require_once FLXWK_DIR . 'includes/lib/class-flxwk-parsedown.php';
 
 /** İşleyici sürümü; değişince önbellekteki HTML yeniden üretilir. */
 const FLXWK_RENDER_VER = '1';
@@ -19,7 +18,7 @@ const FLXWK_RENDER_VER = '1';
  * @param string $md Kaynak.
  * @return array { html: string, toc: array<int, array{level:int, id:string, text:string}> }
  */
-function flxwk_render( $md ) {
+function flxwk_render__lazy( $md ) {
 	$md = str_replace( array( "\r\n", "\r" ), "\n", (string) $md );
 	$md = flxwk_wikilinks( $md );
 
@@ -109,7 +108,7 @@ function flxwk_wikilinks( $md ) {
 }
 
 /** Kısa ad, yol (ust/alt) ya da başlıkla sayfa bulur. */
-function flxwk_find_page( $ref ) {
+function flxwk_find_page__lazy( $ref ) {
 	$ref = trim( (string) $ref, " /\t" );
 	if ( '' === $ref ) {
 		return null;
@@ -184,7 +183,7 @@ function flxwk_allowed_html() {
  *
  * @return array { html, toc }
  */
-function flxwk_page_html( $post ) {
+function flxwk_page_html__lazy( $post ) {
 	$post = get_post( $post );
 	if ( ! $post ) {
 		return array( 'html' => '', 'toc' => array() );

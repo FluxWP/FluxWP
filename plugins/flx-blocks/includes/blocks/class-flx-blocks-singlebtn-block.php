@@ -992,5 +992,3 @@ class Flx_Blocks_Singlebtn_Block extends Flx_Blocks_Abstract_Block implements Su
 		return $mode === '' || $mode === 'fill';
 	}
 }
-
-Flx_Blocks_Singlebtn_Block::get_instance();

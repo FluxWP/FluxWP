@@ -4,10 +4,19 @@
  *
  * Gönderim normal wp_mail hattından geçer: günlük hak, kara liste, kayıt, görsel gömme aynen uygulanır.
  *
+ * @flx-lazy phpmailer_init
+ * @flx-lazy-order 37
  * @package flx-mail
  */
 
 defined( 'ABSPATH' ) || exit;
+
+require_once dirname( __DIR__ ) . '/layout.php';
+require_once dirname( __DIR__ ) . '/limits.php';
+require_once __DIR__ . '/layouts.php';
+require_once __DIR__ . '/mime.php';
+require_once __DIR__ . '/store.php';
+require_once dirname( __DIR__ ) . '/mailer.php';
 
 /** "Re: " / "Fwd: " ön eki (zaten varsa eklenmez). */
 function flxi_mailbox_subject_prefix( $subject, $prefix ) {
@@ -253,7 +262,7 @@ function flxi_draft_send_now( $draft_id ) {
  * @param array $a { subject, body (HTML), to, cc, layout (kurumsal|sade|alt şablon), note }
  * @return array|WP_Error array( 'id' => int, 'url' => taslağın posta kutusundaki adresi )
  */
-function flxi_mailbox_new_draft( array $a ) {
+function flxi_mailbox_new_draft__lazy( array $a ) {
 	if ( ! flxi_can_manage() ) {
 		return new WP_Error( 'flxi_cap', __( 'You do not have permission.', 'flx-mail' ) );
 	}

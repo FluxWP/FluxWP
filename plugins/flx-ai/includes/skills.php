@@ -14,18 +14,18 @@
  * "/ad" ile mesaja eklenir, 3) klasördeki dosyalar gerektiğinde flxai_skill_file ile okunur.
  * Bir mesajda birden çok skill: "/a /b metin". scripts/ saklanır, şimdilik çalıştırılmaz.
  *
+ * @flx-lazy flxai_chat_system, flxai_agent_user_text, flxai_chat_tools, flx_mcp_tools
+ * @flx-lazy-order 32
  * @package FLX_AI
  */
 
 defined( 'ABSPATH' ) || exit;
 
-require_once __DIR__ . '/yaml.php';
-
 /** Skill klasöründe bilinen alt klasörler. */
 const FLXAI_SKILL_SUBDIRS = array( 'references', 'assets', 'scripts', 'evals' );
 
 /** Skill adı: küçük harf, rakam, tek tire (en fazla 64). */
-function flxai_skill_slug( $s ) {
+function flxai_skill_slug__lazy( $s ) {
 	$s = sanitize_title( remove_accents( (string) $s ) );
 	$s = trim( preg_replace( '/-+/', '-', preg_replace( '/[^a-z0-9-]+/', '-', $s ) ), '-' );
 	return trim( substr( $s, 0, 64 ), '-' );
@@ -186,7 +186,7 @@ function flxai_skill_tool_list( $tools ) {
 }
 
 /** Bir skill kaydını tek biçime getirir. */
-function flxai_skill_normalize( $slug, array $s ) {
+function flxai_skill_normalize__lazy( $slug, array $s ) {
 	$meta = isset( $s['meta'] ) && is_array( $s['meta'] ) ? $s['meta'] : array();
 	return array(
 		'slug'          => flxai_skill_slug( $slug ),
@@ -290,12 +290,12 @@ function flxai_skills_bundled() {
 }
 
 /** Sitedeki skill klasörü (çalışma alanına göre): .skills/<ad> */
-function flxai_skill_rel_dir( $slug ) {
+function flxai_skill_rel_dir__lazy( $slug ) {
 	return flxai_ws_skills_dir() . '/' . flxai_skill_slug( $slug );
 }
 
 /** Skill dosyası (çalışma alanına göre): .skills/<ad>/SKILL.md */
-function flxai_skill_file( $slug ) {
+function flxai_skill_file__lazy( $slug ) {
 	return flxai_skill_rel_dir( $slug ) . '/SKILL.md';
 }
 
@@ -336,7 +336,7 @@ function flxai_skills_saved( $flush = false ) {
  *
  * @param bool $active_only Yalnız etkinler.
  */
-function flxai_skills_all( $active_only = false ) {
+function flxai_skills_all__lazy( $active_only = false ) {
 	$bundled = flxai_skills_bundled();
 	$saved   = flxai_skills_saved();
 	$off     = flxai_skills_off();
@@ -376,7 +376,7 @@ function flxai_skills_all( $active_only = false ) {
 	return $out;
 }
 
-function flxai_skill_get( $slug ) {
+function flxai_skill_get__lazy( $slug ) {
 	$all = flxai_skills_all();
 	return $all[ flxai_skill_slug( $slug ) ] ?? null;
 }
@@ -529,7 +529,7 @@ function flxai_skill_ext_blocked( $path ) {
  *
  * @return string|WP_Error
  */
-function flxai_skill_clean_path( $path ) {
+function flxai_skill_clean_path__lazy( $path ) {
 	$path = trim( str_replace( '\\', '/', (string) $path ), '/' );
 	$path = preg_replace( '#/+#', '/', $path );
 	if ( '' === $path || preg_match( '#(^|/)\.\.?(/|$)#', $path ) || strlen( $path ) > 200 || ! preg_match( '#^[A-Za-z0-9._\-/ ]+$#', $path ) ) {
@@ -571,7 +571,7 @@ function flxai_skill_files_in( $abs ) {
 }
 
 /** Skill'in klasör yolu (dosya sistemi): kayıtlıysa çalışma alanı, değilse hazır klasör. */
-function flxai_skill_abs_dir( array $s ) {
+function flxai_skill_abs_dir__lazy( array $s ) {
 	if ( flxai_skill_is_saved( $s['slug'] ) ) {
 		return flxai_ws_abs( flxai_skill_rel_dir( $s['slug'] ) );
 	}
@@ -598,7 +598,7 @@ function flxai_skill_has_scripts( array $s ) {
  *
  * @return array|WP_Error path, size, text?, content?, offset, next_offset?
  */
-function flxai_skill_file_read( array $s, $path, $offset = 0, $limit = 40000 ) {
+function flxai_skill_file_read__lazy( array $s, $path, $offset = 0, $limit = 40000 ) {
 	$path = flxai_skill_clean_path( $path );
 	if ( is_wp_error( $path ) ) {
 		return $path;
@@ -687,7 +687,7 @@ function flxai_skill_file_write( $slug, $path, $content ) {
 /* ---------- Zip (standart klasör) ---------- */
 
 /** Skill klasörünü zip'ler: <ad>/SKILL.md + dosyalar. @return string|WP_Error geçici dosya yolu */
-function flxai_skill_zip( array $s ) {
+function flxai_skill_zip__lazy( array $s ) {
 	if ( ! class_exists( 'ZipArchive' ) ) {
 		return new WP_Error( 'flxai_zip', __( 'The zip PHP extension is not available on this server.', 'flx-ai' ) );
 	}
@@ -847,7 +847,7 @@ function flxai_skill_import_md( $text ) {
 /* ---------- Model istemi ---------- */
 
 /** Modele giden talimat bloğu (2. seviye) + klasördeki dosyaların listesi (3. seviye için). */
-function flxai_skill_prompt( array $s ) {
+function flxai_skill_prompt__lazy( array $s ) {
 	$out = '[Skill: ' . $s['name'] . ' (' . $s['slug'] . ")]\n" . trim( $s['body'] );
 	if ( $s['tools'] ) {
 		$out .= "\n\nÖnerilen araçlar: " . implode( ', ', $s['tools'] );
@@ -872,7 +872,7 @@ function flxai_skill_prompt( array $s ) {
  * @param string|null $description Açıklama (null: skill açıklaması, '': yazılmaz; yalnız sitedeki kopyada).
  * @param bool        $export      Dışa aktarma: örnek çıktı references/examples.md'de olduğundan gövdeye eklenmez.
  */
-function flxai_skill_to_md( array $s, $title = null, $description = null, $export = false ) {
+function flxai_skill_to_md__lazy( array $s, $title = null, $description = null, $export = false ) {
 	$s           = $s + array( 'license' => '', 'compatibility' => '', 'meta' => array(), 'tools' => array(), 'version' => 1 );
 	$title       = null === $title ? $s['name'] : (string) $title;
 	$description = null === $description ? $s['description'] : (string) $description;
@@ -1250,5 +1250,3 @@ add_filter(
 		return $tools;
 	}
 );
-
-require_once __DIR__ . '/skill-evals.php';

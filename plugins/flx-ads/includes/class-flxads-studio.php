@@ -11,6 +11,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once __DIR__ . '/helpers.php';
+
 final class FLXADS_Studio {
 
 	const OPT = 'flxads_drafts';

@@ -7,8 +7,6 @@
 
 defined( 'ABSPATH' ) || exit;
 
-require_once __DIR__ . '/class-flxy-site-package.php';
-
 final class FLXY_Site_Transfer_Admin {
 
 	private const PAGE = 'flxy-site-import';
@@ -16,13 +14,6 @@ final class FLXY_Site_Transfer_Admin {
 	private const DOWNLOAD = 'flxy_site_recovery';
 	private const EXPORT_PAGE = 'flxy-site-export';
 	private const EXPORT = 'flxy_site_export';
-
-	public static function init(): void {
-		add_action( 'network_admin_menu', array( __CLASS__, 'menu' ) );
-		add_action( 'admin_post_' . self::ACTION, array( __CLASS__, 'submit' ) );
-		add_action( 'admin_post_' . self::DOWNLOAD, array( __CLASS__, 'download' ) );
-		add_action( 'admin_post_' . self::EXPORT, array( __CLASS__, 'export' ) );
-	}
 
 	public static function menu(): void {
 		add_submenu_page(

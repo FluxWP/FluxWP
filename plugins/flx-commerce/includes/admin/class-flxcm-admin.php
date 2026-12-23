@@ -9,8 +9,6 @@
 
 defined( 'ABSPATH' ) || exit;
 
-require_once FLXCM_DIR . 'includes/admin/page-customer.php';
-
 final class FLXCM_Admin {
 
 	const CAP_VIEW   = 'view_woocommerce_reports';
@@ -18,14 +16,6 @@ final class FLXCM_Admin {
 
 	/** @var string[] */
 	private static $hooks = array();
-
-	public static function init() {
-		add_action( 'admin_menu', array( __CLASS__, 'register_screens' ), 20 );
-		add_action( 'admin_menu', array( __CLASS__, 'menu' ), 60 );
-		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'assets' ) );
-		add_action( 'wp_dashboard_setup', array( __CLASS__, 'widget' ) );
-		FLXCM_Page_Customer::init();
-	}
 
 	/** The Store pages and the route each one starts on. */
 	const SCREENS = array(

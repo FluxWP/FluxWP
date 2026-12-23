@@ -1050,5 +1050,8 @@ return array(
   'Communication' => 'الاتصالات',
   'Integrations' => 'التكامل',
   'AI' => 'AI',
+  'Full: %1$s MB of %2$s MB is in use.' => 'ممتلئة: المستخدَم %1$s ميغابايت من أصل %2$s ميغابايت.',
+  'Not working well: only %s%% of the PHP files are found ready in memory; it should be above 90%%.' => 'لا تعمل جيدًا: %s%% فقط من ملفات PHP جاهزة في الذاكرة، ويجب أن تتجاوز النسبة 90%%.',
+  'OPcache keeps the PHP files of your site ready to run in memory. When there is no room, the server prepares them again on every visit, and the dashboard and all pages get slow. Ask your hosting support to raise the opcache.memory_consumption setting to %d MB or more, and deactivate the plugins you do not use.' => 'تحتفظ OPcache بملفات PHP الخاصة بموقعك جاهزة للتشغيل في الذاكرة. عندما لا يبقى مكان، يعيد الخادم تجهيزها مع كل زيارة، فتصبح لوحة التحكم وجميع الصفحات بطيئة. اطلب من دعم الاستضافة رفع الإعداد opcache.memory_consumption إلى %d ميغابايت أو أكثر، وعطّل الإضافات التي لا تستخدمها.',
  ),
 );

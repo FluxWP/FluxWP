@@ -2,6 +2,7 @@
 /**
  * Ortak sistem kontrolü satırları (`flx_system_checks`). Ucuz kontroller, dış istek yok.
  *
+ * @flx-lazy flx_system_checks_versions, flx_system_checks
  * @package FLX_Files
  */
 

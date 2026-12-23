@@ -4,15 +4,12 @@
  * ve süresi dolan sohbetlerin özeti (site kendine engellemeyen istek atar, her istek tek iş yapar).
  * Aynı anda en fazla "workers_max" iş çalışır; özet yalnız o an cevap yazılan sohbet yokken başlar.
  *
+ * @flx-lazy flxc_jobs_tick, flxc_rem_tick, rest_post_dispatch, rest_api_init
+ * @flx-lazy-order 33
  * @package FLX_Cagri
  */
 
 defined( 'ABSPATH' ) || exit;
-
-/** Arka plan işleri açık mı (özet ya da hatırlatıcı). */
-function flxc_jobs_on() {
-	return flxc_mem_on() || ( function_exists( 'flxc_rem_on' ) && flxc_rem_on() ) || ( function_exists( 'flxc_bot_enabled' ) && flxc_bot_enabled() );
-}
 
 function flxc_jobs_max() {
 	$max = min( 30, max( 1, (int) flxc_setting( 'workers_max' ) ) );
@@ -54,22 +51,7 @@ function flxc_jobs_in_window( $ts = null ) {
 	return $from < $to ? ( $now >= $from && $now < $to ) : ( $now >= $from || $now < $to );
 }
 
-/* 1.8.1: işçi sınırı 10'a çıktı. 1.20.0: 15-20 eş zamanlı sohbet için varsayılan 20; eski varsayılan (≤10) bir kez 20 yapılır. */
-add_action(
-	'admin_init',
-	function () {
-		if ( get_option( 'flxc_mig_workers1200' ) ) {
-			return;
-		}
-		update_option( 'flxc_mig_workers181', 1, false );
-		update_option( 'flxc_mig_workers1200', 1, false );
-		if ( (int) flxc_setting( 'workers_max' ) <= 10 ) {
-			flxc_update_settings( array( 'workers_max' => 20 ) );
-		}
-	}
-);
-
-function flxc_job_start( $kind, $chat_id, $lock = 150 ) {
+function flxc_job_start__lazy( $kind, $chat_id, $lock = 150 ) {
 	global $wpdb;
 	$now = time();
 	$wpdb->insert(
@@ -88,7 +70,7 @@ function flxc_job_start( $kind, $chat_id, $lock = 150 ) {
 }
 
 /** İşi bitirir. $usage: flxc_ai_chat _usage listesi. */
-function flxc_job_finish( $id, $status, $note = '', array $usage = array() ) {
+function flxc_job_finish__lazy( $id, $status, $note = '', array $usage = array() ) {
 	global $wpdb;
 	if ( ! $id ) {
 		return;
@@ -169,7 +151,7 @@ function flxc_jobs_recover() {
  *
  * @return bool sıraya alındı mı (true ise şimdi çalıştırma)
  */
-function flxc_jobs_reply_queue( $chat_id ) {
+function flxc_jobs_reply_queue__lazy( $chat_id ) {
 	// 1.81.0: sayım + yer ayırma kısa bir kilitle (aynı anda gelen webhook'lar sınırı aşmasın). Yer ayırma, turun
 	// açtığı "running" iş kaydı gelene kadar sayıma giren 20 sn'lik "slot" kaydıdır.
 	$got = false;
@@ -219,7 +201,7 @@ function flxc_jobs_slot_take() {
  *
  * @return int iş id (zaten sıradaysa 0)
  */
-function flxc_jobs_reply_enqueue( $chat_id, $note = 'queue' ) {
+function flxc_jobs_reply_enqueue__lazy( $chat_id, $note = 'queue' ) {
 	global $wpdb;
 	$t = flxc_table( 'jobs' );
 	if ( $wpdb->get_var( $wpdb->prepare( "SELECT id FROM $t WHERE kind = 'reply' AND chat_id = %d AND status = 'queued' LIMIT 1", $chat_id ) ) ) { // phpcs:ignore
@@ -244,12 +226,12 @@ function flxc_jobs_reply_enqueue( $chat_id, $note = 'queue' ) {
 	return (int) $wpdb->insert_id;
 }
 
-function flxc_jobs_has_queued_reply() {
+function flxc_jobs_has_queued_reply__lazy() {
 	global $wpdb;
 	return (bool) $wpdb->get_var( 'SELECT id FROM ' . flxc_table( 'jobs' ) . " WHERE kind = 'reply' AND status = 'queued' LIMIT 1" ); // phpcs:ignore
 }
 
-function flxc_jobs_enqueue_summary( $chat_id, $note = '' ) {
+function flxc_jobs_enqueue_summary__lazy( $chat_id, $note = '' ) {
 	global $wpdb;
 	$t = flxc_table( 'jobs' );
 	if ( $wpdb->get_var( $wpdb->prepare( "SELECT id FROM $t WHERE kind = 'summary' AND chat_id = %d AND status IN ('queued','running') LIMIT 1", $chat_id ) ) ) { // phpcs:ignore
@@ -308,7 +290,7 @@ function flxc_jobs_paused() {
 /**
  * Boş işçi varsa kuyruktaki özetleri başlatır. Kilit add_option ile (aynı anda iki istek fazla iş başlatmasın).
  */
-function flxc_jobs_pump( $scan = true ) {
+function flxc_jobs_pump__lazy( $scan = true ) {
 	global $wpdb;
 	if ( ! flxc_jobs_on() || ! flxc_ai_ready() ) {
 		return 0;
@@ -371,7 +353,7 @@ function flxc_jobs_pump( $scan = true ) {
 }
 
 /** Panel ve webhook isteklerinden: en çok 20 sn'de bir. */
-function flxc_jobs_maybe_pump() {
+function flxc_jobs_maybe_pump__lazy() {
 	do_action( 'flxc_jobs_poked' ); // zamanlanmış raporlar (reports.php) da buradan dürtülür
 	// 1.20.0: Hostinger'da WP-Cron çalışmıyor; açık herhangi bir panel sekmesi takılan benchmark'ı da yeniden başlatır.
 	if ( function_exists( 'flxc_bench_revive' ) && ! get_transient( 'flxc_bench_rv' ) ) {
@@ -495,15 +477,6 @@ function flxc_jobs_overview() {
 
 /* ---------- Tetikleyiciler ---------- */
 
-// Hostinger cron çalışmasa da WP-Cron ziyaretle tetiklenir; panel ve webhook istekleri de dürtür.
-add_action(
-	'init',
-	function () {
-		if ( flxc_jobs_on() && ! wp_next_scheduled( 'flxc_jobs_tick' ) ) {
-			wp_schedule_event( time() + 300, 'hourly', 'flxc_jobs_tick' );
-		}
-	}
-);
 add_action( 'flxc_jobs_tick', 'flxc_jobs_pump' );
 // Hatırlatıcı saatinde ayrıca tek seferlik tetik (saatlik tetiği beklemesin).
 add_action(

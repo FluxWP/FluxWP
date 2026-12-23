@@ -2,6 +2,8 @@
 /**
  * WhatsApp · Evolution API (self-hosted). Flux Certificates'daki sağlayıcıyla aynı istekler.
  *
+ * @flx-lazy flxi_connection_types
+ * @flx-lazy-order 14
  * @package flx-mail
  */
 
@@ -69,7 +71,7 @@ add_filter(
 	}
 );
 
-function flxi_evolution_request( $config, $path, $body = null, $method = 'POST' ) {
+function flxi_evolution_request__lazy( $config, $path, $body = null, $method = 'POST' ) {
 	$url  = untrailingslashit( (string) $config['base_url'] ) . $path;
 	$args = array(
 		'headers' => array( 'Content-Type' => 'application/json', 'apikey' => (string) $config['api_key'] ),
@@ -176,7 +178,7 @@ function flxi_evolution_send( $config, $msg, $conn = array() ) {
  *
  * @return true|WP_Error
  */
-function flxi_evolution_check_server( $config ) {
+function flxi_evolution_check_server__lazy( $config ) {
 	$r = flxi_evolution_request( $config, '/instance/fetchInstances', null, 'GET' );
 	if ( $r['ok'] ) {
 		return true;

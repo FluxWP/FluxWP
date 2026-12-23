@@ -18,51 +18,14 @@
  *      flxr_set_access( $id, 'panel'|'app', 'on'|'off'|'' ), flxr_set_temp_password( $id, $password ),
  *      flxr_send_login( $id, 'whatsapp'|'email', $password = '' ), flxr_must_change_password( $id ).
  *
+ * @flx-lazy after_password_reset, profile_update, login_redirect, flxapp_otp_allowed, login_form_flxapp_authorize, flxp_login_passthrough_actions, login_form_flxr_password
+ * @flx-lazy-order 28
  * @package flx-roles
  */
 
 defined( 'ABSPATH' ) || exit;
 
-const FLXR_PANEL_CAP     = 'flx_panel_access';
-const FLXR_APP_CAP       = 'flx_app_access';
-const FLXR_PANEL_KEY     = 'flx_panel_access'; // Per-user override: 'on' | 'off'; absent = the role decides.
-const FLXR_APP_KEY       = 'flx_app_access';
-const FLXR_PW_CHANGE_KEY = 'flx_pw_change';    // Unix time a temporary password was set; must be changed.
-
 /* ------------------------------------------------------------------ reading */
-
-/** Per-user override of panel or app access: 'on', 'off' or '' (the role decides). */
-function flxr_access_override( $user_id, string $which ): string {
-	$v = (string) get_user_meta( (int) $user_id, 'app' === $which ? FLXR_APP_KEY : FLXR_PANEL_KEY, true );
-	return in_array( $v, array( 'on', 'off' ), true ) ? $v : '';
-}
-
-/** Can the user open wp-admin? */
-function flxr_panel_allowed( $user = null ): bool {
-	$user = $user instanceof WP_User ? $user : ( $user ? get_userdata( (int) $user ) : wp_get_current_user() );
-	if ( ! $user instanceof WP_User || ! $user->exists() ) {
-		return true;
-	}
-	if ( in_array( 'administrator', (array) $user->roles, true ) || $user->has_cap( 'manage_options' ) || ( is_multisite() && is_super_admin( $user->ID ) ) ) {
-		return true;
-	}
-	if ( '' === flxr_user_role( $user ) && '' === flxr_access_override( $user->ID, 'panel' ) ) {
-		return true; // Not a FluxWP user: WordPress / WooCommerce decide as before.
-	}
-	return $user->has_cap( FLXR_PANEL_CAP );
-}
-
-/** Can the user use the Flux App? */
-function flxr_app_allowed( $user = null ): bool {
-	$user = $user instanceof WP_User ? $user : ( $user ? get_userdata( (int) $user ) : wp_get_current_user() );
-	if ( ! $user instanceof WP_User || ! $user->exists() ) {
-		return true;
-	}
-	if ( '' === flxr_user_role( $user ) && '' === flxr_access_override( $user->ID, 'app' ) ) {
-		return true; // Customers and other users sign in to the app as before.
-	}
-	return $user->has_cap( FLXR_APP_CAP );
-}
 
 /**
  * Access as the Users screen shows it, without the inactive state hiding it: what the role gives, the per-user
@@ -92,32 +55,6 @@ function flxr_access_state( WP_User $u, string $which ): array {
 		'fixed'     => $fixed,
 	);
 }
-
-/** Must the user choose a new password before going on? */
-function flxr_must_change_password( $user_id ): bool {
-	return (int) get_user_meta( (int) $user_id, FLXR_PW_CHANGE_KEY, true ) > 0;
-}
-
-/* Per-user overrides win over the role. */
-add_filter(
-	'user_has_cap',
-	static function ( $allcaps, $caps, $args, $user ) {
-		if ( ! $user instanceof WP_User || ! $user->ID ) {
-			return $allcaps;
-		}
-		foreach ( array( 'panel' => FLXR_PANEL_CAP, 'app' => FLXR_APP_CAP ) as $which => $cap ) {
-			$o = flxr_access_override( $user->ID, $which );
-			if ( 'on' === $o ) {
-				$allcaps[ $cap ] = true;
-			} elseif ( 'off' === $o ) {
-				$allcaps[ $cap ] = false;
-			}
-		}
-		return $allcaps;
-	},
-	20,
-	4
-);
 
 /* ------------------------------------------------------------------ changing */
 
@@ -325,59 +262,11 @@ add_action(
 
 /* ------------------------------------------------------------------ panel gate */
 
-/** Is this request from a web view the Flux App opened (an app session, not panel use)? */
-function flxr_is_app_session(): bool {
-	$uid = get_current_user_id();
-	$tok = function_exists( 'wp_get_session_token' ) ? wp_get_session_token() : '';
-	if ( ! $uid || '' === $tok || ! class_exists( 'WP_Session_Tokens' ) ) {
-		return false;
-	}
-	$s = WP_Session_Tokens::get_instance( $uid )->get( $tok );
-	return is_array( $s ) && ! empty( $s['flxapp'] );
-}
-
 /** Where a user without panel access goes: their WooCommerce account, else the site. */
-function flxr_account_url(): string {
+function flxr_account_url__lazy(): string {
 	$url = function_exists( 'wc_get_page_permalink' ) ? (string) wc_get_page_permalink( 'myaccount' ) : '';
 	return (string) apply_filters( 'flxr_account_url', '' !== $url ? $url : home_url( '/' ) );
 }
-
-add_action(
-	'admin_init',
-	static function () {
-		global $pagenow;
-		if ( wp_doing_ajax() || wp_doing_cron() || in_array( $pagenow, array( 'admin-ajax.php', 'admin-post.php' ), true ) || ! is_user_logged_in() ) {
-			return;
-		}
-		$user = wp_get_current_user();
-		if ( flxr_must_change_password( $user->ID ) ) {
-			wp_safe_redirect( flxr_password_url( flxr_current_url() ) );
-			exit;
-		}
-		if ( flxr_is_app_session() ) {
-			if ( ! flxr_app_allowed( $user ) ) {
-				wp_destroy_current_session();
-				wp_clear_auth_cookie();
-				wp_safe_redirect( home_url( '/' ) );
-				exit;
-			}
-			return;
-		}
-		if ( ! flxr_panel_allowed( $user ) ) {
-			wp_safe_redirect( flxr_account_url() );
-			exit;
-		}
-	},
-	-1
-);
-
-add_filter(
-	'show_admin_bar',
-	static function ( $show ) {
-		return is_user_logged_in() && ! flxr_panel_allowed() ? false : $show;
-	},
-	99
-);
 
 add_filter(
 	'login_redirect',
@@ -396,18 +285,6 @@ add_filter(
 );
 
 /* ------------------------------------------------------------------ app gate */
-
-/* App tokens of a user without app access open nothing (they are also revoked when access is turned off). */
-add_filter(
-	'determine_current_user',
-	static function ( $user_id ) {
-		if ( $user_id && function_exists( 'flxapp_current_token' ) && flxapp_current_token() && ! flxr_app_allowed( (int) $user_id ) ) {
-			return 0;
-		}
-		return $user_id;
-	},
-	30
-);
 
 add_filter(
 	'flxapp_otp_allowed',
@@ -442,7 +319,7 @@ add_action(
 
 /* ------------------------------------------------------------------ choose a new password */
 
-function flxr_current_url(): string {
+function flxr_current_url__lazy(): string {
 	$uri = isset( $_SERVER['REQUEST_URI'] ) ? (string) wp_unslash( $_SERVER['REQUEST_URI'] ) : '/'; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 	$p   = (array) wp_parse_url( home_url() );
 	$org = ( is_ssl() ? 'https' : 'http' ) . '://' . ( $p['host'] ?? '' ) . ( isset( $p['port'] ) ? ':' . $p['port'] : '' );
@@ -450,7 +327,7 @@ function flxr_current_url(): string {
 }
 
 /** The "choose your password" screen, then $to. */
-function flxr_password_url( string $to = '' ): string {
+function flxr_password_url__lazy( string $to = '' ): string {
 	$args = array( 'action' => 'flxr_password' );
 	if ( '' !== $to ) {
 		$args['redirect_to'] = rawurlencode( $to );
@@ -463,18 +340,6 @@ add_filter(
 	static function ( $allow ) {
 		return array_values( array_unique( array_merge( (array) $allow, array( 'flxr_password' ) ) ) );
 	}
-);
-
-/* Front end: a user with a temporary password chooses a new one before anything else. */
-add_action(
-	'template_redirect',
-	static function () {
-		if ( is_user_logged_in() && flxr_must_change_password( get_current_user_id() ) && ! wp_doing_ajax() ) {
-			wp_safe_redirect( flxr_password_url( flxr_current_url() ) );
-			exit;
-		}
-	},
-	0
 );
 
 add_action( 'login_form_flxr_password', 'flxr_password_screen' );

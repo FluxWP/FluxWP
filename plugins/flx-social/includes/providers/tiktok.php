@@ -8,6 +8,10 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/providers.php';
+require_once __DIR__ . '/meta.php';
+require_once dirname( __DIR__ ) . '/util.php';
+
 class FLXSM_TikTok extends FLXSM_Provider {
 
 	const API   = 'https://open.tiktokapis.com/v2';

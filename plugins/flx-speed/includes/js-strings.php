@@ -1,8 +1,12 @@
 <?php
-/** Otomatik üretildi: tools/genstr.py — JS arayüz dizeleri (çeviri için). */
+/**
+ * Otomatik üretildi: tools/genstr.py — JS arayüz dizeleri (çeviri için).
+ *
+ * @flx-lazy
+ */
 defined( 'ABSPATH' ) || exit;
 
-function flxp_js_strings() {
+function flxp_js_strings__lazy() {
 	return array(
 		'Ara…' => __( 'Search…', 'flx-speed' ),
 		'Tümü' => __( 'All', 'flx-speed' ),

@@ -1,4 +1,7 @@
 <?php
+/**
+ * @flx-lazy flx_realtime_topics
+ */
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -7,7 +10,7 @@ defined( 'ABSPATH' ) || exit;
  * the screen asks the server, which applies each user's list permissions. Without Flux Realtime this does
  * nothing and screens poll as before.
  */
-function flxg_realtime_ping() {
+function flxg_realtime_ping__lazy() {
 	if ( function_exists( 'flx_realtime_publish' ) ) {
 		flx_realtime_publish( 'tasks.changed', array(), array( 'inv' => array() ) );
 	}
@@ -20,7 +23,7 @@ add_filter(
 	}
 );
 
-function flxg_table( $name ) {
+function flxg_table__lazy( $name ) {
 	global $wpdb;
 	return $wpdb->prefix . 'flxg_' . $name;
 }
@@ -41,7 +44,7 @@ function flxg_default_settings() {
 	);
 }
 
-function flxg_settings( $reset = false ) {
+function flxg_settings__lazy( $reset = false ) {
 	static $cache = null;
 	if ( null === $cache || $reset ) {
 		$saved = get_option( 'flxg_settings', array() );
@@ -50,31 +53,31 @@ function flxg_settings( $reset = false ) {
 	return $cache;
 }
 
-function flxg_setting( $key ) {
+function flxg_setting__lazy( $key ) {
 	$s = flxg_settings();
 	return $s[ $key ] ?? null;
 }
 
-function flxg_update_settings( array $values ) {
+function flxg_update_settings__lazy( array $values ) {
 	$s = array_merge( flxg_settings(), $values );
 	update_option( 'flxg_settings', $s, false );
 	return flxg_settings( true );
 }
 
 /** UTC zaman damgası (veritabanı). */
-function flxg_now() {
+function flxg_now__lazy() {
 	return current_time( 'mysql', true );
 }
 
 /** Veritabanındaki UTC zamanı ISO 8601'e çevirir (arayüz yerel saate kendisi çevirir). */
-function flxg_iso( $mysql ) {
+function flxg_iso__lazy( $mysql ) {
 	if ( ! $mysql || '0000-00-00 00:00:00' === $mysql ) {
 		return null;
 	}
 	return str_replace( ' ', 'T', $mysql ) . 'Z';
 }
 
-function flxg_json( $value, $default = array() ) {
+function flxg_json__lazy( $value, $default = array() ) {
 	if ( is_array( $value ) ) {
 		return $value;
 	}
@@ -85,11 +88,11 @@ function flxg_json( $value, $default = array() ) {
 	return is_array( $d ) ? $d : $default;
 }
 
-function flxg_enc( $value ) {
+function flxg_enc__lazy( $value ) {
 	return wp_json_encode( $value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES );
 }
 
-function flxg_color( $c, $fallback = '#64748b' ) {
+function flxg_color__lazy( $c, $fallback = '#64748b' ) {
 	$c = sanitize_hex_color( (string) $c );
 	return $c ? $c : $fallback;
 }
@@ -97,7 +100,7 @@ function flxg_color( $c, $fallback = '#64748b' ) {
 /**
  * Görev tarihi: site saatinde "YYYY-MM-DD" ya da "YYYY-MM-DDTHH:MM". Geçersizse boş.
  */
-function flxg_clean_date( $v ) {
+function flxg_clean_date__lazy( $v ) {
 	$v = trim( (string) $v );
 	if ( '' === $v ) {
 		return '';
@@ -110,7 +113,7 @@ function flxg_clean_date( $v ) {
 }
 
 /** Bugün (site saat diliminde). */
-function flxg_today() {
+function flxg_today__lazy() {
 	return wp_date( 'Y-m-d' );
 }
 
@@ -119,7 +122,7 @@ function flxg_today() {
  * WordPress profilde ad değişince "Herkese açık görünen ad"ı kendiliğinden değiştirmez; bu yüzden önce Ad Soyad.
  * Filtre `flxg_user_display_name`.
  */
-function flxg_display_name( $user ) {
+function flxg_display_name__lazy( $user ) {
 	if ( ! $user instanceof WP_User ) {
 		$user = get_userdata( (int) $user );
 	}
@@ -131,7 +134,7 @@ function flxg_display_name( $user ) {
 	return (string) apply_filters( 'flxg_user_display_name', $name, $user );
 }
 
-function flxg_user_public( $user ) {
+function flxg_user_public__lazy( $user ) {
 	if ( ! $user instanceof WP_User ) {
 		$user = get_userdata( (int) $user );
 	}
@@ -162,7 +165,7 @@ function flxg_user_color( $id ) {
 }
 
 /** Görev uygulamasını kullanabilen kullanıcılar. */
-function flxg_users( $refresh = false ) {
+function flxg_users__lazy( $refresh = false ) {
 	static $cache = null;
 	if ( null !== $cache && ! $refresh ) {
 		return $cache;
@@ -189,22 +192,22 @@ function flxg_users( $refresh = false ) {
 	return $cache;
 }
 
-function flxg_user_name( $id ) {
+function flxg_user_name__lazy( $id ) {
 	$u = get_userdata( (int) $id );
 	return $u ? flxg_display_name( $u ) : __( 'Deleted user', 'flx-tasks' );
 }
 
-function flxg_brand_name() {
+function flxg_brand_name__lazy() {
 	return (string) get_bloginfo( 'name' );
 }
 
 /** Uygulama adresi (isteğe bağlı görev açık). */
-function flxg_app_url( $task_id = 0 ) {
+function flxg_app_url__lazy( $task_id = 0 ) {
 	$url = admin_url( 'admin.php?page=flx-tasks' );
 	return $task_id ? $url . '#/task/' . (int) $task_id : $url;
 }
 
-function flxg_priorities() {
+function flxg_priorities__lazy() {
 	return array(
 		1 => array( 'label' => __( 'Urgent', 'flx-tasks' ), 'color' => '#dc2626' ),
 		2 => array( 'label' => __( 'High', 'flx-tasks' ), 'color' => '#f59e0b' ),
@@ -213,7 +216,7 @@ function flxg_priorities() {
 	);
 }
 
-function flxg_default_statuses() {
+function flxg_default_statuses__lazy() {
 	return array(
 		array( 'key' => 'todo', 'label' => __( 'To do', 'flx-tasks' ), 'color' => '#94a3b8', 'type' => 'open' ),
 		array( 'key' => 'doing', 'label' => __( 'In progress', 'flx-tasks' ), 'color' => '#3b82f6', 'type' => 'open' ),
@@ -222,7 +225,7 @@ function flxg_default_statuses() {
 	);
 }
 
-function flxg_field_types() {
+function flxg_field_types__lazy() {
 	return array(
 		'text'     => __( 'Short text', 'flx-tasks' ),
 		'textarea' => __( 'Long text', 'flx-tasks' ),
@@ -241,6 +244,6 @@ function flxg_field_types() {
 	);
 }
 
-function flxg_error( $code, $message, $status = 400 ) {
+function flxg_error__lazy( $code, $message, $status = 400 ) {
 	return new WP_Error( $code, $message, array( 'status' => $status ) );
 }

@@ -9,6 +9,8 @@
  * Defter Flux Payment'ındır (flx_receipts); filtreleri Payment cevaplar, Çağrı Merkezi yalnız onun API'sini çağırır.
  * Payment kurulu değilse filtre null, buradaki fonksiyonlar boş döner. Eski flxc_dekonts satırları Flux Migrate ile
  * Payment'a aktarılır; Chat kendi içinde taşıma yapmaz.
+ *
+ * @flx-lazy
  */
 defined( 'ABSPATH' ) || exit;
 
@@ -16,7 +18,7 @@ defined( 'ABSPATH' ) || exit;
  * Karşılaştırma anahtarı: küçük harf, Türkçe karakterler katlanır (ı→i, ş→s, ğ→g, ü→u, ö→o, ç→c),
  * harf ve rakam dışı her şey (boşluk, tire, nokta, eğik çizgi) atılır.
  */
-function flxc_dekont_key( $s ) {
+function flxc_dekont_key__lazy( $s ) {
 	$s = strtr( (string) $s, array( 'İ' => 'i', 'I' => 'i', 'ı' => 'i', 'Ş' => 's', 'ş' => 's', 'Ğ' => 'g', 'ğ' => 'g', 'Ü' => 'u', 'ü' => 'u', 'Ö' => 'o', 'ö' => 'o', 'Ç' => 'c', 'ç' => 'c' ) );
 	$s = mb_strtolower( remove_accents( $s ), 'UTF-8' );
 	return substr( (string) preg_replace( '/[^a-z0-9]+/', '', $s ), 0, 120 );
@@ -28,7 +30,7 @@ function flxc_dekont_ledger() {
 }
 
 /** Flux Payment'ın dekont tablosu (Chat'in bağlı sohbet/mesaj kimliklerini taşırken kullanır); yoksa boş. */
-function flxc_dekont_ledger_table() {
+function flxc_dekont_ledger_table__lazy() {
 	return flxc_dekont_ledger() && class_exists( 'FLXPAY_Receipts' ) ? FLXPAY_Receipts::table() : '';
 }
 
@@ -38,7 +40,7 @@ function flxc_dekont_ledger_table() {
  * @param array $d payer, dekont_no, hash; exclude_id ya da message_id kendisini dışarıda bırakır.
  * @return array[] en yeni önce, en fazla 5
  */
-function flxc_dekont_find( array $d ) {
+function flxc_dekont_find__lazy( array $d ) {
 	return flxc_dekont_ledger() ? (array) flxpay_receipt_find( $d ) : array();
 }
 
@@ -50,7 +52,7 @@ function flxc_dekont_find( array $d ) {
  *                 chat_id, message_id, donation_id, verdict, file (yol) ya da hash.
  * @return array { id, duplicates: array[] }
  */
-function flxc_dekont_register( array $d ) {
+function flxc_dekont_register__lazy( array $d ) {
 	$d = apply_filters( 'flxc_dekont_register_data', $d );
 	if ( ! flxc_dekont_ledger() ) {
 		return array( 'id' => 0, 'duplicates' => array() );
@@ -62,7 +64,7 @@ function flxc_dekont_register( array $d ) {
 }
 
 /** Defterden bir dekontun ilişkilerini günceller (ör. sonradan bağışa bağlanınca). */
-function flxc_dekont_update( $id, array $f ) {
+function flxc_dekont_update__lazy( $id, array $f ) {
 	if ( ! $id || ! class_exists( 'FLXPAY_Receipts' ) ) {
 		return false;
 	}
@@ -70,7 +72,7 @@ function flxc_dekont_update( $id, array $f ) {
 }
 
 /** Kişiye/ekibe kısa açıklama: "12.10.2026 tarihinde WhatsApp'tan yüklenmiş". */
-function flxc_dekont_dup_text( array $dup ) {
+function flxc_dekont_dup_text__lazy( array $dup ) {
 	$src = array(
 		'whatsapp' => __( 'via WhatsApp', 'flx-chat' ),
 		'site'     => __( 'via the website', 'flx-chat' ),
@@ -83,7 +85,7 @@ function flxc_dekont_dup_text( array $dup ) {
 }
 
 /** Asistan aracı: kişi dekont no yazınca ya da emin olmak istediğinde. */
-function flxc_dekont_tool_def( $f ) {
+function flxc_dekont_tool_def__lazy( $f ) {
 	return $f(
 		'receipt_check',
 		'Bir dekontun daha önce sisteme (WhatsApp ya da site) yüklenip yüklenmediğine bakar. Kişi dekont/işlem numarasını yazdığında ya da aynı ödemeyi tekrar bildirdiğinde kullan. Dosya olarak gelen dekontlara sistem zaten bakar.',
@@ -95,7 +97,7 @@ function flxc_dekont_tool_def( $f ) {
 	);
 }
 
-function flxc_dekont_tool( array $a, $chat = null, array $state = array() ) {
+function flxc_dekont_tool__lazy( array $a, $chat = null, array $state = array() ) {
 	if ( strlen( flxc_dekont_key( $a['dekont_no'] ?? '' ) ) < 4 ) {
 		return array( 'ok' => false, 'error' => 'Dekont numarası çok kısa ya da yok.' );
 	}

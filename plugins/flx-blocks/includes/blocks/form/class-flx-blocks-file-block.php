@@ -90,5 +90,3 @@ class Flx_Blocks_File_Block extends Flx_Blocks_Advanced_Form_Input_Block {
 		return $content;
 	}
 }
-
-Flx_Blocks_File_Block::get_instance();

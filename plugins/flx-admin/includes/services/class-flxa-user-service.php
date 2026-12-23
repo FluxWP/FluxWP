@@ -9,6 +9,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/widgets.php';
+
 /**
  * @phpstan-type FlxaWidgetPrefs array{tasks: array{scope: string, list: int, chart: string}, donations: array{days: int, split: string}}
  */

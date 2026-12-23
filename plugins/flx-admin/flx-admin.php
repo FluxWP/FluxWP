@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Flux Admin
  * Description:       Yönetim panelini baştan tasarlar: rol bazlı düzenlenebilir sol menü, mobil alt bar ve yan panel, WhatsApp / Görevler geçişi, düzenlenebilir Başlangıç modülleri, otomatik açık/koyu tema, komut paleti (Ctrl+K), canlı sayaçlar, PWA (ana ekrana ekle); FluxWP rolleri ve sitenin tek yetki tablosu (Kullanıcılar › Roller), kişisel referans linki ve kullanıcı telefonu.
- * Version:           1.26.0
+ * Version:           3.0.0
  * Requires at least: 6.5
  * Requires PHP:      8.1
  * Requires Plugins:  flx-graphql
@@ -17,35 +17,17 @@ defined( 'ABSPATH' ) || exit;
 require_once __DIR__ . '/languages/locale-loader.php'; // Native locale fallback; no Flux Lang dependency.
 require_once __DIR__ . '/includes/flx-brand/loader.php'; // FluxWP signature (tools/brand).
 
-define( 'FLXA_VERSION', '1.26.0' );
+define( 'FLXA_VERSION', '3.0.0' );
 define( 'FLXA_FILE', __FILE__ );
 define( 'FLXA_DIR', plugin_dir_path( __FILE__ ) );
 define( 'FLXA_URL', plugin_dir_url( __FILE__ ) );
 
-require_once FLXA_DIR . 'includes/services/class-flxa-util.php';
+require_once __DIR__ . '/includes/flx-autoload.php'; // Classes and lazy files load when they are first used (tools/lazy).
 require_once FLXA_DIR . 'includes/helpers.php';
-require_once FLXA_DIR . 'includes/icons.php';
-require_once FLXA_DIR . 'includes/menu.php';
 require_once FLXA_DIR . 'includes/chrome.php';
-require_once FLXA_DIR . 'includes/notices.php';
-require_once FLXA_DIR . 'includes/dashboard.php';
-require_once FLXA_DIR . 'includes/announcements.php';
-require_once FLXA_DIR . 'includes/widgets.php';
 require_once FLXA_DIR . 'includes/theme.php';
-require_once FLXA_DIR . 'includes/caps.php';
 require_once FLXA_DIR . 'includes/live.php';
-require_once FLXA_DIR . 'includes/pwa.php';
-require_once FLXA_DIR . 'includes/favicon.php';
-require_once FLXA_DIR . 'includes/login.php';
-require_once FLXA_DIR . 'includes/system-checks.php';
-require_once FLXA_DIR . 'includes/list.php';
-require_once FLXA_DIR . 'includes/page-head.php';
-require_once FLXA_DIR . 'includes/avatar.php';
-require_once FLXA_DIR . 'includes/profile.php';
-require_once FLXA_DIR . 'includes/services/class-flxa-settings-service.php';
-require_once FLXA_DIR . 'includes/services/class-flxa-menu-service.php';
-require_once FLXA_DIR . 'includes/services/class-flxa-caps-service.php';
-require_once FLXA_DIR . 'includes/services/class-flxa-user-service.php';
+require_once FLXA_DIR . 'includes/boot.php'; // What every request needs.
 require_once FLXA_DIR . 'includes/app.php';
 // Roles, Users › All users, permissions, phone and referral link (the former Flux Roles plugin).
 require_once FLXA_DIR . 'modules/roles/roles.php';

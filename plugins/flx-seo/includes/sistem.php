@@ -3,10 +3,14 @@
  * Ortak Sistem Kontrolü ekranına (tema: Görünüm › Sistem Kontrolü) Flux SEO kontrolleri.
  * Sözleşme: `flx_system_checks` filtresi; dış HTTP isteği yapılmaz.
  *
+ * @flx-lazy flx_system_checks
+ * @flx-lazy-order 21
  * @package FLX_SEO
  */
 
 defined( 'ABSPATH' ) || exit;
+
+require_once __DIR__ . '/mcp.php';
 
 add_filter(
 	'flx_system_checks',

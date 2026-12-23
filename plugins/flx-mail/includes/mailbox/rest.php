@@ -2,10 +2,18 @@
 /**
  * Posta kutusu ekranının REST uçları (yalnız yöneticiler, /flxi/v1/mailbox/…).
  *
+ * @flx-lazy rest_api_init
+ * @flx-lazy-order 39
  * @package flx-mail
  */
 
 defined( 'ABSPATH' ) || exit;
+
+require_once __DIR__ . '/ai.php';
+require_once __DIR__ . '/compose.php';
+require_once __DIR__ . '/layouts.php';
+require_once __DIR__ . '/store.php';
+require_once __DIR__ . '/sync.php';
 
 add_action(
 	'rest_api_init',

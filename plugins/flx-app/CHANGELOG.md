@@ -1,5 +1,10 @@
 # Değişiklikler
 
+## 3.0.0
+
+- Sürüm numarası 3.0.0 oldu: bütün FluxWP eklentileri artık aynı numaradan devam ediyor. Ayarlar ve veriler aynen kalır.
+- Eklentinin dosyaları her istekte değil, yalnız gerektiğinde yüklenir; panel ve site daha az bellek kullanır.
+
 ## 0.12.0
 
 - **Uygulama ayarları ve “Uygulama erişimi” sayfası yenilendi:** bütün sekmeler panelin ortak alanlarını, tablolarını ve pencerelerini kullanır. Cihaz, oturum, anahtar ve istemci tablolarında sütunlar seçilebilir; telefonda satırlar kart olarak görünür.

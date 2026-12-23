@@ -8,6 +8,10 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/approvals.php';
+require_once dirname( __DIR__ ) . '/tasks.php';
+require_once dirname( __DIR__ ) . '/workspace.php';
+
 final class FLXAI_Approvals_Service {
 
 	public const CACHE_TAG = 'flx-ai:approvals';

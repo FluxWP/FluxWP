@@ -2,11 +2,14 @@
 /**
  * REST: flx-social/v1. Web arayüzü (çerez + nonce), Flux App belirteci ve MCP aynı işlevleri kullanır.
  * Yazma POST (bazı sunucular PATCH/DELETE'i keser). Belge: API.md.
+ *
+ * @flx-lazy rest_post_dispatch, rest_api_init
+ * @flx-lazy-order 12
  */
 
 defined( 'ABSPATH' ) || exit;
 
-function flxsm_perm() {
+function flxsm_perm__lazy() {
 	if ( ! is_user_logged_in() ) {
 		return new WP_Error( 'rest_forbidden', __( 'Login required.', 'flx-social' ), array( 'status' => 401 ) );
 	}
@@ -98,7 +101,7 @@ function flxsm_boot_data() {
 	return $data;
 }
 
-function flxsm_counts() {
+function flxsm_counts__lazy() {
 	global $wpdb;
 	$pt = flxsm_table( 'posts' );
 	return array(

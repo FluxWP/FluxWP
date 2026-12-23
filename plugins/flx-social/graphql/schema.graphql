@@ -799,6 +799,8 @@ input FlxSocialOptionsInput {
 type FlxSocialPost {
   """User ID of the approver (0: none)."""
   approvedBy: Int!
+  """Name of the person who approved it."""
+  approver: String!
   """Name of the person who prepared it."""
   author: String!
   """User ID of the author."""

@@ -7,6 +7,9 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/search.php';
+require_once __DIR__ . '/class-flxwk-dto.php';
+
 /**
  * Wiki search service.
  *

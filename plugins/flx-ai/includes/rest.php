@@ -3,10 +3,28 @@
  * REST: /wp-json/flx-ai/v1/...
  * Yazma POST; silme POST /delete (bazı sunucular DELETE/PATCH'i kesiyor).
  *
+ * @flx-lazy rest_api_init
+ * @flx-lazy-order 37
  * @package FLX_AI
  */
 
 defined( 'ABSPATH' ) || exit;
+
+require_once __DIR__ . '/agent.php';
+require_once __DIR__ . '/api.php';
+require_once __DIR__ . '/attachments.php';
+require_once __DIR__ . '/budget.php';
+require_once __DIR__ . '/chats.php';
+require_once __DIR__ . '/cloud.php';
+require_once __DIR__ . '/dock.php';
+require_once __DIR__ . '/helpers.php';
+require_once __DIR__ . '/models.php';
+require_once __DIR__ . '/reports.php';
+require_once __DIR__ . '/skills.php';
+require_once __DIR__ . '/systems.php';
+require_once __DIR__ . '/tools.php';
+require_once __DIR__ . '/transcribe.php';
+require_once __DIR__ . '/widgets.php';
 
 add_action( 'rest_api_init', 'flxai_rest_routes' );
 

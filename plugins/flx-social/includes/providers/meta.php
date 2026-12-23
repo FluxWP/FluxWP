@@ -4,9 +4,15 @@
  * Instagram iki yoldan bağlanır: Facebook girişiyle (sayfaya bağlı hesap, graph.facebook.com)
  * ya da Instagram girişiyle (sayfa gerekmez, graph.instagram.com).
  * Medyayı Meta sunucusu sitenin herkese açık adresinden kendisi indirir; bizim sunucuya yükleme yükü yok.
+ *
+ * @flx-lazy
  */
 
 defined( 'ABSPATH' ) || exit;
+
+require_once dirname( __DIR__ ) . '/providers.php';
+require_once dirname( __DIR__ ) . '/store.php';
+require_once dirname( __DIR__ ) . '/util.php';
 
 function flxsm_meta_version() {
 	$v = (string) flxsm_setting( 'meta_version', 'v25.0' );

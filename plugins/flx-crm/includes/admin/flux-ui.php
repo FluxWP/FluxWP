@@ -5,6 +5,7 @@
  * opens at once, and the classic pages are gone. Events and the person-card sections other plugins add are
  * part of this screen. Without Flux GraphQL the page says so (the recovery page is Flux Setup's).
  *
+ * @flx-lazy admin_menu
  * @package FLX_CRM
  */
 
@@ -182,7 +183,7 @@ function flxcrm_preload_for( $start ) {
 }
 
 /** The menu callback: the shell prints the screen. */
-function flxcrm_screen_page() {
+function flxcrm_screen_page__lazy() {
 	if ( ! flxcrm_can() ) {
 		wp_die( esc_html__( 'You are not allowed to do this.', 'flx-crm' ), 403 );
 	}

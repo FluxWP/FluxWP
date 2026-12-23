@@ -12,6 +12,18 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/bot-stats.php';
+require_once dirname( __DIR__ ) . '/conn-merge.php';
+require_once dirname( __DIR__ ) . '/connections.php';
+require_once dirname( __DIR__ ) . '/contact-log.php';
+require_once dirname( __DIR__ ) . '/export.php';
+require_once dirname( __DIR__ ) . '/integrations.php';
+require_once dirname( __DIR__ ) . '/jobs.php';
+require_once dirname( __DIR__ ) . '/link-preview.php';
+require_once dirname( __DIR__ ) . '/rest.php';
+require_once dirname( __DIR__ ) . '/store.php';
+require_once dirname( __DIR__ ) . '/system-checks.php';
+
 /**
  * Chat row as a Node.
  */

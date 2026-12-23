@@ -3,6 +3,7 @@
  * Kurumsal e-posta düzeni: logolu üst kısım, içerik kartı, düğme, görsel, kurumsal alt bilgi.
  * Tablo tabanlı ve satır içi stilli (Gmail, Outlook, Apple Mail), 600 px, telefonda tam genişlik, koyu mod desteği.
  *
+ * @flx-lazy
  * @package flx-mail
  */
 
@@ -19,7 +20,7 @@ defined( 'ABSPATH' ) || exit;
  *   signature (HTML), style ('card' | 'letter': posta kutusundan sade mektup görünümü)
  * }
  */
-function flxi_render_email( array $a ) {
+function flxi_render_email__lazy( array $a ) {
 	$a = wp_parse_args(
 		$a,
 		array(
@@ -253,7 +254,7 @@ function flxi_email_footer( $a, $b, $font ) {
 }
 
 /** Düz metni e-posta gövdesine çevirir: paragraflar, bağlantılar. */
-function flxi_text_to_html( $text ) {
+function flxi_text_to_html__lazy( $text ) {
 	$text = trim( str_replace( array( "\r\n", "\r" ), "\n", (string) $text ) );
 	// WordPress'in <https://...> biçimli bağlantıları
 	$text = preg_replace( '~<(https?://[^>\s]+)>~', '$1', $text );

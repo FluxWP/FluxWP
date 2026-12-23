@@ -9,6 +9,8 @@
  *   it with flxr_user_bank(), e.g. Flux Chat sends a staff member's own IBAN with the payment messages of
  *   the donations they open.
  *
+ * @flx-lazy show_user_profile, edit_user_profile, personal_options_update, edit_user_profile_update, flxa_profile_summary
+ * @flx-lazy-order 30
  * @package flx-roles
  */
 
@@ -35,7 +37,7 @@ function flxr_orgs_on(): bool {
 }
 
 /** The person's organization ID (0 = none). */
-function flxr_user_org( $user_id ): int {
+function flxr_user_org__lazy( $user_id ): int {
 	return max( 0, (int) get_user_meta( (int) $user_id, 'flx_org', true ) );
 }
 
@@ -97,7 +99,7 @@ function flxr_iban_display( string $iban ): string {
  *
  * @return array{holder: string, iban: string} iban '' when none is saved; holder as typed ('' = the payer uses the organization's account holder).
  */
-function flxr_user_bank( $user_id ): array {
+function flxr_user_bank__lazy( $user_id ): array {
 	$iban   = flxr_iban_clean( get_user_meta( (int) $user_id, 'flx_iban', true ) );
 	$holder = trim( (string) get_user_meta( (int) $user_id, 'flx_iban_holder', true ) );
 	return array(
@@ -226,9 +228,3 @@ add_filter(
 	10,
 	2
 );
-
-/* 1.9.0 Users screen: a user added or changed anywhere (WordPress profile, WooCommerce, CRM …) shows at once. */
-foreach ( array( 'user_register', 'profile_update', 'deleted_user', 'set_user_role', 'add_user_role', 'remove_user_role' ) as $flxr_hook ) {
-	add_action( $flxr_hook, array( 'FLXR_Roles_Service', 'users_changed' ) );
-}
-unset( $flxr_hook );

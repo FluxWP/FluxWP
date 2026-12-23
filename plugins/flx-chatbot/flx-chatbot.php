@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Flux AI Chatbot, Live Chat & Customer Support
  * Description:       Siteye yapay zekâ destekli sohbet penceresi: Flux AI ile sitenizin içeriğinden ve ürünlerinden 7/24 cevap, potansiyel müşteri toplama, WooCommerce bilgisi, tek tıkla canlı temsilciye devir (Flux Chat gelen kutusu ya da eklentinin kendi gelen kutusu), dosya paylaşımı, okundu bilgisi, sohbet sonu puanlama ve mesai dışında mesaj bırakma. Renk, konum, avatar, metinler ve görünürlük panelden özelleştirilir.
- * Version:           0.8.0
+ * Version:           3.0.0
  * Requires at least: 6.4
  * Requires PHP:      8.1
  * Requires Plugins:  flx-graphql
@@ -26,33 +26,18 @@ if ( defined( 'FLXCB_VERSION' ) ) {
 	return;
 }
 
-define( 'FLXCB_VERSION', '0.8.0' );
+define( 'FLXCB_VERSION', '3.0.0' );
 define( 'FLXCB_DB_VERSION', '1' );
 define( 'FLXCB_FILE', __FILE__ );
 define( 'FLXCB_DIR', plugin_dir_path( __FILE__ ) );
 define( 'FLXCB_URL', plugin_dir_url( __FILE__ ) );
 
-require_once FLXCB_DIR . 'includes/services/class-flxcb-dto.php';
+require_once __DIR__ . '/includes/flx-autoload.php'; // Classes and lazy files load when they are first used (tools/lazy).
 require_once FLXCB_DIR . 'includes/helpers.php';
-require_once FLXCB_DIR . 'includes/settings.php';
 require_once FLXCB_DIR . 'includes/install.php';
-require_once FLXCB_DIR . 'includes/store.php';
-require_once FLXCB_DIR . 'includes/hours.php';
-require_once FLXCB_DIR . 'includes/knowledge.php';
-require_once FLXCB_DIR . 'includes/bot.php';
-require_once FLXCB_DIR . 'includes/live.php';
-require_once FLXCB_DIR . 'includes/flux-chat.php';
-require_once FLXCB_DIR . 'includes/services/class-flxcb-chat-service.php';
-require_once FLXCB_DIR . 'includes/services/class-flxcb-settings-service.php';
-require_once FLXCB_DIR . 'includes/rest.php';
-require_once FLXCB_DIR . 'includes/front.php';
-require_once FLXCB_DIR . 'includes/woo.php';
-require_once FLXCB_DIR . 'includes/ai.php';
-require_once FLXCB_DIR . 'includes/system-checks.php';
-require_once FLXCB_DIR . 'includes/app.php';
+require_once FLXCB_DIR . 'includes/boot.php'; // What every request needs.
 if ( is_admin() ) {
 	require_once FLXCB_DIR . 'includes/admin.php';
-	require_once FLXCB_DIR . 'includes/admin-inbox.php';
 }
 
 /*

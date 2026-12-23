@@ -3,6 +3,8 @@
  * PHP güvenlik sürümü kontrolü: bilinen açıkları kapatan en düşük yama sürümü (dal başına).
  * Tablo `flxseo_php_security_table` filtresiyle güncellenebilir; Sistem Kontrolü ve Site denetimi kullanır.
  *
+ * @flx-lazy flx_system_checks
+ * @flx-lazy-order 20
  * @package flx-seo
  */
 
@@ -38,7 +40,7 @@ function flxseo_php_security_table() {
  * @return array{status: string, version: string, branch: string, fixed: string, advisory: string, url: string}
  *         status: ok | unpatched | unsupported
  */
-function flxseo_php_security_status( $version = null ) {
+function flxseo_php_security_status__lazy( $version = null ) {
 	$version = $version ? (string) $version : PHP_MAJOR_VERSION . '.' . PHP_MINOR_VERSION . '.' . PHP_RELEASE_VERSION;
 	$parts   = explode( '.', $version );
 	$branch  = ( $parts[0] ?? '0' ) . '.' . ( $parts[1] ?? '0' );
@@ -72,12 +74,12 @@ function flxseo_php_security_status( $version = null ) {
 }
 
 /** session.upload_progress.enabled açık mı (PHP2Shell'in istismar yolu). */
-function flxseo_php_upload_progress_on() {
+function flxseo_php_upload_progress_on__lazy() {
 	return filter_var( ini_get( 'session.upload_progress.enabled' ), FILTER_VALIDATE_BOOLEAN );
 }
 
 /** Durumun okunur açıklaması (Sistem Kontrolü ve denetim bulgusu için). */
-function flxseo_php_security_message( $s ) {
+function flxseo_php_security_message__lazy( $s ) {
 	if ( 'unpatched' === $s['status'] ) {
 		/* translators: 1: çalışan PHP sürümü, 2: açık adı, 3: yamalı sürüm */
 		return sprintf( __( 'PHP %1$s is not patched against %2$s. Update to at least %3$s (hosting panel › PHP version). A distribution package may carry the fix without changing the version number; ask your provider if unsure.', 'flx-seo' ), $s['version'], $s['advisory'], $s['fixed'] );

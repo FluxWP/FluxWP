@@ -2,18 +2,19 @@
 /**
  * MIME yardımcıları: başlık çözme, adres listesi, gövde kod çözme, BODYSTRUCTURE okuma.
  *
+ * @flx-lazy
  * @package flx-mail
  */
 
 defined( 'ABSPATH' ) || exit;
 
 /** Sunucuda PHP mailparse uzantısı var mı (varsa başlık ve adresler onunla ayrıştırılır). */
-function flxi_mime_has_mailparse() {
+function flxi_mime_has_mailparse__lazy() {
 	return (bool) apply_filters( 'flxi_use_mailparse', function_exists( 'mailparse_msg_create' ) && function_exists( 'mailparse_rfc822_parse_addresses' ) );
 }
 
 /** Ham başlık bloğunu küçük harfli anahtarlara ayırır (aynı ad birden çoksa ilki; received hariç). */
-function flxi_mime_headers( $raw ) {
+function flxi_mime_headers__lazy( $raw ) {
 	if ( flxi_mime_has_mailparse() ) {
 		$msg = mailparse_msg_create();
 		try {
@@ -46,7 +47,7 @@ function flxi_mime_headers( $raw ) {
 }
 
 /** =?utf-8?B?…?= kodlu başlığı UTF-8 metne çevirir. */
-function flxi_mime_decode( $s ) {
+function flxi_mime_decode__lazy( $s ) {
 	$s = (string) $s;
 	if ( false === strpos( $s, '=?' ) ) {
 		return flxi_mime_to_utf8( $s, '' );
@@ -65,7 +66,7 @@ function flxi_mime_decode( $s ) {
 }
 
 /** Verilen karakter kümesinden UTF-8'e (Türkçe kodlamalar dahil). */
-function flxi_mime_to_utf8( $s, $charset ) {
+function flxi_mime_to_utf8__lazy( $s, $charset ) {
 	$s  = (string) $s;
 	$cs = strtolower( trim( (string) $charset, " \"'" ) );
 	if ( '' === $cs || in_array( $cs, array( 'utf-8', 'utf8', 'us-ascii', 'ascii' ), true ) ) {
@@ -84,7 +85,7 @@ function flxi_mime_to_utf8( $s, $charset ) {
 }
 
 /** "Ad <a@b>, c@d" → [ [ 'name' =>, 'email' => ] ]. */
-function flxi_mime_addresses( $s ) {
+function flxi_mime_addresses__lazy( $s ) {
 	$s = (string) $s;
 	// Bazı programlar adresi de kodlar (=?utf-8?b?…?= içinde): önce çöz.
 	if ( false !== strpos( $s, '=?' ) && false === strpos( preg_replace( '/=\?[^?]+\?[QqBb]\?[^?]*\?=/', '', $s ), '@' ) ) {
@@ -148,7 +149,7 @@ function flxi_mime_addresses( $s ) {
 	return $out;
 }
 
-function flxi_mime_addr_text( array $list ) {
+function flxi_mime_addr_text__lazy( array $list ) {
 	return implode(
 		', ',
 		array_map(
@@ -161,7 +162,7 @@ function flxi_mime_addr_text( array $list ) {
 }
 
 /** Aktarım kodlamasını çözer. */
-function flxi_mime_body_decode( $data, $encoding ) {
+function flxi_mime_body_decode__lazy( $data, $encoding ) {
 	$e = strtolower( (string) $encoding );
 	if ( 'base64' === $e ) {
 		return base64_decode( preg_replace( '/[^A-Za-z0-9+\/=]/', '', (string) $data ) );
@@ -173,11 +174,11 @@ function flxi_mime_body_decode( $data, $encoding ) {
 }
 
 /** Message-ID biçimini sadeleştirir (<…> içi, küçük harf). */
-function flxi_mime_msgid( $s ) {
+function flxi_mime_msgid__lazy( $s ) {
 	return preg_match( '/<([^>]+)>/', (string) $s, $m ) ? strtolower( trim( $m[1] ) ) : strtolower( trim( (string) $s, " <>\t" ) );
 }
 
-function flxi_mime_msgids( $s ) {
+function flxi_mime_msgids__lazy( $s ) {
 	preg_match_all( '/<([^>]+)>/', (string) $s, $m );
 	return array_map( 'strtolower', $m[1] );
 }
@@ -211,7 +212,7 @@ function flxi_mime_params( $list ) {
  *
  * @return array [ [ section, type ('text/html'), params, id, encoding, size, disposition, filename ] ]
  */
-function flxi_mime_parts( $bs, $prefix = '' ) {
+function flxi_mime_parts__lazy( $bs, $prefix = '' ) {
 	$out = array();
 	if ( ! is_array( $bs ) || ! $bs ) {
 		return $out;
@@ -249,7 +250,7 @@ function flxi_mime_parts( $bs, $prefix = '' ) {
 }
 
 /** Gösterilecek metin parçaları ve ekler. */
-function flxi_mime_pick( array $parts ) {
+function flxi_mime_pick__lazy( array $parts ) {
 	$text = null;
 	$html = null;
 	$att  = array();
@@ -274,7 +275,7 @@ function flxi_mime_pick( array $parts ) {
 }
 
 /** HTML'den kısa önizleme metni. */
-function flxi_mime_snippet( $text, $html ) {
+function flxi_mime_snippet__lazy( $text, $html ) {
 	$t = '' !== trim( (string) $text ) ? (string) $text : wp_strip_all_tags( preg_replace( '#<(style|script|head)[^>]*>.*?</\1>#is', '', (string) $html ) );
 	// Alıntılanan eski yazışmayı önizlemeden çıkar.
 	$t = preg_replace( '/^>.*$/m', '', $t );

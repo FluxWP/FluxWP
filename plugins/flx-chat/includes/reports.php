@@ -8,6 +8,8 @@
  * tetik, panel/webhook dürtmesi ve kuralın saatine kurulan tek seferlik tetikle; her çalışmada en fazla
  * 25 kişi (Hostinger süre sınırı), kalanlar sonraki çalışmada.
  *
+ * @flx-lazy flx_role_caps_supported, flxc_reports_tick, flxc_jobs_tick, flxc_jobs_poked, admin_menu
+ * @flx-lazy-order 59
  * @package FLX_Cagri_Merkezi
  */
 

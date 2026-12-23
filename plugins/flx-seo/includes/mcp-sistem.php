@@ -12,6 +12,8 @@
  * ).
  * Yalnızca bu listedekiler çalışır; her çalıştırma `flxseo_system_fix_log`'a yazılır.
  *
+ * @flx-lazy flx_mcp_tools, flx_system_fixes
+ * @flx-lazy-order 22
  * @package FLX_SEO
  */
 
@@ -20,7 +22,7 @@ defined( 'ABSPATH' ) || exit;
 /** Kayıtlı düzeltmeler (geçersiz satırlar atlanır).
  * @return array<string, array<string, mixed>>
  */
-function flxseo_system_fixes() {
+function flxseo_system_fixes__lazy() {
 	$out = array();
 	foreach ( (array) apply_filters( 'flx_system_fixes', array() ) as $id => $f ) {
 		if ( is_array( $f ) && ! empty( $f['run'] ) && is_callable( $f['run'] ) ) {
@@ -60,7 +62,7 @@ function flxseo_system_checks_list() {
 }
 
 /** Değişiklik kaydı: son 200 düzeltme. */
-function flxseo_system_fix_log( $limit = 200 ) {
+function flxseo_system_fix_log__lazy( $limit = 200 ) {
 	return array_slice( (array) get_option( 'flxseo_system_fix_log', array() ), 0, $limit );
 }
 

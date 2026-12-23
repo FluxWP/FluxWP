@@ -102,10 +102,12 @@ add_action(
  *     } );
  * Açık mı: flxcrm_source_on( 'booking' ); rol: flxcrm_source_role( 'booking' ).
  *
+ * @param bool $builtin_too False: only the registered ones have their data. The settings need no more, and they are read before
+ *                          translations may be loaded.
  * @return array key => [ label, description, installed, role, backfill, class ]
  */
-function flxcrm_registered_sources() {
-	$builtin = array(
+function flxcrm_registered_sources( $builtin_too = true ) {
+	$builtin = ! $builtin_too ? array_fill_keys( array( 'donate', 'commerce', 'chat', 'forms', 'users', 'mail' ), array() ) : array(
 		'donate'   => array( 'label' => 'Flux Donate', 'installed' => function_exists( 'flxb_table' ), 'description' => __( 'Donors and donations', 'flx-crm' ), 'role' => 'donor', 'class' => 'FLXCRM_Adapter_Donate' ),
 		'commerce' => array( 'label' => 'WooCommerce', 'installed' => class_exists( 'WooCommerce' ), 'description' => __( 'Customers and orders (donation orders excluded)', 'flx-crm' ), 'role' => 'customer', 'class' => 'FLXCRM_Adapter_Commerce' ),
 		'chat'     => array( 'label' => 'Flux Chat', 'installed' => function_exists( 'flxc_table' ), 'description' => __( 'WhatsApp contacts from connections that import them', 'flx-crm' ), 'role' => 'lead', 'class' => 'FLXCRM_Adapter_Chat' ),
@@ -184,7 +186,7 @@ add_filter(
 add_filter(
 	'flxcrm_default_settings',
 	static function ( $d ) {
-		foreach ( flxcrm_registered_sources() as $k => $s ) {
+		foreach ( flxcrm_registered_sources( false ) as $k => $s ) {
 			if ( ! empty( $s['builtin'] ) ) {
 				continue;
 			}

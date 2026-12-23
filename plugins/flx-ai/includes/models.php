@@ -7,12 +7,13 @@
  *  - "openrouter:<id>" ya da "<firma>/<model>" → OpenRouter (ör. google/gemini-2.5-flash)
  *  - önek yok ve "claude-" ile başlıyor → doğrudan Anthropic (kolaylık)
  *
+ * @flx-lazy
  * @package FLX_AI
  */
 
 defined( 'ABSPATH' ) || exit;
 
-function flxai_openrouter_base() {
+function flxai_openrouter_base__lazy() {
 	return untrailingslashit( (string) apply_filters( 'flxai_openrouter_base', 'https://openrouter.ai/api/v1' ) );
 }
 
@@ -25,7 +26,7 @@ function flxai_anthropic_base() {
  *
  * @return array array( provider: anthropic|openrouter, id: sağlayıcıya giden kimlik, full: kayıtlı biçim )
  */
-function flxai_parse_model( $model ) {
+function flxai_parse_model__lazy( $model ) {
 	$model = trim( (string) $model );
 	if ( 0 === strpos( $model, 'claude:' ) ) {
 		$id = substr( $model, 7 );
@@ -41,7 +42,7 @@ function flxai_parse_model( $model ) {
 	return array( 'provider' => 'openrouter', 'id' => $model, 'full' => $model );
 }
 
-function flxai_provider_key( $provider ) {
+function flxai_provider_key__lazy( $provider ) {
 	return 'anthropic' === $provider ? flxai_setting( 'key_anthropic' ) : flxai_setting( 'key_openrouter' );
 }
 
@@ -53,7 +54,7 @@ function flxai_provider_labels() {
 }
 
 /** Anahtarı girilmiş sağlayıcılar; anahtar yoksa ve site Flux Cloud'a bağlıysa "cloud" (hesabın AI kredisi). */
-function flxai_providers_ready() {
+function flxai_providers_ready__lazy() {
 	$on = array();
 	foreach ( flxai_provider_labels() as $id => $label ) {
 		if ( '' !== flxai_provider_key( $id ) && ! ( 'always' === flxai_cloud_mode() && flxai_cloud_ready() ) ) {
@@ -67,14 +68,14 @@ function flxai_providers_ready() {
 }
 
 /** Bir sağlayıcının modeli çağrılabilir mi (kendi anahtarı ya da Flux Cloud). */
-function flxai_provider_usable( $provider ) {
+function flxai_provider_usable__lazy( $provider ) {
 	return '' !== flxai_provider_key( $provider ) || flxai_cloud_for( $provider );
 }
 
 /**
  * Bir kaynak (eklenti) için kullanılacak model: çağıranın verdiği → kaynak ayarı → varsayılan.
  */
-function flxai_model_for( $source = '', $given = '' ) {
+function flxai_model_for__lazy( $source = '', $given = '' ) {
 	if ( '' !== trim( (string) $given ) ) {
 		return trim( (string) $given );
 	}
@@ -99,7 +100,7 @@ function flxai_model_for( $source = '', $given = '' ) {
 }
 
 /** Flux AI kullanıma hazır mı (en az bir anahtar + model)? */
-function flxai_ready( $source = '' ) {
+function flxai_ready__lazy( $source = '' ) {
 	$m = flxai_model_for( $source );
 	if ( '' === $m ) {
 		return false;
@@ -116,7 +117,7 @@ function flxai_ready( $source = '' ) {
  * 1M token başına USD: array( giriş, çıkış, önbellek okuma çarpanı ).
  * Models API fiyat vermez; bilinen tablo (2026-10). flxai_anthropic_price ile değiştirilebilir.
  */
-function flxai_anthropic_price( $id ) {
+function flxai_anthropic_price__lazy( $id ) {
 	$id    = (string) $id;
 	$table = array(
 		'claude-mythos-5-1' => array( 10, 50, 0.025 ),
@@ -322,7 +323,7 @@ function flxai_openrouter_models( $fresh = false ) {
  *
  * @return array|WP_Error
  */
-function flxai_models( $fresh = false ) {
+function flxai_models__lazy( $fresh = false ) {
 	$c = $fresh ? false : get_transient( 'flxai_models_all' );
 	if ( is_array( $c ) && $c ) {
 		return $c;
@@ -354,14 +355,14 @@ function flxai_models( $fresh = false ) {
 	return $out;
 }
 
-function flxai_models_flush() {
+function flxai_models_flush__lazy() {
 	delete_transient( 'flxai_models_all' );
 	delete_transient( 'flxai_models_anthropic' );
 	delete_transient( 'flxai_models_openrouter' );
 }
 
 /** Katalogdaki bir model (önbellekten; dış istek atmaz). */
-function flxai_model_info( $model ) {
+function flxai_model_info__lazy( $model ) {
 	$p    = flxai_parse_model( $model );
 	$list = get_transient( 'flxai_models_all' );
 	foreach ( is_array( $list ) ? $list : array() as $m ) {
@@ -387,7 +388,7 @@ function flxai_model_info( $model ) {
 }
 
 /** Modelin kısa adı (arayüz): "Claude Haiku 5.5" / "google/gemini-2.5-flash". */
-function flxai_model_label( $model ) {
+function flxai_model_label__lazy( $model ) {
 	$i = flxai_model_info( $model );
 	return $i ? (string) $i['name'] : (string) $model;
 }

@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.0.0
+
+- Sürüm numarası 3.0.0 oldu: bütün FluxWP eklentileri artık aynı numaradan devam ediyor. Ayarlar ve veriler aynen kalır.
+- GraphQL dosyaları yalnız gerektiğinde yüklenir; öteki istekler hafifler.
+
 ## 0.11.0
 
 - **Ekranlar dolu gelir, "yükleniyor" görünmez.** Menüde bir ekrana basınca eski ekran, yenisinin verisi gelene kadar yerinde kalır; menü ve üstteki çubuk hemen yanıt verir.

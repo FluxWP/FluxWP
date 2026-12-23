@@ -2,6 +2,9 @@
 /**
  * WooCommerce manifesti (`woo`): siparişler (liste, detay, durum, not), ürünler (fiyat/stok hızlı düzen), müşteriler.
  * WooCommerce REST (`wc/v3`) üzerinden; HPOS'tan bağımsız. Yalnız WooCommerce etkinse kaydolur.
+ *
+ * @flx-lazy flxapp_manifest
+ * @flx-lazy-order 18
  */
 
 defined( 'ABSPATH' ) || exit;

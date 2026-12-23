@@ -6,6 +6,8 @@
  * page stays as the recovery path: the notice with the install button (flxk_graphql_notice) and the
  * installer it opens.
  *
+ * @flx-lazy admin_menu, flxa_page_head_skip, flxapp_modules
+ * @flx-lazy-order 16
  * @package FLX_Setup
  */
 
@@ -166,7 +168,7 @@ function flxk_flux_assets( string $module, string $page ): void {
  * @param string $module Module id.
  * @param string $page   Admin page slug.
  */
-function flxk_flux_render( string $module, string $page ): bool {
+function flxk_flux_render__lazy( string $module, string $page ): bool {
 	if ( ! flxk_flux_available() ) {
 		return false;
 	}
@@ -188,7 +190,7 @@ function flxk_flux_render( string $module, string $page ): bool {
  *
  * @param string $page Admin page slug.
  */
-function flxk_flux_classic_notice( string $page ): void { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found -- kept for callers.
+function flxk_flux_classic_notice__lazy( string $page ): void { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found -- kept for callers.
 	if ( ! flxk_flux_available() && function_exists( 'flxk_graphql_notice' ) ) {
 		flxk_graphql_notice( __( 'FluxWP Panel', 'flx-setup' ) );
 	}

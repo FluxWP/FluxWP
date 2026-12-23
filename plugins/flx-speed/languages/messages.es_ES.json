@@ -551,6 +551,9 @@
     "Object cache emptied.": "Caché de objetos vaciado.",
     "Communication": "comunicación",
     "Integrations": "Integraciones",
-    "AI": "AI"
+    "AI": "AI",
+    "Full: %1$s MB of %2$s MB is in use.": "Llena: se usan %1$s MB de %2$s MB.",
+    "Not working well: only %s%% of the PHP files are found ready in memory; it should be above 90%%.": "No funciona bien: solo el %s%% de los archivos PHP está listo en la memoria; debería ser más del 90%%.",
+    "OPcache keeps the PHP files of your site ready to run in memory. When there is no room, the server prepares them again on every visit, and the dashboard and all pages get slow. Ask your hosting support to raise the opcache.memory_consumption setting to %d MB or more, and deactivate the plugins you do not use.": "OPcache guarda en la memoria los archivos PHP de tu sitio listos para ejecutarse. Cuando no queda espacio, el servidor los prepara de nuevo en cada visita, y el escritorio y todas las páginas van lentos. Pide al soporte de tu alojamiento que suba el ajuste opcache.memory_consumption a %d MB o más y desactiva los plugins que no uses."
   }
 }

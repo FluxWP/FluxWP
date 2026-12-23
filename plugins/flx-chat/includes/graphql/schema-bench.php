@@ -9,6 +9,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/bench.php';
+
 $flxc_manage = static fn(): bool => FLXC_Val::bool( flxc_can_manage() );
 /** Field from a type and a description. */
 $flxc_f = static fn( string $type, string $description ): array => array( 'type' => $type, 'description' => $description );

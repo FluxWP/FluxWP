@@ -11,6 +11,8 @@
  * (WPGraphQL sends no-cache for them). flx_gql_purge() purges the LiteSpeed tags and fires
  * graphql_purge for other caches.
  *
+ * @flx-lazy graphql_response_headers_to_send
+ * @flx-lazy-order 18
  * @package FLX_GraphQL
  */
 
@@ -21,7 +23,7 @@ defined( 'ABSPATH' ) || exit;
  *
  * @param string|array<int,string> $tags Tags ("<package>:<thing>[:<id>]").
  */
-function flx_gql_cache_tag( $tags ): void {
+function flx_gql_cache_tag__lazy( $tags ): void {
 	global $flx_gql_cache_tags;
 	$flx_gql_cache_tags = is_array( $flx_gql_cache_tags ) ? $flx_gql_cache_tags : array();
 	foreach ( (array) $tags as $t ) {
@@ -56,7 +58,7 @@ function flx_gql_ls_tag( string $tag ): string {
  *
  * @param string|array<int,string> $tags Tags.
  */
-function flx_gql_purge( $tags ): void {
+function flx_gql_purge__lazy( $tags ): void {
 	foreach ( (array) $tags as $t ) {
 		$t = (string) $t;
 		if ( '' === $t ) {
@@ -79,7 +81,7 @@ function flx_gql_purge( $tags ): void {
  *
  * @since 0.3.0
  */
-function flx_gql_no_store(): void {
+function flx_gql_no_store__lazy(): void {
 	$GLOBALS['flx_gql_no_store'] = true;
 }
 

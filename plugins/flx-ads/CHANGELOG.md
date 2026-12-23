@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.0.0
+
+- Sürüm numarası 3.0.0 oldu: bütün FluxWP eklentileri artık aynı numaradan devam ediyor. Ayarlar ve veriler aynen kalır.
+- Eklentinin dosyaları her istekte değil, yalnız gerektiğinde yüklenir; panel ve site daha az bellek kullanır.
+
 ## 0.11.0
 
 - Reklam ekranlarının 12 sayfası da panelin ortak ReUI bileşenleriyle yeniden kuruldu. Tablolarda sütunlar gizlenir, sıralanır ve genişletilir, telefonda satırlar karta dönüşür; formlar, bildirimler ve onay pencereleri diğer modüllerle aynı.

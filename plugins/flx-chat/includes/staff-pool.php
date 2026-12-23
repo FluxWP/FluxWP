@@ -6,12 +6,17 @@
  * bir numarada tek kişi vardır. Kayıtlı numara yeni bir adla gelirse havuzdaki ad kullanılır; personel isterse adı
  * söyleyerek günceller (`staff_person` rename). Havuza ekleme ve ad değişikliği kişinin Flux CRM zaman tüneline yazılır.
  *
+ * @flx-lazy
  * @package flx-chat
  */
 
 defined( 'ABSPATH' ) || exit;
 
-function flxc_pool_on() {
+require_once __DIR__ . '/rest.php';
+require_once __DIR__ . '/staff-query.php';
+require_once __DIR__ . '/staff.php';
+
+function flxc_pool_on__lazy() {
 	return function_exists( 'flx_person_ensure' ) && function_exists( 'flx_person_link' ) && function_exists( 'flx_people_ready' ) && flx_people_ready();
 }
 
@@ -143,7 +148,7 @@ function flxc_pool_same_name( $a, $b ) {
  *
  * @return array{0: array, 1: string[]}
  */
-function flxc_pool_resolve( array $a, array $id ) {
+function flxc_pool_resolve__lazy( array $a, array $id ) {
 	$notes = array();
 	if ( ! flxc_pool_on() ) {
 		return array( $a, $notes );
@@ -202,7 +207,7 @@ function flxc_pool_resolve( array $a, array $id ) {
 }
 
 /** Kayıt açılınca cari ve referanslar personelin havuzuna. */
-function flxc_pool_after_create( array $id, array $a, $did ) {
+function flxc_pool_after_create__lazy( array $id, array $a, $did ) {
 	if ( ! flxc_pool_on() ) {
 		return;
 	}
@@ -217,7 +222,7 @@ function flxc_pool_after_create( array $id, array $a, $did ) {
 }
 
 /** staff_person aracı: havuzda ara, adı güncelle. */
-function flxc_pool_tool( array $id, array $a, $chat, array &$state, array &$ctx, $sandbox, $save ) {
+function flxc_pool_tool__lazy( array $id, array $a, $chat, array &$state, array &$ctx, $sandbox, $save ) {
 	if ( ! flxc_pool_on() ) {
 		return array( 'ok' => false, 'error' => 'Kişi tablosu yok.' );
 	}

@@ -30,11 +30,11 @@ function flxapp_defaults() {
 
 /* Gizli değerler (Expo erişim belirteci, push belirteçleri) sodium ile şifreli. Panelde yalnız "kayıtlı" görünür. */
 
-function flxapp_encrypt( $plain ) {
+function flxapp_encrypt__lazy( $plain ) {
 	return flx_secret_seal( (string) $plain, 'flx-app' );
 }
 
-function flxapp_decrypt( $v ) {
+function flxapp_decrypt__lazy( $v ) {
 	if ( ! function_exists( 'flx_secret_open' ) && function_exists( 'flx_brand_boot' ) ) {
 		flx_brand_boot(); // Read before after_setup_theme (e.g. mail sent while plugins load): load the shared core now.
 	}
@@ -51,7 +51,7 @@ function flxapp_decrypt( $v ) {
 	return flx_secret_open( $v, 'flx-app', array( 's:' => wp_salt( 'auth' ) . '|flxapp' ) );
 }
 
-function flxapp_secret_put( $name, $value ) {
+function flxapp_secret_put__lazy( $name, $value ) {
 	$all = (array) get_option( 'flxapp_secrets', array() );
 	if ( '' === (string) $value ) {
 		unset( $all[ $name ] );
@@ -61,7 +61,7 @@ function flxapp_secret_put( $name, $value ) {
 	update_option( 'flxapp_secrets', $all, false );
 }
 
-function flxapp_secret_get( $name ) {
+function flxapp_secret_get__lazy( $name ) {
 	return flxapp_decrypt( ( (array) get_option( 'flxapp_secrets', array() ) )[ $name ] ?? '' );
 }
 
@@ -69,47 +69,49 @@ function flxapp_secret_has( $name ) {
 	return isset( ( (array) get_option( 'flxapp_secrets', array() ) )[ $name ] );
 }
 /** @return array<string, mixed> */
-function flxapp_settings() {
+function flxapp_settings__lazy() {
 	return wp_parse_args( (array) get_option( 'flxapp_settings', array() ), flxapp_defaults() );
 }
 
 /** @return mixed */
-function flxapp_opt( $key ) {
+function flxapp_opt__lazy( $key ) {
 	$s = flxapp_settings();
 	return $s[ $key ] ?? null;
 }
 
 /** Rastgele, URL'de güvenli belirteç: önek + 43 karakter. */
-function flxapp_random( $prefix = '' ) {
+function flxapp_random__lazy( $prefix = '' ) {
 	return $prefix . rtrim( strtr( base64_encode( random_bytes( 32 ) ), '+/', '-_' ), '=' ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode
 }
 
-function flxapp_hash( $token ) {
+function flxapp_hash__lazy( $token ) {
 	return hash( 'sha256', (string) $token );
 }
 
-function flxapp_ip() {
+function flxapp_ip__lazy() {
 	$ip = sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ?? '' ) );
 	return filter_var( $ip, FILTER_VALIDATE_IP ) ? $ip : '';
 }
 
 /** Sitenin kimliği (OAuth "issuer"): sonda eğik çizgi olmadan ana adres. */
 /** @return string */
-function flxapp_issuer() {
+function flxapp_issuer__lazy() {
 	return untrailingslashit( home_url() );
 }
 
 /**
  * Basit oran sınırı: pencerede en çok $max istek. Aşılırsa false.
  * $bind_ip true ise kova çağıranın IP'sine de bağlanır; false ise yalnız hedefe (hesap, telefon, e-posta).
+ *
+ * @flx-lazy
  */
-function flxapp_rate( $key, $max = 30, $window = 60, $bind_ip = true ) {
+function flxapp_rate__lazy( $key, $max = 30, $window = 60, $bind_ip = true ) {
 	$id = $bind_ip ? $key . '|' . flxapp_ip() : 'id|' . $key;
 	return flx_rate_limit( 'flxapp|' . $id, (int) $max, (int) $window );
 }
 
 /** Değişken veri dönen yanıtlar önbelleğe girmesin (LiteSpeed/CDN). */
-function flxapp_nocache_headers() {
+function flxapp_nocache_headers__lazy() {
 	if ( headers_sent() ) {
 		return;
 	}

@@ -46,34 +46,6 @@ class Flx_Blocks_Advanced_Form_Input_Block extends Flx_Blocks_Abstract_Block {
 	protected $has_style = false;
 
 	/**
-	 * On init startup register the block.
-	 */
-	public function on_init() {
-		register_block_type(
-			FLXBK_PATH . 'build/blocks/advanced-form/fields/' . $this->block_name . '/block.json',
-			[
-				'render_callback' => [ $this, 'render_css' ],
-			]
-		);
-	}
-
-	/**
-	 * Add Class name to list of blocks to render in header.
-	 *
-	 * @param array $block_class_array the blocks that are registered to be rendered.
-	 */
-	public function add_block_to_post_generate_css( $block_class_array ) {
-		if ( $this->should_register() ) {
-			if ( ! isset( $block_class_array[ $this->namespace . '/advanced-form-' . $this->block_name ] ) ) {
-				$has_input = in_array( $this->block_name, [ 'text', 'email', 'date', 'number', 'telephone', 'time', 'textarea', 'hidden' ], true );
-				$block_class_array[ $this->namespace . '/advanced-form-' . $this->block_name ] = 'Flx_Blocks_' . str_replace( ' ', '_', ucwords( str_replace( '-', ' ', $this->block_name ) ) ) . ( $has_input ? '_Input' : '' ) . '_Block';
-			}
-		}
-
-		return $block_class_array;
-	}
-
-	/**
 	 * Get default attributes for a block.
 	 *
 	 * @return array

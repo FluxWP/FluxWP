@@ -1,5 +1,10 @@
 # Değişiklikler
 
+## 3.0.0
+
+- Sürüm numarası 3.0.0 oldu: bütün FluxWP eklentileri artık aynı numaradan devam ediyor. Ayarlar ve veriler aynen kalır.
+- Eklentinin dosyaları her istekte değil, yalnız gerektiğinde yüklenir; panel ve site daha az bellek kullanır.
+
 ## 0.4.0
 
 - Aktarımlar, geçmiş ve kalanlar panelin yeni ortak görünümünde. Süren aktarımın aşaması, ilerlemesi ve son kayıtları tek kartta; sayfa yenilenince kaldığı yerden görünür, bağlantı kesilirse "Devam et" ile sürer.

@@ -2,6 +2,8 @@
 /**
  * Ayarlar, gizli değerler ve yetkiler.
  *
+ * @flx-lazy rest_post_dispatch, flxu_package_icons
+ * @flx-lazy-order 1
  * @package FLX_AI
  */
 
@@ -69,7 +71,7 @@ function flxai_defaults() {
 }
 
 /** Tüm ayarlar (gizli alanlar şifreli haliyle). */
-function flxai_settings() {
+function flxai_settings__lazy() {
 	if ( empty( $GLOBALS['flxai_settings_cache'] ) ) {
 		$s                              = get_option( 'flxai_settings', array() );
 		$GLOBALS['flxai_settings_cache'] = array_merge( flxai_defaults(), is_array( $s ) ? $s : array() );
@@ -78,7 +80,7 @@ function flxai_settings() {
 }
 
 /** Tek ayar. Gizli alanlar çözülmüş döner. */
-function flxai_setting( $key, $default = null ) {
+function flxai_setting__lazy( $key, $default = null ) {
 	$s = flxai_settings();
 	if ( 0 === strpos( $key, 'key_' ) ) {
 		$const = 'FLXAI_' . strtoupper( $key );
@@ -91,7 +93,7 @@ function flxai_setting( $key, $default = null ) {
 }
 
 /** Ayarları kaydeder (yalnız verilen alanlar). */
-function flxai_update_settings( array $changes ) {
+function flxai_update_settings__lazy( array $changes ) {
 	$s = get_option( 'flxai_settings', array() );
 	$s = is_array( $s ) ? $s : array();
 	foreach ( $changes as $k => $v ) {
@@ -113,7 +115,7 @@ function flxai_update_settings( array $changes ) {
  *                       Model: OpenRouter kimliği (google/gemini-2.5-flash) ya da Claude için claude:<id> / claude-… kimliği.
  * @return string[] Aktarılan alanlar.
  */
-function flxai_import_config( $source, array $conf ) {
+function flxai_import_config__lazy( $source, array $conf ) {
 	$source  = sanitize_key( (string) $source );
 	$changes = array();
 	foreach ( array( 'key_anthropic', 'key_openrouter', 'anthropic_workspace', 'model' ) as $k ) {
@@ -136,7 +138,7 @@ function flxai_import_config( $source, array $conf ) {
 }
 
 /** Kaynağa özel modeli yazar (boş = varsayılana döner). Eklentinin kendi ayar ekranındaki model seçimi için. */
-function flxai_set_source_model( $source, $model ) {
+function flxai_set_source_model__lazy( $source, $model ) {
 	$source = sanitize_key( (string) $source );
 	$all    = (array) flxai_setting( 'source_models', array() );
 	$model  = sanitize_text_field( (string) $model );
@@ -149,7 +151,7 @@ function flxai_set_source_model( $source, $model ) {
 }
 
 /** Gizli değeri mühürler. */
-function flxai_encrypt( $plain ) {
+function flxai_encrypt__lazy( $plain ) {
 	return flx_secret_seal( (string) $plain, 'flx-ai' );
 }
 
@@ -178,12 +180,12 @@ function flxai_mask( $secret ) {
 }
 
 /** Yönetim yetkisi (ayarlar, raporlar, faturalandırma). */
-function flxai_can_manage() {
+function flxai_can_manage__lazy() {
 	return current_user_can( 'manage_options' );
 }
 
 /** Kullanıcı ortak sohbeti kullanabilir mi? (rol ayarı + flxai_chat yetkisi) */
-function flxai_can_chat( $user_id = 0 ) {
+function flxai_can_chat__lazy( $user_id = 0 ) {
 	$user = $user_id ? get_userdata( $user_id ) : wp_get_current_user();
 	if ( ! $user || ! $user->exists() ) {
 		return false;
@@ -197,12 +199,12 @@ function flxai_can_chat( $user_id = 0 ) {
 }
 
 /** Kullanıcı dili TR mi? */
-function flxai_is_tr() {
+function flxai_is_tr__lazy() {
 	return 0 === strpos( determine_locale(), 'tr' );
 }
 
 /** USD biçimi: $0.0123 */
-function flxai_usd( $v, $dec = 4 ) {
+function flxai_usd__lazy( $v, $dec = 4 ) {
 	$v = (float) $v;
 	if ( $v >= 100 ) {
 		$dec = 2;
@@ -235,7 +237,7 @@ function flxai_purpose_label( $p ) {
 }
 
 /** Bilinen kaynaklar (eklentiler). Diğer paketler flxai_sources ile kendini tanıtır. */
-function flxai_sources() {
+function flxai_sources__lazy() {
 	$list = array(
 		'flx-ai'            => __( 'Flux AI chat', 'flx-ai' ),
 		'flx-chat' => 'Flux Chat',
@@ -249,7 +251,7 @@ function flxai_sources() {
 	return (array) apply_filters( 'flxai_sources', $list );
 }
 
-function flxai_source_label( $id ) {
+function flxai_source_label__lazy( $id ) {
 	$l = flxai_sources();
 	if ( '' === (string) $id ) {
 		return '';

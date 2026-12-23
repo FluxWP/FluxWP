@@ -995,5 +995,3 @@ class Flx_Blocks_Infobox_Block extends Flx_Blocks_Abstract_Block implements Supp
 		];
 	}
 }
-
-Flx_Blocks_Infobox_Block::get_instance();

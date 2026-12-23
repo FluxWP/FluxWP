@@ -12,6 +12,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/api.php';
+
 if ( ! function_exists( 'flxwb_render_form' ) ) {
 	/** @deprecated 2.0.0 Use the block flx-wc-bagis/secenekler or [flx_bagis_secenekleri]. */
 	function flxwb_render_form( $args = array() ) {

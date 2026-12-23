@@ -8,6 +8,8 @@
  * - Araç sonucu '_view' => array( array( path|att|url, label ) ) taşırsa görsel sonraki model çağrısına eklenir
  *   (sohbet: flxai_agent_history; MCP: image içerik bloğu). Kayıtlı mesajda yalnız referans durur.
  *
+ * @flx-lazy flxai_tools
+ * @flx-lazy-order 26
  * @package FLX_AI
  */
 
@@ -25,7 +27,7 @@ function flxai_img_exts() {
 }
 
 /** Baytların görsel türü ('' görsel değil). */
-function flxai_img_mime( $bytes, $hint = '' ) {
+function flxai_img_mime__lazy( $bytes, $hint = '' ) {
 	$sz = @getimagesizefromstring( (string) $bytes ); // phpcs:ignore
 	if ( $sz && ! empty( $sz['mime'] ) && isset( flxai_img_exts()[ $sz['mime'] ] ) ) {
 		return (string) $sz['mime'];
@@ -38,7 +40,7 @@ function flxai_img_mime( $bytes, $hint = '' ) {
 }
 
 /** Sohbetin çalışma alanı kuralları (sohbet yoksa ya da çalışma alanı kapalıysa null). */
-function flxai_img_policy( array $ctx ) {
+function flxai_img_policy__lazy( array $ctx ) {
 	if ( empty( $ctx['chat_id'] ) || ! function_exists( 'flxai_ws_policy' ) || ! function_exists( 'flxai_chat_get' ) ) {
 		return null;
 	}
@@ -65,7 +67,7 @@ function flxai_img_rel( $path, array $p ) {
  * @param array $ctx   Araç bağlamı.
  * @return array|WP_Error array( bytes, mime, label, ref ) — ref: _view için kalıcı referans.
  */
-function flxai_img_source( $src, array $ctx ) {
+function flxai_img_source__lazy( $src, array $ctx ) {
 	if ( ! is_array( $src ) ) {
 		$src = is_int( $src ) || ctype_digit( (string) $src ) ? array( 'attachment_id' => (int) $src ) : ( preg_match( '#^(https?:|data:)#i', (string) $src ) ? array( 'url' => (string) $src ) : array( 'path' => (string) $src ) );
 	}
@@ -138,7 +140,7 @@ function flxai_img_name( $name, $mime, $fallback = 'gorsel' ) {
  * @param bool   $unique Aynı ad varsa -2, -3 … ekle.
  * @return string|WP_Error Göreli yol.
  */
-function flxai_img_put( array $p, $target, $bytes, $mime, $unique = true ) {
+function flxai_img_put__lazy( array $p, $target, $bytes, $mime, $unique = true ) {
 	$target = trim( str_replace( '\\', '/', (string) $target ) );
 	$folder = '' === $target || '/' === substr( $target, -1 );
 	$dir    = $folder ? rtrim( $target, '/' ) : dirname( $target );
@@ -181,7 +183,7 @@ function flxai_img_view_ref( $ref, $label = '' ) {
 }
 
 /** Araç sonucundaki _view listesini temizler (en çok 4). */
-function flxai_img_view_list( $v ) {
+function flxai_img_view_list__lazy( $v ) {
 	$out = array();
 	foreach ( is_array( $v ) ? $v : array() as $r ) {
 		$r = flxai_img_view_ref( $r );
@@ -252,7 +254,7 @@ function flxai_img_view_data( array $v, $max = 1280 ) {
  * @param bool  $vision Model görsel görebiliyor mu?
  * @param int   $keep   Görseli gönderilecek son araç sonucu sayısı.
  */
-function flxai_img_history( array $msgs, $vision = true, $keep = 2 ) {
+function flxai_img_history__lazy( array $msgs, $vision = true, $keep = 2 ) {
 	$idx = array();
 	foreach ( $msgs as $i => $m ) {
 		if ( 'tool' === ( $m['role'] ?? '' ) && ! empty( $m['_view'] ) ) {
@@ -313,7 +315,7 @@ function flxai_img_history( array $msgs, $vision = true, $keep = 2 ) {
 }
 
 /** MCP sonucu için görsel içerik blokları. */
-function flxai_img_mcp_blocks( $view ) {
+function flxai_img_mcp_blocks__lazy( $view ) {
 	$out = array();
 	foreach ( flxai_img_view_list( $view ) as $v ) {
 		$d = flxai_img_view_data( $v, 1568 );
@@ -487,7 +489,7 @@ function flxai_img_encode( $im, $format, $quality = 88 ) {
 /* ---------- Araçlar ---------- */
 
 /** Görsel kaynağı şeması (path | attachment_id | url). */
-function flxai_img_src_schema( $extra = array() ) {
+function flxai_img_src_schema__lazy( $extra = array() ) {
 	return array(
 		'type'       => 'object',
 		'properties' => array_merge(

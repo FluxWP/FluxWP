@@ -3,6 +3,8 @@
  * Başlangıç ekranı (Bakım/Dashboard) widget'ları: Canlı, Ziyaretçiler (14 gün), Trafik kaynakları, Bağış hunisi.
  * Sunucuda çizilir; assets/dashboard.js sekme açıkken Canlı'yı 5 sn'de, diğerlerini 30 sn'de bir /flxan/v1/dashboard ile yeniler.
  *
+ * @flx-lazy wp_dashboard_setup, admin_enqueue_scripts, rest_api_init
+ * @flx-lazy-order 12
  * @package flx-analytics
  */
 

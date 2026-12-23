@@ -1050,5 +1050,8 @@ return array(
   'Communication' => 'Comunicação',
   'Integrations' => 'Integração',
   'AI' => 'AI',
+  'Full: %1$s MB of %2$s MB is in use.' => 'Cheio: %1$s MB de %2$s MB em uso.',
+  'Not working well: only %s%% of the PHP files are found ready in memory; it should be above 90%%.' => 'Não funciona bem: só %s%% dos arquivos PHP estão prontos na memória; deveria ser mais de 90%%.',
+  'OPcache keeps the PHP files of your site ready to run in memory. When there is no room, the server prepares them again on every visit, and the dashboard and all pages get slow. Ask your hosting support to raise the opcache.memory_consumption setting to %d MB or more, and deactivate the plugins you do not use.' => 'O OPcache mantém na memória os arquivos PHP do seu site prontos para executar. Quando falta espaço, o servidor os prepara de novo a cada visita, e o painel e todas as páginas ficam lentos. Peça ao suporte da sua hospedagem para aumentar a configuração opcache.memory_consumption para %d MB ou mais e desative os plugins que você não usa.',
  ),
 );

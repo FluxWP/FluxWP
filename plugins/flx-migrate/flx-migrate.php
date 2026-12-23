@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Flux Migrate
  * Description:       Administrator-only data transfers: old package names to FluxWP names and, between FluxWP plugins, the history of one plugin into another. Every transfer is started by hand, takes a Flux Backup backup first and can be rolled back.
- * Version:           0.4.0
+ * Version:           3.0.0
  * Requires at least: 6.5
  * Requires PHP:      8.1
  * Requires Plugins:  flx-graphql
@@ -19,21 +19,12 @@ defined( 'ABSPATH' ) || exit;
 require_once __DIR__ . '/languages/locale-loader.php'; // Native locale fallback; no Flux Lang dependency.
 require_once __DIR__ . '/includes/flx-brand/loader.php'; // FluxWP signature (tools/brand).
 
-define( 'FLX_MIGRATE_VERSION', '0.4.0' );
+define( 'FLX_MIGRATE_VERSION', '3.0.0' );
 define( 'FLX_MIGRATE_FILE', __FILE__ );
 define( 'FLX_MIGRATE_DIR', __DIR__ );
 define( 'FLX_MIGRATE_URL', plugin_dir_url( __FILE__ ) );
 
-require_once __DIR__ . '/includes/class-mapper.php';
-require_once __DIR__ . '/includes/class-migrator.php';
-require_once __DIR__ . '/includes/class-secrets.php';
-require_once __DIR__ . '/includes/class-cleanup.php';
-require_once __DIR__ . '/includes/class-flxm-store.php';
-require_once __DIR__ . '/includes/class-flxm-job.php';
-require_once __DIR__ . '/includes/jobs/class-flxm-job-legacy.php';
-require_once __DIR__ . '/includes/jobs/class-flxm-job-payment.php';
-require_once __DIR__ . '/includes/class-flxm-runner.php';
-require_once __DIR__ . '/includes/services/class-flxm-service.php';
+require_once __DIR__ . '/includes/flx-autoload.php'; // Classes and lazy files load when they are first used (tools/lazy).
 
 add_action(
 	'init',
@@ -112,8 +103,10 @@ add_filter(
 );
 
 if ( is_admin() ) {
-	require_once __DIR__ . '/includes/admin.php';
-	FLXM_Admin::init();
+	add_action( 'admin_menu', array( 'FLXM_Admin', 'menu' ) );
+	add_action( 'admin_menu', array( 'FLXM_Admin', 'register_screen' ), 20 );
+	add_action( 'admin_enqueue_scripts', array( 'FLXM_Admin', 'assets' ) );
+	add_filter( 'plugin_action_links_' . plugin_basename( FLX_MIGRATE_FILE ), array( 'FLXM_Admin', 'action_links' ) );
 }
 
 /* ------------------------------------------------------------------ */

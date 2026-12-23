@@ -10,10 +10,14 @@
  * - Kişi bilgisinde "Tanıtım mesajları kapalı" görünür, asistan bunu bilir.
  * Flux Mail kurulu değilse (flxi_optout_match yok) hiçbiri çalışmaz, her şey eskisi gibi.
  *
+ * @flx-lazy flxc_auto_reply_text, flxc_message_received, flxc_bot_pause_sources, flxc_bot_auto_sources, flxc_contact_sections
+ * @flx-lazy-order 40
  * @package FLX_Cagri
  */
 
 defined( 'ABSPATH' ) || exit;
+
+require_once __DIR__ . '/store.php';
 
 /** Flux Mail IPTAL desteği var mı? */
 function flxc_optout_on() {
@@ -33,7 +37,7 @@ function flxc_optout_command( $text ) {
 }
 
 /** Bu sohbetteki kişi WhatsApp tanıtım mesajlarından çıkmış mı? (grup: hayır) */
-function flxc_optout_chat( $chat ) {
+function flxc_optout_chat__lazy( $chat ) {
 	if ( ! flxc_optout_on() || ! is_array( $chat ) || '' === (string) ( $chat['phone'] ?? '' ) || flxc_is_group_jid( (string) ( $chat['jid'] ?? '' ) ) ) {
 		return false;
 	}
@@ -44,7 +48,7 @@ function flxc_optout_chat( $chat ) {
  * $after_id'den sonra gelen mesajların hepsi IPTAL / BAŞLA komutu mu? (Asistan bu turda cevap yazmaz.)
  * Komutun yanında başka bir soru da yazıldıysa false: asistan soruya cevap verir.
  */
-function flxc_optout_only_commands( $chat_id, $after_id ) {
+function flxc_optout_only_commands__lazy( $chat_id, $after_id ) {
 	if ( ! flxc_optout_on() ) {
 		return false;
 	}
@@ -100,7 +104,7 @@ add_action(
 );
 
 /** Telefondan görünen bu giden mesaj aslında Flux Mail'in IPTAL / BAŞLA onayı mı? */
-function flxc_optout_is_confirmation( $message_id, $chat ) {
+function flxc_optout_is_confirmation__lazy( $message_id, $chat ) {
 	if ( ! flxc_optout_on() || ! function_exists( 'flxi_optout_reply_text' ) || ! is_array( $chat ) || empty( $chat['id'] ) ) {
 		return false;
 	}

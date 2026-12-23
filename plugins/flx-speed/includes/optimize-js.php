@@ -5,6 +5,7 @@
  * Doğrulama: ayraç/köşeli ayraç/parantez sayıları değişmişse ya da kazanç yoksa null döner ve
  * çağıran asıl dosyayı kullanır. WordPress'e bağlı değil.
  *
+ * @flx-lazy
  * @package flx-speed
  */
 
@@ -14,7 +15,7 @@ defined( 'ABSPATH' ) || exit;
  * @param string $js JavaScript.
  * @return string|null Sıkıştırılmış kod; güvenli değilse null.
  */
-function flxp_js_minify( $js ) {
+function flxp_js_minify__lazy( $js ) {
 	$n    = strlen( $js );
 	$out  = '';
 	$prev = ''; // Son anlamlı (boşluk olmayan) karakter.

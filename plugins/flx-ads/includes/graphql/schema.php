@@ -12,6 +12,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/helpers.php';
+
 require_once __DIR__ . '/types.php';
 require_once __DIR__ . '/types-meta.php';
 require_once __DIR__ . '/types-creative.php';

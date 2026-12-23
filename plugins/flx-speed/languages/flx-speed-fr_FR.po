@@ -1638,3 +1638,12 @@ msgstr "Intégrations"
 
 msgid "AI"
 msgstr "AI"
+
+msgid "Full: %1$s MB of %2$s MB is in use."
+msgstr "Plein : %1$s Mo utilisés sur %2$s Mo."
+
+msgid "Not working well: only %s%% of the PHP files are found ready in memory; it should be above 90%%."
+msgstr "Fonctionne mal : seuls %s%% des fichiers PHP sont prêts en mémoire ; ce taux devrait dépasser 90%%."
+
+msgid "OPcache keeps the PHP files of your site ready to run in memory. When there is no room, the server prepares them again on every visit, and the dashboard and all pages get slow. Ask your hosting support to raise the opcache.memory_consumption setting to %d MB or more, and deactivate the plugins you do not use."
+msgstr "OPcache garde en mémoire les fichiers PHP de votre site, prêts à être exécutés. Quand il n’y a plus de place, le serveur les prépare de nouveau à chaque visite, et le tableau de bord ainsi que toutes les pages ralentissent. Demandez au support de votre hébergeur de porter le réglage opcache.memory_consumption à %d Mo ou plus, et désactivez les extensions que vous n’utilisez pas."

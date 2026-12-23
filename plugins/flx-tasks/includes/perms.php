@@ -11,40 +11,13 @@
  *   Proje erişimi "everyone": tüm kullanıcılar projenin varsayılan rolüyle girer; "members": yalnız üyeler.
  *   Liste erişimi "inherit": projeden gelir (liste üyeliği rolü yükseltebilir); "members": yalnız liste üyeleri
  *   (proje yöneticileri ve sahibi de görür).
+ *
+ * @flx-lazy
  */
 
 defined( 'ABSPATH' ) || exit;
 
-add_filter(
-	'user_has_cap',
-	function ( $all, $caps, $args, $user ) {
-		if ( ! array_intersect( array( 'flxg_use', 'flxg_create', 'flxg_manage', 'flxg_ai' ), (array) $caps ) ) {
-			return $all;
-		}
-		$roles = $user instanceof WP_User ? (array) $user->roles : array();
-		if ( ! empty( $all['manage_options'] ) ) {
-			$all['flxg_use']    = true;
-			$all['flxg_create'] = true;
-			$all['flxg_manage'] = true;
-			$all['flxg_ai']     = true;
-			return $all;
-		}
-		if ( array_intersect( $roles, (array) flxg_setting( 'roles_use' ) ) ) {
-			$all['flxg_use'] = true;
-		}
-		if ( ! empty( $all['flxg_use'] ) && array_intersect( $roles, (array) flxg_setting( 'roles_create' ) ) ) {
-			$all['flxg_create'] = true;
-		}
-		if ( ! empty( $all['flxg_use'] ) && array_intersect( $roles, (array) flxg_setting( 'ai_roles' ) ) ) {
-			$all['flxg_ai'] = true;
-		}
-		return $all;
-	},
-	10,
-	4
-);
-
-function flxg_role_rank( $role ) {
+function flxg_role_rank__lazy( $role ) {
 	$r = array(
 		'view'    => 1,
 		'comment' => 2,
@@ -54,7 +27,7 @@ function flxg_role_rank( $role ) {
 	return $r[ $role ] ?? 0;
 }
 
-function flxg_roles() {
+function flxg_roles__lazy() {
 	return array(
 		'view'    => __( 'Can view', 'flx-tasks' ),
 		'comment' => __( 'Can comment', 'flx-tasks' ),
@@ -88,7 +61,7 @@ function flxg_flush_memberships() {
 	flxg_memberships( get_current_user_id(), true );
 }
 
-function flxg_space_role( $space, $uid = null ) {
+function flxg_space_role__lazy( $space, $uid = null ) {
 	$uid = null === $uid ? get_current_user_id() : (int) $uid;
 	if ( ! $uid || ! user_can( $uid, 'flxg_use' ) ) {
 		return '';
@@ -110,7 +83,7 @@ function flxg_space_role( $space, $uid = null ) {
 	return $role;
 }
 
-function flxg_list_role( $list, $uid = null ) {
+function flxg_list_role__lazy( $list, $uid = null ) {
 	$uid = null === $uid ? get_current_user_id() : (int) $uid;
 	if ( ! $uid || ! user_can( $uid, 'flxg_use' ) ) {
 		return '';
@@ -136,16 +109,16 @@ function flxg_list_role( $list, $uid = null ) {
 	return flxg_max_role( $explicit, $space );
 }
 
-function flxg_can_list( $list, $need = 'view', $uid = null ) {
+function flxg_can_list__lazy( $list, $need = 'view', $uid = null ) {
 	return flxg_role_rank( flxg_list_role( $list, $uid ) ) >= flxg_role_rank( $need );
 }
 
-function flxg_can_space( $space, $need = 'view', $uid = null ) {
+function flxg_can_space__lazy( $space, $need = 'view', $uid = null ) {
 	return flxg_role_rank( flxg_space_role( $space, $uid ) ) >= flxg_role_rank( $need );
 }
 
 /** Görev üzerinde yetki (görevin listesine göre). */
-function flxg_can_task( $task, $need = 'view', $uid = null ) {
+function flxg_can_task__lazy( $task, $need = 'view', $uid = null ) {
 	if ( is_numeric( $task ) ) {
 		$task = flxg_get_task_row( (int) $task );
 	}
@@ -156,7 +129,7 @@ function flxg_can_task( $task, $need = 'view', $uid = null ) {
 }
 
 /** Kullanıcının görebildiği liste kimlikleri (isteğe bağlı bir projeyle sınırlı). */
-function flxg_visible_list_ids( $space_id = 0, $uid = null, $need = 'view' ) {
+function flxg_visible_list_ids__lazy( $space_id = 0, $uid = null, $need = 'view' ) {
 	$out = array();
 	foreach ( flxg_all_lists() as $l ) {
 		if ( $space_id && (int) $l['space_id'] !== (int) $space_id ) {
@@ -170,7 +143,7 @@ function flxg_visible_list_ids( $space_id = 0, $uid = null, $need = 'view' ) {
 }
 
 /** Proje / liste üyeleri listesi (ayar ekranı için). */
-function flxg_get_members( $type, $id ) {
+function flxg_get_members__lazy( $type, $id ) {
 	global $wpdb;
 	$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT user_id, role FROM ' . flxg_table( 'members' ) . ' WHERE object_type = %s AND object_id = %d', $type, $id ), ARRAY_A ); // phpcs:ignore
 	$out  = array();
@@ -183,7 +156,7 @@ function flxg_get_members( $type, $id ) {
 /**
  * Üyeleri değiştirir. $members = [ [user, role], ... ].
  */
-function flxg_set_members( $type, $id, array $members ) {
+function flxg_set_members__lazy( $type, $id, array $members ) {
 	global $wpdb;
 	$t = flxg_table( 'members' );
 	$wpdb->delete( $t, array( 'object_type' => $type, 'object_id' => (int) $id ) );

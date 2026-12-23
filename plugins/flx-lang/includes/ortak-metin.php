@@ -7,12 +7,11 @@
  * Sözlükte önce sitenin kendi karşılığı (seçenek `flxl_words`: dil => [ metin => karşılığı ]), yoksa `flxl_word`
  * filtresiyle gelen (ör. ön ayar eklentisinin kataloğu) kullanılır. Kendi kaydı olan çeviriler (ayrı sayfa) değişmez.
  *
+ * @flx-lazy flx_readable_content, flxseo_faq_items
  * @package flx-lang
  */
 
 defined( 'ABSPATH' ) || exit;
-
-const FLXL_WORD_BLOCKS = array( 'flx/section', 'core/navigation-link', 'core/navigation-submenu' );
 
 /** Metnin sözlükteki anahtarı: baştaki, sondaki ve art arda boşluklar ile HTML kodlaması fark etmez. */
 function flxl_word_key( $text ) {
@@ -31,7 +30,7 @@ function flxl_words( $code ) {
 }
 
 /** Metnin verilen dildeki karşılığı; yoksa ''. */
-function flxl_word( $text, $code = '' ) {
+function flxl_word__lazy( $text, $code = '' ) {
 	$code = '' === (string) $code ? flxl_current_language() : (string) $code;
 	$key  = flxl_word_key( $text );
 	if ( '' === $key || $code === flxl_default_language() ) {
@@ -73,7 +72,7 @@ function flxl_save_words( $code, array $words ) {
 }
 
 /** Blok işaretlemesindeki bölüm metinlerini istek dilindeki karşılıklarıyla değiştirir. */
-function flxl_translate_words( $content, $code = '' ) {
+function flxl_translate_words__lazy( $content, $code = '' ) {
 	if ( ! is_string( $content ) || false === strpos( $content, 'wp:flx/section' ) ) {
 		return $content;
 	}
@@ -87,37 +86,8 @@ function flxl_translate_words( $content, $code = '' ) {
 	return $found ? apply_filters( 'flx_content_set_strings', $content, $found ) : $content;
 }
 
-/** Bu istek çevrilmiş metin göstermeli mi (ön yüz, varsayılan dışında bir dil). */
-function flxl_words_wanted() {
-	return ! flxl_is_backend() && flxl_current_language() !== flxl_default_language();
-}
-
-add_filter(
-	'render_block_data',
-	static function ( $block ) {
-		$name = $block['blockName'] ?? '';
-		if ( ! in_array( $name, FLXL_WORD_BLOCKS, true ) || empty( $block['attrs'] ) || ! flxl_words_wanted() ) {
-			return $block;
-		}
-		if ( 'flx/section' !== $name ) {
-			$word = flxl_word( $block['attrs']['label'] ?? '' );
-			if ( '' !== $word ) {
-				$block['attrs']['label'] = $word;
-			}
-			return $block;
-		}
-		$was = get_comment_delimited_block_content( $name, $block['attrs'], '' );
-		$now = flxl_translate_words( $was );
-		if ( $now !== $was ) {
-			$block['attrs'] = parse_blocks( $now )[0]['attrs'];
-		}
-		return $block;
-	},
-	5 // Temanın kendi kataloğundan önce.
-);
-
 /** Menünün üst sırası render_block_data'dan geçmez: adlar menü çizilmeden değişir. */
-function flxl_translate_menu( $links ) {
+function flxl_translate_menu__lazy( $links ) {
 	foreach ( $links as $link ) {
 		if ( ! $link instanceof WP_Block ) {
 			continue;
@@ -130,16 +100,6 @@ function flxl_translate_menu( $links ) {
 		flxl_translate_menu( $link->inner_blocks );
 	}
 }
-add_filter(
-	'block_core_navigation_render_inner_blocks',
-	static function ( $links ) {
-		if ( flxl_words_wanted() ) {
-			flxl_translate_menu( $links );
-		}
-		return $links;
-	},
-	5
-);
 
 /** Sayfanın düz metni (Flux SEO açıklaması, sohbet botu) ve soru-cevap verisi de aynı dilde. */
 add_filter(

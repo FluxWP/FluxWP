@@ -7,6 +7,9 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/render.php';
+require_once dirname( __DIR__ ) . '/system-checks.php';
+
 /**
  * System checks.
  *

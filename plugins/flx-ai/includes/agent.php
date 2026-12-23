@@ -4,6 +4,7 @@
  * her /step isteği en fazla ~45 sn çalışır (bir model çağrısı + okuma araçları), istemci "continue" gelince
  * bir sonraki adımı ister. Değişiklik yapan araçlar "approval" durumunda bekler; kullanıcı onaylayınca çalışır.
  *
+ * @flx-lazy
  * @package FLX_AI
  */
 
@@ -11,7 +12,7 @@ defined( 'ABSPATH' ) || exit;
 
 const FLXAI_STEP_BUDGET = 45; // saniye
 
-function flxai_new_id() {
+function flxai_new_id__lazy() {
 	return substr( md5( uniqid( '', true ) ), 0, 10 );
 }
 
@@ -101,7 +102,7 @@ function flxai_agent_history( array $messages, $user_id = 0, $vision = true ) {
 }
 
 /** Kullanıcı mesajı ekler ve ilk adımı çalıştırır. */
-function flxai_agent_send( array $chat, $text, $page = array(), $files = array() ) {
+function flxai_agent_send__lazy( array $chat, $text, $page = array(), $files = array() ) {
 	$text = trim( (string) $text );
 	if ( '' === $text && ! $files ) {
 		return new WP_Error( 'flxai_empty', __( 'Message is empty.', 'flx-ai' ), array( 'status' => 400 ) );
@@ -134,7 +135,7 @@ function flxai_agent_send( array $chat, $text, $page = array(), $files = array()
 }
 
 /** Bekleyen/sıradaki araç çağrılarına "yapılmadı" sonucu yazar (tur bütünlüğü için). */
-function flxai_agent_cancel_pending( array &$chat, $why ) {
+function flxai_agent_cancel_pending__lazy( array &$chat, $why ) {
 	$ids = array_merge( (array) $chat['state']['pending'], (array) $chat['state']['queue'] );
 	foreach ( flxai_chat_tool_calls( $chat, $ids ) as $c ) {
 		$chat['messages'][] = array(
@@ -152,7 +153,7 @@ function flxai_agent_cancel_pending( array &$chat, $why ) {
 }
 
 /** Kilit: aynı sohbette iki adım aynı anda çalışmaz. */
-function flxai_agent_lock( $id ) {
+function flxai_agent_lock__lazy( $id ) {
 	$k = 'flxai_lock_' . (int) $id;
 	if ( get_transient( $k ) ) {
 		return false;
@@ -161,7 +162,7 @@ function flxai_agent_lock( $id ) {
 	return true;
 }
 
-function flxai_agent_unlock( $id ) {
+function flxai_agent_unlock__lazy( $id ) {
 	delete_transient( 'flxai_lock_' . (int) $id );
 }
 
@@ -196,7 +197,7 @@ function flxai_agent_tool_result( array &$chat, array $call, array $res ) {
  *
  * @return array array( state: continue|approval|done|error|busy, chat: array )
  */
-function flxai_agent_step( array $chat, $emit = null ) {
+function flxai_agent_step__lazy( array $chat, $emit = null ) {
 	if ( ! flxai_agent_lock( $chat['id'] ) ) {
 		return array( 'state' => 'busy', 'chat' => $chat );
 	}
@@ -396,7 +397,7 @@ function flxai_agent_step( array $chat, $emit = null ) {
 }
 
 /** Onay kararlarını uygular: onaylananlar çalışır, reddedilenlere "reddedildi" sonucu yazılır. */
-function flxai_agent_decide( array $chat, array $decisions ) {
+function flxai_agent_decide__lazy( array $chat, array $decisions ) {
 	if ( ! $chat['state']['pending'] ) {
 		return array( 'state' => 'running' === $chat['status'] ? 'continue' : 'done', 'chat' => $chat );
 	}
@@ -422,7 +423,7 @@ function flxai_agent_decide( array $chat, array $decisions ) {
 }
 
 /** Tek bir bekleyen araç çağrısını çalıştırır ya da "reddedildi" sonucu yazar. */
-function flxai_agent_decide_call( array &$chat, array $c, $approve ) {
+function flxai_agent_decide_call__lazy( array &$chat, array $c, $approve ) {
 	if ( $approve ) {
 		$ctx = array( 'user_id' => (int) $chat['user_id'], 'chat_id' => (int) $chat['id'], 'turn' => (string) ( $chat['state']['turn']['started'] ?? '' ), 'source' => 'flx-ai', 'purpose' => 'chat' );
 		flxai_agent_tool_result( $chat, $c, flxai_run_tool( (string) $c['function']['name'], json_decode( (string) $c['function']['arguments'], true ), $ctx ) );

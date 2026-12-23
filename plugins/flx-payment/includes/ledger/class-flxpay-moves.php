@@ -11,6 +11,7 @@
  * ikinci kez yazılamaz. Başka eklentiler hareketi uniq anahtarıyla yazar (wc_order:123): aynı anahtar ikinci kez
  * yeni kayıt açmaz, var olanı günceller. Bakiye = açılış + onaylı giriş − onaylı çıkış; kur çevirisi yoktur.
  *
+ * @flx-lazy
  * @package FLX_POS
  */
 
@@ -20,10 +21,6 @@ final class FLXPAY_Moves {
 
 	const KINDS    = array( 'in', 'out', 'transfer' );
 	const STATUSES = array( 'pending', 'confirmed', 'void' );
-
-	public static function init() {
-		add_filter( 'flxpay_account_used', array( __CLASS__, 'account_used' ), 10, 2 );
-	}
 
 	public static function table() {
 		return $GLOBALS['wpdb']->prefix . 'flx_moves';
@@ -435,12 +432,12 @@ final class FLXPAY_Moves {
  *                 status, bank_ref, category, party, party_iban, link_type, link_id, note, uniq.
  * @return int|WP_Error Hareket id.
  */
-function flxpay_record_move( array $m ) {
+function flxpay_record_move__lazy( array $m ) {
 	return FLXPAY_Moves::save( $m );
 }
 
 /** uniq anahtarlı hareketi iptal eder; yoksa bir şey yapmaz. */
-function flxpay_void_move( $uniq ) {
+function flxpay_void_move__lazy( $uniq ) {
 	$m = FLXPAY_Moves::by_uniq( (string) $uniq );
 	return $m ? FLXPAY_Moves::void( (int) $m['id'] ) : false;
 }

@@ -3,7 +3,7 @@
 [English](README.md) · **Türkçe**
 
 [![flx-files.zip indir](https://img.shields.io/badge/%C4%B0ndir-flx--files.zip-2ea44f?style=for-the-badge&logo=wordpress&logoColor=white)](https://updater.fluxwp.com/v1/download/flx-files/latest.zip)<br>
-[Tüm sürümler](https://github.com/FluxWP/FluxWP/releases?q=flx-files-v0&expanded=true)
+[Tüm sürümler](https://github.com/FluxWP/FluxWP/releases?q=flx-files-v3&expanded=true)
 
 WordPress yöneticileri için AI ve MCP destekli modern dosya yöneticisi.
 

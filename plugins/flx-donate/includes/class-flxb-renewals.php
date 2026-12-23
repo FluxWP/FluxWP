@@ -32,16 +32,6 @@ final class FLXB_Renewals {
 	const LAST_OPT   = 'flxb_renewals_last_run';
 	const BATCH      = 20;
 
-	public static function init() {
-		add_action( self::HOOK, array( __CLASS__, 'run' ) );
-		add_action( 'init', array( __CLASS__, 'schedule' ) );
-		add_action( 'rest_api_init', array( __CLASS__, 'routes' ) );
-		add_action( 'admin_notices', array( __CLASS__, 'admin_notice' ) );
-		add_action( 'admin_post_flxb_renewals_notice', array( __CLASS__, 'dismiss' ) );
-		add_action( 'admin_post_flxb_sub_cancel', array( __CLASS__, 'admin_cancel' ) );
-		add_filter( 'rest_pre_serve_request', array( __CLASS__, 'serve_html' ), 100, 3 ); // after core's CORS headers
-	}
-
 	public static function schedule() {
 		if ( ! wp_next_scheduled( self::HOOK ) ) {
 			update_option( 'flxb_cron_first_seen', time(), false );

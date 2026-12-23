@@ -5,6 +5,8 @@
  * FLXK_Presets_Service; a theme that hosts it as a tab of its own settings screen says so with
  * add_theme_support( 'flx-setup-panel' ), see flxk_panel_in_theme().
  *
+ * @flx-lazy admin_menu, admin_notices, admin_post_flxk_export
+ * @flx-lazy-order 21
  * @package FLX_Setup
  */
 
@@ -72,7 +74,7 @@ add_action(
 );
 
 /** The Presets page: the React screen, or why it cannot open. */
-function flxk_render_page() {
+function flxk_render_page__lazy() {
 	if ( flxk_flux_render( 'flxk-presets', 'flx-presets' ) ) {
 		return;
 	}

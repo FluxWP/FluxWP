@@ -2,9 +2,13 @@
 /**
  * Veri: üretimler (items), klasörler, kişiler, referanslar, şablonlar.
  * Görünürlük: herkes kendi kayıtlarını ve "paylaşılan" klasör/kişi/şablonları görür; flxst_manage hepsini.
+ *
+ * @flx-lazy
  */
 
 defined( 'ABSPATH' ) || exit;
+
+require_once __DIR__ . '/media.php';
 
 /**
  * @return string

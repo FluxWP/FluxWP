@@ -7,10 +7,16 @@
  * başlığıyla (opak köken, çerez/oturum yok, dışarıya istek yok; yalnız izinli CDN'lerden betik/stil) sunulur.
  * Tasarım ilkeleri nicobailon/visual-explainer (MIT) skill'inden uyarlandı.
  *
+ * @flx-lazy flxai_tools, rest_api_init
+ * @flx-lazy-order 34
  * @package FLX_AI
  */
 
 defined( 'ABSPATH' ) || exit;
+
+require_once __DIR__ . '/chats.php';
+require_once __DIR__ . '/helpers.php';
+require_once __DIR__ . '/workspace.php';
 
 /** Rapor sayfasında izin verilen CDN'ler (CSP). */
 function flxai_report_csp() {

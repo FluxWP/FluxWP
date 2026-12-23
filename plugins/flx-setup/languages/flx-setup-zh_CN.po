@@ -20,7 +20,7 @@ msgid "Unregistered block: %s"
 msgstr "未注册块:%s"
 
 msgid "The sign-in link expired. Start again with \"Sign in with FluxWP\"."
-msgstr "签名内链接过期。 重新开始“ 与 FluxWP 签入 FluxWP ” 。"
+msgstr "登录链接已过期。请重新点击“使用 FluxWP 登录”。"
 
 msgid "FluxWP did not return a key. Try again."
 msgstr "FluxWP 没有回去 key。"
@@ -98,7 +98,7 @@ msgid "Disconnect"
 msgstr "Disconnect"
 
 msgid "Sign in with FluxWP"
-msgstr "签署日期:FluxWP"
+msgstr "使用 FluxWP 登录"
 
 msgid "Choose one of the listed periods."
 msgstr "选择所列时期之一。"
@@ -110,7 +110,7 @@ msgid "Connected, plan %s."
 msgstr "连接,计划 %s."
 
 msgid "Not connected. Sign in with FluxWP to get the packages of your plan."
-msgstr "未连接。 FluxWP to get the packages of your plan."
+msgstr "未连接。请使用 FluxWP 登录，以获取您套餐中的软件包。"
 
 msgid "Sign in again"
 msgstr "重新登录"

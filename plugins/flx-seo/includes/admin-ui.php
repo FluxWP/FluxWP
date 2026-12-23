@@ -4,6 +4,7 @@
  * opened through Flux GraphQL's screen shell (first queries preloaded, other Flux screens open from the menu
  * without reloading wp-admin). There is no classic page; when the screen cannot open the shell says so.
  *
+ * @flx-lazy admin_menu
  * @package flx-seo
  */
 

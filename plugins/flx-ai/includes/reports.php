@@ -2,10 +2,16 @@
 /**
  * Kullanım raporları ve faturalandırma dökümleri (flxai_log üzerinden).
  *
+ * @flx-lazy admin_post_flxai_csv
  * @package FLX_AI
  */
 
 defined( 'ABSPATH' ) || exit;
+
+require_once __DIR__ . '/budget.php';
+require_once __DIR__ . '/helpers.php';
+require_once __DIR__ . '/models.php';
+require_once __DIR__ . '/tools.php';
 
 /** Site saat dilimi farkı (sn). */
 function flxai_tz_offset() {
@@ -27,7 +33,7 @@ function flxai_report_where( $from, $to, $source = '' ) {
  *
  * @return array totals, daily, by_source, by_model, by_tool, by_purpose
  */
-function flxai_report( $days = 30, $source = '', $from = 0, $to = 0 ) {
+function flxai_report__lazy( $days = 30, $source = '', $from = 0, $to = 0 ) {
 	global $wpdb;
 	$t   = flxai_table( 'log' );
 	$off = flxai_tz_offset();

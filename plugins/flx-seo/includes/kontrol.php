@@ -2,6 +2,7 @@
 /**
  * SEO kontrolü: içerik bazında eksikler (yazı listesindeki SEO sütunu, ayarlardaki rapor ve MCP).
  *
+ * @flx-lazy
  * @package flx-seo
  */
 
@@ -9,10 +10,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once __DIR__ . '/head.php';
+
 /**
  * @return array[] level (error|warning), code, msg
  */
-function flxseo_audit_post( $post ) {
+function flxseo_audit_post__lazy( $post ) {
 	$post = get_post( $post );
 	if ( ! $post ) {
 		return array();
@@ -104,7 +107,7 @@ function flxseo_audit_post( $post ) {
 /**
  * Site geneli özet.
  */
-function flxseo_audit_site( $limit = 200, $post_type = '' ) {
+function flxseo_audit_site__lazy( $limit = 200, $post_type = '' ) {
 	$q     = new WP_Query(
 		array(
 			'post_type'      => $post_type ? $post_type : flxseo_post_types(),

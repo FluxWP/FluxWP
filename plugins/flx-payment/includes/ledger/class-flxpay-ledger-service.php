@@ -12,11 +12,6 @@ final class FLXPAY_Ledger_Service {
 
 	const CACHE_TAG = 'flx-payment:accounts';
 
-	public static function init() {
-		add_action( 'flxpay_account_saved', array( __CLASS__, 'purge' ) );
-		add_action( 'flxpay_account_deleted', array( __CLASS__, 'purge' ) );
-	}
-
 	public static function purge() {
 		if ( function_exists( 'flx_gql_purge' ) ) {
 			flx_gql_purge( array( self::CACHE_TAG ) );

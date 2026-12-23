@@ -17,6 +17,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/api.php';
+
 class FLXB_WC_Callcenter {
 
 	const VIA = 'flx-chat';

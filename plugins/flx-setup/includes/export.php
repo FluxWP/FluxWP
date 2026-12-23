@@ -2,12 +2,14 @@
 /**
  * "Bu siteden şablon çıkar": mevcut siteyi flx-preset/1 JSON'una çevirir.
  * Gizli alanlar (şifre, anahtar, token) atlanır. Gövdeler satır içi markup olarak yazılır.
+ *
+ * @flx-lazy
  */
 
 defined( 'ABSPATH' ) || exit;
 
 /** Dışa aktarılan ayar option'ları. Paketler `flx_preset_export_options` ile ekler. */
-function flxk_export_options() {
+function flxk_export_options__lazy() {
 	return array_values(
 		array_unique(
 			(array) apply_filters(
@@ -19,7 +21,7 @@ function flxk_export_options() {
 }
 
 /** Diziden gizli anahtarları çıkarır. */
-function flxk_strip_secrets( $v ) {
+function flxk_strip_secrets__lazy( $v ) {
 	if ( ! is_array( $v ) ) {
 		return $v;
 	}
@@ -36,7 +38,7 @@ function flxk_strip_secrets( $v ) {
 /**
  * @param array $args id, name, pages (bool), sections (profile, wp, settings, theme, content, media)
  */
-function flxk_export( array $args = array() ) {
+function flxk_export__lazy( array $args = array() ) {
 	$args = wp_parse_args(
 		$args,
 		array(

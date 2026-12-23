@@ -11,6 +11,9 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/optout.php';
+require_once dirname( __DIR__ ) . '/templates.php';
+
 /**
  * Flux Mail blocklist.
  *

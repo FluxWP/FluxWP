@@ -8,6 +8,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/store.php';
+
 /**
  * Product card the assistant attached to a message.
  */

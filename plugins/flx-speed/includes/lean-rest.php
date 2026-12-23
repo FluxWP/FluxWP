@@ -17,6 +17,7 @@
  *
  * Filter flxp_lean_rest_namespaces: add or remove namespaces; return an empty array to turn it off.
  *
+ * @flx-lazy
  * @package flx-speed
  */
 
@@ -70,7 +71,7 @@ function flxp_lean_rest_callback_file( $fn ) {
 }
 
 /** Runs first on rest_api_init: drops WooCommerce's route registration for a lean namespace request. */
-function flxp_lean_rest_init() {
+function flxp_lean_rest_init__lazy() {
 	global $wp_filter;
 	if ( ! defined( 'WC_PLUGIN_FILE' ) || empty( $wp_filter['rest_api_init'] ) || ! ( $wp_filter['rest_api_init'] instanceof WP_Hook ) ) {
 		return;
@@ -93,4 +94,3 @@ function flxp_lean_rest_init() {
 		remove_action( 'rest_api_init', $d[0], $d[1] );
 	}
 }
-add_action( 'rest_api_init', 'flxp_lean_rest_init', PHP_INT_MIN );

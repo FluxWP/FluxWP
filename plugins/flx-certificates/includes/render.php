@@ -1,6 +1,8 @@
 <?php
+/**
+ * @flx-lazy flxs_certificate_created, flxs_render_files
+ */
 defined( 'ABSPATH' ) || exit;
-FLX_Background_Pool::register( 'flxs_render_files', 'flx-certificates' );
 
 /**
  * Sunucuda çizim: PDF (TCPDF + FPDI), sertifika görseli ve 1200x630 paylaşım görseli (GD).
@@ -108,7 +110,7 @@ function flxs_render_certificate_files( $cert, $types = null ) {
  * @param array     $meta           Optional number / link metadata.
  * @return string|WP_Error Raw PDF bytes or error.
  */
-function flxs_render_template_pdf( $template_or_id, array $vars, array $meta = array() ) {
+function flxs_render_template_pdf__lazy( $template_or_id, array $vars, array $meta = array() ) {
 	$template = is_array( $template_or_id ) ? $template_or_id : flxs_get_template( (int) $template_or_id );
 	if ( ! $template || empty( $template['config'] ) ) {
 		return new WP_Error( 'flxs_template', __( 'Template not found.', 'flx-certificates' ) );
@@ -206,7 +208,7 @@ function flxs_render_cleanup( $files ) {
  * Sertifika sayfası / PDF linki açıldığında eksik dosyaları hemen üretir (WhatsApp/Facebook önizlemesi
  * linki ilk açtığında paylaşım görseli hazır olsun). Üst üste hata veren sertifikada 3 denemeden sonra durur.
  */
-function flxs_render_on_view( $cert ) {
+function flxs_render_on_view__lazy( $cert ) {
 	if ( 'active' !== $cert['status'] || ! flxs_render_available() ) {
 		return $cert;
 	}
@@ -262,7 +264,7 @@ function flxs_render_missing( $limit = 25 ) {
 }
 
 /** Font id => TTF yolu (renderer.js gibi bilinmeyen font Nunito'ya düşer). */
-function flxs_font_file( $id ) {
+function flxs_font_file__lazy( $id ) {
 	$builtin = flxs_builtin_fonts();
 	if ( isset( $builtin[ $id ] ) ) {
 		return FLXS_DIR . 'assets/fonts/' . $builtin[ $id ][1];
@@ -752,7 +754,7 @@ function flxs_imagick_raster( $file, $width ) {
 	}
 }
 
-function flxs_load_tcpdf() {
+function flxs_load_tcpdf__lazy() {
 	if ( class_exists( 'TCPDF', false ) ) {
 		flxs_load_fpdi();
 		return;

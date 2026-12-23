@@ -16,14 +16,6 @@ defined( 'ABSPATH' ) || exit;
 
 final class FLXCM_Notify {
 
-	public static function init() {
-		add_action( 'flxcm_bank_placed', array( __CLASS__, 'bank_placed' ) );
-		add_action( 'flxcm_receipt_uploaded', array( __CLASS__, 'receipt_uploaded' ), 10, 2 );
-		add_action( 'flxcm_bank_confirmed', array( __CLASS__, 'bank_confirmed' ) );
-		add_action( 'woocommerce_payment_complete', array( __CLASS__, 'paid' ) );
-		add_action( 'woocommerce_order_status_processing', array( __CLASS__, 'paid' ) );
-	}
-
 	/** WhatsApp gönderebilir mi? */
 	public static function whatsapp_ready() {
 		return function_exists( 'flxi_send_message' ) && ( ! function_exists( 'flxi_get_channel_connection' ) || flxi_get_channel_connection( 'whatsapp' ) );

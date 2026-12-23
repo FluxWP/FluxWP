@@ -3,6 +3,8 @@
  * IndexNow: yayınlanan/güncellenen sayfalar Bing, Yandex, Seznam, Naver ve (Bing üzerinden) DuckDuckGo'ya anında bildirilir.
  * Anahtar dosyası /<anahtar>.txt adresinden sunulur; kurulum gerekmez.
  *
+ * @flx-lazy transition_post_status, update_option_flxseo, update_option_blog_public
+ * @flx-lazy-order 8
  * @package flx-seo
  */
 
@@ -15,7 +17,7 @@ const FLXSEO_INDEXNOW_ENDPOINT = 'https://api.indexnow.org/indexnow';
 /** Site başına sabit anahtar (ilk istekte üretilir).
  * @return string
  */
-function flxseo_indexnow_key() {
+function flxseo_indexnow_key__lazy() {
 	$key = (string) get_option( 'flxseo_indexnow_key' );
 	if ( ! preg_match( '/^[a-f0-9]{32}$/', $key ) ) {
 		$key = md5( wp_generate_password( 32, false ) . home_url() );
@@ -27,33 +29,13 @@ function flxseo_indexnow_key() {
 /**
  * @return bool
  */
-function flxseo_indexnow_enabled() {
+function flxseo_indexnow_enabled__lazy() {
 	if ( ! flxseo_opt( 'indexnow' ) || ! get_option( 'blog_public' ) || wp_get_environment_type() === 'local' ) {
 		return false;
 	}
 	$host = (string) wp_parse_url( home_url(), PHP_URL_HOST );
 	return '' !== $host && ! preg_match( '/^(localhost|127\.|10\.|192\.168\.)|\.(local|test)$/', $host );
 }
-
-/** /<anahtar>.txt → anahtar. */
-add_action(
-	'parse_request',
-	function () {
-		$path = trim( (string) wp_parse_url( $_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH ), '/' ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
-		if ( ! preg_match( '/^[a-f0-9]{32}\.txt$/', $path ) || ! flxseo_opt( 'indexnow' ) ) {
-			return;
-		}
-		$key = flxseo_indexnow_key();
-		if ( $key . '.txt' !== $path ) {
-			return;
-		}
-		nocache_headers();
-		header( 'Content-Type: text/plain; charset=utf-8' );
-		echo $key; // phpcs:ignore WordPress.Security.EscapeOutput
-		exit;
-	},
-	0
-);
 
 /**
  * Adresleri gönderir (en çok 10.000). Engellemesiz değilse sonucu döner.
@@ -62,7 +44,7 @@ add_action(
  * @param bool     $blocking Sonuç beklensin mi.
  * @return true|WP_Error
  */
-function flxseo_indexnow_send( $urls, $blocking = false ) {
+function flxseo_indexnow_send__lazy( $urls, $blocking = false ) {
 	$host = (string) wp_parse_url( home_url(), PHP_URL_HOST );
 	$urls = array_values( array_unique( array_filter( (array) $urls, fn( $u ) => wp_parse_url( $u, PHP_URL_HOST ) === $host ) ) );
 	if ( ! $urls ) {
@@ -118,22 +100,6 @@ function flxseo_indexnow_post_urls( $post ) {
 	return (array) apply_filters( 'flxseo_indexnow_urls', array( get_permalink( $post ) ), $post );
 }
 
-/** Kaydetmede kuyruğa alınır, istek sonunda tek seferde gönderilir. Aynı adres 10 dk içinde tekrar gönderilmez. */
-function flxseo_indexnow_queue( $urls = null ) {
-	static $queue = array();
-	if ( null === $urls ) {
-		return $queue;
-	}
-	foreach ( (array) $urls as $u ) {
-		$t = 'flxseo_inow_' . md5( $u );
-		if ( ! get_transient( $t ) ) {
-			set_transient( $t, 1, 10 * MINUTE_IN_SECONDS );
-			$queue[ $u ] = $u;
-		}
-	}
-	return $queue;
-}
-
 add_action(
 	'transition_post_status',
 	function ( $new, $old, $post ) {
@@ -158,21 +124,10 @@ add_action(
 	3
 );
 
-add_action(
-	'shutdown',
-	function () {
-		$q = flxseo_indexnow_queue();
-		if ( $q ) {
-			flxseo_indexnow_send( array_values( $q ) );
-		}
-	},
-	20
-);
-
 /** Tüm site: yayındaki tüm içerik adresleri (Ayarlar'daki "Tüm siteyi bildir" düğmesi).
  * @return list<string>
  */
-function flxseo_indexnow_all_urls() {
+function flxseo_indexnow_all_urls__lazy() {
 	$urls = array( home_url( '/' ) );
 	$ids  = get_posts(
 		array(
@@ -206,37 +161,6 @@ function flxseo_indexnow_all_urls() {
 	}
 	return array_values( array_unique( (array) apply_filters( 'flxseo_indexnow_all_urls', $urls ) ) );
 }
-
-/**
- * İlk bildirim: IndexNow açıkken site hiç toplu bildirilmediyse (yeni kurulum, IndexNow yeni açıldı ya da site
- * arama motorlarına yeni açıldı) tüm site bir kez kendiliğinden gönderilir. Cron'a güvenilmez (Hostinger'da
- * tetiklenmeyebiliyor); yönetim panelindeki bir isteğin sonunda, yanıt gönderildikten sonra çalışır.
- */
-add_action(
-	'admin_init',
-	function () {
-		if ( wp_doing_ajax() || get_option( 'flxseo_indexnow_init' ) || ! current_user_can( 'manage_options' ) || ! flxseo_indexnow_enabled() ) {
-			return;
-		}
-		if ( get_transient( 'flxseo_indexnow_init_lock' ) ) {
-			return;
-		}
-		set_transient( 'flxseo_indexnow_init_lock', 1, HOUR_IN_SECONDS );
-		add_action(
-			'shutdown',
-			function () {
-				if ( function_exists( 'fastcgi_finish_request' ) ) {
-					fastcgi_finish_request();
-				}
-				$r = flxseo_indexnow_send( flxseo_indexnow_all_urls(), true );
-				if ( ! is_wp_error( $r ) ) {
-					update_option( 'flxseo_indexnow_init', time(), false );
-				}
-			},
-			30
-		);
-	}
-);
 
 /** IndexNow yeniden açılınca ya da site arama motorlarına açılınca ilk bildirim tekrarlanır. */
 add_action(

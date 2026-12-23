@@ -30,6 +30,7 @@ class UsageTestDb {
 	public function query( $q ) { global $options; if ( $this->fail ) { return false; } $name = $q[1][0]; $options[ $name ] = (int) $options[ $name ] + 1; return 1; }
 }
 $wpdb = new UsageTestDb();
+const FLXAPP_USAGE_HOOK = 'flxapp_usage_cleanup'; // In flx-app/includes/boot.php, which needs WordPress.
 require __DIR__ . '/../../plugins/flx-app/includes/usage.php';
 require __DIR__ . '/../../plugins/flx-analytics/includes/telemetry-hub.php';
 function check( $value, $message ) { if ( ! $value ) { throw new RuntimeException( $message ); } }

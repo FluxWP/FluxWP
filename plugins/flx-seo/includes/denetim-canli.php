@@ -21,6 +21,8 @@
  *
  * Filtreler: `flxseo_live_paths` (açıkta dosya yolları), `flxseo_live_dkim_selectors`, `flxseo_live_rows` (satırlar).
  *
+ * @flx-lazy rest_endpoints, redirect_canonical, oembed_response_data, _core_updated_successfully, update_option_flxseo
+ * @flx-lazy-order 15
  * @package flx-seo
  */
 
@@ -572,7 +574,7 @@ function flxseo_live_findings( array $entry ) {
  *
  * @return list<array<string, mixed>>
  */
-function flxseo_live_findings_now() {
+function flxseo_live_findings_now__lazy() {
 	$e = flxseo_live_store();
 	return ( $e['host'] ?? '' ) === flxseo_live_own_host() ? (array) ( $e['findings'] ?? array() ) : array();
 }
@@ -600,19 +602,6 @@ add_filter(
 		return $endpoints;
 	}
 );
-add_action(
-	'template_redirect',
-	function () {
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		if ( flxseo_opt( 'hide_users' ) && ! is_user_logged_in() && isset( $_GET['author'] ) && ! is_admin() ) {
-			global $wp_query;
-			$wp_query->set_404();
-			status_header( 404 );
-			nocache_headers();
-		}
-	},
-	0
-);
 add_filter(
 	'redirect_canonical',
 	function ( $redirect, $requested ) {
@@ -620,14 +609,6 @@ add_filter(
 			return false;
 		}
 		return $redirect;
-	},
-	10,
-	2
-);
-add_filter(
-	'wp_sitemaps_add_provider',
-	function ( $provider, $name ) {
-		return flxseo_opt( 'hide_users' ) && 'users' === $name ? false : $provider;
 	},
 	10,
 	2
@@ -642,61 +623,8 @@ add_filter(
 	}
 );
 
-/* XML-RPC'yi kapat (parola deneme ve pingback yolu). Jetpack ya da eski mobil uygulama kullanan site açık bırakır. */
-add_action(
-	'plugins_loaded',
-	function () {
-		if ( ! flxseo_opt( 'no_xmlrpc' ) ) {
-			return;
-		}
-		add_filter( 'xmlrpc_enabled', '__return_false' );
-		add_filter( 'xmlrpc_methods', '__return_empty_array' );
-		add_filter( 'pings_open', '__return_false' );
-		add_filter(
-			'wp_headers',
-			function ( $h ) {
-				unset( $h['X-Pingback'] );
-				return $h;
-			}
-		);
-		remove_action( 'wp_head', 'rsd_link' );
-		if ( defined( 'XMLRPC_REQUEST' ) && XMLRPC_REQUEST ) {
-			status_header( 403 );
-			header( 'Content-Type: text/plain; charset=utf-8' );
-			echo 'XML-RPC is disabled.';
-			exit;
-		}
-	},
-	1
-);
-
-/* Sürüm izlerini gizle: X-Powered-By (PHP sürümü), generator etiketi, readme.html. */
-add_action(
-	'plugins_loaded',
-	function () {
-		if ( ! flxseo_opt( 'hide_versions' ) ) {
-			return;
-		}
-		if ( ! headers_sent() && function_exists( 'header_remove' ) ) {
-			header_remove( 'X-Powered-By' );
-		}
-		remove_action( 'wp_head', 'wp_generator' );
-		add_filter( 'the_generator', '__return_empty_string' );
-	},
-	1
-);
-add_action(
-	'send_headers',
-	function () {
-		if ( flxseo_opt( 'hide_versions' ) && ! headers_sent() ) {
-			header_remove( 'X-Powered-By' );
-		}
-	},
-	99
-);
-
 /** Kökteki readme.html'i siler (WordPress güncellemesi geri koyar; ayar açıkken her güncellemeden sonra yine silinir). */
-function flxseo_remove_readme() {
+function flxseo_remove_readme__lazy() {
 	$f = ABSPATH . 'readme.html';
 	if ( is_file( $f ) ) {
 		wp_delete_file( $f );
@@ -723,23 +651,9 @@ add_action(
 );
 
 /** Permissions-Policy değeri: kamera, mikrofon ve konum kapalı (filtreyle açılabilir). */
-function flxseo_permissions_policy() {
+function flxseo_permissions_policy__lazy() {
 	return (string) apply_filters( 'flxseo_permissions_policy', 'camera=(), microphone=(), geolocation=()' );
 }
-add_action(
-	'send_headers',
-	function () {
-		if ( ! flxseo_opt( 'hdr_perm' ) || headers_sent() || is_admin() ) {
-			return;
-		}
-		$sent = array_map( 'strtolower', array_map( fn( $h ) => strtok( $h, ':' ), headers_list() ) );
-		$v    = flxseo_permissions_policy();
-		if ( '' !== $v && ! in_array( 'permissions-policy', $sent, true ) ) {
-			header( 'Permissions-Policy: ' . $v );
-		}
-	},
-	11
-);
 
 /**
  * MCP/AI için kısa özet: zaman, sayılar ve yalnız uyarı/sorun satırları.

@@ -9,10 +9,13 @@
  *
  * `parent` üst sayfanın kısa adı ya da yolu; üst sayfa listede önce gelmeli.
  *
+ * @flx-lazy flx_preset_importers
  * @package FLX_Wiki
  */
 
 defined( 'ABSPATH' ) || exit;
+
+require_once __DIR__ . '/markdown.php';
 
 add_filter( 'flx_preset_importers', 'flxwk_preset_importers' );
 

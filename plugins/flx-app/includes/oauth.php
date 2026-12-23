@@ -9,17 +9,18 @@
  * - Metadata:      /.well-known/oauth-authorization-server (RFC 8414),
  *                  /.well-known/oauth-protected-resource[/<yol>] (RFC 9728, MCP istemcileri için)
  * - Panel oturumu: wp-login.php?action=flxapp_sso&t=… (uygulamanın açtığı web görünümüne tek seferlik giriş)
+ *
+ * @flx-lazy rest_post_dispatch, rest_pre_dispatch, application_password_is_api_request, login_enqueue_scripts, login_form_flxapp_authorize, login_form_flxapp_session, login_form_flxapp_sso, flxapp_grant_revoked, flxp_login_passthrough_actions, rest_api_init
+ * @flx-lazy-order 6
  */
 
 defined( 'ABSPATH' ) || exit;
 
-const FLXAPP_SCOPES = array( 'flx', 'mcp', 'offline_access' );
-
-function flxapp_authorize_url() {
+function flxapp_authorize_url__lazy() {
 	return add_query_arg( 'action', 'flxapp_authorize', site_url( 'wp-login.php', 'login' ) );
 }
 
-function flxapp_metadata() {
+function flxapp_metadata__lazy() {
 	$m = array(
 		'issuer'                                => flxapp_issuer(),
 		'authorization_endpoint'                => flxapp_authorize_url(),
@@ -41,7 +42,7 @@ function flxapp_metadata() {
 	return (array) apply_filters( 'flxapp_oauth_metadata', $m );
 }
 
-function flxapp_json_exit( $data, $status = 200 ) {
+function flxapp_json_exit__lazy( $data, $status = 200 ) {
 	flxapp_nocache_headers();
 	status_header( $status );
 	header( 'Content-Type: application/json; charset=utf-8' );
@@ -53,40 +54,6 @@ function flxapp_json_exit( $data, $status = 200 ) {
 /* ---------------------------------------------------------------------------
  * .well-known
  * ------------------------------------------------------------------------- */
-
-add_action(
-	'init',
-	function () {
-		$uri  = (string) wp_parse_url( (string) wp_unslash( $_SERVER['REQUEST_URI'] ?? '' ), PHP_URL_PATH ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
-		$base = untrailingslashit( (string) wp_parse_url( home_url(), PHP_URL_PATH ) );
-		if ( '' === $uri || 0 !== strpos( $uri, $base . '/.well-known/oauth-' ) ) {
-			return;
-		}
-		$rest = substr( $uri, strlen( $base . '/.well-known/' ) );
-		if ( 'OPTIONS' === ( $_SERVER['REQUEST_METHOD'] ?? '' ) ) {
-			header( 'Access-Control-Allow-Origin: *' );
-			header( 'Access-Control-Allow-Headers: Authorization, Content-Type, MCP-Protocol-Version' );
-			exit;
-		}
-		if ( 0 === strpos( $rest, 'oauth-authorization-server' ) ) {
-			flxapp_json_exit( flxapp_metadata() );
-		}
-		if ( 0 === strpos( $rest, 'oauth-protected-resource' ) ) {
-			$path     = (string) substr( $rest, strlen( 'oauth-protected-resource' ) );
-			$resource = '' !== $path && '/' !== $path ? flxapp_issuer() . '/' . ltrim( $path, '/' ) : rest_url( 'flx-mcp/v1/mcp' );
-			flxapp_json_exit(
-				array(
-					'resource'                 => esc_url_raw( $resource ),
-					'authorization_servers'    => array( flxapp_issuer() ),
-					'bearer_methods_supported' => array( 'header' ),
-					'scopes_supported'         => FLXAPP_SCOPES,
-					'resource_name'            => get_bloginfo( 'name' ),
-				)
-			);
-		}
-	},
-	1
-);
 
 /* MCP (Flux AI & MCP) ve kendi uçlarımız 401 dönünce istemciye metadata adresini göster (MCP yetkilendirme şartı). */
 add_filter(
@@ -191,7 +158,7 @@ function flxapp_route_scope( $route ) {
 }
 
 /** Kayıtlı kapsamlar. null: kapsam boş, tam erişim. */
-function flxapp_token_scopes( array $row ) {
+function flxapp_token_scopes__lazy( array $row ) {
 	$scope = trim( (string) ( $row['scope'] ?? '' ) );
 	if ( '' === $scope ) {
 		return null;
@@ -199,7 +166,7 @@ function flxapp_token_scopes( array $row ) {
 	return preg_split( '/\s+/', $scope );
 }
 
-function flxapp_authorize_error_page( $message ) {
+function flxapp_authorize_error_page__lazy( $message ) {
 	login_header( __( 'App connection', 'flx-app' ) );
 	echo '<div id="login_error" class="notice notice-error"><p>' . esc_html( $message ) . '</p></div>';
 	echo '<p id="backtoblog"><a href="' . esc_url( home_url( '/' ) ) . '">' . esc_html__( '← Back to site', 'flx-app' ) . '</a></p>';
@@ -666,7 +633,7 @@ function flxapp_rest_register( WP_REST_Request $req ) {
 }
 
 /** Açık uçlar: herkes çağırabilir ama oran sınırlı. */
-function flxapp_public_permission() {
+function flxapp_public_permission__lazy() {
 	return flxapp_rate( 'oauth', 60, MINUTE_IN_SECONDS ) ? true : new WP_Error( 'flxapp_rate', 'Too many requests', array( 'status' => 429 ) );
 }
 

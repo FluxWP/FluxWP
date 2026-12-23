@@ -4,9 +4,15 @@
  * ekranında (`option`) bildirilen seçenek ve alanlar açılır; alan türleri `flx_settings_schema`'dan gelir.
  * Gizli alanlar (secret, password, token, key) asla dönmez; boş gönderilirse eski değer kalır.
  * Yazma yetkisi: ekranın `can` koşulu (manifest) + `manage_options` (ekran `write_cap` ile değiştirebilir).
+ *
+ * @flx-lazy rest_api_init
+ * @flx-lazy-order 24
  */
 
 defined( 'ABSPATH' ) || exit;
+
+require_once __DIR__ . '/manifest.php';
+require_once __DIR__ . '/rest.php';
 
 /** Kullanıcının görebildiği settings ekranları: option => [ fields(adlar), write_cap ]. */
 function flxapp_settings_screens( $user = null ) {

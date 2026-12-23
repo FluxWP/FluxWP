@@ -7,6 +7,8 @@
  * eklenir, "tool" olanları asistan gerektiğinde read_doc ile okur; talimatta {{belge:kisa-ad}} yazılan
  * yere belgenin tamamı konur.
  *
+ * @flx-lazy rest_api_init
+ * @flx-lazy-order 41
  * @package FLX_Cagri
  */
 
@@ -14,7 +16,7 @@ defined( 'ABSPATH' ) || exit;
 
 /* ---------- Talimat sürümleri ---------- */
 
-function flxc_bot_default_prompt() {
+function flxc_bot_default_prompt__lazy() {
 	static $raw = null;
 	if ( null === $raw ) {
 		$raw = trim( (string) file_get_contents( FLXC_DIR . 'includes/bot-prompt.md' ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions
@@ -23,13 +25,13 @@ function flxc_bot_default_prompt() {
 }
 
 /** {active: id, versions: [{id, text, note, by, at}]} — en yeni sürüm sonda. */
-function flxc_bot_prompt_store() {
+function flxc_bot_prompt_store__lazy() {
 	$s = get_option( 'flxc_bot_prompt', array() );
 	$s = is_array( $s ) ? $s : array();
 	return wp_parse_args( $s, array( 'active' => '', 'versions' => array() ) );
 }
 
-function flxc_bot_prompt_version( $id ) {
+function flxc_bot_prompt_version__lazy( $id ) {
 	foreach ( flxc_bot_prompt_store()['versions'] as $v ) {
 		if ( (string) $v['id'] === (string) $id ) {
 			return $v;
@@ -39,7 +41,7 @@ function flxc_bot_prompt_version( $id ) {
 }
 
 /** Yayındaki talimat metni (sürüm yoksa yerleşik metin). */
-function flxc_bot_prompt_template( $id = null ) {
+function flxc_bot_prompt_template__lazy( $id = null ) {
 	$v = flxc_bot_prompt_version( null === $id ? flxc_bot_prompt_store()['active'] : $id );
 	return $v ? (string) $v['text'] : flxc_bot_default_prompt();
 }
@@ -82,7 +84,7 @@ function flxc_bot_prompt_activate( $id ) {
 }
 
 /** Talimattaki {brand} ve {{belge:kisa-ad}} yer tutucuları doldurulur. */
-function flxc_bot_render_prompt( $template ) {
+function flxc_bot_render_prompt__lazy( $template ) {
 	$out = strtr( (string) $template, array( '{brand}' => flxc_brand_name() ) );
 	return preg_replace_callback(
 		'/\{\{\s*(?:belge|doc)\s*:\s*([a-z0-9_-]+)\s*\}\}/i',
@@ -96,12 +98,12 @@ function flxc_bot_render_prompt( $template ) {
 
 /* ---------- Belgeler ---------- */
 
-function flxc_bot_docs() {
+function flxc_bot_docs__lazy() {
 	$d = get_option( 'flxc_bot_docs', array() );
 	return is_array( $d ) ? array_values( $d ) : array();
 }
 
-function flxc_bot_doc( $slug ) {
+function flxc_bot_doc__lazy( $slug ) {
 	foreach ( flxc_bot_docs() as $d ) {
 		if ( $d['slug'] === sanitize_title( $slug ) ) {
 			return $d;
@@ -159,7 +161,7 @@ function flxc_bot_doc_delete( $id ) {
 }
 
 /** Talimata eklenecek belge bölümü. */
-function flxc_bot_docs_prompt() {
+function flxc_bot_docs_prompt__lazy() {
 	$always = array();
 	$tool   = array();
 	foreach ( flxc_bot_docs() as $d ) {
@@ -179,7 +181,7 @@ function flxc_bot_docs_prompt() {
 	return $out;
 }
 
-function flxc_bot_has_tool_docs() {
+function flxc_bot_has_tool_docs__lazy() {
 	foreach ( flxc_bot_docs() as $d ) {
 		if ( 'tool' === $d['mode'] ) {
 			return true;
@@ -215,7 +217,7 @@ function flxc_bot_sample_prompt( $template = null, array $state = array() ) {
 
 /* ---------- Test sohbeti ---------- */
 
-function flxc_bot_sandbox_chat( array $state = array() ) {
+function flxc_bot_sandbox_chat__lazy( array $state = array() ) {
 	$name  = trim( sanitize_text_field( (string) ( $state['sim_name'] ?? '' ) ) );
 	$phone = '' !== trim( (string) ( $state['sim_phone'] ?? '' ) ) ? flxc_normalize_phone( (string) $state['sim_phone'] ) : '';
 	if ( ! empty( $state['as_user'] ) ) {
@@ -252,7 +254,7 @@ function flxc_bot_sandbox_chat( array $state = array() ) {
  * @param array  $state   asistan durumu (istemcide tutulur)
  * @param string $template talimat metni
  */
-function flxc_bot_sandbox_turn( array $history, array $state, $template, $model = '', $deadline = 0, $cache = '', array $files = array() ) {
+function flxc_bot_sandbox_turn__lazy( array $history, array $state, $template, $model = '', $deadline = 0, $cache = '', array $files = array() ) {
 	$chat     = flxc_bot_sandbox_chat( $state );
 	$state    = wp_parse_args( $state, flxc_bot_state( $chat ) );
 	unset( $state['outbox'] ); // 1.57.0: her turda yalnız bu turun giden mesajları döner
@@ -529,7 +531,7 @@ function flxc_bot_sandbox_receipt_dup( array $res, $hash, array &$state ) {
 }
 
 /** Bir turdaki istekleri (araç çağrıları dahil) toplar. */
-function flxc_ai_usage_sum( array $list, $model ) {
+function flxc_ai_usage_sum__lazy( array $list, $model ) {
 	$s = array( 'in' => 0, 'out' => 0, 'cost' => 0.0, 'calls' => count( $list ), 'est' => false, 'model' => (string) $model, 'cr' => 0, 'cw' => 0, 'full' => 0.0, 'cache' => '' );
 	foreach ( $list as $u ) {
 		$s['in']   += (int) $u['in'];
@@ -555,7 +557,7 @@ function flxc_ai_usage_sum( array $list, $model ) {
 /**
  * Yöneticinin isteğine göre talimatın yeni hâlini önerir. Yanıt: {reply, prompt|null}.
  */
-function flxc_bot_editor_turn( array $history, $current, $model = '' ) {
+function flxc_bot_editor_turn__lazy( array $history, $current, $model = '' ) {
 	$docs = array();
 	foreach ( flxc_bot_docs() as $d ) {
 		$docs[] = '- ' . $d['slug'] . ' (' . $d['mode'] . '): ' . $d['title'];
@@ -841,6 +843,6 @@ function flxc_rest_bot_test( WP_REST_Request $req ) {
 }
 
 /** Test/düzenleyici için seçilen model kimliği (OpenRouter biçimi; ~ korunur). */
-function flxc_clean_model_id( $m ) {
+function flxc_clean_model_id__lazy( $m ) {
 	return mb_substr( preg_replace( '/[^A-Za-z0-9._:\/~@-]/', '', is_string( $m ) ? $m : '' ), 0, 120 );
 }

@@ -64,8 +64,8 @@ class Editor_Assets {
 	 *
 	 */
 	public function on_init_editor_assets() {
-		// If in the frontend, bail out.
-		if ( ! is_admin() ) {
+		// Only a screen can open the editor: not the frontend, not admin-ajax.php.
+		if ( ! is_admin() || wp_doing_ajax() ) {
 			return;
 		}
 		// Icons Scripts & Styles.

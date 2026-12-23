@@ -7,10 +7,14 @@
  * (silinmez). Elle silinen bağlantının hesabı bir daha eklenmez. Sunucu başka sitelerle paylaşılıyorsa
  * bağlantıdaki "Sunucudaki tüm hesapları ekle" kapatılır.
  *
+ * @flx-lazy flxi_wa_sync
  * @package flx-mail
  */
 
 defined( 'ABSPATH' ) || exit;
+
+require_once __DIR__ . '/providers/evolution.php';
+require_once __DIR__ . '/whatsapp.php';
 
 function flxi_wa_server_key( $c ) {
 	return $c['type'] . '|' . untrailingslashit( strtolower( (string) ( $c['config']['base_url'] ?? '' ) ) );
@@ -164,13 +168,5 @@ add_action(
 	'flxi_wa_sync',
 	function () {
 		flxi_wa_sync_all();
-	}
-);
-add_action(
-	'admin_init',
-	function () {
-		if ( ! wp_next_scheduled( 'flxi_wa_sync' ) ) {
-			wp_schedule_event( time() + 300, 'hourly', 'flxi_wa_sync' );
-		}
 	}
 );

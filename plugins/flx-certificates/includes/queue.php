@@ -3,9 +3,17 @@
  * Asenkron gönderim kuyruğu.
  * Mesajlar wp_flxs_messages tablosunda tutulur (bekliyor / gönderiliyor / gönderildi / başarısız / iptal).
  * İşleyici: WooCommerce varsa Action Scheduler, yoksa WP-Cron (dakikada bir) + panel açıkken tarayıcı "pump".
+ *
+ * @flx-lazy flxs_run_queue, flxs_queue_tick
  */
 defined( 'ABSPATH' ) || exit;
-FLX_Background_Pool::register( 'flxs_run_queue', 'flx-certificates' );
+
+require_once __DIR__ . '/certificates.php';
+require_once __DIR__ . '/log.php';
+require_once __DIR__ . '/people.php';
+require_once __DIR__ . '/providers.php';
+require_once __DIR__ . '/system-checks.php';
+require_once __DIR__ . '/templates.php';
 
 add_action( 'flxs_run_queue', 'flxs_run_queue' );
 add_action( 'flxs_queue_tick', 'flxs_run_queue' );
@@ -37,7 +45,7 @@ function flxs_person_address( $person, $channel ) {
  * Sertifika için mesaj hazırlar.
  * @return array|WP_Error recipient, subject, body
  */
-function flxs_build_certificate_message( $cert, $channel, $overrides = array() ) {
+function flxs_build_certificate_message__lazy( $cert, $channel, $overrides = array() ) {
 	$person   = flxs_get_person( $cert['person_id'] );
 	$template = flxs_get_template( $cert['template_id'] );
 	$to       = flxs_person_address( $person, $channel );
@@ -89,7 +97,7 @@ function flxs_next_slot( $provider ) {
  * Kuyruğa mesaj ekler.
  * @param array $m channel, recipient, body (+ subject, recipient_name, certificate_id, person_id, batch_id, source, provider_id)
  */
-function flxs_enqueue( array $m ) {
+function flxs_enqueue__lazy( array $m ) {
 	global $wpdb;
 	$provider = flxs_resolve_provider( $m['channel'], (int) ( $m['provider_id'] ?? 0 ) );
 	if ( ! $provider ) {
@@ -139,7 +147,7 @@ function flxs_enqueue( array $m ) {
  * Sertifika linkini seçilen kanallardan gönderir (kuyruğa alır).
  * @return array channel => message id | WP_Error
  */
-function flxs_send_certificate( $cert_id, array $channels, array $providers = array(), $source = 'manual', $batch_id = 0, $overrides = array() ) {
+function flxs_send_certificate__lazy( $cert_id, array $channels, array $providers = array(), $source = 'manual', $batch_id = 0, $overrides = array() ) {
 	$cert = is_array( $cert_id ) ? $cert_id : flxs_get_certificate( $cert_id );
 	$out  = array();
 	if ( ! $cert ) {
@@ -167,7 +175,7 @@ function flxs_send_certificate( $cert_id, array $channels, array $providers = ar
 	return $out;
 }
 
-function flxs_create_batch( $name, $channel, $source, $meta = array() ) {
+function flxs_create_batch__lazy( $name, $channel, $source, $meta = array() ) {
 	global $wpdb;
 	$wpdb->insert(
 		flxs_table( 'batches' ),
@@ -188,7 +196,7 @@ function flxs_create_batch( $name, $channel, $source, $meta = array() ) {
 /* İşleyici                                                            */
 /* ------------------------------------------------------------------ */
 
-function flxs_kick_queue( $when = 0 ) {
+function flxs_kick_queue__lazy( $when = 0 ) {
 	$when = max( time(), (int) $when );
 	if ( flx_background_worker_active() ) {
 		flx_background_schedule( 'flxs_run_queue', array(), max( 1, $when - time() ) );
@@ -233,7 +241,7 @@ function flxs_release_lock() {
  * Kuyruğu işler. Zaman bütçesi dolana ya da gönderilecek mesaj kalmayana kadar çalışır.
  * @return array işlem özeti
  */
-function flxs_run_queue( $budget = null ) {
+function flxs_run_queue__lazy( $budget = null ) {
 	global $wpdb;
 	$t = flxs_table( 'messages' );
 	if ( null === $budget || ! is_numeric( $budget ) ) {

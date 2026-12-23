@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Flux PDF & Certificates
  * Description:       Sertifika şablonları, canlı PDF önizlemeli sertifika oluşturma, /sertifika/{kod} doğrulama sayfası, e-posta / SMS (Netgsm) / WhatsApp (Evolution API) gönderimi, asenkron kuyruk, kişi kaydı ve detaylı loglar.
- * Version:           2.7.1
+ * Version:           3.0.0
  * Domain Path:       /languages
  * Requires at least: 6.4
  * Requires PHP:      8.1
@@ -18,48 +18,17 @@ require_once __DIR__ . '/languages/locale-loader.php'; // Native locale fallback
 require_once __DIR__ . '/includes/flx-brand/loader.php'; // FluxWP signature (tools/brand).
 require_once __DIR__ . '/includes/flx-background.php'; // Portable worker support (tools/background).
 
-define( 'FLXS_VERSION', '2.7.1' );
+define( 'FLXS_VERSION', '3.0.0' );
 define( 'FLXS_DB_VERSION', '6' );
 define( 'FLXS_FILE', __FILE__ );
 define( 'FLXS_DIR', plugin_dir_path( __FILE__ ) );
 define( 'FLXS_URL', plugin_dir_url( __FILE__ ) );
 
+require_once __DIR__ . '/includes/flx-autoload.php'; // Classes and lazy files load when they are first used (tools/lazy).
 require_once FLXS_DIR . 'includes/helpers.php';
-require_once FLXS_DIR . 'includes/services/class-flxs-records.php';
-require_once FLXS_DIR . 'includes/services/class-flxs-certificate-service.php';
-require_once FLXS_DIR . 'includes/services/class-flxs-person-service.php';
-require_once FLXS_DIR . 'includes/services/class-flxs-public-service.php';
-require_once FLXS_DIR . 'includes/services/class-flxs-shell-service.php';
-require_once FLXS_DIR . 'includes/services/class-flxs-log-service.php';
-require_once FLXS_DIR . 'includes/services/class-flxs-system-service.php';
-require_once FLXS_DIR . 'includes/services/class-flxs-media-service.php';
-require_once FLXS_DIR . 'includes/services/class-flxs-settings-service.php';
-require_once FLXS_DIR . 'includes/services/class-flxs-stats-service.php';
-require_once FLXS_DIR . 'includes/services/class-flxs-queue-service.php';
 require_once FLXS_DIR . 'includes/services/class-flxs-bulk-service.php';
-require_once FLXS_DIR . 'includes/services/class-flxs-event-service.php';
-require_once FLXS_DIR . 'includes/services/class-flxs-template-service.php';
 require_once FLXS_DIR . 'includes/install.php';
-require_once FLXS_DIR . 'includes/log.php';
-require_once FLXS_DIR . 'includes/people.php';
-require_once FLXS_DIR . 'includes/people-shared.php';
-require_once FLXS_DIR . 'includes/events-shared.php';
-require_once FLXS_DIR . 'includes/events-crm.php';
-require_once FLXS_DIR . 'includes/templates.php';
-require_once FLXS_DIR . 'includes/ecards.php';
-require_once FLXS_DIR . 'includes/preset.php';
-require_once FLXS_DIR . 'includes/certificates.php';
-require_once FLXS_DIR . 'includes/providers.php';
-require_once FLXS_DIR . 'includes/providers/email.php';
-require_once FLXS_DIR . 'includes/queue.php';
-require_once FLXS_DIR . 'includes/stats.php';
-require_once FLXS_DIR . 'includes/events.php';
-require_once FLXS_DIR . 'includes/site.php';
-require_once FLXS_DIR . 'includes/rest.php';
-require_once FLXS_DIR . 'includes/app-manifest.php';
-require_once FLXS_DIR . 'includes/public.php';
-require_once FLXS_DIR . 'includes/render.php';
-require_once FLXS_DIR . 'includes/system-checks.php';
+require_once FLXS_DIR . 'includes/boot.php'; // What every request needs.
 
 if ( is_admin() ) {
 	require_once FLXS_DIR . 'includes/admin/admin.php';

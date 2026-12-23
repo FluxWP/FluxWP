@@ -12,6 +12,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/contexts.php';
+
 /**
  * @phpstan-type FlxrcUpdate array{version?: string, site_key?: string, secret?: string, threshold?: float, domain?: string, v2_theme?: string, v2_size?: string, hide_badge?: bool, skip_logged_in?: bool, fail_open?: bool, allow_ips?: list<string>, forms?: list<array{key: string, enabled: bool}>}
  */

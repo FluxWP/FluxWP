@@ -2,9 +2,16 @@
 /**
  * REST: flx-studio/v1. Web arayüzü (çerez + nonce) ve Flux Masaüstü (Flux App belirteci) aynı uçları kullanır.
  * Yazma POST (bazı sunucular PATCH/DELETE'i keser). Belge: API.md.
+ *
+ * @flx-lazy rest_api_init, rest_post_dispatch
  */
 
 defined( 'ABSPATH' ) || exit;
+
+require_once __DIR__ . '/ai.php';
+require_once __DIR__ . '/media.php';
+require_once __DIR__ . '/stats.php';
+require_once __DIR__ . '/store.php';
 
 function flxst_perm() {
 	if ( ! is_user_logged_in() ) {

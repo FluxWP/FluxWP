@@ -3,6 +3,7 @@
  * Hazır rehberler: content/*.md (ön bilgili Markdown) ve content/sections.json wiki'ye aktarılır.
  * Elle değiştirilmemiş sayfalar yeni sürümle güncellenir; değiştirilenlere dokunulmaz.
  *
+ * @flx-lazy
  * @package FLX_Wiki
  */
 
@@ -57,7 +58,7 @@ function flxwk_seed_files() {
  * @param bool $update Elle değiştirilmemiş mevcut sayfalar da güncellensin mi.
  * @return array { created, updated, skipped }
  */
-function flxwk_seed_import( $update = true ) {
+function flxwk_seed_import__lazy( $update = true ) {
 	flxwk_register_types();
 	$stat = array( 'created' => 0, 'updated' => 0, 'skipped' => 0 );
 

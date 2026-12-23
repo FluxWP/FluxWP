@@ -8,6 +8,17 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/automation.php';
+require_once dirname( __DIR__ ) . '/bot.php';
+require_once dirname( __DIR__ ) . '/conn-merge.php';
+require_once dirname( __DIR__ ) . '/connections.php';
+require_once dirname( __DIR__ ) . '/contact-log.php';
+require_once dirname( __DIR__ ) . '/evolution.php';
+require_once dirname( __DIR__ ) . '/integrations.php';
+require_once dirname( __DIR__ ) . '/rest.php';
+require_once dirname( __DIR__ ) . '/staff.php';
+require_once dirname( __DIR__ ) . '/store.php';
+
 final class FLXC_Chat_Service {
 
 	public const CACHE = 'flx-chat';

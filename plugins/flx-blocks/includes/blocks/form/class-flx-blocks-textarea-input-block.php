@@ -92,5 +92,3 @@ class Flx_Blocks_Textarea_Input_Block extends Flx_Blocks_Advanced_Form_Input_Blo
 		return $content;
 	}
 }
-
-Flx_Blocks_Textarea_Input_Block::get_instance();

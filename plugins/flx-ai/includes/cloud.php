@@ -7,10 +7,14 @@
  * Setting cloud_ai: auto (own key when there is one, else Flux Cloud), always (Flux Cloud even with own keys),
  * off (only own keys). Contract: wp-extras plugins/flx-cloud/docs/API.md (3b).
  *
+ * @flx-lazy
  * @package FLX_AI
  */
 
 defined( 'ABSPATH' ) || exit;
+
+require_once __DIR__ . '/helpers.php';
+require_once __DIR__ . '/models.php';
 
 /** Site is connected to a FluxWP account (Flux Setup 1.6+). */
 function flxai_cloud_connected() {
@@ -22,7 +26,7 @@ function flxai_cloud_lost() {
 	return class_exists( 'FLXK_Cloud' ) && method_exists( 'FLXK_Cloud', 'lost' ) && FLXK_Cloud::lost(); // @phpstan-ignore function.alreadyNarrowedType (older Flux Setup has no lost())
 }
 
-function flxai_cloud_mode() {
+function flxai_cloud_mode__lazy() {
 	$m = (string) flxai_setting( 'cloud_ai', 'auto' );
 	return in_array( $m, array( 'auto', 'always', 'off' ), true ) ? $m : 'auto';
 }
@@ -34,7 +38,7 @@ function flxai_cloud_mode() {
  *
  * @return array|null
  */
-function flxai_cloud_status( $fresh = false ) {
+function flxai_cloud_status__lazy( $fresh = false ) {
 	if ( ! flxai_cloud_connected() ) {
 		return null;
 	}
@@ -83,7 +87,7 @@ function flxai_cloud_status( $fresh = false ) {
  *
  * @return array{state:string,message:string,buy_url:string,reconnect_url:string}
  */
-function flxai_cloud_state() {
+function flxai_cloud_state__lazy() {
 	$out = array(
 		'state'         => 'none',
 		'message'       => '',
@@ -125,7 +129,7 @@ function flxai_cloud_state() {
 }
 
 /** Flux Cloud can serve requests now (connected, turned on there, not off here). */
-function flxai_cloud_ready() {
+function flxai_cloud_ready__lazy() {
 	if ( 'off' === flxai_cloud_mode() ) {
 		return false;
 	}
@@ -134,7 +138,7 @@ function flxai_cloud_ready() {
 }
 
 /** Requests for this provider (anthropic|openrouter) go through Flux Cloud. */
-function flxai_cloud_for( $provider ) {
+function flxai_cloud_for__lazy( $provider ) {
 	if ( ! flxai_cloud_ready() ) {
 		return false;
 	}

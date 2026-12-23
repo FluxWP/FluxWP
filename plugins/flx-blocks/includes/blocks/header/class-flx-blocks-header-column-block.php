@@ -24,7 +24,6 @@ class Flx_Blocks_Header_Column_Block extends Flx_Blocks_Abstract_Block {
 	 */
 	private static $instance = null;
 
-
 	/**
 	 * Block name within this namespace.
 	 *
@@ -55,19 +54,6 @@ class Flx_Blocks_Header_Column_Block extends Flx_Blocks_Abstract_Block {
 
 		return self::$instance;
 	}
-
-	/**
-	 * On init startup register the block.
-	 */
-	public function on_init() {
-		register_block_type(
-			FLXBK_PATH . 'build/blocks/header/children/column/block.json',
-			[
-				'render_callback' => [ $this, 'render_css' ],
-			]
-		);
-	}
-
 
 	/**
 	 * Builds CSS for block.
@@ -126,5 +112,3 @@ class Flx_Blocks_Header_Column_Block extends Flx_Blocks_Abstract_Block {
 		return sprintf( '<div class="%1$s">%2$s</div>', esc_attr( implode( ' ', $classes ) ), $content );
 	}
 }
-
-Flx_Blocks_Header_Column_Block::get_instance();

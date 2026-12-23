@@ -20,7 +20,7 @@ msgid "Unregistered block: %s"
 msgstr "Nicht registrierter Block: %s"
 
 msgid "The sign-in link expired. Start again with \"Sign in with FluxWP\"."
-msgstr "Der Anmeldelink ist abgelaufen. Starten Sie erneut mit \"Sign in with FluxWP \"."
+msgstr "Der Anmeldelink ist abgelaufen. Beginnen Sie erneut mit „Mit FluxWP anmelden“."
 
 msgid "FluxWP did not return a key. Try again."
 msgstr "FluxWP hat keinen Schlüssel zurückgegeben."
@@ -98,7 +98,7 @@ msgid "Disconnect"
 msgstr "Vernetzen"
 
 msgid "Sign in with FluxWP"
-msgstr "Anmeldung mit FluxWP"
+msgstr "Mit FluxWP anmelden"
 
 msgid "Choose one of the listed periods."
 msgstr "Wählen Sie eine der aufgelisteten Perioden."

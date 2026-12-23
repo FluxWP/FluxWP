@@ -3,6 +3,8 @@
  * Bağış asistanının çalışma özeti: günlük sayaçlar (harcama, token, cevap, fiyat listesi, bağış, devir, dekont)
  * ve AI asistan sayfasındaki özet kartları. Test sohbeti ve benchmark sayılmaz.
  *
+ * @flx-lazy flxc_bot_handoff, rest_api_init
+ * @flx-lazy-order 29
  * @package FLX_Cagri
  */
 
@@ -12,7 +14,7 @@ defined( 'ABSPATH' ) || exit;
  * Bugünün sayaçlarına ekler. $inc: alan => artış; 'pl' alanı fiyat listesi gönderilen sohbet kimliğidir.
  * $chat_id verilirse yapay zekâ kullanımı o sohbetin sayacına da yazılır (1.12.0, sohbet ⋮ › Asistan kullanımı).
  */
-function flxc_bot_stat_add( array $inc, array $usage = array(), $chat_id = 0 ) {
+function flxc_bot_stat_add__lazy( array $inc, array $usage = array(), $chat_id = 0 ) {
 	if ( $chat_id && $usage ) {
 		flxc_chat_usage_add( (int) $chat_id, $usage );
 	}
@@ -104,7 +106,7 @@ function flxc_chat_usage_for_js( $chat ) {
 }
 
 /** Asistanın açtığı bağış kayıtları (onaylananları saymak için). */
-function flxc_bot_stat_donation( $id ) {
+function flxc_bot_stat_donation__lazy( $id ) {
 	if ( flxc_flxb_on() ) {
 		flxc_bot_stats_backfill();
 	}

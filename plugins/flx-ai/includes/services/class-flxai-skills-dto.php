@@ -7,6 +7,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/skills.php';
+
 /** One row of the skills list. */
 final class FLXAI_Skill_Summary {
 

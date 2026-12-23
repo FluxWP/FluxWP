@@ -13,13 +13,6 @@ final class FLXU_Ajax {
 
 	const NONCE = 'flxu_ajax';
 
-	public static function init(): void {
-		add_action( 'wp_ajax_flxu_plan', array( __CLASS__, 'plan' ) );
-		add_action( 'wp_ajax_flxu_step', array( __CLASS__, 'step' ) );
-		add_action( 'wp_ajax_flxu_check', array( __CLASS__, 'check' ) );
-		add_action( 'wp_ajax_flxu_auto', array( 'FLXU_WP', 'ajax_auto' ) );
-	}
-
 	/** "Güncellemeleri kontrol et": sunucuya sorar, sayfa yenilenmeden tablo tazelenir (FLXK_Packages_Service). */
 	public static function check(): void {
 		self::guard();

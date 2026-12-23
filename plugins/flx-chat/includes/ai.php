@@ -9,6 +9,8 @@
  *
  * Başka bir öneri sağlayıcısı flxc_ai_providers filtresiyle eklenebilir.
  *
+ * @flx-lazy flxc_ai_providers, admin_notices, rest_api_init
+ * @flx-lazy-order 22
  * @package FLX_Cagri
  */
 
@@ -18,7 +20,7 @@ defined( 'ABSPATH' ) || exit;
  * Claude prompt önbelleği: off | 5m | 1h. Test sohbeti ve benchmark kendi seçimini verebilir;
  * boş ya da geçersizse Flux AI'deki ayar.
  */
-function flxc_ai_cache_mode( $override = '' ) {
+function flxc_ai_cache_mode__lazy( $override = '' ) {
 	$ok = array( 'off', '5m', '1h' );
 	if ( in_array( (string) $override, $ok, true ) ) {
 		return (string) $override;
@@ -28,7 +30,7 @@ function flxc_ai_cache_mode( $override = '' ) {
 }
 
 /** Önbellek modunun adı. */
-function flxc_ai_cache_label( $mode ) {
+function flxc_ai_cache_label__lazy( $mode ) {
 	$l = array(
 		'off' => __( 'Closed', 'flx-chat' ),
 		'5m'  => __( 'On, 5 minutes', 'flx-chat' ),
@@ -38,7 +40,7 @@ function flxc_ai_cache_label( $mode ) {
 }
 
 /** Flux AI & MCP eklentisi yüklü mü (gerekli API'leriyle)? */
-function flxc_ai_hub() {
+function flxc_ai_hub__lazy() {
 	return function_exists( 'flxai_chat' ) && function_exists( 'flxai_provider_key' ) && function_exists( 'flxai_parse_model' ) && function_exists( 'flxai_models' );
 }
 
@@ -51,7 +53,7 @@ function flxc_ai_model_provider( $model ) {
 }
 
 /** Sağlayıcının anahtarı (Flux AI'de). Yalnız var/yok kontrolü için; hiçbir yere yazılmaz. */
-function flxc_ai_provider_key( $provider ) {
+function flxc_ai_provider_key__lazy( $provider ) {
 	return flxc_ai_hub() ? (string) flxai_provider_key( $provider ) : '';
 }
 
@@ -154,14 +156,14 @@ function flxc_ai_has_key() {
 	return flxc_ai_hub() && function_exists( 'flxai_providers_ready' ) && (bool) flxai_providers_ready();
 }
 
-function flxc_ai_model( $purpose = 'suggest' ) {
+function flxc_ai_model__lazy( $purpose = 'suggest' ) {
 	$m = 'bot' === $purpose ? trim( (string) flxc_setting( 'ai_model_bot' ) ) : '';
 	$m = '' !== $m ? $m : trim( (string) flxc_setting( 'ai_model' ) );
 	// Model seçilmemişse Flux AI'de bu eklentiye seçilen model ya da varsayılan.
 	return '' === $m && flxc_ai_hub() && function_exists( 'flxai_model_for' ) ? (string) flxai_model_for( 'flx-chat' ) : $m;
 }
 
-function flxc_ai_ready() {
+function flxc_ai_ready__lazy() {
 	$m = flxc_ai_model();
 	return flxc_ai_hub() && '' !== $m && flxc_ai_provider_usable( flxc_ai_model_provider( $m ) );
 }
@@ -191,7 +193,7 @@ add_filter(
  * @param array $opts model, tools, temperature, max_tokens, timeout, purpose, cache
  * @return array|WP_Error assistant mesajı (content, tool_calls, _usage)
  */
-function flxc_ai_chat( array $messages, array $opts = array() ) {
+function flxc_ai_chat__lazy( array $messages, array $opts = array() ) {
 	if ( ! flxc_ai_hub() ) {
 		return new WP_Error( 'flxc_ai_key', __( 'AI needs the Flux AI & MCP plugin; install and activate it, then enter the key in Flux AI & MCP › Settings.', 'flx-chat' ) );
 	}
@@ -233,7 +235,7 @@ function flxc_ai_track_usage( $u ) {
 }
 
 /** Bu ayın toplam yapay zekâ kullanımı (öneri, asistan, düzenleyici, test). */
-function flxc_ai_month_usage() {
+function flxc_ai_month_usage__lazy() {
 	$s = get_option( 'flxc_ai_usage', array() );
 	if ( ! is_array( $s ) || ( $s['month'] ?? '' ) !== gmdate( 'Y-m' ) ) {
 		$s = array();
@@ -252,7 +254,7 @@ function flxc_ai_month_usage() {
  *
  * @return array|WP_Error
  */
-function flxc_ai_models( $fresh = false ) {
+function flxc_ai_models__lazy( $fresh = false ) {
 	if ( ! flxc_ai_hub() ) {
 		return new WP_Error( 'flxc_ai_models', __( 'The model list needs the Flux AI & MCP plugin.', 'flx-chat' ) );
 	}
@@ -280,7 +282,7 @@ function flxc_ai_models_flush() {
  *
  * @return array { moved: [provider], same: [provider], conflict: [provider] }
  */
-function flxc_ai_migrate() {
+function flxc_ai_migrate__lazy() {
 	$out = array( 'moved' => array(), 'same' => array(), 'conflict' => array() );
 	if ( ! flxc_ai_hub() || ! function_exists( 'flxai_setting' ) || ( ! function_exists( 'flxai_import_config' ) && ! function_exists( 'flxai_update_settings' ) ) ) {
 		return $out;
@@ -358,23 +360,6 @@ function flxc_ai_migrate() {
 }
 
 add_action(
-	'admin_init',
-	function () {
-		if ( ! flxc_ai_hub() || ! flxc_can_manage() ) {
-			return;
-		}
-		$raw = get_option( 'flxc_settings', array() );
-		if ( is_array( $raw ) && ( '' !== trim( (string) ( $raw['ai_key'] ?? '' ) ) || '' !== trim( (string) ( $raw['ai_key_claude'] ?? '' ) ) ) ) {
-			$m = get_option( 'flxc_ai_migrated', array() );
-			// Çakışma varsa her sayfada yeniden denemez; kullanıcı Flux AI'de düzeltince "Yeniden aktar" ile.
-			if ( empty( $m['conflict'] ) ) {
-				flxc_ai_migrate();
-			}
-		}
-	}
-);
-
-add_action(
 	'admin_notices',
 	function () {
 		if ( ! flxc_can_manage() ) {
@@ -432,7 +417,7 @@ function flxc_ai_context_text() {
 }
 
 /** Asistanın sunduğu bağış türleri (açık olanlar; ayarda seçilenlerle sınırlı). */
-function flxc_ai_types() {
+function flxc_ai_types__lazy() {
 	$types = flxc_ai_types_base();
 	$cur   = function_exists( 'flxc_bot_cur_now' ) ? flxc_bot_cur_now() : '';
 	return '' === $cur ? $types : flxc_ai_types_in( $types, $cur );
@@ -469,7 +454,7 @@ function flxc_ai_types_in( array $types, $cur ) {
 }
 
 /** Asistanın sunabileceği bağış türleri (açık olanlar; ayarda seçilenlerle sınırlı), türün kendi para biriminde. */
-function flxc_ai_types_base() {
+function flxc_ai_types_base__lazy() {
 	static $cache = null;
 	if ( ! function_exists( 'flxb_get_types' ) ) {
 		return array();
@@ -535,7 +520,7 @@ function flxc_ai_types_base() {
 }
 
 /** Asistanın sunabileceği bağış türü yoksa nedeni (ayarlarda gösterilir); varsa ''. */
-function flxc_ai_types_problem() {
+function flxc_ai_types_problem__lazy() {
 	if ( ! function_exists( 'flxb_get_types' ) ) {
 		return __( 'The Flux Donate plugin is not active; the assistant takes donation types and prices from it.', 'flx-chat' );
 	}
@@ -589,7 +574,7 @@ function flxc_ai_types_text() {
 }
 
 /** Bağış sayfası adresi: ayardaki, yoksa sitede /bagis/ sayfası varsa o. */
-function flxc_donate_url( $type = null, $option = '', $qty = 0 ) {
+function flxc_donate_url__lazy( $type = null, $option = '', $qty = 0 ) {
 	$url = trim( (string) flxc_setting( 'donate_url' ) );
 	if ( '' === $url ) {
 		$page = get_page_by_path( 'bagis' );
@@ -675,7 +660,7 @@ function flxc_ai_openrouter_suggest( $chat, $messages = array(), $context = arra
 }
 
 /** Modelin bazen eklediği tırnak/önek kalıntılarını temizler. */
-function flxc_ai_clean_text( $t ) {
+function flxc_ai_clean_text__lazy( $t ) {
 	$t = trim( preg_replace( '/^<think>.*?<\/think>/s', '', (string) $t ) );
 	// Bazı modeller tırnakları &#34; / &quot; gibi HTML varlığı olarak yazıyor; WhatsApp düz metin ister.
 	$t = html_entity_decode( $t, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
@@ -723,7 +708,7 @@ add_action(
  * Hesap düzeyinde hata mı (anahtar, kredi, OpenRouter bütçesi, hız sınırı)? Bu hatalarda sonraki istekler de
  * aynı şekilde reddedilir; benchmark senaryoyu hatalı saymak yerine durur.
  */
-function flxc_ai_is_account_error( $e ) {
+function flxc_ai_is_account_error__lazy( $e ) {
 	if ( ! is_wp_error( $e ) ) {
 		return false;
 	}

@@ -7,6 +7,9 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/events.php';
+require_once dirname( __DIR__ ) . '/stats.php';
+
 /**
  * Dashboard reads.
  *

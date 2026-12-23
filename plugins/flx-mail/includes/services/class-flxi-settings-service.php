@@ -8,6 +8,13 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/limits.php';
+require_once dirname( __DIR__ ) . '/mailer.php';
+require_once dirname( __DIR__ ) . '/mcp.php';
+require_once dirname( __DIR__ ) . '/optout.php';
+require_once dirname( __DIR__ ) . '/social-login.php';
+require_once dirname( __DIR__ ) . '/woocommerce.php';
+
 /**
  * Flux Mail settings.
  *

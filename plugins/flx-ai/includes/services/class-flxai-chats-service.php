@@ -9,6 +9,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/chats.php';
+
 final class FLXAI_Chats_Service {
 
 	public const CACHE_TAG = 'flx-ai:chats';

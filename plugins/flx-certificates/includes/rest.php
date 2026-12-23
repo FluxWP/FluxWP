@@ -1,5 +1,17 @@
 <?php
+/**
+ * @flx-lazy rest_api_init
+ */
 defined( 'ABSPATH' ) || exit;
+
+require_once __DIR__ . '/certificates.php';
+require_once __DIR__ . '/log.php';
+require_once __DIR__ . '/people.php';
+require_once __DIR__ . '/providers.php';
+require_once __DIR__ . '/public.php';
+require_once __DIR__ . '/queue.php';
+require_once __DIR__ . '/stats.php';
+require_once __DIR__ . '/templates.php';
 
 add_action( 'rest_api_init', 'flxs_register_rest' );
 

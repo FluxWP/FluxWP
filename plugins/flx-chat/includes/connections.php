@@ -1,4 +1,7 @@
 <?php
+/**
+ * @flx-lazy
+ */
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -10,7 +13,7 @@ defined( 'ABSPATH' ) || exit;
  * kapatılırsa bağlantı oradan çalışmaya devam eder.
  */
 
-function flxc_new_connection( $args = array() ) {
+function flxc_new_connection__lazy( $args = array() ) {
 	return wp_parse_args(
 		$args,
 		array(
@@ -37,7 +40,7 @@ function flxc_new_connection( $args = array() ) {
  *
  * @param bool $with_archived Also return archived accounts (labels of old messages, purge, settings).
  */
-function flxc_connections( $with_archived = false ) {
+function flxc_connections__lazy( $with_archived = false ) {
 	$list = (array) flxc_setting( 'connections' );
 	$out  = array();
 	foreach ( $list as $c ) {
@@ -54,13 +57,13 @@ function flxc_connections( $with_archived = false ) {
 	return $out;
 }
 
-function flxc_get_connection( $id ) {
+function flxc_get_connection__lazy( $id ) {
 	$all = flxc_connections( true );
 	return $all[ $id ] ?? null;
 }
 
 /** First live account; 1.88.0: a connected one first, so plugin messages do not go to a dropped line. */
-function flxc_default_connection() {
+function flxc_default_connection__lazy() {
 	$all = flxc_connections();
 	foreach ( $all as $c ) {
 		if ( ! flxc_is_virtual_conn( $c ) && flxc_conn_usable( $c['id'] ) ) {
@@ -74,7 +77,7 @@ function flxc_default_connection() {
  * 1.34.0: Evolution v2 uçlarını konuşan bağlantı türleri. Flux Mail'de Flux WPAPI ayrı sağlayıcı olarak
  * eklenince (type 'flxwpapi', Flux Mail 1.9.0) Çağrı Merkezi onu da Evolution gibi kullanır. Başka uyumlu tür: flxc_evo_compatible_types.
  */
-function flxc_evo_compatible_type( $type ) {
+function flxc_evo_compatible_type__lazy( $type ) {
 	if ( function_exists( 'flxi_is_evo_type' ) && flxi_is_evo_type( (string) $type ) ) {
 		return true;
 	}
@@ -87,7 +90,7 @@ function flxc_evo_compatible_type( $type ) {
  *
  * @param string|array $conn Bağlantı id'si ya da bağlantı.
  */
-function flxc_is_virtual_conn( $conn ) {
+function flxc_is_virtual_conn__lazy( $conn ) {
 	$id = is_array( $conn ) ? (string) ( $conn['id'] ?? '' ) : (string) $conn;
 	return '' !== $id && (bool) apply_filters( 'flxc_virtual_conn', false, $id );
 }
@@ -99,7 +102,7 @@ function flxc_is_virtual_conn( $conn ) {
  *
  * @return array<string,array>
  */
-function flxc_channels() {
+function flxc_channels__lazy() {
 	static $memo = null;
 	if ( null !== $memo ) {
 		return $memo;
@@ -146,7 +149,7 @@ function flxc_channels() {
 }
 
 /** Sohbetin kanalı: sanal bağlantıyı kaydeden kanal, yoksa sanal ise 'web', değilse 'whatsapp'. */
-function flxc_chat_channel( $chat ) {
+function flxc_chat_channel__lazy( $chat ) {
 	$conn = (string) ( is_array( $chat ) ? ( $chat['conn'] ?? '' ) : $chat );
 	if ( ! flxc_is_virtual_conn( $conn ) ) {
 		return 'whatsapp';
@@ -184,12 +187,12 @@ function flxc_channels_for_js() {
 }
 
 /** Flux Mail etkin mi (WhatsApp/SMS bağlantıları orada yönetilir). */
-function flxc_flxi_on() {
+function flxc_flxi_on__lazy() {
 	return function_exists( 'flxi_get_channel_connection' ) && function_exists( 'flxi_connection_choices' );
 }
 
 /** Flux Mail'deki etkin Evolution uyumlu (Evolution API, Flux WPAPI) WhatsApp bağlantıları: id, name, type, default. */
-function flxc_flxi_whatsapp_choices() {
+function flxc_flxi_whatsapp_choices__lazy() {
 	if ( ! flxc_flxi_on() ) {
 		return array();
 	}
@@ -204,7 +207,7 @@ function flxc_flxi_whatsapp_choices() {
 }
 
 /** Flux Certificates sağlayıcısından taşınmış Flux Mail bağlantısının id'si (yoksa 0). */
-function flxc_flxi_id_for_flxs( $provider_id ) {
+function flxc_flxi_id_for_flxs__lazy( $provider_id ) {
 	if ( ! flxc_flxi_on() || ! function_exists( 'flxi_list_connections' ) || ! $provider_id ) {
 		return 0;
 	}
@@ -216,38 +219,8 @@ function flxc_flxi_id_for_flxs( $provider_id ) {
 	return 0;
 }
 
-/**
- * Flux Mail kurulunca Flux Certificates'ya bağlı hatlar kendiliğinden taşınmış bağlantıya geçer
- * (eski sağlayıcı id'si geri dönüş için saklanır). Yönetim ekranında bir kez çalışır.
- */
-add_action(
-	'admin_init',
-	function () {
-		if ( ! flxc_flxi_on() ) {
-			return;
-		}
-		$s       = flxc_settings();
-		$changed = false;
-		foreach ( (array) ( $s['connections'] ?? array() ) as $i => $c ) {
-			if ( is_array( $c ) && 'flxs' === ( $c['source'] ?? '' ) ) {
-				$new = flxc_flxi_id_for_flxs( (int) ( $c['provider_id'] ?? 0 ) );
-				if ( $new ) {
-					$s['connections'][ $i ]['flxs_id']      = (int) $c['provider_id'];
-					$s['connections'][ $i ]['source']      = 'flxi';
-					$s['connections'][ $i ]['provider_id'] = $new;
-					$changed = true;
-				}
-			}
-		}
-		if ( $changed ) {
-			update_option( 'flxc_settings', $s, false );
-			flxc_settings( true );
-		}
-	}
-);
-
 /** Bağlantının bilgisi nereden geliyor: 'flxi' | 'flxs' | 'own' (Flux Mail kapalıysa flxi → flxs geri dönüşü dahil). */
-function flxc_connection_origin( $conn ) {
+function flxc_connection_origin__lazy( $conn ) {
 	if ( 'flxi' === $conn['source'] ) {
 		return flxc_flxi_on() || ! (int) $conn['flxs_id'] ? 'flxi' : 'flxs';
 	}
@@ -255,7 +228,7 @@ function flxc_connection_origin( $conn ) {
 }
 
 /** Flux Certificates'daki aktif Evolution sağlayıcıları. */
-function flxc_flxs_evolution_providers() {
+function flxc_flxs_evolution_providers__lazy() {
 	if ( ! function_exists( 'flxs_list_providers' ) ) {
 		return array();
 	}
@@ -272,7 +245,7 @@ function flxc_flxs_evolution_providers() {
  * Bağlantının çalışan API ayarı: base_url, api_key, instance.
  * @return array|WP_Error
  */
-function flxc_connection_config( $conn ) {
+function flxc_connection_config__lazy( $conn ) {
 	if ( is_string( $conn ) ) {
 		$conn = flxc_get_connection( $conn );
 	}
@@ -330,7 +303,7 @@ function flxc_connection_config( $conn ) {
 }
 
 /** Evolution'ın mesajları göndereceği adres. Gizli anahtar adreste; başkası sahte mesaj gönderemez. */
-function flxc_webhook_url( $conn ) {
+function flxc_webhook_url__lazy( $conn ) {
 	if ( is_string( $conn ) ) {
 		$conn = flxc_get_connection( $conn );
 	}
@@ -346,7 +319,7 @@ function flxc_connection_state( $id ) {
  * Gösterilecek durum: kayıtlı durum + son webhook. Son 10 dk'da webhook geldiyse (ve ondan sonra
  * "kapandı" bildirimi yoksa) hat bağlı sayılır; "bağlanıyor"/boş durumda turuncu kalmaz.
  */
-function flxc_connection_effective_state( $id ) {
+function flxc_connection_effective_state__lazy( $id ) {
 	$st    = flxc_connection_state( $id );
 	$state = (string) $st['state'];
 	$last  = (int) get_option( 'flxc_last_webhook_' . $id );
@@ -359,7 +332,7 @@ function flxc_connection_effective_state( $id ) {
 	return $state;
 }
 
-function flxc_set_connection_state( $id, $state ) {
+function flxc_set_connection_state__lazy( $id, $state ) {
 	$all = get_option( 'flxc_conn_state', array() );
 	$all = is_array( $all ) ? $all : array();
 	$old = $all[ $id ]['state'] ?? '';

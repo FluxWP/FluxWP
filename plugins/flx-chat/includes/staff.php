@@ -11,6 +11,8 @@
  *
  * Yeni araç eklemek: flxc_staff_tool_list (tanım + yetki) ve flxc_staff_tool (cevap) filtreleri.
  *
+ * @flx-lazy flx_role_caps_supported, flxb_donation_updated, flxb_donation_recorded, flxc_mirror_chat, flxc_bot_role_tools
+ * @flx-lazy-order 45
  * @package FLX_Cagri_Merkezi
  */
 
@@ -18,7 +20,7 @@ defined( 'ABSPATH' ) || exit;
 
 /** Flux Roles kurulu ve ayarda açık mı? */
 /** 1.66.0: bağışçıya gidecek otomatik mesajlar (ödeme, bildirim, video) personele mi gidiyor (Ayarlar › Personel)? */
-function flxc_donor_msgs_to_staff() {
+function flxc_donor_msgs_to_staff__lazy() {
 	return 'donor' !== (string) flxc_setting( 'donor_msgs_to' );
 }
 
@@ -29,7 +31,7 @@ function flxc_donor_msgs_to_staff() {
  * @param array $d Bağış satırı (ref_user_id).
  * @return array{phone: string, staff: bool} staff=false: bağışçıya gider; staff=true ve phone='': gönderilmez (tutulur).
  */
-function flxc_donor_redirect( array $d = array() ) {
+function flxc_donor_redirect__lazy( array $d = array() ) {
 	if ( ! flxc_donor_msgs_to_staff() ) {
 		return array( 'phone' => '', 'staff' => false );
 	}
@@ -74,7 +76,7 @@ function flxc_ref_msg_targets( array $d ) {
  * @param array $d   Bağış satırı.
  * @param array $msg flxc_send mesajı (type, body, file, mime, name).
  */
-function flxc_send_to_refs( array $d, array $msg ) {
+function flxc_send_to_refs__lazy( array $d, array $msg ) {
 	$to = flxc_ref_msg_targets( $d );
 	if ( ! $to || ! function_exists( 'flxc_default_connection' ) ) {
 		return 0;
@@ -102,7 +104,7 @@ function flxc_send_to_refs( array $d, array $msg ) {
 	return $n;
 }
 
-function flxc_staff_on() {
+function flxc_staff_on__lazy() {
 	return function_exists( 'flxr_phone_identity' ) && function_exists( 'flxr_phone_can' ) && (int) flxc_setting( 'staff_on' );
 }
 
@@ -132,7 +134,7 @@ add_filter(
  * Sohbetin personel numarası: telefon JID'i; gizli numarada (@lid) bu sohbette kodla doğrulanmış ve
  * bir kullanıcıya kayıtlı numara. Mesaj metnindeki numaraya hiç bakılmaz.
  */
-function flxc_staff_phone( $chat, array $state ) {
+function flxc_staff_phone__lazy( $chat, array $state ) {
 	$jid = (string) ( $chat['jid'] ?? '' );
 	if ( '' !== $jid && flxc_is_group_jid( $jid ) ) {
 		// 1.81.0: asistanın grubunda kimlik, asistana en son soran personelin numarasıdır.
@@ -163,7 +165,7 @@ function flxc_staff_phone( $chat, array $state ) {
  *
  * @return array|null user_id, name, role, role_label, caps[], is_admin, phone
  */
-function flxc_staff_identity( $chat, array $state ) {
+function flxc_staff_identity__lazy( $chat, array $state ) {
 	if ( ! flxc_staff_on() ) {
 		return null;
 	}
@@ -221,7 +223,7 @@ function flxc_staff_linked_user( $chat ) {
  * 1.36.0: identity of the linked staff user. Used only when the chat's number does not belong to a site user: a
  * number that does always wins (its owner is who writes).
  */
-function flxc_staff_linked_identity( $chat ) {
+function flxc_staff_linked_identity__lazy( $chat ) {
 	$uid = flxc_staff_linked_user( $chat );
 	$u   = $uid ? get_userdata( $uid ) : null;
 	if ( ! $u || flxc_is_group_jid( (string) ( $chat['jid'] ?? '' ) ) ) {
@@ -282,7 +284,7 @@ function flxc_staff_link_chat( $chat, $user_id ) {
 }
 
 /** Yetki kontrolü: rol sonradan değişebilir, her seferinde kullanıcıdan okunur. */
-function flxc_staff_can( $id, $cap ) {
+function flxc_staff_can__lazy( $id, $cap ) {
 	if ( ! $id ) {
 		return false;
 	}
@@ -445,7 +447,7 @@ function flxc_staff_tool_list( $f ) {
 }
 
 /** Bu sohbette açılacak araç tanımları. */
-function flxc_staff_tools_for( $chat, array $state ) {
+function flxc_staff_tools_for__lazy( $chat, array $state ) {
 	$all = flxc_staff_tools_all( $chat, $state );
 	// 1.84.0: kapalı araç gruplarının tanımları modele gitmez (staff-tool-groups.php).
 	return function_exists( 'flxc_staff_tg_filter' ) ? flxc_staff_tg_filter( $all, $state ) : $all;
@@ -470,7 +472,7 @@ function flxc_staff_tools_all( $chat, array $state ) {
 }
 
 /** Talimata eklenen bölüm (yalnız personel numarasında). */
-function flxc_staff_prompt( $chat, array $state ) {
+function flxc_staff_prompt__lazy( $chat, array $state ) {
 	$id = flxc_staff_identity( $chat, $state );
 	if ( ! $id ) {
 		return flxc_staff_unknown_rule( $chat );
@@ -568,7 +570,7 @@ function flxc_staff_unknown_rule( $chat ) {
 }
 
 /** 1.36.0: users a chat can be linked to (staff tools, or site admins who always have them). */
-function flxc_staff_link_users() {
+function flxc_staff_link_users__lazy() {
 	if ( ! flxc_staff_on() ) {
 		return array();
 	}
@@ -582,7 +584,7 @@ function flxc_staff_link_users() {
 }
 
 /** Test sohbetinde "kim gibi yaz" listesi: personel araçları yetkili kullanıcılar ve yöneticiler. */
-function flxc_staff_test_users() {
+function flxc_staff_test_users__lazy() {
 	if ( ! flxc_staff_on() ) {
 		return array();
 	}
@@ -606,7 +608,7 @@ function flxc_staff_test_users() {
 /* ---------- Araç cevapları ---------- */
 
 /** Dönem başlangıç/bitiş günleri (site saat dilimi, Y-m-d). */
-function flxc_staff_period( $period ) {
+function flxc_staff_period__lazy( $period ) {
 	$today = wp_date( 'Y-m-d' );
 	switch ( $period ) {
 		case 'today':
@@ -624,7 +626,7 @@ function flxc_staff_period( $period ) {
 	return array( '', '' );
 }
 
-function flxc_staff_status_label( $s ) {
+function flxc_staff_status_label__lazy( $s ) {
 	$l = array(
 		'pending'            => 'ödeme bekleniyor',
 		'completed'          => 'ödendi',
@@ -637,7 +639,7 @@ function flxc_staff_status_label( $s ) {
 }
 
 /** Bağış başlığı: "Fidan bağışı · 3 adet". */
-function flxc_staff_donation_title( array $d ) {
+function flxc_staff_donation_title__lazy( array $d ) {
 	$t = (string) ( $d['option_label'] ?? '' );
 	if ( ! empty( $d['type_id'] ) && class_exists( 'FLXB_Types' ) ) {
 		$type = FLXB_Types::get( (int) $d['type_id'] );
@@ -653,7 +655,7 @@ function flxc_staff_donation_title( array $d ) {
  * @param string $name  araç adı
  * @param array  $state sohbet durumu (değişirse $save ile yazılır)
  */
-function flxc_staff_tool( $name, array $a, $chat, array &$state, array &$ctx, $sandbox, $save ) {
+function flxc_staff_tool__lazy( $name, array $a, $chat, array &$state, array &$ctx, $sandbox, $save ) {
 	$id = flxc_staff_identity( $chat, $state );
 	if ( ! $id ) {
 		return array( 'ok' => false, 'error' => 'Bu araç yalnız kayıtlı personel numarasından kullanılır.' );
@@ -716,7 +718,7 @@ function flxc_staff_donor_text( $donor, $staff, $what ) {
 }
 
 /** Bağışçının sohbeti (yoksa açılır), personelin bağlantısından. */
-function flxc_staff_donor_chat( $chat, $phone, $name ) {
+function flxc_staff_donor_chat__lazy( $chat, $phone, $name ) {
 	$conn = (string) ( $chat['conn'] ?? '' );
 	if ( '' === $conn ) {
 		$c    = flxc_default_connection();
@@ -729,7 +731,7 @@ function flxc_staff_donor_chat( $chat, $phone, $name ) {
 }
 
 /** "HALİT ALTUN" → "Halit" */
-function flxc_staff_first_name( $name ) {
+function flxc_staff_first_name__lazy( $name ) {
 	$first = (string) strtok( trim( (string) $name ), ' ' );
 	if ( '' === $first ) {
 		return (string) $name;
@@ -867,7 +869,7 @@ function flxc_staff_actor( array $state, $chat = null ) {
  * 1.81.0: iki adımlı (önce özet, sonra onay) personel işlemleri için ortak onay kapısı. Özet gösterilince put,
  * confirmed=true gelince check: aynı iş (imza), başka tur, özetten sonra yeni personel mesajı, grupta aynı kişi.
  */
-function flxc_staff_gate_put( array &$state, array &$ctx, $chat, $sandbox, $key, $sig ) {
+function flxc_staff_gate_put__lazy( array &$state, array &$ctx, $chat, $sandbox, $key, $sig ) {
 	$g         = (array) ( $state['staff_gates'] ?? array() );
 	// 1.89.0: aynı özet sonraki turda yeniden gösterilirse (model onayı alınca önce confirmed=false'u tekrar çağırdı)
 	// ilk gösterimin turu korunur; yoksa onay "aynı turda" sayılıp reddediliyordu (benchmark p20).
@@ -892,7 +894,7 @@ function flxc_staff_gate_same( array $g, $sig, array &$ctx, array $state, $chat 
 }
 
 /** @return string hata ('' = geçti) */
-function flxc_staff_gate_check( array $state, array &$ctx, $chat, $sandbox, $key, $sig ) {
+function flxc_staff_gate_check__lazy( array $state, array &$ctx, $chat, $sandbox, $key, $sig ) {
 	$g = (array) ( $state['staff_gates'][ $key ] ?? array() );
 	if ( empty( $g['sig'] ) || (int) ( $g['at'] ?? 0 ) < time() - 2 * HOUR_IN_SECONDS || (string) $g['sig'] !== (string) $sig ) {
 		return 'Önce confirmed=false ile özeti personele göster; onaylarsa confirmed=true.';
@@ -982,7 +984,7 @@ function flxc_staff_confirm_gate( array $o, $donor, array $a, $chat, array $stat
 	return '';
 }
 
-function flxc_staff_create_donation( array $id, array $a, $chat, array &$state, array &$ctx, $sandbox, $save ) {
+function flxc_staff_create_donation__lazy( array $id, array $a, $chat, array &$state, array &$ctx, $sandbox, $save ) {
 	// 1.75.0: personelin kişi havuzu (cari + referans tek tablo, numara başına tek kişi; kayıtlı ad kullanılır).
 	$pool_notes = array();
 	if ( function_exists( 'flxc_pool_resolve' ) ) {
@@ -1467,7 +1469,7 @@ function flxc_staff_send_certificate( array $id, array $a, array &$state, array 
 }
 
 /** Referansı bu personel olan bağış (Flux Donate). */
-function flxc_staff_own_donation( array $id, $did ) {
+function flxc_staff_own_donation__lazy( array $id, $did ) {
 	$d = class_exists( 'FLXB_Donations' ) ? FLXB_Donations::get( (int) $did ) : null;
 	if ( ! $d || ( (int) ( $d['ref_user_id'] ?? 0 ) !== (int) $id['user_id'] && ! flxc_staff_can( $id, 'flx_reports_view' ) ) ) {
 		return null;
@@ -1475,7 +1477,7 @@ function flxc_staff_own_donation( array $id, $did ) {
 	return $d;
 }
 
-function flxc_staff_payment_link( array $id, array $a, $chat, array &$ctx, $sandbox ) {
+function flxc_staff_payment_link__lazy( array $id, array $a, $chat, array &$ctx, $sandbox ) {
 	if ( $sandbox ) {
 		return array( 'ok' => true, 'test' => true, 'note' => 'Test: link üretilmedi.' );
 	}
@@ -1566,7 +1568,7 @@ function flxc_staff_my_donations( array $id, array $a, array $state, $sandbox ) 
 }
 
 /** Genel rapor verisi: toplamlar + personel bazında (zamanlanmış raporlar da kullanır). */
-function flxc_staff_report_data( $from, $to, $ref_user = 0 ) {
+function flxc_staff_report_data__lazy( $from, $to, $ref_user = 0 ) {
 	global $wpdb;
 	if ( ! function_exists( 'flxb_table' ) ) {
 		return null;
@@ -1750,7 +1752,7 @@ add_filter(
 );
 
 /** 1.58.0: bağışçıya giden vekâlet sorusu (bağışçının dilinde metin yoksa site dili). */
-function flxc_staff_proxy_ask( array $o ) {
+function flxc_staff_proxy_ask__lazy( array $o ) {
 	$text = trim( (string) ( $o['proxy'] ?? '' ) );
 	return '*' . __( 'Proxy', 'flx-chat' ) . ':* ' . $text . "\n\n" . __( 'If everything looks right, you can give your proxy now. Simply reply "I give my proxy".', 'flx-chat' );
 }
@@ -1835,7 +1837,7 @@ add_filter(
 );
 
 /** 1.89.0: personelde gizlenen bağışçı aracının yerine kullanılacak personel aracı ('' = yok). */
-function flxc_staff_tool_alt( $name ) {
+function flxc_staff_tool_alt__lazy( $name ) {
 	$map = array(
 		'set_order'       => 'staff_create_donation (confirmed=false)',
 		'create_donation' => 'staff_create_donation (confirmed=true)',

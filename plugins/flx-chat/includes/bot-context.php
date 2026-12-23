@@ -1,4 +1,7 @@
 <?php
+/**
+ * @flx-lazy
+ */
 defined( 'ABSPATH' ) || exit;
 
 /*
@@ -42,7 +45,7 @@ function flxc_bot_ctx_bucket( $head ) {
  * @param int   $base     Bu turdan önceki mesaj sayısı (sonrakiler bu turun araç çağrıları/sonuçlarıdır).
  * @return array{parts:array<string,int>,heads:array<string,int>,tools:array<string,int>}
  */
-function flxc_bot_ctx_measure( array $messages, array $tools, $base ) {
+function flxc_bot_ctx_measure__lazy( array $messages, array $tools, $base ) {
 	$parts = array();
 	$heads = array();
 	$add   = static function ( &$arr, $k, $n ) {
@@ -86,7 +89,7 @@ function flxc_bot_ctx_measure( array $messages, array $tools, $base ) {
  * @param array $usage ctx['usage'] listesi.
  * @return array|null {total, calls, parts:[{k,tok,pct}], heads:[{label,tok}], tools:[{name,tok}]}
  */
-function flxc_bot_ctx_breakdown( array $marks, array $usage ) {
+function flxc_bot_ctx_breakdown__lazy( array $marks, array $usage ) {
 	if ( ! $marks ) {
 		return null;
 	}
@@ -133,7 +136,7 @@ function flxc_bot_ctx_breakdown( array $marks, array $usage ) {
 }
 
 /** Benchmark raporu (md) için tek satır: "Bağlam: araçlar %38 · geçmiş %22 …". */
-function flxc_bot_ctx_line( $c ) {
+function flxc_bot_ctx_line__lazy( $c ) {
 	if ( empty( $c['parts'] ) ) {
 		return '';
 	}

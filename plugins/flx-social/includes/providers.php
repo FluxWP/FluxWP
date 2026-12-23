@@ -4,7 +4,7 @@
 defined( 'ABSPATH' ) || exit;
 
 /** @return FLXSM_Provider[] */
-function flxsm_providers() {
+function flxsm_providers__lazy() {
 	static $list = null;
 	if ( null === $list ) {
 		$list = array();
@@ -32,7 +32,7 @@ function flxsm_providers() {
 }
 
 /** @return FLXSM_Provider|null */
-function flxsm_provider( $id ) {
+function flxsm_provider__lazy( $id ) {
 	$all = flxsm_providers();
 	return $all[ $id ] ?? null;
 }
@@ -40,6 +40,8 @@ function flxsm_provider( $id ) {
 /**
  * Uygulamalar: Ayarlar › Uygulamalar ekranı. Alanlar: public (açık saklanır) ya da secret (şifreli, yalnız yazılır).
  * connect: hesap bağlama düğmeleri (oauth app + for).
+ *
+ * @flx-lazy
  */
 function flxsm_apps() {
 	$apps = array(
@@ -150,7 +152,7 @@ function flxsm_apps() {
 }
 
 /** Arayüz için uygulama durumu (gizli değer yok). */
-function flxsm_apps_public() {
+function flxsm_apps_public__lazy() {
 	$out = array();
 	foreach ( flxsm_apps() as $id => $a ) {
 		$fields = array();

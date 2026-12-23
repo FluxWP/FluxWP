@@ -1,5 +1,9 @@
 <?php
-/** Giriş ekranı: marka logosu, panelle aynı renkler, cihaza göre açık/koyu. */
+/**
+ * Giriş ekranı: marka logosu, panelle aynı renkler, cihaza göre açık/koyu.
+ *
+ * @flx-lazy login_enqueue_scripts, login_headerurl, login_headertext
+ */
 defined( 'ABSPATH' ) || exit;
 
 add_action( 'login_enqueue_scripts', 'flxa_login_assets' );

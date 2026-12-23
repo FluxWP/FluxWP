@@ -15,10 +15,16 @@
  *
  * Only the site's own OpenRouter key is used, never Flux Cloud credits (no loop). Contract: docs/flx-ai/API.md.
  *
+ * @flx-lazy
  * @package FLX_AI
  */
 
 defined( 'ABSPATH' ) || exit;
+
+require_once __DIR__ . '/cloud.php';
+require_once __DIR__ . '/helpers.php';
+require_once __DIR__ . '/models.php';
+require_once __DIR__ . '/providers.php';
 
 /** Own OpenRouter key of this site (Flux AI › Settings or FLXAI_KEY_OPENROUTER). */
 function flxai_relay_key() {
@@ -105,7 +111,7 @@ function flxai_relay_route( $model, $prefer = 'auto' ) {
  *
  * @return array{ready:bool,provider:string,providers:array,default:string,key_end:string,settings_url:string,message:string}
  */
-function flx_ai_relay_info() {
+function flx_ai_relay_info__lazy() {
 	$or    = flxai_relay_key();
 	$an    = flxai_relay_anthropic_key();
 	$prov  = array();
@@ -325,7 +331,7 @@ function flxai_relay_anthropic_cost( $model, array $usage ) {
  *
  * @return array{code:int,json:array|null,raw:string,usage:array,model:string,id:string,cost:float|null,streamed:bool}|WP_Error
  */
-function flx_ai_relay( array $body, array $opts = array() ) {
+function flx_ai_relay__lazy( array $body, array $opts = array() ) {
 	$route = flxai_relay_route( (string) ( $body['model'] ?? '' ), (string) ( $opts['provider'] ?? 'auto' ) );
 	if ( is_wp_error( $route ) ) {
 		return $route;
@@ -535,7 +541,7 @@ function flxai_relay_generation_cost( $id ) {
  *
  * @return array{usage:float|null,limit:float|null,message:string}|WP_Error
  */
-function flx_ai_relay_key_check() {
+function flx_ai_relay_key_check__lazy() {
 	$or = flxai_relay_key();
 	$an = flxai_relay_anthropic_key();
 	if ( '' === $or && '' === $an ) {

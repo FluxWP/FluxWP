@@ -339,5 +339,3 @@ class Flx_Blocks_Search_Block extends Flx_Blocks_Abstract_Block {
 	}
 
 }
-
-Flx_Blocks_Search_Block::get_instance();

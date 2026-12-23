@@ -6,42 +6,19 @@
  * @package FLX_Wiki
  *
  * @return bool
+ * @flx-lazy flxseo_llms_txt
  */
 
 defined( 'ABSPATH' ) || exit;
 
-add_action(
-	'template_redirect',
-	function () {
-		$llms = get_query_var( 'flxwk_llms' );
-		$raw  = get_query_var( 'flxwk_raw' );
-		if ( $llms ) {
-			flxwk_send_text( 'full' === $llms ? flxwk_full_markdown() : flxwk_index_markdown(), 'text/plain' );
-		}
-		if ( ! $raw ) {
-			return;
-		}
-		if ( '__index' === $raw ) {
-			flxwk_send_text( flxwk_index_markdown(), 'text/markdown' );
-		}
-		$post = get_page_by_path( (string) $raw, OBJECT, FLXWK_PT );
-		if ( ! $post || ! flxwk_readable( $post ) ) {
-			global $wp_query;
-			$wp_query->set_404();
-			status_header( 404 );
-			return;
-		}
-		flxwk_send_text( flxwk_page_markdown( $post ), 'text/markdown' );
-	},
-	0
-);
+require_once __DIR__ . '/markdown.php';
 
 /**
  * Ziyaretçi bu sayfayı okuyabilir mi (yayında, parolasız ya da düzenleme yetkisi).
  *
  * @return bool
  */
-function flxwk_readable( $post ) {
+function flxwk_readable__lazy( $post ) {
 	$post = get_post( $post );
 	if ( ! $post || FLXWK_PT !== $post->post_type ) {
 		return false;
@@ -59,7 +36,7 @@ function flxwk_md_export( $md ) {
 }
 
 /** Bir sayfanın LLM'e verilecek Markdown'u (başlık, kaynak, tarih + içerik). */
-function flxwk_page_markdown( $post ) {
+function flxwk_page_markdown__lazy( $post ) {
 	$post = get_post( $post );
 	$sec  = flxwk_section_of( $post );
 	$head = '# ' . get_the_title( $post ) . "\n\n";
@@ -81,7 +58,7 @@ function flxwk_page_markdown( $post ) {
 }
 
 /** llms.txt biçiminde dizin: başlık, özet, bölümlere göre sayfalar (.md adresleriyle). */
-function flxwk_index_markdown() {
+function flxwk_index_markdown__lazy() {
 	$out   = array();
 	$out[] = '# ' . flxwk_title();
 	$out[] = '';
@@ -117,7 +94,7 @@ function flxwk_index_markdown() {
 }
 
 /** Tüm wiki tek Markdown dosyasında (llms-full.txt). */
-function flxwk_full_markdown() {
+function flxwk_full_markdown__lazy() {
 	$parts = array( flxwk_index_markdown() );
 	foreach ( flxwk_flat() as $p ) {
 		$parts[] = flxwk_page_markdown( $p );

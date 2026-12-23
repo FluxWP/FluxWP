@@ -10,6 +10,12 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/ai.php';
+require_once dirname( __DIR__ ) . '/engine.php';
+require_once dirname( __DIR__ ) . '/rest.php';
+require_once dirname( __DIR__ ) . '/store.php';
+require_once dirname( __DIR__ ) . '/util.php';
+
 final class FLXSM_Posts_Service {
 
 	public const CACHE_TAG = 'flx-social:posts';
@@ -334,7 +340,8 @@ final class FLXSM_Posts_Service {
 			FLXSM_Cast::int( $p['approved_by'] ?? 0 ),
 			FLXSM_Cast::int( $p['created'] ?? 0 ),
 			FLXSM_Cast::int( $p['updated'] ?? 0 ),
-			$targets
+			$targets,
+			FLXSM_Cast::str( $p['approver'] ?? '' )
 		);
 	}
 

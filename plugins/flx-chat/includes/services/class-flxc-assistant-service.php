@@ -9,6 +9,16 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/ai.php';
+require_once dirname( __DIR__ ) . '/bench.php';
+require_once dirname( __DIR__ ) . '/bot-agent.php';
+require_once dirname( __DIR__ ) . '/bot-editor.php';
+require_once dirname( __DIR__ ) . '/bot-stats.php';
+require_once dirname( __DIR__ ) . '/bot-studio.php';
+require_once dirname( __DIR__ ) . '/bot.php';
+require_once dirname( __DIR__ ) . '/jobs.php';
+require_once dirname( __DIR__ ) . '/staff.php';
+
 final class FLXC_Assistant_Service {
 
 	/** Ranges of the work summary. */

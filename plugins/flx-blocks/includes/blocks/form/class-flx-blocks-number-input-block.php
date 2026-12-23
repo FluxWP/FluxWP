@@ -93,5 +93,3 @@ class Flx_Blocks_Number_Input_Block extends Flx_Blocks_Advanced_Form_Input_Block
 		return $content;
 	}
 }
-
-Flx_Blocks_Number_Input_Block::get_instance();

@@ -13,16 +13,14 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once __DIR__ . '/helpers.php';
+
 final class FLXADS_Spend {
 
 	const STALE      = 6 * HOUR_IN_SECONDS;
 	const FIRST_DAYS = 30;
 	const DAYS       = 7;
 	const MAX_PAGES  = 20;
-
-	public static function init() {
-		add_action( 'flxads_retry', array( __CLASS__, 'maybe_sync' ) );
-	}
 
 	/** Meta harcama eşitlemesi için hesap + anahtar var mı? */
 	public static function meta_ready() {

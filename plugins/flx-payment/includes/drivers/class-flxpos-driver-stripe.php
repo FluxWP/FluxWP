@@ -29,6 +29,9 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/api.php';
+require_once dirname( __DIR__ ) . '/helpers.php';
+
 class FLXPOS_Driver_Stripe extends FLXPOS_Driver {
 
 	/** Sabitlenen API sürümü: yanıt biçimi Stripe hesabının varsayılan sürümüne göre değişmesin. */

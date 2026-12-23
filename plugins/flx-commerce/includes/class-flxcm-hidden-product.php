@@ -13,17 +13,6 @@ defined( 'ABSPATH' ) || exit;
 
 final class FLXCM_Hidden_Product {
 
-	public static function init() {
-		add_action( 'woocommerce_product_options_general_product_data', array( __CLASS__, 'field' ), 5 );
-		add_action( 'woocommerce_admin_process_product_object', array( __CLASS__, 'save' ) );
-		add_action( 'template_redirect', array( __CLASS__, 'guard' ), 5 );
-		add_action( 'woocommerce_before_single_product', array( __CLASS__, 'admin_note' ) );
-		add_filter( 'woocommerce_cart_item_permalink', array( __CLASS__, 'no_link' ), 20, 2 );
-		add_filter( 'woocommerce_order_item_permalink', array( __CLASS__, 'no_order_link' ), 20, 2 );
-		add_filter( 'wp_sitemaps_posts_query_args', array( __CLASS__, 'sitemap' ), 10, 2 );
-		add_filter( 'woocommerce_product_is_visible', array( __CLASS__, 'visible' ), 20, 2 );
-	}
-
 	public static function is_hidden( $product ) {
 		$product = $product instanceof WC_Product ? $product : wc_get_product( $product );
 		if ( ! $product ) {
@@ -102,12 +91,13 @@ final class FLXCM_Hidden_Product {
 		if ( 'product' !== $post_type ) {
 			return $args;
 		}
-		$args['meta_query']   = isset( $args['meta_query'] ) ? (array) $args['meta_query'] : array(); // phpcs:ignore WordPress.DB.SlowDBQuery
-		$args['meta_query'][] = array(
+		$shown              = array(
 			'relation' => 'OR',
 			array( 'key' => '_flxcm_hidden', 'compare' => 'NOT EXISTS' ),
 			array( 'key' => '_flxcm_hidden', 'value' => 'yes', 'compare' => '!=' ),
 		);
+		// Another plugin's conditions may be joined with OR: both groups must hold.
+		$args['meta_query'] = empty( $args['meta_query'] ) ? $shown : array( 'relation' => 'AND', (array) $args['meta_query'], $shown ); // phpcs:ignore WordPress.DB.SlowDBQuery
 		return $args;
 	}
 

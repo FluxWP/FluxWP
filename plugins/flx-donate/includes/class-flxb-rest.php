@@ -16,10 +16,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 final class FLXB_Rest {
 
-	public static function init() {
-		add_action( 'rest_api_init', array( __CLASS__, 'routes' ) );
-	}
-
 	public static function routes() {
 		register_rest_route(
 			'flxb/v1',

@@ -13,6 +13,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/helpers.php';
+
 class FLXPOS_Driver_Craftgate extends FLXPOS_Driver {
 
 	protected function api( $path, $body = null, $method = 'POST' ) {

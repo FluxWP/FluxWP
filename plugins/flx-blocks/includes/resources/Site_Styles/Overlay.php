@@ -64,8 +64,10 @@ final class Overlay {
 	public function hooks(): array {
 		$hooks = [];
 
-		foreach ( $this->blocks->all() as $block_name => $block ) {
-			foreach ( array_unique( [ $block->get_slug(), str_replace( '-', '_', $block->get_slug() ) ] ) as $slug ) {
+		foreach ( $this->blocks->names() as $block_name ) {
+			$block_slug = Supported_Blocks::slug( $block_name );
+
+			foreach ( array_unique( [ $block_slug, str_replace( '-', '_', $block_slug ) ] ) as $slug ) {
 				$hooks[ 'flxbk_' . $slug . '_render_block_attributes' ] = $block_name;
 			}
 		}

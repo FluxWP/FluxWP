@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Flux App
  * Description:       FluxWP masaüstü ve mobil uygulamasının sunucu tarafı: OAuth 2.0 (PKCE) giriş, cihazlar ve push, uygulama görünümü (config), eklenti ekranları (manifest), panel oturumu. MCP istemcileri de OAuth ile bağlanır.
- * Version:           0.12.0
+ * Version:           3.0.0
  * Requires at least: 6.5
  * Requires PHP:      8.1
  * Requires Plugins:  flx-graphql
@@ -22,39 +22,18 @@ if ( defined( 'FLXAPP_VERSION' ) ) {
 	return;
 }
 
-define( 'FLXAPP_VERSION', '0.12.0' );
+define( 'FLXAPP_VERSION', '3.0.0' );
 define( 'FLXAPP_DB_VERSION', 2 );
 define( 'FLXAPP_FILE', __FILE__ );
 define( 'FLXAPP_DIR', plugin_dir_path( __FILE__ ) );
 define( 'FLXAPP_URL', plugin_dir_url( __FILE__ ) );
 
-require_once FLXAPP_DIR . 'includes/settings.php';
-require_once FLXAPP_DIR . 'includes/services/class-flxapp-service.php';
-require_once FLXAPP_DIR . 'includes/services/class-flxapp-admin-service.php';
-require_once FLXAPP_DIR . 'includes/tokens.php';
+require_once __DIR__ . '/includes/flx-autoload.php'; // Classes and lazy files load when they are first used (tools/lazy).
 require_once FLXAPP_DIR . 'includes/request-locale.php';
 require_once FLXAPP_DIR . 'includes/clients.php';
 require_once FLXAPP_DIR . 'includes/apps.php';
-require_once FLXAPP_DIR . 'includes/oauth.php';
-require_once FLXAPP_DIR . 'includes/open.php';
-require_once FLXAPP_DIR . 'includes/otp.php';
-require_once FLXAPP_DIR . 'includes/menu.php';
-require_once FLXAPP_DIR . 'includes/app-modules.php';
-require_once FLXAPP_DIR . 'includes/embed.php';
-require_once FLXAPP_DIR . 'includes/rest.php';
-require_once FLXAPP_DIR . 'includes/devices.php';
-require_once FLXAPP_DIR . 'includes/usage.php';
-require_once FLXAPP_DIR . 'includes/push.php';
-require_once FLXAPP_DIR . 'includes/webpush.php';
-require_once FLXAPP_DIR . 'includes/manifest.php';
-require_once FLXAPP_DIR . 'includes/config.php';
-require_once FLXAPP_DIR . 'includes/bootstrap.php';
-require_once FLXAPP_DIR . 'includes/settings-bridge.php';
-require_once FLXAPP_DIR . 'includes/dashboard.php';
-require_once FLXAPP_DIR . 'includes/system-checks.php';
+require_once FLXAPP_DIR . 'includes/boot.php'; // What every request needs.
 if ( is_admin() ) {
-	require_once FLXAPP_DIR . 'includes/flux-ui.php';
-	require_once FLXAPP_DIR . 'includes/admin.php';
 	require_once FLXAPP_DIR . 'includes/profile-tab.php';
 	require_once FLXAPP_DIR . 'includes/admin-catalogs.php';
 }

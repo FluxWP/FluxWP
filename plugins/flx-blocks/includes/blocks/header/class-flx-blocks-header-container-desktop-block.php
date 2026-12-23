@@ -24,7 +24,6 @@ class Flx_Blocks_Header_Container_Desktop_Block extends Flx_Blocks_Abstract_Bloc
 	 */
 	private static $instance = null;
 
-
 	/**
 	 * Block name within this namespace.
 	 *
@@ -55,19 +54,6 @@ class Flx_Blocks_Header_Container_Desktop_Block extends Flx_Blocks_Abstract_Bloc
 
 		return self::$instance;
 	}
-
-	/**
-	 * On init startup register the block.
-	 */
-	public function on_init() {
-		register_block_type(
-			FLXBK_PATH . 'build/blocks/header/children/container-desktop/block.json',
-			array(
-				'render_callback' => array( $this, 'render_css' ),
-			)
-		);
-	}
-
 
 	/**
 	 * Builds CSS for block.
@@ -105,5 +91,3 @@ class Flx_Blocks_Header_Container_Desktop_Block extends Flx_Blocks_Abstract_Bloc
 		return $html;	}
 
 }
-
-Flx_Blocks_Header_Container_Desktop_Block::get_instance();

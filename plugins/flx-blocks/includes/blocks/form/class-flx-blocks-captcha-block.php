@@ -206,5 +206,3 @@ class Flx_Blocks_Captcha_Block extends Flx_Blocks_Advanced_Form_Input_Block {
 		wp_register_script( 'flx-blocks-recaptcha', $recaptcha_url, [], null, true );
 	}
 }
-
-Flx_Blocks_Captcha_Block::get_instance();

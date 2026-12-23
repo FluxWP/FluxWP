@@ -24,13 +24,6 @@ final class FLXB_Admin_Donations_Service {
 	/** Stored statuses plus the two stages of a pending gift. */
 	const LIST_STATUSES = array( 'completed', 'pending', 'receipt', 'payment', 'failed', 'canceled', 'refunded', 'partially_refunded', 'trash' );
 
-	/** The approval class (receipt stages) lives with the admin pages; GraphQL requests are not is_admin(). */
-	private static function boot(): void {
-		if ( ! class_exists( 'FLXB_Approval' ) ) {
-			require_once dirname( __DIR__ ) . '/admin/class-flxb-approval.php';
-		}
-	}
-
 	/**
 	 * Any value as an array (helpers of the classic code are untyped).
 	 *
@@ -131,7 +124,6 @@ final class FLXB_Admin_Donations_Service {
 	 * @return array<string,mixed>
 	 */
 	private static function query_args( array $f ): array {
-		self::boot();
 		/** @var array<string,mixed> $a */
 		$a = $f;
 		if ( self::own_only() ) {
@@ -312,7 +304,6 @@ final class FLXB_Admin_Donations_Service {
 	 * @return array<string,mixed>
 	 */
 	public static function info( array $f ): array {
-		self::boot();
 		$own      = self::own_only();
 		$manage   = self::can_bulk();
 		$statuses = array();

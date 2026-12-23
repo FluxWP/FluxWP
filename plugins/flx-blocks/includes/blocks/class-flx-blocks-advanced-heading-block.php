@@ -1118,5 +1118,3 @@ class Flx_Blocks_Advancedheading_Block extends Flx_Blocks_Abstract_Block impleme
 		return preg_match( '/^[1-9]00$/', $weight ) === 1 ? $weight : '';
 	}
 }
-
-Flx_Blocks_Advancedheading_Block::get_instance();

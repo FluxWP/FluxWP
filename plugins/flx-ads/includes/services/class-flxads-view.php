@@ -8,6 +8,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/helpers.php';
+
 /**
  * @phpstan-type FlxadsMoney array{amount: float, currency: string, formatted: string}
  */

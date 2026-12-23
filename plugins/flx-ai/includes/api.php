@@ -2,6 +2,7 @@
 /**
  * Ortak API: diğer FluxWP eklentileri yapay zekâyı buradan çağırır (belge: API.md).
  *
+ * @flx-lazy
  * @package FLX_AI
  */
 
@@ -31,7 +32,7 @@ defined( 'ABSPATH' ) || exit;
  * }
  * @return array|WP_Error Asistan mesajı: content, tool_calls?, _thinking?, _finish, _usage{provider,model,in,out,cr,cw,cost,full,est,ms}, _log_id
  */
-function flxai_chat( array $messages, array $opts = array() ) {
+function flxai_chat__lazy( array $messages, array $opts = array() ) {
 	$source = sanitize_key( (string) ( $opts['source'] ?? '' ) );
 	$source = '' !== $source ? $source : 'unknown';
 	$model  = flxai_model_for( $source, (string) ( $opts['model'] ?? '' ) );
@@ -111,7 +112,7 @@ function flxai_chat( array $messages, array $opts = array() ) {
  *
  * @return string|WP_Error
  */
-function flxai_complete( $prompt, array $opts = array() ) {
+function flxai_complete__lazy( $prompt, array $opts = array() ) {
 	$msgs = array();
 	if ( ! empty( $opts['system'] ) ) {
 		$msgs[] = array( 'role' => 'system', 'content' => (string) $opts['system'] );
@@ -127,7 +128,7 @@ function flxai_complete( $prompt, array $opts = array() ) {
  *
  * @return int Kayıt kimliği.
  */
-function flxai_log( array $row ) {
+function flxai_log__lazy( array $row ) {
 	global $wpdb;
 	$data = array(
 		'ts'          => time(),
@@ -162,7 +163,7 @@ function flxai_log( array $row ) {
  * Hesap düzeyinde hata mı (anahtar, kredi, bütçe, hız sınırı, Flux AI harcama sınırı)?
  * Bu hatalarda sonraki istekler de reddedilir; toplu işler durmalı.
  */
-function flxai_is_account_error( $e ) {
+function flxai_is_account_error__lazy( $e ) {
 	if ( ! is_wp_error( $e ) ) {
 		return false;
 	}
@@ -181,7 +182,7 @@ function flxai_is_account_error( $e ) {
 }
 
 /** Ortak model seçici betiği (diğer eklentilerin ayar sayfaları da kullanabilir). */
-function flxai_enqueue_model_picker() {
+function flxai_enqueue_model_picker__lazy() {
 	wp_enqueue_script( 'flxai-model-picker', FLXAI_URL . 'assets/js/model-picker.js', array(), FLXAI_VERSION, true );
 	wp_enqueue_style( 'flxai-admin', FLXAI_URL . 'assets/css/admin.css', array(), FLXAI_VERSION );
 	wp_localize_script(

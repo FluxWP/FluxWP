@@ -7,6 +7,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/templates.php';
+
 flx_gql_enum(
 	'FlxCertificateBulkMode',
 	array(

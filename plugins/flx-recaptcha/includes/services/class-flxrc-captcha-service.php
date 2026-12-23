@@ -14,6 +14,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/contexts.php';
+
 final class FLXRC_Captcha_Service {
 
 	/**

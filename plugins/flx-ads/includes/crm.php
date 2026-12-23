@@ -9,21 +9,9 @@
 
 defined( 'ABSPATH' ) || exit;
 
-final class FLXADS_CRM {
+require_once __DIR__ . '/helpers.php';
 
-	public static function init() {
-		add_filter( 'flxcrm_event_types', array( __CLASS__, 'event_types' ) );
-		add_action( 'flxads_order_attributed', array( __CLASS__, 'attributed' ), 10, 3 );
-		add_action( 'flxcrm_person_card_side', array( __CLASS__, 'card' ), 15, 2 );
-		add_action( 'flx_person_merged', array( __CLASS__, 'merged' ), 10, 2 );
-		add_filter(
-			'flxcrm_sources',
-			static function ( $names ) {
-				$names['ads'] = 'Flux Ads';
-				return $names;
-			}
-		);
-	}
+final class FLXADS_CRM {
 
 	public static function active() {
 		return class_exists( 'FLXCRM_Events' ) && function_exists( 'flxcrm_icon' );

@@ -3,6 +3,7 @@
  * Yapay zekâ asistanı: Flux AI (flx_ai_chat) ile araç kullanan, akışlı cevap.
  * Araçlar: site araması, sayfa okuma, ürün araması (kartlar), sipariş durumu, iletişim bilgisi kaydı, temsilciye devir.
  *
+ * @flx-lazy
  * @package FLX_Chatbot
  */
 
@@ -13,7 +14,7 @@ defined( 'ABSPATH' ) || exit;
  *
  * @return bool
  */
-function flxcb_ai_ready() {
+function flxcb_ai_ready__lazy() {
 	return function_exists( 'flx_ai_available' ) && flx_ai_available( 'flx-chatbot' );
 }
 
@@ -42,7 +43,7 @@ function flxcb_daily_ok() {
 }
 
 /** OpenAI biçimi araç tanımları. */
-function flxcb_bot_tools( $conv ) {
+function flxcb_bot_tools__lazy( $conv ) {
 	$tools = array();
 	$fn    = function ( $name, $desc, $props, $req = array() ) {
 		return array(
@@ -107,7 +108,7 @@ function flxcb_bot_tools( $conv ) {
  * @param array $state Tur durumu (cards, handoff, lead) — referansla güncellenir.
  * @return array Modele dönecek sonuç.
  */
-function flxcb_bot_run_tool( $name, array $args, $conv, array &$state ) {
+function flxcb_bot_run_tool__lazy( $name, array $args, $conv, array &$state ) {
 	switch ( $name ) {
 		case 'search_site':
 			$r = flxcb_search_site( (string) ( $args['query'] ?? '' ), 5 );
@@ -190,7 +191,7 @@ function flxcb_bot_rules() {
 }
 
 /** Değişken bağlam: site, kişi, sayfa, sepet, temsilci durumu, yönetici talimatı ve bilgi bankası. */
-function flxcb_bot_context( $conv, array $page = array() ) {
+function flxcb_bot_context__lazy( $conv, array $page = array() ) {
 	$lines   = array();
 	$lines[] = 'Your name: ' . flxcb_bot_name() . '. Website: ' . wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ) . ' (' . home_url( '/' ) . ')' . ( get_bloginfo( 'description' ) ? ' - ' . wp_specialchars_decode( get_bloginfo( 'description' ), ENT_QUOTES ) : '' ) . '.';
 	$lines[] = 'Now: ' . wp_date( 'Y-m-d H:i (l)' ) . '.';

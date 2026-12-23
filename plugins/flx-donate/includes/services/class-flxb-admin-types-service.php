@@ -253,13 +253,6 @@ final class FLXB_Admin_Types_Service {
 	 * Editor
 	 * ------------------------------------------------------------------ */
 
-	/** The classic card builders (FLXB_Page_Types) are loaded on admin pages only. */
-	private static function load_page(): void {
-		if ( ! class_exists( 'FLXB_Page_Types' ) ) {
-			require_once dirname( __DIR__ ) . '/admin/page-types.php';
-		}
-	}
-
 	/** @var list<array{id: string, title: string, col: string, html: string}>|null Islands of the page being printed. */
 	private static ?array $islands = null;
 
@@ -377,7 +370,6 @@ final class FLXB_Admin_Types_Service {
 			return null;
 		}
 		/** @var array<string,mixed> $t */
-		self::load_page();
 		$m       = self::arr( $t['meta'] ?? null );
 		$cur     = self::s( $t['currency'] ?? '' );
 		$extra   = array_map( array( __CLASS__, 's' ), self::arr( FLXB_Page_Types::extra_currencies( $t ) ) );
@@ -529,7 +521,6 @@ final class FLXB_Admin_Types_Service {
 	 * @return list<array{id: string, title: string, col: string, html: string}>
 	 */
 	public static function islands( array $t ): array {
-		self::load_page();
 		$id  = self::i( $t['id'] ?? 0 );
 		$out = array();
 		$add = static function ( string $key, string $col, string $html ) use ( &$out ): void {

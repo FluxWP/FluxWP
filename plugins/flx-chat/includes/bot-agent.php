@@ -9,6 +9,7 @@
  * - Kişi bazında "iz mesajı" açıksa tur izi ayrı bir WhatsApp mesajıyla gider. Model bu mesajları görmez.
  * - Asistanın onay bekleyen mesajına 👍 / ✅ tepkisi onay, 👎 / ❌ vazgeç sayılır.
  *
+ * @flx-lazy
  * @package FLX_Cagri
  */
 
@@ -17,7 +18,7 @@ defined( 'ABSPATH' ) || exit;
 /* ---------- Düşünme seviyesi ---------- */
 
 /** @return array seviye => etiket ('' = kapalı) */
-function flxc_bot_think_levels() {
+function flxc_bot_think_levels__lazy() {
 	return array(
 		''       => __( 'Off', 'flx-chat' ),
 		'low'    => __( 'Low', 'flx-chat' ),
@@ -31,7 +32,7 @@ function flxc_bot_think_levels() {
  *
  * @return array anahtar => etiket
  */
-function flxc_bot_roles() {
+function flxc_bot_roles__lazy() {
 	return (array) apply_filters(
 		'flxc_bot_roles',
 		array(
@@ -42,7 +43,7 @@ function flxc_bot_roles() {
 }
 
 /** Sohbetteki kişinin rolü: personel tanınıyorsa staff, değilse donor; eklentiler değiştirebilir. */
-function flxc_bot_role( $chat, array $state = array() ) {
+function flxc_bot_role__lazy( $chat, array $state = array() ) {
 	$roles = flxc_bot_roles();
 	$role  = 'donor';
 	if ( empty( $chat['id'] ) && ! empty( $state['sim_role'] ) && isset( $roles[ (string) $state['sim_role'] ] ) ) {
@@ -98,7 +99,7 @@ function flxc_bot_person_rule( $chat, array $state = array() ) {
 }
 
 /** Numaranın son 10 hanesi (eşleştirme için). */
-function flxc_bot_phone_tail( $p ) {
+function flxc_bot_phone_tail__lazy( $p ) {
 	$p = preg_replace( '/\D+/', '', (string) $p );
 	return strlen( $p ) > 10 ? substr( $p, -10 ) : $p;
 }
@@ -107,7 +108,7 @@ function flxc_bot_phone_tail( $p ) {
  * Bu sohbette kullanılacak düşünme seviyesi ('' = kapalı). Kişi kuralı rol varsayılanını ezer.
  * Test sohbetinde $state['think'] (kişi sekmesindeki seçim) önce gelir.
  */
-function flxc_bot_think_level( $chat, array $state = array() ) {
+function flxc_bot_think_level__lazy( $chat, array $state = array() ) {
 	$levels = flxc_bot_think_levels();
 	if ( isset( $state['think'] ) && 'role' !== $state['think'] && isset( $levels[ (string) $state['think'] ] ) ) {
 		return (string) $state['think'];
@@ -123,7 +124,7 @@ function flxc_bot_think_level( $chat, array $state = array() ) {
 }
 
 /** İstek seçeneklerine düşünmeyi ekler; düşünme cevap sınırını yediği için sınır seviyeye göre büyür. */
-function flxc_bot_think_opts( array $opts, $level ) {
+function flxc_bot_think_opts__lazy( array $opts, $level ) {
 	if ( '' === (string) $level ) {
 		return $opts;
 	}
@@ -137,14 +138,14 @@ function flxc_bot_think_opts( array $opts, $level ) {
 /* ---------- Adım sınırı ve döngü koruması ---------- */
 
 /** Bir turdaki en çok model isteği (emniyet tavanı; asıl sınır süre bütçesi). */
-function flxc_bot_max_steps() {
+function flxc_bot_max_steps__lazy() {
 	return max( 5, min( 100, (int) flxc_setting( 'bot_max_steps' ) ) );
 }
 
 /**
  * Aynı aracın aynı girdiyle tekrar tekrar çağrılması (döngü). Üçüncü aynı çağrıda true döner.
  */
-function flxc_bot_loop_hit( array &$ctx, $name, array $args ) {
+function flxc_bot_loop_hit__lazy( array &$ctx, $name, array $args ) {
 	$sig = md5( $name . '|' . wp_json_encode( $args ) );
 	$ctx['loop'][ $sig ] = (int) ( $ctx['loop'][ $sig ] ?? 0 ) + 1;
 	return $ctx['loop'][ $sig ] >= 3;
@@ -163,7 +164,7 @@ function flxc_bot_cont_max() {
  *
  * @return bool devam planlandı mı
  */
-function flxc_bot_cont_plan( $chat, array &$ctx ) {
+function flxc_bot_cont_plan__lazy( $chat, array &$ctx ) {
 	if ( ! empty( $ctx['sandbox'] ) || empty( $ctx['log'] ) || empty( $chat['id'] ) ) {
 		return false;
 	}
@@ -192,7 +193,7 @@ function flxc_bot_cont_text() {
 }
 
 /** Devam turu için modele giden not ('' = devam yok). */
-function flxc_bot_cont_note( array $state ) {
+function flxc_bot_cont_note__lazy( array $state ) {
 	if ( empty( $state['cont']['done'] ) ) {
 		return '';
 	}
@@ -237,7 +238,7 @@ function flxc_bot_trace_mask( $s ) {
 }
 
 /** Bir model isteğini ve çağırdığı araçları ize ekler. */
-function flxc_bot_trace_step( array &$ctx, array $r, $ms, array $calls ) {
+function flxc_bot_trace_step__lazy( array &$ctx, array $r, $ms, array $calls ) {
 	$u      = (array) ( $r['_usage'] ?? array() );
 	$step   = array(
 		'ms'    => (int) $ms,
@@ -259,7 +260,7 @@ function flxc_bot_trace_step( array &$ctx, array $r, $ms, array $calls ) {
 }
 
 /** Son adımdaki aracın sonucunu ve süresini izine yazar. */
-function flxc_bot_trace_result( array &$ctx, $name, $res, $ms ) {
+function flxc_bot_trace_result__lazy( array &$ctx, $name, $res, $ms ) {
 	$k = count( (array) ( $ctx['trace'] ?? array() ) ) - 1;
 	if ( $k < 0 ) {
 		return;
@@ -285,7 +286,7 @@ function flxc_bot_trace_save( $job_id, array $trace, array $extra = array() ) {
 }
 
 /** @return array|null { v, steps[] } */
-function flxc_bot_trace_get( $job_id ) {
+function flxc_bot_trace_get__lazy( $job_id ) {
 	global $wpdb;
 	$raw = (string) $wpdb->get_var( $wpdb->prepare( 'SELECT trace FROM ' . flxc_table( 'jobs' ) . ' WHERE id = %d', (int) $job_id ) ); // phpcs:ignore
 	if ( '' === $raw ) {
@@ -299,7 +300,7 @@ function flxc_bot_trace_get( $job_id ) {
 }
 
 /** İzin WhatsApp'a giden kısa metni (tek bakışta okunur). */
-function flxc_bot_trace_text( array $trace, $job_id = 0, array $extra = array() ) {
+function flxc_bot_trace_text__lazy( array $trace, $job_id = 0, array $extra = array() ) {
 	$ms    = 0;
 	$cost  = 0.0;
 	$in    = 0;
@@ -377,7 +378,7 @@ function flxc_bot_trace_send( $chat, array $trace, $job_id = 0, array $extra = a
 }
 
 /** Asistan geçmişine ve kapanış kontrollerine girmeyen kaynaklar. */
-function flxc_bot_hidden_sources() {
+function flxc_bot_hidden_sources__lazy() {
 	return (array) apply_filters( 'flxc_bot_hidden_sources', array( 'trace' ) );
 }
 
@@ -407,7 +408,7 @@ function flxc_bot_awaits_answer( $body ) {
  *
  * @return bool tur başlatıldı mı
  */
-function flxc_bot_reaction_in( $conn_id, $target_wa, $emoji ) {
+function flxc_bot_reaction_in__lazy( $conn_id, $target_wa, $emoji ) {
 	if ( ! flxc_setting( 'bot_reaction_confirm' ) || '' === flxc_bot_reaction_kind( $emoji ) ) {
 		return false;
 	}
@@ -450,7 +451,7 @@ function flxc_bot_reaction_in( $conn_id, $target_wa, $emoji ) {
 /**
  * Son kişi mesajından sonra gelen tepki için modele giden not ('' = yok).
  */
-function flxc_bot_reaction_note( $chat_id ) {
+function flxc_bot_reaction_note__lazy( $chat_id ) {
 	global $wpdb;
 	$mt = flxc_table( 'messages' );
 	$r  = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM $mt WHERE chat_id = %d AND direction = 'in' AND type = 'reaction' ORDER BY id DESC LIMIT 1", (int) $chat_id ), ARRAY_A ); // phpcs:ignore
@@ -472,7 +473,7 @@ function flxc_bot_reaction_note( $chat_id ) {
  * Tur bittikten sonra (cevaplar gitti): iz jobs kaydına yazılır, kişi kuralında iz açıksa iz mesajı gider,
  * süre dolduysa devam işi sıraya girer, devam bittiyse işaret kalkar.
  */
-function flxc_bot_after_turn( $chat_id, $job ) {
+function flxc_bot_after_turn__lazy( $chat_id, $job ) {
 	$trace = (array) ( $GLOBALS['flxc_bot_turn_trace'] ?? array() );
 	$extra = (array) ( $GLOBALS['flxc_bot_turn_extra'] ?? array() );
 	try {
@@ -569,7 +570,7 @@ function flxc_bot_person_rules_text() {
  * @param string|array $texts mesaj(lar)
  * @param string       $kind  kaynak (araç adı ya da otomasyon anahtarı)
  */
-function flxc_bot_sandbox_out( array &$state, $to, $name, $texts, $kind = '', $role = '' ) {
+function flxc_bot_sandbox_out__lazy( array &$state, $to, $name, $texts, $kind = '', $role = '' ) {
 	$box = (array) ( $state['outbox'] ?? array() );
 	foreach ( (array) $texts as $t ) {
 		$t = trim( (string) $t );
@@ -591,7 +592,7 @@ function flxc_bot_sandbox_out( array &$state, $to, $name, $texts, $kind = '', $r
 }
 
 /** Sekmeler arasında ortak tutulan sandbox anahtarları (kayıtlar herkesin gördüğü "veritabanı"). */
-function flxc_bot_sandbox_shared_keys() {
+function flxc_bot_sandbox_shared_keys__lazy() {
 	return array_values( array_unique( array_map( 'sanitize_key', (array) apply_filters( 'flxc_bot_sandbox_shared_keys', array( 'tdons', 'rc_seen', 'clock' ) ) ) ) );
 }
 

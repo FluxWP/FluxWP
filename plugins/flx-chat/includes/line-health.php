@@ -7,13 +7,12 @@
  * - QR yenilendi: hat telefonla eşleşmeyi bekliyor.
  * Düzelmeyen durum wp-admin'in başında uyarı olur ve Flux Mail'in hat durumuna da yazılır.
  *
+ * @flx-lazy flxc_webhook_event, flxc_line_heal, admin_notices, flxc_rewebhook
+ * @flx-lazy-order 16
  * @package flx-chat
  */
 
 defined( 'ABSPATH' ) || exit;
-
-/** Webhook olay listesi sürümü: değişince kayıtlı webhook'lar bir kez yeniden kurulur. */
-const FLXC_WEBHOOK_EVENTS_REV = 2;
 
 function flxc_line_health_all() {
 	$all = get_option( 'flxc_line_health', array() );
@@ -21,7 +20,7 @@ function flxc_line_health_all() {
 }
 
 /** @return array kind (open|dropped|qr|logged_out|removed|''), reason, at, healed (son yeniden başlatma) */
-function flxc_line_health( $id ) {
+function flxc_line_health__lazy( $id ) {
 	$all = flxc_line_health_all();
 	return wp_parse_args( (array) ( $all[ $id ] ?? array() ), array( 'kind' => '', 'reason' => 0, 'at' => 0, 'healed' => 0, 'heal_ok' => null ) );
 }
@@ -138,7 +137,7 @@ add_action(
 );
 
 /** Bağlantının sağlayıcı türü (Flux Mail'deki tür; kendi/flxs bağlantısı Evolution sayılır). */
-function flxc_connection_type( $c ) {
+function flxc_connection_type__lazy( $c ) {
 	if ( 'flxi' === flxc_connection_origin( $c ) && function_exists( 'flxi_get_connection' ) ) {
 		$m = flxi_get_connection( (int) $c['provider_id'] );
 		return $m ? (string) $m['type'] : '';
@@ -214,23 +213,6 @@ add_action(
 );
 
 /* ---------------- Yeni olaylar için webhook'u bir kez yeniden kur ---------------- */
-
-add_action(
-	'admin_init',
-	function () {
-		if ( (int) get_option( 'flxc_webhook_events_rev', 0 ) >= FLXC_WEBHOOK_EVENTS_REV || wp_doing_ajax() ) {
-			return;
-		}
-		update_option( 'flxc_webhook_events_rev', FLXC_WEBHOOK_EVENTS_REV, false );
-		foreach ( flxc_connections() as $c ) {
-			// Yalnız webhook'u daha önce kurulmuş (olay almış) Evolution uyumlu hatlar.
-			if ( flxc_is_virtual_conn( $c ) || ! (int) get_option( 'flxc_last_webhook_' . $c['id'] ) || ! flxc_evo_compatible_type( flxc_connection_type( $c ) ) ) {
-				continue;
-			}
-			wp_schedule_single_event( time() + 5, 'flxc_rewebhook', array( (string) $c['id'] ) );
-		}
-	}
-);
 
 add_action(
 	'flxc_rewebhook',

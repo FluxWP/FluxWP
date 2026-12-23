@@ -27,6 +27,14 @@ class Container {
 	/** @var array<string,true> */
 	private array $resolving = [];
 
+	/** @var array<string,list<Closure>> */
+	private array $after = [];
+
+	/** @var list<array{0:string,1:mixed}> */
+	private array $unfilled = [];
+
+	private int $depth = 0;
+
 	public function bind( string $id, $implementation = null ): void {
 		unset( $this->instances[ $id ] );
 		$this->bindings[ $id ] = [ $implementation ?? $id, false ];
@@ -61,11 +69,28 @@ class Container {
 			return $this->instances[ $id ];
 		}
 
+		++$this->depth;
+		try {
+			$object = $this->resolve( $id );
+		} finally {
+			--$this->depth;
+		}
+
+		$this->fill();
+
+		return $object;
+	}
+
+	/**
+	 * @return mixed
+	 */
+	private function resolve( string $id ) {
 		if ( isset( $this->bindings[ $id ] ) ) {
 			[ $implementation, $shared ] = $this->bindings[ $id ];
 			$object                      = $this->build( $implementation, $id );
 			if ( $shared ) {
 				$this->instances[ $id ] = $object;
+				$this->unfilled[]       = [ $id, $object ];
 			}
 
 			return $object;
@@ -76,6 +101,27 @@ class Container {
 		}
 
 		throw new InvalidArgumentException( sprintf( 'Nothing is bound to "%s".', $id ) );
+	}
+
+	/**
+	 * Fills a singleton once it is first built and its caller gets it, so nothing is prepared for a request that never asks for it.
+	 * The callbacks run in the order they were added and get the instance.
+	 */
+	public function after( string $id, Closure $fill ): void {
+		$this->after[ $id ][] = $fill;
+	}
+
+	/**
+	 * Runs the after() callbacks of the singletons built so far. Not while another object is being built: a callback
+	 * may need that very object.
+	 */
+	private function fill(): void {
+		while ( 0 === $this->depth && $this->unfilled ) {
+			[ $id, $object ] = array_shift( $this->unfilled );
+			foreach ( $this->after[ $id ] ?? [] as $fill ) {
+				$fill( $object );
+			}
+		}
 	}
 
 	/**

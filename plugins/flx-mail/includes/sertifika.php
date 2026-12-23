@@ -5,12 +5,13 @@
  *  - Flux Certificates'ya "Flux Mail · WhatsApp / SMS" sağlayıcıları eklenir; gönderim buradaki bağlantılardan yapılır.
  *  - "Sağlayıcıları taşı": Flux Certificates'daki Evolution/Netgsm/SMTP ayarlarını buraya kopyalar, sertifikayı yeni sağlayıcılara bağlar (geri alınabilir).
  *
+ * @flx-lazy flxi_email_types, flxi_template_args, flxs_provider_types
  * @package flx-mail
  */
 
 defined( 'ABSPATH' ) || exit;
 
-function flxi_flxs_active() {
+function flxi_flxs_active__lazy() {
 	return function_exists( 'flxs_get_certificate' ) && function_exists( 'flxs_certificate_vars' ) && function_exists( 'flxs_provider_types' );
 }
 

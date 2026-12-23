@@ -15,6 +15,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once __DIR__ . '/class-flxpay-moves.php';
+
 final class FLXPAY_Statement {
 
 	const MAX_BYTES = 5242880;

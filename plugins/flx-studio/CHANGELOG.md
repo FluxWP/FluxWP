@@ -1,5 +1,11 @@
 # Flux Studio — Değişiklikler
 
+## 3.0.0
+
+- Sürüm numarası 3.0.0 oldu: bütün FluxWP eklentileri artık aynı numaradan devam ediyor. Ayarlar ve veriler aynen kalır.
+- Alan düzenlemede silgi boyanan yeri tamamen siler; boyanan alan yapay zekâya tam saydam gönderilir (önceden yarı saydamdı).
+- Eklentinin dosyaları her istekte değil, yalnız gerektiğinde yüklenir; panel ve site daha az bellek kullanır.
+
 ## 0.9.0
 
 - Bütün ekranlar panelin yeni ortak parçalarına geçti: galeri, klasörler, üretim çubuğu, görüntüleyici, alan düzenleyici, fikir üretme, kişiler, pano ve ayarlar öteki Flux ekranlarıyla aynı görünür ve aynı davranır. İşleyiş, veriler, kısayollar ve yetkiler değişmedi.

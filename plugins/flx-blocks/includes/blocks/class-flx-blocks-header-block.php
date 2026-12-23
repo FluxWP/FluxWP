@@ -482,5 +482,3 @@ class Flx_Blocks_Header_Block extends Flx_Blocks_Abstract_Block {
 		return isset( $transparent ) && ( $transparent === true || $transparent === 'enable' );
 	}
 }
-
-Flx_Blocks_Header_Block::get_instance();

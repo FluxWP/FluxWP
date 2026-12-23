@@ -634,5 +634,3 @@ class Flx_Blocks_Advancedbtn_Block extends Flx_Blocks_Abstract_Block implements 
 		return [];
 	}
 }
-
-Flx_Blocks_Advancedbtn_Block::get_instance();

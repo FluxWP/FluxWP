@@ -5,13 +5,13 @@ defined( 'ABSPATH' ) || exit;
 
 /* ---------------- Hesaplar ---------------- */
 
-function flxsm_account_row( $id ) {
+function flxsm_account_row__lazy( $id ) {
 	global $wpdb;
 	return $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . flxsm_table( 'accounts' ) . ' WHERE id = %d', (int) $id ), ARRAY_A ); // phpcs:ignore WordPress.DB
 }
 
 /** Hesap + çözülmüş belirteç (yalnız sunucu içi kullanım). */
-function flxsm_account( $id ) {
+function flxsm_account__lazy( $id ) {
 	$r = flxsm_account_row( $id );
 	if ( ! $r ) {
 		return null;
@@ -21,14 +21,14 @@ function flxsm_account( $id ) {
 	return $r;
 }
 
-function flxsm_accounts( $only_active = false ) {
+function flxsm_accounts__lazy( $only_active = false ) {
 	global $wpdb;
 	$rows = $wpdb->get_results( 'SELECT * FROM ' . flxsm_table( 'accounts' ) . ( $only_active ? " WHERE status <> 'disabled'" : '' ) . ' ORDER BY sort ASC, id ASC', ARRAY_A ); // phpcs:ignore WordPress.DB
 	return array_map( 'flxsm_account_public', (array) $rows );
 }
 
 /** API'ye giden hesap (belirteç yok). */
-function flxsm_account_public( $r ) {
+function flxsm_account_public__lazy( $r ) {
 	$meta = is_array( $r['meta'] ) ? $r['meta'] : flxsm_dec( $r['meta'] );
 	$prov = flxsm_provider( $r['provider'] );
 	return array(
@@ -55,6 +55,8 @@ function flxsm_account_public( $r ) {
 /**
  * Hesabı ekler ya da (aynı sağlayıcı + dış kimlik varsa) belirtecini yeniler.
  * $a: provider, via, ext_id, name, username, avatar, token (dizi), expires, meta (dizi).
+ *
+ * @flx-lazy
  */
 function flxsm_upsert_account( array $a ) {
 	global $wpdb;
@@ -89,7 +91,7 @@ function flxsm_upsert_account( array $a ) {
 	return (int) $wpdb->insert_id;
 }
 
-function flxsm_update_account( $id, array $patch ) {
+function flxsm_update_account__lazy( $id, array $patch ) {
 	global $wpdb;
 	if ( isset( $patch['token'] ) ) {
 		$patch['token'] = flxsm_encrypt( flxsm_json( (array) $patch['token'] ) );
@@ -101,7 +103,7 @@ function flxsm_update_account( $id, array $patch ) {
 	return false !== $wpdb->update( flxsm_table( 'accounts' ), $patch, array( 'id' => (int) $id ) ); // phpcs:ignore WordPress.DB
 }
 
-function flxsm_account_failed( $id, $msg, $expired = false ) {
+function flxsm_account_failed__lazy( $id, $msg, $expired = false ) {
 	flxsm_update_account(
 		$id,
 		array(
@@ -124,22 +126,22 @@ function flxsm_delete_account( $id ) {
 
 const FLXSM_POST_STATUSES = array( 'draft', 'pending', 'scheduled', 'publishing', 'published', 'partial', 'failed', 'cancelled' );
 
-function flxsm_post_row( $id ) {
+function flxsm_post_row__lazy( $id ) {
 	global $wpdb;
 	return $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . flxsm_table( 'posts' ) . ' WHERE id = %d', (int) $id ), ARRAY_A ); // phpcs:ignore WordPress.DB
 }
 
-function flxsm_targets_of( $post_id ) {
+function flxsm_targets_of__lazy( $post_id ) {
 	global $wpdb;
 	return (array) $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM ' . flxsm_table( 'targets' ) . ' WHERE post_id = %d ORDER BY id ASC', (int) $post_id ), ARRAY_A ); // phpcs:ignore WordPress.DB
 }
 
-function flxsm_target_row( $id ) {
+function flxsm_target_row__lazy( $id ) {
 	global $wpdb;
 	return $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . flxsm_table( 'targets' ) . ' WHERE id = %d', (int) $id ), ARRAY_A ); // phpcs:ignore WordPress.DB
 }
 
-function flxsm_update_target( $id, array $patch ) {
+function flxsm_update_target__lazy( $id, array $patch ) {
 	global $wpdb;
 	foreach ( array( 'state', 'options', 'metrics', 'media' ) as $k ) {
 		if ( isset( $patch[ $k ] ) && is_array( $patch[ $k ] ) ) {
@@ -151,7 +153,7 @@ function flxsm_update_target( $id, array $patch ) {
 }
 
 /** Hedefin gerçekte gönderilecek metni ve medyası (hesaba özel sürüm yoksa ortak). */
-function flxsm_target_payload( array $target, array $post ) {
+function flxsm_target_payload__lazy( array $target, array $post ) {
 	$text  = null !== $target['content'] && '' !== $target['content'] ? (string) $target['content'] : (string) $post['content'];
 	$media = null !== $target['media'] && '' !== $target['media'] ? flxsm_dec( $target['media'] ) : flxsm_dec( $post['media'] );
 	return array(
@@ -162,7 +164,7 @@ function flxsm_target_payload( array $target, array $post ) {
 }
 
 /** API çıktısı. $full: hedef ayrıntıları ve medya bilgileri. */
-function flxsm_post_public( array $p, $full = true ) {
+function flxsm_post_public__lazy( array $p, $full = true ) {
 	$targets = flxsm_targets_of( $p['id'] );
 	$accs    = array();
 	foreach ( flxsm_accounts() as $a ) {
@@ -193,6 +195,7 @@ function flxsm_post_public( array $p, $full = true ) {
 		$tout[] = $row;
 	}
 	$u     = $p['user_id'] ? get_userdata( (int) $p['user_id'] ) : null;
+	$ap    = $p['approved_by'] ? get_userdata( (int) $p['approved_by'] ) : null;
 	$names = array();
 	foreach ( $tout as $trow ) {
 		if ( ! empty( $trow['account'] ) ) {
@@ -215,6 +218,7 @@ function flxsm_post_public( array $p, $full = true ) {
 		'user'         => $u ? $u->display_name : '',
 		'user_id'      => (int) $p['user_id'],
 		'approved_by'  => (int) $p['approved_by'],
+		'approver'     => $ap ? $ap->display_name : '',
 		'created'         => (int) $p['created'],
 		'updated'         => (int) $p['updated'],
 		'targets'         => $tout,
@@ -229,7 +233,7 @@ function flxsm_post_public( array $p, $full = true ) {
  * targets: [{account_id, content|null, media|null, options{}}], action: draft|submit|schedule|now.
  * Yayınlanmış hedeflere dokunulmaz (ağda düzenleme ayrı: flxsm_remote_edit).
  */
-function flxsm_save_post( array $d, $id = 0 ) {
+function flxsm_save_post__lazy( array $d, $id = 0 ) {
 	global $wpdb;
 	$now   = time();
 	$table = flxsm_table( 'posts' );
@@ -327,7 +331,7 @@ function flxsm_sync_targets( $post_id, array $list ) {
 }
 
 /** Hesaba özel seçenekler: yalnız bilinen anahtarlar. */
-function flxsm_clean_options( array $o ) {
+function flxsm_clean_options__lazy( array $o ) {
 	$out  = array();
 	$str  = array( 'title', 'link', 'board', 'privacy', 'ig_type', 'flx_category', 'playlist', 'tiktok_privacy', 'gbp_topic', 'gbp_cta', 'gbp_cta_url', 'wa_kind', 'wa_to', 'first_comment', 'li_visibility', 'alt', 'thumb_url', 'reply_settings', 'event_title', 'event_start', 'event_end', 'offer_code' );
 	$bool = array( 'made_for_kids', 'notify', 'shorts', 'disable_comment', 'disable_duet', 'disable_stitch', 'ai_generated', 'brand_content', 'brand_organic', 'share_to_feed', 'auto_music' );
@@ -442,7 +446,7 @@ function flxsm_validate_post( $post_id ) {
 }
 
 /** Hedef durumlarından gönderi durumu. */
-function flxsm_refresh_post_status( $post_id ) {
+function flxsm_refresh_post_status__lazy( $post_id ) {
 	global $wpdb;
 	$p = flxsm_post_row( $post_id );
 	if ( ! $p ) {
@@ -504,7 +508,7 @@ function flxsm_delete_post( $post_id, $remote = false ) {
 }
 
 /** Listeleme: status, account, provider, q, from, to (UTC), page, per. */
-function flxsm_query_posts( array $f ) {
+function flxsm_query_posts__lazy( array $f ) {
 	global $wpdb;
 	$pt    = flxsm_table( 'posts' );
 	$tt    = flxsm_table( 'targets' );

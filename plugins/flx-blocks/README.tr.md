@@ -1,7 +1,7 @@
 # Flux Block Editor
 
 [![flx-blocks.zip indir](https://img.shields.io/badge/%C4%B0ndir-flx--blocks.zip-2ea44f?style=for-the-badge&logo=wordpress&logoColor=white)](https://updater.fluxwp.com/v1/download/flx-blocks/latest.zip)<br>
-[Tüm sürümler](https://github.com/FluxWP/FluxWP/releases?q=flx-blocks-v0&expanded=true)
+[Tüm sürümler](https://github.com/FluxWP/FluxWP/releases?q=flx-blocks-v3&expanded=true)
 
 WordPress editörü için blok seti: satır ve sütun düzeni, gelişmiş başlık, düğmeler, ikonlar, bilgi kutuları,
 galeri, sekmeler, akordiyon, tablolar, formlar, header ve menü oluşturucu ve daha fazlası, hepsi `flx/*` blokları.

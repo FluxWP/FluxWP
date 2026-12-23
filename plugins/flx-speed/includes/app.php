@@ -3,10 +3,14 @@
  * Flux App: sunucu özeti ve yavaş istekler.
  * REST: flx-speed/v1/summary, /requests, /requests/<id>
  *
+ * @flx-lazy rest_post_dispatch, rest_api_init, flxapp_modules
+ * @flx-lazy-order 19
  * @package flx-speed
  */
 
 defined( 'ABSPATH' ) || exit;
+
+require_once __DIR__ . '/server.php';
 
 /**
  * @param mixed $node
@@ -173,33 +177,4 @@ add_filter(
 		);
 		return $m;
 	}
-);
-
-/*
- * Shared app manifest (app/manifest.json): the mobile app draws these screens natively over GraphQL.
- * The desktop panel keeps the React screen above, so the manifest is for mobile only.
- */
-add_action(
-	'plugins_loaded',
-	static function () {
-		if ( ! function_exists( 'flxapp_manifest_file' ) ) {
-			return;
-		}
-		add_filter(
-			'flxapp_manifest',
-			static function ( $m ) {
-				$m          = is_array( $m ) ? $m : array();
-				$m['speed'] = flxapp_manifest_file(
-					FLXP_DIR . 'app/manifest.json',
-					'flx-speed',
-					array(
-						'version' => FLXP_VERSION,
-						'caps'    => array( 'view' => 'flxp_view' ),
-					)
-				);
-				return $m;
-			}
-		);
-	},
-	20
 );

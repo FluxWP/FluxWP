@@ -71,8 +71,8 @@ final class Site_Rules {
 	public function enqueue(): void {
 		$css = '';
 
-		foreach ( $this->blocks->all() as $block_name => $block ) {
-			if ( did_filter( 'flxbk_' . str_replace( '-', '_', $block->get_slug() ) . '_render_block_attributes' ) ) {
+		foreach ( $this->blocks->names() as $block_name ) {
+			if ( did_filter( 'flxbk_' . str_replace( '-', '_', Supported_Blocks::slug( $block_name ) ) . '_render_block_attributes' ) ) {
 				$css .= $this->css( $block_name );
 			}
 		}

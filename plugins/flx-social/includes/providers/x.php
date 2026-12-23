@@ -3,9 +3,14 @@
  * X (Twitter): API v2, kullanıcı bağlamı OAuth 1.0a (belirteç süresiz; Mixpost ve Postiz de böyle).
  * Katman (Free / Basic / Pro / Pay-as-you-go) Ayarlar'dan seçilir: okuma metrikleri ücretsiz katmanda kapalı,
  * isteğe bağlı aylık gönderi sınırı uygulanır. Medya v2 parçalı yükleme (initialize/append/finalize/status).
+ *
+ * @flx-lazy
  */
 
 defined( 'ABSPATH' ) || exit;
+
+require_once dirname( __DIR__ ) . '/providers.php';
+require_once dirname( __DIR__ ) . '/util.php';
 
 class FLXSM_X extends FLXSM_Provider {
 
@@ -444,7 +449,7 @@ class FLXSM_X extends FLXSM_Provider {
 /**
  * @return int
  */
-function flxsm_x_month_count() {
+function flxsm_x_month_count__lazy() {
 	global $wpdb;
 	$from = strtotime( gmdate( 'Y-m-01 00:00:00' ) );
 	return (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . flxsm_table( 'targets' ) . ' t JOIN ' . flxsm_table( 'accounts' ) . " a ON a.id = t.account_id WHERE a.provider = 'x' AND t.published_at >= %d", $from ) ); // phpcs:ignore WordPress.DB

@@ -15,14 +15,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once dirname( __DIR__ ) . '/flux-ui.php';
+
 final class FLXF_Payments_Admin {
 
 	const SLUG     = 'flxf_payments';
 	const OLD_SLUG = 'Emsfb_stripe';
-
-	public static function init() {
-		add_action( 'admin_menu', array( __CLASS__, 'menu' ), 31 );
-	}
 
 	public static function url( $args = array() ) {
 		return add_query_arg( array_merge( array( 'page' => self::SLUG ), $args ), admin_url( 'admin.php' ) );
@@ -50,4 +48,4 @@ final class FLXF_Payments_Admin {
 	}
 }
 
-FLXF_Payments_Admin::init();
+add_action( 'admin_menu', array( 'FLXF_Payments_Admin', 'menu' ), 31 );

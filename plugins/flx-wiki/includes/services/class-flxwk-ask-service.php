@@ -7,6 +7,10 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/ai.php';
+require_once dirname( __DIR__ ) . '/rest.php';
+require_once __DIR__ . '/class-flxwk-dto.php';
+
 /**
  * Ask the wiki service.
  */

@@ -4,10 +4,13 @@
  * Yalnız yöneticinin Flux Files'ta "Sitede paylaş" dediği uploads klasörleri gösterilir; alt klasörlerde gezinilir,
  * ad araması yapılır, dosyalar indirilir. Gizli (noktalı) ve çalıştırılabilir dosyalar listelenmez.
  *
+ * @flx-lazy
  * @package FLX_Files
  */
 
 defined( 'ABSPATH' ) || exit;
+
+require_once __DIR__ . '/helpers.php';
 
 /** Paylaşılan klasör için kısa kod. */
 function flxfm_shortcode_for( $rel ) {
@@ -22,14 +25,6 @@ function flxfm_public_url( $rel ) {
 	return trailingslashit( $up['baseurl'] ) . implode( '/', array_map( 'rawurlencode', explode( '/', $sub ) ) );
 }
 
-add_action(
-	'init',
-	static function () {
-		add_shortcode( 'flx_files', 'flxfm_library_shortcode' );
-		wp_register_style( 'flx-files-library', FLXFM_URL . 'assets/library.css', array(), FLXFM_VERSION );
-	}
-);
-
 /** Listelenebilir mi. */
 function flxfm_library_visible( $it ) {
 	return '.' !== $it['name'][0] && ( 'dir' === $it['type'] || ! flxfm_is_executable( $it['path'] ) ) && 'index.php' !== $it['name'] && 'index.html' !== $it['name'];
@@ -40,7 +35,7 @@ function flxfm_library_visible( $it ) {
  *
  * @param array $atts folder, view (grid|list), search (1|0), title.
  */
-function flxfm_library_shortcode( $atts ) {
+function flxfm_library_shortcode__lazy( $atts ) {
 	$atts = shortcode_atts(
 		array(
 			'folder' => '',

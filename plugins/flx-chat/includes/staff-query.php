@@ -21,13 +21,15 @@
  *
  * GPL v2 or later.
  *
+ * @flx-lazy flx_role_caps_supported, flxc_staff_query_scope_users, flxc_jobs_poked, flxc_jobs_tick
+ * @flx-lazy-order 46
  * @package FLX_Cagri
  */
 
 defined( 'ABSPATH' ) || exit;
 
 /** Tools are offered only with Flux Donate and the setting on. */
-function flxc_sq_on() {
+function flxc_sq_on__lazy() {
 	return (int) flxc_setting( 'staff_query_on' ) && function_exists( 'flxb_table' ) && class_exists( 'FLXB_Donations' );
 }
 
@@ -208,7 +210,7 @@ function flxc_sq_tail( $v ) {
 }
 
 /** Name matching key: lower case, Turkish letters folded, single spaces. */
-function flxc_sq_name_key( $v ) {
+function flxc_sq_name_key__lazy( $v ) {
 	$v = mb_strtolower( str_replace( array( 'I', 'İ' ), array( 'ı', 'i' ), trim( (string) $v ) ) );
 	$v = strtr( $v, array( 'ı' => 'i', 'ş' => 's', 'ğ' => 'g', 'ü' => 'u', 'ö' => 'o', 'ç' => 'c', 'â' => 'a', 'î' => 'i', 'û' => 'u' ) );
 	return trim( preg_replace( '/\s+/', ' ', preg_replace( '/[^\p{L}\p{N} ]+/u', ' ', $v ) ) );
@@ -644,7 +646,7 @@ function flxc_sq_last( array $state, $kind ) {
 }
 
 /** Prompt lines listing the live handles (one short line each; nothing from the rows). */
-function flxc_sq_prompt_lines( array $state ) {
+function flxc_sq_prompt_lines__lazy( array $state ) {
 	$out = array();
 	foreach ( array( 'R', 'F', 'T' ) as $k ) {
 		foreach ( (array) ( $state['sq'][ $k ] ?? array() ) as $n => $h ) {
@@ -660,7 +662,7 @@ function flxc_sq_prompt_lines( array $state ) {
 /* ---------- Spreadsheets the staff member sent ---------- */
 
 /** Newest incoming Excel / CSV document in this chat (last 3 days), or the given message. */
-function flxc_sq_find_doc( $chat, $msg_id = 0 ) {
+function flxc_sq_find_doc__lazy( $chat, $msg_id = 0 ) {
 	if ( $msg_id ) {
 		$m = flxc_get_message( (int) $msg_id );
 		return $m && (int) $m['chat_id'] === (int) $chat['id'] && 'in' === $m['direction'] && 'document' === $m['type'] ? $m : null;
@@ -678,7 +680,7 @@ function flxc_sq_find_doc( $chat, $msg_id = 0 ) {
 }
 
 /** Test chat: spreadsheets attached there are kept for a day under a key in the sandbox state. */
-function flxc_sq_sandbox_doc_put( array &$state, $name, $data_url ) {
+function flxc_sq_sandbox_doc_put__lazy( array &$state, $name, $data_url ) {
 	$bin = base64_decode( (string) substr( $data_url, (int) strpos( $data_url, ',' ) + 1 ), true );
 	if ( false === $bin || strlen( $bin ) > 5 * MB_IN_BYTES ) {
 		return;
@@ -716,7 +718,7 @@ function flxc_sq_parse( $path, $name ) {
 }
 
 /** Read a file handle's source to rows. */
-function flxc_sq_file_load( array $h, $chat ) {
+function flxc_sq_file_load__lazy( array $h, $chat ) {
 	if ( ! empty( $h['tkey'] ) ) {
 		$b64 = get_transient( (string) $h['tkey'] );
 		if ( ! $b64 ) {
@@ -805,7 +807,7 @@ function flxc_sq_file_values( $name, $col, $chat, array $state ) {
 /* ---------- Tools ---------- */
 
 /** Tool definitions (added to the staff list). */
-function flxc_sq_tool_defs( $f ) {
+function flxc_sq_tool_defs__lazy( $f ) {
 	$src = array( 'type' => 'string', 'enum' => array( 'donations', 'shares', 'donors' ), 'description' => 'donations = bağış kayıtları; shares = hisse / kurban satırları (kimin adına, aşama, uygulama yeri); donors = cari (ödeyen kişi bazında toplam).' );
 	$q   = array(
 		'source'       => $src,
@@ -873,7 +875,7 @@ function flxc_sq_tool_defs( $f ) {
 	);
 }
 
-function flxc_sq_tool( $name, array $id, array $a, $chat, array &$state, array &$ctx, $save, $sandbox = false ) {
+function flxc_sq_tool__lazy( $name, array $id, array $a, $chat, array &$state, array &$ctx, $save, $sandbox = false ) {
 	if ( ! flxc_sq_on() ) {
 		return array( 'ok' => false, 'error' => 'Sorgu araçları kapalı.' );
 	}
@@ -1140,7 +1142,7 @@ function flxc_sq_render_text( array $t, array $rows, array $vars, $src ) {
 }
 
 /** Rows → .xlsx bytes (one sheet, inline strings, bold header). */
-function flxc_sq_xlsx( array $head, array $rows, $sheet = 'Rapor' ) {
+function flxc_sq_xlsx__lazy( array $head, array $rows, $sheet = 'Rapor' ) {
 	if ( ! class_exists( 'ZipArchive' ) ) {
 		return '';
 	}
@@ -1208,7 +1210,7 @@ function flxc_sq_saved_put( array $id, array &$state, $sandbox, array $all ) {
 }
 
 /** Saved recipe names for the prompt (names only). */
-function flxc_sq_saved_names( array $id, array $state, $sandbox ) {
+function flxc_sq_saved_names__lazy( array $id, array $state, $sandbox ) {
 	return array_values( wp_list_pluck( flxc_sq_saved( $id, $state, $sandbox ), 'name' ) );
 }
 

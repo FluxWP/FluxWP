@@ -6,8 +6,10 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Hesap takipçi sayıları (günde bir) ve son 30 günün gönderi metrikleri (12 saatte bir).
  * Dönüş: güncellenen kayıt sayısı.
+ *
+ * @flx-lazy
  */
-function flxsm_collect_metrics( $budget = 30, $only_account = 0 ) {
+function flxsm_collect_metrics__lazy( $budget = 30, $only_account = 0 ) {
 	global $wpdb;
 	$start = microtime( true );
 	$n     = 0;
@@ -87,7 +89,7 @@ function flxsm_engagement( array $m ) {
 }
 
 /** Pano: $days gün (7/30/90). */
-function flxsm_dashboard( $days = 30 ) {
+function flxsm_dashboard__lazy( $days = 30 ) {
 	global $wpdb;
 	$days  = in_array( (int) $days, array( 7, 30, 90 ), true ) ? (int) $days : 30;
 	$from  = time() - $days * DAY_IN_SECONDS;

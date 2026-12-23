@@ -15,10 +15,13 @@
  * cart item data. Lines show their kind with the `flx_gql_cart_item_kind` filter and extra typed fields
  * with flx_gql_field( 'FlxCartItem', … ) reading FLXGQL_Cart::wc_item( $item['key'] ).
  *
+ * @flx-lazy
  * @package FLX_GraphQL
  */
 
 defined( 'ABSPATH' ) || exit;
+
+require_once dirname( __DIR__ ) . '/kit/types.php';
 
 /**
  * Cart service.

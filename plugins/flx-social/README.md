@@ -10,7 +10,7 @@
 Flux Social is a social media planner that runs inside the site: connect Facebook, Instagram, YouTube, X, LinkedIn, TikTok, Pinterest, Google Business and WhatsApp, write once with separate text per account, schedule on a calendar, send posts through approval, and see posts, engagement and followers on one dashboard. No Mixpost or Postiz server is needed.
 
 [![Download flx-social.zip](https://img.shields.io/badge/Download-flx--social.zip-2ea44f?style=for-the-badge&logo=wordpress&logoColor=white)](https://updater.fluxwp.com/v1/download/flx-social/latest.zip)<br>
-[All versions](https://github.com/FluxWP/FluxWP/releases?q=flx-social-v0&expanded=true)
+[All versions](https://github.com/FluxWP/FluxWP/releases?q=flx-social-v3&expanded=true)
 
 [![WordPress 6.5+](https://img.shields.io/badge/WordPress-6.5%2B-21759b?logo=wordpress&logoColor=white)](https://wordpress.org)
 [![PHP 8.1+](https://img.shields.io/badge/PHP-8.1%2B-777bb4?logo=php&logoColor=white)](https://www.php.net)
@@ -78,7 +78,7 @@ Requirements: WordPress 6.5+, PHP 8.1+. PHP sodium and HTTPS. A developer app fo
 
 **From a zip**
 
-1. Download [flx-social.zip](https://updater.fluxwp.com/v1/download/flx-social/latest.zip) (always the newest version; older ones are under [All versions](https://github.com/FluxWP/FluxWP/releases?q=flx-social-v0&expanded=true)).
+1. Download [flx-social.zip](https://updater.fluxwp.com/v1/download/flx-social/latest.zip) (always the newest version; older ones are under [All versions](https://github.com/FluxWP/FluxWP/releases?q=flx-social-v3&expanded=true)).
 2. **Plugins › Add New › Upload Plugin**, choose the zip, then **Activate**.
 
 **With FluxWP Panel** (recommended on our sites)

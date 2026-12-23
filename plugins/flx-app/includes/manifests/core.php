@@ -3,6 +3,9 @@
  * Çekirdek manifest (`core`): WordPress'in kendi REST uçları (wp/v2) ve Flux App başlangıcı üzerinden
  * başlangıç, yazılar, sayfalar, ortam, yorumlar, kullanıcılar, ayarlar ve eklentiler.
  * Blok içerik düzenleme bilerek web görünümündedir (`web_edit` aksiyonu).
+ *
+ * @flx-lazy flxapp_manifest
+ * @flx-lazy-order 17
  */
 
 defined( 'ABSPATH' ) || exit;

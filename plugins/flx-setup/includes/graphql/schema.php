@@ -12,6 +12,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/google-cards.php';
+
 if ( ! class_exists( 'FLXK_Onboarding' ) ) {
 	require_once FLXK_DIR . 'includes/onboarding.php'; // The wizard steps live there (the admin-only load skips it in GraphQL requests).
 }

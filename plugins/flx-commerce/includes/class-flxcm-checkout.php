@@ -14,23 +14,6 @@ defined( 'ABSPATH' ) || exit;
 
 final class FLXCM_Checkout {
 
-	public static function init() {
-		add_filter( 'woocommerce_checkout_fields', array( __CLASS__, 'fields' ), 50 );
-		add_filter( 'woocommerce_enable_order_notes_field', array( __CLASS__, 'notes' ), 50 );
-		add_filter( 'pre_option_woocommerce_checkout_company_field', array( __CLASS__, 'block_company' ) );
-		add_filter( 'pre_option_woocommerce_checkout_address_2_field', array( __CLASS__, 'block_address_2' ) );
-		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'assets' ), 20 );
-		add_action( 'woocommerce_before_cart_table', array( __CLASS__, 'bar_echo' ) );
-		add_action( 'woocommerce_before_checkout_form', array( __CLASS__, 'bar_echo' ), 5 );
-		add_action( 'woocommerce_before_mini_cart_contents', array( __CLASS__, 'bar_echo' ) );
-		add_filter( 'woocommerce_add_to_cart_fragments', array( __CLASS__, 'fragments' ) );
-		add_filter( 'render_block_woocommerce/cart', array( __CLASS__, 'bar_block' ) );
-		add_filter( 'render_block_woocommerce/checkout', array( __CLASS__, 'bar_block' ) );
-		foreach ( array( 'woocommerce_shipping_zone_method_added', 'woocommerce_shipping_zone_method_deleted', 'woocommerce_shipping_zone_method_status_toggled', 'woocommerce_update_options_shipping', 'woocommerce_delete_shipping_zone' ) as $h ) {
-			add_action( $h, array( __CLASS__, 'flush_threshold' ) );
-		}
-	}
-
 	public static function flush_threshold() {
 		delete_transient( 'flxcm_free_min' );
 	}

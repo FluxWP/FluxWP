@@ -10,7 +10,7 @@
 Flux Admin WordPress yönetim panelini baştan tasarlar: role göre düzenlenebilen gruplu sol menü, mobil alt bar, otomatik açık/koyu tema, komut paleti, canlı sayaçlar ve kurulabilir uygulama (PWA). Kapatınca standart WordPress paneli geri gelir; içerik ve yetkiler değişmez.
 
 [![flx-admin.zip indir](https://img.shields.io/badge/%C4%B0ndir-flx--admin.zip-2ea44f?style=for-the-badge&logo=wordpress&logoColor=white)](https://updater.fluxwp.com/v1/download/flx-admin/latest.zip)<br>
-[Tüm sürümler](https://github.com/FluxWP/FluxWP/releases?q=flx-admin-v1&expanded=true)
+[Tüm sürümler](https://github.com/FluxWP/FluxWP/releases?q=flx-admin-v3&expanded=true)
 
 [![WordPress 6.5+](https://img.shields.io/badge/WordPress-6.5%2B-21759b?logo=wordpress&logoColor=white)](https://wordpress.org)
 [![PHP 8.1+](https://img.shields.io/badge/PHP-8.1%2B-777bb4?logo=php&logoColor=white)](https://www.php.net)
@@ -78,7 +78,7 @@ Gereksinimler: WordPress 6.5+, PHP 8.1+.
 
 **Zip ile**
 
-1. [flx-admin.zip](https://updater.fluxwp.com/v1/download/flx-admin/latest.zip) dosyasını indirin (hep en yeni sürüm; eskiler [Tüm sürümler](https://github.com/FluxWP/FluxWP/releases?q=flx-admin-v1&expanded=true) altında).
+1. [flx-admin.zip](https://updater.fluxwp.com/v1/download/flx-admin/latest.zip) dosyasını indirin (hep en yeni sürüm; eskiler [Tüm sürümler](https://github.com/FluxWP/FluxWP/releases?q=flx-admin-v3&expanded=true) altında).
 2. **Eklentiler › Yeni ekle › Eklenti yükle**, zip'i seçin, sonra **Etkinleştir**.
 
 **FluxWP Panel ile** (sitelerimizde önerilen)

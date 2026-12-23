@@ -7,10 +7,19 @@
  * olarak eklenir. Kontroller ucuzdur: dış HTTP isteği yapılmaz, yalnız kayıtlı durumlar okunur
  * (canlı bağlantı denemesi Bağlantılar sekmesindeki "Bağlantıyı test et" düğmesindedir).
  *
+ * @flx-lazy flx_system_checks, rest_request_after_callbacks
  * @package FLX_Cagri
  */
 
 defined( 'ABSPATH' ) || exit;
+
+require_once __DIR__ . '/ai.php';
+require_once __DIR__ . '/bot-lang.php';
+require_once __DIR__ . '/bot.php';
+require_once __DIR__ . '/connections.php';
+require_once __DIR__ . '/evolution.php';
+require_once __DIR__ . '/integrations.php';
+require_once __DIR__ . '/receipt-ai.php';
 
 add_filter( 'flx_system_checks', 'flxc_system_checks_filter' );
 function flxc_system_checks_filter( $checks ) {

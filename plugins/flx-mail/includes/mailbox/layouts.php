@@ -3,10 +3,14 @@
  * Posta kutusu şablonları: Kurumsal (kart), Sade (mektup) ve kullanıcının alt şablonları
  * (ör. "Örnek Vakfı × Firma" işbirliği teklifi: firma logosu, vurgu rengi, hazır içerik).
  *
+ * @flx-lazy
  * @package flx-mail
  */
 
 defined( 'ABSPATH' ) || exit;
+
+require_once dirname( __DIR__ ) . '/layout.php';
+require_once dirname( __DIR__ ) . '/templates.php';
 
 /** Kullanıcının alt şablonları (option flxi_layouts). */
 function flxi_custom_layouts() {
@@ -53,7 +57,7 @@ function flxi_layouts() {
 	return $out;
 }
 
-function flxi_layout_exists( $id ) {
+function flxi_layout_exists__lazy( $id ) {
 	return isset( flxi_layouts()[ (string) $id ] );
 }
 

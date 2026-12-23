@@ -2,10 +2,15 @@
 /**
  * MCP (Flux AI ortak sunucusu): wiki araçları, kaynakları ve istemi. Aynı araçlar Flux AI sohbetinde de görünür.
  *
+ * @flx-lazy flx_mcp_tools, flx_mcp_resources, flx_mcp_prompts, flx_mcp_instructions
  * @package FLX_Wiki
  */
 
 defined( 'ABSPATH' ) || exit;
+
+require_once __DIR__ . '/llms.php';
+require_once __DIR__ . '/markdown.php';
+require_once __DIR__ . '/search.php';
 
 /** MCP araç sonucunda sayfa özeti. */
 function flxwk_page_brief( $p ) {

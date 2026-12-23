@@ -6,6 +6,8 @@
  * araçlarını `flx_mcp_tools`, istemlerini `flx_mcp_prompts`, talimatlarını `flx_mcp_instructions` ile kaydeder.
  * Aynı araçlar Flux AI sohbetinde de görünür.
  *
+ * @flx-lazy flx_mcp_tools, flx_mcp_prompts, flx_mcp_instructions
+ * @flx-lazy-order 19
  * @package flx-seo
  */
 
@@ -38,12 +40,12 @@ add_filter( 'flx_mcp_instructions', 'flxseo_mcp_instructions' );
 /** MCP sunucusu (Flux AI) açık mı?
  * @return bool
  */
-function flxseo_mcp_server_on() {
+function flxseo_mcp_server_on__lazy() {
 	return function_exists( 'flxai_mcp_enabled' ) && flxai_mcp_enabled();
 }
 
 /** MCP ayar ekranı: Flux AI & MCP › MCP (Flux AI yoksa eklenti ekranı). */
-function flxseo_mcp_admin_url() {
+function flxseo_mcp_admin_url__lazy() {
 	return function_exists( 'flxai_mcp_admin_url' ) ? flxai_mcp_admin_url() : admin_url( 'plugin-install.php?s=Flux+AI&tab=search&type=term' );
 }
 
@@ -90,7 +92,7 @@ function flxseo_mcp_seo_fields( $id ) {
 	);
 }
 
-function flxseo_mcp_save_seo( $id, $seo ) {
+function flxseo_mcp_save_seo__lazy( $id, $seo ) {
 	$map = array(
 		'title'         => 'title',
 		'description'   => 'desc',
@@ -150,7 +152,7 @@ function flxseo_blocks_outline( array $blocks ) {
 /**
  * Markdown / HTML → Gutenberg blokları. Blok işaretlemesi gelirse aynen bırakılır.
  */
-function flxseo_mcp_to_blocks( $content, $format = '' ) {
+function flxseo_mcp_to_blocks__lazy( $content, $format = '' ) {
 	$content = (string) $content;
 	if ( '' === trim( $content ) || false !== strpos( $content, '<!-- wp:' ) || 'blocks' === $format ) {
 		return $content;
@@ -325,7 +327,7 @@ function flxseo_mcp_terms( $names, $tax, $create = true ) {
 	return $ids;
 }
 
-function flxseo_mcp_sideload( $url, $post_id = 0, $alt = '', $title = '', $base64 = '', $filename = '' ) {
+function flxseo_mcp_sideload__lazy( $url, $post_id = 0, $alt = '', $title = '', $base64 = '', $filename = '' ) {
 	if ( ! current_user_can( 'upload_files' ) ) {
 		throw new Exception( 'Dosya yükleme yetkiniz yok.' );
 	}
@@ -381,7 +383,7 @@ function flxseo_mcp_theme_patterns() {
 	return $out;
 }
 
-function flxseo_mcp_nav_links() {
+function flxseo_mcp_nav_links__lazy() {
 	$part = get_block_template( get_stylesheet() . '//header', 'wp_template_part' );
 	$html = $part ? $part->content : '';
 	$out  = array();
@@ -429,7 +431,7 @@ function flxseo_mcp_apply( $id, $a, $is_new ) {
 	}
 }
 
-function flxseo_mcp_status( $status, $type ) {
+function flxseo_mcp_status__lazy( $status, $type ) {
 	$status = $status ? sanitize_key( $status ) : 'draft';
 	if ( ! in_array( $status, array( 'draft', 'publish', 'pending', 'private', 'future' ), true ) ) {
 		$status = 'draft';

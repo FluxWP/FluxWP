@@ -1,8 +1,12 @@
 <?php
-/** Otomatik üretildi: tools/genstr.py — JS arayüz dizeleri (çeviri için). */
+/**
+ * Otomatik üretildi: tools/genstr.py — JS arayüz dizeleri (çeviri için).
+ *
+ * @flx-lazy
+ */
 defined( 'ABSPATH' ) || exit;
 
-function flxai_js_strings() {
+function flxai_js_strings__lazy() {
 	return array(
 		'Zamanlanmış görev' => __( 'Scheduled task', 'flx-ai' ),
 		'Dosya ekle' => __( 'Attach file', 'flx-ai' ),

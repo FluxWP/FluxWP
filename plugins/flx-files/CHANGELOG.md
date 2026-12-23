@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.0.0
+
+- Sürüm numarası 3.0.0 oldu: bütün FluxWP eklentileri artık aynı numaradan devam ediyor. Ayarlar ve veriler aynen kalır.
+- Eklentinin dosyaları her istekte değil, yalnız gerektiğinde yüklenir; panel ve site daha az bellek kullanır.
+
 ## 0.5.0
 
 - Dosya yöneticisi ve düzenleyici panelin yeni ortak görünümünde: düğmeler, menüler, pencereler, çöp kutusu ve ayarlar diğer ekranlarla aynı. Çoklu seçim, sağ tık, sürükleyip bırakma ve kısayollar aynen durur.

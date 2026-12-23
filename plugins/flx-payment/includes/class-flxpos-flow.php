@@ -28,15 +28,6 @@ final class FLXPOS_Flow {
 	/** @var bool İstek çerçeve içinde mi (f=1). */
 	private static $frame = false;
 
-	public static function init() {
-		add_action( 'init', array( __CLASS__, 'route' ), 20 );
-		add_action( 'template_redirect', array( __CLASS__, 'error_notice' ) );
-		add_action( 'flxpos_daily', array( 'FLXPOS_Txn', 'expire_stale' ) );
-		if ( ! wp_next_scheduled( 'flxpos_daily' ) ) {
-			wp_schedule_event( time() + HOUR_IN_SECONDS, 'daily', 'flxpos_daily' );
-		}
-	}
-
 	/** İmzalı akış adresi. */
 	public static function url( $act, $txn_id, array $more = array() ) {
 		return add_query_arg(
@@ -103,6 +94,7 @@ final class FLXPOS_Flow {
 		if ( ! in_array( $act, array( 'bridge', 'return', 'notify' ), true ) ) {
 			return;
 		}
+		do_action( 'flx_lazy_load' ); // Ödeme yarıda kalmasın: o anda bir güncelleme dosyaları değiştirse de bu istek kendi sürümüyle biter.
 		nocache_headers();
 		header( 'X-LiteSpeed-Cache-Control: no-cache' );
 		do_action( 'litespeed_control_set_nocache', 'flx-payment' );

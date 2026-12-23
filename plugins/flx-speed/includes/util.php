@@ -101,7 +101,7 @@ function flxp_trace_info( $trace, $stack_size = 12 ) {
 	$file      = '';
 	$line      = 0;
 	foreach ( $trace as $fr ) {
-		$fn   = isset( $fr['class'] ) ? $fr['class'] . $fr['type'] . $fr['function'] : ( $fr['function'] ?? '' );
+		$fn   = isset( $fr['class'] ) ? $fr['class'] . $fr['type'] . $fr['function'] : (string) preg_replace( '/__lazy$/', '', $fr['function'] ?? '' );
 		$frf  = isset( $fr['file'] ) ? wp_normalize_path( $fr['file'] ) : '';
 		// Toplayıcının kendi kareleri atlanır; Flux Speed'nin kendi sorguları (ayar okuma vb.) yine kendisine yazılır.
 		$mine = $frf && 0 === strpos( $frf, $self ) && isset( $fr['class'] ) && 'FLXP_Collector' === $fr['class'];

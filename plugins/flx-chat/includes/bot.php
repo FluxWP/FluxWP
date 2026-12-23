@@ -6,12 +6,14 @@
  * Akış kuralları sistem metninde; fiyat listesi, kayıt ve ödeme mesajları sunucuda üretilir
  * (model fiyat veya IBAN uydurmasın diye).
  *
+ * @flx-lazy flxc_message_received, flxc_auto_reply_text, flxc_message_sent, flxc_message_from_phone, rest_api_init
+ * @flx-lazy-order 23
  * @package FLX_Cagri
  */
 
 defined( 'ABSPATH' ) || exit;
 
-function flxc_bot_enabled( $reset = false ) {
+function flxc_bot_enabled__lazy( $reset = false ) {
 	static $on = null;
 	if ( null === $on || $reset ) {
 		// Sunacak açık ve fiyatlı bağış türü yoksa asistan hiç konuşmaya başlamaz.
@@ -32,7 +34,7 @@ function flxc_bot_test_numbers() {
 	return array_values( array_unique( $out ) );
 }
 
-function flxc_bot_state( $chat ) {
+function flxc_bot_state__lazy( $chat ) {
 	$meta = flxc_decode( $chat['meta'] ?? '' );
 	$b    = isset( $meta['bot'] ) && is_array( $meta['bot'] ) ? $meta['bot'] : array();
 	return wp_parse_args(
@@ -56,7 +58,7 @@ function flxc_bot_state( $chat ) {
 	);
 }
 
-function flxc_bot_save_state( $chat_id, array $state ) {
+function flxc_bot_save_state__lazy( $chat_id, array $state ) {
 	$fresh = flxc_get_chat( $chat_id );
 	if ( ! $fresh ) {
 		return;
@@ -89,7 +91,7 @@ function flxc_bot_ctl_keys() {
  * @param array<mixed> $state
  * @return array<mixed>
  */
-function flxc_bot_ctl( array $state ): array {
+function flxc_bot_ctl__lazy( array $state ): array {
 	$state['ctl_at'] = microtime( true );
 	return $state;
 }
@@ -100,7 +102,7 @@ function flxc_bot_pause_minutes() {
 }
 
 /** Sohbet için asistan durumu: on | paused | off | '' (asistan kapalı ya da kapsam dışı). */
-function flxc_bot_chat_status( $chat ) {
+function flxc_bot_chat_status__lazy( $chat ) {
 	$group = flxc_is_group_jid( $chat['jid'] );
 	if ( ! flxc_bot_enabled() || flxc_is_virtual_conn( $chat['conn'] ) || ( $group && ! flxc_bot_group( $chat['jid'] ) ) ) {
 		return ''; // 1.37.0: site sohbetinde kanalın kendi asistanı var. 1.81.0: grupta yalnız ayarlı gruplar.
@@ -142,66 +144,10 @@ function flxc_bot_in_scope( $chat ) {
 	}
 }
 
-/* 1.5.0: asistan eski sohbetlerde de varsayılan açık; daha önce asistanın yazdığı sohbetler AI filtresine girer. */
-add_action(
-	'admin_init',
-	function () {
-		if ( get_option( 'flxc_mig_bot150' ) ) {
-			return;
-		}
-		update_option( 'flxc_mig_bot150', 1, false );
-		if ( 'unassigned' === flxc_setting( 'bot_scope' ) ) {
-			flxc_update_settings( array( 'bot_scope' => 'all' ) );
-		}
-		global $wpdb;
-		$ids = $wpdb->get_col( 'SELECT DISTINCT chat_id FROM ' . flxc_table( 'messages' ) . " WHERE source = 'bot'" ); // phpcs:ignore
-		foreach ( $ids as $id ) {
-			$chat = flxc_get_chat( (int) $id );
-			if ( $chat ) {
-				$st       = flxc_bot_state( $chat );
-				$st['ai'] = 1;
-				flxc_bot_save_state( (int) $id, $st );
-			}
-		}
-	}
-);
-
-/* 1.40.0: sertifika/bağış bildirimi yüzünden susturulmuş sohbetlerde asistan yeniden açılır (temsilci yazmadıysa). */
-add_action(
-	'admin_init',
-	function () {
-		if ( get_option( 'flxc_mig_bot1400' ) ) {
-			return;
-		}
-		update_option( 'flxc_mig_bot1400', 1, false );
-		global $wpdb;
-		$since = gmdate( 'Y-m-d H:i:s', time() - max( 1, (int) flxc_setting( 'bot_pause_hours' ) ) * HOUR_IN_SECONDS );
-		$human = array_merge( (array) apply_filters( 'flxc_bot_pause_sources', array( 'agent', 'quick', 'ai', 'record' ) ), array( 'phone' ) );
-		$ids   = $wpdb->get_col( "SELECT id FROM " . flxc_table( 'chats' ) . " WHERE meta LIKE '%\"until\"%'" ); // phpcs:ignore
-		foreach ( $ids as $id ) {
-			$chat = flxc_get_chat( (int) $id );
-			if ( ! $chat ) {
-				continue;
-			}
-			$st = flxc_bot_state( $chat );
-			if ( (int) $st['until'] <= time() ) {
-				continue;
-			}
-			$ph = implode( ',', array_fill( 0, count( $human ), '%s' ) );
-			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders
-			$n = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . flxc_table( 'messages' ) . " WHERE chat_id = %d AND direction = 'out' AND created_at >= %s AND source IN ($ph)", array_merge( array( (int) $id, $since ), $human ) ) );
-			if ( ! $n ) {
-				$st['until'] = 0;
-				flxc_bot_save_state( (int) $id, $st );
-			}
-		}
-	}
-);
-
 /* ---------- Tetik: gelen mesaj → istek bittikten sonra cevap ---------- */
 
 add_action( 'flxc_message_received', 'flxc_bot_on_message', 15, 2 );
-function flxc_bot_on_message( $message_id, $chat ) {
+function flxc_bot_on_message__lazy( $message_id, $chat ) {
 	if ( 'on' !== flxc_bot_chat_status( $chat ) ) {
 		return;
 	}
@@ -299,7 +245,7 @@ function flxc_bot_resume_watch( $chat_id, $until ) {
 }
 
 /** Süresi dolan susmalar: cevapsız gelen mesaj varsa cevap işi kuyruğa girer (jobs pump çağırır). */
-function flxc_bot_resume_due() {
+function flxc_bot_resume_due__lazy() {
 	$w = (array) get_option( 'flxc_bot_resume', array() );
 	if ( ! $w ) {
 		return 0;
@@ -337,7 +283,7 @@ function flxc_bot_resume_due() {
  * Webhook'a hemen cevap verilir; asistan isteğin geri kalanında (yanıt gönderildikten sonra) çalışır.
  * Böylece Evolution beklemez ve yeni bir PHP süreci açılmaz.
  */
-function flxc_bot_queue( $chat_id ) {
+function flxc_bot_queue__lazy( $chat_id ) {
 	static $queue = array();
 	if ( isset( $queue[ $chat_id ] ) ) {
 		return;
@@ -368,7 +314,7 @@ function flxc_bot_queue( $chat_id ) {
 }
 
 /** Bir sohbet için asistanı çalıştırır (kilitli; yeni mesaj geldiyse bir tur daha). */
-function flxc_bot_run( $chat_id ) {
+function flxc_bot_run__lazy( $chat_id ) {
 	// 1.81.0: atomik kilit; aynı anda gelen webhook'lar (albüm, toplu iletme) aynı sohbete iki tur başlatamaz.
 	$lock = 'bot_' . (int) $chat_id;
 	if ( ! flxc_lock_acquire( $lock, flxc_bot_budget() + 20 ) ) {
@@ -546,7 +492,7 @@ function flxc_bot_fallback_text() {
  * Sistemden bağımsız yedek mesaj gider, ekibe haber verilir (30 dk'da bir). Asistan kapanmaz: kişi yeniden
  * yazınca asistan yine dener. Kişinin son mesajından sonra zaten bir cevap gittiyse yedek mesaj gitmez.
  */
-function flxc_bot_fallback( $chat, $reason = '' ) {
+function flxc_bot_fallback__lazy( $chat, $reason = '' ) {
 	global $wpdb;
 	if ( ! $chat || ( function_exists( 'flxc_chat_blocked' ) && flxc_chat_blocked( $chat ) ) ) {
 		return false;
@@ -634,7 +580,7 @@ function flxc_bot_guard() {
 }
 
 /** Panelde "Asistan yazıyor…" göstergesi; sohbet satırı değişsin diye rev de artar. */
-function flxc_bot_busy( $chat_id, $on ) {
+function flxc_bot_busy__lazy( $chat_id, $on ) {
 	$key = 'flxc_bot_busy_' . $chat_id;
 	if ( $on ) {
 		set_transient( $key, time(), 150 );
@@ -651,7 +597,7 @@ function flxc_bot_handoff_words_default() {
 	return array_map( 'trim', explode( ',', __( 'agent, representative, live support, customer service, real person, a human, talk to a person, speak to a person, operator, turn off the ai, turn off the bot, stop the bot, call me, temsilci, yetkili, canlı destek, gerçek kişi, operatör', 'flx-chat' ) ) );
 }
 
-function flxc_bot_handoff_words() {
+function flxc_bot_handoff_words__lazy() {
 	$raw = trim( (string) flxc_setting( 'bot_handoff_words' ) );
 	$out = array();
 	if ( '' === $raw ) {
@@ -666,7 +612,7 @@ function flxc_bot_handoff_words() {
 	return $out;
 }
 
-function flxc_bot_lower( $s ) {
+function flxc_bot_lower__lazy( $s ) {
 	return mb_strtolower( strtr( (string) $s, array( 'İ' => 'i', 'I' => 'ı' ) ), 'UTF-8' );
 }
 
@@ -676,7 +622,7 @@ function flxc_bot_lower( $s ) {
  * sayılır; "temsilciniz çok ilgiliydi" gibi övgüde devretmez, karar modele kalır.
  * @return string eşleşen ifade ya da ''
  */
-function flxc_bot_keyword_hit( $text ) {
+function flxc_bot_keyword_hit__lazy( $text ) {
 	$text = flxc_bot_lower( $text );
 	$cue  = '/(bağla|bagla|görüş|gorus|konuş|konus|iste|ist[iı]yor|aktar|lazım|lazim|var m[ıi]|yok mu|ver[iı]r m|ulaş|ulas|arayın|arasın|bakabil|connect|talk|speak|want|need|please|lütfen|\?)/u';
 	$sent = preg_split( '/[.!\n]+/u', $text );
@@ -733,7 +679,7 @@ function flxc_bot_human_now( $chat ) {
 	do_action( 'flxc_bot_handoff', $fresh, 'human' );
 }
 
-function flxc_bot_last_in_id( $chat_id ) {
+function flxc_bot_last_in_id__lazy( $chat_id ) {
 	global $wpdb;
 	if ( function_exists( 'flxc_bot_is_group_chat' ) && flxc_bot_is_group_chat( $chat_id ) ) {
 		// 1.81.0: grupta yalnız asistana sorulan mesajlar "yeni girdi" sayılır; grup sohbeti turu tetiklemez/kesmez.
@@ -1063,7 +1009,7 @@ function flxc_bot_turn( $chat ) {
  *
  * @return string|WP_Error son cevap metni
  */
-function flxc_bot_complete( array $messages, $chat, array &$ctx, $tick = null ) {
+function flxc_bot_complete__lazy( array $messages, $chat, array &$ctx, $tick = null ) {
 	$st_now = ! empty( $ctx['sandbox'] ) ? (array) $ctx['sandbox']['state'] : flxc_bot_state( $chat );
 	flxc_bot_card_hint( $messages, $st_now, $chat ); // 1.89.2: açıklamasız kişi kartı için soru sorulmaz
 	// 1.84.0: personelin mesajı bir araç grubunun işine giriyorsa grup bu turdan önce açılır.
@@ -1336,7 +1282,7 @@ function flxc_bot_bank_after( array &$ctx ) {
  * 1.20.0: modelin cevabı gönderilmeden önce son süzgeç. Devir, kara liste ve onay sorusu turunda metin sunucudan gider;
  * "(Boş)", "Boş cevap" gibi talimatı yazıya döken satırlar atılır.
  */
-function flxc_bot_final_reply( $reply, array $ctx ) {
+function flxc_bot_final_reply__lazy( $reply, array $ctx ) {
 	if ( ! empty( $ctx['handoff'] ) || ! empty( $ctx['optout'] ) || ! empty( $ctx['mute'] ) ) {
 		return '';
 	}
@@ -1420,7 +1366,7 @@ function flxc_bot_links_out( $text, array $links ) {
 }
 
 /** Geçmişte giden mesajlardaki adresler modele "(link)" olarak gider (kopyalayıp yeniden yazamasın). */
-function flxc_bot_mask_urls( $text ) {
+function flxc_bot_mask_urls__lazy( $text ) {
 	return preg_replace( '~https?://[^\s<>"\']+~iu', '(link)', (string) $text );
 }
 
@@ -1435,7 +1381,7 @@ function flxc_bot_trim_cut( $text ) {
 	return $cut > 20 ? rtrim( substr( $text, 0, $cut ) ) : $text;
 }
 
-function flxc_bot_system_prompt( $chat, array $state, $template = null ) {
+function flxc_bot_system_prompt__lazy( $chat, array $state, $template = null ) {
 	$brand = flxc_brand_name();
 	$wa    = trim( (string) $chat['push_name'] );
 	$known = array();
@@ -1675,7 +1621,7 @@ function flxc_bot_old_talk_note( $why ) {
 /* ---------- Araçlar ---------- */
 
 /** Araç tanımı yardımcısı (OpenAI biçimi); personel araçları da kullanır. */
-function flxc_bot_tool_def_fn() {
+function flxc_bot_tool_def_fn__lazy() {
 	return function ( $name, $desc, $props = array(), $req = array() ) {
 		return array(
 			'type'     => 'function',
@@ -1693,7 +1639,7 @@ function flxc_bot_tool_def_fn() {
 }
 
 /** 1.64.3: araç bu turda modele sunulan listede mi? */
-function flxc_bot_tool_offered( array $tools, $name ) {
+function flxc_bot_tool_offered__lazy( array $tools, $name ) {
 	foreach ( $tools as $t ) {
 		if ( is_array( $t ) && (string) ( $t['function']['name'] ?? '' ) === (string) $name ) {
 			return true;
@@ -1737,7 +1683,7 @@ function flxc_bot_tool_def( $name, $desc, array $props = array(), array $req = a
 	);
 }
 
-function flxc_bot_tools() {
+function flxc_bot_tools__lazy() {
 	$f = flxc_bot_tool_def_fn();
 	$person = array(
 		'type'       => 'object',
@@ -2448,7 +2394,7 @@ function flxc_bot_my_records( $chat, array $emails = array(), array $phones = ar
  *
  * @return array donations, certificates (flxc_donation_for_js / flxc_certificate_for_js biçiminde)
  */
-function flxc_bot_own_records( $chat, array $emails = array(), array $phones = array(), array $state = array() ) {
+function flxc_bot_own_records__lazy( $chat, array $emails = array(), array $phones = array(), array $state = array() ) {
 	$r    = flxc_records_for_phone( (string) $chat['phone'] );
 	$more = array();
 	// Bu sohbette açılan bağış her zaman kişinindir (numara gizli olsa da).
@@ -2745,7 +2691,7 @@ function flxc_bot_donation_status_text( $id, array $state ) {
 }
 
 /** Test sohbetinde bağış: durumda listeye eklenir, numarası T-1, T-2… gibi 9xxxxx. */
-function flxc_bot_sandbox_donation( array &$state, $method ) {
+function flxc_bot_sandbox_donation__lazy( array &$state, $method ) {
 	$list = (array) ( $state['tdons'] ?? array() );
 	$id   = 900001 + count( $list );
 	$o    = $state['order'];
@@ -2814,7 +2760,7 @@ function flxc_bot_sandbox_certs( array $state ) {
 }
 
 /** Test sohbetinde kayıt sorgusu: bu testteki bağışlar ve örnek geçmiş bağışlar (gerçek kayıt gösterilmez). */
-function flxc_bot_sandbox_records( array $state ) {
+function flxc_bot_sandbox_records__lazy( array $state ) {
 	$list = array();
 	foreach ( (array) ( $state['tdons'] ?? array() ) as $td ) {
 		$list[] = array( 'no' => $td['id'], 'what' => $td['title'], 'amount' => $td['amount'], 'date' => $td['date'], 'status' => flxc_bot_donation_status_text( (int) $td['id'], $state ) );
@@ -2826,7 +2772,7 @@ function flxc_bot_sandbox_records( array $state ) {
 	return array( 'donations' => $list, 'certificates' => $crt, 'note' => $list ? 'Kayıtları kişiye kısa bir liste olarak, durumlarıyla ver; olmayan kayıt ekleme.' : 'Kayıt yok.' );
 }
 
-function flxc_bot_sandbox_pay( $id, $method ) {
+function flxc_bot_sandbox_pay__lazy( $id, $method ) {
 	$id = (int) $id;
 	return array(
 		'method' => $method,
@@ -2843,7 +2789,7 @@ function flxc_bot_same_order( array $state ) {
  * Sohbet başına günlük asistan cevap sınırı (Ayarlar ya da sohbet ⋮ › Asistan kullanımı).
  * 1.81.0 (Ahmet): personel sohbetinde ayrı, yüksek sınır (vars. 150); kurban yoğunluğunda personel 40'ta ekibe devredilmesin.
  */
-function flxc_bot_daily_limit( $chat = null, $state = null ) {
+function flxc_bot_daily_limit__lazy( $chat = null, $state = null ) {
 	if ( $chat && function_exists( 'flxc_staff_identity' ) && flxc_staff_identity( $chat, is_array( $state ) ? $state : flxc_bot_state( $chat ) ) ) {
 		return max( 5, (int) flxc_setting( 'bot_staff_daily_limit' ) );
 	}
@@ -2855,7 +2801,7 @@ function flxc_bot_limit_text() {
 	return '' !== $t ? $t : flxc_bot_clean_default_emoji( __( 'We\'ve received your message and will get back to you as soon as possible 🌱', 'flx-chat' ) );
 }
 
-function flxc_bot_handoff_text() {
+function flxc_bot_handoff_text__lazy() {
 	$t = trim( (string) flxc_setting( 'bot_handoff_text' ) );
 	return '' !== $t ? $t : flxc_bot_clean_default_emoji( __( 'I\'m passing you to a colleague from our team, they will get back to you here shortly 🌱', 'flx-chat' ) );
 }
@@ -2875,7 +2821,7 @@ function flxc_bot_handoff( $chat, array $state, $reason ) {
 }
 
 /** Seçimi doğrular, fiyatı sunucuda hesaplar. */
-function flxc_bot_build_order( array $a ) {
+function flxc_bot_build_order__lazy( array $a ) {
 	$tid  = (int) ( $a['type_id'] ?? 0 );
 	$type = null;
 	foreach ( flxc_ai_types() as $t ) {
@@ -3066,7 +3012,7 @@ function flxc_bot_clean_row_duas( array $in, $qty ) {
  *
  * @return array<int,array{n:int,name:string,key:string,dua_name:string,text:string,custom:bool,own:bool}>
  */
-function flxc_bot_order_rows( array $o, array $state = array() ) {
+function flxc_bot_order_rows__lazy( array $o, array $state = array() ) {
 	list( $names ) = flxc_bot_benef_lines( $o );
 	$qty           = max( 1, (int) ( $o['qty'] ?? 1 ) );
 	$payer         = trim( (string) ( $state['full'] ?? '' ) );
@@ -3095,7 +3041,7 @@ function flxc_bot_order_rows( array $o, array $state = array() ) {
  *
  * @return array<int,array{name?:string,phone?:string}>
  */
-function flxc_bot_ref_people( array $list ) {
+function flxc_bot_ref_people__lazy( array $list ) {
 	$out = array();
 	foreach ( $list as $r ) {
 		if ( ! is_array( $r ) ) {
@@ -3391,9 +3337,8 @@ function flxc_bot_dua_kept( $old, $new ) {
 	return $all > 0 && $kept / $all >= 0.85;
 }
 
-
 /** set_order / staff_create_donation "refs" parametresi. */
-function flxc_bot_refs_schema() {
+function flxc_bot_refs_schema__lazy() {
 	return array(
 		'type'        => 'array',
 		'items'       => array(
@@ -3419,7 +3364,7 @@ function flxc_bot_payer_display( $chat ) {
 }
 
 /** Referans kişi satırı: "Ad Soyad (+90 5xx…)"; ad yoksa yalnız numara. */
-function flxc_bot_ref_text( array $r ) {
+function flxc_bot_ref_text__lazy( array $r ) {
 	$n = trim( (string) ( $r['name'] ?? '' ) );
 	$p = ! empty( $r['phone'] ) ? flxc_format_phone( (string) $r['phone'] ) : '';
 	return '' !== $n ? $n . ( '' !== $p ? ' (' . $p . ')' : '' ) : $p;
@@ -3431,7 +3376,7 @@ function flxc_bot_ref_text( array $r ) {
  *
  * @return array{0:string[],1:array[]} isimler, iletişim satırları
  */
-function flxc_bot_benef_lines( array $o ) {
+function flxc_bot_benef_lines__lazy( array $o ) {
 	$names    = array();
 	$contacts = array();
 	foreach ( (array) $o['benef'] as $b ) {
@@ -3452,7 +3397,7 @@ function flxc_bot_benef_lines( array $o ) {
  *
  * @return array{method:string,installments:int,parts:float[]}|WP_Error
  */
-function flxc_bot_pay_plan( $method, $installments, $amount, array $dues = array(), $start = '' ) {
+function flxc_bot_pay_plan__lazy( $method, $installments, $amount, array $dues = array(), $start = '' ) {
 	$method = in_array( $method, array( 'cash', 'card', 'havale', 'choose' ), true ) ? $method : 'choose';
 	$n      = max( 1, (int) $installments );
 	if ( $n > 3 ) {
@@ -3491,7 +3436,7 @@ function flxc_bot_pay_dues( $n, array $dues = array(), $start = '' ) {
 }
 
 /** İstenen tarih: bugün ya da ileri bir YYYY-MM-DD; geçersiz ya da geçmişse ''. */
-function flxc_bot_target_date( $date ) {
+function flxc_bot_target_date__lazy( $date ) {
 	$date = trim( (string) $date );
 	if ( ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', $date ) || false === strtotime( $date ) ) {
 		return '';
@@ -3500,7 +3445,7 @@ function flxc_bot_target_date( $date ) {
 }
 
 /** "Nakit · 3 taksit (2.000 ₺ + 2.000 ₺ + 2.000 ₺)". */
-function flxc_bot_pay_plan_text( array $plan, $currency = '' ) {
+function flxc_bot_pay_plan_text__lazy( array $plan, $currency = '' ) {
 	$names = array(
 		'cash'   => __( 'Cash', 'flx-chat' ),
 		'card'   => __( 'Card', 'flx-chat' ),
@@ -3529,7 +3474,7 @@ function flxc_bot_pay_plan_text( array $plan, $currency = '' ) {
 }
 
 /** Modele giden tek satırlık kısa özet (dua ve vekâlet metnini tekrarlamaz; token tasarrufu). */
-function flxc_bot_order_brief( array $o, array $state = array() ) {
+function flxc_bot_order_brief__lazy( array $o, array $state = array() ) {
 	$what = (string) ( $o['title'] ?? '' );
 	if ( ! empty( $o['label'] ) && false === mb_stripos( $what, (string) $o['label'] ) ) {
 		$what .= ' · ' . (string) $o['label'];
@@ -3623,7 +3568,7 @@ function flxc_bot_row_ranges( array $nums ) {
 }
 
 /** 1.74.0: özet metnini ve (adet eşiği geçtiyse) tablo görselini birlikte kuyruğa alır. */
-function flxc_bot_queue_order_summary( array &$ctx, array $o, array $state ) {
+function flxc_bot_queue_order_summary__lazy( array &$ctx, array $o, array $state ) {
 	$svgs = function_exists( 'flxc_bot_order_table_svgs' ) ? flxc_bot_order_table_svgs( $o, $state ) : array();
 	// Uzun listede (toplu kayıt) metin özeti kısalır: isimler ve dua metinleri tablo görselinde.
 	if ( $svgs && (int) ( $o['qty'] ?? 1 ) >= (int) apply_filters( 'flxc_bot_order_table_compact', 11 ) ) {
@@ -3637,7 +3582,7 @@ function flxc_bot_queue_order_summary( array &$ctx, array $o, array $state ) {
 	}
 }
 
-function flxc_bot_order_summary( array $o, array $state = array() ) {
+function flxc_bot_order_summary__lazy( array $o, array $state = array() ) {
 	$what = $o['title'];
 	if ( $o['label'] && false === mb_stripos( $o['title'], $o['label'] ) ) {
 		$what .= ' · ' . $o['label'];
@@ -3773,7 +3718,7 @@ function flxc_bot_order_summary( array $o, array $state = array() ) {
 /* ---------- Sunucunun ürettiği mesajlar ---------- */
 
 /** WhatsApp için fiyat listesi: tek tür+tek seçenekte 1/3/5/10 tablosu; çoklu tür/seçenekte sade özet satırlar. */
-function flxc_bot_price_text( $type_id = 0 ) {
+function flxc_bot_price_text__lazy( $type_id = 0 ) {
 	$presets = array_values( array_filter( array_map( 'absint', preg_split( '/[\s,;]+/', (string) flxc_setting( 'bot_presets' ) ) ) ) );
 	$presets = $presets ? $presets : array( 1, 3, 5, 10 );
 	$types   = array();
@@ -3888,7 +3833,7 @@ function flxc_bot_price_text( $type_id = 0 ) {
 }
 
 /** Bağışın siparişi varsa kişiye gidecek ödeme linki (null: WooCommerce yok, eski havale mesajı). */
-function flxc_bot_pay( $donation_id, $asked = '' ) {
+function flxc_bot_pay__lazy( $donation_id, $asked = '' ) {
 	$order = function_exists( 'flxc_pay_order' ) ? flxc_pay_order( $donation_id ) : null;
 	if ( ! $order ) {
 		return null;
@@ -3905,7 +3850,7 @@ function flxc_bot_pay( $donation_id, $asked = '' ) {
  * @param array|null $pay  flxc_pay_link() sonucu (method, url, ref, holder, iban)
  * @param array|null $bank holder, iban: kurum hesabı yerine gidecek hesap
  */
-function flxc_bot_payment_messages( array $o, $name, $pay = null, $relink = false, $bank = null ) {
+function flxc_bot_payment_messages__lazy( array $o, $name, $pay = null, $relink = false, $bank = null ) {
 	$out   = array();
 	$after = trim( (string) flxc_setting( 'bot_after_payment' ) );
 	$after = '' !== $after ? $after : __( 'After paying, you can send the receipt here. Thank you so much for your support 🤲', 'flx-chat' );
@@ -3993,7 +3938,7 @@ function flxc_bot_bank_lines( $pay, $bank, $ref ) {
  * WooCommerce › Ödemeler › Havale (Flux Donate flxb_havale; siparişlerdeki IBAN da bu) → WooCommerce BACS hesapları →
  * flxb_bank_accounts (tema banka hesabı).
  */
-function flxc_bot_bank_account() {
+function flxc_bot_bank_account__lazy() {
 	$holder = trim( (string) flxc_setting( 'bank_holder' ) );
 	$iban   = trim( (string) flxc_setting( 'bank_iban' ) );
 	$bank   = '';
@@ -4067,7 +4012,7 @@ add_action(
 /* ---------- 1.58.0: kurban vekâleti sonradan ---------- */
 
 /** Vekâletsiz açılan bağışı bu sohbetin bekleyenlerine ekler. */
-function flxc_bot_proxy_wait( array &$state, $donation_id ) {
+function flxc_bot_proxy_wait__lazy( array &$state, $donation_id ) {
 	$w   = array_map( 'intval', (array) ( $state['proxy_wait'] ?? array() ) );
 	$w[] = (int) $donation_id;
 	$state['proxy_wait'] = array_slice( array_values( array_unique( array_filter( $w ) ) ), -10 );

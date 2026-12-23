@@ -25,10 +25,6 @@ final class FLXU_Icon_Cache {
 	/** @var array|null */
 	private static $map = null;
 
-	public static function init(): void {
-		add_action( 'flxu_catalog_updated', array( __CLASS__, 'warm' ), 10, 1 );
-	}
-
 	/** uploads/flx-setup/icons */
 	private static function dir(): array {
 		$up = wp_upload_dir( null, false );

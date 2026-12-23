@@ -3,10 +3,13 @@
  * WooCommerce e-postaları: listede görünür, açılıp kapanır, kayda düşer; görünüm WooCommerce'in kendi
  * e-posta ayarlarına (logo, renk, alt bilgi) tek tıkla uygulanır. İçerik WooCommerce › Ayarlar › E-postalar'da düzenlenir.
  *
+ * @flx-lazy woocommerce_email_headers
  * @package flx-mail
  */
 
 defined( 'ABSPATH' ) || exit;
+
+require_once __DIR__ . '/templates.php';
 
 /** Her WooCommerce e-postasına şablon anahtarı eklenir (kayıt ve açma/kapama için). */
 add_filter(
@@ -28,7 +31,7 @@ add_filter(
 );
 
 /** WooCommerce e-postaları listesi. */
-function flxi_wc_emails() {
+function flxi_wc_emails__lazy() {
 	if ( ! function_exists( 'WC' ) || ! class_exists( 'WC_Emails' ) ) {
 		return array();
 	}
@@ -50,7 +53,7 @@ function flxi_wc_emails() {
 }
 
 /** WooCommerce e-postasını açar/kapatır (WooCommerce'in kendi ayarı). */
-function flxi_wc_set_enabled( $id, $on ) {
+function flxi_wc_set_enabled__lazy( $id, $on ) {
 	if ( ! function_exists( 'WC' ) ) {
 		return false;
 	}

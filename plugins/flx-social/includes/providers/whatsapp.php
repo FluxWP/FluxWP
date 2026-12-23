@@ -3,12 +3,14 @@
  * WhatsApp: Evolution API üzerinden Durum (status), gruplar ve kanallar (deneysel).
  * Bağlantı ayarı pakette tutulmaz: Flux Mail (flxi_get_channel_connection) ya da Flux Chat'nden okunur.
  * Resmî WhatsApp Business API'de grup/kanal/durum paylaşımı yok; bu yol Evolution (WhatsApp Web) ile çalışır.
+ *
+ * @flx-lazy
  */
 
 defined( 'ABSPATH' ) || exit;
 
 /** Evolution bağlantısı: base_url, api_key, instance. */
-function flxsm_wa_config( $conn_id = 0 ) {
+function flxsm_wa_config__lazy( $conn_id = 0 ) {
 	$conn_id = (int) ( $conn_id ? $conn_id : flxsm_setting( 'wa_conn', 0 ) );
 	if ( function_exists( 'flxi_get_channel_connection' ) ) {
 		$c = flxi_get_channel_connection( 'whatsapp', $conn_id );
@@ -36,7 +38,7 @@ function flxsm_wa_config( $conn_id = 0 ) {
 	return new WP_Error( 'flxsm_wa', __( 'No WhatsApp connection. Set up an Evolution connection in Flux Mail or Flux Chat.', 'flx-social' ), array( 'status' => 400 ) );
 }
 
-function flxsm_wa_choices() {
+function flxsm_wa_choices__lazy() {
 	return function_exists( 'flxi_connection_choices' ) ? flxi_connection_choices( 'whatsapp' ) : array();
 }
 

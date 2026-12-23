@@ -9,6 +9,10 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/notify.php';
+require_once dirname( __DIR__ ) . '/perms.php';
+require_once dirname( __DIR__ ) . '/store.php';
+
 /**
  * @phpstan-type FlxgTaskFilter array{list?: int, space?: int, mine?: bool, q?: string, archived?: bool, parent?: int|null, ids?: list<int>}
  */

@@ -10,6 +10,15 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/config.php';
+require_once dirname( __DIR__ ) . '/devices.php';
+require_once dirname( __DIR__ ) . '/manifest.php';
+require_once dirname( __DIR__ ) . '/menu.php';
+require_once dirname( __DIR__ ) . '/oauth.php';
+require_once dirname( __DIR__ ) . '/push.php';
+require_once dirname( __DIR__ ) . '/settings.php';
+require_once dirname( __DIR__ ) . '/tokens.php';
+
 /**
  * @phpstan-type FlxappChoice array{key: string, label: string}
  * @phpstan-type FlxappBrandedApp array{id: string, name: string, platform: string, redirectUris: list<string>}

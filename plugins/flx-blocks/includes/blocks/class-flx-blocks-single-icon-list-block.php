@@ -236,5 +236,3 @@ class Flx_Blocks_Listitem_Block extends Flx_Blocks_Abstract_Block {
 		wp_register_script( 'flx-blocks-tippy', FLXBK_URL . 'includes/assets/js/fxb-tippy.min.js', array( 'flx-blocks-popper' ), FLXBK_VERSION, true );
 	}
 }
-
-Flx_Blocks_Listitem_Block::get_instance();

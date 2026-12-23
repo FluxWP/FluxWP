@@ -30,13 +30,6 @@ final class FLXY_Pre_Update {
 	/** @var bool Çalışan "install" işlemi mevcut paketi değiştiriyor mu. */
 	private static $overwrite = false;
 
-	public static function init(): void {
-		add_filter( 'upgrader_package_options', array( __CLASS__, 'package_options' ), 999 ); // Geç: WP-CLI --force clear_destination'ı kendi filtresiyle açar.
-		add_filter( 'upgrader_pre_install', array( __CLASS__, 'pre_install' ), 5, 2 );
-		add_filter( 'upgrader_source_selection', array( __CLASS__, 'source_selection' ), 5, 4 );
-		add_action( 'upgrader_process_complete', array( __CLASS__, 'complete' ), 20, 2 );
-	}
-
 	public static function package_options( $options ) {
 		if ( is_array( $options ) ) {
 			$extra           = (array) ( $options['hook_extra'] ?? array() );

@@ -12,11 +12,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 final class FLXB_Shortcode {
 
-	public static function init() {
-		add_shortcode( 'flx_bagis_kampanya', array( __CLASS__, 'render' ) );
-		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'register' ) );
-	}
-
 	public static function register() {
 		$f = FLXB_DIR . 'assets/front.css';
 		wp_register_style( 'flxb-front', FLXB_URL . 'assets/front.css', array(), is_readable( $f ) ? (string) filemtime( $f ) : FLXB_VERSION );

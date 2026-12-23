@@ -315,5 +315,3 @@ function flxwk_send_text( $text, $type = 'text/plain' ) {
 	echo $text; // phpcs:ignore WordPress.Security.EscapeOutput -- düz metin.
 	exit;
 }
-
-require_once FLXWK_DIR . 'includes/view.php';

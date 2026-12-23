@@ -2,6 +2,7 @@
 /**
  * Ortak sistem kontrolü (flx_system_checks). Dış HTTP yok.
  *
+ * @flx-lazy flx_system_checks_versions, flx_system_checks
  * @package flx-lang
  */
 

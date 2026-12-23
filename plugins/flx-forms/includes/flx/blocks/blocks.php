@@ -42,16 +42,6 @@ class FLXF_Blocks {
 	const FORM_TYPES = array( 'form', 'survey', 'subscribe', 'payment', 'register', 'login' );
 
 	/**
-	 * Hook in.
-	 */
-	public static function init() {
-		add_action( 'init', array( __CLASS__, 'register' ) );
-		add_action( 'rest_api_init', array( __CLASS__, 'routes' ) );
-		add_filter( 'block_categories_all', array( __CLASS__, 'category' ), 10, 1 );
-		add_action( 'enqueue_block_editor_assets', array( __CLASS__, 'hide_legacy_forms' ), 1 );
-	}
-
-	/**
 	 * Forms are made with Flux Forms: the Flux Block Editor's own form blocks leave the
 	 * inserter. Pages that already use them keep working, and the blocks offer
 	 * "Move to Flux Forms". Runs right after wp-blocks, before any block registers.
@@ -536,4 +526,7 @@ class FLXF_Blocks {
 	}
 }
 
-FLXF_Blocks::init();
+add_action( 'init', array( 'FLXF_Blocks', 'register' ) );
+add_action( 'rest_api_init', array( 'FLXF_Blocks', 'routes' ) );
+add_filter( 'block_categories_all', array( 'FLXF_Blocks', 'category' ), 10, 1 );
+add_action( 'enqueue_block_editor_assets', array( 'FLXF_Blocks', 'hide_legacy_forms' ), 1 );

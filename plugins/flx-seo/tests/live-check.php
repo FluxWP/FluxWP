@@ -3,6 +3,9 @@
  * Live security check + hardening. Run with wp eval-file in a disposable WordPress with Flux SEO active.
  * HTTP answers are mocked (pre_http_request); the TLS handshake and DNS go nowhere and must fail cleanly.
  */
+if ( function_exists( 'do_action' ) ) {
+	do_action( 'flx_lazy_load' ); // The live check loads on its own hook only.
+}
 if ( ! defined( 'WP_CLI' ) || ! WP_CLI || ! function_exists( 'flxseo_live_run' ) ) {
 	throw new RuntimeException( 'Requires WordPress and Flux SEO.' );
 }

@@ -10,6 +10,8 @@
  * Onaylanan her bağlantı MCP anahtar listesinde (flxai_mcp_keys, type=oauth) durur; Flux AI & MCP › MCP'den iptal edilir.
  * Elle oluşturulan anahtarlar (Bearer, X-MCP-Key) aynen çalışır. Sorgu dizesindeki anahtar kabul edilmez.
  *
+ * @flx-lazy rest_api_init, application_password_is_api_request, rest_post_dispatch
+ * @flx-lazy-order 12
  * @package FLX_AI
  */
 
@@ -24,7 +26,7 @@ const FLXAI_OAUTH_PREFIX = array(
 );
 
 /** OAuth girişi açık mı? MCP açıksa varsayılan açık (Flux AI & MCP › MCP'den kapatılır). */
-function flxai_oauth_enabled() {
+function flxai_oauth_enabled__lazy() {
 	if ( flxai_mcp_legacy() || ! flxai_mcp_enabled() ) {
 		return false;
 	}
@@ -54,7 +56,7 @@ function flxai_oauth_authorize_url() {
 	return add_query_arg( 'flxai_oauth', 'authorize', home_url( '/' ) );
 }
 
-function flxai_oauth_metadata() {
+function flxai_oauth_metadata__lazy() {
 	return (array) apply_filters(
 		'flx_mcp_oauth_metadata',
 		array(
@@ -86,7 +88,7 @@ function flxai_oauth_resource_paths() {
 }
 
 /** Korunan kaynak bilgisi (RFC 9728). $path: istemcinin bağlandığı yol (ör. "mcp"); resource bununla eşleşmeli. */
-function flxai_oauth_resource_metadata( $path = '' ) {
+function flxai_oauth_resource_metadata__lazy( $path = '' ) {
 	$path     = trim( (string) $path, '/' );
 	$resource = in_array( $path, flxai_oauth_resource_paths(), true ) ? flxai_oauth_issuer() . '/' . $path : flxai_mcp_url();
 	return array(
@@ -103,7 +105,7 @@ function flxai_oauth_resource_metadata( $path = '' ) {
  *
  * @param string $rest .well-known/ sonrası, ör. "oauth-protected-resource/mcp".
  */
-function flxai_oauth_owns( $rest ) {
+function flxai_oauth_owns__lazy( $rest ) {
 	if ( ! flxai_oauth_enabled() ) {
 		return false;
 	}
@@ -484,24 +486,6 @@ add_filter(
  * Onay ekranı: site.com/mcp/authorize
  * ------------------------------------------------------------------------- */
 
-add_action(
-	'wp_loaded',
-	function () {
-		if ( ! flxai_oauth_is_authorize_request() ) {
-			return;
-		}
-		flxai_oauth_authorize();
-	}
-);
-
-function flxai_oauth_is_authorize_request() {
-	if ( 'authorize' === ( $_GET['flxai_oauth'] ?? '' ) ) { // phpcs:ignore WordPress.Security.NonceVerification
-		return true;
-	}
-	$short = flxai_mcp_short_path();
-	return '' !== $short && $short . '/authorize' === flxai_request_rel_path();
-}
-
 function flxai_oauth_redirect_with( $uri, array $params ) {
 	$params['iss'] = flxai_oauth_issuer();
 	$sep           = false === strpos( $uri, '?' ) ? '?' : '&';
@@ -511,7 +495,7 @@ function flxai_oauth_redirect_with( $uri, array $params ) {
 	exit;
 }
 
-function flxai_oauth_authorize() {
+function flxai_oauth_authorize__lazy() {
 	$post = 'POST' === ( $_SERVER['REQUEST_METHOD'] ?? '' );
 	$src  = $post ? $_POST : $_GET; // phpcs:ignore WordPress.Security.NonceVerification
 	$p    = array();

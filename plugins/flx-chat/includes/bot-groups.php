@@ -8,6 +8,8 @@
  * - Grup içindeki sohbet asistana gitmez: yalnız asistana sorulan (etiket, "asistan" diye başlayan, asistanın
  *   mesajına yanıt) mesajlar okunur ve cevaplanır.
  *
+ * @flx-lazy flxc_bot_role_tools, flxc_bot_role_prompt
+ * @flx-lazy-order 54
  * @package flx-chat
  */
 
@@ -36,13 +38,13 @@ function flxc_bot_groups() {
 }
 
 /** Grubun ayarı ya da null (asistan bu grupta çalışmaz). */
-function flxc_bot_group( $jid ) {
+function flxc_bot_group__lazy( $jid ) {
 	$g = flxc_bot_groups();
 	return $g[ (string) $jid ] ?? null;
 }
 
 /** Grup mesajları kaydedilsin mi: grupları göster açık ya da asistanın grubu. */
-function flxc_group_allowed( $jid ) {
+function flxc_group_allowed__lazy( $jid ) {
 	return ! flxc_is_group_jid( $jid ) || flxc_setting( 'show_groups' ) || null !== flxc_bot_group( $jid );
 }
 
@@ -127,7 +129,7 @@ function flxc_bot_group_words() {
  * @param array $meta Mesaj meta'sı.
  * @param array $p    flxc_parse_wa_message çıktısı.
  */
-function flxc_bot_group_mark( array $meta, $conn_id, $chat, array $key, array $d, array $p ) {
+function flxc_bot_group_mark__lazy( array $meta, $conn_id, $chat, array $key, array $d, array $p ) {
 	$g = flxc_bot_group( (string) ( $chat['jid'] ?? '' ) );
 	if ( ! $g ) {
 		return $meta;
@@ -178,7 +180,7 @@ function flxc_bot_group_called( $conn_id, $chat, array $d, array $p ) {
 }
 
 /** Grupta asistana en son soran personelin numarası (bu turun sahibi). */
-function flxc_bot_group_author( $chat_id ) {
+function flxc_bot_group_author__lazy( $chat_id ) {
 	global $wpdb;
 	$meta = $wpdb->get_var( $wpdb->prepare( 'SELECT meta FROM ' . flxc_table( 'messages' ) . " WHERE chat_id = %d AND direction = 'in' AND meta LIKE %s ORDER BY id DESC LIMIT 1", (int) $chat_id, '%"g_ask":1%' ) ); // phpcs:ignore
 	$m    = flxc_decode( (string) $meta );
@@ -186,7 +188,7 @@ function flxc_bot_group_author( $chat_id ) {
 }
 
 /** Grup sohbeti mi (id ile; tur içinde sık çağrılır). */
-function flxc_bot_is_group_chat( $chat_id ) {
+function flxc_bot_is_group_chat__lazy( $chat_id ) {
 	static $c = array();
 	$chat_id = (int) $chat_id;
 	if ( ! isset( $c[ $chat_id ] ) ) {
@@ -251,7 +253,7 @@ add_filter(
 );
 
 /** Grupları göster kapalıyken sohbet listesi koşulu: gruplar gizli, asistanın grupları görünür. */
-function flxc_group_hide_sql() {
+function flxc_group_hide_sql__lazy() {
 	global $wpdb;
 	$jids = array_keys( flxc_bot_groups() );
 	if ( ! $jids ) {

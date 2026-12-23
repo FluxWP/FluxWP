@@ -1,7 +1,7 @@
 # Flux Wiki
 
 [![Download flx-wiki.zip](https://img.shields.io/badge/Download-flx--wiki.zip-2ea44f?style=for-the-badge&logo=wordpress&logoColor=white)](https://updater.fluxwp.com/v1/download/flx-wiki/latest.zip)<br>
-[All versions](https://github.com/FluxWP/FluxWP/releases?q=flx-wiki-v0&expanded=true)
+[All versions](https://github.com/FluxWP/FluxWP/releases?q=flx-wiki-v3&expanded=true)
 
 A developer wiki inside WordPress at `/wiki`: Markdown pages grouped into sections, a page tree and table of contents,
 detailed instant search (Ctrl/⌘ + K) and SEO-friendly output. Built for humans and LLMs alike.

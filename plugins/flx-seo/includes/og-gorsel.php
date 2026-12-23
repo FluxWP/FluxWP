@@ -4,6 +4,7 @@
  * WhatsApp ~300 KB üstü ve WebP görsellerde bulanık küçük önizleme gösterir; bu yüzden
  * her görselin bir kez kırpılıp sıkıştırılmış JPEG kopyası uploads/flxseo-og/ altında tutulur.
  *
+ * @flx-lazy delete_attachment
  * @package flx-seo
  */
 
@@ -81,7 +82,7 @@ function flxseo_og_copy( $attachment_id ) {
 /**
  * flxseo_image() sonucunu paylaşım için hazırlar: ek dosyasıysa JPEG kopyası, değilse olduğu gibi.
  */
-function flxseo_og_image( $img ) {
+function flxseo_og_image__lazy( $img ) {
 	$id = (int) ( $img['id'] ?? 0 );
 	if ( ! $id && ! empty( $img['url'] ) ) {
 		$id = (int) attachment_url_to_postid( preg_replace( '/-\d+x\d+(?=\.[a-z]+$)/i', '', strtok( $img['url'], '?' ) ) );

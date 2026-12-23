@@ -10,6 +10,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/class-flxcm-subscriptions.php';
+
 final class FLXCM_Subscription_Service {
 
 	/**

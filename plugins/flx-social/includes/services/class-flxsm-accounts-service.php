@@ -8,6 +8,12 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/oauth.php';
+require_once dirname( __DIR__ ) . '/providers.php';
+require_once dirname( __DIR__ ) . '/providers/whatsapp.php';
+require_once dirname( __DIR__ ) . '/stats.php';
+require_once dirname( __DIR__ ) . '/store.php';
+
 final class FLXSM_Accounts_Service {
 
 	public const CACHE_TAG = 'flx-social:accounts';

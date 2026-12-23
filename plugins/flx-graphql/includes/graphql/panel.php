@@ -7,7 +7,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-require_once dirname( __DIR__ ) . '/services/class-flxgql-panel-service.php';
+require_once dirname( __DIR__ ) . '/kit/registry.php';
 
 flx_gql_enum(
 	'FlxGraphqlQueryMode',

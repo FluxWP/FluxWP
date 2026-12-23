@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       FluxWP Panel
  * Description:       FluxWP'nin kurulum ve güncelleme eklentisi. İlk açılışta kurulum sihirbazı (tanıtım, eklenti seçimi, görünüm, kurulum); FluxWP tema ve eklentilerini güncelleme sunucusundan (varsayılan updater.fluxwp.com) WordPress'in güncelleme ekranına getirir; ön ayar motoru (preset.json) siteyi tek adımda kurar, onaylı yamalarla değiştirir, geri alır.
- * Version:           1.11.1
+ * Version:           3.0.0
  * Requires at least: 6.6
  * Requires PHP:      8.1
  * Author:            FluxWP
@@ -21,39 +21,20 @@ if ( defined( 'FLXK_VERSION' ) ) {
 	return;
 }
 
-define( 'FLXK_VERSION', '1.11.1' );
+define( 'FLXK_VERSION', '3.0.0' );
 define( 'FLXK_FORMAT', 'flx-preset/1' );
 define( 'FLXK_FILE', __FILE__ );
 define( 'FLXK_DIR', plugin_dir_path( __FILE__ ) );
 define( 'FLXK_URL', plugin_dir_url( __FILE__ ) );
 
 /* ---------- Ön ayar motoru ---------- */
+require_once __DIR__ . '/includes/flx-autoload.php'; // Classes and lazy files load when they are first used (tools/lazy).
 require_once FLXK_DIR . 'includes/helpers.php';
 require_once FLXK_DIR . 'includes/profile.php';
-require_once FLXK_DIR . 'includes/consent.php';
-require_once FLXK_DIR . 'includes/registry.php';
-require_once FLXK_DIR . 'includes/settings-schema.php';
-require_once FLXK_DIR . 'includes/blocks.php';
-require_once FLXK_DIR . 'includes/importers.php';
 require_once FLXK_DIR . 'includes/engine.php';
-require_once FLXK_DIR . 'includes/export.php';
 require_once FLXK_DIR . 'includes/patches.php';
-require_once FLXK_DIR . 'includes/mcp.php';
-require_once FLXK_DIR . 'includes/presets.php';
+require_once FLXK_DIR . 'includes/boot.php'; // What every request needs.
 require_once FLXK_DIR . 'includes/telemetry.php';
-require_once FLXK_DIR . 'includes/graphql.php';
-require_once FLXK_DIR . 'includes/services/class-flxk-val.php';
-require_once FLXK_DIR . 'includes/services/class-flxk-section-merge.php';
-require_once FLXK_DIR . 'includes/services/class-flxk-sections-service.php';
-require_once FLXK_DIR . 'includes/services/class-flxk-section-patches-service.php';
-require_once FLXK_DIR . 'includes/services/class-flxk-site-service.php';
-require_once FLXK_DIR . 'includes/services/class-flxk-preview-service.php';
-require_once FLXK_DIR . 'includes/services/class-flxk-packages-service.php';
-require_once FLXK_DIR . 'includes/services/class-flxk-settings-service.php';
-require_once FLXK_DIR . 'includes/services/class-flxk-wizard-service.php';
-require_once FLXK_DIR . 'includes/services/class-flxk-presets-service.php';
-require_once FLXK_DIR . 'includes/services/class-flxk-system-service.php';
-require_once FLXK_DIR . 'includes/flux-ui.php';
 FLXK_Preview_Service::init();
 
 /*
@@ -97,9 +78,7 @@ add_filter(
 );
 
 if ( is_admin() ) {
-	require_once FLXK_DIR . 'includes/admin.php';
 }
-require_once FLXK_DIR . 'includes/google-cards.php'; // Also read by GraphQL (Packages screen cards).
 
 /* ---------- Güncelleyici (eski Flux Updater; sınıf ve ayar öneki flxu_ korunur) ---------- */
 require_once FLXK_DIR . 'includes/legacy.php';
@@ -111,28 +90,31 @@ if ( ! flxk_legacy_updater_active() ) {
 	define( 'FLXU_DIR', FLXK_DIR );
 	define( 'FLXU_DEFAULT_SERVER', 'https://updater.fluxwp.com' );
 
-	require_once FLXK_DIR . 'includes/updater/class-flxu-sources.php';
-	require_once FLXK_DIR . 'includes/updater/class-flxu-updater.php';
-	require_once FLXK_DIR . 'includes/updater/class-flxu-download.php';
-	require_once FLXK_DIR . 'includes/updater/class-flxu-signature.php';
-	require_once FLXK_DIR . 'includes/updater/class-flxu-guard.php';
-	require_once FLXK_DIR . 'includes/updater/class-flxu-previews.php';
-	require_once FLXK_DIR . 'includes/updater/class-flxu-admin.php';
-	require_once FLXK_DIR . 'includes/updater/class-flxu-wp.php';
-	require_once FLXK_DIR . 'includes/updater/class-flxu-translations.php';
-	require_once FLXK_DIR . 'includes/updater/class-flxu-icon-cache.php';
-	require_once FLXK_DIR . 'includes/updater/class-flxu-installer.php';
-	require_once FLXK_DIR . 'includes/updater/class-flxu-ajax.php';
-	require_once FLXK_DIR . 'includes/cloud.php';
 	require_once FLXK_DIR . 'includes/repair.php';
 
 	FLXU_Updater::instance();
-	FLXU_Download::init();
+	add_filter( 'upgrader_pre_download', array( 'FLXU_Download', 'pre_download' ), 20, 4 );
 	FLXU_Guard::instance();
-	FLXU_Translations::init();
-	FLXU_Icon_Cache::init();
-	FLXU_Ajax::init();
-	FLXK_Cloud::init();
+	foreach ( array( 'update_core', 'update_plugins', 'update_themes' ) as $t ) {
+		add_filter( 'site_transient_' . $t, array( 'FLXU_Translations', 'filter' ), PHP_INT_MAX - 1 );
+	}
+	// Çeviri dosyaları değişince tarih önbelleği boşalsın.
+	add_action( 'upgrader_process_complete', array( 'FLXU_Translations', 'flush' ), 1, 0 );
+	add_action( 'flxu_catalog_updated', array( 'FLXU_Icon_Cache', 'warm' ), 10, 1 );
+	add_action( 'wp_ajax_flxu_plan', array( 'FLXU_Ajax', 'plan' ) );
+	add_action( 'wp_ajax_flxu_step', array( 'FLXU_Ajax', 'step' ) );
+	add_action( 'wp_ajax_flxu_check', array( 'FLXU_Ajax', 'check' ) );
+	add_action( 'wp_ajax_flxu_auto', array( 'FLXU_WP', 'ajax_auto' ) );
+	add_action( 'admin_post_flxk_cloud_connect', array( 'FLXK_Cloud', 'connect' ) );
+	add_action( 'admin_post_flxk_cloud_back', array( 'FLXK_Cloud', 'back' ) );
+	add_action( 'admin_post_flxk_cloud_refresh', array( 'FLXK_Cloud', 'refresh_action' ) );
+	add_action( 'admin_post_flxk_cloud_disconnect', array( 'FLXK_Cloud', 'disconnect' ) );
+	add_action( 'flxu_settings_before', array( 'FLXK_Cloud', 'card' ) );
+	add_filter( 'flx_system_checks', array( 'FLXK_Cloud', 'system_checks' ) );
+	add_action( 'rest_api_init', array( 'FLXK_Cloud', 'rest' ) );
+	add_filter( 'rest_pre_dispatch', array( 'FLXK_Cloud', 'proof_first' ), 0, 3 );
+	add_action( 'flxk_cloud_keepalive', array( 'FLXK_Cloud', 'keepalive' ) );
+	add_action( 'init', array( 'FLXK_Cloud', 'schedule' ) );
 
 	if ( is_admin() ) {
 		FLXU_Admin::instance();

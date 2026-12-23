@@ -3,10 +3,14 @@
  * Flux AI & MCP kaydı (SDK): bağlı sistem, model ayarı, amaç etiketi ve yöneticiler için salt okunur araçlar
  * (site sohbetleri listesi, bir sohbetin dökümü, özet sayılar). Ziyaretçi asistanı bu araçları göremez.
  *
+ * @flx-lazy flx_ai_register, flxai_purpose_labels
  * @package FLX_Chatbot
  */
 
 defined( 'ABSPATH' ) || exit;
+
+require_once __DIR__ . '/live.php';
+require_once __DIR__ . '/store.php';
 
 add_action(
 	'flx_ai_register',

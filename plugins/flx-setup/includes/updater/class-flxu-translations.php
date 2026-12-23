@@ -18,14 +18,6 @@ final class FLXU_Translations {
 	/** @var array<string,array> Tür başına kurulu çeviri tarihleri (istek içinde önbellek). */
 	private static $installed = array();
 
-	public static function init(): void {
-		foreach ( array( 'update_core', 'update_plugins', 'update_themes' ) as $t ) {
-			add_filter( 'site_transient_' . $t, array( __CLASS__, 'filter' ), PHP_INT_MAX - 1 );
-		}
-		// Çeviri dosyaları değişince tarih önbelleği boşalsın.
-		add_action( 'upgrader_process_complete', array( __CLASS__, 'flush' ), 1, 0 );
-	}
-
 	/** Güncelleyicinin başarıyla kurduğu çevirileri anımsar (Seçenek: tür:slug:dil => önerilen tarih). */
 	public static function remember( array $items ): void {
 		if ( ! $items ) {

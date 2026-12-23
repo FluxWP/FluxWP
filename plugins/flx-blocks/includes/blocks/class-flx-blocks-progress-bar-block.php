@@ -68,7 +68,6 @@ class Flx_Blocks_Progress_Bar_Block extends Flx_Blocks_Abstract_Block implements
 	 * Class Constructor.
 	 */
 	public function __construct() {
-		parent::__construct();
 		add_action( 'wp_footer', [ $this, 'data_enqueue' ], 9 );
 	}
 
@@ -687,5 +686,3 @@ class Flx_Blocks_Progress_Bar_Block extends Flx_Blocks_Abstract_Block implements
 		return [ 'progressWidth', 'progressWidthTablet', 'progressWidthMobile' ];
 	}
 }
-
-Flx_Blocks_Progress_Bar_Block::get_instance();

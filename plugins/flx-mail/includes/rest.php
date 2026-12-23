@@ -2,6 +2,8 @@
 /**
  * Yönetim ekranlarının REST uçları (yalnız yöneticiler).
  *
+ * @flx-lazy rest_api_init
+ * @flx-lazy-order 43
  * @package flx-mail
  */
 
@@ -48,7 +50,7 @@ function flxi_rest_preview( WP_REST_Request $r ) {
 }
 
 /** Test e-postası: şablon (örnek değerlerle) ya da ayar testi. */
-function flxi_rest_test_email( WP_REST_Request $r ) {
+function flxi_rest_test_email__lazy( WP_REST_Request $r ) {
 	return FLXI_Delivery_Service::test_email(
 		array(
 			'to'     => $r['to'],
@@ -175,7 +177,7 @@ function flxi_rest_log_item( WP_REST_Request $r ) {
 }
 
 /** Alan adının SPF / DMARC / MX kayıtları (yalnız düğmeyle; sonuç saklanır). */
-function flxi_rest_dns() {
+function flxi_rest_dns__lazy() {
 	return FLXI_System_Service::check_dns();
 }
 

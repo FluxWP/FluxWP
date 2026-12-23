@@ -2,6 +2,7 @@
 
 namespace FluxWP\Blocks\Design_Tokens\Database;
 
+use FluxWP\Blocks\Design_Tokens\Signals;
 use FluxWP\Blocks\Core\Provider as Provider_Contract;
 
 /**
@@ -57,14 +58,14 @@ final class Provider extends Provider_Contract {
 						->give( static fn(): string => Token_History_Table::table_name( false ) );
 
 		add_action(
-			Token_Store::superseded_action(),
+			Signals::TOKENS_SUPERSEDED,
 			$this->container->callback( Token_History_Store::class, 'record' ),
 			10,
 			3
 		);
 
 		add_action(
-			Token_Store::deleted_action(),
+			Signals::TOKENS_DELETED,
 			$this->container->callback( Token_History_Store::class, 'forget' ),
 			10,
 			1
@@ -86,7 +87,7 @@ final class Provider extends Provider_Contract {
 		$this->container->singleton( Active_Token_Library_Store::class, Active_Token_Library_Store::class );
 
 		add_action(
-			Token_Store::deleted_action(),
+			Signals::TOKENS_DELETED,
 			$this->container->callback( Active_Token_Library_Store::class, 'forget' ),
 			10,
 			1

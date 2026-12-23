@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Flux GraphQL
  * Description:       Shared GraphQL API for FluxWP plugins: an embedded, pinned WPGraphQL, the Flux GraphQL kit (typed registration, permissions, errors, pagination, persisted queries, cache tags) and one upload endpoint for every package.
- * Version:           0.11.0
+ * Version:           3.0.0
  * Requires at least: 6.5
  * Requires PHP:      8.1
  * Author:            FluxWP
@@ -23,7 +23,7 @@ if ( defined( 'FLXGQL_VERSION' ) ) {
 	return;
 }
 
-define( 'FLXGQL_VERSION', '0.11.0' );
+define( 'FLXGQL_VERSION', '3.0.0' );
 define( 'FLXGQL_FILE', __FILE__ );
 define( 'FLXGQL_DIR', plugin_dir_path( __FILE__ ) );
 define( 'FLXGQL_URL', plugin_dir_url( __FILE__ ) );
@@ -33,38 +33,27 @@ define( 'FLXGQL_WPGQL_MIN', '2.0.0' );
 define( 'FLXGQL_WPGQL_MAX', '3.0.0' );
 
 // PHP 8.2–8.5 functions for PHP 8.1 (each one guarded by function_exists).
+require_once __DIR__ . '/includes/flx-autoload.php'; // Classes and lazy files load when they are first used (tools/lazy).
 require_once FLXGQL_DIR . 'includes/kit/polyfills.php';
 require_once FLXGQL_DIR . 'includes/helpers.php';
 require_once FLXGQL_DIR . 'includes/settings.php';
 require_once FLXGQL_DIR . 'includes/loader.php';
-require_once FLXGQL_DIR . 'includes/locale.php';
+require_once FLXGQL_DIR . 'includes/boot.php'; // What every request needs.
 
 // The embedded WPGraphQL loads here, while plugins load (a separately activated WPGraphQL loads after us).
 flx_gql_boot_wpgraphql();
 
 require_once FLXGQL_DIR . 'includes/kit/errors.php';
-require_once FLXGQL_DIR . 'includes/kit/owners.php';
-require_once FLXGQL_DIR . 'includes/kit/registry.php';
-require_once FLXGQL_DIR . 'includes/kit/connection.php';
 require_once FLXGQL_DIR . 'includes/kit/dataloader.php';
-require_once FLXGQL_DIR . 'includes/kit/types.php';
-require_once FLXGQL_DIR . 'includes/kit/settings-types.php';
-require_once FLXGQL_DIR . 'includes/kit/caps.php';
-require_once FLXGQL_DIR . 'includes/kit/limits.php';
 require_once FLXGQL_DIR . 'includes/kit/persisted.php';
 require_once FLXGQL_DIR . 'includes/kit/parts.php';
-require_once FLXGQL_DIR . 'includes/kit/cache.php';
-require_once FLXGQL_DIR . 'includes/kit/cors.php';
-require_once FLXGQL_DIR . 'includes/upload.php';
 // WooCommerce cart bridge (flxCart*): Store API under GraphQL (docs/graphql/SEPET.md).
-require_once FLXGQL_DIR . 'includes/woo/class-flxgql-store-api.php';
-require_once FLXGQL_DIR . 'includes/woo/class-flxgql-cart.php';
-require_once FLXGQL_DIR . 'includes/woo/cart-schema.php';
-FLXGQL_Store_Api::init();
+add_filter( 'woocommerce_session_handler', array( 'FLXGQL_Store_Api', 'session_handler' ), 20 );
+add_filter( 'graphql_response_headers_to_send', array( 'FLXGQL_Store_Api', 'headers' ), 25 );
+add_filter( 'graphql_access_control_allow_headers', array( 'FLXGQL_Store_Api', 'allow_headers' ) );
 add_action( 'flx_gql_register_core', 'flx_gql_register_cart_schema', 40 );
 // Settings › Flux GraphQL.
 add_action( 'flx_gql_register_core', 'flx_gql_register_panel_schema', 50 );
-require_once FLXGQL_DIR . 'includes/checks.php';
 
 /**
  * Registers the types of the settings screen.

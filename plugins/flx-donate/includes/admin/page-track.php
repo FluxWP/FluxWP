@@ -15,20 +15,6 @@ final class FLXB_Page_Track {
 
 	const SLUG = 'flxb-track';
 
-	public static function init() {
-		add_action( 'admin_post_flxb_track_file_upload', array( __CLASS__, 'file_upload' ) );
-		/* Links from before 2.11 (page=flxb-kurban). */
-		add_action(
-			'admin_init',
-			function () {
-				if ( 'flxb-kurban' === FLXB_Admin::q( 'page' ) ) {
-					wp_safe_redirect( FLXB_Admin_Url::page( self::SLUG, array_filter( array( 'item' => absint( FLXB_Admin::q( 'item' ) ) ) ) ) );
-					exit;
-				}
-			}
-		);
-	}
-
 	/** Address of the list, or of one item. */
 	public static function url( $item_id = 0 ) {
 		return FLXB_Admin_Url::page( self::SLUG, $item_id ? array( 'item' => (int) $item_id ) : array() );

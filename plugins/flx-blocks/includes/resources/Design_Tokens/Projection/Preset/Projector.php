@@ -6,7 +6,6 @@ use FluxWP\Blocks\Design_Tokens\Database\Active_Token_Library_Store;
 use FluxWP\Blocks\Design_Tokens\Projection\Contracts\Abstract_Css_Projector;
 use FluxWP\Blocks\Design_Tokens\Projection\Media_Queries;
 use FluxWP\Blocks\Design_Tokens\Registry\Token_Registry;
-use FluxWP\Blocks\Design_Tokens\Utils\Location;
 use Throwable;
 use FluxWP\Blocks\Design_Tokens\Resolver\Effective_Version;
 
@@ -92,7 +91,7 @@ final class Projector extends Abstract_Css_Projector {
 	/**
 	 * Append the preset CSS to the editor global-styles handle.
 	 *
-	 * Shares the Css_Var projector's editor gate (the same page check and filter), so the preset CSS and
+	 * Shares the editor gate of the other projectors (Projection\Provider::in_editor()), so the preset CSS and
 	 * the token vars load together in the editor or not at all.
 	 *
 	 *
@@ -100,11 +99,6 @@ final class Projector extends Abstract_Css_Projector {
 	 */
 	public function enqueue_editor(): void {
 		if ( ! $this->registry->is_active() ) {
-			return;
-		}
-
-		/** This filter is documented in includes/resources/Design_Tokens/Projection/Css_Var/Projector.php */
-		if ( ! apply_filters( 'flxbk_load_editor_token_vars', Location::is_block_editor() ) ) {
 			return;
 		}
 

@@ -20,6 +20,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/importers.php';
+
 /**
  * @phpstan-import-type SectionAttrs from FLXK_Section_Merge
  * @phpstan-import-type FieldDiff from FLXK_Section_Merge

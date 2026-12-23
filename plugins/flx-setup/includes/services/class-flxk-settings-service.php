@@ -13,6 +13,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/consent.php';
+
 final class FLXK_Settings_Service {
 
 	/**

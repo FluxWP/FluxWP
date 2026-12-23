@@ -14,6 +14,8 @@
  *
  * Tepki ayrıca kapanış dışında da kullanılabilir (react aracı): "tamam" anlamında 👍, duaya 🤲.
  *
+ * @flx-lazy flxc_message_sent, flxc_message_from_phone
+ * @flx-lazy-order 24
  * @package FLX_Cagri
  */
 
@@ -36,7 +38,7 @@ function flxc_bot_react_emojis() {
  * 1.43.2 (Ahmet): asistanın hiç kullanmayacağı emojiler (tepki de metin de). 🙏 (birleşik eller) her zaman listededir;
  * filtre yalnız ekleyebilir.
  */
-function flxc_bot_banned_emojis() {
+function flxc_bot_banned_emojis__lazy() {
 	return array_values( array_unique( array_merge( array( '🙏' ), (array) apply_filters( 'flxc_bot_banned_emojis', array() ) ) ) );
 }
 
@@ -44,7 +46,7 @@ function flxc_bot_banned_emojis() {
  * Asistanın metninden yasaklı emojileri atar (ten rengi ve varyasyon seçicisiyle birlikte). 🙏 dua anlamında
  * kullanılmışsa yerine 🤲 konur, metin anlamsız kalmasın.
  */
-function flxc_bot_strip_banned( $text ) {
+function flxc_bot_strip_banned__lazy( $text ) {
 	$text = (string) $text;
 	foreach ( flxc_bot_banned_emojis() as $e ) {
 		if ( '' === $e || false === strpos( $text, $e ) ) {
@@ -62,7 +64,7 @@ function flxc_bot_strip_banned( $text ) {
  * 1.60.0: varsayılan sistem/yedek mesajlarından sabit 🌱 simgesini ayıklar (çeviri anahtarları bozulmadan).
  * Fidan odaklı ön ayarlar `flxc_bot_sapling_emoji` filtresiyle true döndürebilir.
  */
-function flxc_bot_clean_default_emoji( $text ) {
+function flxc_bot_clean_default_emoji__lazy( $text ) {
 	$text = (string) $text;
 	if ( apply_filters( 'flxc_bot_sapling_emoji', false ) || false === strpos( $text, '🌱' ) ) {
 		return $text;
@@ -81,7 +83,7 @@ function flxc_bot_closed_ttl() {
 	return (int) apply_filters( 'flxc_bot_closed_ttl', 12 * HOUR_IN_SECONDS );
 }
 
-function flxc_bot_is_closed( array $state ) {
+function flxc_bot_is_closed__lazy( array $state ) {
 	return ! empty( $state['closed'] ) && time() - (int) $state['closed'] < flxc_bot_closed_ttl();
 }
 
@@ -161,7 +163,7 @@ function flxc_bot_react_send( $chat, $emoji ) {
 
 /* ---------- Asistan araçları ---------- */
 
-function flxc_bot_close_tools( $f ) {
+function flxc_bot_close_tools__lazy( $f ) {
 	$emoji = array( 'type' => 'string', 'enum' => flxc_bot_react_emojis(), 'description' => 'Yalnız iki tepki var: 👍 tamam / anlaşıldı / görüşürüz · 🤲 dua ve teşekkür (Allah razı olsun, inşallah, çok teşekkürler). 🙏 YOK, asla kullanma.' );
 	$list  = array(
 		$f(
@@ -183,7 +185,7 @@ function flxc_bot_close_tools( $f ) {
 	return $list;
 }
 
-function flxc_bot_close_tool( $name, array $a, $chat, array &$state, array &$ctx, $sandbox ) {
+function flxc_bot_close_tool__lazy( $name, array $a, $chat, array &$state, array &$ctx, $sandbox ) {
 	$emoji = (string) ( $a['react' === $name ? 'emoji' : 'reaction'] ?? '' );
 	$emoji = in_array( $emoji, flxc_bot_react_emojis(), true ) && flxc_bot_react_on() ? $emoji : '';
 	$sent  = false;
@@ -231,7 +233,7 @@ function flxc_bot_close_tool( $name, array $a, $chat, array &$state, array &$ctx
 }
 
 /** Sistem talimatına: kapanış ve tepki kuralları (sabit kısım). */
-function flxc_bot_close_rule() {
+function flxc_bot_close_rule__lazy() {
 	$r = array(
 		'## Kapanış' . ( flxc_bot_react_on() ? ' ve tepki' : '' ),
 		'- Kişi yalnız teşekkür ediyor, vedalaşıyor ("iyi günler", "kolay gelsin", "hayırlı akşamlar") ya da dua ediyorsa ve cevaplanacak yeni bir soru ya da istek yoksa: tek kısa veda cümlesi yaz ve close_chat çağır. Vedada soru sorma, yeni teklif ekleme; "başka bir konuda yardımcı olabileceğimiz olursa yazabilirsiniz" gibi kalıpları ve bağış teşekkürünü her mesajda tekrarlama.',
@@ -277,7 +279,7 @@ function flxc_bot_closers_kind( array $texts, $last_out ) {
  *
  * @return bool bu mesajlar burada karşılandı mı
  */
-function flxc_bot_close_fast( $chat, $after_id ) {
+function flxc_bot_close_fast__lazy( $chat, $after_id ) {
 	global $wpdb;
 	$state = flxc_bot_state( $chat );
 	if ( ! flxc_bot_is_closed( $state ) ) {
@@ -317,7 +319,7 @@ function flxc_bot_close_fast( $chat, $after_id ) {
  *
  * @return array|null { emoji, state } ya da null (model cevaplasın)
  */
-function flxc_bot_close_fast_sandbox( array $history, array $state ) {
+function flxc_bot_close_fast_sandbox__lazy( array $history, array $state ) {
 	if ( ! flxc_bot_is_closed( $state ) ) {
 		return null;
 	}

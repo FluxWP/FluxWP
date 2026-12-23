@@ -10,6 +10,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/helpers.php';
+
 flx_gql_enum(
 	'FlxAiCacheMode',
 	array(

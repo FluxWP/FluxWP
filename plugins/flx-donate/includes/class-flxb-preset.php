@@ -18,13 +18,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-final class FLXB_Preset {
+require_once __DIR__ . '/class-flxb-track.php';
 
-	public static function init() {
-		add_filter( 'flx_preset_importers', array( __CLASS__, 'importers' ) );
-		add_filter( 'flx_preset_export_options', array( __CLASS__, 'export_options' ) );
-		add_filter( 'flx_preset_export_content', array( __CLASS__, 'export_content' ), 10, 2 );
-	}
+final class FLXB_Preset {
 
 	public static function export_options( $o ) {
 		return array_merge( (array) $o, array( 'flxb_track_labels', 'flxb_track_labels_i18n', 'flxb_track_early_days', 'flxb_categories' ) );

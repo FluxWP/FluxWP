@@ -11,11 +11,13 @@
  *  'disable' => function( int $id ): void        ön ayar kaldırılınca (silmez, pasife alır)
  *  'url'     => function( int $id ): string      {url:@tür:key} için (isteğe bağlı)
  *  'same'    => function( array $new, array $cur ): bool   isteğe bağlı özel karşılaştırma
+ *
+ * @flx-lazy
  */
 
 defined( 'ABSPATH' ) || exit;
 
-function flxk_importers() {
+function flxk_importers__lazy() {
 	static $list = null;
 	if ( null === $list || ! did_action( 'init' ) ) {
 		$list = (array) apply_filters( 'flx_preset_importers', flxk_core_importers() );
@@ -24,7 +26,7 @@ function flxk_importers() {
 }
 
 /** _flxk_key meta'sı ile kayıt bul. */
-function flxk_find_by_key( $post_type, $key ) {
+function flxk_find_by_key__lazy( $post_type, $key ) {
 	$q = get_posts(
 		array(
 			'post_type'      => $post_type,

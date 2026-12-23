@@ -1,7 +1,7 @@
 # Flux AI Chatbot, Live Chat & Customer Support
 
 [![Download flx-chatbot.zip](https://img.shields.io/badge/Download-flx--chatbot.zip-2ea44f?style=for-the-badge&logo=wordpress&logoColor=white)](https://updater.fluxwp.com/v1/download/flx-chatbot/latest.zip)<br>
-[All versions](https://github.com/FluxWP/FluxWP/releases?q=flx-chatbot-v0&expanded=true)
+[All versions](https://github.com/FluxWP/FluxWP/releases?q=flx-chatbot-v3&expanded=true)
 
 An AI chat window for your site. The assistant answers from your pages, posts, WooCommerce products and Flux Wiki through
 **Flux AI & MCP**, and hands the chat to a live agent when needed. With **Flux Chat** installed, every site chat shows up in the

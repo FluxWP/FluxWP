@@ -12,6 +12,7 @@
  *
  * Kartla otomatik çekim (Faz 2) bu sınıfa sağlayıcı olarak eklenecek; olaylar aynı kalır.
  *
+ * @flx-lazy
  * @package FLX_Commerce
  */
 
@@ -62,20 +63,6 @@ final class FLXCM_Subscriptions {
 			KEY email (email),
 			KEY parent_order_id (parent_order_id)
 			) {$charset};";
-	}
-
-	public static function init() {
-		add_action( 'woocommerce_checkout_order_processed', array( __CLASS__, 'from_order' ), 20 );
-		add_action( 'woocommerce_store_api_checkout_order_processed', array( __CLASS__, 'from_order' ), 20 );
-		add_action( 'woocommerce_order_status_changed', array( __CLASS__, 'order_status' ), 20, 4 );
-		add_action( 'woocommerce_payment_complete', array( __CLASS__, 'order_paid_id' ), 20 );
-		add_action( self::TICK, array( __CLASS__, 'tick' ) );
-		add_action( 'flxcm_daily', array( __CLASS__, 'tick' ), 20 );
-		add_action( 'shutdown', array( __CLASS__, 'pump' ) );
-		add_filter( 'flxi_email_types', array( __CLASS__, 'email_types' ) );
-		if ( ! wp_next_scheduled( self::TICK ) ) {
-			wp_schedule_event( time() + 5 * MINUTE_IN_SECONDS, 'hourly', self::TICK );
-		}
 	}
 
 	/* ---------- Okuma ---------- */
@@ -960,7 +947,7 @@ final class FLXCM_Subscriptions {
 /* ---------- Genel API (başka eklentiler: Flux Cloud vb.) ---------- */
 
 /** @return array|null Abonelik (export biçimi). */
-function flxcm_get_subscription( $id ) {
+function flxcm_get_subscription__lazy( $id ) {
 	return FLXCM_Subscriptions::export( (int) $id );
 }
 
@@ -987,7 +974,7 @@ function flxcm_user_subscriptions( $user_id = 0, $product_id = 0 ) {
 	return array_values( array_filter( flxcm_get_subscriptions( $args ), static function ( $s ) { return $s['has_access']; } ) );
 }
 
-function flxcm_cancel_subscription( $id, $immediately = false ) {
+function flxcm_cancel_subscription__lazy( $id, $immediately = false ) {
 	return FLXCM_Subscriptions::cancel( (int) $id, (bool) $immediately, 'admin' );
 }
 

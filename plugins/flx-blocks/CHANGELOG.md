@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.0.0
+
+- Sürüm numarası 3.0.0 oldu: bütün FluxWP eklentileri artık aynı numaradan devam ediyor. Ayarlar ve veriler aynen kalır.
+- Blokların kodu yalnız sayfada kullanıldığında yüklenir; panel ve sayfalar daha az bellek kullanır.
+
 ## 0.6.2
 
 - **Eklentiler sayfası bu eklentinin güncellemesi beklerken çökmüyor.** Klasik ekranlarla birlikte kaldırılmış bir işlev hâlâ çağrılıyordu. Eklentiler sayfası şu an hata veren sitede güncellemeyi Başlangıç › Güncellemeler sayfasından yapın.

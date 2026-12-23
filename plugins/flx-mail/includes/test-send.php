@@ -2,6 +2,7 @@
 /**
  * Bağlantı test senaryoları (metin, resim, ses, belge, şablon) ve WhatsApp medya gönderimi.
  *
+ * @flx-lazy
  * @package flx-mail
  */
 
@@ -37,7 +38,7 @@ function flxi_test_scenarios( $type ) {
  * @param string $to       Alıcı.
  * @param array  $args     text, caption, template => [name, lang, params].
  */
-function flxi_test_scenario( $id, $scenario, $to, $args = array() ) {
+function flxi_test_scenario__lazy( $id, $scenario, $to, $args = array() ) {
 	if ( 'check' === $scenario || '' === $scenario ) {
 		return flxi_test_connection( $id, '' );
 	}

@@ -7,10 +7,17 @@
  * Kimlik: yok, Bearer, özel başlık ya da OAuth 2.1 (RFC 9728 keşif, RFC 8414 metadata, RFC 7591 dinamik kayıt,
  * PKCE S256, resource göstergesi, yenileme belirteci). Gizli değerler flxai_encrypt ile saklanır, modele gitmez.
  *
+ * @flx-lazy flxai_tools, flx_mcp_tool_allowed, admin_post_flxai_mcpc_oauth, flx_system_checks
+ * @flx-lazy-order 17
  * @package FLX_AI
  */
 
 defined( 'ABSPATH' ) || exit;
+
+require_once __DIR__ . '/helpers.php';
+require_once __DIR__ . '/image-tools.php';
+require_once __DIR__ . '/registry.php';
+require_once __DIR__ . '/web.php';
 
 const FLXAI_MCPC_PROTOCOL = '2025-06-18';
 

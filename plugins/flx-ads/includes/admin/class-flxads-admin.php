@@ -12,11 +12,6 @@ defined( 'ABSPATH' ) || exit;
 
 final class FLXADS_Admin {
 
-	public static function init() {
-		add_action( 'admin_menu', array( __CLASS__, 'menu' ), 30 );
-		add_action( 'admin_head', array( __CLASS__, 'menu_icon' ) );
-	}
-
 	public static function menu() {
 		add_menu_page( 'Flux Ads', 'Flux Ads', 'flxads_view', 'flx-ads', array( __CLASS__, 'render' ), 'none', 58.6 );
 		foreach ( self::tabs() as $tab => $label ) {

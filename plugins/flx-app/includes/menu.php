@@ -7,6 +7,8 @@
  * - Yönetici açtığında tüm öğeler yetki adlarıyla katalog olarak saklanır; hiç panele girmemiş
  *   kullanıcıya katalog, yetkilerine göre süzülerek verilir.
  * Uygulamada yerel (native) ekranı olan modüller `flxapp_modules` filtresiyle ayrıca kaydolur.
+ *
+ * @flx-lazy adminmenu, flxa_menu_platforms, flxapp_user_menu
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -123,7 +125,7 @@ add_action(
  * Kullanıcının menüsü. Kendi kaydı katalogdan yeniyse o; değilse katalog yetkiye göre süzülür.
  * Rozetler (okunmamış vb.) Flux Admin sayaçlarından canlı gelir (`counts`).
  */
-function flxapp_user_menu( $user_id ) {
+function flxapp_user_menu__lazy( $user_id ) {
 	$user = get_userdata( $user_id );
 	if ( ! $user ) {
 		return array();
@@ -165,7 +167,7 @@ function flxapp_user_menu( $user_id ) {
  * `menu`: wp-admin menü slug'ı (uygulama o menü öğesini yerel ekranla açar), `api`: REST kökü,
  * `url` (isteğe bağlı; yoksa `menu`'den): yerel ekranı olmayan uygulama sürümünün açacağı panel sayfası.
  */
-function flxapp_user_modules( $user_id ) {
+function flxapp_user_modules__lazy( $user_id ) {
 	$user     = get_userdata( $user_id );
 	$out      = array();
 	$disabled = (array) flxapp_opt( 'modules_off' );
@@ -211,7 +213,7 @@ function flxapp_platforms() {
  * `ios`/`android` → mobile, `macos`/`windows`/`linux` → desktop). Bilinmiyorsa boş: süzme yok, iki düzen de döner.
  */
 /** @return string */
-function flxapp_request_platform() {
+function flxapp_request_platform__lazy() {
 	$p = sanitize_key( wp_unslash( $_SERVER['HTTP_X_FLUXWP_PLATFORM'] ?? $_SERVER['HTTP_X_FLX_PLATFORM'] ?? '' ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
 	if ( '' === $p && isset( $_GET['platform'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
 		$p = sanitize_key( wp_unslash( $_GET['platform'] ) ); // phpcs:ignore WordPress.Security.NonceVerification
@@ -222,7 +224,7 @@ function flxapp_request_platform() {
 }
 
 /** Rol düzeninde bu platformda kapalı menü slug'ları. */
-function flxapp_platform_off_slugs( $user, $platform ) {
+function flxapp_platform_off_slugs__lazy( $user, $platform ) {
 	if ( '' === $platform || ! function_exists( 'flxa_menu_platform_off' ) ) {
 		return array();
 	}

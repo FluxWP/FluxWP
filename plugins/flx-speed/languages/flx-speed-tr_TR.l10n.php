@@ -719,5 +719,8 @@ return array(
   'Communication' => 'İletişim',
   'Integrations' => 'Entegrasyonlar',
   'AI' => 'Yapay zekâ',
+  'Full: %1$s MB of %2$s MB is in use.' => 'Dolu: %2$s MB yerden %1$s MB kullanılıyor.',
+  'Not working well: only %s%% of the PHP files are found ready in memory; it should be above 90%%.' => 'Verimli çalışmıyor: PHP dosyalarının yalnızca %%%s kadarı bellekte hazır bulunuyor; bu oran %%90 üzerinde olmalı.',
+  'OPcache keeps the PHP files of your site ready to run in memory. When there is no room, the server prepares them again on every visit, and the dashboard and all pages get slow. Ask your hosting support to raise the opcache.memory_consumption setting to %d MB or more, and deactivate the plugins you do not use.' => 'OPcache, sitenizin PHP dosyalarını çalışmaya hazır halde bellekte tutar. Yer kalmayınca sunucu bu dosyaları her ziyarette yeniden hazırlar; panel ve bütün sayfalar yavaşlar. Barındırma firmanızın destek ekibinden opcache.memory_consumption ayarını %d MB veya üzerine çıkarmasını isteyin ve kullanmadığınız eklentileri devre dışı bırakın.',
  ),
 );

@@ -1,8 +1,11 @@
 <?php
+/**
+ * @flx-lazy
+ */
 defined( 'ABSPATH' ) || exit;
 
 /** API'ye gidecek alıcı: bireysel sohbette telefon, grupta jid. */
-function flxc_chat_number( $chat ) {
+function flxc_chat_number__lazy( $chat ) {
 	$phone = (string) $chat['phone'];
 	// @lid sohbette telefon alanına gizli kimliğin rakamları yazılmış olabilir; o bir numara değildir.
 	if ( flxc_is_group_jid( $chat['jid'] ) || '' === $phone || $phone === flxc_lid_digits( $chat['jid'] ) ) {
@@ -12,7 +15,7 @@ function flxc_chat_number( $chat ) {
 }
 
 /** Hazır cevap değişkenlerini doldurur. */
-function flxc_fill_vars( $text, $chat, $user_id = 0 ) {
+function flxc_fill_vars__lazy( $text, $chat, $user_id = 0 ) {
 	$title = flxc_chat_title( $chat );
 	$named = '' !== (string) $chat['name'] || '' !== (string) $chat['push_name'];
 	$full  = $named ? $title : '';
@@ -42,7 +45,7 @@ function flxc_fill_vars( $text, $chat, $user_id = 0 ) {
  *                    delay (ms; göndermeden önce karşı tarafta "yazıyor…" gösterilir)
  * @return array|WP_Error mesaj satırı
  */
-function flxc_send( $chat, array $args ) {
+function flxc_send__lazy( $chat, array $args ) {
 	$args = wp_parse_args(
 		$args,
 		array(
@@ -224,7 +227,7 @@ function flxc_send( $chat, array $args ) {
  * @param array      $args conn, source (varsayılan 'api'), user_id
  * @return array|WP_Error
  */
-function flxc_send_text( $chat_or_phone, $text, $args = array() ) {
+function flxc_send_text__lazy( $chat_or_phone, $text, $args = array() ) {
 	$args = wp_parse_args( $args, array( 'conn' => '', 'source' => 'api', 'user_id' => 0, 'name' => '' ) );
 	if ( is_numeric( $chat_or_phone ) && (int) $chat_or_phone < 100000000 ) {
 		$chat = flxc_get_chat( (int) $chat_or_phone );
@@ -263,7 +266,7 @@ function flxc_send_text( $chat_or_phone, $text, $args = array() ) {
  * @param array  $args conn, source (yalnız kayıt/iz için)
  * @return true|WP_Error
  */
-function flxc_send_private_text( $phone, $text, $args = array() ) {
+function flxc_send_private_text__lazy( $phone, $text, $args = array() ) {
 	$args  = wp_parse_args( $args, array( 'conn' => '', 'source' => 'api' ) );
 	$phone = flxc_normalize_phone( (string) $phone );
 	if ( ! $phone ) {

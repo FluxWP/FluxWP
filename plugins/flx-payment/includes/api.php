@@ -14,6 +14,7 @@
  *
  *     add_action( 'flxpos_txn_settled', function ( $txn, $status, $result ) { … }, 10, 3 );
  *
+ * @flx-lazy flx_secure_badge_provider
  * @package FLX_POS
  */
 
@@ -187,7 +188,7 @@ function flxpos_charge_saved( array $args ) {
 }
 
 /** İşlem (referansla). */
-function flxpos_txn( $ref ) {
+function flxpos_txn__lazy( $ref ) {
 	return FLXPOS_Txn::by_ref( (string) $ref );
 }
 
@@ -195,7 +196,7 @@ function flxpos_txn( $ref ) {
  * Bu para biriminde kartı saklayıp sonraki ayları ödeyen sitede olmadan çekebilen kartlı hesap var mı?
  * (aylık bağış, abonelik). Bugün yalnız Stripe hesabı.
  */
-function flxpos_can_save_card( $currency = '' ) {
+function flxpos_can_save_card__lazy( $currency = '' ) {
 	$cur = strtoupper( '' !== (string) $currency ? (string) $currency : ( function_exists( 'get_woocommerce_currency' ) ? get_woocommerce_currency() : 'TRY' ) );
 	return FLXPOS_Saved_Cards::account_saves( FLXPOS_Accounts::for_card( $cur ) );
 }
@@ -206,7 +207,7 @@ function flxpos_can_save_card( $currency = '' ) {
  * @param WC_Order|int $order Sipariş.
  * @return array{account:string,customer:string,payment_method:string,label:string}|null
  */
-function flxpos_saved_card( $order ) {
+function flxpos_saved_card__lazy( $order ) {
 	return FLXPOS_Saved_Cards::of_order( $order );
 }
 
@@ -216,7 +217,7 @@ function flxpos_saved_card( $order ) {
  *
  * @return array{result:string, txn?:string, error?:string} result paid|failed|uncertain
  */
-function flxpos_charge_saved_order( WC_Order $order, array $card, $description = '' ) {
+function flxpos_charge_saved_order__lazy( WC_Order $order, array $card, $description = '' ) {
 	return FLXPOS_Saved_Cards::charge_order( $order, $card, $description );
 }
 

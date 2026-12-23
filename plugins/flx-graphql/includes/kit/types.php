@@ -12,6 +12,8 @@
  *
  * Value builders: flx_gql_datetime(), flx_gql_money(), flx_gql_phone(), flx_gql_file().
  *
+ * @flx-lazy flx_gql_register_core
+ * @flx-lazy-order 12
  * @package FLX_GraphQL
  */
 
@@ -219,7 +221,7 @@ function flx_gql_register_shared_types(): void {
  * @param mixed $time Time.
  * @return array{iso:string,timestamp:int,label:string,relative:string,day:string,short:string}|null Null for an empty time.
  */
-function flx_gql_datetime( $time ): ?array {
+function flx_gql_datetime__lazy( $time ): ?array {
 	if ( null === $time || '' === $time || '0000-00-00 00:00:00' === $time ) {
 		return null;
 	}
@@ -250,7 +252,7 @@ function flx_gql_datetime( $time ): ?array {
  * @param string           $currency ISO 4217 code; empty = store currency.
  * @return array{amount:float,currency:string,formatted:string}
  */
-function flx_gql_money( $amount, string $currency = '' ): array {
+function flx_gql_money__lazy( $amount, string $currency = '' ): array {
 	$amount   = (float) $amount;
 	$currency = '' !== $currency ? strtoupper( $currency ) : ( function_exists( 'get_woocommerce_currency' ) ? flx_gql_str( get_woocommerce_currency(), 'TRY' ) : 'TRY' );
 	if ( function_exists( 'wc_price' ) ) {
@@ -272,7 +274,7 @@ function flx_gql_money( $amount, string $currency = '' ): array {
  * @param string $country Default ISO2 country.
  * @return array{e164:string,digits:string,display:string}|null Null for an empty number.
  */
-function flx_gql_phone( string $raw, string $country = '' ): ?array {
+function flx_gql_phone__lazy( string $raw, string $country = '' ): ?array {
 	if ( '' === trim( $raw ) ) {
 		return null;
 	}
@@ -290,7 +292,7 @@ function flx_gql_phone( string $raw, string $country = '' ): ?array {
  * @param array<string,mixed> $f id, name, mime, size, url?, thumb?.
  * @return array<string,mixed>
  */
-function flx_gql_file( array $f ): array {
+function flx_gql_file__lazy( array $f ): array {
 	$mime = flx_gql_str( $f['mime'] ?? '', 'application/octet-stream' );
 	return array(
 		'id'      => flx_gql_str( $f['id'] ?? '' ),

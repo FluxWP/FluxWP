@@ -2,6 +2,7 @@
 /**
  * Yönetim ekranı: Flux Files menüsü, React ekranı, çeviri sözlüğü.
  *
+ * @flx-lazy admin_menu, admin_head
  * @package FLX_Files
  */
 

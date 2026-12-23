@@ -21,6 +21,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once dirname( __DIR__ ) . '/api.php';
+
 final class FLXB_WC_Cart {
 
 	const KEY = 'flxb';

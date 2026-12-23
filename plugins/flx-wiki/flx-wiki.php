@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Flux Wiki
  * Description:       Sitede /wiki altında geliştirici wiki'si: Markdown sayfalar, bölümler, sayfa ağacı ve içindekiler, ayrıntılı anlık arama, SEO uyumlu çıktı. LLM dostu: her sayfa .md olarak açılır ve kopyalanır, /wiki/llms.txt ve llms-full.txt, ChatGPT / Claude'da aç. Flux AI ile "Wiki'ye sor" ve MCP araçları (ara, oku, listele, yaz). Eklenti ve tema yazma, eklentileri AI destekli yapma rehberleriyle gelir.
- * Version:           0.6.0
+ * Version:           3.0.0
  * Requires at least: 6.5
  * Requires PHP:      8.1
  * Requires Plugins:  flx-graphql
@@ -25,31 +25,18 @@ if ( defined( 'FLXWK_VERSION' ) ) {
 	return;
 }
 
-define( 'FLXWK_VERSION', '0.6.0' );
+define( 'FLXWK_VERSION', '3.0.0' );
 define( 'FLXWK_FILE', __FILE__ );
 define( 'FLXWK_DIR', plugin_dir_path( __FILE__ ) );
 define( 'FLXWK_URL', plugin_dir_url( __FILE__ ) );
 define( 'FLXWK_PT', 'flx_wiki' );
 define( 'FLXWK_TAX', 'flx_wiki_section' );
 
+require_once __DIR__ . '/includes/flx-autoload.php'; // Classes and lazy files load when they are first used (tools/lazy).
 require_once FLXWK_DIR . 'includes/helpers.php';
-require_once FLXWK_DIR . 'includes/services/class-flxwk-dto.php';
-require_once FLXWK_DIR . 'includes/services/class-flxwk-page-service.php';
-require_once FLXWK_DIR . 'includes/services/class-flxwk-search-service.php';
-require_once FLXWK_DIR . 'includes/services/class-flxwk-ask-service.php';
-require_once FLXWK_DIR . 'includes/services/class-flxwk-admin-service.php';
-require_once FLXWK_DIR . 'includes/markdown.php';
 require_once FLXWK_DIR . 'includes/post-type.php';
-require_once FLXWK_DIR . 'includes/search.php';
 require_once FLXWK_DIR . 'includes/front.php';
-require_once FLXWK_DIR . 'includes/llms.php';
-require_once FLXWK_DIR . 'includes/rest.php';
-require_once FLXWK_DIR . 'includes/ai.php';
-require_once FLXWK_DIR . 'includes/mcp.php';
-require_once FLXWK_DIR . 'includes/seed.php';
-require_once FLXWK_DIR . 'includes/preset.php'; // Flux Setup ön ayarları wiki sayfası yazabilir.
-require_once FLXWK_DIR . 'includes/system-checks.php';
-require_once FLXWK_DIR . 'includes/app.php';
+require_once FLXWK_DIR . 'includes/boot.php'; // What every request needs.
 if ( is_admin() ) {
 	require_once FLXWK_DIR . 'includes/admin.php';
 }

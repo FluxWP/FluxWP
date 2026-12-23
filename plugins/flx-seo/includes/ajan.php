@@ -6,6 +6,8 @@
  *  - İsteğe bağlı başlıklar: X-Frame-Options + frame-ancestors, COOP, temel CSP, HSTS includeSubDomains/preload.
  *  - Tek tık düzeltmeler `flx_system_fixes` (MCP flxseo_system_fix ve Site denetimi düğmeleri).
  *
+ * @flx-lazy save_post, deleted_post, wp_update_nav_menu, update_option_flxseo, get_search_form, flx_system_fixes, flx_settings_schema
+ * @flx-lazy-order 16
  * @package flx-seo
  */
 
@@ -18,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * ------------------------------------------------------------------------- */
 
 /** llms.txt içeriği (12 saat önbellek; içerik ya da ayar değişince silinir). */
-function flxseo_llms_txt( $fresh = false ) {
+function flxseo_llms_txt__lazy( $fresh = false ) {
 	$cached = $fresh ? false : get_transient( 'flxseo_llms' );
 	if ( is_string( $cached ) && '' !== $cached ) {
 		return $cached;
@@ -30,6 +32,10 @@ function flxseo_llms_txt( $fresh = false ) {
 		return '- [' . ( '' !== $title ? $title : $url ) . '](' . esc_url_raw( $url ) . ')' . ( '' !== $desc ? ': ' . mb_substr( $desc, 0, 160 ) : '' );
 	};
 	$usable = function ( $p ) use ( $skip ) {
+		// A product the shop does not list (WooCommerce: catalog visibility "hidden") is not announced here either.
+		if ( $p && 'product' === $p->post_type && taxonomy_exists( 'product_visibility' ) && has_term( 'exclude-from-catalog', 'product_visibility', $p ) && has_term( 'exclude-from-search', 'product_visibility', $p ) ) {
+			return false;
+		}
 		return $p && 'publish' === $p->post_status && '' === $p->post_password && ! flxseo_get( $p->ID, 'noindex' ) && ! in_array( (int) $p->ID, $skip, true );
 	};
 
@@ -137,28 +143,6 @@ add_action( 'deleted_post', 'flxseo_llms_flush' );
 add_action( 'wp_update_nav_menu', 'flxseo_llms_flush' );
 add_action( 'update_option_flxseo', 'flxseo_llms_flush' );
 
-add_action(
-	'parse_request',
-	function () {
-		$path = (string) wp_parse_url( $_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
-		$base = (string) wp_parse_url( home_url( '/' ), PHP_URL_PATH );
-		if ( untrailingslashit( $base ) . '/llms.txt' !== $path || ! flxseo_opt( 'llms' ) ) {
-			return;
-		}
-		if ( ! get_option( 'blog_public' ) ) {
-			status_header( 404 );
-			exit;
-		}
-		status_header( 200 );
-		header( 'Content-Type: text/plain; charset=utf-8' );
-		header( 'Cache-Control: public, max-age=3600' );
-		header( 'X-Robots-Tag: noindex' );
-		echo flxseo_llms_txt(); // phpcs:ignore WordPress.Security.EscapeOutput
-		exit;
-	},
-	0
-);
-
 /* ---------------------------------------------------------------------------
  * WebMCP (bildirim tabanlı): arama formu tarayıcı ajanlarına araç olarak tanıtılır.
  * ------------------------------------------------------------------------- */
@@ -176,22 +160,11 @@ add_filter(
 	20
 );
 
-/* Blok temalarındaki arama bloğu (core/search) get_search_form kullanmaz. */
-add_filter(
-	'render_block_core/search',
-	function ( $html ) {
-		if ( ! flxseo_opt( 'webmcp' ) || false !== stripos( $html, 'toolname=' ) ) {
-			return $html;
-		}
-		return preg_replace( '/<form\b/i', '<form toolname="search_site" tooldescription="' . esc_attr__( 'Searches the site and opens the results page.', 'flx-seo' ) . '"', $html, 1 );
-	}
-);
-
 /* ---------------------------------------------------------------------------
  * Güvenlik başlıkları
  * ------------------------------------------------------------------------- */
 
-function flxseo_hsts_value() {
+function flxseo_hsts_value__lazy() {
 	$v = 'max-age=31536000';
 	if ( flxseo_opt( 'hsts_sub' ) || flxseo_opt( 'hsts_preload' ) ) {
 		$v .= '; includeSubDomains';
@@ -201,50 +174,6 @@ function flxseo_hsts_value() {
 	}
 	return $v;
 }
-
-add_action(
-	'send_headers',
-	function () {
-		if ( headers_sent() || is_admin() || is_customize_preview() ) {
-			return;
-		}
-		$sent = array_map( 'strtolower', array_map( fn( $h ) => strtok( $h, ':' ), headers_list() ) );
-		$add  = array();
-		if ( flxseo_opt( 'hdr_frame' ) ) {
-			$add['x-frame-options'] = 'SAMEORIGIN';
-		}
-		if ( flxseo_opt( 'hdr_coop' ) ) {
-			$add['cross-origin-opener-policy'] = 'same-origin-allow-popups';
-		}
-		if ( flxseo_opt( 'hdr_csp' ) ) {
-			$csp = "object-src 'none'; base-uri 'self'";
-			if ( flxseo_opt( 'hdr_frame' ) ) {
-				$csp .= "; frame-ancestors 'self'";
-			}
-			if ( is_ssl() ) {
-				$csp .= '; upgrade-insecure-requests';
-			}
-			$add['content-security-policy'] = (string) apply_filters( 'flxseo_csp', $csp );
-		}
-		foreach ( $add as $name => $value ) {
-			if ( '' !== $value && ! in_array( $name, $sent, true ) ) {
-				header( ucwords( $name, '-' ) . ': ' . $value );
-			}
-		}
-	},
-	11
-);
-
-/* Güvenlik başlıkları açıkken WordPress sürümü sayfada gösterilmez. */
-add_action(
-	'init',
-	function () {
-		if ( flxseo_opt( 'hdr_csp' ) || flxseo_opt( 'hdr_frame' ) ) {
-			remove_action( 'wp_head', 'wp_generator' );
-			add_filter( 'the_generator', '__return_empty_string' );
-		}
-	}
-);
 
 /* ---------------------------------------------------------------------------
  * Tek tık düzeltmeler (Site denetimi düğmeleri ve MCP flxseo_system_fix)
@@ -267,7 +196,7 @@ function flxseo_fix_map() {
 	);
 }
 
-function flxseo_fix_is_on( $fix_id ) {
+function flxseo_fix_is_on__lazy( $fix_id ) {
 	if ( 'flxseo_versions' === $fix_id && is_file( ABSPATH . 'readme.html' ) ) {
 		return false; // Ayar açık olsa da dosya WordPress güncellemesiyle geri gelmiş olabilir.
 	}

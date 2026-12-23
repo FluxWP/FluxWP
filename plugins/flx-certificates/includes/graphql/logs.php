@@ -7,6 +7,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/log.php';
+
 flx_gql_type(
 	'FlxCertificateLog',
 	array(

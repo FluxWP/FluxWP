@@ -23,11 +23,6 @@ final class FLXB_Cart_Service {
 	/** @var array<string, FlxbStoredLine> Lines remembered this request, keyed by cart item key. */
 	private static array $lines = array();
 
-	public static function init(): void {
-		add_action( 'woocommerce_add_to_cart', array( __CLASS__, 'remember' ), 1, 6 );
-		add_filter( 'flx_gql_cart_item_kind', array( __CLASS__, 'kind' ), 10, 3 );
-	}
-
 	/**
 	 * @param mixed $key  Cart item key.
 	 * @param mixed $id   Product id.

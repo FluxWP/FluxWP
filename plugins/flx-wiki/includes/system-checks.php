@@ -2,6 +2,7 @@
 /**
  * Ortak sistem kontrolü (`flx_system_checks`) ve ayar şeması (`flx_settings_schema`).
  *
+ * @flx-lazy flx_system_checks_versions, flx_system_checks, flx_settings_schema
  * @package FLX_Wiki
  */
 

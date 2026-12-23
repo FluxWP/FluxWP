@@ -4,6 +4,9 @@
  * Ekran Seçenekleri'nden açılır/kapanır, kullanıcı başına saklanır).
  *
  * Özet kutucuğu eklemek: filtre `flxa_dashboard_stats` → [ id => {label, value, meta?, url?, tone? ok|warn|error} ].
+ *
+ * @flx-lazy in_admin_header, wp_dashboard_setup, default_hidden_meta_boxes, load-index.php
+ * @flx-lazy-order 6
  */
 defined( 'ABSPATH' ) || exit;
 
@@ -197,7 +200,7 @@ function flxa_donation_totals() {
 	return $c;
 }
 
-function flxa_local_to_utc( $local ) {
+function flxa_local_to_utc__lazy( $local ) {
 	try {
 		$d = new DateTimeImmutable( $local, wp_timezone() );
 		return $d->setTimezone( new DateTimeZone( 'UTC' ) )->format( 'Y-m-d H:i:s' );
@@ -304,7 +307,7 @@ function flxa_dash_default_hidden( $hidden, $screen ) {
 	return $hidden;
 }
 
-function flxa_initials( $name ) {
+function flxa_initials__lazy( $name ) {
 	$parts = preg_split( '/\s+/u', trim( (string) $name ) );
 	$i     = '';
 	foreach ( array_slice( (array) $parts, 0, 2 ) as $p ) {
@@ -336,7 +339,7 @@ function flxa_widget_system() {
 }
 
 /** Hızlı işlemler: yetkiye göre hazır bağlantılar + ayardaki "Etiket|Adres" satırları. */
-function flxa_quick_links() {
+function flxa_quick_links__lazy() {
 	$l = array();
 	if ( function_exists( 'flxb_table' ) && current_user_can( (string) apply_filters( 'flxb_manage_capability', 'manage_options' ) ) ) {
 		$l[] = array( __( 'Add donation', 'flx-admin' ), admin_url( 'admin.php?page=flxb-add' ), 'heart' );

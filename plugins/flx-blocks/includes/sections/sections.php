@@ -29,4 +29,3 @@ add_action(
 		require_once __DIR__ . '/rest.php';
 	}
 );
-require_once __DIR__ . '/mcp.php';

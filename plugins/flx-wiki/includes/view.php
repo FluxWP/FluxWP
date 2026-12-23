@@ -2,10 +2,14 @@
 /**
  * Wiki ekranlarının HTML'i: ana sayfa, arama sonuçları, bölüm, sayfa.
  *
+ * @flx-lazy
  * @package FLX_Wiki
  */
 
 defined( 'ABSPATH' ) || exit;
+
+require_once __DIR__ . '/markdown.php';
+require_once __DIR__ . '/search.php';
 
 /** Küçük satır içi simgeler (Lucide, MIT). */
 function flxwk_icon( $name ) {
@@ -29,7 +33,7 @@ function flxwk_icon( $name ) {
 }
 
 /** Blok / klasik şablonun içeriği. */
-function flxwk_view_html() {
+function flxwk_view_html__lazy() {
 	ob_start();
 	$accent = sanitize_hex_color( (string) flxwk_opt( 'accent' ) );
 	$cls    = 'flxwk' . ( 'wide' === flxwk_opt( 'width' ) ? ' is-wide-layout' : '' ) . ( flxwk_opt( 'nav' ) ? '' : ' no-nav' ) . ( flxwk_opt( 'toc' ) ? '' : ' no-toc' );

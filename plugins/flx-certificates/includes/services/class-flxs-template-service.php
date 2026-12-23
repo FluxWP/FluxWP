@@ -8,6 +8,10 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/ecards.php';
+require_once dirname( __DIR__ ) . '/public.php';
+require_once dirname( __DIR__ ) . '/templates.php';
+
 /**
  * Templates for the Templates page and the editor.
  */

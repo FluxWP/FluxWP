@@ -11,6 +11,9 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/ceviri.php';
+require_once dirname( __DIR__ ) . '/oneri.php';
+
 /**
  * @phpstan-type FlxlLanguageInput array{code: string, name?: string|null, locale?: string|null, flag?: string|null, active?: bool|null}
  * @phpstan-type FlxlTextInput array{lang: string, key: string, value: string}

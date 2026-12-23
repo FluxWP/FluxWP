@@ -10,6 +10,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/manifest.php';
+
 flx_gql_enum(
 	'FlxAppClientKind',
 	array(

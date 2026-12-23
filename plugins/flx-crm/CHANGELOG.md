@@ -1,5 +1,11 @@
 # Değişiklikler
 
+## 3.0.0
+
+- Sürüm numarası 3.0.0 oldu: bütün FluxWP eklentileri artık aynı numaradan devam ediyor. Ayarlar ve veriler aynen kalır.
+- Çeviriler erken yüklenmez; WordPress hata günlüğüne her istekte yazılan uyarı kalktı.
+- Eklentinin dosyaları her istekte değil, yalnız gerektiğinde yüklenir; panel ve site daha az bellek kullanır.
+
 ## 0.17.0
 
 - Genel bakış, Kişiler, Segmentler, Etkinlikler, Yolculuklar ve Ayarlar panelin ortak ReUI bileşenleriyle yeniden kuruldu: kartlar, tablolar, onay kutuları, yan panel ve pencereler diğer modüllerle aynı. İşleyiş, veriler ve yetkiler değişmedi.

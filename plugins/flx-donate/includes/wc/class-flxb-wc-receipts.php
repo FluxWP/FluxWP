@@ -16,6 +16,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once dirname( __DIR__ ) . '/api.php';
+
 require_once dirname( __DIR__ ) . '/class-flx-private-receipt.php';
 
 final class FLXB_WC_Receipts {

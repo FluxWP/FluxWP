@@ -8,6 +8,13 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/approvals.php';
+require_once dirname( __DIR__ ) . '/helpers.php';
+require_once dirname( __DIR__ ) . '/notify.php';
+require_once dirname( __DIR__ ) . '/skills.php';
+require_once dirname( __DIR__ ) . '/tasks.php';
+require_once dirname( __DIR__ ) . '/workspace.php';
+
 final class FLXAI_Tasks_Service {
 
 	public const CACHE_TAG = 'flx-ai:tasks';

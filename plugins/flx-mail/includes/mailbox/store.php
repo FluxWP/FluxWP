@@ -5,12 +5,14 @@
  * Kaynaklar: imap (bilgi@ Gelen ve Gönderilmiş, web posta dahil), center (bu ekrandan yazılan),
  * site (siteden giden sistem e-postaları; gövdesi Kayıtlar'da).
  *
+ * @flx-lazy flxi_mail_logged, flxi_daily
+ * @flx-lazy-order 34
  * @package flx-mail
  */
 
 defined( 'ABSPATH' ) || exit;
 
-function flxi_mailbox_install_tables( $c ) {
+function flxi_mailbox_install_tables__lazy( $c ) {
 	dbDelta(
 		'CREATE TABLE ' . flxi_table( 'mail' ) . " (
 			id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
@@ -75,7 +77,7 @@ function flxi_mailbox_install_tables( $c ) {
 }
 
 /** Otomatik/sistem e-postası mı (bildirim, bülten, teslim edilemedi…)? Varsayılan listede gizlenir. */
-function flxi_mailbox_is_system( array $h, $from ) {
+function flxi_mailbox_is_system__lazy( array $h, $from ) {
 	$auto = strtolower( (string) ( $h['auto-submitted'] ?? '' ) );
 	if ( $auto && 'no' !== $auto ) {
 		return true;
@@ -111,7 +113,7 @@ function flxi_mailbox_thread_key( $message_id, $in_reply_to, $refs ) {
 }
 
 /** Kayıt ekler; aynı klasörde aynı Message-ID varsa eklemez. Dönen: id. */
-function flxi_mailbox_insert( array $row ) {
+function flxi_mailbox_insert__lazy( array $row ) {
 	global $wpdb;
 	$t   = flxi_table( 'mail' );
 	$row = wp_parse_args(
@@ -179,7 +181,7 @@ function flxi_mailbox_insert( array $row ) {
 	return $id;
 }
 
-function flxi_mailbox_get( $id ) {
+function flxi_mailbox_get__lazy( $id ) {
 	global $wpdb;
 	$r = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . flxi_table( 'mail' ) . ' WHERE id = %d', (int) $id ), ARRAY_A ); // phpcs:ignore
 	if ( $r ) {
@@ -231,7 +233,7 @@ function flxi_mailbox_query( array $q ) {
 	return array( 'rows' => (array) $rows, 'total' => $total );
 }
 
-function flxi_mailbox_unread_count() {
+function flxi_mailbox_unread_count__lazy() {
 	global $wpdb;
 	return (int) $wpdb->get_var( 'SELECT COUNT(*) FROM ' . flxi_table( 'mail' ) . " WHERE folder = 'inbox' AND is_read = 0 AND is_system = 0" ); // phpcs:ignore
 }
@@ -258,7 +260,7 @@ function flxi_mailbox_mark( $id, $field, $value ) {
 /* Bekleyen IMAP işleri (bayrak, Gönderilmiş'e ekleme)                   */
 /* ------------------------------------------------------------------ */
 
-function flxi_mailbox_pending() {
+function flxi_mailbox_pending__lazy() {
 	$p = get_option( 'flxi_mailbox_pending', array() );
 	return is_array( $p ) ? $p : array();
 }
@@ -411,7 +413,7 @@ function flxi_drafts_query( $status = '', $limit = 50 ) {
 	return (array) $wpdb->get_results( $wpdb->prepare( "SELECT * FROM $t WHERE status IN ('draft','review','failed') ORDER BY updated_at DESC LIMIT %d", (int) $limit ), ARRAY_A ); // phpcs:ignore
 }
 
-function flxi_drafts_count( $status ) {
+function flxi_drafts_count__lazy( $status ) {
 	global $wpdb;
 	return (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . flxi_table( 'drafts' ) . ' WHERE status = %s', $status ) ); // phpcs:ignore
 }

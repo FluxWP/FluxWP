@@ -4,6 +4,8 @@
  * the mobile app draws app/manifest.json natively over GraphQL.
  * REST: flx-social/v1/calendar (this month's posts) stays for app versions that still use it.
  *
+ * @flx-lazy rest_api_init
+ * @flx-lazy-order 17
  * @package flx-social
  */
 
@@ -13,7 +15,7 @@ defined( 'ABSPATH' ) || exit;
  * @param mixed $node
  * @return mixed
  */
-function flxsm_app_texts( $node, $domain ) {
+function flxsm_app_texts__lazy( $node, $domain ) {
 	if ( ! is_array( $node ) ) {
 		return $node;
 	}
@@ -83,32 +85,4 @@ add_action(
 			)
 		);
 	}
-);
-
-add_action(
-	'plugins_loaded',
-	static function () {
-		if ( ! function_exists( 'flxapp_manifest_file' ) ) {
-			return;
-		}
-		add_filter(
-			'flxapp_manifest',
-			static function ( $m ) {
-				$m           = is_array( $m ) ? $m : array();
-				$m['social'] = flxsm_app_texts(
-					flxapp_manifest_file(
-						FLXSM_DIR . 'app/manifest.json',
-						'flx-social',
-						array(
-							'version' => FLXSM_VERSION,
-							'caps'    => array( 'view' => FLXSM_CAP_POST ),
-						)
-					),
-					'flx-social'
-				);
-				return $m;
-			}
-		);
-	},
-	20
 );

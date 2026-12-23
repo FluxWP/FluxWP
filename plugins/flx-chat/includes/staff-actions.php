@@ -16,6 +16,8 @@
  * Hepsi iki adımlı (confirmed=false özet, confirmed=true işlem) ve onay sunucuda denetlenir (flxc_staff_gate_*).
  * Yetki her işlemde sunucuda: yalnız referansı bu personel olan kayıt (flx_reports_view hepsini görür).
  *
+ * @flx-lazy flxc_staff_tool_list, flxc_jobs_poked, flxc_jobs_tick
+ * @flx-lazy-order 49
  * @package FLX_Cagri
  */
 
@@ -119,7 +121,7 @@ add_filter(
 );
 
 /** staff.php flxc_staff_tool buradan çağırır; null = bu dosyanın aracı değil. */
-function flxc_staff_action_tool( $name, array $id, array $a, $chat, array &$state, array &$ctx, $sandbox, $save ) {
+function flxc_staff_action_tool__lazy( $name, array $id, array $a, $chat, array &$state, array &$ctx, $sandbox, $save ) {
 	switch ( $name ) {
 		case 'staff_cancel':
 			return flxc_staff_cancel( $id, $a, $chat, $state, $ctx, $sandbox, $save );

@@ -225,17 +225,4 @@ class Flx_Blocks_Videopopup_Block extends Flx_Blocks_Abstract_Block {
 		);
 		wp_localize_script( 'flx-blocks-pro-glight-video-init', 'flxbk_pro_video_pop', $pop_video_array );
 	}
-
-	/**
-	 * Returns if this block should register or not.
-	 */
-	public function should_register() {
-		//this block was moved to here from pro after this version
-		if ( $this->get_pro_version() === null || ( version_compare( $this->get_pro_version(), '2.6.0', '>' ) ) ) {
-			return true;
-		}
-		return false;
-	}
 }
-
-Flx_Blocks_Videopopup_Block::get_instance();

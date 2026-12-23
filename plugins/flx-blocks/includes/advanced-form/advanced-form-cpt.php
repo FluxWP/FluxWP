@@ -55,7 +55,7 @@ class Flx_Blocks_Form_CPT_Controller {
 			}
 		}
 
-		if( is_admin() && class_exists( 'Flx_Blocks_Cpt_Import_Export' ) ) {
+		if ( is_admin() && ! wp_doing_ajax() && class_exists( 'Flx_Blocks_Cpt_Import_Export' ) ) {
 			new Flx_Blocks_Cpt_Import_Export( self::SLUG );
 		}
 	}

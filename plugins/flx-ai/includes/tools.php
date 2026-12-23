@@ -10,13 +10,14 @@
  *        source, confirm (bool: okuma aracı olsa da onay iste) ).
  * readonly olmayan her araç ortak sohbette çalışmadan önce kullanıcı onayı ister.
  *
+ * @flx-lazy
  * @package FLX_AI
  */
 
 defined( 'ABSPATH' ) || exit;
 
 /** Tüm kayıtlı araçlar (yetki ve kapalı listesi süzülmeden; çakışan ikinci tanımlar hariç, bkz. registry.php). */
-function flxai_tools_all() {
+function flxai_tools_all__lazy() {
 	return flxai_chat_registry()['tools'];
 }
 
@@ -24,7 +25,7 @@ function flxai_tools_all() {
  * Aracın istediği yetki. Kayıtta cap yoksa (ya da boşsa) edit_posts: editör olmayanlar MCP'ye bağlanabildiği için
  * eski araçlar açıkta kalmasın.
  */
-function flxai_tool_required_cap( array $tool ) {
+function flxai_tool_required_cap__lazy( array $tool ) {
 	$cap = array_key_exists( 'cap', $tool ) && null !== $tool['cap'] ? (string) $tool['cap'] : '';
 	return '' !== $cap ? $cap : 'edit_posts';
 }
@@ -36,7 +37,7 @@ function flxai_tool_required_cap( array $tool ) {
  *
  * @param bool $gates Ön koşullar (kapalı değil, MCP'de anahtar kapsamı uygun).
  */
-function flxai_tool_allowed_for_user( $name, array $tool, $user_id = 0, $gates = true ) {
+function flxai_tool_allowed_for_user__lazy( $name, array $tool, $user_id = 0, $gates = true ) {
 	$user_id = $user_id ? (int) $user_id : get_current_user_id();
 	$base    = (bool) $gates && user_can( $user_id, flxai_tool_required_cap( $tool ) );
 	$ok      = (bool) apply_filters( 'flx_mcp_tool_allowed', $base, (string) $name, $tool, $user_id );
@@ -44,7 +45,7 @@ function flxai_tool_allowed_for_user( $name, array $tool, $user_id = 0, $gates =
 }
 
 /** Kullanıcının kullanabileceği, açık araçlar. */
-function flxai_tools_for_user( $user_id = 0 ) {
+function flxai_tools_for_user__lazy( $user_id = 0 ) {
 	$user_id = $user_id ? (int) $user_id : get_current_user_id();
 	$off     = flxai_tools_off();
 	$out     = array();
@@ -68,12 +69,12 @@ function flxai_tool_needs_approval( array $t ) {
  *
  * @param array|null $chat Sohbet.
  */
-function flxai_call_needs_approval( $name, array $t, $args, $chat = null ) {
+function flxai_call_needs_approval__lazy( $name, array $t, $args, $chat = null ) {
 	return (bool) apply_filters( 'flxai_call_needs_approval', flxai_tool_needs_approval( $t ), (string) $name, is_array( $args ) ? $args : array(), $chat );
 }
 
 /** OpenAI biçimi araç tanımları. */
-function flxai_tool_defs( array $tools ) {
+function flxai_tool_defs__lazy( array $tools ) {
 	$defs = array();
 	foreach ( $tools as $name => $t ) {
 		$schema = is_array( $t['schema'] ) ? $t['schema'] : (array) $t['schema'];
@@ -104,7 +105,7 @@ function flxai_tool_defs( array $tools ) {
  *
  * @return array array( ok bool, result string (JSON), ms int, view array (görsel çıktı referansları) )
  */
-function flxai_run_tool( $name, $args, array $ctx = array() ) {
+function flxai_run_tool__lazy( $name, $args, array $ctx = array() ) {
 	$name  = flxai_tool_resolve( $name );
 	$tools = flxai_tools_for_user( (int) ( $ctx['user_id'] ?? 0 ) );
 	$t0    = microtime( true );
@@ -181,7 +182,7 @@ function flxai_run_tool( $name, $args, array $ctx = array() ) {
 }
 
 /** Flux AI'nin kendi araçları. */
-function flxai_core_tools() {
+function flxai_core_tools__lazy() {
 	return array(
 		'flxai_usage'        => array(
 			'title'       => __( 'AI usage', 'flx-ai' ),

@@ -401,6 +401,7 @@ final class FLXY_Restore {
 	}
 
 	private static function step_files_prepare( array $state ): array {
+		do_action( 'flx_lazy_load' ); // The restore replaces plugin files: load the running version in full first, so old and new code do not mix.
 		$zip = new ZipArchive();
 		if ( true !== $zip->open( $state['zip'] ) ) {
 			return self::fail( $state, __( 'Could not open the zip file.', 'flx-backup' ) );
@@ -463,6 +464,7 @@ final class FLXY_Restore {
 	}
 
 	private static function step_files( array $state, float $deadline ): array {
+		do_action( 'flx_lazy_load' ); // The restore replaces plugin files: load the running version in full first, so old and new code do not mix.
 		$zip = new ZipArchive();
 		if ( true !== $zip->open( $state['zip'] ) ) {
 			return self::fail( $state, __( 'Could not open the zip file.', 'flx-backup' ) );

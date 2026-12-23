@@ -12,6 +12,15 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/api.php';
+require_once dirname( __DIR__ ) . '/cloud.php';
+require_once dirname( __DIR__ ) . '/helpers.php';
+require_once dirname( __DIR__ ) . '/media.php';
+require_once dirname( __DIR__ ) . '/models.php';
+require_once dirname( __DIR__ ) . '/utilities.php';
+require_once dirname( __DIR__ ) . '/web.php';
+require_once dirname( __DIR__ ) . '/widgets.php';
+
 /**
  * @phpstan-type FlxaiSecretInput array{name: string, value?: string|null, clear?: bool|null}
  */

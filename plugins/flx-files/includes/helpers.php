@@ -2,10 +2,13 @@
 /**
  * Ayarlar, yetki, veri klasörü ve koruma kuralları.
  *
+ * @flx-lazy flxfm_daily
  * @package FLX_Files
  */
 
 defined( 'ABSPATH' ) || exit;
+
+require_once __DIR__ . '/store.php';
 
 /** Varsayılan ayarlar. */
 function flxfm_defaults() {
@@ -28,7 +31,7 @@ function flxfm_settings() {
 }
 
 /** Tek ayar. */
-function flxfm_opt( $key ) {
+function flxfm_opt__lazy( $key ) {
 	$s = flxfm_settings();
 	return $s[ $key ] ?? null;
 }
@@ -64,34 +67,13 @@ function flxfm_save_settings( array $in ) {
 	return $s;
 }
 
-/*
- * Yetki: `flxfm_manage`. Varsayılan yalnız yönetici (çoklu sitede ağ yöneticisi).
- * DISALLOW_FILE_MODS açıksa dosya yöneticisi salt okunur kalır.
- */
-add_filter(
-	'user_has_cap',
-	static function ( $all, $caps, $args, $user ) {
-		if ( ! in_array( 'flxfm_manage', (array) $caps, true ) ) {
-			return $all;
-		}
-		$ok = is_multisite() ? is_super_admin( $user->ID ) : ! empty( $all['manage_options'] );
-		$ok = (bool) apply_filters( 'flxfm_can_manage', $ok, $user );
-		if ( $ok ) {
-			$all['flxfm_manage'] = true;
-		}
-		return $all;
-	},
-	10,
-	4
-);
-
 /** Değişiklik yapılabilir mi (DISALLOW_FILE_MODS kapalı). */
-function flxfm_writable_mode() {
+function flxfm_writable_mode__lazy() {
 	return ! ( defined( 'DISALLOW_FILE_MODS' ) && DISALLOW_FILE_MODS );
 }
 
 /** Kök klasör (varsayılan WordPress kökü). Filtre `flxfm_root`. */
-function flxfm_root() {
+function flxfm_root__lazy() {
 	static $root = null;
 	if ( null === $root ) {
 		$r    = (string) apply_filters( 'flxfm_root', ABSPATH );
@@ -106,7 +88,7 @@ function flxfm_root() {
  *
  * @return string|WP_Error
  */
-function flxfm_clean( $rel ) {
+function flxfm_clean__lazy( $rel ) {
 	$rel = str_replace( '\\', '/', (string) $rel );
 	if ( false !== strpos( $rel, "\0" ) ) {
 		return new WP_Error( 'flxfm_path', __( 'Invalid path.', 'flx-files' ), array( 'status' => 400 ) );
@@ -145,7 +127,7 @@ function flxfm_rel_of( $abs ) {
 }
 
 /** Eklentinin özel veri klasörü (çöp, sürümler, geçici). Web erişimi kapalı; adı tahmin edilemez. */
-function flxfm_data_dir( $sub = '' ) {
+function flxfm_data_dir__lazy( $sub = '' ) {
 	$name = get_option( 'flxfm_data' );
 	if ( ! is_string( $name ) || ! preg_match( '/^flx-files-[a-z0-9]{12}$/', $name ) ) {
 		$name = 'flx-files-' . strtolower( wp_generate_password( 12, false, false ) );
@@ -171,7 +153,7 @@ function flxfm_data_rel() {
 }
 
 /** Yol veri klasörünün içinde mi. */
-function flxfm_in_data( $rel ) {
+function flxfm_in_data__lazy( $rel ) {
 	$d = flxfm_data_rel();
 	return '' !== $d && ( $rel === $d || 0 === strpos( $rel . '/', $d . '/' ) );
 }
@@ -227,7 +209,7 @@ function flxfm_is_locked( $rel ) {
  * Gizli bilgi taşıyan dosya: wp-config, .env, anahtar/parola dosyaları. AI ve MCP okuyamaz; panelde düzenleme ek onay ister.
  * Filtre `flxfm_is_sensitive`.
  */
-function flxfm_is_sensitive( $rel ) {
+function flxfm_is_sensitive__lazy( $rel ) {
 	$base = strtolower( basename( (string) $rel ) );
 	$hit  = in_array( $base, array( 'wp-config.php', 'wp-config-sample.php', '.htpasswd', '.user.ini', 'php.ini', 'auth.json', '.npmrc', 'id_rsa', 'id_ed25519', '.my.cnf' ), true )
 		|| 0 === strpos( $base, '.env' )
@@ -238,26 +220,26 @@ function flxfm_is_sensitive( $rel ) {
 }
 
 /** Çekirdek dosya (wp-admin, wp-includes, kökteki wp-*.php): düzenlemede uyarı, AI yazamaz. */
-function flxfm_is_core( $rel ) {
+function flxfm_is_core__lazy( $rel ) {
 	$rel = (string) $rel;
 	return 0 === strpos( $rel . '/', 'wp-admin/' ) || 0 === strpos( $rel . '/', 'wp-includes/' )
 		|| ( false === strpos( $rel, '/' ) && (bool) preg_match( '/^(wp-[a-z-]+\.php|index\.php|xmlrpc\.php)$/', $rel ) );
 }
 
 /** Sunucuda çalışabilen uzantılar (.php, .phtml …) ya da sunucu ayarı dosyası. */
-function flxfm_is_executable( $rel ) {
+function flxfm_is_executable__lazy( $rel ) {
 	$base = strtolower( basename( (string) $rel ) );
 	return (bool) preg_match( '/\.(php\d?|phtml|phar|phps|pht|shtml|cgi|pl|py|sh|asp|aspx|jsp)$/', $base )
 		|| in_array( $base, array( '.htaccess', '.user.ini', 'php.ini', 'web.config', 'nginx.conf' ), true );
 }
 
 /** AI ya da MCP için kod sayılan dosyalar (.js, .css, .html dahil). */
-function flxfm_is_code( $rel ) {
+function flxfm_is_code__lazy( $rel ) {
 	return flxfm_is_executable( $rel ) || (bool) preg_match( '/\.(js|mjs|cjs|html?|svg|css|json|xml)$/i', (string) $rel );
 }
 
 /** DISALLOW_FILE_EDIT açıksa panel de .php gibi dosyaları yazamaz. */
-function flxfm_code_edit_allowed() {
+function flxfm_code_edit_allowed__lazy() {
 	return ! ( defined( 'DISALLOW_FILE_EDIT' ) && DISALLOW_FILE_EDIT );
 }
 
@@ -333,19 +315,5 @@ add_action(
 		flxfm_trash_purge();
 		flxfm_tmp_purge();
 		update_option( 'flxfm_daily_at', time(), false );
-	}
-);
-
-/* WP-Cron çalışmıyorsa yönetim sayfası açılınca da günde bir temizlik yapılır. */
-add_action(
-	'admin_init',
-	static function () {
-		$at = (int) get_option( 'flxfm_daily_at', 0 );
-		if ( $at < time() - DAY_IN_SECONDS && current_user_can( 'flxfm_manage' ) ) {
-			do_action( 'flxfm_daily' );
-		}
-		if ( ! wp_next_scheduled( 'flxfm_daily' ) ) {
-			wp_schedule_event( time() + HOUR_IN_SECONDS, 'daily', 'flxfm_daily' );
-		}
 	}
 );

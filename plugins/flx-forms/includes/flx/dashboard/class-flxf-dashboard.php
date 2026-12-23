@@ -16,6 +16,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once dirname( __DIR__ ) . '/flux-ui.php';
+
 class FLXF_Dashboard {
 
 	const SLUG       = 'flxf-dashboard';
@@ -34,12 +36,6 @@ class FLXF_Dashboard {
 
 	/** @var array<string,bool> */
 	private static $tables = array();
-
-	public static function init() {
-		add_action( 'admin_menu', array( __CLASS__, 'menu' ), 99 );
-		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'assets' ) );
-		add_action( 'admin_post_flxf_dash_csv', array( __CLASS__, 'csv' ) );
-	}
 
 	/** Same rule EFB uses for its admin panel (efbFunction::user_permission_efb_admin_dashboard). */
 	public static function can() {

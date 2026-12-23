@@ -9,13 +9,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once dirname( __DIR__ ) . '/flux-ui.php';
+
 class FLXF_Automations_Admin {
 
 	const SLUG = 'flxf_automations';
-
-	public static function init() {
-		add_action( 'admin_menu', array( __CLASS__, 'menu' ), 99 );
-	}
 
 	public static function menu() {
 		add_submenu_page(

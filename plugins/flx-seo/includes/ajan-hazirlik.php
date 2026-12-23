@@ -6,6 +6,8 @@
  *  - Accept: text/markdown isteyen ajana sayfanın Markdown hâli.
  *  - WebMCP: sayfa açılınca tarayıcı ajanlarına araç kaydı (document/navigator.modelContext.registerTool).
  *
+ * @flx-lazy robots_txt, wp_sitemaps_taxonomies_entry, wp_sitemaps_index_entry, save_post, deleted_post, edited_term, update_option_flxseo
+ * @flx-lazy-order 17
  * @package flx-seo
  */
 
@@ -138,39 +140,8 @@ add_action( 'update_option_flxseo', 'flxseo_sitemap_lastmod_flush' );
  * Markdown (Accept: text/markdown)
  * ------------------------------------------------------------------------- */
 
-/**
- * İstemci Markdown'ı HTML'den daha çok mu istiyor? Accept q değerleri karşılaştırılır;
- * "text/markdown" tek başına ya da HTML'den yüksek/eşit q ile gelirse evet.
- */
-function flxseo_wants_markdown( $accept = null ) {
-	$accept = strtolower( (string) ( null === $accept ? ( $_SERVER['HTTP_ACCEPT'] ?? '' ) : $accept ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
-	if ( false === strpos( $accept, 'text/markdown' ) && false === strpos( $accept, 'text/x-markdown' ) ) {
-		return false;
-	}
-	$q = array(
-		'md'   => 0.0,
-		'html' => 0.0,
-	);
-	foreach ( explode( ',', $accept ) as $part ) {
-		$bits = array_map( 'trim', explode( ';', $part ) );
-		$type = array_shift( $bits );
-		$w    = 1.0;
-		foreach ( $bits as $b ) {
-			if ( 0 === strpos( $b, 'q=' ) ) {
-				$w = (float) substr( $b, 2 );
-			}
-		}
-		if ( in_array( $type, array( 'text/markdown', 'text/x-markdown' ), true ) ) {
-			$q['md'] = max( $q['md'], $w );
-		} elseif ( in_array( $type, array( 'text/html', 'application/xhtml+xml' ), true ) ) {
-			$q['html'] = max( $q['html'], $w );
-		}
-	}
-	return $q['md'] > 0 && $q['md'] >= $q['html'];
-}
-
 /** Markdown sunulabilecek bir sayfa mı? (yönetim, REST, besleme, arama, 404 ve noindex hariç) */
-function flxseo_markdown_eligible() {
+function flxseo_markdown_eligible__lazy() {
 	if ( ! flxseo_opt( 'markdown' ) || is_admin() || wp_doing_ajax() || is_feed() || is_search() || is_404() || is_preview() || is_robots() || post_password_required() ) {
 		return false;
 	}
@@ -183,43 +154,8 @@ function flxseo_markdown_eligible() {
 	return (bool) apply_filters( 'flxseo_markdown_eligible', is_singular() || is_front_page() || is_home() || is_archive() );
 }
 
-/* Markdown ve HTML aynı adresten sunulur: önbellekler Accept'e göre ayırsın. */
-add_action(
-	'send_headers',
-	function () {
-		if ( flxseo_opt( 'markdown' ) && ! is_admin() && ! headers_sent() ) {
-			header( 'Vary: Accept', false );
-		}
-	}
-);
-
-add_action(
-	'template_redirect',
-	function () {
-		if ( ! flxseo_wants_markdown() || ! flxseo_markdown_eligible() ) {
-			return;
-		}
-		// Sayfa önbelleğe Markdown olarak girmesin (LiteSpeed, WP Super Cache, W3TC ve CDN'ler).
-		if ( ! defined( 'DONOTCACHEPAGE' ) ) {
-			define( 'DONOTCACHEPAGE', true );
-		}
-		do_action( 'litespeed_control_set_nocache', 'flx-seo markdown' );
-		header( 'X-LiteSpeed-Cache-Control: no-cache' );
-		header( 'Cache-Control: private, max-age=0' );
-		header( 'Content-Type: text/markdown; charset=utf-8' );
-		header( 'X-Robots-Tag: noindex' );
-		$canonical = function_exists( 'flxseo_canonical' ) ? (string) flxseo_canonical() : '';
-		ob_start(
-			function ( $html ) use ( $canonical ) {
-				return flxseo_html_to_markdown_page( (string) $html, $canonical );
-			}
-		);
-	},
-	99
-);
-
 /** Tam sayfa HTML'inden ön bilgi (title, url, description) + ana içerik Markdown'ı. */
-function flxseo_html_to_markdown_page( $html, $url = '' ) {
+function flxseo_html_to_markdown_page__lazy( $html, $url = '' ) {
 	if ( '' === trim( $html ) || ! class_exists( 'DOMDocument' ) ) {
 		return $html;
 	}
@@ -447,7 +383,7 @@ function flxseo_md_node( DOMNode $n, array $ctx = array() ) {
  * LiteSpeed sunucu önbelleği istek PHP'ye ulaşmadan HTML'i verir. Markdown isteyen istekler önbelleği atlasın:
  * .htaccess'in başına küçük bir blok yazılır (yalnız LiteSpeed sunucusunda; ayar kapanınca silinir).
  */
-function flxseo_md_htaccess_sync() {
+function flxseo_md_htaccess_sync__lazy() {
 	if ( ! function_exists( 'get_home_path' ) ) {
 		require_once ABSPATH . 'wp-admin/includes/file.php';
 	}
@@ -470,38 +406,13 @@ function flxseo_md_htaccess_sync() {
 	return true;
 }
 add_action( 'update_option_flxseo', 'flxseo_md_htaccess_sync', 20 );
-add_action(
-	'admin_init',
-	function () {
-		if ( current_user_can( 'manage_options' ) && ! wp_doing_ajax() && get_option( 'flxseo_md_htaccess' ) !== FLXSEO_VERSION . ':' . ( flxseo_opt( 'markdown' ) ? 1 : 0 ) ) {
-			flxseo_md_htaccess_sync();
-		}
-	}
-);
-register_deactivation_hook(
-	FLXSEO_FILE,
-	function () {
-		if ( ! function_exists( 'get_home_path' ) ) {
-			require_once ABSPATH . 'wp-admin/includes/file.php';
-		}
-		$file = get_home_path() . '.htaccess';
-		if ( is_file( $file ) && wp_is_writable( $file ) ) {
-			$body = (string) file_get_contents( $file ); // phpcs:ignore WordPress.WP.AlternativeFunctions
-			$new  = preg_replace( '/# BEGIN Flux SEO Markdown.*?# END Flux SEO Markdown\R*/s', '', $body );
-			if ( $new !== $body ) {
-				file_put_contents( $file, $new, LOCK_EX ); // phpcs:ignore WordPress.WP.AlternativeFunctions
-			}
-		}
-		delete_option( 'flxseo_md_htaccess' );
-	}
-);
 
 /* ---------------------------------------------------------------------------
  * WebMCP (buyurgan API): sayfa açılınca site araçları kaydedilir.
  * ------------------------------------------------------------------------- */
 
 /** Tarayıcı ajanlarına açılan araçların tanımı (JS tarafı yalnız bilinen türleri çalıştırır). */
-function flxseo_webmcp_config() {
+function flxseo_webmcp_config__lazy() {
 	return (array) apply_filters(
 		'flxseo_webmcp_config',
 		array(
@@ -520,56 +431,3 @@ function flxseo_webmcp_config() {
 		)
 	);
 }
-
-add_action(
-	'wp_footer',
-	function () {
-		if ( ! flxseo_opt( 'webmcp' ) || is_admin() || is_customize_preview() ) {
-			return;
-		}
-		$cfg = wp_json_encode( flxseo_webmcp_config(), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP );
-		$js  = '(function(c){var mc=document.modelContext||navigator.modelContext;if(!mc||typeof mc.registerTool!=="function")return;'
-			. 'function same(u){try{var x=new URL(u||location.href,location.href);return x.origin===location.origin&&x.href.indexOf(c.origin)===0?x:null}catch(e){return null}}'
-			. 'function reg(t){try{var r=mc.registerTool(t);if(r&&r.catch)r.catch(function(){})}catch(e){}}'
-			. 'reg({name:"search_site",description:c.t.search,inputSchema:{type:"object",properties:{query:{type:"string",description:c.t.query},limit:{type:"integer",minimum:1,maximum:20,description:c.t.limit}},required:["query"]},annotations:{readOnlyHint:true},'
-			. 'execute:function(a){var u=new URL(c.search);u.searchParams.set("search",String(a&&a.query||""));u.searchParams.set("per_page",String(Math.min(20,Math.max(1,parseInt(a&&a.limit,10)||10))));u.searchParams.set("_fields","title,url,subtype");'
-			. 'return fetch(u.toString(),{credentials:"same-origin"}).then(function(r){return r.json()}).then(function(d){return JSON.stringify((Array.isArray(d)?d:[]).map(function(x){return{title:x.title,url:x.url,type:x.subtype}}))})}});'
-			. 'if(c.md)reg({name:"read_page",description:c.t.read,inputSchema:{type:"object",properties:{url:{type:"string",description:c.t.url}}},annotations:{readOnlyHint:true,untrustedContentHint:true},'
-			. 'execute:function(a){var u=same(a&&a.url);if(!u)return Promise.resolve("Error: the address must be on "+c.origin);return fetch(u.href,{headers:{Accept:"text/markdown"},credentials:"same-origin"}).then(function(r){return r.text()})}});'
-			. 'if(c.llms)reg({name:"site_overview",description:c.t.overview,inputSchema:{type:"object",properties:{}},annotations:{readOnlyHint:true},'
-			. 'execute:function(){return fetch(c.llms,{credentials:"same-origin"}).then(function(r){return r.text()})}});'
-			. '})(' . $cfg . ');';
-		// Önbellek/hız eklentileri (LiteSpeed "JS geciktir", WP Rocket, Cloudflare Rocket Loader, Autoptimize, WP Meteor)
-		// satır içi betiği kullanıcı etkileşimine kadar bekletiyordu: ajan sayfa açılışında hiç araç görmüyordu.
-		$attrs = array(
-			'id'                       => 'flxseo-webmcp',
-			'data-no-optimize'         => '1',
-			'data-no-defer'            => '1',
-			'data-no-minify'           => '1',
-			'data-cfasync'             => 'false',
-			'nowprocket'               => true,
-			'data-noptimize'           => '1',
-			'data-wpmeteor-nooptimize' => 'true',
-		);
-		if ( function_exists( 'wp_print_inline_script_tag' ) ) {
-			wp_print_inline_script_tag( $js, $attrs );
-		} else {
-			echo '<script id="flxseo-webmcp" data-no-optimize="1" data-no-defer="1" data-cfasync="false" nowprocket>' . $js . '</script>'; // phpcs:ignore WordPress.Security.EscapeOutput
-		}
-	},
-	50
-);
-
-/* LiteSpeed Cache dışlama listeleri (öznitelik yetmezse diye; betik içindeki benzersiz parça ile eşleşir). */
-foreach ( array( 'litespeed_optimize_js_excludes', 'litespeed_optm_js_defer_exc', 'litespeed_optm_gm_js_exc' ) as $flxseo_ls_filter ) {
-	add_filter(
-		$flxseo_ls_filter,
-		function ( $list ) {
-			$list   = (array) $list;
-			$list[] = 'flxseo-webmcp';
-			$list[] = 'modelContext';
-			return $list;
-		}
-	);
-}
-unset( $flxseo_ls_filter );

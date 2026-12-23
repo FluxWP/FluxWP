@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Flux Speed
  * Description:       Site performansı tek yerde: istek başına sorgular, PHP hataları, dış HTTP istekleri (geliştirici paneli), yavaş/hatalı istek kayıtları, sunucu (CPU, RAM, disk, OPcache), veritabanı, autoload, cron ve Sistem Kontrolü. Yapay zekâ hepsini Flux AI & MCP / Flux AI araçlarıyla okur.
- * Version:           0.13.1
+ * Version:           3.0.0
  * Requires at least: 6.4
  * Requires PHP:      8.1
  * Requires Plugins:  flx-graphql
@@ -22,31 +22,21 @@ if ( defined( 'FLXP_VERSION' ) ) {
 	return;
 }
 
-define( 'FLXP_VERSION', '0.13.1' );
+define( 'FLXP_VERSION', '3.0.0' );
 define( 'FLXP_DB_VERSION', 1 );
 define( 'FLXP_FILE', __FILE__ );
 define( 'FLXP_DIR', plugin_dir_path( __FILE__ ) );
 define( 'FLXP_URL', plugin_dir_url( __FILE__ ) );
 
+require_once __DIR__ . '/includes/flx-autoload.php'; // Classes and lazy files load when they are first used (tools/lazy).
 require_once FLXP_DIR . 'includes/settings.php';
-require_once FLXP_DIR . 'includes/services/class-flxp-speed-service.php';
 require_once FLXP_DIR . 'includes/optimize.php';
 require_once FLXP_DIR . 'includes/util.php';
 require_once FLXP_DIR . 'includes/login-url.php';
-require_once FLXP_DIR . 'includes/collector.php';
 require_once FLXP_DIR . 'includes/cron-timing.php';
-require_once FLXP_DIR . 'includes/store.php';
-require_once FLXP_DIR . 'includes/environment.php';
-require_once FLXP_DIR . 'includes/server.php';
 require_once FLXP_DIR . 'includes/cache.php';
-require_once FLXP_DIR . 'includes/lean-rest.php';
-require_once FLXP_DIR . 'includes/js-strings.php';
-require_once FLXP_DIR . 'includes/panel.php';
-require_once FLXP_DIR . 'includes/mcp.php';
 require_once FLXP_DIR . 'includes/flx-system-checks.php';
-require_once FLXP_DIR . 'includes/system-checks.php';
-require_once FLXP_DIR . 'includes/dashboard.php';
-require_once FLXP_DIR . 'includes/app.php';
+require_once FLXP_DIR . 'includes/boot.php'; // What every request needs.
 if ( is_admin() ) {
 	require_once FLXP_DIR . 'includes/admin.php';
 }

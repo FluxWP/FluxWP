@@ -15,6 +15,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/helpers.php';
+
 class FLXPOS_Driver_Esnekpos extends FLXPOS_Driver {
 
 	/** EsnekPOS tutar biçimi: "150", "150.50". */

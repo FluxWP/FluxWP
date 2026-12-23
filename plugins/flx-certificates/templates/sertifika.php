@@ -5,6 +5,9 @@
  */
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/includes/certificates.php';
+require_once dirname( __DIR__ ) . '/includes/public.php';
+
 $override = locate_template( 'flx-certificates/sertifika.php' );
 if ( $override ) {
 	include $override;

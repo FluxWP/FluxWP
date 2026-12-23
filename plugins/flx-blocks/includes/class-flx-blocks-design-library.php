@@ -28,13 +28,6 @@ class Flx_Blocks_Design_Library {
 	const FORMAT      = 1;
 
 	/**
-	 * Hook in.
-	 */
-	public static function init() {
-		add_action( 'rest_api_init', array( __CLASS__, 'routes' ) );
-	}
-
-	/**
 	 * Register REST routes.
 	 */
 	public static function routes() {
@@ -575,5 +568,3 @@ class Flx_Blocks_Design_Library {
 		return self::rest_share();
 	}
 }
-
-Flx_Blocks_Design_Library::init();

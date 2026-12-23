@@ -13,12 +13,6 @@ final class FLXRC_Admin {
 
 	const CAP = 'manage_options';
 
-	public static function init() {
-		add_action( 'admin_menu', array( __CLASS__, 'menu' ), 60 );
-		add_action( 'admin_head', array( __CLASS__, 'menu_logo' ) );
-		add_action( 'admin_notices', array( __CLASS__, 'nag' ) );
-	}
-
 	public static function menu() {
 		add_menu_page( __( 'reCAPTCHA', 'flx-recaptcha' ), __( 'reCAPTCHA', 'flx-recaptcha' ), self::CAP, 'flx-recaptcha', array( __CLASS__, 'render' ), 'none', 81 );
 		if ( function_exists( 'flx_admin_screen' ) ) {

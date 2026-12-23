@@ -15,10 +15,14 @@
  * (Dernek = dernek = DERNEK, İş = is); an unknown name is created. An IBAN may belong to one user only. Empty cells
  * of an existing user's row leave the saved value as it is.
  *
+ * @flx-lazy rest_api_init
  * @package flx-roles
  */
 
 defined( 'ABSPATH' ) || exit;
+
+require_once __DIR__ . '/people.php';
+require_once __DIR__ . '/phone.php';
 
 const FLXR_XL_MAX   = 5000;
 const FLXR_XL_STEP  = 40;

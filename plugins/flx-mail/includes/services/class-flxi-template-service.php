@@ -7,6 +7,10 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/mailer.php';
+require_once dirname( __DIR__ ) . '/templates.php';
+require_once dirname( __DIR__ ) . '/woocommerce.php';
+
 /**
  * Flux Mail templates.
  *

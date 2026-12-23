@@ -11,6 +11,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once __DIR__ . '/helpers.php';
+
 final class FLXPOS_Accounts {
 
 	const OPTION = 'flxpos_accounts';

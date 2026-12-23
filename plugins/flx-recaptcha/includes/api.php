@@ -15,13 +15,16 @@
  *
  * Formun panelde aç/kapa satırı olması için `flx_captcha_contexts` filtresiyle kaydedin (includes/contexts.php).
  *
+ * @flx-lazy flx_captcha_gql_verify, flx_captcha_field, flx_captcha_verify, flx_captcha_enqueue
  * @package FLX_Recaptcha
  */
 
 defined( 'ABSPATH' ) || exit;
 
+require_once __DIR__ . '/contexts.php';
+
 /** Bu istekte bu form korunuyor mu. */
-function flx_captcha_enabled( $context ) {
+function flx_captcha_enabled__lazy( $context ) {
 	return flxrc_required( sanitize_key( $context ) );
 }
 
@@ -49,7 +52,7 @@ function flx_captcha_verify( $context, $token = null ) {
  * @param string      $field   Hatanın gösterileceği girdi alanı.
  * @throws FLXGQL_Error Geçmezse.
  */
-function flx_captcha_gql_verify( $context, $token = null, $field = 'captchaToken' ) {
+function flx_captcha_gql_verify__lazy( $context, $token = null, $field = 'captchaToken' ) {
 	if ( function_exists( 'flx_gql_error' ) ) {
 		FLXRC_Captcha_Service::guard( (string) $context, null === $token ? null : (string) $token, (string) $field );
 	}

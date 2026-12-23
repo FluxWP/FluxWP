@@ -3,33 +3,13 @@
  * Flux Mail uygulama manifesti. Yalnız Flux App etkinken kaydolur.
  * Şablonlar ve bağlantılar web görünümünde kalır. Posta gövdesi HTML içeriktir.
  *
+ * @flx-lazy
  * @package flx-mail
  */
 
 defined( 'ABSPATH' ) || exit;
 
-add_action(
-	'plugins_loaded',
-	function () {
-		if ( ! defined( 'FLXAPP_VERSION' ) ) {
-			return;
-		}
-		add_filter( 'flxapp_manifest', 'flxi_app_manifest', 10, 2 );
-	},
-	20
-);
-
-/**
- * @param array   $m
- * @param WP_User $user
- */
-function flxi_app_manifest( $m, $user ) {
-	unset( $user );
-	$m['flxi'] = flxi_app_manifest_def();
-	return $m;
-}
-
-function flxi_app_manifest_def() {
+function flxi_app_manifest_def__lazy() {
 	$page = array( 'mode' => 'page', 'param' => 'page', 'size_param' => 'per_page', 'size' => 25, 'items' => 'items', 'total' => 'total', 'pages' => 'pages' );
 	$tone = array(
 		array( 'text' => '{{status_label}}', 'tone' => 'ok', 'when' => array( 'path' => 'status', 'op' => 'eq', 'value' => 'sent' ) ),

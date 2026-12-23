@@ -8,12 +8,13 @@
  * Ön yüzde istek dili varsayılan değilse uygulanır: öne çıkan görseller, wp_get_attachment_image ve içerik/şablon görselleri.
  * Çeviri içeriği zaten kendi gövdesindeki görselleri kullanabilir; bu katman ortak şablon ve pattern görselleri için.
  *
+ * @flx-lazy wp_get_attachment_image, wp_get_attachment_image_attributes, wp_get_attachment_caption, attachment_fields_to_edit, attachment_fields_to_save
  * @package flx-lang
  */
 
 defined( 'ABSPATH' ) || exit;
 
-function flxl_image_variant( $attachment_id, $code = '' ) {
+function flxl_image_variant__lazy( $attachment_id, $code = '' ) {
 	$code = $code ? $code : flxl_current_language();
 	if ( $code === flxl_default_language() ) {
 		return 0;
@@ -22,12 +23,12 @@ function flxl_image_variant( $attachment_id, $code = '' ) {
 	return $v && $v !== (int) $attachment_id && wp_attachment_is_image( $v ) ? $v : 0;
 }
 
-function flxl_image_alt( $attachment_id, $code = '' ) {
+function flxl_image_alt__lazy( $attachment_id, $code = '' ) {
 	$code = $code ? $code : flxl_current_language();
 	return (string) get_post_meta( (int) $attachment_id, '_flxl_alt_' . $code, true );
 }
 
-function flxl_front_lang_active() {
+function flxl_front_lang_active__lazy() {
 	return ! flxl_is_backend() && flxl_current_language() !== flxl_default_language();
 }
 
@@ -84,67 +85,6 @@ add_filter(
 			}
 		}
 		return $caption;
-	},
-	20,
-	2
-);
-
-/**
- * İçerik ve şablon görselleri (wp-image-<ID> sınıflı img; kapak bloğu dahil).
- */
-add_filter(
-	'wp_content_img_tag',
-	function ( $img, $context, $id ) {
-		if ( ! $id || ! flxl_front_lang_active() ) {
-			return $img;
-		}
-		$alt = flxl_image_alt( $id );
-		$v   = flxl_image_variant( $id );
-		if ( $v ) {
-			$size = preg_match( '/\bsize-([a-z0-9_-]+)/i', $img, $m ) ? $m[1] : 'full';
-			$src  = wp_get_attachment_image_src( $v, $size );
-			if ( $src ) {
-				$img = preg_replace( '/\ssrc="[^"]*"/', ' src="' . esc_url( $src[0] ) . '"', $img, 1 );
-				$img = preg_replace( '/\s(srcset|sizes)="[^"]*"/', '', $img );
-				$set = wp_get_attachment_image_srcset( $v, $size );
-				if ( $set ) {
-					$img = str_replace( '<img ', '<img srcset="' . esc_attr( $set ) . '" sizes="' . esc_attr( (string) wp_get_attachment_image_sizes( $v, $size ) ) . '" ', $img );
-				}
-				if ( ! empty( $src[1] ) && ! empty( $src[2] ) ) {
-					$img = preg_replace( '/\swidth="\d+"/', ' width="' . (int) $src[1] . '"', $img );
-					$img = preg_replace( '/\sheight="\d+"/', ' height="' . (int) $src[2] . '"', $img );
-				}
-				$img = preg_replace( '/\bwp-image-' . (int) $id . '\b/', 'wp-image-' . (int) $v, $img );
-			}
-		}
-		if ( '' !== $alt ) {
-			$img = preg_match( '/\salt="[^"]*"/', $img )
-				? preg_replace( '/\salt="[^"]*"/', ' alt="' . esc_attr( $alt ) . '"', $img, 1 )
-				: str_replace( '<img ', '<img alt="' . esc_attr( $alt ) . '" ', $img );
-		}
-		return $img;
-	},
-	20,
-	3
-);
-
-/**
- * Kapak (cover) bloğunda arka plan url() olarak verilmişse.
- */
-add_filter(
-	'render_block_core/cover',
-	function ( $html, $block ) {
-		$id = (int) ( $block['attrs']['id'] ?? 0 );
-		if ( ! $id || ! flxl_front_lang_active() || ! empty( $block['attrs']['useFeaturedImage'] ) ) {
-			return $html;
-		}
-		$v = flxl_image_variant( $id );
-		if ( ! $v ) {
-			return $html;
-		}
-		$old = wp_get_attachment_url( $id );
-		$new = wp_get_attachment_url( $v );
-		return ( $old && $new ) ? str_replace( $old, $new, $html ) : $html;
 	},
 	20,
 	2
@@ -222,7 +162,7 @@ function flxl_update_or_delete_meta( $id, $key, $value ) {
  *
  * @param array $data alt, caption, variant_id.
  */
-function flxl_set_image_language_data( $attachment_id, $code, array $data ) {
+function flxl_set_image_language_data__lazy( $attachment_id, $code, array $data ) {
 	$attachment_id = (int) $attachment_id;
 	if ( ! wp_attachment_is_image( $attachment_id ) || ! flxl_is_language( $code ) || $code === flxl_default_language() ) {
 		return false;

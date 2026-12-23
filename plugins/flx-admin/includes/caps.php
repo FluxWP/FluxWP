@@ -3,6 +3,8 @@
  * Kullanıcılar › Roller'deki tek rol × yetki tablosunun satırları: FluxWP yetkileri (Roller modülünün kataloğu),
  * bilinen WordPress / WooCommerce yetkileri ve kalan flx* yetkileri. Tablo React ekranında (RolesScreen);
  * kaydetme ve yedekten geri yükleme FLXA_Caps_Service'te. (1.20.0'a kadar Ayarlar › Yönetim teması › Yetkiler.)
+ *
+ * @flx-lazy
  */
 defined( 'ABSPATH' ) || exit;
 

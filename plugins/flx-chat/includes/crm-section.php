@@ -117,4 +117,4 @@ function flxc_crm_register_section() {
 		)
 	);
 }
-add_action( 'plugins_loaded', 'flxc_crm_register_section', 30 );
+add_action( 'init', 'flxc_crm_register_section', 1 ); // Its title is translated: not before init.
