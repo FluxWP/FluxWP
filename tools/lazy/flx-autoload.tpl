@@ -22,7 +22,7 @@ defined( 'ABSPATH' ) || exit;
 				$seen['{{slug}}'] = $written;
 				update_option( 'flx_opcache_seen', $seen, true );
 				foreach ( new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $dir, FilesystemIterator::SKIP_DOTS ) ) as $item ) {
-					if ( 'php' === $item->getExtension() ) {
+					if ( $item instanceof SplFileInfo && 'php' === $item->getExtension() ) {
 						@opcache_invalidate( $item->getPathname(), true ); // phpcs:ignore WordPress.PHP.NoSilencedErrors -- a host may restrict the OPcache functions.
 					}
 				}
