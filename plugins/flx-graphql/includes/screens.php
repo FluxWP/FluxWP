@@ -131,6 +131,47 @@ function flx_admin_screen_current(): string {
 }
 
 /**
+ * Pages of WordPress itself a Flux screen can open from in place: their content steps aside, nothing of theirs has to be
+ * shut down. Not here: editors, the media library and the theme browser (they follow the address themselves), updates
+ * under way, pages of other plugins. A form somebody typed in is left with a page load (assets/js/screens.js).
+ */
+const FLX_ADMIN_SCREEN_HOSTS = array( 'index.php', 'edit.php', 'edit-comments.php', 'edit-tags.php', 'users.php', 'plugins.php', 'tools.php', 'privacy.php', 'site-health.php', 'options-general.php', 'options-writing.php', 'options-reading.php', 'options-discussion.php', 'options-media.php', 'options-permalink.php' );
+
+/**
+ * Whether this page is one of WordPress's own the navigator also runs on.
+ */
+function flx_admin_screen_host(): bool {
+	global $pagenow;
+	/** @var bool|null $host */
+	static $host = null;
+	if ( null !== $host ) {
+		return $host;
+	}
+	if ( ! did_action( 'admin_init' ) ) {
+		return false; // Too early to know.
+	}
+	$on = is_admin() && ! is_network_admin() && ! is_user_admin() && ! wp_doing_ajax() && ! defined( 'IFRAME_REQUEST' )
+		&& 'GET' === ( $_SERVER['REQUEST_METHOD'] ?? '' ) && ! isset( $_GET['page'] ) && ! isset( $_GET['action'] ) // phpcs:ignore WordPress.Security.NonceVerification
+		&& in_array( $pagenow, FLX_ADMIN_SCREEN_HOSTS, true );
+	/**
+	 * Whether Flux screens open in place from this page of WordPress.
+	 *
+	 * @param bool   $on      Yes.
+	 * @param string $pagenow File name of the page.
+	 */
+	$host = (bool) apply_filters( 'flx_admin_screen_host', $on, flx_gql_str( $pagenow ) ) && array() !== flx_admin_screens() && flx_gql_ready();
+	return $host;
+}
+
+/**
+ * Whether other Flux screens open in place from this page: a Flux screen, or one of WordPress's own pages. What a screen
+ * needs around it (page head, app rail) has to be on every such page.
+ */
+function flx_admin_screen_navigator(): bool {
+	return '' !== flx_admin_screen_current() || flx_admin_screen_host();
+}
+
+/**
  * Whether a registered screen can open for this user (bundle present, GraphQL ready, new view on).
  *
  * @param string $page Page slug.
@@ -809,6 +850,9 @@ add_action(
 	static function () {
 		$page = flx_admin_screen_current();
 		if ( '' === $page ) {
+			if ( flx_admin_screen_host() ) {
+				flx_admin_screen_enqueue_navigator();
+			}
 			return;
 		}
 		if ( flx_admin_screen_parts_request() ) {
@@ -841,7 +885,6 @@ add_action(
 		foreach ( flx_admin_screen_scripts( $s, $page ) as $i => $src ) {
 			wp_enqueue_script( $handle . '-s' . $i, $src, array(), null, true ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- the URL carries its version.
 		}
-		wp_enqueue_script( 'flx-screens', FLXGQL_URL . 'assets/js/screens.js', array(), FLXGQL_VERSION, true );
 		// The entry and the screen's chunks start downloading with the page head, all at once.
 		$chunks = flx_admin_screen_chunks( $s );
 		add_action(
@@ -854,9 +897,7 @@ add_action(
 			},
 			1
 		);
-		wp_enqueue_style( 'flx-screens', FLXGQL_URL . 'assets/css/screens.css', array(), FLXGQL_VERSION );
-		wp_enqueue_style( 'flx-screens-responsive', FLXGQL_URL . 'assets/css/responsive.css', array( 'flx-screens' ), FLXGQL_VERSION );
-		wp_enqueue_script( 'flx-screens-responsive', FLXGQL_URL . 'assets/js/responsive.js', array( 'flx-screens' ), FLXGQL_VERSION, true );
+		flx_admin_screen_enqueue_navigator();
 		add_filter(
 			'script_loader_tag',
 			static function ( $tag, $h ) use ( $modules ) {
@@ -877,6 +918,37 @@ add_action(
 			10,
 			2
 		);
+	}
+);
+
+/**
+ * The navigator and its styles.
+ */
+function flx_admin_screen_enqueue_navigator(): void {
+	wp_enqueue_script( 'flx-screens', FLXGQL_URL . 'assets/js/screens.js', array(), FLXGQL_VERSION, true );
+	wp_enqueue_style( 'flx-screens', FLXGQL_URL . 'assets/css/screens.css', array(), FLXGQL_VERSION );
+	wp_enqueue_style( 'flx-screens-responsive', FLXGQL_URL . 'assets/css/responsive.css', array( 'flx-screens' ), FLXGQL_VERSION );
+	wp_enqueue_script( 'flx-screens-responsive', FLXGQL_URL . 'assets/js/responsive.js', array( 'flx-screens' ), FLXGQL_VERSION, true );
+}
+
+// WordPress's own pages: the routes, before the navigator runs (a Flux screen prints them with itself).
+add_action(
+	'admin_footer',
+	static function () {
+		if ( flx_admin_screen_host() && '' === flx_admin_screen_current() ) {
+			flx_admin_screen_print_routes( '', '' );
+		}
+	}
+);
+
+/*
+ * Results the navigator keeps between page loads belong to one session (assets/js/screens.js): the sign-in page, where
+ * signing out and an expired session both end, clears them.
+ */
+add_action(
+	'login_footer',
+	static function () {
+		echo '<script>try{sessionStorage.removeItem("flx-screens-data")}catch(e){}</script>';
 	}
 );
 
@@ -1061,7 +1133,7 @@ function flx_admin_screen_query_numbers( array $items, array &$table ): array {
  * The navigator's configuration: every registered screen this user can open, keyed by page slug. What many screens
  * share is printed once: mount options (opts), bundles and queries (a route names them by id or number).
  *
- * @param string $current Current page slug.
+ * @param string $current Current page slug; empty on a page of WordPress.
  * @param string $el      Id of the current container.
  */
 function flx_admin_screen_print_routes( string $current, string $el ): void {
@@ -1152,8 +1224,10 @@ function flx_admin_screen_print_routes( string $current, string $el ): void {
 		'on'      => $on,
 		'current' => $current,
 		'el'      => $el,
+		'host'    => '' === $current,
 		'admin'   => admin_url(),
 		'graphql' => $base['graphql'],
+		'batch'   => flx_gql_settings()['batch_limit'],
 		'nonce'   => $base['nonce'],
 		'user'    => get_current_user_id(),
 		'learn'   => admin_url( 'admin-ajax.php' ),

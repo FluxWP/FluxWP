@@ -7,6 +7,9 @@
 defined( 'ABSPATH' ) || exit;
 
 add_action( 'admin_footer', 'flxa_fast_nav', 99 );
+add_action( 'admin_enqueue_scripts', 'flxa_page_change_styles', PHP_INT_MAX );
+add_action( 'admin_head', 'flxa_hold_render', 1 );
+add_action( 'admin_print_footer_scripts', 'flxa_hold_render_end', PHP_INT_MAX );
 
 function flxa_theme_defaults() {
 	return array(
@@ -145,37 +148,80 @@ function flxa_tokens_css() {
 }
 
 /**
- * Hızlı geçiş: menüdeki bir bağlantıya basılınca (pointerdown) sayfa önden hazırlanır; Chrome/Edge'de
- * bırakınca anında açılır. "conservative" seviye: yalnız tıklanan bağlantı, Hostinger'a ek yük yok denecek kadar az.
- * İşlem bağlantıları (nonce, action, silme, çıkış) hariç.
+ * From one page of the panel to the next only the content changes: the side menu and the top bar are the same. The
+ * browser keeps the old page on screen until the new one has its menu in its final state (assets/js/admin.js arranges
+ * it at the end of the page), so there is no half-built frame in between. Only on the way from another page of
+ * wp-admin: a first visit has nothing to keep and paints as soon as it can.
+ */
+function flxa_page_change_styles(): void {
+	if ( flxa_shell_on() ) {
+		wp_dequeue_style( 'wp-view-transitions-admin' ); // Ours is in assets/css/admin.css.
+	}
+}
+
+function flxa_hold_render(): void {
+	if ( flxa_hold_render_on() ) {
+		echo '<link rel="expect" href="#flxa-page-end" blocking="render">' . "\n";
+	}
+}
+
+function flxa_hold_render_end(): void {
+	if ( flxa_hold_render_on() ) {
+		echo '<div id="flxa-page-end" hidden></div>' . "\n";
+	}
+}
+
+function flxa_hold_render_on(): bool {
+	$from = isset( $_SERVER['HTTP_REFERER'] ) && is_string( $_SERVER['HTTP_REFERER'] ) ? sanitize_url( wp_unslash( $_SERVER['HTTP_REFERER'] ) ) : '';
+	return flxa_shell_on() && 0 === strpos( $from, admin_url() );
+}
+
+/**
+ * Hızlı geçiş (Chrome, Edge): menüde üzerinde durulan WordPress sayfası önden hazırlanır, tıklayınca hemen açılır.
+ *
+ * - Flux ekranları burada yok: onları gezgin aynı sayfada açar ve kendisi hazırlar (Flux GraphQL, assets/js/screens.js).
+ * - WordPress'in listeleme ve ayar sayfaları: imleç kısa süre üzerinde durunca (moderate). Yalnız imleçli cihazlarda;
+ *   telefonda tarayıcı ekrandaki bütün bağlantıları hazırlardı.
+ * - Başka eklentilerin menüdeki sayfaları: imleç üzerinde durunca yalnız HTML'si alınır (prefetch), betikleri çalışmaz.
+ * - Diğer bağlantılar: yalnız basılınca (conservative).
+ * - İşlem bağlantıları (nonce, action, silme, çıkış) hariç.
  */
 function flxa_fast_nav() {
 	if ( ! flxa_shell_on() || ! flxa_setting( 'fast_nav' ) ) {
 		return;
 	}
-	// The Flux navigator already prepares code and data. Avoid also prerendering all of wp-admin.
-	if ( wp_script_is( 'flx-screens', 'enqueued' ) || wp_script_is( 'flx-screens', 'done' ) ) {
-		return;
+	if ( wp_script_is( 'flx-screens', 'enqueued' ) && version_compare( FLXGQL_VERSION, '0.11.0', '<' ) ) {
+		return; // That navigator does not mark the links it opens itself; the browser would load them a second time.
 	}
-	$admin = wp_parse_url( admin_url(), PHP_URL_PATH );
-	$rules = array(
-		'prerender' => array(
-			array(
-				'where'     => array(
-					'and' => array(
-						array( 'href_matches' => $admin . '*' ),
-						array( 'not' => array( 'href_matches' => '*admin-ajax.php*' ) ),
-						array( 'not' => array( 'href_matches' => '*admin-post.php*' ) ),
-						array( 'not' => array( 'href_matches' => '*_wpnonce=*' ) ),
-						array( 'not' => array( 'href_matches' => '*action=*' ) ),
-						array( 'not' => array( 'href_matches' => '*logout*' ) ),
-						array( 'not' => array( 'href_matches' => '*download*' ) ),
-						array( 'not' => array( 'selector_matches' => '[target], [download], .submitdelete, .delete a, .trash a' ) ),
-					),
-				),
-				'eagerness' => 'conservative',
-			),
-		),
+	$admin = (string) wp_parse_url( admin_url(), PHP_URL_PATH );
+	$safe  = array(
+		array( 'not' => array( 'href_matches' => '*admin-ajax.php*' ) ),
+		array( 'not' => array( 'href_matches' => '*admin-post.php*' ) ),
+		// What is in the query needs the "\\?" in the pattern: without it only the path is compared.
+		array( 'not' => array( 'href_matches' => '/*\\?*nonce=*' ) ),
+		array( 'not' => array( 'href_matches' => '/*\\?*action=*' ) ),
+		array( 'not' => array( 'href_matches' => '/*\\?*logout*' ) ),
+		array( 'not' => array( 'href_matches' => '/*\\?*download*' ) ),
+		array( 'not' => array( 'selector_matches' => '[target], [download], .submitdelete, .delete a, .trash a, [data-flx-screen]' ) ),
 	);
-	echo '<script type="speculationrules">' . wp_json_encode( $rules ) . '</script>';
+	$rule  = static function ( string $eagerness, array ...$where ) use ( $safe ): array {
+		return array(
+			array(
+				'where'     => array( 'and' => array_merge( $where, $safe ) ),
+				'eagerness' => $eagerness,
+			),
+		);
+	};
+	$press = (string) wp_json_encode( array( 'prerender' => $rule( 'conservative', array( 'href_matches' => $admin . '*' ) ) ) );
+	echo '<script type="speculationrules">' . $press . '</script>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON with escaped slashes.
+	$pages = array( 'index.php', 'edit.php', 'edit-comments.php', 'edit-tags.php', 'upload.php', 'plugins.php', 'themes.php', 'users.php', 'profile.php', 'tools.php', 'options-general.php', 'options-writing.php', 'options-reading.php', 'options-discussion.php', 'options-media.php', 'options-permalink.php' );
+	$menu  = array( 'selector_matches' => '#adminmenu a' );
+	$query = array( 'href_matches' => '/*\\?*page=*' ); // A page a plugin has registered.
+	$hover = (string) wp_json_encode(
+		array(
+			'prerender' => $rule( 'moderate', $menu, array( 'or' => array_map( static fn ( string $p ): array => array( 'href_matches' => $admin . $p . '\\?*' ), $pages ) ), array( 'not' => $query ) ),
+			'prefetch'  => $rule( 'moderate', $menu, array( 'href_matches' => $admin . '*' ), $query ),
+		)
+	);
+	echo '<script>if(window.matchMedia&&matchMedia("(hover:hover)").matches&&!(navigator.connection&&navigator.connection.saveData)){var s=document.createElement("script");s.type="speculationrules";s.textContent=' . wp_json_encode( $hover, JSON_HEX_TAG | JSON_HEX_AMP ) . ';document.body.appendChild(s)}</script>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON, < and & hex-escaped.
 }

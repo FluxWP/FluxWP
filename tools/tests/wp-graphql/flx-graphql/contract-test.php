@@ -163,6 +163,15 @@ flxt_ok( false !== strpos( (string) ( $opts['learn']['url'] ?? '' ), 'admin-ajax
 flxt_ok( false !== strpos( $html, 'class="wrap flx-screen-wrap flxt-wrap"' ), 'wrap_class on the inline wrap' );
 
 flxt_ok( (bool) preg_match( '#window\.FlxScreensConfig=(\{.*?\});</script>#s', $html, $c ), 'navigator routes are printed' );
+$cfg = (array) json_decode( $c[1] ?? '', true );
+flxt_same( array( false, flx_gql_settings()['batch_limit'] ), array( $cfg['host'] ?? null, $cfg['batch'] ?? null ), 'a Flux screen is not a host page; the navigator knows the batch limit' );
+ob_start();
+flx_admin_screen_print_routes( '', '' );
+preg_match( '#window\.FlxScreensConfig=(\{.*?\});</script>#s', (string) ob_get_clean(), $c );
+$cfg = (array) json_decode( $c[1] ?? '', true );
+flxt_same( array( true, '', true ), array( $cfg['host'] ?? null, $cfg['current'] ?? null, isset( $cfg['routes']['flxt-screen'] ) ), 'a page of WordPress prints the same routes, without a current screen' );
+flxt_ok( in_array( 'index.php', FLX_ADMIN_SCREEN_HOSTS, true ) && array() === array_intersect( array( 'post.php', 'post-new.php', 'upload.php', 'site-editor.php', 'update-core.php' ), FLX_ADMIN_SCREEN_HOSTS ), 'editors, the media library and updates are never left in place' );
+preg_match( '#window\.FlxScreensConfig=(\{.*?\});</script>#s', $html, $c );
 $cfg = json_decode( $c[1] ?? '{}', true );
 $route = (array) ( $cfg['routes']['flxt-screen'] ?? array() );
 $full  = (array) ( $cfg['routes']['flxt-screen-other'] ?? array() );

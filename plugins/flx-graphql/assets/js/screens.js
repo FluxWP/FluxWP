@@ -7,6 +7,11 @@
  * menu highlight follow; back / forward work. What only the target's own page loads (media library, block
  * editor…) is taken from that page (includes/screen-parts.php). Everything else loads as a normal page.
  *
+ * The old screen stays until the new one shows its content: on a slow server a click must not lead to a spinner. The
+ * screens a user opens most, and the neighbours of the open one, are fetched ahead while the page is idle; results are
+ * kept in sessionStorage between page loads. WordPress's own dashboard, lists and settings can be left in place too
+ * (cfg.host, flx_admin_screen_host()).
+ *
  * Results go to the page-wide store (globalThis.__flxGqlStore, packages/graphql/src/store.ts), shared with
  * every bundle on the page. Key: "<persisted id>:<variables JSON, keys sorted>".
  */
@@ -48,6 +53,68 @@
 		return s;
 	}
 	store();
+
+	/* ---------- results kept between page loads ---------- */
+	/* A page of WordPress or of another plugin is a new document: what was read before it is still good to show at once,
+	   and is refreshed then like any result of the store. This tab only, for the same user and language; what a write
+	   made stale (at: 0) is not kept, and signing out clears it (also printed on the sign-in page). */
+	var KEEP = 'flx-screens-data';
+	var KEEP_MS = 20 * 60 * 1000;
+	var KEEP_CHARS = 2000000;
+	var KEEP_ENTRY = 250000;
+	var keepFor = [cfg.user, cfg.opts.locale, cfg.admin].join('|');
+	function forget() {
+		try {
+			w.sessionStorage.removeItem(KEEP);
+		} catch (e) { /* no storage */ }
+	}
+	(function () {
+		try {
+			var kept = JSON.parse(w.sessionStorage.getItem(KEEP) || 'null');
+			if (!kept) {
+				return;
+			}
+			if (kept.of !== keepFor) {
+				forget();
+				return;
+			}
+			var s = store();
+			kept.list.forEach(function (e) {
+				if (Date.now() - e[1] < KEEP_MS && !s.has(e[0])) {
+					s.set(e[0], { data: e[2], at: e[1] });
+				}
+			});
+		} catch (e) {
+			forget();
+		}
+	})();
+	var leaving = false; // Signing out.
+	function keep() {
+		if (leaving) {
+			return;
+		}
+		var list = [];
+		var left = KEEP_CHARS;
+		var all = [];
+		store().forEach(function (e, k) {
+			if (e.at > 0 && Date.now() - e.at < KEEP_MS) {
+				all.push([k, e.at, e.data]);
+			}
+		});
+		all.sort(function (a, b) { return b[1] - a[1]; }).forEach(function (e) {
+			var text = left > 0 ? JSON.stringify(e) : '';
+			if (text && text.length < KEEP_ENTRY && text.length < left) {
+				left -= text.length;
+				list.push(text);
+			}
+		});
+		try {
+			w.sessionStorage.setItem(KEEP, '{"of":' + JSON.stringify(keepFor) + ',"list":[' + list.join(',') + ']}');
+		} catch (e) {
+			forget();
+		}
+	}
+	w.addEventListener('pagehide', keep);
 
 	/* ---------- routes ---------- */
 	/** The route of a page slug, also when the menu writes it with capitals (Emsfb_create). */
@@ -118,6 +185,12 @@
 			u.searchParams.set('page', r.slug);
 		}
 		return { page: page, route: r, url: u, start: (r.startParam && u.searchParams.get(r.startParam)) || r.start || '' };
+	}
+
+	/** An address of wp-admin without its origin: "index.php", "edit.php?post_type=page". Empty: not in wp-admin. */
+	function adminAddress(href) {
+		var u = new URL(href, location.href);
+		return adminFile(u) && adminFile(u) + u.search;
 	}
 
 	/** A page's own address. */
@@ -543,9 +616,12 @@
 	// Requests under way are shared with the screens (packages/graphql/src/store.ts), both ways.
 	var inflight = w.__flxGqlInflight || (w.__flxGqlInflight = {});
 	function prefetchData(m) {
+		return fetchKeys(firstKeys(m));
+	}
+	function fetchKeys(keys) {
 		var waiting = [];
 		var items = [];
-		firstKeys(m).forEach(function (key) {
+		keys.forEach(function (key) {
 			if (inflight[key]) {
 				waiting.push(inflight[key].catch(noop));
 			} else if (!store().has(key)) {
@@ -554,9 +630,13 @@
 				items.push({ key: key, id: key.slice(0, at), name: queryNames[key], vars: Object.keys(vars).length ? vars : null });
 			}
 		});
-		if (!items.length) {
-			return Promise.all(waiting);
+		for (var i = 0; i < items.length; i += batch) {
+			waiting.push(fetchBatch(items.slice(i, i + batch)));
 		}
+		return Promise.all(waiting);
+	}
+	var batch = cfg.batch || 10; // What the server takes in one request.
+	function fetchBatch(items) {
 		var url = new URL(cfg.graphql, location.href);
 		url.searchParams.set('_locale', 'user');
 		var generation = w.__flxGqlGeneration || 0;
@@ -600,7 +680,7 @@
 		items.forEach(function (i) {
 			inflight[i.key] = p;
 		});
-		return Promise.all(waiting.concat([p]));
+		return p;
 	}
 	var queryNames = {};
 	(cfg.queries || []).forEach(function (q) { queryNames[q.key] = q.name; });
@@ -666,8 +746,19 @@
 				break;
 			}
 		}
-		best = best || anyLink;
-		if (!best) {
+		markLink(best || anyLink);
+	}
+
+	/** The first link of the side menu that passes the test, submenu items first. */
+	function menuLink(test) {
+		var links = [].slice.call(d.querySelectorAll('#adminmenu .wp-submenu a[href]')).concat([].slice.call(d.querySelectorAll('#adminmenu a.menu-top[href]')));
+		return links.filter(test)[0] || null;
+	}
+
+	/** Makes a link of the side menu the current one. */
+	function markLink(best) {
+		var menu = d.getElementById('adminmenu');
+		if (!best || !menu) {
 			return;
 		}
 		[].forEach.call(menu.querySelectorAll('li.current, a.current'), function (el) {
@@ -750,11 +841,14 @@
 	}
 
 	/* ---------- navigation ---------- */
-	/** How long the old screen stays while the new one's first data is on its way… */
-	var DATA_MS = 320;
-	/** …and, once mounted, while it still shows a spinner: with its first data here, or without. */
-	var PAINT_MS = 500;
+	/** How long the old screen stays while the new one's first data is on its way: as long as a slow server needs… */
+	var DATA_MS = 6000;
+	/** …and, once mounted, while it still shows a placeholder: with its first data here, or without. */
+	var PAINT_MS = 2500;
 	var PLACEHOLDER_MS = 150;
+	/** A screen that used PAINT_MS up (a part of it waits for another server) is not waited for again in this tab. */
+	var SLOW_MS = 300;
+	var PLACEHOLDERS = '.loading, [data-slot="skeleton"]';
 	var current = null;
 	var seq = 0;
 	var position = 0;
@@ -780,21 +874,36 @@
 		return new Promise(function (resolve) { setTimeout(resolve, ms); });
 	}
 
-	/** Resolves when the screen has painted something that is not a spinner, or after `max` ms. */
+	function placeholder(el) {
+		return [].some.call(el.querySelectorAll(PLACEHOLDERS), function (x) { return x.getClientRects().length > 0; });
+	}
+	/** Resolves when the screen has painted something that is not a placeholder (true), or after `max` ms (false). */
 	function settled(el, max, token) {
 		return new Promise(function (resolve) {
 			var t0 = Date.now();
 			var calm = 0;
 			(function check() {
-				var ok = el.children.length > 0 && !el.querySelector('.loading') && (el.textContent || '').trim().length > 0;
+				// The container's own <noscript> is not content.
+				var ok = !!el.querySelector(':scope > :not(noscript)') && (el.textContent || '').trim().length > 0 && !placeholder(el);
 				calm = ok ? calm + 1 : 0;
 				if (token !== seq || calm >= 2 || Date.now() - t0 > max) {
-					resolve();
+					resolve(token !== seq || calm >= 2);
 					return;
 				}
 				requestAnimationFrame(check);
 			})();
 		});
+	}
+	function slowScreens(add) {
+		var out = {};
+		try {
+			out = JSON.parse(w.sessionStorage.getItem('flx-screens-slow') || '{}');
+			if (add) {
+				out[add] = 1;
+				w.sessionStorage.setItem('flx-screens-slow', JSON.stringify(out));
+			}
+		} catch (e) { /* no storage */ }
+		return out;
 	}
 
 	function theme(m, el) {
@@ -828,6 +937,9 @@
 
 	/** Makes `el` the screen of this page. `top`: where to scroll; undefined leaves the page where it is. */
 	function commitScreen(m, el, rt, top) {
+		if (current.host) {
+			leaveHost(el);
+		}
 		swapClass(d.body, current.route.hook, m.route.hook);
 		swapClass(d.body, current.route.bodyClass, m.route.bodyClass);
 		d.documentElement.classList.toggle('flx-screen-full', isFull(m.route));
@@ -852,6 +964,8 @@
 			} catch (e) { /* old browsers */ }
 		}
 		announce(m.route.title);
+		visited(m);
+		warmSoon();
 		if (m.route.late && missing(m.route).length) {
 			(w.requestIdleCallback || setTimeout)(function () {
 				if (current.page === m.page && missing(m.route).length) {
@@ -892,6 +1006,23 @@
 		}
 	}
 
+	/** A section whose first data is not here yet: the open one stays until it is. */
+	function openSection(m, push, focus) {
+		if (haveData(m)) {
+			showSection(m, push, focus);
+			return;
+		}
+		var token = ++seq;
+		clearTimeout(hoverTimer);
+		progress(true);
+		markMenu(m);
+		Promise.race([prefetchData(m), delay(DATA_MS)]).then(function () {
+			if (token === seq) {
+				showSection(m, push, focus);
+			}
+		});
+	}
+
 	function syncSections() {
 		var router = current && !current.route.pageLoad && sectionRouters.get(current.el);
 		if (!router) {
@@ -915,6 +1046,12 @@
 
 	/** Where the next screen goes: inline ones share the .wrap of the page, full ones stand beside it. */
 	function place(route, from) {
+		if (from.host) {
+			var page = d.createElement('div');
+			page.className = 'wrap flx-screen-wrap';
+			from.el.appendChild(page);
+			return { wrap: page, host: isFull(route) ? from.el : page };
+		}
 		var wrap = isFull(from.route) ? d.querySelector('#wpbody-content > .flx-screen-wrap') : from.el.parentNode;
 		if (!wrap && !isFull(route)) {
 			wrap = d.createElement('div');
@@ -963,18 +1100,28 @@
 			var spot = place(m.route, from);
 			spot.host.appendChild(el);
 			rt.mount(el, mountOptions(m));
-			return settled(el, haveData(m) ? PAINT_MS : PLACEHOLDER_MS, token).then(function () {
+			var name = m.page + '|' + m.start;
+			var data = haveData(m);
+			return settled(el, !data ? PLACEHOLDER_MS : slowScreens()[name] ? SLOW_MS : PAINT_MS, token).then(function (calm) {
 				if (token !== seq) {
 					rt.unmount(el);
 					el.parentNode.removeChild(el);
+					if (from.host && spot.wrap.parentNode) {
+						spot.wrap.parentNode.removeChild(spot.wrap);
+					}
 					return;
 				}
+				if (data && !calm) {
+					slowScreens(name);
+				}
 				onlyCss(m.route);
-				try {
-					res[1].unmount(from.el);
-				} catch (e) { /* the old screen is removed anyway */ }
-				if (from.el.parentNode) {
-					from.el.parentNode.removeChild(from.el);
+				if (!from.host) {
+					try {
+						res[1].unmount(from.el);
+					} catch (e) { /* the old screen is removed anyway */ }
+					if (from.el.parentNode) {
+						from.el.parentNode.removeChild(from.el);
+					}
 				}
 				el.id = id;
 				if (spot.wrap) {
@@ -984,6 +1131,98 @@
 				syncSections();
 			});
 		});
+	}
+
+	/* ---------- WordPress's own pages ---------- */
+	/* Its content steps aside for the screen and is kept for a while: "Dashboard" and Back show it again at once. */
+	var HOST_MS = 5 * 60 * 1000;
+	var HOST_CLASS = /^(post-type|taxonomy)-|-php$/;
+	var kept = null;
+
+	function leaveHost(el) {
+		var content = current.el;
+		var area = d.getElementById('wpcontent');
+		var mine = el.closest('.flx-screen-wrap') || el;
+		var aside = function (parent, stay) {
+			return [].filter.call(parent.children, function (x) { return !stay(x) && x.tagName !== 'SCRIPT'; });
+		};
+		kept = {
+			address: current.address,
+			title: d.title,
+			at: current.at,
+			top: scrolls[position - 1] || 0,
+			classes: [].filter.call(d.body.classList, function (c) { return HOST_CLASS.test(c); }),
+			content: aside(content, function (x) { return x === mine || x === el || x.classList.contains('flx-screen-wrap'); }),
+			// Flux Admin's dashboard header stands before #wpbody.
+			before: area ? aside(area, function (x) { return x.id === 'wpadminbar' || x.id === 'wpbody'; }) : [],
+			current: current
+		};
+		kept.content.concat(kept.before).forEach(function (x) { x.parentNode.removeChild(x); });
+		kept.classes.forEach(function (c) { d.body.classList.remove(c); });
+		d.body.classList.add('flx-screen-page');
+	}
+
+	function canReturn(href) {
+		return !!kept && !!current && !current.host && Date.now() - kept.at < HOST_MS && adminAddress(href) === kept.address;
+	}
+
+	/** Shows the WordPress page this document was loaded with again. */
+	function returnToHost(push, top) {
+		var from = current;
+		var page = kept;
+		var content = page.current.el;
+		++seq;
+		clearTimeout(hoverTimer);
+		if (push) {
+			scrolls[position] = w.scrollY;
+			w.history.pushState({ flxScreen: 1, flxPos: position + 1 }, '', new URL(adminPath + page.address, location.href).href);
+			position = historyIndex();
+			delete scrolls[position];
+		}
+		from.rt.then(function (rt) { rt.unmount(from.el); }).catch(noop).then(function () {
+			if (from.el.parentNode) {
+				from.el.parentNode.removeChild(from.el);
+			}
+		});
+		from.el.hidden = true;
+		content.querySelectorAll(':scope > .flx-screen-wrap').forEach(function (x) {
+			if (!x.contains(from.el)) {
+				content.removeChild(x);
+				return;
+			}
+			x.hidden = true;
+			from.rt.catch(noop).then(function () { setTimeout(function () { x.parentNode && x.parentNode.removeChild(x); }, 0); });
+		});
+		page.content.forEach(function (x) { content.appendChild(x); });
+		var body = d.getElementById('wpbody');
+		page.before.forEach(function (x) { body.parentNode.insertBefore(x, body); });
+		swapClass(d.body, from.route.hook, '');
+		swapClass(d.body, from.route.bodyClass, '');
+		d.body.classList.remove('flx-screen-page');
+		page.classes.forEach(function (c) { d.body.classList.add(c); });
+		d.documentElement.classList.remove('flx-screen-full');
+		d.title = page.title;
+		current = page.current;
+		kept = null;
+		onlyCss(current.route);
+		markLink(menuLink(function (a) { return adminAddress(a.href) === current.address; }));
+		progress(false);
+		try {
+			d.dispatchEvent(new CustomEvent('flx-screens:navigate', { detail: { page: current.address, route: current.route, el: content } }));
+		} catch (e) { /* old browsers */ }
+		w.scrollTo(0, top || 0);
+		announce(d.title);
+		warmSoon();
+	}
+	/** Something typed on a WordPress page is only lost with the browser's own question. */
+	function watchHost(el) {
+		var typed = function (e) {
+			if (current.host && e.isTrusted && el.contains(e.target) && !(e.target.matches && e.target.matches('[type="search"], [name="s"]'))) {
+				current.typed = true;
+			}
+		};
+		el.addEventListener('input', typed, true);
+		el.addEventListener('change', typed, true);
 	}
 
 	function openScreen(m, push, top) {
@@ -1000,7 +1239,7 @@
 
 	function go(href, push) {
 		// Leaving a pageLoad screen also loads the page: its body classes (app rail) must not stay behind.
-		if (!cfg.on || !current || current.route.pageLoad) {
+		if (!cfg.on || !current || current.route.pageLoad || current.typed) {
 			return false;
 		}
 		// A different package may already have pushed its address while the old screen is still
@@ -1014,6 +1253,13 @@
 		var section = sectionTarget(m);
 		var focus = section && !m.url.hash;
 		m = section || m;
+		if (!m && canReturn(href) && !new URL(href, location.href).hash) {
+			if (!w.dispatchEvent(new Event('flx-screens:before', { cancelable: true }))) {
+				return false;
+			}
+			returnToHost(push !== false);
+			return true;
+		}
 		if (!m || !canOpen(m.route)) {
 			return false;
 		}
@@ -1040,7 +1286,7 @@
 			return false; // Let the browser's beforeunload guard handle an unsaved form.
 		}
 		if (section) {
-			showSection(m, push !== false, focus);
+			openSection(m, push !== false, focus);
 		} else {
 			openScreen(m, push !== false);
 		}
@@ -1086,6 +1332,11 @@
 	w.FlxScreens = api;
 
 	function start() {
+		markOwn(d.querySelectorAll('#adminmenu a[href], #wpadminbar a[href]'));
+		if (cfg.host) {
+			startHost();
+			return;
+		}
 		var r = routes[cfg.current];
 		var el = d.getElementById(cfg.el);
 		if (!r || !el) {
@@ -1115,7 +1366,181 @@
 			cssLink({ bundle: { css: r.bundle.screensCss, id: r.bundle.screensId } });
 		}
 		syncSections();
+		if (here) {
+			visited(here);
+		}
+		warmSoon();
 	}
+
+	/**
+	 * Opened with a page load from another page of the panel: Flux Admin's page change (assets/css/admin.css) can show
+	 * the old page a little longer, so this screen appears with its content too and not as an empty page first.
+	 * The first frame can come before DOMContentLoaded, that is before start().
+	 */
+	var HOLD_MS = 1500;
+	function holdOldPage(e) {
+		var html = d.documentElement;
+		var change = e.viewTransition;
+		var el = d.getElementById(cfg.el);
+		if (!change || !el || !html.classList.contains('flxa-html')) {
+			return;
+		}
+		var here = match(location.href);
+		var name = cfg.current + '|' + (here ? here.start : '');
+		function show() {
+			html.classList.remove('flxa-hold');
+		}
+		html.classList.add('flxa-hold');
+		change.finished.then(show, show);
+		settled(el, slowScreens()[name] ? SLOW_MS : HOLD_MS, seq).then(function (ok) {
+			if (!ok) {
+				slowScreens(name);
+			}
+			show();
+			change.skipTransition();
+		});
+	}
+	if (!cfg.host) {
+		w.addEventListener('pagereveal', holdOldPage, { once: true });
+	}
+
+	function startHost() {
+		var el = d.getElementById('wpbody-content');
+		if (!el || !d.getElementById('adminmenu')) {
+			return;
+		}
+		current = {
+			host: true, page: '', start: '', el: el, at: Date.now(), address: adminAddress(location.href),
+			route: { hook: '', bundle: {} }, rt: Promise.resolve({ unmount: noop })
+		};
+		w.history.replaceState(Object.assign({}, w.history.state, { flxScreen: 1, flxPos: 0 }), '', location.href);
+		position = historyIndex();
+		watchHost(el);
+		warmSoon();
+	}
+
+	/* ---------- screens fetched ahead ---------- */
+	/* What a click will most likely open, one small request at a time while the page is idle: the screens this user opens
+	   most, then the neighbours in the menu, then the first screens of the menu. */
+	var WARM_SCREENS = 24;
+	var WARM_QUERIES = Math.min(8, batch);
+	var warmFails = 2;
+	var visitKey = 'flx-screens-visits:' + cfg.user;
+	var warmTimer = 0;
+	var warming = false;
+	var warmed = {};
+	function visits() {
+		try {
+			return JSON.parse(w.localStorage.getItem(visitKey) || '{}') || {};
+		} catch (e) {
+			return {};
+		}
+	}
+	/** Counts fade by half every week, so the list follows what the user does now. */
+	function weight(v) {
+		return v[0] * Math.pow(0.5, (Date.now() - v[1]) / 604800000);
+	}
+	function visited(m) {
+		var all = visits();
+		var key = m.page + '|' + m.start;
+		all[key] = [(all[key] ? weight(all[key]) : 0) + 1, Date.now()];
+		var keys = Object.keys(all).sort(function (a, b) { return weight(all[b]) - weight(all[a]); }).slice(0, 40);
+		try {
+			w.localStorage.setItem(visitKey, JSON.stringify(keys.reduce(function (o, k) { o[k] = all[k]; return o; }, {})));
+		} catch (e) { /* no storage */ }
+	}
+	function warmList() {
+		var out = [];
+		var seen = {};
+		function add(m) {
+			var key = m && m.page + '|' + m.start;
+			if (m && !seen[key] && !(m.page === current.page && m.start === current.start) && canOpen(m.route)) {
+				seen[key] = true;
+				out.push(m);
+			}
+		}
+		var often = visits();
+		Object.keys(often).sort(function (a, b) { return weight(often[b]) - weight(often[a]); }).slice(0, WARM_SCREENS).forEach(function (k) {
+			var at = k.indexOf('|');
+			var page = k.slice(0, at);
+			if (has(routes, page)) {
+				add(match(address(page, k.slice(at + 1)).href));
+			}
+		});
+		var near = d.querySelectorAll('#adminmenu li.wp-has-current-submenu .wp-submenu a[href], #adminmenu a.menu-top[href]');
+		[].forEach.call(near, function (a) {
+			if ((a.getAttribute('href') || '').charAt(0) !== '#') {
+				add(match(a.href));
+			}
+		});
+		return out.slice(0, WARM_SCREENS);
+	}
+	/** Links opened in place are not for the browser's own prerendering (Flux Admin, flxa_fast_nav()). */
+	function markOwn(list) {
+		[].forEach.call(list, function (a) {
+			var own = cfg.on && !!match(a.href);
+			if (own !== a.hasAttribute('data-flx-screen')) {
+				a.toggleAttribute('data-flx-screen', own);
+			}
+		});
+	}
+	function warmSoon() {
+		clearTimeout(warmTimer);
+		if (!cfg.on || (w.navigator.connection && w.navigator.connection.saveData)) {
+			return;
+		}
+		warmTimer = setTimeout(function () {
+			(w.requestIdleCallback || setTimeout)(warm, w.requestIdleCallback ? { timeout: 3000 } : 0);
+		}, 1200);
+	}
+	function warm() {
+		if (warming || !current || current.route.pageLoad || d.hidden || loading || warmFails <= 0) {
+			return;
+		}
+		var keys = [];
+		var next = [];
+		warmList().some(function (m) {
+			var name = m.page + '|' + m.start;
+			if (warmed[name]) {
+				return false;
+			}
+			var need = firstKeys(m).filter(function (k) { return !store().has(k) && keys.indexOf(k) < 0; });
+			if (next.length && keys.length + need.length > WARM_QUERIES) {
+				return true;
+			}
+			keys = keys.concat(need);
+			next.push(m);
+			return keys.length >= WARM_QUERIES;
+		});
+		if (!next.length) {
+			return;
+		}
+		warming = true;
+		var t0 = Date.now();
+		fetchKeys(keys).then(function () {
+			next.forEach(function (m) { warmed[m.page + '|' + m.start] = true; });
+			if (keys.length && !keys.some(function (k) { return store().has(k); })) {
+				warmFails--;
+			}
+			// The code too, one screen after the other: a chunk is parsed when nothing else runs.
+			return next.reduce(function (before, m) {
+				return before.then(function () {
+					return runtime(m.route).then(function (rt) {
+						return typeof rt.preload === 'function' ? rt.preload(m.route.module) : null;
+					}).catch(noop);
+				});
+			}, Promise.resolve());
+		}).then(function () {
+			warming = false;
+			// Never more than half of the time on a slow server.
+			setTimeout(warmSoon, keys.length ? Math.min(8000, Date.now() - t0) : 0);
+		});
+	}
+	d.addEventListener('visibilitychange', function () {
+		if (!d.hidden && current) {
+			warmSoon();
+		}
+	});
 
 	d.addEventListener('click', function (e) {
 		if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) {
@@ -1129,6 +1554,11 @@
 		if (raw === '#') {
 			return;
 		}
+		if (/[?&]action=logout(&|$)/.test(raw)) {
+			leaving = true;
+			forget();
+			return;
+		}
 		var local = current && sectionRouters.has(current.el) && current.el.contains(a) && raw.indexOf('#/') === 0;
 		if (go(local ? raw : a.href, true)) {
 			e.preventDefault();
@@ -1139,6 +1569,9 @@
 	function onHover(e) {
 		var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
 		clearTimeout(hoverTimer);
+		if (a) {
+			markOwn([a]);
+		}
 		if (!a || !cfg.on || !current || (a.target && a.target !== '_self') || a.hasAttribute('download')) {
 			return;
 		}
@@ -1163,6 +1596,15 @@
 	d.addEventListener('focusout', cancelHover);
 	d.addEventListener('touchcancel', cancelHover, { passive: true });
 	d.addEventListener('pointerover', onHover, { passive: true });
+	// Pressed: the click follows in a moment.
+	d.addEventListener('pointerdown', function (e) {
+		var a = e.button === 0 && e.target && e.target.closest ? e.target.closest('a[href]') : null;
+		var m = a && cfg.on && current && !current.typed && (!a.target || a.target === '_self') ? match(a.href) : null;
+		if (m && !(m.page === current.page && m.start === current.start)) {
+			clearTimeout(hoverTimer);
+			prefetch(m, true);
+		}
+	}, { passive: true });
 	d.addEventListener('focusin', onHover);
 	d.addEventListener('touchstart', onHover, { passive: true });
 
@@ -1179,6 +1621,25 @@
 		}
 		var m = match(location.href);
 		if (!m) {
+			if (current.host && adminAddress(location.href) === current.address) {
+				// Back on the page itself while a screen was still on its way.
+				if (typeof index === 'number') {
+					position = index;
+				}
+				++seq;
+				progress(false);
+				onlyCss(current.route);
+				markLink(menuLink(function (a) { return adminAddress(a.href) === current.address; }));
+				return;
+			}
+			if (canReturn(location.href) && w.dispatchEvent(new Event('flx-screens:before', { cancelable: true }))) {
+				var back = scrolls[index];
+				if (typeof index === 'number') {
+					position = index;
+				}
+				returnToHost(false, back);
+				return;
+			}
 			location.reload();
 			return;
 		}
@@ -1198,7 +1659,7 @@
 			markMenu(current);
 			return;
 		}
-		if (!cfg.on || current.route.pageLoad || !canOpen(m.route)) {
+		if (!cfg.on || current.route.pageLoad || current.typed || !canOpen(m.route)) {
 			if (section && m.url.href !== location.href) {
 				location.replace(m.url.href);
 			} else {
@@ -1229,7 +1690,7 @@
 			position = index;
 		}
 		if (section) {
-			showSection(m, false, false);
+			openSection(m, false, false);
 		} else {
 			openScreen(m, false, top);
 		}

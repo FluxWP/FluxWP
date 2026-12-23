@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.11.0
+
+- **Ekranlar dolu gelir, "yükleniyor" görünmez.** Menüde bir ekrana basınca eski ekran, yenisinin verisi gelene kadar yerinde kalır; menü ve üstteki çubuk hemen yanıt verir.
+- **Sık açılan ekranlar önceden hazırlanır.** Panel boştayken en çok kullandığınız ekranların ve açık menünün komşularının verisi sırayla alınır, tıklayınca hemen açılır. Hazırlanan veri sayfa yenilense de 20 dakika durur, oturum kapanınca silinir. Veri tasarrufu açıkken çalışmaz.
+- **Başlangıç'tan ve WordPress'in liste ve ayar sayfalarından FluxWP ekranlarına da sayfa yenilenmeden geçilir;** Geri, WordPress sayfasını bıraktığınız gibi gösterir. Bir alana yazdıysanız sayfa normal yüklenir, tarayıcının uyarısı korunur.
+- Başka bir eklentinin sayfasından gelindiğinde ekran bir an boş görünmez.
+
 ## 0.10.1
 
 - Ayarlar ekranı ve başka eklentilerin ekranlarının kullandığı ortak runtime, panelin ortak ReUI bileşenleriyle yeniden derlendi.

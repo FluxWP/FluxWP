@@ -1040,6 +1040,17 @@ html.flxa-dim-side body.flxa #adminmenuwrap, html.flxa-dim-bar body.flxa #wpadmi
 	html.flxa-modal-open body.flxa.flxa-has-bottom #flxa-bottom { z-index: 1 !important; }
 }
 
+/* Page to page: the old page stays until the new one is complete, then takes its place in one step. WordPress's own
+   transition (its stylesheet is taken off in includes/theme.php) fades the whole window and moves every menu item. */
+@view-transition { navigation: auto; }
+::view-transition-group(*), ::view-transition-image-pair(*), ::view-transition-new(*) { animation: none; }
+::view-transition-new(*) { mix-blend-mode: normal; }
+::view-transition-old(*) { display: none; }
+/* A Flux screen that is still being built (Flux GraphQL, assets/js/screens.js): the old page stays a little longer. */
+html.flxa-hold::view-transition-old(root) { display: block; mix-blend-mode: normal; animation: flxa-hold 3s linear; }
+html.flxa-hold::view-transition-new(root) { display: none; }
+@keyframes flxa-hold { from, to { opacity: 1; } }
+
 /* Sayfa yükleniyor çubuğu */
 #flxa-progress { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 1000000; pointer-events: none; background: var(--flxa-accent); box-shadow: 0 0 8px color-mix(in srgb, var(--flxa-accent) 60%, transparent); transform-origin: 0 50%; transform: scaleX(0); opacity: 0; transition: opacity .25s ease .1s; }
 html.flxa-loading #flxa-progress { opacity: 1; transition: none; animation: flxa-progress 10s cubic-bezier(.08,.75,.2,1) forwards; }

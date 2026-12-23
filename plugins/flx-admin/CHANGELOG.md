@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.26.0
+
+- **Sayfa değişirken pencere artık solup gelmiyor.** WordPress'in ve başka eklentilerin sayfalarında da menü ve üst çubuk yerinde durur, yalnız sağdaki içerik değişir; eski sayfa, yenisi tamamlanana kadar ekranda kalır.
+- Bir sayfanın açtığı menü grubu açık kalır, menü sayfadan sayfaya yer değiştirmez.
+- **Hızlı geçiş:** imleç menüde bir bağlantının üzerinde durunca WordPress'in liste ve ayar sayfaları tümüyle, başka eklentilerin sayfaları HTML olarak önceden alınır (Chrome, Edge).
+- Hızlı geçiş, devre dışı bırakma ve çıkış gibi işlem bağlantılarını artık gerçekten atlar; önceki kural yalnız adresin yoluna bakıyordu.
+- Başlangıç ve WordPress'in liste sayfaları daha az betik yükler: WordPress'in ikinci komut paleti (ve WooCommerce'in ona eklediği komutlar) yerine panelin kendi araması çalışır. WordPress'inkini isteyen site `flxa_use_core_command_palette` filtresini kullanır.
+
 ## 1.25.0
 
 - Takvim: soldaki hızlı seçim bölümü bej yerine panelin kendi yüzey renginde.

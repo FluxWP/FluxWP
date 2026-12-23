@@ -1096,13 +1096,21 @@
 		return out;
 	}
 	function isCur(li) { return li.classList.contains('current') || li.classList.contains('wp-has-current-submenu'); }
+	/* Groups a page has opened stay open in this tab, so the menu keeps its place from page to page (also read by
+	   flxa_menu_early_paint()). Closing one by hand wins. */
+	var openedGroups = {};
+	try { openedGroups = JSON.parse(sessionStorage.getItem('flxa-go') || '{}') || {}; } catch (e) { /* private mode */ }
 	function groupClosed(sep, active) {
 		var g = M.groups[sep.id];
 		if (!g) return false;
 		var key = g.key;
+		if (active && !openedGroups[key]) {
+			openedGroups[key] = 1;
+			try { sessionStorage.setItem('flxa-go', JSON.stringify(openedGroups)); } catch (e) { /* private mode */ }
+		}
 		// Açık sayfanın grubu açık gelir; kişi onu açık sayfadayken kapattıysa (2) kapalı kalır.
 		if (active && (sep === routedGroup || gc[key] !== 2)) return false;
-		return key in gc ? !!gc[key] : !!g.collapsed;
+		return key in gc ? !!gc[key] : !!g.collapsed && !openedGroups[key];
 	}
 	function paintGroups(reveal) {
 		if (!menuEl) return;
