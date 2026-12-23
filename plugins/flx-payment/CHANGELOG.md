@@ -5,7 +5,6 @@
 - Bütün ekranlar panelin ortak ReUI bileşenleriyle yeniden kuruldu: hesaplar, hareketler, eşleştirme, dekontlar, POS hesapları ve kart işlemleri aynı tabloyu kullanır; sütunlar gizlenir, sıralanır ve genişletilir, telefonda satırlar karta dönüşür. Tutarlar, renkler ve hizalama aynı kaldı.
 - Hesap ve hareket düzenleme yandan açılan panelde; Excel ve banka ekstresi yükleme iki adımlı pencerede yapılır (dosyayı seç, satırları kontrol edip yaz). Az kullanılan işlemler satırın "…" menüsünde.
 - Sekmelerin kendi adresi var: sekme değişince sayfa yenilenmez, geri tuşu ve sol menü doğru yeri gösterir. Kaydedilmemiş değişiklik varken sayfadan çıkmadan önce sorulur.
-- **Düzeltme:** Hesapları Excel olarak indirme, Excel ile yükleme ve banka ekstresi yükleme "Internal server error" veriyordu; artık çalışıyor.
 
 ## 1.0.6
 
