@@ -15,6 +15,7 @@
 - `DataTable`: `header` var, arama ve filtre yoksa "Görünüm" ve satır filtresi düğmesi başlıkla aynı satırda, satır sonunda durur (boş bir araç satırı açılmaz). Telefonda ilk sütun da kartın kenarıyla hizalı.
 - `Select`: ReUI alanı ve ok simgesi (`NativeSelect` görünümü), arama kutusu `Input`; liste, tema ve odak halkası ekranın belirteçlerinden. `className` ve `style` artık dış kutudadır. Yeni `aria-describedby`, `aria-invalid`, `aria-required` (`Field` içinde doğrudan kullanılabilir).
 - `DatePicker` ve `DateCalendar`: gün, ay, yıl ve hızlı seçim düğmeleri ReUI `Button`, elle yazma alanları `Input`. Stil artık `date-picker.css` (`flx-cal__*`); klasik PHP sayfalarının `date.css` dosyasına bağlı değil. Bileşen özellikleri değişmedi.
+- `Modal`: içi ReUI `Dialog`: odak pencerede kalır, Esc ve dışarı tıklama kapatır, kapanınca odak açan düğmeye döner, kapatma düğmesi vardır. Yeni `useOpener` (düğmesiz açılan pencereler için odak dönüşü). Yeni ekranlar doğrudan `Dialog` kullanır.
 
 ## 0.12.0
 - ReUI görünümünde ortak parçalar (`@fluxwp/ui/reui`): `Field` (etiket, alan, yardım, hata; erişilebilirlik bağları kendiliğinden), `Segmented`, `ColorField`, `SaveBar`, `Stat` / `StatGroup`, `Progress`, `Skeleton`, `useToasts`. Kullanım: `src/reui/README.md`.
