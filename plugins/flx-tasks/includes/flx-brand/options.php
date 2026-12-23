@@ -5,7 +5,7 @@
  * WordPress loads the autoloaded options with one query. Every other option, and every option that does not
  * exist, costs a query of its own the first time a request asks for it. With many packages active that is 50 to
  * 190 small queries on every page, admin screen and API call. This file remembers which options the requests of
- * one kind (public page, login, admin, admin-ajax, API) always ask for and loads them with one query as soon as
+ * one kind (public page, login, admin, admin-ajax, REST, GraphQL) always ask for and loads them with one query as soon as
  * the first FluxWP package loads.
  *
  * Nothing changes for the code that reads them: the values go into WordPress' own options cache through
@@ -24,7 +24,7 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Kind of this request: front, login, admin, ajax or api.
+ * Kind of this request: front, login, admin, ajax, rest or graphql.
  *
  * @return string '' when it is not handled (cron, command line, XML-RPC, multisite, setup).
  */
@@ -47,9 +47,15 @@ function flx_boot_options_kind() {
 		return 'admin';
 	}
 	$path = isset( $_SERVER['REQUEST_URI'] ) ? strtok( (string) wp_unslash( $_SERVER['REQUEST_URI'] ), '?' ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- compared only.
-	if ( isset( $_GET['rest_route'] ) || preg_match( '#/(wp-json|graphql)(/|$)#', (string) $path ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- compared only.
-		return 'api';
+	// Two kinds: a GraphQL request builds only the packages it needs, REST loads the routes of all of them.
+	// phpcs:disable WordPress.Security.NonceVerification.Recommended -- compared only.
+	if ( isset( $_GET['graphql'] ) || preg_match( '#/graphql/?$#', (string) $path ) ) {
+		return 'graphql';
 	}
+	if ( isset( $_GET['rest_route'] ) || preg_match( '#/wp-json(/|$)#', (string) $path ) ) {
+		return 'rest';
+	}
+	// phpcs:enable
 	return 'wp-login.php' === basename( (string) $path ) ? 'login' : 'front';
 }
 
