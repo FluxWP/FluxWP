@@ -7,6 +7,7 @@
  */
 
 require dirname( __DIR__ ) . '/lib.php';
+do_action( 'flx_lazy_load' ); // The cases below call package functions that load on their own hook only.
 require_once FLXGQL_DIR . 'includes/screens.php'; // Loaded in wp-admin only.
 
 echo "Flux screens shell\n";

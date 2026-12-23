@@ -19,6 +19,7 @@ $ok    = static function ( bool $good, string $name, $more = null ) use ( &$fail
 };
 $admin = (int) ( get_users( array( 'role' => 'administrator', 'fields' => 'ID', 'number' => 1 ) )[0] ?? 0 );
 wp_set_current_user( $admin );
+do_action( 'flx_lazy_load' ); // Readers of packages that load on their own hook only.
 
 $GLOBALS['flx_ai_seen'] = array();
 if ( ! function_exists( 'flxai_chat' ) ) {

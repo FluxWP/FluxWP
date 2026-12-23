@@ -10,6 +10,7 @@
  */
 
 require dirname( __DIR__ ) . '/lib.php';
+do_action( 'flx_lazy_load' ); // The hooks of files that wait for their own hook are not news of the schema files.
 
 echo "Schema parts\n";
 wp_set_current_user( 1 );

@@ -65,6 +65,7 @@ if ( has_filter( 'flxseo_faq_items' ) ) {
 qa_same( $stored, get_post( $page )->post_content, 'the page itself is never changed' );
 
 flxl_restore_language();
+do_action( 'flx_lazy_load' ); // The tools load on their own hook only.
 $tool = flxl_tools()['flxl_shared_texts'];
 $list = $tool['run']( array( 'lang' => 'lv', 'post_id' => $page, 'missing_only' => true ) );
 qa_same( array( 'Only in English', 'Questions' ), array_column( $list['texts'], 'text' ), 'tool: what is missing' );
