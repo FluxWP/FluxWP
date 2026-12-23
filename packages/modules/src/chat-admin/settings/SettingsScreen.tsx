@@ -1,16 +1,16 @@
 // Call Center settings (wp-admin page flx-chat-ayarlar). Every tab shares one form: what is typed in a tab stays while
 // another one is open, and Save sends everything that changed.
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
 import { FlxChatSettings, FlxChatSettingsSave, FlxChatSystemChecks } from '@fluxwp/graphql/operations';
 import type { FlxChatSettingsQuery, FlxChatSettingsSaveInput } from '@fluxwp/graphql/types';
 import { Loading, Screen, SystemChecks } from '@fluxwp/ui';
-import { Button } from '@fluxwp/ui/reui';
+import { Button, SaveBar } from '@fluxwp/ui/reui';
 import { Bot, FileCheck2, MessagesSquare, Plug, Reply, Settings as Cog, ShieldCheck, Tags } from 'lucide-react';
 import { useHost } from '../../host';
-import { guardNavigation } from '../../leaveGuard';
-import { Block, ChatAdminRoot, errorText, Note, NoticeBar, payloadError, SaveBar, useAdminUrl, useTab, useTexts, type Notice } from '../common';
+import { Note, NoticeBar, Section, useLeaveGuard, type NoticeText } from '../../parts';
+import { ChatAdminRoot, errorText, payloadError, useAdminUrl, useTab, useTexts } from '../common';
 import { AiTab } from './AiTab';
 import { FormProvider, type Draft, type Form, type LabelDraft, type LineDraft, type Settings } from './form';
 import { GeneralTab, LabelsTab, RecordsTab, RepliesTab } from './GeneralTabs';
@@ -51,7 +51,7 @@ function SettingsPage() {
   const qc = useQueryClient();
   const q = useFlxQuery(FlxChatSettings, {});
   const [tab, setTab] = useTab(TABS, 'baglantilar');
-  const [notice, setNotice] = useState<Notice | null>(null);
+  const [notice, setNotice] = useState<NoticeText | null>(null);
   const [draft, setDraft] = useState<Draft>({});
   const [lines, setLines] = useState<LineDraft[] | null>(null);
   const [labels, setLabels] = useState<LabelDraft[] | null>(null);
@@ -62,19 +62,19 @@ function SettingsPage() {
     setLines(null);
     setLabels(null);
   };
-  useEffect(() => (dirty ? guardNavigation() : undefined), [dirty]);
+  useLeaveGuard(dirty);
 
   const put = (s: Settings) => qc.setQueryData<FlxChatSettingsQuery>(flxQueryKey(scope, FlxChatSettings, {}), { flxChatSettings: s });
   const save = useFlxMutation(FlxChatSettingsSave, {
     onMutate: () => setNotice(null),
     onSuccess: ({ flxChatSettingsSave: r }) => {
       const problem = payloadError(r, t);
-      if (problem || !r?.settings) return setNotice({ kind: 'destructive', text: problem });
+      if (problem || !r?.settings) return setNotice({ kind: 'bad', text: problem });
       put(r.settings);
       reset();
-      setNotice({ kind: 'success', text: t('Settings saved.') });
+      setNotice({ kind: 'ok', text: t('Settings saved.') });
     },
-    onError: (e) => setNotice({ kind: 'destructive', text: errorText(e, t) }),
+    onError: (e) => setNotice({ kind: 'bad', text: errorText(e, t) }),
   });
 
   const s = q.data?.flxChatSettings;
@@ -120,23 +120,23 @@ function SettingsPage() {
 
   return (
     <Screen
-      className="flxca flx-reui"
+      className="flxca flxpt-app flx-reui"
       icon={host.appIcon}
       title={t('Call Center Settings')}
       subtitle={t('Connect your WhatsApp line, manage auto replies and labels.')}
       actions={
         <Button asChild variant="outline">
           <a href={admin('flx-chat')}>
-            <MessagesSquare size={16} />
+            <MessagesSquare aria-hidden="true" />
             {t('Open chats')}
           </a>
         </Button>
       }
-      notice={<NoticeBar notice={notice} onClose={() => setNotice(null)} />}
+      notice={<NoticeBar close={t('Close')} notice={notice} onClose={() => setNotice(null)} />}
       sections={{ label: t('Call Center Settings'), items, current: tab, onChange: setTab }}
     >
       {!form ? (
-        q.isError ? <Note kind="destructive">{errorText(q.error, t)}</Note> : <Loading />
+        q.isError ? <Note kind="bad">{errorText(q.error, t)}</Note> : <Loading />
       ) : (
         <FormProvider value={form}>
           {tab === 'baglantilar' && <LinesTab />}
@@ -146,7 +146,7 @@ function SettingsPage() {
           {tab === 'kayitlar' && <RecordsTab />}
           {tab === 'ai' && <AiTab refreshGroups={refreshGroups} />}
           {tab === 'kontrol' && <CheckTab onTab={setTab} />}
-          {(tab !== 'kontrol' || dirty) && <SaveBar dirty={dirty} busy={save.isPending} onReset={reset} onSave={() => save.mutate({ input: changes(draft, lines, labels) })} />}
+          {(tab !== 'kontrol' || dirty) && <SaveBar label={t('Save')} busyLabel={t('Saving…')} dirtyLabel={t('You have unsaved changes')} resetLabel={t('Undo')} disabled={!dirty} dirty={dirty} busy={save.isPending} onReset={reset} onSave={() => save.mutate({ input: changes(draft, lines, labels) })} />}
         </FormProvider>
       )}
     </Screen>
@@ -167,10 +167,10 @@ function CheckTab({ onTab }: { onTab: (tab: Tab) => void }) {
     else host.openUrl(url);
   };
   return (
-    <Block title={t('System check')} lead={t('Connections and settings the call center needs. Saved status is shown; use the "test" buttons on each tab for a live check. The same checks also appear with the other plugins on the theme\'s system-check screen.')}>
-      {q.isError && <Note kind="destructive">{errorText(q.error, t)}</Note>}
+    <Section title={t('System check')} description={t('Connections and settings the call center needs. Saved status is shown; use the "test" buttons on each tab for a live check. The same checks also appear with the other plugins on the theme\'s system-check screen.')}>
+      {q.isError && <Note kind="bad">{errorText(q.error, t)}</Note>}
       {!rows && !q.isError && <Loading />}
       {rows && <SystemChecks checks={rows.map((c) => ({ ...c, source: 'flx-chat', groupLabel: c.group }))} lang={lang} busy={q.isFetching} checkedAt={time} onRecheck={() => void q.refetch()} onAction={open} />}
-    </Block>
+    </Section>
   );
 }

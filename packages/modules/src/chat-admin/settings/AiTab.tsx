@@ -5,8 +5,9 @@ import { flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/gr
 import { FlxChatAiTest, FlxChatGroups } from '@fluxwp/graphql/operations';
 import type { FlxChatGroupsQuery } from '@fluxwp/graphql/types';
 import { Check, Select } from '@fluxwp/ui';
-import { Button, Input, SelectField, SelectOption } from '@fluxwp/ui/reui';
-import { Block, errorText, Field, Note, payloadError, useAdminUrl, type Notice } from '../common';
+import { Button, Field, Input, SelectField, SelectOption } from '@fluxwp/ui/reui';
+import { Note, Section, type NoticeText } from '../../parts';
+import { errorText, payloadError, useAdminUrl } from '../common';
 import { Area, Model, Num, Pick, Text, Tick, Ticks, useForm } from './form';
 
 export function AiTab({ refreshGroups }: { refreshGroups: boolean }) {
@@ -38,18 +39,18 @@ export function AiTab({ refreshGroups }: { refreshGroups: boolean }) {
   const thinking = f.get('botThink');
   return (
     <>
-      <nav className="flxca-chips" aria-label={t('AI and assistant')}>
+      <nav className="flxpt-row flxca-jump" aria-label={t('AI and assistant')}>
         {sections.map(([id, label]) => (
           <Button key={id} type="button" size="xs" variant="outline" onClick={() => document.getElementById(id)?.scrollIntoView({ block: 'start', behavior: 'smooth' })}>
             {label}
           </Button>
         ))}
       </nav>
-      {!ctx.aiReady && <Note kind="warning">{t('Enter an AI key and model first so the assistant can work.')}</Note>}
-      {ctx.aiProblem && <Note kind="warning">{t('The assistant will not reply right now: ')}{ctx.aiProblem}</Note>}
+      {!ctx.aiReady && <Note kind="warn">{t('Enter an AI key and model first so the assistant can work.')}</Note>}
+      {ctx.aiProblem && <Note kind="warn">{t('The assistant will not reply right now: ')}{ctx.aiProblem}</Note>}
 
-      <Block id="ai-connection" title={t('AI connection')} lead={ctx.aiOn ? <>{t('Keys, prompt caching, spending limits and usage logs come from the Flux AI & MCP plugin; all of the Call Center\'s AI requests go through it. Model choices stay here; if a field is empty, the model chosen for this plugin in Flux AI (or the default) is used.')} <a href={admin('flx-ai-settings')}>{t('Open Flux AI settings')}</a></> : undefined}>
-        {!ctx.aiOn && <Note kind="warning">{t('AI needs the Flux AI & MCP plugin. Install and activate it, then enter the OpenRouter and/or Anthropic key in Flux AI & MCP › Settings. Until then suggestions, the assistant, receipt reading, voice messages and summaries are off.')}</Note>}
+      <Section id="ai-connection" title={t('AI connection')} description={ctx.aiOn ? <>{t('Keys, prompt caching, spending limits and usage logs come from the Flux AI & MCP plugin; all of the Call Center\'s AI requests go through it. Model choices stay here; if a field is empty, the model chosen for this plugin in Flux AI (or the default) is used.')} <a href={admin('flx-ai-settings')}>{t('Open Flux AI settings')}</a></> : undefined}>
+        {!ctx.aiOn && <Note kind="warn">{t('AI needs the Flux AI & MCP plugin. Install and activate it, then enter the OpenRouter and/or Anthropic key in Flux AI & MCP › Settings. Until then suggestions, the assistant, receipt reading, voice messages and summaries are off.')}</Note>}
         <Num k="aiTemperature" min={0} max={1} step={0.1} label={t('Creativity (0–1)')} note={t('Lower values give more consistent replies, higher values freer ones. 0.4 recommended.')} />
         <div className="flxca-grid">
           <Model k="aiModel" label={t('Model (for suggestions)')} />
@@ -57,30 +58,28 @@ export function AiTab({ refreshGroups }: { refreshGroups: boolean }) {
           <Model k="aiModelVision" vision label={t('Receipt reading model (optional)')} empty={t('Assistant model')} fallback={f.get('aiModelBot') || f.get('aiModel')} note={t('If the selected model cannot read images, a cheap vision model is used automatically.')} />
         </div>
         <AiTest />
-        {ctx.aiUsageMonth && <p className="flxca-small">{t('This month (%1$s): %2$s requests, %3$s tokens, about $%4$s.', ctx.aiUsageMonth, num(ctx.aiUsageCalls), num(ctx.aiUsageTokens), num(ctx.aiUsageCost, 4, 4))}</p>}
-      </Block>
+        {ctx.aiUsageMonth && <p className="flxpt-muted">{t('This month (%1$s): %2$s requests, %3$s tokens, about $%4$s.', ctx.aiUsageMonth, num(ctx.aiUsageCalls), num(ctx.aiUsageTokens), num(ctx.aiUsageCost, 4, 4))}</p>}
+      </Section>
 
-      <Block id="ai-suggestions" title={t('Reply suggestions')} lead={t('Above the message box, the next message is suggested from the conversation. The agent clicks "Send" or takes it into the box with "Edit". A suggestion is never sent on its own.')}>
+      <Section id="ai-suggestions" title={t('Reply suggestions')} description={t('Above the message box, the next message is suggested from the conversation. The agent clicks "Send" or takes it into the box with "Edit". A suggestion is never sent on its own.')}>
         <div className="flxca-stack"><Tick k="aiAutoSuggest">{t('Prepare a suggestion automatically when the last message came from the person (if off, ask with the ✨ button)')}</Tick></div>
         <Area k="aiInstructions" rows={6} label={t('Organization info and tone')} ph={t('E.g. Our association plants saplings in Istanbul. Planting is done every year between November and March. The certificate is sent on WhatsApp after the donation. Use a warm but formal tone.')} note={t('Suggestions and the assistant use this. Donation types, prices, bank details and quick replies are added automatically.')} />
         {ctx.aiProviders.length > 1 && <Pick k="aiProvider" label={t('Suggestion provider')} options={ctx.aiProviders.map((p) => [p.value, p.label])} />}
-      </Block>
+      </Section>
 
-      <Block id="ai-assistant" title={t('Donation assistant (automatic replies)')} lead={t('When on, the assistant replies itself: it greets, asks the name to address them, sends donation options and prices, optionally collects email and "in whose name", and asks for confirmation after each change. After confirmation it opens an "awaiting payment" record in Flux Donate and sends the donation link, recipient, IBAN and reference as separate messages. If the topic leaves donations, it hands the chat to the team.')}>
-        {!ctx.donateOn && <Note kind="warning">{t('The Flux Donate plugin is not active; the assistant cannot create donation records.')}</Note>}
+      <Section id="ai-assistant" title={t('Donation assistant (automatic replies)')} description={t('When on, the assistant replies itself: it greets, asks the name to address them, sends donation options and prices, optionally collects email and "in whose name", and asks for confirmation after each change. After confirmation it opens an "awaiting payment" record in Flux Donate and sends the donation link, recipient, IBAN and reference as separate messages. If the topic leaves donations, it hands the chat to the team.')}>
+        {!ctx.donateOn && <Note kind="warn">{t('The Flux Donate plugin is not active; the assistant cannot create donation records.')}</Note>}
         <p><Button asChild variant="outline"><a href={admin('flx-chat-asistan')}>{t('Instructions, documents, AI chats and test chat')} →</a></Button></p>
         <div className="flxca-stack"><Tick k="botEnabled" strong>{t('Turn on the donation assistant (untick to turn it off everywhere)')}</Tick></div>
-        <fieldset className="flxca-ticks">
-          <legend>{t('Which chats should it reply to')}</legend>
-          <div>
+        <Field group label={t('Which chats should it reply to')} help={t('When an agent writes in a chat (from the panel or the phone), the assistant stays quiet there for the time below. Use the assistant button in the chat header to turn it on or off per chat.')}>
+          <div className="flxca-stack">
             {([['all', t('In all chats (recommended)')], ['unassigned', t('In chats not assigned to an agent')], ['away', t('Only outside working hours')]] as const).map(([v, label]) => (
               <Check key={v} radio name="flxca-bot-scope" checked={f.get('botScope') === v} onChange={() => f.set('botScope', v)}>
                 {label}
               </Check>
             ))}
           </div>
-          <small>{t('When an agent writes in a chat (from the panel or the phone), the assistant stays quiet there for the time below. Use the assistant button in the chat header to turn it on or off per chat.')}</small>
-        </fieldset>
+        </Field>
         <div className="flxca-stack"><Tick k="botTestOnly">{t('Test mode: reply only to the numbers below')}</Tick></div>
         <Area k="botTestNumbers" rows={2} label={t('Test numbers')} note={t('Separate with commas or new lines. Not used when test mode is off.')} ph="905321234567, 905551112233" />
         <div className="flxca-grid is-3">
@@ -100,9 +99,9 @@ export function AiTab({ refreshGroups }: { refreshGroups: boolean }) {
             <pre className="flxca-pre">{ctx.pricePreview}</pre>
           </details>
         )}
-      </Block>
+      </Section>
 
-      <Block id="ai-payment" title={t('Payment details')} lead={t('If the recipient and IBAN are empty, those in WooCommerce › Payments › Bank transfer are used (the account shown on orders). Fill them in only if the assistant should use a different account.')}>
+      <Section id="ai-payment" title={t('Payment details')} description={t('If the recipient and IBAN are empty, those in WooCommerce › Payments › Bank transfer are used (the account shown on orders). Fill them in only if the assistant should use a different account.')}>
         <div className="flxca-grid">
           <Text k="bankHolder" label={t('Recipient name')} ph={f.ctx.defaults.bankHolder} />
           <Text k="bankIban" label="IBAN" ph={f.ctx.defaults.bankIban || 'TR00 0000 0000 0000 0000 0000 00'} />
@@ -119,9 +118,9 @@ export function AiTab({ refreshGroups }: { refreshGroups: boolean }) {
         <Num k="staffNewNumbers" min={0} max={1000} label={t('New numbers per staff member per day')} note={t('Payment and proxy messages go to at most this many new donor numbers a day per staff member; after that they come to the staff member instead. Numbers not on WhatsApp never get messages. 0 = no limit.')} />
         <div className="flxca-stack"><Tick k="staffInstRemind">{t('Every morning, send each staff member their installments that are due or late')}</Tick></div>
         <Text k="staffInstTime" type="time" label={t('Installment reminder time')} />
-      </Block>
+      </Section>
 
-      <Block id="ai-messages" title={t('Messages')}>
+      <Section id="ai-messages" title={t('Messages')}>
         <Text k="botAfterPayment" label={t('Message after the payment details')} ph={t('After paying, you can send the receipt here. Thank you so much for your support 🤲')} />
         <Area k="botCancelText" rows={3} label={t('Donation cancellation question')} note={t('The assistant cancels only unpaid donations, with the person\'s confirmation. Empty = default text. Variables: {bagis}, {tutar}.')} ph={f.ctx.defaults.cancelText} />
         <Text k="botLimitText" label={t('Message sent when the daily limit is reached')} note={t('Sent once when a chat reaches the day\'s reply limit; the chat is handed to the team. Reset it from the chat\'s ⋮ menu › Assistant usage.')} ph={t('We\'ve received your message and will get back to you as soon as possible 🌱')} />
@@ -131,56 +130,52 @@ export function AiTab({ refreshGroups }: { refreshGroups: boolean }) {
           <Num k="botFallbackWait" min={0} max={45} label={t('Minimum wait before the holding message (s)')} note={t('The holding message is not sent until this many seconds after the person\'s message; meanwhile the assistant retries.')} />
           <Num k="botTimeBudget" min={20} max={110} label={t('Longest time for one answer (s)')} note={t('Hostinger can cut requests at ~60 s; 50 is recommended.')} />
         </div>
-      </Block>
+      </Section>
 
-      <Block id="ai-thinking" title={t('Thinking and tool steps')}>
+      <Section id="ai-thinking" title={t('Thinking and tool steps')}>
         <div className="flxca-grid is-3">
           {thinking.map((r) => (
             <Field key={r.role} label={t('Thinking: %s', r.label)}>
-              {(id) => (
-                <SelectField id={id} value={r.level} onValueChange={(level) => f.set('botThink', thinking.map((x) => (x.role === r.role ? { ...x, level } : x)))}>
+              <SelectField value={r.level} onValueChange={(level) => f.set('botThink', thinking.map((x) => (x.role === r.role ? { ...x, level } : x)))}>
                   {ctx.thinkingLevels.map((l) => <SelectOption key={l.value} value={l.value}>{l.label}</SelectOption>)}
                 </SelectField>
-              )}
             </Field>
           ))}
         </div>
         <Num k="botMaxSteps" min={5} max={100} label={t('Safety cap for steps in one answer')} note={t('The time limit above decides how far the assistant goes; this cap only stops runaway loops. If time runs out after tools have run, the person gets "I\'m continuing" and the work finishes in the background.')} />
         <Area k="botPersonRules" rows={3} label={t('Per-person rules')} note={t('One person per line: number, thinking level (role / off / low / medium / high) and optionally "trace". With trace, after every assistant turn a separate WhatsApp message shows the thinking summary and each tool call with its input and result. The assistant does not see these messages; they stay in the chat history and every turn\'s trace is kept under Assistant › Background.')} ph="905321234567, medium, trace" />
         <div className="flxca-stack"><Tick k="botReactionConfirm">{t('A 👍 / ✅ reaction on the assistant\'s question counts as yes, 👎 / ❌ as no')}</Tick></div>
-      </Block>
+      </Section>
 
-      <Block id="ai-handoff" title={t('Handoff and instructions')}>
+      <Section id="ai-handoff" title={t('Handoff and instructions')}>
         <Area k="botNotifyNumbers" rows={2} label={t('Numbers notified on handoff')} note={t('When the assistant hands a chat over to the team, a WhatsApp message is sent to these numbers from the same line: the contact\'s name, phone, reason, last messages and panel link. Separate with commas or new lines. The assistant does not talk to these numbers.')} ph="905321234567, 905551112233" />
         <Area k="botHandoffWords" rows={2} label={t('Agent request phrases')} note={t('When the contact writes one of these, the assistant immediately sends the hand-off message above and turns off in that chat. If left empty, the example list is used.')} ph={f.ctx.defaults.handoffWords} />
         <Area k="botLangCurrency" rows={2} label={t('Default currency by language')} note={t('The assistant gives prices in this currency without asking, and in other languages adds one line offering the other currencies. One "language=CODE" per line (* = all other languages). If left empty: Turkish → TRY; other languages → the site currency if it is not TRY, otherwise USD. Only currencies the donation types are priced in are used.')} ph="tr=TRY, en=USD, *=USD" />
         <Area k="botInstructions" rows={4} label={t('Extra instructions for the assistant')} ph={t('E.g. Saplings are planted in Kocaeli. Certificates are sent once the donation is confirmed.')} />
         <Text k="botOptoutText" label={t('Last message when a contact opts out')} note={t('If someone writes something like "don\'t message me", the assistant sends this message and blocklists them. A blocklisted person gets no WhatsApp, email or SMS; manage the list under Chats › ☰ › Blocklist.')} ph={t('Understood, you will not receive any more messages from us. Have a nice day.')} />
-      </Block>
+      </Section>
 
-      <Block id="ai-memory" title={t('Contact memory and background jobs')}>
+      <Section id="ai-memory" title={t('Contact memory and background jobs')}>
         <div className="flxca-stack"><Tick k="memEnabled">{t('Contact memory: the assistant remembers lasting details (form of address, relatives\' names, numbers, preferences); expired chats are summarized')}</Tick></div>
         <div className="flxca-grid is-3">
           <Num k="memAfterHours" min={1} max={168} label={t('Summarize a chat after it has been quiet for (hours)')} />
           <Num k="workersMax" min={1} max={30} label={t('Maximum jobs at the same time')} note={t('How many people can be answered at the same time. Assistant replies always come first; summaries do not start while someone is being answered or waiting. Each job uses one PHP worker: on shared hosting, stay under half of the total worker limit of your sites (e.g. 20-30 of 60 workers).')} />
           <Num k="workersReserved" min={0} max={30} label={t('Workers reserved for replies')} note={t('This many workers never take summaries or reminders.')} />
         </div>
-        <fieldset className="flxca-ticks">
-          <legend>{t('Summary hours')}</legend>
-          <div className="is-row">
+        <Field group label={t('Summary hours')} help={t('Summaries run only between these hours (except a manual "Summarize now"). If both are the same, any time.')}>
+          <div className="flxpt-row flxca-times">
             <Input type="time" aria-label={t('Summary hours') + ' ' + t('Start')} value={f.get('memWindowFrom')} onChange={(e) => f.set('memWindowFrom', e.target.value)} />
             <span>–</span>
             <Input type="time" aria-label={t('Summary hours') + ' ' + t('End')} value={f.get('memWindowTo')} onChange={(e) => f.set('memWindowTo', e.target.value)} />
           </div>
-          <small>{t('Summaries run only between these hours (except a manual "Summarize now"). If both are the same, any time.')}</small>
-        </fieldset>
+        </Field>
         <div className="flxca-stack">
           <Tick k="presenceOn" note={t('Every typing event is a separate request to the site. Turn it off on busy shared hosting, then save the connection again so WhatsApp stops sending it.')}>{t('Show "typing…" in the panel')}</Tick>
           <Tick k="syncGapOn" note={t('Every few minutes the latest messages are fetched from WhatsApp once; any the site missed while busy are added and answered.')}>{t('Recover missed messages')}</Tick>
         </div>
-      </Block>
+      </Section>
 
-      <Block id="ai-voice" title={t('Voice message')}>
+      <Section id="ai-voice" title={t('Voice message')}>
         <div className="flxca-stack">
           <Tick k="botReactions">{t('Let the assistant react to messages with an emoji (👍 for "okay", 🤲 for thanks and prayers); once goodbyes are said it reacts instead of writing another farewell')}</Tick>
           <Tick k="botVoice">{t('When someone sends a voice message, the assistant turns it into text and replies (the text also appears in the panel as a system line)')}</Tick>
@@ -189,29 +184,29 @@ export function AiTab({ refreshGroups }: { refreshGroups: boolean }) {
           <Num k="botVoiceMax" min={10} max={300} label={t('Longest voice message (sec)')} note={t('Longer voice messages are not listened to. From staff, a fixed warning is sent and the assistant is not called; from others the assistant says "the voice message was too long for us to listen to".')} />
           <Model k="aiModelAudio" label={t('Voice message model (optional)')} empty={t('Cheap audio model (Gemini Flash Lite)')} note={t('Must be an OpenRouter model that accepts audio (Claude does not). An OpenRouter key is required.')} />
         </div>
-      </Block>
+      </Section>
 
-      <Block id="ai-images" title={t('Images')}>
+      <Section id="ai-images" title={t('Images')}>
         <div className="flxca-stack"><Tick k="botWidgets">{t('Let the assistant draw an image when useful (table, report, diagram); it goes to WhatsApp as a picture, the text is sent separately')}</Tick></div>
-        <p className="flxca-small">
+        <p className="flxpt-muted">
           {!ctx.imagesPlugin ? t('Works once Flux AI 0.2.0 or later is installed.') : ctx.imagesOn || !f.get('botWidgets') ? t('The Flux AI image renderer is used (Flux AI & MCP › Settings › Images).') : t('No image renderer on the server: enter a Gotenberg address in Flux AI & MCP › Settings › Images or install Imagick (SVG). Until then the assistant does not draw images.')}
         </p>
-      </Block>
+      </Section>
 
-      <Block id="ai-behalf" title={t('Donation on behalf of someone')}>
+      <Section id="ai-behalf" title={t('Donation on behalf of someone')}>
         <div className="flxca-stack"><Tick k="benefCertNotify">{t('If the donation is in someone else\'s name and their number was given (contact card or typed number), also send the certificate to that number on WhatsApp once the payment is approved')}</Tick></div>
         <Text k="benefCertText" label={t('Message sent before the certificate')} note={t('Then the WhatsApp certificate message from Flux Certificates is sent. Variables: {ad}, {bagisci}, {bagis}, {brand}.')} ph={f.ctx.defaults.benefCertText} />
-      </Block>
+      </Section>
 
-      <Block id="ai-reminders" title={t('Reminders')}>
+      <Section id="ai-reminders" title={t('Reminders')}>
         <div className="flxca-stack"><Tick k="remEnabled">{t('If a person asks, the assistant sets up a reminder (e.g. "remind me of sapling planting every month", "send me your latest projects every month", "ask me for a sapling every month"); when it is due, the assistant writes and sends the message')}</Tick></div>
         <div className="flxca-grid">
           <Text k="remTime" type="time" label={t('When no time is given')} />
           <Num k="remMax" min={1} max={50} label={t('At most per person')} />
         </div>
-      </Block>
+      </Section>
 
-      <Block id="ai-staff" title={t('Staff (Flux Roles)')}>
+      <Section id="ai-staff" title={t('Staff (Flux Roles)')}>
         {!ctx.rolesOn && <Note>{t('Works once Flux Roles 1.1.0 is installed: users whose number is set in Profile › WhatsApp number get extra assistant tools based on their permissions.')}</Note>}
         <div className="flxca-stack"><Tick k="staffOn">{t('Give staff numbers extra assistant tools by permission (donation on behalf of someone with payment link, my donors, general report)')}</Tick></div>
         <div className="flxca-grid">
@@ -231,9 +226,9 @@ export function AiTab({ refreshGroups }: { refreshGroups: boolean }) {
           <Num k="staffQueryPreview" min={0} max={10} label={t('Preview rows the AI sees')} note={t('Phone numbers are masked. Full lists are filled in by the server and sent as a report.')} />
           <Num k="staffQueryMax" min={100} max={20000} step={100} label={t('Most rows in one query')} note={t('Staff see only donations they referred; managers with the report permission see all.')} />
         </div>
-      </Block>
+      </Section>
 
-      <Block id="ai-verify" title={t('Code verification for record lookups')}>
+      <Section id="ai-verify" title={t('Code verification for record lookups')}>
         <div className="flxca-stack"><Tick k="emailVerify">{t('When a person asks for their records and their number is hidden (or they donated with another number/e-mail), send a code to the number or e-mail they give; once verified, its records are shown too')}</Tick></div>
         <div className="flxca-grid is-3">
           <Num k="verifyTtl" min={1} max={30} label={t('Code validity (min)')} />
@@ -242,13 +237,13 @@ export function AiTab({ refreshGroups }: { refreshGroups: boolean }) {
         </div>
         <Text k="verifyFailText" label={t('Message when verification fails')} ph={f.ctx.defaults.verifyFailText} />
         <Area k="verifyMsg" rows={3} label={t('WhatsApp/SMS code message')} note={t('Default text if empty. Variables: {kod}, {dk}, {marka}. The e-mail text is edited in Flux Mail › E-mail templates.')} ph={f.ctx.defaults.verifyMsg} />
-      </Block>
+      </Section>
 
-      <Block id="ai-content" title={t('Site content')}>
+      <Section id="ai-content" title={t('Site content')}>
         <div className="flxca-stack"><Tick k="botSiteSearch">{t('Let the assistant search published site content (e.g. "do you have a post about tree planting")')}</Tick></div>
         <Ticks label={t('Content types to search')} note={t('Only published content without a password is returned. Drafts, private and password-protected content are never shown.')} options={ctx.postTypes.map((p) => ({ value: p.name, label: p.label }))} selected={searched} onChange={(v) => f.set('botSiteTypes', v)} />
         <Text k="botSiteExclude" label={t('Categories and tags never to share')} note={t('Name or slug, comma separated. To hide a single item, tick "Do not let the assistant share this content" on its edit screen.')} ph={t('e.g. corporate-offers, internal-notice')} />
-      </Block>
+      </Section>
 
       <Groups fresh={refreshGroups} />
     </>
@@ -257,17 +252,17 @@ export function AiTab({ refreshGroups }: { refreshGroups: boolean }) {
 
 function AiTest() {
   const { t } = useForm();
-  const [out, setOut] = useState<Notice | null>(null);
+  const [out, setOut] = useState<NoticeText | null>(null);
   const test = useFlxMutation(FlxChatAiTest, {
     onMutate: () => setOut(null),
     onSuccess: ({ flxChatAiTest: r }) => {
       const problem = payloadError(r, t);
-      setOut(problem || !r ? { kind: 'destructive', text: t('Error:') + ' ' + problem } : { kind: 'success', text: t('Working ✓ (%2$s ms): %1$s', r.text ?? '', r.ms ?? 0) });
+      setOut(problem || !r ? { kind: 'bad', text: t('Error:') + ' ' + problem } : { kind: 'ok', text: t('Working ✓ (%2$s ms): %1$s', r.text ?? '', r.ms ?? 0) });
     },
-    onError: (e) => setOut({ kind: 'destructive', text: t('Error:') + ' ' + errorText(e, t) }),
+    onError: (e) => setOut({ kind: 'bad', text: t('Error:') + ' ' + errorText(e, t) }),
   });
   return (
-    <div className="flxca-row" aria-live="polite">
+    <div className="flxpt-row" aria-live="polite">
       <Button type="button" variant="outline" disabled={test.isPending} onClick={() => test.mutate({ input: {} })}>
         {test.isPending ? t('Asking the AI…') : t('Test connection')}
       </Button>
@@ -305,28 +300,28 @@ function Groups({ fresh }: { fresh: boolean }) {
     f.set('botGroups', [...chosen.filter((c) => c.id !== id), { ...old, ...change }]);
   };
   const reload = (
-    <Button type="button" variant="link" size="sm" disabled={busy || q.isFetching} onClick={() => void refresh()}>
+    <Button type="button" variant="link" size={null} disabled={busy || q.isFetching} onClick={() => void refresh()}>
       {t('refresh the list')}
     </Button>
   );
   return (
     <>
-      <Block id="ai-group" title={t('Team group')}>
-        <Field label={t('WhatsApp group')} note={<>{t('Groups the line is a member of. If a group you just created is missing,')} {reload}</>}>
-          {(id) => <Select id={id} className="flxca-select" value={team} options={teams} placeholder={t('— Not selected —')} onChange={(v) => f.set('mirrorGroup', v)} />}
+      <Section id="ai-group" title={t('Team group')}>
+        <Field label={t('WhatsApp group')} help={<>{t('Groups the line is a member of. If a group you just created is missing,')} {reload}</>}>
+          <Select value={team} options={teams} placeholder={t('— Not selected —')} onChange={(v) => f.set('mirrorGroup', v)} />
         </Field>
-        {(error || q.isError) && <Note kind="destructive">{t('Error:')} {error || errorText(q.error, t)}</Note>}
+        {(error || q.isError) && <Note kind="bad">{t('Error:')} {error || errorText(q.error, t)}</Note>}
         <div className="flxca-stack">
           <Tick k="mirrorEnabled">{t('Post incoming messages and replies (assistant, team, automatic) to this group')}</Tick>
           <Tick k="notifyToGroup">{t('Send handoff notifications to this group instead of each number; the numbers above are mentioned in the message')}</Tick>
         </div>
-        {ctx.mirrorError && <Note kind="warning">{t('Last post to the group failed: ')}{ctx.mirrorError}</Note>}
-      </Block>
-      <Block id="ai-groups" title={t('Assistant in groups')} lead={t('The assistant answers staff in the groups you choose. It replies only to numbers recognised as staff, and each person\'s own role permissions still apply. Group chatter is not read; only messages that mention the line, start with "assistant" or reply to the assistant are answered.')}>
-        {!list.length && !q.isLoading && <p className="flxca-small">{t('The line is not in any group yet. Add the line\'s number to a WhatsApp group, then refresh the list.')} {reload}</p>}
+        {ctx.mirrorError && <Note kind="warn">{t('Last post to the group failed: ')}{ctx.mirrorError}</Note>}
+      </Section>
+      <Section id="ai-groups" title={t('Assistant in groups')} description={t('The assistant answers staff in the groups you choose. It replies only to numbers recognised as staff, and each person\'s own role permissions still apply. Group chatter is not read; only messages that mention the line, start with "assistant" or reply to the assistant are answered.')}>
+        {!list.length && !q.isLoading && <p className="flxpt-muted">{t('The line is not in any group yet. Add the line\'s number to a WhatsApp group, then refresh the list.')} {reload}</p>}
         {list.length > 0 && (
           <>
-            <div className="flxca-groups">
+            <div className="flxca-rows flxca-groups">
               {list.map((g) => {
                 const c = chosen.find((x) => x.id === g.id);
                 return (
@@ -345,10 +340,10 @@ function Groups({ fresh }: { fresh: boolean }) {
                 );
               })}
             </div>
-            <p className="flxca-small">{t('The team group above is not listed here. "Queries and reports only" never opens, cancels or changes records in the group.')}</p>
+            <p className="flxpt-muted">{t('The team group above is not listed here. "Queries and reports only" never opens, cancels or changes records in the group.')}</p>
           </>
         )}
-      </Block>
+      </Section>
     </>
   );
 }

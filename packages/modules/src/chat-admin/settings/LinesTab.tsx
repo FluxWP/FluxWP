@@ -8,9 +8,10 @@ import {
 } from '@fluxwp/graphql/operations';
 import type { FlxChatConnectionTestMutation } from '@fluxwp/graphql/types';
 import { Check, confirmDialog, Empty } from '@fluxwp/ui';
-import { Badge, Button, Input, SelectField, SelectOption } from '@fluxwp/ui/reui';
+import { Badge, Button, Field, Input, SelectField, SelectOption } from '@fluxwp/ui/reui';
 import { Copy, Eye, KeyRound, Plus, Trash2 } from 'lucide-react';
-import { Block, errorText, Field, Note, payloadError, useVisible, type Notice, type T } from '../common';
+import { Note, Section, type NoticeText } from '../../parts';
+import { errorText, payloadError, useVisible, type T } from '../common';
 import { useForm, type LineDraft } from './form';
 
 type TestResult = NonNullable<NonNullable<FlxChatConnectionTestMutation['flxChatConnectionTest']>['result']>;
@@ -46,9 +47,9 @@ export function LinesTab() {
   const add = () => setLines((all) => [...all, { uid: 'n' + Date.now(), id: '', label: '', source: ctx.newSource, baseUrl: '', instance: '', apiKey: '', selfChat: false, saved: null }]);
   return (
     <>
-      <Block
+      <Section
         title={t('WhatsApp lines')}
-        lead={
+        description={
           ctx.mailOn ? (
             <>
               {t('Messages are sent and received through Evolution API. WhatsApp connections are managed in Flux Mail; choose which one to use here. The URL and API key stay there, so you do not need to update them here when they change.')} <a href={ctx.connectionsUrl}>{t('Communication › Connections')} →</a>
@@ -59,7 +60,7 @@ export function LinesTab() {
         }
       >
         {lines.length ? (
-          <div className="flxca-lines">
+          <div className="flxca-rows">
             {lines.map((l) => <LineCard key={l.uid} line={l} state={states[l.id] ?? l.saved?.state ?? ''} onState={(v) => setStates((all) => ({ ...all, [l.id]: v }))} />)}
           </div>
         ) : (
@@ -67,18 +68,18 @@ export function LinesTab() {
         )}
         <Archived />
         <Button type="button" variant="outline" onClick={add}>
-          <Plus size={16} />
+          <Plus aria-hidden="true" />
           {t('Add line')}
         </Button>
-      </Block>
-      <Block title={t('Setup steps')}>
+      </Section>
+      <Section title={t('Setup steps')}>
         <ol className="flxca-steps">
           <li>{t('Add the line and save.')}</li>
           <li>{t('Use "Test connection" to see that Evolution is reachable. If the line is not linked, choose "Connect with QR" and scan it from the phone.')}</li>
           <li>{t('Press "Set up webhook". Incoming messages, and messages sent from the phone and from Flux Certificates, then appear here live.')}</li>
           <li>{t('Optionally bring in past messages with "Import recent chats".')}</li>
         </ol>
-      </Block>
+      </Section>
     </>
   );
 }
@@ -96,7 +97,7 @@ function LineCard({ line: l, state, onState }: { line: LineDraft; state: string;
   const f = useForm();
   const { t, ctx, num } = f;
   const [busy, setBusy] = useState<Action | ''>('');
-  const [out, setOut] = useState<Notice | null>(null);
+  const [out, setOut] = useState<NoticeText | null>(null);
   const [url, setUrl] = useState('');
   const [copied, setCopied] = useState(false);
   const [into, setInto] = useState('');
@@ -122,11 +123,11 @@ function LineCard({ line: l, state, onState }: { line: LineDraft; state: string;
   const unsaved = !saved || l.source !== saved.source || l.baseUrl !== saved.baseUrl || l.instance !== saved.instance || l.apiKey !== '';
   const sources = saved?.sources ?? ctx.newSources;
   const others = f.s.connections.filter((c) => c.id !== l.id && !c.virtual);
-  const fail = (text: string) => setOut({ kind: 'destructive', text: t('Error:') + ' ' + text });
+  const fail = (text: string) => setOut({ kind: 'bad', text: t('Error:') + ' ' + text });
 
   /** Runs an action of the saved line and shows what came back. */
-  const run = async (action: Action, wait: string, work: () => Promise<Notice | null>) => {
-    if (unsaved) return setOut({ kind: 'warning', text: t('Save the settings first.') });
+  const run = async (action: Action, wait: string, work: () => Promise<NoticeText | null>) => {
+    if (unsaved) return setOut({ kind: 'warn', text: t('Save the settings first.') });
     setBusy(action);
     setQr(false);
     setOut(wait ? { kind: 'info', text: wait } : null);
@@ -137,7 +138,7 @@ function LineCard({ line: l, state, onState }: { line: LineDraft; state: string;
     }
     setBusy('');
   };
-  const answer = (problem: string, ok: ReactNode): Notice => (problem ? { kind: 'destructive', text: t('Error:') + ' ' + problem } : { kind: 'success', text: ok });
+  const answer = (problem: string, ok: ReactNode): NoticeText => (problem ? { kind: 'bad', text: t('Error:') + ' ' + problem } : { kind: 'ok', text: ok });
 
   const runTest = () =>
     run('test', t('Checking…'), async () => {
@@ -145,14 +146,14 @@ function LineCard({ line: l, state, onState }: { line: LineDraft; state: string;
       const r = p?.result;
       if (!r) return answer(payloadError(p, t) || t('Something went wrong.'), '');
       onState(r.state);
-      return { kind: r.state === 'open' && r.webhookOk ? 'success' : 'warning', text: <TestReport r={r} t={t} /> };
+      return { kind: r.state === 'open' && r.webhookOk ? 'ok' : 'warn', text: <TestReport r={r} t={t} /> };
     });
   const runQr = () =>
     run('qr', t('Checking…'), async () => {
       const r = (await pair.mutateAsync({ input })).flxChatConnectionQr;
       if (r?.state === 'open') {
         onState('open');
-        return { kind: 'success', text: t('This line is already connected ✓') };
+        return { kind: 'ok', text: t('This line is already connected ✓') };
       }
       const problem = payloadError(r, t) || (!r?.ok ? (r?.error ?? '') : '');
       if (problem || !r) return answer(problem, '');
@@ -217,28 +218,26 @@ function LineCard({ line: l, state, onState }: { line: LineDraft; state: string;
   };
 
   return (
-    <div className="flxca-line">
-      <div className="flxca-line__head">
+    <div className="flxpt-stack">
+      <div className="flxpt-row flxca-head">
         <Input ref={label} value={l.label} placeholder={t('Line name (e.g. Main line)')} aria-label={t('Line name (e.g. Main line)')} onChange={(e) => edit({ label: e.target.value })} />
         {saved?.typeLabel && <Badge variant="secondary">{saved.typeLabel}</Badge>}
         <StateBadge state={state} t={t} />
         <Button type="button" variant="ghost" size="icon" aria-label={t('Delete') + ' ' + l.label} title={t('Delete')} onClick={() => void remove()}>
-          <Trash2 size={16} />
+          <Trash2 aria-hidden="true" />
         </Button>
       </div>
       <Field label={t('Connection details')}>
-        {(id) => (
-          <SelectField id={id} value={l.source} onValueChange={(source) => edit({ source })}>
+        <SelectField value={l.source} onValueChange={(source) => edit({ source })}>
             {sources.map((c) => <SelectOption key={c.value} value={c.value}>{c.label}</SelectOption>)}
           </SelectField>
-        )}
       </Field>
       {own && (
         <div className="flxca-grid">
-          <Field label={t('API URL')}>{(id) => <Input id={id} type="url" value={l.baseUrl} placeholder="https://wa.example.com" onChange={(e) => edit({ baseUrl: e.target.value })} />}</Field>
-          <Field label={t('Instance name')}>{(id) => <Input id={id} value={l.instance} onChange={(e) => edit({ instance: e.target.value })} />}</Field>
+          <Field label={t('API URL')}><Input type="url" value={l.baseUrl} placeholder="https://wa.example.com" onChange={(e) => edit({ baseUrl: e.target.value })} /></Field>
+          <Field label={t('Instance name')}><Input value={l.instance} onChange={(e) => edit({ instance: e.target.value })} /></Field>
           <Field label={t('API key (apikey)')} className="is-wide">
-            {(id) => <Input id={id} type="password" autoComplete="new-password" value={l.apiKey} placeholder={saved?.hasApiKey ? t('•••••••• (saved; type to change)') : ''} onChange={(e) => edit({ apiKey: e.target.value })} />}
+            <Input type="password" autoComplete="new-password" value={l.apiKey} placeholder={saved?.hasApiKey ? t('•••••••• (saved; type to change)') : ''} onChange={(e) => edit({ apiKey: e.target.value })} />
           </Field>
         </div>
       )}
@@ -247,29 +246,29 @@ function LineCard({ line: l, state, onState }: { line: LineDraft; state: string;
       </Check>
       {saved ? (
         <>
-          <div className="flxca-hook">
+          <div className="flxpt-row flxca-hook">
             <span>{t('Webhook URL')}</span>
             {url ? (
               <>
                 <code>{url}</code>
                 <Button type="button" variant="outline" size="sm" onClick={copy}>
-                  <Copy size={14} />
+                  <Copy aria-hidden="true" />
                   {copied ? t('Copied') : t('Copy')}
                 </Button>
               </>
             ) : (
               <Button type="button" variant="outline" size="sm" disabled={busy !== ''} onClick={() => void showUrl(false)}>
-                <Eye size={14} />
+                <Eye aria-hidden="true" />
                 {t('Show')}
               </Button>
             )}
             <Button type="button" variant="ghost" size="sm" disabled={busy !== ''} onClick={() => void showUrl(true)}>
-              <KeyRound size={14} />
+              <KeyRound aria-hidden="true" />
               {t('Regenerate secret key')}
             </Button>
           </div>
-          <p className="flxca-small">{saved.lastWebhookAt ? t('Last webhook: %s', saved.lastWebhookAt.relative) : t('No webhook received yet. No message or event may have happened yet; press "Test connection" to see whether the provider delivers.')}</p>
-          <div className="flxca-actions">
+          <p className="flxpt-muted">{saved.lastWebhookAt ? t('Last webhook: %s', saved.lastWebhookAt.relative) : t('No webhook received yet. No message or event may have happened yet; press "Test connection" to see whether the provider delivers.')}</p>
+          <div className="flxpt-row">
             <Button type="button" variant="outline" disabled={busy !== ''} onClick={() => void runTest()}>{t('Test connection')}</Button>
             {!fromMail && <Button type="button" variant="outline" disabled={busy !== ''} onClick={() => void runQr()}>{t('Connect with QR')}</Button>}
             <Button type="button" variant="outline" disabled={busy !== ''} onClick={() => void runWebhook()}>{t('Set up webhook')}</Button>
@@ -283,15 +282,15 @@ function LineCard({ line: l, state, onState }: { line: LineDraft; state: string;
               onOpen={() => {
                 setQr(false);
                 onState('open');
-                setOut({ kind: 'success', text: t('Connected ✓') });
+                setOut({ kind: 'ok', text: t('Connected ✓') });
               }}
             />
           )}
           {!saved.virtual && (
             <details className="flxca-details">
               <summary>{t('Merge this account')}</summary>
-              <p className="flxca-small">{t('Use this when the line is gone (provider removed, number changed). This account has %s chats. History is kept; chats with the same number become one chat and this account is no longer shown separately.', num(saved.chats))}</p>
-              <div className="flxca-actions">
+              <p className="flxpt-muted">{t('Use this when the line is gone (provider removed, number changed). This account has %s chats. History is kept; chats with the same number become one chat and this account is no longer shown separately.', num(saved.chats))}</p>
+              <div className="flxpt-row">
                 {others.length > 0 && (
                   <>
                     <SelectField value={into || (others[0]?.id ?? '')} aria-label={t('Account to merge into')} onValueChange={setInto}>
@@ -306,7 +305,7 @@ function LineCard({ line: l, state, onState }: { line: LineDraft; state: string;
           )}
         </>
       ) : (
-        <p className="flxca-small">{t('The webhook URL and test buttons appear after saving.')}</p>
+        <p className="flxpt-muted">{t('The webhook URL and test buttons appear after saving.')}</p>
       )}
     </div>
   );
@@ -373,19 +372,19 @@ function Archived() {
   return (
     <div className="flxca-archived">
       <h3>{t('Merged accounts')}</h3>
-      <p className="flxca-small">{t('Their history is kept in the chats; they are not shown, synced or sent from.')}</p>
+      <p className="flxpt-muted">{t('Their history is kept in the chats; they are not shown, synced or sent from.')}</p>
       <ul>
         {s.archived.map((c) => (
           <li key={c.id}>
             <strong>{c.label}</strong>
-            <span className="flxca-small">{c.into ? t('merged into %1$s · %2$s', c.into, c.archivedAt?.label ?? '') : t('in the general inbox · %s', c.archivedAt?.label ?? '')}</span>
-            <Button type="button" variant="link" size="sm" disabled={back.isPending} onClick={() => back.mutate({ input: { id: c.id } })}>
+            <span className="flxpt-muted">{c.into ? t('merged into %1$s · %2$s', c.into, c.archivedAt?.label ?? '') : t('in the general inbox · %s', c.archivedAt?.label ?? '')}</span>
+            <Button type="button" variant="link" size={null} disabled={back.isPending} onClick={() => back.mutate({ input: { id: c.id } })}>
               {t('Show separately again')}
             </Button>
           </li>
         ))}
       </ul>
-      {error && <Note kind="destructive">{t('Error:')} {error}</Note>}
+      {error && <Note kind="bad">{t('Error:')} {error}</Note>}
     </div>
   );
 }

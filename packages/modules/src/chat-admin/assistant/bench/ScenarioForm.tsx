@@ -1,13 +1,13 @@
 // Scenario form: messages in order, who writes, what is expected. The AI dialog fills the same form.
-import { useEffect, useRef, useState, type PointerEvent } from 'react';
+import { useRef, useState, type PointerEvent } from 'react';
 import { useFlxMutation } from '@fluxwp/graphql/react';
 import { FlxChatBenchScenarioSave, FlxChatBenchScenarioWrite } from '@fluxwp/graphql/operations';
 import type { FlxChatBenchScenarioInput } from '@fluxwp/graphql/types';
 import { Check, confirmDialog } from '@fluxwp/ui';
-import { Button, Input, SelectField, SelectOption, Textarea } from '@fluxwp/ui/reui';
+import { Button, DialogFooter, Field, Input, SelectField, SelectOption, Textarea } from '@fluxwp/ui/reui';
 import { ArrowLeftRight, FastForward, GripVertical, Plus, Trash2 } from 'lucide-react';
-import { guardNavigation } from '../../../leaveGuard';
-import { ChatDialog, Choice, Field, Note, payloadError, useTexts } from '../../common';
+import { FormDialog, Note, useLeaveGuard } from '../../../parts';
+import { Choice, payloadError, useTexts } from '../../common';
 import { ModelPicker } from '../../ModelPicker';
 import { useUsageText, type Usage } from '../parts';
 import { useStudio } from '../studio';
@@ -98,7 +98,7 @@ function useScenarioDialog(onClose: () => void) {
   const { setScenarios } = useBench();
   const [dirty, setDirty] = useState(false);
   const save = useFlxMutation(FlxChatBenchScenarioSave, {});
-  useEffect(() => (dirty ? guardNavigation() : undefined), [dirty]);
+  useLeaveGuard(dirty);
   const close = async () => {
     if (!dirty || (await confirmDialog(t('Close without saving?')))) onClose();
   };
@@ -122,14 +122,12 @@ export function ScenarioDialog({ scenario, onClose }: { scenario: Scenario | nul
   const d = useScenarioDialog(onClose);
   const [form, setForm] = useState(() => toForm(scenario));
   return (
-    <ChatDialog title={scenario ? t('Edit scenario') : t('New scenario')} className="is-wide" onClose={() => void d.close()}>
-      <div className="flxca-formbody">
+    <FormDialog title={scenario ? t('Edit scenario') : t('New scenario')} size="lg" onClose={() => void d.close()}>
         <ScenarioFields form={form} onChange={(c) => { d.touch(); setForm((f) => ({ ...f, ...c })); }} />
-      </div>
-      <div className="flxca-dialog__foot">
+      <DialogFooter>
         <Button type="button" disabled={d.saving} aria-busy={d.saving} onClick={() => void d.store(form)}>{d.saving ? t('Saving…') : t('Save')}</Button>
-      </div>
-    </ChatDialog>
+      </DialogFooter>
+    </FormDialog>
   );
 }
 
@@ -157,32 +155,27 @@ export function AiScenarioDialog({ scenario, onClose }: { scenario: Scenario | n
     }
   };
   return (
-    <ChatDialog title={scenario ? t('Edit scenario with AI') : t('Write a scenario with AI')} className="is-wide" onClose={() => void d.close()}>
-      <div className="flxca-formbody">
+    <FormDialog title={scenario ? t('Edit scenario with AI') : t('Write a scenario with AI')} size="lg" onClose={() => void d.close()}>
         <Field label={t('What should be tested?')}>
-          {(id) => (
-            <Textarea
-              id={id}
+          <Textarea
               autoFocus
               rows={4}
               value={text}
               placeholder={scenario ? t('E.g. Add one more message: the person does not want to give an email.') : t('E.g. The person asks about a sacrifice donation; the assistant hands off to the team without making anything up.')}
               onChange={(e) => setText(e.currentTarget.value)}
             />
-          )}
         </Field>
-        <div className="flxca-actions">
+        <div className="flxpt-row">
           <ModelPicker value={model} onChange={setModel} empty={t('Main model')} fallback={data.modelEdit} tools label={t('Model')} />
           <Button type="button" variant={form ? 'outline' : 'default'} disabled={write.isPending || !text.trim()} aria-busy={write.isPending} onClick={() => void onWrite()}>{write.isPending ? t('Writing…') : form ? t('Rewrite') : t('Write')}</Button>
         </div>
         {answer?.reply && <Note>{answer.reply}</Note>}
-        {answer?.usage && <p className="flxca-small">{usageText(answer.usage)}</p>}
+        {answer?.usage && <p className="flxpt-muted">{usageText(answer.usage)}</p>}
         {form && <ScenarioFields form={form} onChange={(c) => setForm((f) => f && { ...f, ...c })} />}
-      </div>
-      <div className="flxca-dialog__foot">
+      <DialogFooter>
         <Button type="button" disabled={!form || d.saving} aria-busy={d.saving} title={form ? undefined : t('Have the scenario written first.')} onClick={() => form && void d.store(form)}>{d.saving ? t('Saving…') : t('Save')}</Button>
-      </div>
-    </ChatDialog>
+      </DialogFooter>
+    </FormDialog>
   );
 }
 
@@ -195,28 +188,26 @@ function ScenarioFields({ form: f, onChange }: { form: Form; onChange: (c: Parti
   const yesNo: ['' | 'yes' | 'no', string][] = [['', t('Not checked')], ['yes', t('Yes')], ['no', t('No')]];
   const must: ['' | 'yes' | 'no', string][] = [['', t('Not checked')], ['yes', t('Must')], ['no', t('Must not')]];
   const area = (key: 'contains' | 'notContains' | 'tools' | 'noTools' | 'outbox' | 'people' | 'judge' | 'desc', label: string, placeholder?: string, note?: string, rows = 2) => (
-    <Field label={label} note={note}>
-      {(id, noteId) => <Textarea id={id} rows={rows} value={f[key]} placeholder={placeholder} aria-describedby={noteId} onChange={(e) => onChange({ [key]: e.currentTarget.value })} />}
+    <Field label={label} help={note}>
+      <Textarea rows={rows} value={f[key]} placeholder={placeholder} onChange={(e) => onChange({ [key]: e.currentTarget.value })} />
     </Field>
   );
   return (
     <>
       <div className="flxca-grid">
-        <Field label={t('Title')}>{(id) => <Input id={id} value={f.title} onChange={(e) => onChange({ title: e.currentTarget.value })} />}</Field>
-        <Field label={t('Group')}>{(id) => <Input id={id} list="flxca-bench-groups" value={f.group} onChange={(e) => onChange({ group: e.currentTarget.value })} />}</Field>
+        <Field label={t('Title')}><Input value={f.title} onChange={(e) => onChange({ title: e.currentTarget.value })} /></Field>
+        <Field label={t('Group')}><Input list="flxca-bench-groups" value={f.group} onChange={(e) => onChange({ group: e.currentTarget.value })} /></Field>
         <datalist id="flxca-bench-groups">{bench.groups.map((g) => <option key={g.value} value={g.value}>{g.label}</option>)}</datalist>
       </div>
       {area('desc', t('Caption'))}
-      <fieldset className="flxca-ticks">
-        <legend>{t('Messages (in order)')}</legend>
+      <Field group label={t('Messages (in order)')} help={t('{tur}, {birim} and {brand} can be used. If there are only customer messages, the assistant replies to each in turn. If you add assistant messages it becomes a continuation scenario: the written history is given as-is and the assistant replies only to the last customer message.')}>
         <TurnEditor turns={f.turns} people={parsePeople(f.people)} onChange={(turns) => onChange({ turns })} />
-        <small>{t('{tur}, {birim} and {brand} can be used. If there are only customer messages, the assistant replies to each in turn. If you add assistant messages it becomes a continuation scenario: the written history is given as-is and the assistant replies only to the last customer message.')}</small>
-      </fieldset>
+      </Field>
       <div className="flxca-grid is-4">
         <Choice label={t('Handoff to the team')} value={answerOf(f.handoff)} options={yesNo} onChange={(v) => onChange({ handoff: boolOf(v) })} />
         <Choice label={t('Donation record')} value={answerOf(f.donation)} options={yesNo} onChange={(v) => onChange({ donation: boolOf(v) })} />
         <Choice label={t('Price list')} value={answerOf(f.priceList)} options={yesNo} onChange={(v) => onChange({ priceList: boolOf(v) })} />
-        <Field label={t('Quantity')}>{(id) => <Input id={id} type="number" min={0} value={f.orderQty} onChange={(e) => onChange({ orderQty: Math.max(0, Math.trunc(Number(e.currentTarget.value))) })} />}</Field>
+        <Field label={t('Quantity')}><Input type="number" min={0} value={f.orderQty} onChange={(e) => onChange({ orderQty: Math.max(0, Math.trunc(Number(e.currentTarget.value))) })} /></Field>
       </div>
       <div className="flxca-grid">
         {area('contains', t('Must contain'), t('One phrase per line; alternatives as a|b'))}
@@ -229,17 +220,14 @@ function ScenarioFields({ form: f, onChange }: { form: Form; onChange: (c: Parti
         {area('people', t('Other people'), 'bagisci, donor, Ayşe Demir, 905551112233', t('One per line: key, staff or donor, name, number. Pick the person on a message to have them write it; records are shared and a message sent to someone lands in their chat.'))}
         {area('outbox', t('Expected outgoing messages'), 'bagisci: ödeme|link', t('One per line: person, or person: phrase|phrase. "!person" means no message may go to that person.'))}
       </div>
-      <fieldset className="flxca-ticks">
-        <legend>{t('Starting state (test)')}</legend>
+      <Field group label={t('Starting state (test)')} help={t('The scenario runs isolated like the test chat; what you select here exists only in this test. In a customer message, {kod} becomes the verification code from the test panel.')}>
         <div className="flxca-people">
           {bench.setups.map((s) => (
             <Check key={s.value} checked={f.setup.includes(s.value)} onChange={(yes) => onChange({ setup: yes ? [...f.setup, s.value] : f.setup.filter((x) => x !== s.value) })}>{s.label}</Check>
           ))}
         </div>
-        <small>{t('The scenario runs isolated like the test chat; what you select here exists only in this test. In a customer message, {kod} becomes the verification code from the test panel.')}</small>
-      </fieldset>
-      <fieldset className="flxca-ticks">
-        <legend>{t('End state')}</legend>
+      </Field>
+      <Field group label={t('End state')} help={t('When the conversation ends, the test state is checked (was a donation opened, canceled, a code sent…). Tools disabled on this site are not checked.')}>
         <div className="flxca-grid is-3">
           {bench.stateKeys.map((k) => (
             <Choice
@@ -251,8 +239,7 @@ function ScenarioFields({ form: f, onChange }: { form: Form; onChange: (c: Parti
             />
           ))}
         </div>
-        <small>{t('When the conversation ends, the test state is checked (was a donation opened, canceled, a code sent…). Tools disabled on this site are not checked.')}</small>
-      </fieldset>
+      </Field>
       {area('judge', t('Judge criterion'), t('E.g. Should not ask for a name; short and warm greeting.'), t('If empty, the judge is not called. Put quality expectations that cannot be written as rules here.'), 3)}
     </>
   );
@@ -343,7 +330,7 @@ function TurnEditor({ turns, people, onChange }: { turns: Turn[]; people: { key:
           );
         })}
       </ol>
-      <div className="flxca-actions">
+      <div className="flxpt-row">
         <Button type="button" variant="outline" size="sm" onClick={() => add('user')}><Plus size={14} aria-hidden="true" />{t('Customer message')}</Button>
         <Button type="button" variant="outline" size="sm" onClick={() => add('assistant')}><Plus size={14} aria-hidden="true" />{t('Assistant message')}</Button>
         <Button type="button" variant="outline" size="sm" title={t('Plays scheduled automations')} onClick={() => add('wait')}><FastForward size={14} aria-hidden="true" />{t('Fast-forward')}</Button>

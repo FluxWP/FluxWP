@@ -4,10 +4,11 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
 import { FlxChatEditorSession, FlxChatEditorSessionDelete, FlxChatEditorSessions, FlxChatEditorSessionUpdate, FlxChatEditorStep, FlxChatPromptSave } from '@fluxwp/graphql/operations';
 import type { FlxChatEditorFilter, FlxChatEditorSessionFieldsFragment, FlxChatEditorSessionUpdateInput, FlxChatEditorStepInput } from '@fluxwp/graphql/types';
-import { confirmDialog, Loading, Tabs } from '@fluxwp/ui';
-import { Badge, Button, Input, Textarea } from '@fluxwp/ui/reui';
+import { confirmDialog, Loading } from '@fluxwp/ui';
+import { Badge, Button, Input, Segmented, Textarea } from '@fluxwp/ui/reui';
 import { AlertTriangle, CheckCircle2, FileEdit, Plus, Wrench } from 'lucide-react';
-import { Block, errorText, Note, payloadError, useTexts } from '../common';
+import { Note, Section } from '../../parts';
+import { errorText, payloadError, useTexts } from '../common';
 import { AskDialog, BackgroundBox, DiffView, noUsage, UsagePanel } from './parts';
 import { useStudio } from './studio';
 
@@ -130,21 +131,20 @@ export function EditorTab() {
   return (
     <div className="flxca-editor">
       <Sessions current={cur?.databaseId ?? 0} busy={busy} onOpen={(id) => void open(id)} onNew={() => { setCur(null); setSent(''); }} />
-      <Block
+      <Section
         title={cur ? cur.title || t('Untitled session') : t('New session')}
-        className="flxca-chatbox"
-        actions={
+                actions={
           cur && (
-            <div className="flxca-links">
-              <Button type="button" variant="link" size="xs" disabled={locked} onClick={() => setRename(true)}>{t('Rename')}</Button>
-              <Button type="button" variant="link" size="xs" disabled={locked} onClick={() => void change({ archived: !cur.archived }, cur.archived ? t('Unarchived') : t('Archived'))}>{cur.archived ? t('Unarchive') : t('Archive')}</Button>
-              <Button type="button" variant="link" size="xs" className="is-danger" disabled={locked} onClick={() => void onDelete()}>{t('Delete')}</Button>
+            <div className="flxpt-row">
+              <Button type="button" variant="link" size={null} disabled={locked} onClick={() => setRename(true)}>{t('Rename')}</Button>
+              <Button type="button" variant="link" size={null} disabled={locked} onClick={() => void change({ archived: !cur.archived }, cur.archived ? t('Unarchived') : t('Archived'))}>{cur.archived ? t('Unarchive') : t('Archive')}</Button>
+              <Button type="button" variant="link" size={null} className="is-danger" disabled={locked} onClick={() => void onDelete()}>{t('Delete')}</Button>
             </div>
           )
         }
       >
         <UsagePanel usage={cur?.usage ?? noUsage} model={model} onModel={setModel} fallback={data.modelEdit} />
-        {cur && !cur.draft && cur.base !== data.prompt.text && <Note kind="warning">{t('The live instructions changed after this session; starting a new session is recommended.')}</Note>}
+        {cur && !cur.draft && cur.base !== data.prompt.text && <Note kind="warn">{t('The live instructions changed after this session; starting a new session is recommended.')}</Note>}
         <div className="flxca-log" ref={log} role="log" aria-label={t('Edit with AI')} tabIndex={0}>
           {!cur?.log.length && !sent && (
             <p className="flxca-hint">{t("Write what you want to change. If you mention a person's or a number's chat, the AI finds it, asks your permission to read it, updates the instructions and tries them itself in the test chat on the right. Publishing needs your approval.")}</p>
@@ -164,7 +164,7 @@ export function EditorTab() {
             <div className="flxca-ask-card">
               <strong>{t('Permission to read a chat')}</strong>
               <p>{cur.pending}</p>
-              <div className="flxca-actions">
+              <div className="flxpt-row">
                 <Button type="button" onClick={() => void run({ id: cur.databaseId, approve: { ok: true, always: false } })}>{t('Allow')}</Button>
                 <Button type="button" variant="outline" onClick={() => void run({ id: cur.databaseId, approve: { ok: true, always: true } })}>{t('Always allow in this session')}</Button>
                 <Button type="button" variant="ghost" onClick={() => void run({ id: cur.databaseId, approve: { ok: false, always: false } })}>{t("Don't allow")}</Button>
@@ -175,7 +175,7 @@ export function EditorTab() {
             <div className="flxca-ask-card">
               <strong>{t('Draft awaiting your approval')}</strong>
               <DiffView before={cur.base} after={draft} />
-              <div className="flxca-actions">
+              <div className="flxpt-row">
                 <Button type="button" disabled={locked} onClick={() => void keep(true)}>{t('Approve and publish')}</Button>
                 <Button type="button" variant="outline" disabled={locked} onClick={() => void keep(false)}>{t('Save as draft version')}</Button>
                 <Button type="button" variant="outline" onClick={() => testWith(draft, t('Proposed change'))}>{t('Open in test chat')}</Button>
@@ -201,12 +201,11 @@ export function EditorTab() {
           />
           <Button type="submit" disabled={locked || !text.trim()} aria-busy={busy}>{t('Send')}</Button>
         </form>
-      </Block>
-      <Block
+      </Section>
+      <Section
         title={t("AI's test")}
-        lead={t('A trial with the draft; read only.')}
-        className="flxca-chatbox"
-        actions={<Button type="button" variant="link" size="xs" disabled={!cur || locked} onClick={() => void change({ testReset: true })}>{t('Reset')}</Button>}
+        description={t('A trial with the draft; read only.')}
+                actions={<Button type="button" variant="link" size={null} disabled={!cur || locked} onClick={() => void change({ testReset: true })}>{t('Reset')}</Button>}
       >
         <div className="flxca-log" ref={testLog} role="log" aria-label={t("AI's test")} tabIndex={0}>
           {!cur?.testHistory.length && <p className="flxca-hint">{t("The AI tries the draft here itself: it writes like a person and sees the assistant's answer. Nothing is sent to WhatsApp.")}</p>}
@@ -215,7 +214,7 @@ export function EditorTab() {
           ))}
         </div>
         {cur?.background && <BackgroundBox value={cur.background} />}
-      </Block>
+      </Section>
       {rename && cur && <AskDialog title={t('Session name')} value={cur.title} onClose={() => setRename(false)} onSave={(title) => { setRename(false); void change({ title }); }} />}
     </div>
   );
@@ -232,30 +231,30 @@ function Sessions({ current, busy, onOpen, onNew }: { current: number; busy: boo
   }, [typed]);
   const q = useFlxQuery(FlxChatEditorSessions, { filter, search }, { placeholderData: (last) => last });
   const list = q.data?.flxChatEditorSessions;
-  const filters: { id: FlxChatEditorFilter; label: string }[] = [{ id: 'ACTIVE', label: t('Active') }, { id: 'ARCHIVED', label: t('Archive') }, { id: 'ALL', label: t('All') }];
+  const filters: { value: FlxChatEditorFilter; label: string }[] = [{ value: 'ACTIVE', label: t('Active') }, { value: 'ARCHIVED', label: t('Archive') }, { value: 'ALL', label: t('All') }];
   return (
-    <Block className="flxca-sessions">
+    <Section className="flxca-sessions">
       <Button type="button" disabled={busy} onClick={onNew}><Plus size={16} />{t('New session')}</Button>
       <Input type="search" value={typed} placeholder={t('Search sessions…')} aria-label={t('Search sessions…')} onChange={(e) => setTyped(e.currentTarget.value)} />
-      <Tabs size="seg" items={filters} current={filter} onChange={setFilter} label={t('Archive')} />
+      <Segmented size="sm" full options={filters} value={filter} onValueChange={setFilter} aria-label={t('Archive')} />
       {!list ? (
-        q.isError ? <Note kind="destructive">{errorText(q.error, t)}</Note> : <Loading />
+        q.isError ? <Note kind="bad">{errorText(q.error, t)}</Note> : <Loading />
       ) : !list.length ? (
-        <p className="flxca-small">{search ? t('No matching session.') : t('No saved sessions yet. A session is saved automatically with your first message.')}</p>
+        <p className="flxpt-muted">{search ? t('No matching session.') : t('No saved sessions yet. A session is saved automatically with your first message.')}</p>
       ) : (
         <ul>
           {list.map((s) => (
             <li key={s.databaseId}>
-              <button type="button" disabled={busy} aria-current={s.databaseId === current || undefined} onClick={() => onOpen(s.databaseId)}>
+              <Button type="button" variant="ghost" size={null} className="flxca-item" disabled={busy} aria-current={s.databaseId === current || undefined} onClick={() => onOpen(s.databaseId)}>
                 <b>{s.title || t('Untitled session')}</b>
                 <small>
                   {s.updated} {s.hasDraft && <Badge variant="warning-light">{t('Draft')}</Badge>} {s.archived && <Badge variant="secondary">{t('Archive')}</Badge>}
                 </small>
-              </button>
+              </Button>
             </li>
           ))}
         </ul>
       )}
-    </Block>
+    </Section>
   );
 }

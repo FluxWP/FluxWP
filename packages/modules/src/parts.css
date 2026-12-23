@@ -22,7 +22,9 @@
 .flx-acts{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 /* A narrow card: a row of buttons goes under the title, it does not squeeze it. */
 @container card-header (max-width:480px){
-  .flx-reui :is(.flx-acts,.flxpt-row)[data-slot=card-action]:has(>:nth-child(3)){grid-row:auto;grid-column:1/-1;justify-self:start}
+  .flx-reui :is(.flx-acts,.flxpt-row)[data-slot=card-action]:is(:has(>:nth-child(3)),:has(>.cn-segmented)){grid-row:auto;grid-column:1/-1;justify-self:start}
+  .flxpt-app .flxpt-card [data-slot=card-description]{grid-column:1/-1}
+  .flxpt-app .flxpt-card [data-slot=card-action]:not(:has(>:nth-child(3)),:has(>.cn-segmented)){grid-row:1/2}
 }
 .flxpt-row.is-tight{flex-wrap:nowrap;gap:4px}
 .flxpt-row.is-end{justify-content:flex-end}

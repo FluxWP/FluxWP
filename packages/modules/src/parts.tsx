@@ -39,8 +39,8 @@ import './parts.css';
 
 export type Tone = 'ok' | 'warn' | 'bad' | 'info' | 'accent';
 export interface NoticeText {
-  kind: 'ok' | 'warn' | 'bad';
-  text: string;
+  kind: 'ok' | 'warn' | 'bad' | 'info';
+  text: ReactNode;
 }
 
 const BADGES = { ok: 'success-light', warn: 'warning-light', bad: 'destructive-light', info: 'info-light', accent: 'primary-light' } as const;

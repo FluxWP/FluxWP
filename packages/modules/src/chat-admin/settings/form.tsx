@@ -3,8 +3,8 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import type { FlxChatSettingsFieldsFragment, FlxChatSettingsSaveInput } from '@fluxwp/graphql/types';
 import { Check } from '@fluxwp/ui';
-import { Input, SelectField, SelectOption, Textarea } from '@fluxwp/ui/reui';
-import { Field, type Texts } from '../common';
+import { Field, Input, SelectField, SelectOption, Textarea } from '@fluxwp/ui/reui';
+import type { Texts } from '../common';
 import { ModelPicker } from '../ModelPicker';
 
 export type Settings = FlxChatSettingsFieldsFragment;
@@ -74,19 +74,16 @@ export function Tick({ k, note, strong, children }: { k: FieldKey<boolean>; note
 export function Text({ k, label, note, className, ph, type = 'text' }: Labelled & { k: FieldKey<string>; ph?: string; type?: 'text' | 'url' | 'tel' | 'time' }) {
   const f = useForm();
   return (
-    <Field label={label} note={note} className={className ?? (type === 'time' ? 'is-short' : undefined)}>
-      {(id, noteId) => <Input id={id} aria-describedby={noteId} type={type} value={f.get(k)} placeholder={ph} onChange={(e) => f.set(k, e.target.value)} />}
+    <Field label={label} help={note} className={className ?? (type === 'time' ? 'is-short' : undefined)}>
+      <Input type={type} value={f.get(k)} placeholder={ph} onChange={(e) => f.set(k, e.target.value)} />
     </Field>
   );
 }
 
 export function Area({ k, label, note, className, ph, rows = 3, name }: Labelled & { k: FieldKey<string>; ph?: string; rows?: number; name?: string }) {
   const f = useForm();
-  return (
-    <Field label={label} note={note} className={className}>
-      {(id, noteId) => <Textarea id={id} aria-describedby={noteId} aria-label={label ? undefined : name} rows={rows} value={f.get(k)} placeholder={ph} onChange={(e) => f.set(k, e.target.value)} />}
-    </Field>
-  );
+  const area = <Textarea aria-label={label ? undefined : name} rows={rows} value={f.get(k)} placeholder={ph} onChange={(e) => f.set(k, e.target.value)} />;
+  return label ? <Field label={label} help={note} className={className}>{area}</Field> : area;
 }
 
 /** The box keeps what is typed; the form takes it once it is a number in range, and leaving the box shows the kept value. */
@@ -103,11 +100,8 @@ export function Num({ k, label, note, className, min, max, step }: Labelled & { 
     return Number.isNaN(n) ? null : Math.min(max ?? n, Math.max(min ?? n, n));
   };
   return (
-    <Field label={label} note={note} className={className ?? 'is-short'}>
-      {(id, noteId) => (
-        <Input
-          id={id}
-          aria-describedby={noteId}
+    <Field label={label} help={note} className={className ?? 'is-short'}>
+      <Input
           type="number"
           min={min}
           max={max}
@@ -121,7 +115,6 @@ export function Num({ k, label, note, className, min, max, step }: Labelled & { 
             if (n !== null) f.set(k, n);
           }}
         />
-      )}
     </Field>
   );
 }
@@ -131,14 +124,12 @@ export type Choice = readonly [value: string, label: string];
 export function Pick({ k, label, note, className, options }: Labelled & { k: FieldKey<string>; options: readonly Choice[] }) {
   const f = useForm();
   return (
-    <Field label={label} note={note} className={className}>
-      {(id, noteId) => (
-        <SelectField id={id} aria-describedby={noteId} value={f.get(k)} onValueChange={(v) => f.set(k, v)}>
+    <Field label={label} help={note} className={className}>
+      <SelectField value={f.get(k)} onValueChange={(v) => f.set(k, v)}>
           {options.map(([v, l]) => (
             <SelectOption key={v} value={v}>{l}</SelectOption>
           ))}
         </SelectField>
-      )}
     </Field>
   );
 }
@@ -146,8 +137,8 @@ export function Pick({ k, label, note, className, options }: Labelled & { k: Fie
 export function Model({ k, label, note, empty, fallback, tools, vision }: Labelled & { k: FieldKey<string>; label: string; empty?: string; fallback?: string; tools?: boolean; vision?: boolean }) {
   const f = useForm();
   return (
-    <Field label={label} note={note} className="is-wide">
-      {(id) => <ModelPicker id={id} label={label} value={f.get(k)} empty={empty} fallback={fallback} tools={tools} vision={vision} onChange={(v) => f.set(k, v)} />}
+    <Field label={label} help={note} className="is-wide">
+      <ModelPicker label={label} value={f.get(k)} empty={empty} fallback={fallback} tools={tools} vision={vision} onChange={(v) => f.set(k, v)} />
     </Field>
   );
 }
@@ -155,16 +146,14 @@ export function Model({ k, label, note, empty, fallback, tools, vision }: Labell
 /** Ticks of a list setting (donation types, content types). */
 export function Ticks({ label, note, options, selected, onChange }: { label: string; note?: ReactNode; options: readonly { value: string; label: string }[]; selected: readonly string[]; onChange: (next: string[]) => void }) {
   return (
-    <fieldset className="flxca-ticks">
-      <legend>{label}</legend>
-      <div>
+    <Field group label={label} help={note}>
+      <div className="flxca-stack">
         {options.map((o) => (
           <Check key={o.value} checked={selected.includes(o.value)} onChange={(on) => onChange(on ? [...selected, o.value] : selected.filter((x) => x !== o.value))}>
             {o.label}
           </Check>
         ))}
       </div>
-      {note && <small>{note}</small>}
-    </fieldset>
+    </Field>
   );
 }

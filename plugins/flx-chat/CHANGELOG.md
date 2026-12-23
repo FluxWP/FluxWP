@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.94.0
+
+- **Sohbet, Yapay zekâ asistanı, Ayarlar ve Raporlar yeni görünümde.** Düğmeler, alanlar, sekmeler, pencereler ve menüler diğer Flux ekranlarıyla aynı; açık ve koyu temada, telefonda da düzgün durur. Baloncuklar, sohbet zemini ve yeşil tonlar aynı kaldı.
+- Mesaj menüsüne **Yanıtla, tepki ver, herkesten sil ve dekont kontrolü** geri geldi; hızlı ekrana geçişte kaybolmuştu.
+- Pencereler klavyeyle kullanılır: Esc kapatır, odak açan düğmeye döner. Kaydedilmemiş belge ya da senaryo kapatılırken sorulan sorunun düğmeleri artık tıklanır.
+- Telefonda asistan özetinin başlığı ve senaryo penceresi ekrana sığar; Kaydet düğmesi uzun formlarda altta görünür kalır.
+- Sohbet ekranının stil dosyası yarıya indi.
+
 ## 1.93.0
 
 - **Yapay zekâ asistanı, Ayarlar ve Raporlar hızlı ekrana geçti.** Çağrı Merkezi menüsündeki dört sayfa arasında geçişte sayfa artık yeniden yüklenmez; sekmeler anında açılır. Adresler, yetkiler ve eski bağlantılar aynı kaldı.

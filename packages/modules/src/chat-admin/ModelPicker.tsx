@@ -6,7 +6,8 @@ import type { FlxChatAiModelsQuery } from '@fluxwp/graphql/types';
 import { Loading } from '@fluxwp/ui';
 import { Badge, Button, Input, SelectField, SelectOption } from '@fluxwp/ui/reui';
 import { Check, ChevronDown } from 'lucide-react';
-import { ChatDialog, errorText, useTexts, type T } from './common';
+import { FormDialog } from '../parts';
+import { errorText, useTexts, type T } from './common';
 
 type Model = FlxChatAiModelsQuery['flxChatAiModels']['models'][number];
 
@@ -47,10 +48,11 @@ interface PickerProps {
   tools?: boolean;
   vision?: boolean;
   id?: string;
+  'aria-describedby'?: string;
   label: string;
 }
 
-export function ModelPicker({ value, onChange, empty, fallback, tools, vision, id, label }: PickerProps) {
+export function ModelPicker({ value, onChange, empty, fallback, tools, vision, id, label, 'aria-describedby': describedBy }: PickerProps) {
   const { t } = useTexts();
   const { models } = useModels();
   const [open, setOpen] = useState(false);
@@ -60,7 +62,7 @@ export function ModelPicker({ value, onChange, empty, fallback, tools, vision, i
   const text = value ? (current ? shortName(current) : value) : emptyText;
   return (
     <>
-      <Button id={id} type="button" variant="outline" className="flxca-model" aria-haspopup="dialog" aria-label={label + ': ' + text} title={value || undefined} onClick={() => setOpen(true)}>
+      <Button id={id} type="button" variant="outline" className="flxca-model" aria-haspopup="dialog" aria-describedby={describedBy} aria-label={label + ': ' + text} title={value || undefined} onClick={() => setOpen(true)}>
         <span>{text}</span>
         {current && <Badge variant={isFree(current) ? 'success-light' : 'secondary'}>{price(current, t)}</Badge>}
         <ChevronDown size={16} aria-hidden="true" />
@@ -155,8 +157,8 @@ function ModelDialog({ title, value, emptyText, provider: first, tools, vision, 
   };
 
   return (
-    <ChatDialog title={title} className="flxca-models" onClose={onClose}>
-      <div className="flxca-models__find">
+    <FormDialog title={title} size="md" className="flxca-models" onClose={onClose}>
+      <div className="flxpt-row flxca-models__find">
         {providers.length > 1 && (
           <SelectField value={provider} aria-label={t('Provider')} onValueChange={(v) => { setPicked(v); setFamily('all'); }}>
             {providers.map((p) => (
@@ -178,7 +180,7 @@ function ModelDialog({ title, value, emptyText, provider: first, tools, vision, 
         />
       </div>
       {tabs.length > 1 && (
-        <div className="flxca-chips" role="group">
+        <div className="flxpt-row flxca-models__tabs" role="group">
           {tabs.map((x) => (
             <Button key={x.id} type="button" size="xs" variant={x.id === tab ? 'default' : 'outline'} aria-pressed={x.id === tab} onClick={() => setFamily(x.id)}>
               {x.label}
@@ -186,13 +188,13 @@ function ModelDialog({ title, value, emptyText, provider: first, tools, vision, 
           ))}
         </div>
       )}
-      <div className="flxca-models__price">
+      <div className="flxpt-row flxca-models__price">
         <span>{t('Input price $')}</span>
         <Input inputMode="decimal" value={min} placeholder={t('min')} aria-label={t('Input price $') + ' ' + t('min')} onChange={(e) => setMin(e.target.value)} />
         <span>–</span>
         <Input inputMode="decimal" value={max} placeholder={t('max')} aria-label={t('Input price $') + ' ' + t('max')} onChange={(e) => setMax(e.target.value)} />
         {(low !== null || high !== null) && (
-          <Button type="button" variant="link" size="sm" onClick={() => { setMin(''); setMax(''); }}>
+          <Button type="button" variant="link" size={null} onClick={() => { setMin(''); setMax(''); }}>
             {t('Clear')}
           </Button>
         )}
@@ -201,19 +203,19 @@ function ModelDialog({ title, value, emptyText, provider: first, tools, vision, 
         {loading && <Loading />}
         {!loading &&
           options.map((o, i) => (
-            <button key={o.id || 'empty'} id={'flxca-model-' + i} type="button" role="option" aria-selected={o.id === value} className={i === active ? 'is-active' : undefined} onClick={() => onPick(o.id)}>
+            <Button key={o.id || 'empty'} id={'flxca-model-' + i} type="button" variant="ghost" size={null} role="option" aria-selected={o.id === value} className={'flxca-item' + (i === active ? ' is-active' : '')} onClick={() => onPick(o.id)}>
               <span>
                 <b>{o.title}</b>
                 {o.sub && <small>{o.sub}</small>}
               </span>
               {o.right && <Badge variant={o.free ? 'success-light' : 'secondary'}>{o.right}</Badge>}
               {o.id === value && <Check size={16} aria-hidden="true" />}
-            </button>
+            </Button>
           ))}
-        {rows.length > LIMIT && <p className="flxca-small">{t('{n} more models; narrow your search.', { n: num(rows.length - LIMIT) })}</p>}
-        {!loading && !options.length && <p className="flxca-small">{error ? t('Could not load the model list:') + ' ' + errorText(error, t) : t('No matching model.')}</p>}
+        {rows.length > LIMIT && <p className="flxpt-muted">{t('{n} more models; narrow your search.', { n: num(rows.length - LIMIT) })}</p>}
+        {!loading && !options.length && <p className="flxpt-muted">{error ? t('Could not load the model list:') + ' ' + errorText(error, t) : t('No matching model.')}</p>}
       </div>
-      <p className="flxca-small">{t('Price: 1M tokens input / output')}</p>
-    </ChatDialog>
+      <p className="flxpt-muted">{t('Price: 1M tokens input / output')}</p>
+    </FormDialog>
   );
 }
