@@ -232,14 +232,14 @@ function recordColumns(t: Tr, lang: string, open: (id: number) => void): DataTab
       minPreset: 'simple',
       className: 'flxpf-urlcell',
       render: (r) => (
-        <>
+        <div>
           <Button type="button" variant="link" size={null} className="flxpf-url" onClick={() => open(r.databaseId)}>
             <span>
               <code>{r.method}</code> {r.url}
             </span>
           </Button>{' '}
           <Badge variant="outline">{r.typeLabel || r.type}</Badge>
-        </>
+        </div>
       ),
     },
     { id: 'at', label: t('Time'), minPreset: 'simple', className: 'flxpf-nowrap', render: (r) => r.at.short },

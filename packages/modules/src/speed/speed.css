@@ -7,9 +7,9 @@
 .flxpf-app :is(.flxpf-desc,.flxpf-hint){color:var(--flux-text-muted);font-size:13px}
 .flxpf-app .flxpf-bad{color:var(--flux-danger)}
 .flxpf-app .flxpf-num{text-align:end;white-space:nowrap;font-variant-numeric:tabular-nums}
-.flxpf-nowrap{white-space:nowrap}
-.flxpf-app code{padding:0;background:none;font-family:ui-monospace,monospace;font-size:12.5px;overflow-wrap:anywhere}
-.flxpf-app .flxpf-code{padding:6px 10px;border-radius:8px;background:var(--flux-surface2)}
+.flxpf-app .flxpf-nowrap{white-space:nowrap}
+.flxpf-app.flx-reui code{padding:0;background:none;font-family:ui-monospace,monospace;font-size:12.5px;overflow-wrap:anywhere}
+.flxpf-app.flx-reui .flxpf-code{padding:6px 10px;border-radius:8px;background:var(--flux-surface2)}
 .flxpf-app .flxpf-mono{font-family:ui-monospace,monospace;font-size:13px}
 .flxpf-app .flxpf-small{width:100px}
 .flxpf-app .flxpf-slug{width:220px}
@@ -51,6 +51,9 @@
 /* On a phone a row is a card: every value next to its name. */
 @media (max-width:782px){
   .flxpf-app .flxpf-urlcell{min-width:0}
+  .flxpf-app .flxpf-urlcell>div{min-width:0}
+  .flxpf-app .cn-button.flxpf-url{text-align:end}
+  .flxpf-facts>div{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   .flxpf-app .flxpf-list>thead{display:none}
   .flxpf-app .flxpf-list :is(tbody,tr){display:block}
   .flxpf-app .flxpf-list tr{padding-block:8px}

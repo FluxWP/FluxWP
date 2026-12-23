@@ -1,3 +1,7 @@
 /* Layout of parts.tsx: blocks under each other, buttons next to each other. */
 .flx-stack{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
 .flx-acts{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+/* A narrow card: a row of buttons goes under the title, it does not squeeze it. */
+@container card-header (max-width:480px){
+  .flx-reui .flx-acts[data-slot=card-action]:has(>:nth-child(3)){grid-row:auto;grid-column:1/-1;justify-self:start}
+}

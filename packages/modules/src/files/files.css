@@ -27,7 +27,7 @@
 .flxfm-app :where(p,ul,ol,dl,dd,h3){margin:0}
 .flxfm-app :is(.flxfm-muted,small){color:var(--flux-text-muted);font-size:13px}
 .flxfm-app .flxfm-err{color:var(--flux-danger)}
-.flxfm-app code{padding:0;background:none;color:inherit;font-family:var(--flxfm-mono);font-size:12.5px;overflow-wrap:anywhere}
+.flxfm-app.flx-reui code{padding:0;background:none;color:inherit;font-family:var(--flxfm-mono);font-size:12.5px;overflow-wrap:anywhere}
 .flxfm-app [hidden]{display:none!important}
 .flxfm-lines{white-space:pre-line}
 .flxfm-cut{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -117,7 +117,7 @@
 /* Menu */
 .flxfm-anchor{position:fixed;width:0;height:0}
 .flxfm-app .flxfm-menu{min-width:240px}
-.flxfm-menu kbd{padding:0;background:none;color:var(--flux-text-muted);font:12px var(--flxfm-mono)}
+.flxfm-app.flx-reui .flxfm-menu kbd{padding:0;background:none;color:var(--flux-text-muted);font:12px var(--flxfm-mono)}
 .flxfm-grow{flex:1}
 .flxfm-app .flxfm-menu .flxfm-nested{padding-inline-start:36px}
 
@@ -154,9 +154,9 @@
 .flxfm-form h3{padding-top:14px;border-top:1px solid var(--flux-border);font-size:14px;font-weight:600}
 .flxfm-form h3:first-child{padding-top:0;border-top:0}
 .flxfm-num{display:flex;align-items:center;justify-content:space-between;gap:16px}
-.flxfm-app .flxfm-num .cn-label{display:grid;gap:2px;font-weight:400}
+.flxfm-app .flxfm-num .cn-label{display:grid;gap:2px;font-weight:400;line-height:1.45}
 .flxfm-app .flxfm-num .cn-input{flex:none;width:90px}
-.flxfm-app .flxfm-octal{width:90px;font-family:var(--flxfm-mono);letter-spacing:.1em}
+.flxfm-app .flxfm-octal{font-family:var(--flxfm-mono);letter-spacing:.1em}
 .flxfm-app .flxfm-perm :is(th,td):not(:first-child){text-align:center}
 .flxfm-perm .chk{justify-content:center}
 .flxfm-dl{display:grid;gap:10px}
@@ -216,6 +216,7 @@
 .flxfm-emain{display:flex;flex:1;flex-direction:column;min-width:0;min-height:0}
 .flxfm-cm{display:flex;flex:1;flex-direction:column;min-height:0}
 .flxfm-cm .CodeMirror{flex:1;height:auto;min-height:0;background:var(--flxfm-code-bg);color:var(--flxfm-code-text);font:13.5px/1.6 var(--flxfm-mono)}
+.flxfm-app .flxfm-cm .CodeMirror-code:focus-visible{outline:0}
 .flxfm-cm .CodeMirror-gutters{border-right:0;background:var(--flxfm-code-bg)}
 .flxfm-cm .CodeMirror-linenumber{padding:0 12px 0 8px;color:var(--flxfm-code-line)}
 .flxfm-cm .CodeMirror-lines{padding:12px 0}
@@ -291,6 +292,7 @@
   .flxfm-app .flxfm-trash td[data-label]::before{content:attr(data-label) ": "}
   .flxfm-app .flxfm-trash td>.flxfm-tags{display:inline-flex}
   .flxfm-trash .flx-acts{flex-wrap:wrap;justify-content:flex-start;padding-inline-start:44px}
+  .flxfm-menu kbd{display:none}
   .flxfm-tree{position:absolute;inset-block:0;inset-inline-start:0;z-index:12;width:82%;max-width:320px;box-shadow:0 0 40px color-mix(in srgb,var(--flux-text) 30%,transparent)}
   .flxfm-editor .flxfm-tabs{order:3;flex-basis:100%}
   .flxfm-cm .CodeMirror{font-size:13px}
