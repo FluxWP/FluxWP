@@ -7,6 +7,7 @@
 .flxad-colors>div{display:grid;gap:10px;align-content:start}
 .flxad-colors .cn-field{grid-template-columns:6.5rem minmax(0,1fr);align-items:center}
 .flxad-font{display:grid;grid-template-columns:minmax(0,11rem) minmax(0,1fr);gap:8px;max-width:32rem}
+.flxad-app .flxad-font>.cn-select-trigger{width:100%}
 /* A sample of each corner. */
 .flxad-rp{width:20px;height:20px;border:solid currentColor;border-width:2px 0 0 2px}
 .flxad-rp.is-small{border-start-start-radius:4px}

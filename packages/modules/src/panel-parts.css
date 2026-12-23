@@ -18,8 +18,10 @@
 .flx-reui .flxpp-code{padding:2px 6px;border-radius:var(--flux-radius-sm);background:var(--flux-surface2);color:var(--flux-text);font-family:var(--flux-font-mono,monospace);font-size:12.5px;overflow-wrap:anywhere}
 .flx-reui pre.flxpp-code{padding:10px 12px;white-space:pre-wrap}
 .flx-reui .flxpp-mono{font-family:var(--flux-font-mono,monospace)}
-.flxpp-app .cn-field-body>.flxpp-short,.flxpp-app .flxpp-short{width:7.5rem;max-width:100%}
-.flxpp-app .cn-field-body>.flxpp-medium,.flxpp-app .flxpp-medium{width:26rem;max-width:100%}
+.flxpp-app .flxpp-short{width:7.5rem;max-width:100%}
+.flxpp-app .flxpp-medium{width:26rem;max-width:100%}
+.flxpp-app .cn-field-body>:is(.flxpp-short,.flxpp-medium){width:100%;max-width:7.5rem}
+.flxpp-app .cn-field-body>.flxpp-medium{max-width:26rem}
 .flxpp-list{display:grid;padding:0;list-style:none}
 .flxpp-list>li{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;min-width:0;margin:0;padding:12px 0;border-top:1px solid var(--flux-border)}
 .flxpp-list>li:first-child{padding-top:0;border-top:0}
@@ -29,3 +31,6 @@
 .flx-reui .cn-dialog-content.flxpp-dialog.is-wide{max-width:min(780px,calc(100% - 32px))}
 .flxpp-dialog>*{min-width:0}
 .flxpp-dialog :where(p,ul,pre){margin:0}
+/* Short radio choices stand side by side. */
+.flxpp-app .cn-field-body:has(>.chk>input[type=radio]):not(:has(.chk small)){display:flex;flex-wrap:wrap;gap:8px 20px}
+.flxpp-app .cn-field-body:has(>.chk>input[type=radio])>:not(.chk){flex:1 1 100%}

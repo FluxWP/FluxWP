@@ -2,6 +2,7 @@
 /* Users: list */
 .flxr-list .flx-data{margin-block-start:0}
 .flxr-list tbody>tr{cursor:pointer}
+.flxr-list td a:not(:hover){text-decoration:none}
 .flxr-list .flxr-chips{gap:4px}
 .flx-reui .cn-button.flxr-who{justify-content:flex-start;gap:10px;min-width:0;text-align:start;white-space:normal}
 .flxr-who>.avatar{flex:none}
@@ -51,7 +52,8 @@
 .flxr-matrix__role>.chk{display:inline-flex}
 .flxr-matrix__group :is(th,td){background-color:var(--flux-surface2)}
 .flxr-matrix__scroll tbody>tr:not(.flxr-matrix__group)>th{background-color:var(--flux-surface);color:inherit;font-weight:400}
-.flxr-matrix__scroll code{display:block;overflow-wrap:anywhere}
+.flxr-matrix__scroll :is(th,td):first-child{padding-inline-start:12px}
+.flxr-matrix__scroll .flxpp-mono{display:block;overflow-wrap:anywhere}
 .flxr-matrix__group .cn-button[aria-expanded=false]>svg{transform:rotate(-90deg)}
 [dir=rtl] .flxr-matrix__group .cn-button[aria-expanded=false]>svg{transform:rotate(90deg)}
 @media (min-width:783px){.flxr-matrix__scroll th:first-child{position:sticky;inset-inline-start:0;z-index:1}.flxr-matrix__scroll thead th:first-child{z-index:3}}

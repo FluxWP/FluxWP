@@ -127,7 +127,7 @@ const CapRow = memo(function CapRow({ t, cap, plugin, cols, on, onToggle }: { t:
           )}
           {cap.broad && <Badge variant="destructive-light">{t('broad access')}</Badge>}
         </span>
-        <code className="flxpp-note">{cap.key}</code>
+        <span className="flxpp-note flxpp-mono">{cap.key}</span>
       </TableHead>
       {cols.map((r, i) => (
         <TableCell key={r.key} className="flxr-matrix__role">

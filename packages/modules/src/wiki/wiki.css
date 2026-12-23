@@ -15,12 +15,12 @@
 .flxw-tools-row{gap:2px}
 .flxw-app .flxw-md{min-height:360px;resize:vertical;font-family:var(--flux-font-mono,monospace);line-height:1.6}
 .flxw-preview{min-width:0;min-height:360px;max-height:640px;padding:14px 18px;overflow:auto;border:1px solid var(--flux-border);border-radius:var(--flux-radius);overflow-wrap:break-word}
-.flxw-preview :where(h2,h3,h4){margin:1.2em 0 .5em;line-height:1.3}
-.flxw-preview :where(p,ul,ol,pre,blockquote){margin:0 0 1em}
-.flxw-preview :where(ul,ol){padding-inline-start:1.6em}
-.flxw-preview ul{list-style:disc}
-.flxw-preview ol{list-style:decimal}
-.flxw-preview>:first-child{margin-top:0}
+.flxw-app .flxw-preview :where(h2,h3,h4){margin:1.2em 0 .5em;line-height:1.3}
+.flxw-app .flxw-preview :where(p,ul,ol,pre,blockquote){margin:0 0 1em}
+.flxw-app .flxw-preview :where(ul,ol){padding-inline-start:1.6em}
+.flxw-app .flxw-preview ul{list-style:disc}
+.flxw-app .flxw-preview ol{list-style:decimal}
+.flxw-app .flxw-preview>:first-child{margin-top:0}
 .flxw-preview pre{padding:10px 12px;overflow:auto;border-radius:var(--flux-radius-sm);background:var(--flux-surface2);color:var(--flux-text)}
 .flxw-preview code{font-family:var(--flux-font-mono,monospace);font-size:.9em}
 .flxw-preview img{max-width:100%;height:auto}
