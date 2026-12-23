@@ -5,7 +5,7 @@ import { useFlxMutation, useFlxQuery } from '@fluxwp/graphql/react';
 import { FlxMailLayoutDelete, FlxMailLayouts, FlxMailLayoutSave } from '@fluxwp/graphql/operations';
 import type { FlxMailLayoutFragment, FlxMailLayoutInput } from '@fluxwp/graphql/types';
 import { confirmDialog } from '@fluxwp/ui';
-import { Button, Input, SelectField, SelectOption } from '@fluxwp/ui/reui';
+import { Button, ColorField, Input, SelectField, SelectOption } from '@fluxwp/ui/reui';
 import { errorText, payloadError } from '../mail/common';
 import { RichText } from '../mail/RichText';
 import { useMediaUpload } from '../mail/upload';
@@ -167,7 +167,7 @@ function LayoutForm({ layout, back }: { layout: Layout; back: React.ReactNode })
           {text('partnerUrl', t('Company website'), 'url')}
           <label className="flxm-lfield">
             <span>{t('Accent color')}</span>
-            <input type="color" value={f.accent} onChange={(e) => set({ accent: e.target.value })} />
+            <ColorField swatchOnly value={f.accent} onValueChange={(accent) => set({ accent })} />
           </label>
           {text('heading', t('Heading (large heading in corporate)'))}
           {text('subject', t('Preset subject'))}

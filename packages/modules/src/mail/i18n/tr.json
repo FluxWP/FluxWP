@@ -584,5 +584,7 @@
   "%s opted out": "%s IPTAL",
   "Recent sends": "Son gönderimler",
   "Name": "Ad",
-  "Estimated finish: %1$s (%2$s)": "Tahmini bitiş: %1$s (%2$s)"
+  "Estimated finish: %1$s (%2$s)": "Tahmini bitiş: %1$s (%2$s)",
+  "Unsaved changes": "Kaydedilmemiş değişiklikler",
+  "Saving…": "Kaydediliyor…"
 }

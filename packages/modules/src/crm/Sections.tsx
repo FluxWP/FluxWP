@@ -1,8 +1,8 @@
 // Blocks other packages add to the person card (FlxContact.sections).
 import { Button, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@fluxwp/ui/reui';
-import type { ReactNode } from 'react';
 import type { FlxCrmPersonSectionFragment, FlxPersonBlockKind, FlxPersonPlacement } from '@fluxwp/graphql/types';
-import { Card } from './ui';
+import { Note, Section as Panel } from '../parts';
+import { ItemList } from './ui';
 
 type Section = FlxCrmPersonSectionFragment;
 type Block = Section['blocks'][number];
@@ -18,9 +18,9 @@ export function PersonSections({ sections, placement }: { sections: ReadonlyArra
             b.items
               .filter((it) => it.url)
               .map((it, i) => (
-                <Button asChild variant={it.primary ? 'default' : 'outline'} key={s.id + bi + i}><a href={it.url}>
-                  {it.label || it.value}
-                </a></Button>
+                <Button asChild variant={it.primary ? 'default' : 'outline'} key={s.id + bi + i}>
+                  <a href={it.url}>{it.label || it.value}</a>
+                </Button>
               )),
           ),
         )}
@@ -28,39 +28,35 @@ export function PersonSections({ sections, placement }: { sections: ReadonlyArra
     );
   }
   return (
-    <div className="flxcrm-sections">
+    <>
       {list.map((s) =>
-        // A package that sends its own card markup (one HTML block, no title) is shown as is, like the classic page.
+        // A package that sends its own card markup (one HTML block, no title) is shown as is.
         !s.title && s.blocks.length > 0 && s.blocks.every((b) => b.kind === 'HTML') ? (
-          <div key={s.id} className="flxcrm-html">
+          s.blocks.map((b, i) => <BlockView key={s.id + i} block={b} />)
+        ) : (
+          <Panel key={s.id} title={s.title || undefined}>
             {s.blocks.map((b, i) => (
               <BlockView key={i} block={b} />
             ))}
-          </div>
-        ) : (
-        <Card key={s.id} title={s.title || undefined}>
-          {s.blocks.map((b, i) => (
-            <BlockView key={i} block={b} />
-          ))}
-        </Card>
+          </Panel>
         ),
       )}
-    </div>
+    </>
   );
 }
 
 function BlockView({ block }: { block: Block }) {
   const kind = block.kind as FlxPersonBlockKind;
   if (kind === 'HTML') return <div className="flxcrm-html" dangerouslySetInnerHTML={{ __html: block.text }} />;
-  if (kind === 'NOTE') return <p className="flxcrm-evinfo__note">{block.text}</p>;
+  if (kind === 'NOTE') return <Note kind="warn">{block.text}</Note>;
   if (kind === 'STATS') {
     return (
-      <div className="flxcrm-secstats">
+      <div className="flxcrm-nums">
         {block.items.map((it, i) => (
           <div key={i}>
-            <b>{it.value}</b>
-            <span>{it.label}</span>
-            {it.meta ? <small className="flxcrm-muted">{it.meta}</small> : null}
+            <strong>{it.value}</strong>
+            <small>{it.label}</small>
+            {it.meta ? <small>{it.meta}</small> : null}
           </div>
         ))}
       </div>
@@ -68,7 +64,7 @@ function BlockView({ block }: { block: Block }) {
   }
   if (kind === 'TABLE') {
     return (
-      <Table className="widefat striped flxcrm-table">
+      <Table>
         {block.columns.length > 0 && (
           <TableHeader>
             <TableRow>
@@ -90,31 +86,21 @@ function BlockView({ block }: { block: Block }) {
       </Table>
     );
   }
-  const items: ReactNode = (
-    <ul className={kind === 'LINKS' ? 'flxcrm-evlinks' : 'flxcrm-seclist'}>
-      {block.items.map((it, i) => (
-        <li key={i}>
-          {it.url ? <a href={it.url}>{it.label || it.value}</a> : <span>{it.label}</span>}
-          {kind !== 'LINKS' && it.value ? <b>{it.value}</b> : null}
-          {it.meta ? <small className="flxcrm-muted">{it.meta}</small> : null}
-        </li>
-      ))}
-    </ul>
-  );
   if (kind === 'ACTIONS') {
     return (
-      <p className="flxcrm-actions">
+      <div className="flxpt-row">
         {block.items.map((it, i) =>
           it.url ? (
-            <Button asChild variant={it.primary ? 'default' : 'outline'} key={i}><a href={it.url}>
-              {it.label || it.value}
-            </a></Button>
+            <Button asChild variant={it.primary ? 'default' : 'outline'} key={i}>
+              <a href={it.url}>{it.label || it.value}</a>
+            </Button>
           ) : (
             <span key={i}>{it.label}</span>
           ),
         )}
-      </p>
+      </div>
     );
   }
-  return items;
+  const links = kind === 'LINKS';
+  return <ItemList items={block.items.map((it, i) => ({ key: i, href: it.url, title: it.label || (links ? it.value : ''), sub: it.meta, side: !links && it.value ? <strong>{it.value}</strong> : undefined }))} />;
 }

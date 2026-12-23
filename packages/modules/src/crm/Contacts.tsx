@@ -1,12 +1,14 @@
 // CRM › Contacts: role chips, filters, sorting, bulk actions, CSV, pages.
-import { Alert, Badge, Button, Input, Label, SelectField, SelectOption } from '@fluxwp/ui/reui';
 import { useEffect, useMemo, useState } from 'react';
+import { Download, Plus, Users } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
 import { FlxCrmContactBulk, FlxCrmContacts, FlxCrmOverview } from '@fluxwp/graphql/operations';
 import type { FlxConsentChannel, FlxContactBulkAction, FlxContactFilterInput, FlxContactOrder, FlxContactOrderBy, FlxCrmContactsQuery } from '@fluxwp/graphql/types';
-import { tableText, DataTable, ListFilters, Loading, listPerPage, type DataTableColumn } from '@fluxwp/ui';
-import { Modal, Avatar, ChurnMeter, Empty, Head, Ic, RolePills, SegmentBadge, countsLabel, errText, href, useCrm, type Crm, type Route } from './ui';
+import { Avatar, Check, DataTable, ListFilters, Loading, listPerPage, tableText, type DataTableColumn } from '@fluxwp/ui';
+import { Button, Input, Label, Segmented, SelectField, SelectOption } from '@fluxwp/ui/reui';
+import { ConfirmDialog, EmptyBox } from '../parts';
+import { ChurnMeter, ColorBadge, Failed, Head, RoleBadges, SegmentBadge, countsLabel, errText, href, useCrm, type Crm, type Route } from './ui';
 import { csvDownload } from './csv';
 
 type Row = FlxCrmContactsQuery['flxContacts']['nodes'][number];
@@ -20,7 +22,7 @@ function contactColumns(crm: Crm): DataTableColumn<Row, FlxContactOrderBy>[] {
   const labels = tableText(crm.lang);
   return [
     {
-      id: 'contact', group: labels.details, label: t('Contact'), locked: true, minPreset: 'simple', sortKey: 'NAME', className: 'flxcrm-col-contact',
+      id: 'contact', group: labels.details, label: t('Contact'), locked: true, minPreset: 'simple', sortKey: 'NAME', className: 'flxpt-block',
       render: (c, visible) => {
         // Keep the compact contact card without repeating fields shown in dedicated columns.
         const details = [
@@ -29,32 +31,34 @@ function contactColumns(crm: Crm): DataTableColumn<Row, FlxContactOrderBy>[] {
           !visible.has('city') && c.city,
         ].filter(Boolean).join(' · ');
         return (
-          <a className="flxcrm-who" href={href('contact/' + c.databaseId)}>
-            <Avatar name={c.name} />
-            <span>
-              <strong>{c.name}</strong>
+          <div className="flxpt-person">
+            <Avatar name={c.name} size={34} />
+            <div className="flxpt-cell">
+              <a href={href('contact/' + c.databaseId)}>
+                <strong>{c.name}</strong>
+              </a>
               {details && <small>{details}</small>}
               {!!c.tags?.length && (
-                <span className="flxcrm-tags">
+                <span className="flxcrm-badges">
                   {c.tags.slice(0, 3).map((x) => (
-                    <Badge variant="outline" radius="full" key={x.databaseId} className="flxcrm-tag" style={{ ['--tc' as string]: x.color ?? '#64748b' }}>
+                    <ColorBadge tag key={x.databaseId} color={x.color}>
                       {x.name}
-                    </Badge>
+                    </ColorBadge>
                   ))}
                 </span>
               )}
-            </span>
-          </a>
+            </div>
+          </div>
         );
       },
     },
-    { id: 'email', label: t('E-mail'), minPreset: 'detailed', className: 'flxcrm-col-email', render: (c) => c.email || '—' },
-    { id: 'phone', label: t('Phone'), minPreset: 'detailed', className: 'flxcrm-col-phone', render: (c) => c.phone?.display || '—' },
-    { id: 'company', label: t('Organisation'), minPreset: 'detailed', className: 'flxcrm-col-company', render: (c) => c.company || '—' },
+    { id: 'email', label: t('E-mail'), minPreset: 'detailed', render: (c) => c.email || '—' },
+    { id: 'phone', label: t('Phone'), minPreset: 'detailed', className: 'flxpt-nowrap', render: (c) => (c.phone ? <span className="flxpt-amount">{c.phone.display}</span> : '—') },
+    { id: 'company', label: t('Organisation'), minPreset: 'detailed', render: (c) => c.company || '—' },
     { id: 'city', label: t('City'), minPreset: 'detailed', render: (c) => c.city || '—' },
     {
       id: 'roles', label: t('Roles'),
-      render: (c) => c.roles?.length ? <span className="flxcrm-pills"><RolePills keys={c.roles} /></span> : '—',
+      render: (c) => c.roles?.length ? <RoleBadges keys={c.roles} /> : '—',
     },
     {
       id: 'segment', label: t('Segment'),
@@ -63,18 +67,23 @@ function contactColumns(crm: Crm): DataTableColumn<Row, FlxContactOrderBy>[] {
         : '—',
     },
     {
-      id: 'value', label: t('Value'), minPreset: 'simple', sortKey: 'LTV', className: 'num',
+      id: 'value', label: t('Value'), minPreset: 'simple', sortKey: 'LTV', className: 'flxpt-num',
       render: (c, visible) => {
-        if (!c.ltv || c.ltv.amount <= 0) return <span className="flxcrm-muted">—</span>;
+        if (!c.ltv || c.ltv.amount <= 0) return <span className="flxpt-muted">—</span>;
         const counts = countsLabel(crm, visible.has('donations') ? 0 : c.donations ?? 0, visible.has('orders') ? 0 : c.orders ?? 0);
-        return <span><strong>{c.ltv.formatted}</strong>{counts && <small>{counts}</small>}</span>;
+        return (
+          <div className="flxpt-cell">
+            <span className="flxpt-amount">{c.ltv.formatted}</span>
+            {counts && <small>{counts}</small>}
+          </div>
+        );
       },
     },
-    { id: 'donations', label: t('Donations'), minPreset: 'detailed', className: 'num', render: (c) => num(c.donations ?? 0) },
-    { id: 'orders', label: t('Orders'), minPreset: 'detailed', className: 'num', render: (c) => num(c.orders ?? 0) },
+    { id: 'donations', label: t('Donations'), minPreset: 'detailed', className: 'flxpt-num', render: (c) => num(c.donations ?? 0) },
+    { id: 'orders', label: t('Orders'), minPreset: 'detailed', className: 'flxpt-num', render: (c) => num(c.orders ?? 0) },
     {
       id: 'churn', label: t('Churn risk'), sortKey: 'CHURN',
-      render: (c) => <span className="flxcrm-contact-risk"><ChurnMeter churn={c.churn ?? 0} paid={(c.ltv?.amount ?? 0) > 0} risk={!!c.atRisk} /></span>,
+      render: (c) => <ChurnMeter churn={c.churn ?? 0} paid={(c.ltv?.amount ?? 0) > 0} risk={!!c.atRisk} />,
     },
     {
       id: 'activity', group: labels.extra, label: t('Last activity'), minPreset: 'simple', sortKey: 'LAST_ACTIVITY',
@@ -222,19 +231,34 @@ export function Contacts({ route, go }: { route: Route; go: (to: string) => void
       active={panelActive}
       onClear={panelActive ? () => setParam({ segment: '', sid: '', tag: '', consent: '', risk: '', status: '' }) : undefined}
       chips={showFilters && (
-        <div className="flxcrm-chips" role="group" aria-label={t('Role')}>
-          <Button variant="ghost" size="sm" aria-pressed={get('role') === ''} type="button" className={'flxcrm-chip' + (get('role') === '' ? ' is-on' : '')} onClick={() => setParam({ role: '' })}>
-            {t('All')} <span>{ov.data ? num(ov.data.flxCrmOverview.total) : ''}</span>
-          </Button>
-          {shell.flxCrmMeta.roles
-            .filter((r) => !r.hidden && ((roleCounts.get(r.key) ?? 0) > 0 || r.key === get('role')))
-            .map((r) => (
-              <Button variant="ghost" size="sm" aria-pressed={get('role') === r.key} key={r.key} type="button" className={'flxcrm-chip' + (get('role') === r.key ? ' is-on' : '')} style={{ ['--rc' as string]: r.color }} onClick={() => setParam({ role: r.key })}>
-                <i />
-                {r.label} <span>{num(roleCounts.get(r.key) ?? 0)}</span>
-              </Button>
-            ))}
-        </div>
+        <Segmented
+          size="sm"
+          className="flxcrm-chips"
+          aria-label={t('Role')}
+          value={get('role')}
+          onValueChange={(role) => setParam({ role })}
+          options={[
+            {
+              value: '',
+              label: (
+                <>
+                  {t('All')} {ov.data && <small>{num(ov.data.flxCrmOverview.total)}</small>}
+                </>
+              ),
+            },
+            ...shell.flxCrmMeta.roles
+              .filter((r) => !r.hidden && ((roleCounts.get(r.key) ?? 0) > 0 || r.key === get('role')))
+              .map((r) => ({
+                value: r.key,
+                icon: <i className="flxcrm-dot" style={{ background: r.color }} />,
+                label: (
+                  <>
+                    {r.label} <small>{num(roleCounts.get(r.key) ?? 0)}</small>
+                  </>
+                ),
+              })),
+          ]}
+        />
       )}
       search={showSearch && {
         label: t('Search contacts'),
@@ -246,14 +270,12 @@ export function Contacts({ route, go }: { route: Route; go: (to: string) => void
       }}
       options={showFilters && (
         <>
-          <Label>
-            <input type="checkbox" checked={get('risk') !== ''} onChange={(e) => setParam({ risk: e.currentTarget.checked ? '1' : '' })} />
+          <Check checked={get('risk') !== ''} onChange={(on) => setParam({ risk: on ? '1' : '' })}>
             {t('Only high churn risk')}
-          </Label>
-          <Label>
-            <input type="checkbox" checked={archived} onChange={(e) => setParam({ status: e.currentTarget.checked ? 'archived' : '' })} />
+          </Check>
+          <Check checked={archived} onChange={(on) => setParam({ status: on ? 'archived' : '' })}>
             {t('Archive')}
-          </Label>
+          </Check>
         </>
       )}
     >
@@ -302,10 +324,8 @@ export function Contacts({ route, go }: { route: Route; go: (to: string) => void
   );
 
   const bulkActions = (
-    <div className="flxcrm-bulk">
-      <span className="flxcrm-bulk__count" style={{ fontWeight: 600, color: 'var(--c-ac)' }}>
-        {t('%s selected', num(selected.size))}
-      </span>
+    <div className="flxpt-row flxcrm-bulk">
+      <strong>{t('%s selected', num(selected.size))}</strong>
       <SelectField value={bulk.action} onValueChange={(action) => setBulk({ action: action as FlxContactBulkAction, value: '' })} aria-label={t('Bulk action')}>
         <SelectOption value="TAG">{t('Add tag')}</SelectOption>
         <SelectOption value="ROLE">{t('Add role')}</SelectOption>
@@ -346,17 +366,18 @@ export function Contacts({ route, go }: { route: Route; go: (to: string) => void
   const status = q.isLoading ? (
     <Loading />
   ) : q.isError ? (
-    <Alert variant="destructive" className="flxcrm-notice is-bad">{q.error.message}</Alert>
+    <Failed error={q.error} />
   ) : rows.length === 0 ? (
-    <Empty title={filtered ? t('No contacts match the filter.') : t('No contacts yet.')} hint={!filtered && can ? t('Contacts appear on their own as donations, orders, forms and WhatsApp chats come in. For older records: Settings › Sync everything.') : undefined}>
+    <>
+      <EmptyBox icon={Users} title={filtered ? t('No contacts match the filter.') : t('No contacts yet.')} {...(!filtered && can ? { body: t('Contacts appear on their own as donations, orders, forms and WhatsApp chats come in. For older records: Settings › Sync everything.') } : {})} />
       {!filtered && can && (
-        <p>
-          <Button asChild variant="outline"><a href={href('settings')}>
-            {t('Settings')}
-          </a></Button>
-        </p>
+        <div className="flxcrm-center">
+          <Button asChild variant="outline">
+            <a href={href('settings')}>{t('Settings')}</a>
+          </Button>
+        </div>
       )}
-    </Empty>
+    </>
   ) : null;
 
   return (
@@ -369,14 +390,21 @@ export function Contacts({ route, go }: { route: Route; go: (to: string) => void
           can && (
             <>
               <Button variant="outline" type="button" disabled={exporting} onClick={() => void exportCsv()}>
-                <Ic n="download" /> {t('CSV')}
+                <Download aria-hidden="true" />
+                {t('CSV')}
               </Button>
-              <Button asChild variant="outline"><a href={href('duplicates')}>
-                <Ic n="users" /> {t('Possible duplicates')}
-              </a></Button>
-              <Button asChild><a href={href('contacts/new')}>
-                <Ic n="plus" /> {t('Add contact')}
-              </a></Button>
+              <Button asChild variant="outline">
+                <a href={href('duplicates')}>
+                  <Users aria-hidden="true" />
+                  {t('Possible duplicates')}
+                </a>
+              </Button>
+              <Button asChild>
+                <a href={href('contacts/new')}>
+                  <Plus aria-hidden="true" />
+                  {t('Add contact')}
+                </a>
+              </Button>
             </>
           )
         }
@@ -394,7 +422,6 @@ export function Contacts({ route, go }: { route: Route; go: (to: string) => void
           selected,
           onChange: setSelected,
           label: (c) => c.name,
-          className: 'flxcrm-col-check',
           actions: bulkActions,
         } : undefined}
         pagination={{
@@ -410,21 +437,17 @@ export function Contacts({ route, go }: { route: Route; go: (to: string) => void
         filtersActive={filtersActive}
         status={status}
         busy={q.isFetching}
-        cardClassName="flxcrm-card flxcrm-card--flush"
-        tableClassName="flxcrm-table flxcrm-table--contacts"
       />
       {can && confirmDelete && selected.size > 0 && (
-        <Modal title={t('Delete contact')} onClose={() => setConfirmDelete(false)}>
-          <p>{t('%s contacts will be deleted. Donations and orders stay in their own plugins; only the CRM cards are deleted.', num(selected.size))}</p>
-          <div className="flxcrm-modal-actions">
-            <Button variant="outline" type="button" onClick={() => setConfirmDelete(false)}>
-              {t('Cancel')}
-            </Button>
-            <Button variant="destructive" type="button" disabled={bulkMut.isPending} onClick={() => void runBulk()}>
-              {t('Delete')}
-            </Button>
-          </div>
-        </Modal>
+        <ConfirmDialog
+          title={t('Delete contact')}
+          text={t('%s contacts will be deleted. Donations and orders stay in their own plugins; only the CRM cards are deleted.', num(selected.size))}
+          cancel={t('Cancel')}
+          action={t('Delete')}
+          busy={bulkMut.isPending}
+          onConfirm={() => void runBulk()}
+          onClose={() => setConfirmDelete(false)}
+        />
       )}
     </>
   );

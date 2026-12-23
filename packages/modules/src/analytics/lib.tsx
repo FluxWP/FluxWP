@@ -1,7 +1,8 @@
 // Flux Analytics screens: shared pieces (formatting, filters in the address bar, cards, tables, charts, dialogs).
 // Every screen reads and writes through the Flux Analytics GraphQL operations (plugins/flx-analytics/graphql/operations).
-import { Alert, Badge, Button, Card, CardContent, CardHeader, Dialog, DialogContent, DialogHeader, DialogTitle, Input, SelectField, SelectOption, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@fluxwp/ui/reui';
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ComponentType, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useId, useMemo, useState, type ComponentType, type CSSProperties, type ReactNode } from 'react';
+import { Check, Copy, type LucideIcon } from 'lucide-react';
+import { Badge, Button, Input, SelectField, SelectOption, Skeleton, Stat, StatGroup, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@fluxwp/ui/reui';
 import { useTranslation } from 'react-i18next';
 import { createGraphQLClient } from '@fluxwp/graphql';
 import { FlxGraphQLProvider, useFlxQuery } from '@fluxwp/graphql/react';
@@ -10,6 +11,7 @@ import type { FlxAnalyticsConfigQuery, FlxAnalyticsFilterInput, FlxAnalyticsRang
 import { DatePicker, Loading, Screen } from '@fluxwp/ui';
 import { Chart } from '../deferred';
 import { useHost } from '../host';
+import { ConfirmDialog as AskDialog, EmptyBox, FormDialog, Note } from '../parts';
 import { translator, type Translate } from './i18n';
 import './analytics.css';
 
@@ -21,6 +23,8 @@ export interface Fmt {
   t: Translate;
   n: (x: number | null | undefined) => string;
   pf: (x: number | null | undefined) => string;
+  /** A share or a change given in percent: 33.3 → "33.3%", "%33,3", "33,3 %". */
+  pct: (x: number | null | undefined, sign?: boolean) => string;
   money: (x: number | null | undefined) => string;
   compact: (x: number) => string;
   day: (s: string, opt?: Intl.DateTimeFormatOptions) => string;
@@ -35,12 +39,15 @@ export function useFmt(): Fmt {
     const { t } = translator(i18n.language);
     const nf = new Intl.NumberFormat(locale);
     const pf = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
+    const pct = new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 1 });
+    const change = new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 1, signDisplay: 'exceptZero' });
     const mf = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 });
     return {
       t,
       locale,
       n: (x) => nf.format(x || 0),
       pf: (x) => pf.format(x || 0),
+      pct: (x, sign) => (sign ? change : pct).format((x || 0) / 100),
       money: (x) => mf.format(x || 0),
       compact: (x) => new Intl.NumberFormat(locale, { notation: 'compact' }).format(x),
       day: (s, opt) => {
@@ -79,7 +86,13 @@ export function withAnalytics(Screen: ComponentType): ComponentType {
     const { t } = useFmt();
     const q = useFlxQuery(FlxAnalyticsConfig, {}, { staleTime: 5 * 60_000 });
     if (q.isLoading) return <Loading />;
-    if (q.isError || !q.data) return <div className="flxan flxan-react flx-reui"><Alert variant="destructive" className="flxan-banner">{q.error?.message || t('Could not load. Try again in a moment.')}</Alert></div>;
+    if (q.isError || !q.data) {
+      return (
+        <div className="flxpt-app flx-reui">
+          <Note kind="bad">{q.error?.message || t('Could not load. Try again in a moment.')}</Note>
+        </div>
+      );
+    }
     return (
       <ConfigCtx.Provider value={q.data.flxAnalyticsConfig}>
         <Screen />
@@ -175,7 +188,7 @@ export function filterInput(f: Filters): FlxAnalyticsFilterInput {
 export const presetKey = (e: FlxAnalyticsRangePreset): string => Object.entries(KEY_TO_ENUM).find(([, v]) => v === e)?.[0] ?? '30d';
 
 /** Date range, visitor type and referral filters (the same bar on every report screen). */
-export function FilterBar({ f, set, refs, extra }: { f: Filters; set: (p: Partial<Filters>) => void; refs?: { code: string; label: string }[]; extra?: ReactNode }) {
+export function FilterBar({ f, set, refs, children }: { f: Filters; set: (p: Partial<Filters>) => void; refs?: { code: string; label: string }[]; children?: ReactNode }) {
   const { t } = useFmt();
   const cfg = useConfig();
   const [dates, setDates] = useState<[string, string]>([f.start, f.end]);
@@ -183,30 +196,32 @@ export function FilterBar({ f, set, refs, extra }: { f: Filters; set: (p: Partia
   const segs = cfg.segments.some((s) => s.value === f.seg) ? cfg.segments : [...cfg.segments, { value: f.seg, label: f.seg }];
   const known = refs ?? [];
   return (
-    <div className="flxan-tools">
-      <SelectField aria-label={t('Date range')} value={f.range} onValueChange={(next) => set({ range: next })}>
+    <div className="flxpt-row">
+      <SelectField className="flxan-pick" aria-label={t('Date range')} value={f.range} onValueChange={(next) => set({ range: next })}>
         {cfg.presets.map((p) => (
           <SelectOption key={p.value} value={p.value}>
             {p.label}
           </SelectOption>
         ))}
       </SelectField>
-      <span className={'flxan-custom' + (f.range === 'custom' ? ' on' : '')}>
-        <DatePicker aria-label={t('Start')} value={dates[0]} onChange={(v) => setDates([v, dates[1]])} />
-        <span>–</span>
-        <DatePicker aria-label={t('End')} value={dates[1]} onChange={(v) => setDates([dates[0], v])} />
-        <Button variant="outline" size="sm" type="button" className="flxan-btn" onClick={() => dates[0] && dates[1] && set({ start: dates[0], end: dates[1] })}>
-          {t('Apply')}
-        </Button>
-      </span>
-      <SelectField aria-label={t('Visitor type')} className={f.seg !== 'all' ? 'on' : ''} value={f.seg} onValueChange={(next) => set({ seg: next })}>
+      {f.range === 'custom' && (
+        <span className="flxpt-row">
+          <DatePicker aria-label={t('Start')} value={dates[0]} onChange={(v) => setDates([v, dates[1]])} />
+          <span aria-hidden="true">–</span>
+          <DatePicker aria-label={t('End')} value={dates[1]} onChange={(v) => setDates([dates[0], v])} />
+          <Button variant="outline" type="button" onClick={() => dates[0] && dates[1] && set({ start: dates[0], end: dates[1] })}>
+            {t('Apply')}
+          </Button>
+        </span>
+      )}
+      <SelectField aria-label={t('Visitor type')} className={'flxan-pick' + (f.seg !== 'all' ? ' is-on' : '')} value={f.seg} onValueChange={(next) => set({ seg: next })}>
         {segs.map((s) => (
           <SelectOption key={s.value} value={s.value}>
             {s.label}
           </SelectOption>
         ))}
       </SelectField>
-      <SelectField aria-label={t('Referral')} className={f.rc ? 'on' : ''} value={f.rc} onValueChange={(next) => set({ rc: next })}>
+      <SelectField aria-label={t('Referral')} className={'flxan-pick' + (f.rc ? ' is-on' : '')} value={f.rc} onValueChange={(next) => set({ rc: next })}>
         <SelectOption value="">{t('All sources')}</SelectOption>
         <SelectOption value="*">{t('Referral links only')}</SelectOption>
         {known.map((r) => (
@@ -216,126 +231,64 @@ export function FilterBar({ f, set, refs, extra }: { f: Filters; set: (p: Partia
         ))}
         {f.rc && f.rc !== '*' && !known.some((r) => r.code === f.rc) && <SelectOption value={f.rc}>{f.rc}</SelectOption>}
       </SelectField>
-      {extra}
+      {children}
     </div>
   );
 }
 
 /* ----------------------------------------------------------------- small parts */
 
-export const ICONS: Record<string, string> = {
-  users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
-  eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
-  door: '<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/>',
-  layers: '<path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/>',
-  clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
-  bounce: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
-  route: '<circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/>',
-  enter: '<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/>',
-  exit: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>',
-  target: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
-  page: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/>',
-  bolt: '<path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/>',
-};
+/** A custom property of a drawing: its share, its depth, its colour. */
+export const cssVar = (vars: Record<`--${string}`, string | number>): CSSProperties => vars as CSSProperties;
 
-export function Icon({ name, size = 18 }: { name: string; size?: number }) {
-  return <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" dangerouslySetInnerHTML={{ __html: ICONS[name] ?? '' }} />;
-}
-
-export function Delta({ ch, invert, show = true }: { ch: number | null | undefined; invert?: boolean; show?: boolean }) {
-  const { t, pf } = useFmt();
-  if (!show || ch === null || ch === undefined) return null;
+export function Delta({ ch, invert }: { ch: number | null | undefined; invert?: boolean | undefined }) {
+  const { t, pct } = useFmt();
+  if (ch === null || ch === undefined) return null;
   const good = invert ? ch < 0 : ch > 0;
-  const bad = invert ? ch > 0 : ch < 0;
   return (
-    <Badge variant={good ? 'success-light' : bad ? 'destructive-light' : 'secondary'} size="sm" className={'flxan-delta ' + (good ? 'up' : bad ? 'down' : '')} title={t('Against the previous equal period')}>
-      {ch > 0 ? '↑' : ch < 0 ? '↓' : ''}
-      {pf(Math.abs(ch))}%
-    </Badge>
+    <span className={'flxan-delta' + (ch === 0 ? '' : good ? ' is-good' : ' is-bad')} title={t('Against the previous equal period')}>
+      {pct(ch, true)}
+    </span>
   );
 }
 
-export function Kpi({ label, value, ch, sub, tone, icon, invert, text, showDelta = true }: { label: string; value: string; ch?: number | null; sub?: string; tone: string; icon: string; invert?: boolean; text?: boolean; showDelta?: boolean }) {
+/** A headline number with its change; `text` is for names (a page) instead of numbers. */
+export function Kpi({ label, value, ch, sub, icon: Icon, invert, text, showDelta = true }: { label: string; value: string; ch?: number | null; sub?: string; icon: LucideIcon; invert?: boolean; text?: boolean; showDelta?: boolean }) {
   return (
-    <Card className={'flxan-card flxan-kpi flxan-kpi--' + tone + (text ? ' flxan-kpi--text' : '')}>
-      <div className="flxan-kpi__top">
-        <span className="flxan-kpi__ico">
-          <Icon name={icon} />
-        </span>
-        <span className="flxan-card__label">{label}</span>
-      </div>
-      <div className="flxan-kpi__row">
-        <div className="flxan-card__value" title={text ? value : undefined}>
-          {value}
-        </div>
-        <Delta ch={ch} invert={invert} show={showDelta} />
-      </div>
-      <div className="flxan-card__sub" title={sub}>
-        {sub}
-      </div>
-    </Card>
+    <Stat
+      icon={<Icon aria-hidden="true" />}
+      label={label}
+      value={value}
+      className={text ? 'flxan-name' : undefined}
+      note={
+        <>
+          {showDelta && <Delta ch={ch} invert={invert} />} {sub}
+        </>
+      }
+    />
   );
 }
 
-export function KpiSkeleton({ tones }: { tones: [string, string][] }) {
+export function KpiSkeleton({ count }: { count: number }) {
   return (
     <>
-      {tones.map(([tone, icon]) => (
-        <Card key={tone} className={'flxan-card flxan-kpi flxan-kpi--' + tone + ' flxan-kpi--sk'}>
-          <div className="flxan-kpi__top">
-            <span className="flxan-kpi__ico">
-              <Icon name={icon} />
-            </span>
-            <i className="flxan-sk" style={{ width: '55%' }} />
-          </div>
-          <i className="flxan-sk flxan-sk--val" />
-          <i className="flxan-sk flxan-sk--sub" />
-        </Card>
+      {Array.from({ length: count }, (_, i) => (
+        <Stat key={i} label={<Skeleton className="flxan-sk" />} value={<Skeleton className="flxan-sk is-half" />} note={<Skeleton className="flxan-sk" />} />
       ))}
     </>
   );
+}
+
+/** The headline row: six or five numbers side by side on a wide screen. */
+export function KpiRow({ per, children }: { per: 4 | 5 | 6; children: ReactNode }) {
+  return <StatGroup className={'flxan-kpis is-' + per}>{children}</StatGroup>;
 }
 
 export function SkRows({ rows }: { rows: number }) {
   return (
     <div className="flxan-skrows">
       {Array.from({ length: rows }, (_, i) => (
-        <div key={i} className="flxan-skrow">
-          <i className="flxan-sk" style={{ width: 78 - ((i * 9) % 40) + '%' }} />
-          <i className="flxan-sk flxan-sk--n" />
-        </div>
-      ))}
-    </div>
-  );
-}
-
-export function Panel({ title, head, wide, children, id }: { title: ReactNode; head?: ReactNode; wide?: boolean; children: ReactNode; id?: string }) {
-  return (
-    <Card className={'flxan-panel' + (wide ? ' flxan-wide' : '')} id={id}>
-      <CardHeader className="flxan-panel__head">
-        <h2>{title}</h2>
-        {head}
-      </CardHeader>
-      <CardContent className="flxan-body">{children}</CardContent>
-    </Card>
-  );
-}
-
-export function Tabs<K extends string>({ items, value, onChange }: { items: { key: K; label: string }[]; value: K; onChange: (k: K) => void }) {
-  return (
-    <div className="flx-tabs flx-tabs--sm" role="group">
-      {items.map(({ key, label }) => (
-        <Button
-          key={key}
-          type="button"
-          size="xs"
-          variant={key === value ? 'outline' : 'ghost'}
-          className={'flx-tab' + (key === value ? ' is-active' : '')}
-          aria-pressed={key === value}
-          onClick={() => onChange(key)}
-        >
-          {label}
-        </Button>
+        <Skeleton key={i} className="flxan-sk" />
       ))}
     </div>
   );
@@ -344,21 +297,31 @@ export function Tabs<K extends string>({ items, value, onChange }: { items: { ke
 export interface Col<R> {
   head: string;
   cell: (r: R) => ReactNode;
+  /** Left out on a phone. */
   second?: boolean;
 }
 
-/** Table with the label cell drawn as a bar scaled to `sort` (the report tables). */
-export function BarTable<R>({ rows, title, label, cols, sort, onRow, empty }: { rows: R[]; title: string; label: (r: R) => ReactNode; cols: Col<R>[]; sort: (r: R) => number; onRow?: (r: R) => void; empty?: string }) {
+/** Share of a value as the bar behind its name. */
+export function Share({ of, max, children }: { of: number; max: number; children: ReactNode }) {
+  return (
+    <span className="flxan-share" style={cssVar({ '--share': (max > 0 ? Math.min(100, (of / max) * 100) : 0).toFixed(1) + '%' })}>
+      <span>{children}</span>
+    </span>
+  );
+}
+
+/** Report table: the name cell is drawn as a bar, scaled to the biggest row or to `total`. */
+export function BarTable<R>({ rows, title, label, cols, sort, total, onRow, empty }: { rows: readonly R[]; title: string; label: (r: R) => ReactNode; cols: Col<R>[]; sort: (r: R) => number; total?: number; onRow?: ((r: R) => void) | undefined; empty?: string | undefined }) {
   const { t } = useFmt();
-  if (!rows.length) return <div className="flxan-empty">{empty ?? t('No data in this range.')}</div>;
-  const max = Math.max(0, ...rows.map(sort));
+  if (!rows.length) return <EmptyBox title={empty ?? t('No data in this range.')} />;
+  const max = total ?? Math.max(0, ...rows.map(sort));
   return (
     <Table className="flxan-table">
       <TableHeader>
         <TableRow>
-          <TableHead>{title}</TableHead>
+          <TableHead scope="col">{title}</TableHead>
           {cols.map((c, i) => (
-            <TableHead key={i} className={'n' + (c.second ? ' n2' : '')}>
+            <TableHead key={i} scope="col" className={'flxpt-num' + (c.second ? ' is-second' : '')}>
               {c.head}
             </TableHead>
           ))}
@@ -366,19 +329,21 @@ export function BarTable<R>({ rows, title, label, cols, sort, onRow, empty }: { 
       </TableHeader>
       <TableBody>
         {rows.map((r, i) => (
-          <TableRow
-            key={i}
-            className={onRow ? 'flxan-row' : ''}
-            tabIndex={onRow ? 0 : undefined}
-            onClick={onRow ? () => onRow(r) : undefined}
-            onKeyDown={onRow ? (e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), onRow(r)) : undefined}
-          >
+          // The whole row reacts to the pointer; the keyboard gets the button in it, whose click arrives here too.
+          <TableRow key={i} className={onRow ? 'flxan-open' : undefined} onClick={onRow ? () => onRow(r) : undefined}>
             <TableCell className="flxan-lbl">
-              <span className="bar" style={{ width: (max ? (sort(r) / max) * 100 : 0).toFixed(1) + '%' }} />
-              <span className="txt">{label(r)}</span>
+              <Share of={sort(r)} max={max}>
+                {onRow ? (
+                  <Button type="button" variant="link" size={null} className="flxan-go">
+                    {label(r)}
+                  </Button>
+                ) : (
+                  label(r)
+                )}
+              </Share>
             </TableCell>
             {cols.map((c, j) => (
-              <TableCell key={j} className={'n' + (c.second ? ' n2' : '')}>
+              <TableCell key={j} className={'flxpt-num flxpt-tabular' + (c.second ? ' is-second' : '')}>
                 {c.cell(r)}
               </TableCell>
             ))}
@@ -391,7 +356,11 @@ export function BarTable<R>({ rows, title, label, cols, sort, onRow, empty }: { 
 
 export function Flag({ cc }: { cc: string }) {
   // No emoji flags: WordPress turns them into broken images and Windows has none; a code chip instead.
-  return /^[A-Z]{2}$/.test(cc) ? <Badge variant="secondary" size="sm" className="flxan-cc">{cc}</Badge> : null;
+  return /^[A-Z]{2}$/.test(cc) ? (
+    <Badge variant="secondary" size="sm" className="flxan-cc">
+      {cc}
+    </Badge>
+  ) : null;
 }
 
 /** Visitors (bars) and page views (area) per day/week/month: shared interactive chart. */
@@ -410,8 +379,8 @@ export function BarChart({ items, group, height = 260 }: { items: { date: string
       formatLabel={(d) => label(d, false)}
       tickLabel={(d) => label(d, true)}
       series={[
-        { label: t('Visitors'), data: items.map((i) => i.visitors), color: 'var(--flxan-accent)' },
-        { label: t('Views'), data: items.map((i) => i.pageviews), kind: 'area', color: 'var(--flxan-accent-2)' },
+        { label: t('Visitors'), data: items.map((i) => i.visitors), color: 'var(--chart-visitors)' },
+        { label: t('Views'), data: items.map((i) => i.pageviews), kind: 'area', color: 'var(--chart-views)' },
       ]}
       format={(v) => n(v)}
       formatTick={(v) => compact(v)}
@@ -440,84 +409,56 @@ export function fillDays(series: { date: string; visitors: number; pageviews: nu
 
 /* ---------------------------------------------------------------------- dialogs */
 
-/** The trigger can be a table row, a menu action or another dialog. */
-export function AnalyticsDialog({ title, wide, onClose, children }: { title: string; wide?: boolean; onClose: () => void; children: ReactNode }) {
-  const opener = useRef(document.activeElement);
-  return (
-    <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
-      <DialogContent
-        className={'flxan-dialog' + (wide ? ' flxan-dialog--wide' : '')}
-        aria-describedby={undefined}
-        onCloseAutoFocus={(event) => {
-          event.preventDefault();
-          if (document.activeElement === document.body && opener.current instanceof HTMLElement && opener.current.isConnected) {
-            opener.current.focus({ preventScroll: true });
-          }
-        }}
-      >
-        <DialogHeader>
-          <DialogTitle>{title}</DialogTitle>
-        </DialogHeader>
-        {children}
-      </DialogContent>
-    </Dialog>
-  );
-}
-
 /** Yes/no dialog (no browser confirm). */
-export function ConfirmDialog({ text, action, danger, onYes, onClose }: { text: string; action: string; danger?: boolean; onYes: () => void; onClose: () => void }) {
+export function ConfirmDialog({ text, action, icon, onYes, onClose }: { text: string; action: string; icon?: LucideIcon; onYes: () => void; onClose: () => void }) {
   const { t } = useFmt();
   return (
-    <AnalyticsDialog title={action} onClose={onClose}>
-      <div className="flxan-dlg">
-        <p>{text}</p>
-        <div className="flxan-dlg__acts">
-          <Button variant="outline" size="sm" type="button" className="flxan-btn" onClick={onClose}>
-            {t('Cancel')}
-          </Button>
-          <Button
-            variant={danger ? 'destructive' : 'default'}
-            size="sm"
-            type="button"
-            className={'flxan-btn ' + (danger ? 'flxan-btn--danger' : 'flxan-btn--primary')}
-            onClick={() => {
-              onYes();
-              onClose();
-            }}
-          >
-            {action}
-          </Button>
-        </div>
-      </div>
-    </AnalyticsDialog>
+    <AskDialog
+      title={action}
+      text={text}
+      cancel={t('Cancel')}
+      action={action}
+      {...(icon ? { icon } : {})}
+      onConfirm={() => {
+        onYes();
+        onClose();
+      }}
+      onClose={onClose}
+    />
   );
 }
 
 /** Text prompt dialog (no browser prompt). */
-export function PromptDialog({ title, value, label, onDone, onClose }: { title: string; value?: string; label?: string; onDone: (v: string) => void; onClose: () => void }) {
+export function PromptDialog({ title, value, onDone, onClose }: { title: string; value?: string; onDone: (v: string) => void; onClose: () => void }) {
   const { t } = useFmt();
   const [v, setV] = useState(value ?? '');
+  const id = useId();
   return (
-    <AnalyticsDialog title={title} onClose={onClose}>
+    <FormDialog
+      title={title}
+      onClose={onClose}
+      footer={
+        <>
+          <Button variant="outline" type="button" onClick={onClose}>
+            {t('Cancel')}
+          </Button>
+          <Button type="submit" form={id}>
+            {t('OK')}
+          </Button>
+        </>
+      }
+    >
       <form
-        className="flxan-dlg"
+        id={id}
         onSubmit={(e) => {
           e.preventDefault();
           onDone(v);
           onClose();
         }}
       >
-        <Input className="flxan-in" autoFocus aria-label={label ?? title} value={v} onChange={(e) => setV(e.target.value)} style={{ width: '100%' }} />
-        <div className="flxan-dlg__acts">
-          <Button variant="outline" size="sm" type="button" className="flxan-btn" onClick={onClose}>
-            {t('Cancel')}
-          </Button>
-          <Button size="sm" type="submit" className="flxan-btn flxan-btn--primary">
-            {t('OK')}
-          </Button>
-        </div>
+        <Input autoFocus aria-label={title} value={v} onChange={(e) => setV(e.target.value)} />
       </form>
-    </AnalyticsDialog>
+    </FormDialog>
   );
 }
 
@@ -533,20 +474,20 @@ export async function copyText(text: string): Promise<boolean> {
   return false;
 }
 
-/** Small button that copies text and says "Copied" for a moment. */
-export function CopyButton({ text, label, className }: { text: string; label?: string; className?: string }) {
+/** Button that copies text and shows a tick for a moment. */
+export function CopyButton({ text }: { text: string }) {
   const { t } = useFmt();
   const [done, setDone] = useState(false);
   const [ask, setAsk] = useState(false);
+  const name = done ? t('Copied') : t('Copy');
   return (
     <>
       <Button
-        variant={className ? 'ghost' : 'outline'}
-        size={className ? 'icon-xs' : 'sm'}
+        variant="ghost"
+        size="icon-sm"
         type="button"
-        className={className ?? 'flxan-btn'}
-        title={t('Copy')}
-        aria-label={done ? t('Copied') : t('Copy')}
+        title={name}
+        aria-label={name}
         onClick={async () => {
           if (await copyText(text)) {
             setDone(true);
@@ -554,7 +495,7 @@ export function CopyButton({ text, label, className }: { text: string; label?: s
           } else setAsk(true);
         }}
       >
-        {done ? t('Copied') : (label ?? t('Copy'))}
+        {done ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
       </Button>
       {ask && <PromptDialog title={t('Link')} value={text} onDone={() => undefined} onClose={() => setAsk(false)} />}
     </>
@@ -570,13 +511,11 @@ export function useDebounced<T>(value: T, ms: number): T {
   return v;
 }
 
-export function Shell({ title, head, children, notice, busy }: { title: string; head?: ReactNode; children: ReactNode; notice?: ReactNode; busy?: boolean }) {
+export function Shell({ title, head, children, notice }: { title: string; head?: ReactNode; children: ReactNode; notice?: ReactNode }) {
   const host = useHost();
   return (
-    <div className="flxan flxan-react flx-reui" aria-busy={busy ? 'true' : 'false'}>
-      <Screen className="flxan-app" width="wide" icon={host.appIcon} title={title} actions={head} notice={notice}>
-        {children}
-      </Screen>
-    </div>
+    <Screen className="flxan-app flxpt-app flx-reui" width="wide" icon={host.appIcon} title={title} actions={head} notice={notice}>
+      {children}
+    </Screen>
   );
 }

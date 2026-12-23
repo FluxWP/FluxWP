@@ -9,7 +9,7 @@ import { flxQueryKey, FlxGraphQLProvider, useFlxMutation, useFlxQuery, useFlxVie
 import { FlxMailDraftCreate, FlxMailDrafts, FlxMailLayouts, FlxMailMailbox, FlxMailMailboxMark, FlxMailMailboxMessage, FlxMailMailboxStatus } from '@fluxwp/graphql/operations';
 import type { FlxMailMailboxMessageQuery, FlxMailMailboxQuery, FlxMailMailboxStatusQuery } from '@fluxwp/graphql/types';
 import { confirmDialog, Loading, Screen } from '@fluxwp/ui';
-import { Button } from '@fluxwp/ui/reui';
+import { Button, useToasts } from '@fluxwp/ui/reui';
 import { useHost } from '../host';
 import { guardNavigation } from '../leaveGuard';
 import { adminHref, errorText, payloadError } from '../mail/common';
@@ -112,15 +112,10 @@ function Mailbox() {
   const root = useRef<HTMLDivElement>(null);
   const pane = useRef<HTMLElement>(null);
   const [route, setRoute] = useState<Route>(() => parseRoute(window.location.hash, host.startPage));
-  const [toasts, setToasts] = useState<{ id: number; text: string; kind: 'ok' | 'error' }[]>([]);
+  const { toast, toasts } = useToasts();
   const statusQuery = useFlxQuery(FlxMailMailboxStatus, {});
   const status = statusQuery.data?.flxMailMailboxStatus;
 
-  const toast = useCallback((text: string, kind: 'ok' | 'error' = 'ok') => {
-    const id = Date.now() + Math.random();
-    setToasts((l) => [...l, { id, text, kind }]);
-    window.setTimeout(() => setToasts((l) => l.filter((x) => x.id !== id)), kind === 'error' ? 7000 : 3500);
-  }, []);
   const key = useCallback(<R, V>(op: FlxOperation<R, V>, vars?: V): QueryKey => flxQueryKey(scope, op, vars), [scope]);
   const setStatus = useCallback(
     (s: MailboxStatus | null | undefined) => {
@@ -369,14 +364,8 @@ function Mailbox() {
             {keys.help ? <Shortcuts onClose={() => keys.setHelp(false)} /> : detail}
           </section>
         </div>
+        {toasts}
       </Screen>
-      <div className="flxm-toasts">
-        {toasts.map((x) => (
-          <div key={x.id} role={x.kind === 'error' ? 'alert' : 'status'} className={x.kind === 'error' ? 'is-error' : ''}>
-            {x.text}
-          </div>
-        ))}
-      </div>
     </MailboxContext.Provider>
   );
 }

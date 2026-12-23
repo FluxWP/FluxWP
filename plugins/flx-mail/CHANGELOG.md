@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.38.0
+
+- E-postalar, Gönder, Kuyruk, Kayıtlar, Kara liste, Bağlantılar, Ayarlar ve Posta kutusu panelin ortak ReUI bileşenleriyle yeniden kuruldu: düğmeler, alanlar, tablolar, pencereler ve bildirimler diğer modüllerle aynı görünür. İşleyiş, veriler ve yetkiler değişmedi.
+- Kayıtlar ve kara listede sütunlar gizlenir ve genişletilir; telefonda satırlar karta dönüşür. Bağlantıların işlemleri satırın "…" menüsündedir.
+- Şablonlarda ve ayarlarda kaydedilmemiş değişiklik varken bunu yazan bir çubuk çıkar; ayarlarda "Geri al" eski değerlere döner.
+- Bağlantılar ekranının çevrilmemiş yazıları sekiz dilde tamamlandı; anlamı bozuk birkaç çeviri düzeltildi.
+- **Düzeltme:** Kayıtlar penceresinde klavye e-postanın içindeyken de Esc pencereyi kapatır.
+
 ## 1.37.0
 
 - **Gönder, Kuyruk, Kara liste ve Posta kutusu React ekranı oldu.** Flux Mail'in bütün sayfaları artık sayfa yenilenmeden açılır; veriler GraphQL ile gelir. Eski adresler (`campaign`, `type`, `channel`, `s`, `id`, `taslak`, `view`, `compose`, `to`) çalışır.

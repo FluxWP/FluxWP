@@ -7,7 +7,9 @@ import { useTranslation } from 'react-i18next';
 import { createGraphQLClient } from '@fluxwp/graphql';
 import { FlxGraphQLProvider, useFlxViewer } from '@fluxwp/graphql/react';
 import { Loading, Screen, ScreenHeadProvider, useScreenHead } from '@fluxwp/ui';
+import { useToasts } from '@fluxwp/ui/reui';
 import { useHost } from '../host';
+import { Note } from '../parts';
 import { translator } from './i18n';
 import { FormsContext, MENU_PAGES, REACT_PAGES, type FormsCtx, type Page, type Route, type RouteOpts } from './common';
 import { DashboardPage } from './Dashboard';
@@ -20,12 +22,6 @@ import { SystemPage } from './System';
 import { AddonsPage } from './Addons';
 import { BuilderPage, builderPage, builderUrl } from './Builder';
 import './forms.css';
-
-interface Toast {
-  id: number;
-  text: string;
-  kind: 'ok' | 'error';
-}
 
 const ALL: Page[] = ['dashboard', 'forms', 'responses', 'settings', 'create', 'payments', 'automations', 'system', 'addons'];
 
@@ -64,7 +60,7 @@ function Forms() {
   const t = useMemo(() => translator(i18n.language), [i18n.language]);
   const viewer = useFlxViewer();
   const [route, setRoute] = useState<Route>(() => current(host.startPage));
-  const [toasts, setToasts] = useState<Toast[]>([]);
+  const { toast, toasts } = useToasts();
   const head = useScreenHead();
   const wp = host.mode === 'wp';
   const admin = host.adminUrl ?? '/wp-admin/';
@@ -98,12 +94,6 @@ function Forms() {
     [host, admin, wp],
   );
 
-  const toast = useCallback((text: string, kind: 'ok' | 'error' = 'ok') => {
-    const id = Date.now() + Math.random();
-    setToasts((l) => [...l, { id, text, kind }]);
-    window.setTimeout(() => setToasts((l) => l.filter((x) => x.id !== id)), kind === 'error' ? 7000 : 3500);
-  }, []);
-
   const num = useCallback((n: number) => new Intl.NumberFormat(i18n.language || undefined).format(n), [i18n.language]);
   const ctx = useMemo<FormsCtx>(() => ({ t, wp, go, toast, num }), [t, wp, go, toast, num]);
 
@@ -136,12 +126,12 @@ function Forms() {
     <FormsContext.Provider value={ctx}>
       <ScreenHeadProvider value={head.api}>
         <Screen<Page>
-          className="flxfrm-app flx-reui"
+          className="flxfrm-app flxpt-app flx-reui"
           width="wide"
           icon={host.appIcon}
           title={head.title || t('Forms')}
           subtitle={head.sub}
-          actions={<div className="flxfrm-head__actions flx-raw flxfa flxfd" ref={head.setSlot} />}
+          actions={<div className="flxpt-row" ref={head.setSlot} />}
           tabs={tabs}
           tab={route.page}
           onTab={(p) => go(p)}
@@ -151,7 +141,7 @@ function Forms() {
           ) : (
             <>
               {allowed === undefined ? <Loading /> : null}
-              {allowed === false ? <p className="flxfrm-empty">{t('You cannot open this screen.')}</p> : null}
+              {allowed === false ? <Note kind="warn">{t('You cannot open this screen.')}</Note> : null}
               {allowed && REACT_PAGES.includes(route.page) ? (
                 <>
                   {route.page === 'dashboard' ? <DashboardPage /> : null}
@@ -167,15 +157,9 @@ function Forms() {
               ) : null}
             </>
           )}
+          {toasts}
         </Screen>
       </ScreenHeadProvider>
-      <div className="flxfrm-toasts" aria-live="polite">
-        {toasts.map((x) => (
-          <div key={x.id} className={'flxfrm-toast' + (x.kind === 'error' ? ' is-error' : '')}>
-            {x.text}
-          </div>
-        ))}
-      </div>
     </FormsContext.Provider>
   );
 }

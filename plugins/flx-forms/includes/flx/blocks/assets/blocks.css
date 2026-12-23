@@ -11,8 +11,8 @@
 .flxf-bform-noheader .desc_efb {
 	display: none !important;
 }
-.flxf-bform-noheader #steps-efb:not(:has(li:nth-child(3))),
-.flxf-bform-noheader #steps-efb:not(:has(li:nth-child(3))) ~ #f-progress-efb {
+.flxf-bform-noheader :is(#steps-efb,[data-efb-id="steps-efb"]):not(:has(li:nth-child(3))),
+.flxf-bform-noheader :is(#steps-efb,[data-efb-id="steps-efb"]):not(:has(li:nth-child(3))) ~ :is(#f-progress-efb,[data-efb-id="f-progress-efb"]) {
 	display: none !important;
 }
 
@@ -75,11 +75,12 @@ body .flxf-bform.flxf-set-gap .efb.efbField.my-1 {
 
 /* The Flux Forms theme style paints buttons and corners from its own variables. */
 .flxf-bform.flxf-set-button-bg .body_efb,
-.flxf-bform.flxf-set-button-bg #alert_efb {
+.flxf-bform.flxf-set-button-bg :is(#alert_efb,[data-efb-id="alert_efb"]) {
 	--flxf-primary: var(--flxf-b-button-bg) !important;
+	--flxf-btn: var(--flxf-b-button-bg) !important;
 	--flxf-primary-dark: var(--flxf-b-button-bg) !important;
 }
 .flxf-bform.flxf-set-radius .body_efb,
-.flxf-bform.flxf-set-radius #alert_efb {
+.flxf-bform.flxf-set-radius :is(#alert_efb,[data-efb-id="alert_efb"]) {
 	--flxf-radius: var(--flxf-b-radius) !important;
 }

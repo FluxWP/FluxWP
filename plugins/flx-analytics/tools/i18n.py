@@ -150,9 +150,12 @@ def main():
     os.makedirs(os.path.join(SCREEN, 'i18n'), exist_ok=True)
     for lang, loc in LOCALES.items():
         pack = {} if lang == 'en' else messages(loc).get('messages', {})
+        # Translated by hand in the dictionary: the pack does not know it, or has a poorer text.
+        old = os.path.join(SCREEN, 'i18n', lang + '.json')
+        kept = json.load(open(old, encoding='utf-8')) if os.path.exists(old) else {}
         out = {}
         for k in screen:
-            v = tr_of(k) if lang == 'tr' else pack.get(k)
+            v = tr_of(k) if lang == 'tr' else kept.get(k) or pack.get(k)
             if v:
                 out[k] = v
         with open(os.path.join(SCREEN, 'i18n', lang + '.json'), 'w', encoding='utf-8') as f:

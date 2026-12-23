@@ -1,6 +1,8 @@
 // How a WhatsApp or SMS message looks on the phone, with the limits of its channel (length, SMS parts, format).
 import type { ReactNode } from 'react';
+import { UserRound } from 'lucide-react';
 import type { FlxMailSendFormQuery } from '@fluxwp/graphql/types';
+import { Card, Progress } from '@fluxwp/ui/reui';
 import { useMail } from './common';
 import { fmt } from './i18n';
 import { fillMessage, smsInfo, whatsappPieces, type Piece } from './message';
@@ -64,45 +66,45 @@ export function MessagePreview({ form, draft, connection, recipients }: { form: 
   const number = connection?.number.replace(/\D/g, '');
 
   return (
-    <div className={'flxi-msgpv is-' + (sms ? 'sms' : 'whatsapp')}>
-      <div className="flxi-msgpv__head">
-        <span className="flxi-msgpv__avatar" aria-hidden="true" />
-        <div>
+    <Card className="flxmail-phone" data-channel={sms ? 'sms' : 'whatsapp'}>
+      <div className="flxmail-phone__head">
+        <span className="flxmail-phone__avatar" aria-hidden="true">
+          <UserRound size={20} />
+        </span>
+        <span>
           <strong>{(sms ? connection?.header : connection?.profile) || form.siteName || (sms ? 'SMS' : 'WhatsApp')}</strong>
-          <small>{sms ? t('Text message') : number ? '+' + number : (connection?.name ?? '')}</small>
-        </div>
+          <span>{sms ? t('Text message') : number ? '+' + number : (connection?.name ?? '')}</span>
+        </span>
       </div>
-      <div className="flxi-msgpv__chat">
+      <div className="flxmail-phone__chat">
         {draft.text.trim() ? (
-          <div className="flxi-msgpv__bubble">
-            <div className="flxi-msgpv__text">{body}</div>
-            <span className="flxi-msgpv__time">{new Date().toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit' })}</span>
+          <div className="flxmail-bubble">
+            <div className="flxmail-bubble__text">{body}</div>
+            <span className="flxmail-bubble__time">{new Date().toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit' })}</span>
           </div>
         ) : (
-          <p className="flxi-muted">{t('Write the message to see how it will look.')}</p>
+          <p className="flxmail-phone__empty">{t('Write the message to see how it will look.')}</p>
         )}
       </div>
-      <div className="flxi-msgpv__meter">
-        <div className="flxi-msgpv__stat">{stat}</div>
-        <div className={'flxi-bar' + (level ? ' is-' + level : '')}>
-          <span style={{ width: Math.min(100, Math.round(pct)) + '%' }} />
-        </div>
-        <ul className="flxi-msgpv__notes">
+      <div className="flxmail-phone__meter flxpt-stack">
+        <strong className="flxpt-tabular">{stat}</strong>
+        <Progress aria-label={stat} value={Math.min(100, Math.round(pct))} tone={level === 'bad' ? 'danger' : level === 'warn' ? 'warning' : 'default'} />
+        <ul className="flxmail-notes">
           {notes.map(([kind, note]) => (
-            <li key={note} className={kind ? 'is-' + kind : undefined}>
+            <li key={note} data-kind={kind || undefined}>
               {note}
             </li>
           ))}
         </ul>
       </div>
-    </div>
+    </Card>
   );
 }
 
 function Pieces({ list }: { list: Piece[] }) {
   return list.map((p, i) => {
     const inner = p.children ? <Pieces list={p.children} /> : p.text;
-    if (p.mark === 'link') return <span key={i} className="flxi-msgpv__link">{inner}</span>;
+    if (p.mark === 'link') return <u key={i}>{inner}</u>;
     if (!p.mark) return <span key={i}>{inner}</span>;
     const Tag = p.mark;
     return <Tag key={i}>{inner}</Tag>;
