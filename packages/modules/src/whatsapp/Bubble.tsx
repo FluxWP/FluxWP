@@ -56,8 +56,10 @@ function ImageMedia({ m, a }: { m: FlxcMessage; a: BubbleActions }) {
   const sticker = m.type === 'sticker';
   const th = thumbUrl(md.thumb);
   return (
-    <button
+    <Button
       type="button"
+      variant="ghost"
+      size={null}
       className={'flxc-img' + (sticker ? ' flxc-sticker' : '') + (broken ? ' is-broken' : '')}
       style={{ ...(sticker ? {} : { aspectRatio: '1 / ' + ratio(md.w, md.h) }), ...(th ? { backgroundImage: `url("${th}")` } : {}) }}
       onClick={() => src && a.lightbox(src, 'image', m)}
@@ -70,7 +72,7 @@ function ImageMedia({ m, a }: { m: FlxcMessage; a: BubbleActions }) {
       ) : (
         src && <img src={src} alt={m.body || L('Fotoğraf')} loading="lazy" onError={() => setBroken(true)} />
       )}
-    </button>
+    </Button>
   );
 }
 
@@ -89,7 +91,7 @@ function VideoMedia({ m, a }: { m: FlxcMessage; a: BubbleActions }) {
     }
   }, [want, src]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
-    <button type="button" className="flxc-img flxc-vid" style={{ aspectRatio: '1 / ' + ar, ...(th ? { backgroundImage: `url("${th}")` } : {}) }} aria-label={L('Videoyu oynat')} onClick={() => (src ? a.lightbox(src, 'video', m) : setWant(true))}>
+    <Button type="button" variant="ghost" size={null} className="flxc-img flxc-vid" style={{ aspectRatio: '1 / ' + ar, ...(th ? { backgroundImage: `url("${th}")` } : {}) }} aria-label={L('Videoyu oynat')} onClick={() => (src ? a.lightbox(src, 'video', m) : setWant(true))}>
       {src && !th && !src.startsWith('blob:') && (
         <video
           src={src + '#t=0.1'}
@@ -107,7 +109,7 @@ function VideoMedia({ m, a }: { m: FlxcMessage; a: BubbleActions }) {
       )}
       <span className="flxc-vid-play"><I n="play" /></span>
       <span className="flxc-vid-dur"><I n="video" /><em>{secs ? fmtSecs(secs) : ''}</em></span>
-    </button>
+    </Button>
   );
 }
 
@@ -160,15 +162,7 @@ function DocMedia({ m, a }: { m: FlxcMessage; a: BubbleActions }) {
     }
   }, [want, src, md.name]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
-    <a
-      className={'flxc-doc' + (pdf ? ' is-pdf' : '')}
-      href="#"
-      title={pdf ? L('Ön izle') : L('İndir')}
-      onClick={(e) => {
-        e.preventDefault();
-        setWant(true);
-      }}
-    >
+    <Button type="button" variant="ghost" size={null} className={'flxc-doc' + (pdf ? ' is-pdf' : '')} title={pdf ? L('Ön izle') : L('İndir')} onClick={() => setWant(true)}>
       {pdf && <PdfThumb md={md} />}
       <span className="flxc-doc-row">
         <span className="flxc-doc-i">
@@ -181,7 +175,7 @@ function DocMedia({ m, a }: { m: FlxcMessage; a: BubbleActions }) {
         </span>
         {!pdf && <I n="download" cls="flxc-doc-dl" />}
       </span>
-    </a>
+    </Button>
   );
 }
 
@@ -296,13 +290,13 @@ function Content({ m, a }: { m: FlxcMessage; a: BubbleActions }) {
         <div className="flxc-vcards">
           {cards.map((c, idx) => (
             <div className="flxc-vcard" key={idx}>
-              <span className="flxc-av flxc-av-sm" style={{ background: '#8696a0' }}><I n="person" /></span>
+              <span className="flxc-av flxc-av-sm"><I n="person" /></span>
               <span>
                 <strong>{c.name || L('Kişi kartı')}</strong>
                 {c.phone && <small>+{c.phone.replace(/^\+/, '')}</small>}
               </span>
               {c.phone && a.openChatWith && (
-                <Button type="button" variant="link" size="sm" className="flxc-link" onClick={() => a.openChatWith!(c.phone, c.name || m.body)}>
+                <Button type="button" variant="link" size="sm" onClick={() => a.openChatWith!(c.phone, c.name || m.body)}>
                   {L('Mesaj gönder')}
                 </Button>
               )}
@@ -408,9 +402,9 @@ export const Bubble = memo(function Bubble({ m, a, first, open, flash }: { m: Fl
     return (
       <div className={'flxc-m flxc-m-' + dirCls + ' is-deleted is-folded'} data-mid={m.id} id={`wa-m-${m.id}`}>
         {canOpen ? (
-          <button type="button" className="flxc-b flxc-b-folded" title={tip} aria-expanded="false" onClick={() => a.toggleDeleted(m)}>
+          <Button type="button" variant="ghost" size={null} className="flxc-b flxc-b-folded" title={tip} aria-expanded="false" onClick={() => a.toggleDeleted(m)}>
             {inner}
-          </button>
+          </Button>
         ) : (
           <div className="flxc-b flxc-b-folded" title={tip}>
             {inner}
@@ -447,11 +441,11 @@ export const Bubble = memo(function Bubble({ m, a, first, open, flash }: { m: Fl
         }}
       >
         {m.deleted && (
-          <button type="button" className="flxc-b-del" title={L('Gizle')} onClick={() => a.toggleDeleted(m)}>
+          <Button type="button" variant="ghost" size={null} className="flxc-b-del" title={L('Gizle')} aria-expanded="true" onClick={() => a.toggleDeleted(m)}>
             <I n="block" />
             {delLabel(m, L)}
-            <span className="flxc-b-del-x"><I n="down" /></span>
-          </button>
+            <I n="down" cls="flxc-b-del-x" />
+          </Button>
         )}
         {tag && (
           <div className="flxc-b-tag">
@@ -461,10 +455,10 @@ export const Bubble = memo(function Bubble({ m, a, first, open, flash }: { m: Fl
         )}
         {m.sender && m.dir === 'in' && <div className="flxc-b-sender">{m.sender}</div>}
         {m.quoted && (
-          <button type="button" className={'flxc-quote flxc-quote-' + m.quoted.dir} onClick={() => a.jump(m.quoted!.id)}>
+          <Button type="button" variant="ghost" size={null} className={'flxc-quote flxc-quote-' + m.quoted.dir} onClick={() => a.jump(m.quoted!.id)}>
             <strong>{m.quoted.dir === 'in' ? a.chatTitle : L('Siz')}</strong>
             <span>{m.quoted.body}</span>
-          </button>
+          </Button>
         )}
         <Content m={m} a={a} />
         {m.rcheck && m.dir === 'in' && (m.type === 'image' || m.type === 'document') && (
@@ -477,7 +471,7 @@ export const Bubble = memo(function Bubble({ m, a, first, open, flash }: { m: Fl
           <Button
             type="button"
             variant="ghost"
-            size="icon-sm"
+            size={null}
             className="flxc-m-menu"
             aria-label={L('Mesaj menüsü')}
             aria-haspopup="menu"

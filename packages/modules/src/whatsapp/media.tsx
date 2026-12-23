@@ -1,6 +1,7 @@
 // Medya kaynağı: WP admin'de çerez + _wpnonce'lu adres doğrudan kullanılır (aralıklı akış, önbellek).
 // Uygulamada <img src> belirteç gönderemez; dosya istemciyle blob olarak çekilir ve nesne adresi verilir.
 import { useEffect, useRef, useState } from 'react';
+import { Button } from '@fluxwp/ui/reui';
 import { I } from './icons';
 import { useHost } from '../host';
 import { flxc } from '@fluxwp/core';
@@ -71,9 +72,9 @@ export function AudioPlayer({ url, secs, ptt }: { url: string; secs: number; ptt
   return (
     <div className={'flxc-au' + (ptt ? ' is-ptt' : '')}>
       <span className="flxc-au-mic"><I n="mic" /></span>
-      <button type="button" className="flxc-au-play" onClick={toggle} aria-label={on ? 'pause' : 'play'}>
+      <Button type="button" variant="ghost" size="icon" className="flxc-au-play" onClick={toggle} aria-label={on ? 'pause' : 'play'}>
         <I n={on ? 'pause' : 'play'} />
-      </button>
+      </Button>
       <div className="flxc-au-mid">
         <input
           type="range"
@@ -89,8 +90,10 @@ export function AudioPlayer({ url, secs, ptt }: { url: string; secs: number; ptt
         />
         <span className="flxc-au-time">{duration(on || pos ? pos : len)}</span>
       </div>
-      <button
+      <Button
         type="button"
+        variant="secondary"
+        size="xs"
         className="flxc-au-speed"
         onClick={() => {
           const n = SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length]!;
@@ -99,7 +102,7 @@ export function AudioPlayer({ url, secs, ptt }: { url: string; secs: number; ptt
         }}
       >
         {speed}×
-      </button>
+      </Button>
       <audio
         ref={ref}
         src={src || undefined}

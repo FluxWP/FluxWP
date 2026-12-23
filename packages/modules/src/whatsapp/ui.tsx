@@ -1,9 +1,13 @@
-// Çağrı Merkezi'nin sohbetlere özgü ortak davranışları ve ReUI denetimleri.
-import { Button, Dialog, DialogContent, DialogTitle } from '@fluxwp/ui/reui';
-import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+// Çağrı Merkezi'nin sohbetlere özgü ortak davranışları: dil, avatar, menü, pencere, biçim.
+import {
+  Button, Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
+  Popover, PopoverAnchor, PopoverContent,
+} from '@fluxwp/ui/reui';
+import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { EN } from './strings';
 import { I, type IconName } from './icons';
+import { useOpener } from '../opener';
 
 /* ---------- dil: kaynak Türkçe (eski uygulamadaki metinler), diğer dillerde İngilizce ---------- */
 
@@ -75,135 +79,152 @@ export function Av({ c, size }: { c: AvChat; size?: 'sm' | 'xl' }) {
   );
 }
 
-/* ---------- açılır menü (kök kutuya göre konumlanır) ---------- */
+/* ---------- açılır menü ve kutucuk (dokunulan yere ya da düğmeye bağlı) ---------- */
 
 export interface MenuItem {
   icon?: IconName;
   label?: string;
   fn?: () => void;
   danger?: boolean;
+  /** A choice: the chosen one has a tick. */
   on?: boolean;
   sep?: boolean;
   node?: ReactNode;
 }
 export interface MenuOpts {
-  cls?: string;
   at?: { x: number; y: number } | null;
   alignLeft?: boolean;
 }
 interface MenuState {
+  id: number;
   anchor: HTMLElement;
-  items: (MenuItem | null | false | undefined)[];
+  items?: (MenuItem | null | false | undefined)[];
+  /** A free box instead of items (emoji picker). */
+  box?: ReactNode;
   opts: MenuOpts;
 }
 
 interface Ui {
   root: HTMLDivElement | null;
-  menu: (anchor: HTMLElement, items: MenuState['items'], opts?: MenuOpts) => void;
+  menu: (anchor: HTMLElement, items: NonNullable<MenuState['items']>, opts?: MenuOpts) => void;
+  popover: (anchor: HTMLElement, box: ReactNode) => void;
   closeMenu: () => void;
   toast: (msg: string, kind?: 'err') => void;
 }
-export const UiCtx = createContext<Ui>({ root: null, menu: () => undefined, closeMenu: () => undefined, toast: () => undefined });
+export const UiCtx = createContext<Ui>({ root: null, menu: () => undefined, popover: () => undefined, closeMenu: () => undefined, toast: () => undefined });
 export const useUi = () => useContext(UiCtx);
 
-export function useMenuHost(root: HTMLDivElement | null) {
+/** One menu for the whole chat: a row, a bubble and a button all open it; no closed menu per row. */
+export function useMenuHost() {
   const [m, setM] = useState<MenuState | null>(null);
-  const menu = useCallback((anchor: HTMLElement, items: MenuState['items'], opts: MenuOpts = {}) => setM({ anchor, items, opts }), []);
+  const seq = useRef(0);
+  const menu = useCallback<Ui['menu']>((anchor, items, opts = {}) => setM({ id: ++seq.current, anchor, items, opts }), []);
+  const popover = useCallback<Ui['popover']>((anchor, box) => setM({ id: ++seq.current, anchor, box, opts: {} }), []);
   const closeMenu = useCallback(() => setM(null), []);
-  const node = m && root ? <MenuBox st={m} root={root} close={closeMenu} /> : null;
-  return { menu, closeMenu, node, open: !!m };
+  const node = !m ? null : m.items ? <MenuBox key={m.id} st={m} close={closeMenu} /> : <FreeBox key={m.id} st={m} close={closeMenu} />;
+  return { menu, popover, closeMenu, node };
 }
 
-function MenuBox({ st, root, close }: { st: MenuState; root: HTMLDivElement; close: () => void }) {
-  const ref = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const rr = root.getBoundingClientRect();
-    const ra = st.anchor.getBoundingClientRect();
-    const at = st.opts.at;
-    let r = at ? { left: at.x, right: at.x, top: at.y, bottom: at.y } : { left: ra.left, right: ra.right, top: ra.top, bottom: ra.bottom };
-    r = { left: r.left - rr.left, right: r.right - rr.left, top: r.top - rr.top, bottom: r.bottom - rr.top };
-    const mw = el.offsetWidth;
-    const mh = el.offsetHeight;
-    let left = at ? r.left : r.right - mw;
-    if (st.opts.alignLeft) left = r.left;
-    if (at && left + mw > rr.width - 8) left = r.left - mw;
-    left = Math.min(Math.max(8, left), rr.width - mw - 8);
-    let top = r.bottom + (at ? 2 : 4);
-    if (top + mh > rr.height - 8) top = r.top - mh - (at ? 2 : 4);
-    top = Math.min(Math.max(8, top), Math.max(8, rr.height - mh - 8));
-    el.style.left = left + 'px';
-    el.style.top = top + 'px';
-  }, [st, root]);
-  useEffect(() => {
-    const click = (e: MouseEvent) => {
-      const t = e.target as Node;
-      if (ref.current?.contains(t) || st.anchor.contains(t)) return;
-      close();
-    };
-    const key = (e: KeyboardEvent) => e.key === 'Escape' && close();
-    document.addEventListener('click', click);
-    document.addEventListener('keydown', key);
-    return () => {
-      document.removeEventListener('click', click);
-      document.removeEventListener('keydown', key);
-    };
-  }, [st, close]);
+/** The invisible box the menu hangs on: the pointer, or the button that opened it. */
+function useSpot(st: MenuState) {
+  const [style] = useState(() => {
+    if (st.opts.at) return { left: st.opts.at.x, top: st.opts.at.y, width: 0, height: 0 };
+    const r = st.anchor.getBoundingClientRect();
+    return { left: r.left, top: r.top, width: r.width, height: r.height };
+  });
+  return <span className="flxc-spot" style={style} />;
+}
+
+function MenuBox({ st, close }: { st: MenuState; close: () => void }) {
+  const spot = useSpot(st);
+  // The action runs after the menu has given the focus back: it may move the focus itself or open another menu.
+  const next = useRef<(() => void) | undefined>(undefined);
   return (
-    <div ref={ref} className={'flxc-menu' + (st.opts.cls ? ' ' + st.opts.cls : '')} role="menu">
-      {st.items.map((it, i) => {
-        if (!it) return null;
-        if (it.sep) return <hr key={i} />;
-        if (it.node) return <div key={i} style={{ display: 'contents' }}>{it.node}</div>;
-        return (
-          <Button variant="ghost"
-            key={i}
-            type="button"
-            role="menuitem"
-            className={'flxc-menu-i' + (it.danger ? ' is-danger' : '') + (it.on ? ' is-on' : '')}
-            onClick={(e) => {
-              e.stopPropagation();
-              close();
-              it.fn?.();
-            }}
-          >
-            {it.icon && <I n={it.icon} />}
-            <span>{it.label}</span>
-            {it.on && <I n="check" cls="flxc-menu-check" />}
-          </Button>
-        );
-      })}
-    </div>
+    <DropdownMenu open onOpenChange={(open) => !open && close()}>
+      <DropdownMenuTrigger asChild>{spot}</DropdownMenuTrigger>
+      <DropdownMenuContent
+        className="flxc-menu"
+        aria-label={st.anchor.getAttribute('aria-label') ?? undefined}
+        aria-labelledby={undefined}
+        align={st.opts.at || st.opts.alignLeft ? 'start' : 'end'}
+        sideOffset={st.opts.at ? 2 : 4}
+        onPointerUpCapture={(e) => {
+          // The release of the right click that opened the menu is not a choice.
+          if (e.button === 2) e.stopPropagation();
+        }}
+        onCloseAutoFocus={(e) => {
+          e.preventDefault();
+          if (st.anchor.isConnected) st.anchor.focus({ preventScroll: true });
+          next.current?.();
+        }}
+      >
+        {(st.items ?? []).map((it, i) => {
+          if (!it) return null;
+          if (it.sep) return <DropdownMenuSeparator key={i} />;
+          if (it.node) return <MenuNext.Provider key={i} value={(fn) => (next.current = fn)}>{it.node}</MenuNext.Provider>;
+          return (
+            <DropdownMenuItem
+              key={i}
+              variant={it.danger ? 'destructive' : 'default'}
+              {...(it.on === undefined ? {} : { role: 'menuitemcheckbox', 'aria-checked': it.on })}
+              onSelect={() => (next.current = it.fn)}
+            >
+              {it.icon && <I n={it.icon} />}
+              <span>{it.label}</span>
+              {it.on && <I n="check" cls="flxc-menu-check" />}
+            </DropdownMenuItem>
+          );
+        })}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+/** For a menu row drawn by hand: what to do once the menu is closed. */
+const MenuNext = createContext<(fn: () => void) => void>(() => undefined);
+export const useMenuNext = () => useContext(MenuNext);
+
+function FreeBox({ st, close }: { st: MenuState; close: () => void }) {
+  const spot = useSpot(st);
+  return (
+    <Popover open onOpenChange={(open) => !open && close()}>
+      <PopoverAnchor asChild>{spot}</PopoverAnchor>
+      <PopoverContent
+        align="end"
+        className="flxc-free"
+        onCloseAutoFocus={(e) => {
+          e.preventDefault();
+          if (st.anchor.isConnected) st.anchor.focus({ preventScroll: true });
+        }}
+      >
+        {st.box}
+      </PopoverContent>
+    </Popover>
   );
 }
 
 /* ---------- düğme ---------- */
 
-export function Ib({ n, title, onClick, cls, children }: { n: IconName; title: string; onClick?: (e: React.MouseEvent<HTMLButtonElement>) => void; cls?: string; children?: ReactNode }) {
+export function Ib({ n, title, onClick, cls, menu }: { n: IconName; title: string; onClick?: (e: React.MouseEvent<HTMLButtonElement>) => void; cls?: string; menu?: boolean }) {
   return (
-    <Button variant="ghost" size="icon" type="button" className={'flxc-ib' + (cls ? ' ' + cls : '')} title={title} aria-label={title} onClick={onClick}>
+    <Button variant="ghost" size="icon" type="button" className={'flxc-ib' + (cls ? ' ' + cls : '')} title={title} aria-label={title} aria-haspopup={menu ? 'menu' : undefined} onClick={onClick}>
       <I n={n} />
-      {children}
     </Button>
   );
 }
 
 /* ---------- pencere ---------- */
 
-export function Modal({ title, cls, onClose, children, foot, head }: { title: string; cls?: string; onClose: () => void; children: ReactNode; foot?: ReactNode; head?: ReactNode }) {
-  const { L } = useL();
+export function Modal({ title, onClose, children, foot }: { title: string; onClose: () => void; children: ReactNode; foot?: ReactNode }) {
   const { root } = useUi();
+  const opener = useOpener();
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent container={root} className={'flxc-modal ' + (cls || '')} showCloseButton={false} aria-describedby={undefined}>
-        <header className="flxc-modal-head">
-          <DialogTitle asChild><strong>{title}</strong></DialogTitle>
-          {head}
-          <Ib n="close" title={L('Kapat')} onClick={onClose} />
-        </header>
-        <div className="flxc-modal-body">{children}</div>
-        {foot && <footer className="flxc-modal-foot">{foot}</footer>}
+      <DialogContent ref={opener.ref} onCloseAutoFocus={opener.restore} container={root} aria-describedby={undefined}>
+        <DialogHeader>
+          <DialogTitle>{title}</DialogTitle>
+        </DialogHeader>
+        <div className="flxc-form">{children}</div>
+        {foot && <DialogFooter>{foot}</DialogFooter>}
       </DialogContent>
     </Dialog>
   );

@@ -1,20 +1,20 @@
 // Flux Chat (Çağrı Merkezi › Sohbetler)
-import { Badge, Button, Dialog, DialogContent, DialogTitle, Input, Sheet, SheetContent } from '@fluxwp/ui/reui';
+import { Alert, AlertDescription, AlertTitle, Badge, Button, Dialog, DialogContent, DialogTitle, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, Input, Sheet, SheetContent, Skeleton, useToasts } from '@fluxwp/ui/reui';
 // Sohbetler, mesajlar ve canlı güncellemeler GraphQL motorundan (WaEngine) gelir.
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useStore } from 'zustand';
 import type { FlxcChat, FlxcConnection, FlxcFilter, FlxcMessage } from '@fluxwp/core';
 import { useHost } from '../host';
+import { useOpener } from '../opener';
 import { WaEngine, type WaState } from './engine';
 import { Bubble, REACTS, statusLabel, type BubbleActions } from './Bubble';
 import { Composer } from './Composer';
 import { InfoPanel } from './InfoPanel';
 import { EmojiPicker, NewChat, emoRecent } from './extras';
 import { notifyIncoming } from './notify';
-import { I, Ticks } from './icons';
-import { Av, Ib, Modal, UiCtx, dayLabelL, fmt, initials, listTimeL, sameDayTs, store, useL, useMenuHost, useUi, waFormat, type L } from './ui';
+import { I, Ticks, type IconName } from './icons';
+import { Av, Ib, Modal, UiCtx, dayLabelL, fmt, initials, listTimeL, sameDayTs, store, useL, useMenuHost, useMenuNext, useUi, waFormat, type L, type MenuItem } from './ui';
 import './flxc.css';
-import './reui.css';
 
 export function WhatsAppScreen() {
   const host = useHost();
@@ -43,12 +43,6 @@ function useWa<T>(engine: WaEngine, sel: (s: WaState) => T): T {
 }
 
 type Theme = 'auto' | 'light' | 'dark';
-interface Toast {
-  id: number;
-  msg: string;
-  kind?: 'err';
-  out?: boolean;
-}
 interface Lb {
   src: string;
   kind: 'image' | 'video' | 'pdf';
@@ -67,22 +61,12 @@ function WhatsApp({ engine }: { engine: WaEngine }) {
   const [chips, setChips] = useState(() => store('chips') !== '0');
   const [nc, setNc] = useState<{ phone?: string; name?: string } | null>(null);
   const [lb, setLb] = useState<Lb | null>(null);
-  const [toasts, setToasts] = useState<Toast[]>([]);
   const [inject, setInject] = useState<{ chat: number; text: string; n: number } | null>(null);
   const focusComposer = useRef(false);
-  const seq = useRef(0);
-  const { menu, closeMenu, node: menuNode } = useMenuHost(root);
-
-  const toast = useCallback((msg: string, kind?: 'err') => {
-    if (!msg) return;
-    const id = ++seq.current;
-    setToasts((l) => [...l, { id, msg, kind }]);
-    setTimeout(() => {
-      setToasts((l) => l.map((x) => (x.id === id ? { ...x, out: true } : x)));
-      setTimeout(() => setToasts((l) => l.filter((x) => x.id !== id)), 300);
-    }, kind === 'err' ? 5000 : 2400);
-  }, []);
-  const ui = useMemo(() => ({ root, menu, closeMenu, toast }), [root, menu, closeMenu, toast]);
+  const { menu, popover, closeMenu, node: menuNode } = useMenuHost();
+  const { toast: show, toasts } = useToasts();
+  const toast = useCallback((msg: string, kind?: 'err') => show(msg, kind ? 'error' : { duration: 2400 }), [show]);
+  const ui = useMemo(() => ({ root, menu, popover, closeMenu, toast }), [root, menu, popover, closeMenu, toast]);
 
   useEffect(() => {
     const dark = theme === 'dark' || (theme === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
@@ -106,11 +90,11 @@ function WhatsApp({ engine }: { engine: WaEngine }) {
   if (bootError) {
     return (
       <div id="flxc-app" className={'flxc flx-reui' + (host.mode === 'app' ? ' is-embed' : '')} data-theme={theme}>
-        <main className="flxc-main" style={{ gridColumn: '1 / -1' }}>
+        <main className="flxc-main flxc-main-only">
           <div className="flxc-empty">
             <h2>{L('Sohbetler yüklenemedi')}</h2>
             <p>{bootError}</p>
-            <Button type="button" className="flxc-btn" onClick={() => location.reload()}>
+            <Button type="button" onClick={() => location.reload()}>
               <I n="reopen" />
               {L('Yenile')}
             </Button>
@@ -155,9 +139,7 @@ function WhatsApp({ engine }: { engine: WaEngine }) {
           <Sheet open={info} onOpenChange={setInfo}>
             <SheetContent
               container={root}
-              className="flxc-contact-sheet"
               side="right"
-              showCloseButton={false}
               onCloseAutoFocus={(event) => {
                 event.preventDefault();
                 const target = focusComposer.current ? '.flxc-input' : '.flxc-head-who';
@@ -169,7 +151,6 @@ function WhatsApp({ engine }: { engine: WaEngine }) {
                 key={active}
                 engine={engine}
                 id={active}
-                onClose={() => setInfo(false)}
                 onInsert={(s) => {
                   focusComposer.current = true;
                   setInject((x) => ({ chat: active, text: s, n: (x?.n ?? 0) + 1 }));
@@ -180,13 +161,7 @@ function WhatsApp({ engine }: { engine: WaEngine }) {
             </SheetContent>
           </Sheet>
         )}
-        <div className="flxc-toasts" aria-live="polite">
-          {toasts.map((x) => (
-            <div key={x.id} className={'flxc-toast' + (x.kind ? ' is-' + x.kind : '') + (x.out ? ' is-out' : '')} role={x.kind === 'err' ? 'alert' : 'status'}>
-              {x.msg}
-            </div>
-          ))}
-        </div>
+        {toasts}
         {menuNode}
         {nc && <NewChat engine={engine} prefill={nc.phone} prefName={nc.name} onClose={() => setNc(null)} onOpen={(id) => (setNc(null), openChat(id))} toast={toast} />}
         {lb && <Lightbox lb={lb} chatTitle={active ? (engine.s.chats[active]?.title ?? '') : ''} onClose={() => setLb(null)} />}
@@ -201,12 +176,15 @@ function Lightbox({ lb, chatTitle, onClose }: { lb: Lb; chatTitle: string; onClo
   const { L, lang } = useL();
   const f = fmt(lang);
   const { root } = useUi();
+  const opener = useOpener();
   const m = lb.m;
   const who = lb.who ?? (!m ? '' : m.dir === 'out' ? L('Siz') : m.sender || chatTitle);
   const dl = lb.src.startsWith('blob:') ? lb.src : lb.src + (lb.src.includes('?') ? '&' : '?') + 'download=1';
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent
+        ref={opener.ref}
+        onCloseAutoFocus={opener.restore}
         className={'flxc-lb' + (lb.kind === 'pdf' ? ' is-pdf' : '')}
         container={root}
         showCloseButton={false}
@@ -221,12 +199,16 @@ function Lightbox({ lb, chatTitle, onClose }: { lb: Lb; chatTitle: string; onClo
             <DialogTitle asChild><strong>{who || L('Fotoğraf')}</strong></DialogTitle>
             {m?.ts ? <small>{f.long(m.ts) + ' ' + f.time(m.ts)}</small> : null}
           </span>
-          <a className="flxc-ib" href={dl} download={m?.media?.name || ''} title={L('İndir')} aria-label={L('İndir')}>
-            <I n="download" />
-          </a>
-          <a className="flxc-ib" href={lb.src} target="_blank" rel="noopener" title={L('Yeni sekmede aç')} aria-label={L('Yeni sekmede aç')}>
-            <I n="open" />
-          </a>
+          <Button asChild variant="ghost" size="icon" className="flxc-ib">
+            <a href={dl} download={m?.media?.name || ''} title={L('İndir')} aria-label={L('İndir')}>
+              <I n="download" />
+            </a>
+          </Button>
+          <Button asChild variant="ghost" size="icon" className="flxc-ib">
+            <a href={lb.src} target="_blank" rel="noopener" title={L('Yeni sekmede aç')} aria-label={L('Yeni sekmede aç')}>
+              <I n="open" />
+            </a>
+          </Button>
           <Ib n="close" title={L('Kapat')} onClick={onClose} />
         </div>
         {lb.kind === 'pdf' ? (
@@ -245,7 +227,7 @@ function Lightbox({ lb, chatTitle, onClose }: { lb: Lb; chatTitle: string; onClo
 /* ---------- boş ana alan ---------- */
 
 const EMPTY_ART =
-  '<svg viewBox="0 0 220 160" aria-hidden="true"><defs><linearGradient id="flxcg" x1="0" x2="1"><stop offset="0" stop-color="var(--flxc-accent)" stop-opacity=".18"/><stop offset="1" stop-color="var(--flxc-accent)" stop-opacity=".05"/></linearGradient></defs><circle cx="110" cy="80" r="74" fill="url(#flxcg)"/><rect x="48" y="40" width="96" height="58" rx="14" fill="var(--flxc-bubble-in)" stroke="var(--flxc-line)"/><path d="M62 98l-6 16 20-16z" fill="var(--flxc-bubble-in)"/><rect x="62" y="56" width="60" height="7" rx="3.5" fill="var(--flxc-muted)" opacity=".35"/><rect x="62" y="70" width="42" height="7" rx="3.5" fill="var(--flxc-muted)" opacity=".25"/><rect x="92" y="78" width="84" height="48" rx="14" fill="var(--flxc-bubble-out)"/><path d="M162 126l8 14-22-14z" fill="var(--flxc-bubble-out)"/><rect x="104" y="92" width="52" height="7" rx="3.5" fill="var(--flxc-accent)" opacity=".45"/><path d="M146 110l4 4 8-8M152 114l1 0 8-8" stroke="#53bdeb" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M178 44c8-10 22-8 22-8s0 14-10 20c-6 3-12 0-12-12z" fill="var(--flxc-accent)" opacity=".55"/><path d="M178 56c4-6 8-10 14-14" stroke="var(--flxc-accent)" stroke-width="2" fill="none"/></svg>';
+  '<svg viewBox="0 0 220 160" aria-hidden="true"><defs><linearGradient id="flxcg" x1="0" x2="1"><stop offset="0" stop-color="var(--flxc-accent)" stop-opacity=".18"/><stop offset="1" stop-color="var(--flxc-accent)" stop-opacity=".05"/></linearGradient></defs><circle cx="110" cy="80" r="74" fill="url(#flxcg)"/><rect x="48" y="40" width="96" height="58" rx="14" fill="var(--flxc-bubble-in)" stroke="var(--flxc-line)"/><path d="M62 98l-6 16 20-16z" fill="var(--flxc-bubble-in)"/><rect x="62" y="56" width="60" height="7" rx="3.5" fill="var(--flxc-muted)" opacity=".35"/><rect x="62" y="70" width="42" height="7" rx="3.5" fill="var(--flxc-muted)" opacity=".25"/><rect x="92" y="78" width="84" height="48" rx="14" fill="var(--flxc-bubble-out)"/><path d="M162 126l8 14-22-14z" fill="var(--flxc-bubble-out)"/><rect x="104" y="92" width="52" height="7" rx="3.5" fill="var(--flxc-accent)" opacity=".45"/><path d="M146 110l4 4 8-8M152 114l1 0 8-8" stroke="var(--flxc-tick)" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M178 44c8-10 22-8 22-8s0 14-10 20c-6 3-12 0-12-12z" fill="var(--flxc-accent)" opacity=".55"/><path d="M178 56c4-6 8-10 14-14" stroke="var(--flxc-accent)" stroke-width="2" fill="none"/></svg>';
 
 function brandName(L: L, site?: string) {
   return site || L('Çağrı Merkezi');
@@ -382,27 +364,29 @@ function Side({
         <div className="flxc-head-actions">
           <Ib n="newchat" title={L('Yeni sohbet')} onClick={() => onNew()} />
           {me?.manage && <Ib n="bolt" title={L('Hazır cevaplar')} onClick={() => host.openUrl(settingsUrl)} />}
-          <Ib n="more" title={L('Menü')} onClick={(e) => sideMenu(e.currentTarget)} />
+          <Ib n="more" menu title={L('Menü')} onClick={(e) => sideMenu(e.currentTarget)} />
         </div>
       </header>
-      <div className="flxc-banner" hidden={!warn && !offline}>
-        {(warn || offline) && (
-          <>
-            <I n="warn" />
-            <div>
-              {offline ? (
-                <strong>{offline === 'auth' ? L('Oturum süresi doldu. Sayfayı yenileyin.') : L('Sunucuya ulaşılamıyor, yeniden deneniyor…')}</strong>
-              ) : (
-                <>
-                  <strong>{state === 'none' ? L('Henüz iletişim kanalı kurulmadı') : L('WhatsApp bağlantısı koptu')}</strong>
-                  <span>{state === 'none' ? L('Mesaj almak için iletişim ayarlarından bir kanal kurun.') : L('Telefon çevrimdışı olabilir ya da QR yeniden okutulmalı.')}</span>
-                  {me?.manage && <a href={settingsUrl}>{state === 'none' ? L('İletişim ayarlarına git') : L('Ayarlara git')}</a>}
-                </>
-              )}
-            </div>
-          </>
-        )}
-      </div>
+      {(warn || offline) && (
+        <Alert variant="warning" className="flxc-banner">
+          <I n="warn" />
+          {offline ? (
+            <AlertTitle>{offline === 'auth' ? L('Oturum süresi doldu. Sayfayı yenileyin.') : L('Sunucuya ulaşılamıyor, yeniden deneniyor…')}</AlertTitle>
+          ) : (
+            <>
+              <AlertTitle>{state === 'none' ? L('Henüz iletişim kanalı kurulmadı') : L('WhatsApp bağlantısı koptu')}</AlertTitle>
+              <AlertDescription>
+                {state === 'none' ? L('Mesaj almak için iletişim ayarlarından bir kanal kurun.') : L('Telefon çevrimdışı olabilir ya da QR yeniden okutulmalı.')}
+                {me?.manage && (
+                  <Button asChild variant="link" size={null}>
+                    <a href={settingsUrl}>{state === 'none' ? L('İletişim ayarlarına git') : L('Ayarlara git')}</a>
+                  </Button>
+                )}
+              </AlertDescription>
+            </>
+          )}
+        </Alert>
+      )}
       <div className="flxc-search">
         <I n="search" cls="flxc-search-i" />
         <Input
@@ -425,7 +409,7 @@ function Side({
             <Button variant="secondary" size="sm"
               key={f}
               type="button"
-              className={'flxc-chip' + (on ? ' is-on' : '')}
+              className="flxc-chip"
               aria-pressed={on}
               onClick={() => {
                 store('filter', f);
@@ -437,19 +421,19 @@ function Side({
           );
         })}
         {(boot?.labels ?? []).map((l) => (
-          <Button variant="secondary" size="sm" aria-pressed={label === l.id} key={l.id} type="button" className={'flxc-chip flxc-chip-label' + (label === l.id ? ' is-on' : '')} style={{ ['--lc' as string]: l.color }} onClick={() => engine.setView({ label: label === l.id ? '' : l.id })}>
+          <Button variant="secondary" size="sm" aria-pressed={label === l.id} key={l.id} type="button" className="flxc-chip flxc-chip-label" style={{ ['--lc' as string]: l.color }} onClick={() => engine.setView({ label: label === l.id ? '' : l.id })}>
             <i className="flxc-dot" />
             {l.name}
           </Button>
         ))}
       </div>
       {conns.length > 1 && (
-        <div className="flxc-filters flxc-filters-conn" role="group" aria-label={L('Hesap')}>
-          <Button variant="secondary" size="sm" type="button" aria-pressed={!connSel} className={'flxc-chip' + (!connSel ? ' is-on' : '')} onClick={() => engine.setView({ conn: '' })}>
+        <div className="flxc-filters" role="group" aria-label={L('Hesap')}>
+          <Button variant="secondary" size="sm" type="button" aria-pressed={!connSel} className="flxc-chip" onClick={() => engine.setView({ conn: '' })}>
             {L('Tüm hesaplar')}
           </Button>
           {conns.map((cn) => (
-            <Button variant="secondary" size="sm" key={cn.id} type="button" aria-pressed={connSel === cn.id} className={'flxc-chip flxc-chip-label' + (connSel === cn.id ? ' is-on' : '')} style={{ ['--lc' as string]: cn.color || '#25d366' }} onClick={() => engine.setView({ conn: connSel === cn.id ? '' : cn.id })}>
+            <Button variant="secondary" size="sm" key={cn.id} type="button" aria-pressed={connSel === cn.id} className="flxc-chip flxc-chip-label" style={cn.color ? { ['--lc' as string]: cn.color } : undefined} onClick={() => engine.setView({ conn: connSel === cn.id ? '' : cn.id })}>
               <i className="flxc-dot" />
               {cn.label}
             </Button>
@@ -467,19 +451,21 @@ function Side({
       >
         {!order.length && loading &&
           Array.from({ length: 8 }, (_, i) => (
-            <div key={i} className="flxc-row flxc-row-skel" aria-hidden="true">
-              <span className="flxc-av" />
-              <span className="flxc-skel-txt">
-                <span className="flxc-skel-line" />
-                <span className="flxc-skel-line" />
-              </span>
+            <div key={i} className="flxc-row" aria-hidden="true">
+              <div className="flxc-row-open">
+                <Skeleton className="flxc-av" />
+                <span className="flxc-row-main">
+                  <Skeleton className="flxc-skel" />
+                  <Skeleton className="flxc-skel" />
+                </span>
+              </div>
             </div>
           ))}
         {!order.length && !loading && (
           <div className="flxc-list-empty">
             <p>{engine.s.q ? L('Sonuç bulunamadı.') : filter === 'unread' ? L('Okunmamış mesaj yok. 🎉') : L('Henüz sohbet yok.')}</p>
             {digits.length >= 10 && (
-              <Button size="sm" type="button" className="flxc-btn flxc-btn-sm" onClick={() => onNew(q)}>
+              <Button type="button" onClick={() => onNew(q)}>
                 <I n="newchat" />
                 {L('{p} ile sohbet başlat', { p: q })}
               </Button>
@@ -492,7 +478,7 @@ function Side({
   );
 }
 
-function chatMenuItems(engine: WaEngine, c: FlxcChat, L: L, meId: number, openInfo: (id: number) => void, toast: (m: string, k?: 'err') => void) {
+function chatMenuItems(engine: WaEngine, c: FlxcChat, L: L, meId: number, openInfo: (id: number) => void, toast: (m: string, k?: 'err') => void): (MenuItem | null)[] {
   const patch = (p: Parameters<WaEngine['update']>[1], ok?: string) =>
     void engine.update(c.id, p).then(
       () => ok && toast(ok),
@@ -508,7 +494,7 @@ function chatMenuItems(engine: WaEngine, c: FlxcChat, L: L, meId: number, openIn
   ];
 }
 
-const TYPE_ICON: Record<string, string> = { image: 'image', video: 'video', audio: 'mic', document: 'doc', location: 'loc', contact: 'person' };
+const TYPE_ICON: Record<string, IconName> = { image: 'image', video: 'video', audio: 'mic', document: 'doc', location: 'loc', contact: 'person' };
 
 function ChatRow({ engine, c, openInfo }: { engine: WaEngine; c: FlxcChat; openInfo: (id: number) => void }) {
   const { L, lang } = useL();
@@ -534,7 +520,7 @@ function ChatRow({ engine, c, openInfo }: { engine: WaEngine; c: FlxcChat; openI
         {last.dir === 'out' && <TicksSmall s={last.status} L={L} />}
         {last.dir === 'out' && last.user && agents.length > 1 && <b>{last.user.split(' ')[0] + ': '}</b>}
         {ti && <I n={ti} cls="flxc-prev-i" />}
-        {last.body}
+        <span>{last.body}</span>
       </>
     );
   } else prev = c.phoneFmt;
@@ -547,55 +533,41 @@ function ChatRow({ engine, c, openInfo }: { engine: WaEngine; c: FlxcChat; openI
       ref={rowRef}
       className={'flxc-row' + (sel ? ' is-active' : '') + (c.unread ? ' is-unread' : '') + (fresh ? ' is-new' : '') + (c.status === 'closed' ? ' is-closed' : '')}
       role="listitem"
-      tabIndex={0}
       data-id={c.id}
-      onClick={() => engine.open(c.id)}
-      aria-current={sel || undefined}
-      onKeyDown={(e) => {
-        if (e.target !== e.currentTarget || (e.key !== 'Enter' && e.key !== ' ')) return;
-        e.preventDefault();
-        engine.open(c.id);
-      }}
       onTouchStart={() => (press.current = setTimeout(() => rowRef.current && menu(rowRef.current), 520))}
       onTouchMove={() => clearTimeout(press.current)}
       onTouchEnd={() => clearTimeout(press.current)}
     >
-      <Av c={c} />
-      <div className="flxc-row-main">
-        <div className="flxc-row-top">
-          <span className="flxc-row-name">
-            <span>{c.title}</span>
-            <span className="flxc-row-labels">
-              {c.labels.map((id) => {
-                const l = labels.find((x) => x.id === id);
-                return l ? <i key={id} className="flxc-dot" style={{ ['--lc' as string]: l.color }} title={l.name} /> : null;
-              })}
+      <Button type="button" variant="ghost" size={null} className="flxc-row-open" aria-current={sel || undefined} onClick={() => engine.open(c.id)}>
+        <Av c={c} />
+        <span className="flxc-row-main">
+          <span className="flxc-row-top">
+            <span className="flxc-row-name">
+              <span>{c.title}</span>
+              <span className="flxc-row-labels">
+                {c.labels.map((id) => {
+                  const l = labels.find((x) => x.id === id);
+                  return l ? <i key={id} className="flxc-dot" style={{ ['--lc' as string]: l.color }} title={l.name} /> : null;
+                })}
+              </span>
+            </span>
+            <span className="flxc-row-time">{listTimeL(c.lastTs, L, lang)}</span>
+          </span>
+          <span className="flxc-row-bot">
+            <span className={'flxc-row-prev' + (typing ? ' is-typing' : '')}>{prev}</span>
+            <span className="flxc-row-badges">
+              {c.pinned > 0 && <I n="pin" cls="flxc-pin" />}
+              {ag && (
+                <Badge variant={c.assigned === meId ? 'success-light' : 'secondary'} title={L('Atanan: {n}', { n: ag })}>
+                  {initials(ag)}
+                </Badge>
+              )}
+              {c.unread > 0 && <Badge radius="full" className="flxc-badge">{c.unread > 99 ? '99+' : String(c.unread)}</Badge>}
             </span>
           </span>
-          <span className="flxc-row-time">{listTimeL(c.lastTs, L, lang)}</span>
-        </div>
-        <div className="flxc-row-bot">
-          <span className={'flxc-row-prev' + (typing ? ' is-typing' : '')}>{prev}</span>
-          <span className="flxc-row-badges">
-            {c.pinned > 0 && <I n="pin" cls="flxc-pin" />}
-            {ag && (
-              <Badge variant={c.assigned === meId ? 'success-light' : 'secondary'} className={'flxc-row-ag' + (c.assigned === meId ? ' is-me' : '')} title={L('Atanan: {n}', { n: ag })}>
-                {initials(ag)}
-              </Badge>
-            )}
-            {c.unread > 0 && <Badge variant="success" radius="full" className="flxc-badge">{c.unread > 99 ? '99+' : String(c.unread)}</Badge>}
-          </span>
-        </div>
-      </div>
-      <Button variant="ghost" size="icon-sm"
-        type="button"
-        className="flxc-row-menu"
-        aria-label={L('Sohbet menüsü')}
-        onClick={(e) => {
-          e.stopPropagation();
-          menu(e.currentTarget);
-        }}
-      >
+        </span>
+      </Button>
+      <Button variant="ghost" size="icon-xs" type="button" className="flxc-row-menu" aria-haspopup="menu" aria-label={L('Sohbet menüsü') + ' · ' + c.title} onClick={(e) => menu(e.currentTarget)}>
         <I n="down" />
       </Button>
     </div>
@@ -607,6 +579,25 @@ function TicksSmall({ s, L }: { s: FlxcMessage['status']; L: L }) {
 }
 
 /* ---------- sohbet ---------- */
+
+/** Reactions on top of a message menu; the chosen one is taken back by pressing it again. */
+function ReactRow({ cur, react, more }: { cur?: string; react: (e: string) => void; more: () => void }) {
+  const { L } = useL();
+  const next = useMenuNext();
+  const list = cur && !REACTS.includes(cur) ? [...REACTS, cur] : REACTS;
+  return (
+    <DropdownMenuGroup className="flxc-react-row">
+      {list.map((e) => (
+        <DropdownMenuItem key={e} role="menuitemcheckbox" aria-checked={cur === e} onSelect={() => next(() => react(cur === e ? '' : e))}>
+          {e}
+        </DropdownMenuItem>
+      ))}
+      <DropdownMenuItem aria-label={L('Başka emoji')} title={L('Başka emoji')} onSelect={() => next(more)}>
+        <I n="plus" />
+      </DropdownMenuItem>
+    </DropdownMenuGroup>
+  );
+}
 
 function sameGroup(a: FlxcMessage | undefined, b: FlxcMessage) {
   return !!a && a.dir === b.dir && a.dir !== 'system' && (a.userId === b.userId || a.dir === 'in') && b.ts - a.ts < 5 * 60000 && sameDayTs(a.ts, b.ts) && a.sender === b.sender;
@@ -713,63 +704,22 @@ function Conversation({
         const cur = m.react?.out;
         items.push({
           node: (
-            <div className="flxc-react-row">
-              {REACTS.map((e) => (
-                <Button variant="ghost" size="icon-sm"
-                  key={e}
-                  type="button"
-                  className={cur === e ? 'is-on' : ''}
-                  onClick={(ev) => {
-                    ev.stopPropagation();
-                    ui.closeMenu();
-                    void engine.react(m, cur === e ? '' : e).catch(err);
-                  }}
-                >
-                  {e}
-                </Button>
-              ))}
-              {cur && !REACTS.includes(cur) && (
-                <Button variant="ghost" size="icon-sm"
-                  type="button"
-                  className="is-on"
-                  onClick={(ev) => {
-                    ev.stopPropagation();
-                    ui.closeMenu();
-                    void engine.react(m, '').catch(err);
-                  }}
-                >
-                  {cur}
-                </Button>
-              )}
-              <Button variant="ghost" size="icon-sm"
-                type="button"
-                className="flxc-react-more"
-                aria-label={L('Başka emoji')}
-                title={L('Başka emoji')}
-                onClick={(ev) => {
-                  ev.stopPropagation();
-                  ui.menu(
-                    anchor,
-                    [
-                      {
-                        node: (
-                          <EmojiPicker
-                            onPick={(e) => {
-                              ui.closeMenu();
-                              emoRecent(e);
-                              void engine.react(m, e).catch(err);
-                            }}
-                          />
-                        ),
-                      },
-                    ],
-                    { cls: 'flxc-menu-emo' },
-                  );
-                }}
-              >
-                <I n="plus" />
-              </Button>
-            </div>
+            <ReactRow
+              cur={cur}
+              react={(e) => void engine.react(m, e).catch(err)}
+              more={() =>
+                ui.popover(
+                  anchor,
+                  <EmojiPicker
+                    onPick={(e) => {
+                      ui.closeMenu();
+                      emoRecent(e);
+                      void engine.react(m, e).catch(err);
+                    }}
+                  />,
+                )
+              }
+            />
           ),
         });
       }
@@ -779,7 +729,7 @@ function Conversation({
       if (m.dir === 'note' && (m.userId === meId || boot?.me.manage)) items.push({ icon: 'trash', label: L('Notu sil'), danger: true, fn: () => void engine.deleteNote(m).catch(err) });
       if ((m.dir === 'in' || m.dir === 'out') && m.type !== 'deleted' && m.status !== 'pending') items.push({ icon: 'trash', label: L('Sil'), danger: true, fn: () => setDel(m) });
       items.push({ sep: true });
-      items.push({ node: <div className="flxc-menu-info">{f.long(m.ts) + ' ' + f.time(m.ts) + (m.dir === 'out' ? ' · ' + statusLabel(m.status, L) : '')}</div> });
+      items.push({ node: <DropdownMenuLabel>{f.long(m.ts) + ' ' + f.time(m.ts) + (m.dir === 'out' ? ' · ' + statusLabel(m.status, L) : '')}</DropdownMenuLabel> });
       ui.menu(anchor, items, { at: at ?? null });
     },
     [ui, engine, err, L, lang, meId, boot?.me.manage],
@@ -859,7 +809,7 @@ function Conversation({
   const rows: React.ReactNode[] = [];
   if (box?.note)
     rows.push(
-      <div key="note" className="flxc-sys flxc-sys-warn">
+      <div key="note" className="flxc-sys flxc-sys-lock">
         <I n="warn" />
         {L('Eski mesajlar WhatsApp hattından alınamadı: {e}', { e: box.note })}
       </div>,
@@ -918,7 +868,7 @@ function Conversation({
     <>
       <header className="flxc-chat-head" ref={headRef}>
         <Ib n="back" title={L('Geri')} cls="flxc-back" onClick={() => engine.open(null)} />
-        <Button variant="ghost" type="button" className="flxc-head-who" aria-expanded={info} aria-haspopup="dialog" title={L('Kişi bilgisi')} onClick={() => setInfo(!info)}>
+        <Button variant="ghost" size={null} type="button" className="flxc-head-who" aria-expanded={info} aria-haspopup="dialog" title={L('Kişi bilgisi')} onClick={() => setInfo(!info)}>
           <Av c={c} />
           <span className="flxc-head-t">
             <strong>{c.title}</strong>
@@ -928,7 +878,7 @@ function Conversation({
         </Button>
         <div className="flxc-head-actions">
           {!compactHead && boot?.bot && c.bot && !c.group && (
-            <Button variant="secondary" size="sm"
+            <Button variant="outline" size="sm"
               type="button"
               className={'flxc-botpill is-' + c.bot}
               title={botTip}
@@ -943,13 +893,13 @@ function Conversation({
               <span>{botLbl}</span>
             </Button>
           )}
-          {!compactHead && <Ib n="assign" title={L('Ata')} cls={'flxc-hb-sec' + (c.assigned ? ' is-on' : '')} onClick={(e) => assignMenu(e.currentTarget)} />}
+          {!compactHead && <Ib n="assign" title={L('Ata')} cls={'flxc-hb-sec' + (c.assigned ? ' is-on' : '')} menu onClick={(e) => assignMenu(e.currentTarget)} />}
           {compactHead ? null : c.status === 'closed' ? (
             <Ib n="reopen" title={L('Sohbeti yeniden aç')} cls="flxc-hb-sec" onClick={() => patch({ status: 'open' })} />
           ) : (
             <Ib n="done" title={L('Sohbeti kapat')} cls="flxc-hb-sec" onClick={() => patch({ status: 'closed' }, L('Sohbet kapatıldı'))} />
           )}
-          <Ib n="more" title={L('Menü')} onClick={(e) => moreMenu(e.currentTarget)} />
+          <Ib n="more" menu title={L('Menü')} onClick={(e) => moreMenu(e.currentTarget)} />
         </div>
       </header>
       <div className="flxc-msgs-wrap">
@@ -963,7 +913,7 @@ function Conversation({
             <span className="flxc-spin" aria-hidden="true" />
           </div>
         )}
-        <Button variant="secondary" size="icon"
+        <Button variant="outline" size="icon"
           type="button"
           className="flxc-down"
           hidden={atBottom}
@@ -971,7 +921,7 @@ function Conversation({
           onClick={() => scroller.current?.scrollTo({ top: scroller.current.scrollHeight, behavior: 'smooth' })}
         >
           <I n="down" />
-          <Badge variant="success" radius="full" className="flxc-badge" hidden={!newCount}>
+          <Badge radius="full" className="flxc-badge" hidden={!newCount}>
             {newCount}
           </Badge>
         </Button>
@@ -1018,21 +968,28 @@ function DeleteDialog({ m, engine, meId, manage, onClose }: { m: FlxcMessage; en
     );
   };
   return (
-    <Modal title={L('Mesajı sil')} cls="flxc-exp flxc-del-dlg" onClose={onClose}>
-      <p className={canAll ? 'flxc-help' : 'flxc-warn'}>{why}</p>
-      <p className="flxc-help">{L('Silinen mesaj sunucuda saklanır: sohbette "Bu mesaj silindi" satırı görünür, ekip tıklayıp içeriği açabilir. Yapay zekâ silinen mesajı okumaz.')}</p>
-      <div className="flxc-del-acts">
-        {canAll && (
-          <Button variant="destructive" type="button" className="flxc-btn flxc-btn-block flxc-btn-danger" disabled={busy} onClick={() => go('everyone')}>
-            <I n="trash" />
-            {L('Herkesten sil')}
+    <Modal
+      title={L('Mesajı sil')}
+      onClose={onClose}
+      foot={
+        <>
+          <Button variant={canAll ? 'outline' : 'destructive'} type="button" disabled={busy} onClick={() => go('panel')}>
+            <I n="block" />
+            {L('Yalnız panelde gizle')}
           </Button>
-        )}
-        <Button variant={canAll ? 'outline' : 'destructive'} type="button" className={'flxc-btn flxc-btn-block' + (canAll ? ' flxc-btn-ghost flxc-del-hide' : ' flxc-btn-danger')} disabled={busy} onClick={() => go('panel')}>
-          <I n="block" />
-          {L('Yalnız panelde gizle')}
-        </Button>
-      </div>
+          {canAll && (
+            <Button variant="destructive" type="button" disabled={busy} onClick={() => go('everyone')}>
+              <I n="trash" />
+              {L('Herkesten sil')}
+            </Button>
+          )}
+        </>
+      }
+    >
+      <Alert variant={canAll ? 'info' : 'warning'}>
+        <AlertDescription>{why}</AlertDescription>
+      </Alert>
+      <p>{L('Silinen mesaj sunucuda saklanır: sohbette "Bu mesaj silindi" satırı görünür, ekip tıklayıp içeriği açabilir. Yapay zekâ silinen mesajı okumaz.')}</p>
     </Modal>
   );
 }
@@ -1057,7 +1014,7 @@ function FromBar({ c, conns, L, onPick, menu }: {
     menu(anchor, [
       { icon: 'reopen', label: L('Otomatik: kişinin son yazdığı hesap'), on: !c.replyPinned, fn: () => onPick('', L('Cevap kişinin son yazdığı hesaptan gidecek')) },
       { sep: true },
-      ...wa.map((x) => ({
+      ...wa.map((x): MenuItem => ({
         icon: 'phone',
         label: x.label + (down(x) ? ' · ' + L('bağlı değil') : ''),
         on: !!c.replyPinned && x.id === curId,
@@ -1067,8 +1024,8 @@ function FromBar({ c, conns, L, onPick, menu }: {
   return (
     <div className="flxc-frombar">
       <span>{L('Gönderen')}:</span>
-      <Button variant="ghost" type="button" className="flxc-link" onClick={(e) => pick(e.currentTarget)} aria-haspopup="menu">
-        <span className="flxc-conn-dot" style={{ background: cur?.color || '#25d366' }} />
+      <Button variant="ghost" size="xs" type="button" onClick={(e) => pick(e.currentTarget)} aria-haspopup="menu">
+        <span className="flxc-dot" style={cur?.color ? { ['--lc' as string]: cur.color } : undefined} />
         {cur ? cur.label : L('Bağlı hesap yok')}
         {!c.replyPinned && cur && <em> · {L('otomatik')}</em>}
         <I n="down" />

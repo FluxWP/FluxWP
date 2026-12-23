@@ -254,19 +254,19 @@ export function Composer({ engine, chatId, chatTitle, quote, clearQuote, replies
                 <I n="bolt" />
                 <strong>{L('Hazır cevaplar')}</strong>
                 {repliesUrl && (
-                  <a className="flxc-link" href={repliesUrl}>
-                    {L('Düzenle')}
-                  </a>
+                  <Button asChild variant="link" size="sm">
+                    <a href={repliesUrl}>{L('Düzenle')}</a>
+                  </Button>
                 )}
               </div>
               <div className="flxc-qr-list" role="listbox" aria-label={L('Hazır cevaplar')} id={repliesId}>
                 {!slashItems.length && <div className="flxc-qr-empty">{replies.length ? L('Eşleşen hazır cevap yok.') : L('Henüz hazır cevap yok. "Düzenle" ile ekleyin.')}</div>}
                 {slashItems.map((r, i) => (
-                  <Button key={r.id} id={repliesId + '-' + i} type="button" variant="ghost" role="option" aria-selected={i === sel} className={'flxc-qr-i' + (i === sel ? ' is-on' : '')} onMouseEnter={() => setSel(i)} onClick={() => void useReply(r)}>
+                  <Button key={r.id} id={repliesId + '-' + i} type="button" variant="ghost" size={null} role="option" aria-selected={i === sel} className={'flxc-qr-i' + (i === sel ? ' is-on' : '')} onMouseEnter={() => setSel(i)} onClick={() => void useReply(r)}>
                     <span className="flxc-qr-top">
-                      {r.shortcut && <code>{'/' + r.shortcut}</code>}
+                      {r.shortcut && <Badge variant="success-light">{'/' + r.shortcut}</Badge>}
                       <strong>{r.title}</strong>
-                      {r.category && <Badge variant="secondary" radius="full">{r.category}</Badge>}
+                      {r.category && <Badge variant="secondary" radius="full" className="flxc-qr-cat">{r.category}</Badge>}
                     </span>
                     <span className="flxc-qr-body">{r.body}</span>
                   </Button>
@@ -284,9 +284,11 @@ export function Composer({ engine, chatId, chatTitle, quote, clearQuote, replies
             </Button>
           ))}
           {repliesUrl && (
-            <a className="flxc-qchip flxc-qchip-edit" href={repliesUrl} title={L('Hazır cevapları düzenle')} aria-label={L('Hazır cevapları düzenle')}>
-              <I n="edit" />
-            </a>
+            <Button asChild variant="outline" size="icon-sm" className="flxc-qchip">
+              <a href={repliesUrl} title={L('Hazır cevapları düzenle')} aria-label={L('Hazır cevapları düzenle')}>
+                <I n="edit" />
+              </a>
+            </Button>
           )}
         </div>
       )}
@@ -302,7 +304,7 @@ export function Composer({ engine, chatId, chatTitle, quote, clearQuote, replies
       {att.length > 0 && (
         <div className="flxc-attbar" role="list" aria-label={L('Ekler')}>
           {att.map((a, i) => (
-            <div key={i} className={'flxc-att is-' + a.kind + ' is-done'} title={a.file.name + ' · ' + fmtSize(a.file.size, lang)}>
+            <div key={i} className={'flxc-att is-' + a.kind + ''} title={a.file.name + ' · ' + fmtSize(a.file.size, lang)}>
               {a.kind === 'image' ? (
                 <img src={a.url} alt="" />
               ) : a.kind === 'video' ? (
@@ -315,7 +317,7 @@ export function Composer({ engine, chatId, chatTitle, quote, clearQuote, replies
               )}
               {a.kind === 'video' && <span className="flxc-att-play"><I n="play" /></span>}
               {a.kind === 'document' && <span className="flxc-att-name">{a.file.name}</span>}
-              <Button type="button" variant="ghost" size="icon-sm" className="flxc-att-x" aria-label={L('Kaldır')} title={L('Kaldır')} onMouseDown={(e) => e.preventDefault()} onClick={() => removeAtt(a)}>
+              <Button type="button" variant="secondary" size="icon-xs" className="flxc-att-x" aria-label={L('Kaldır')} title={L('Kaldır')} onMouseDown={(e) => e.preventDefault()} onClick={() => removeAtt(a)}>
                 <I n="close" />
               </Button>
             </div>
@@ -337,6 +339,7 @@ export function Composer({ engine, chatId, chatTitle, quote, clearQuote, replies
           n="plus"
           title={L('Ekle')}
           cls="flxc-att-b"
+          menu
           onClick={(e) =>
             ui.menu(
               e.currentTarget,
@@ -372,7 +375,7 @@ export function Composer({ engine, chatId, chatTitle, quote, clearQuote, replies
             <Badge variant="warning-light" className="flxc-note-tag">
               <I n="note" />
               {L('Dahili not')}
-              <Button type="button" variant="ghost" size="icon-sm" aria-label={L('Notu iptal et')} onClick={() => setNote(false)}>
+              <Button type="button" variant="ghost" size="icon-xs" aria-label={L('Notu iptal et')} onClick={() => setNote(false)}>
                 <I n="close" />
               </Button>
             </Badge>
