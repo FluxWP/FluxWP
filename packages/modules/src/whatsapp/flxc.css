@@ -9,7 +9,7 @@
   --flxc-bubble-in:#fff;--flxc-bubble-out:#d9fdd3;--flxc-sys:#ffeecd;--flxc-quote:rgb(11 20 26 / 5%);
   --flxc-note:#fff5c4;--flxc-note-line:#e8d27a;--flxc-note-ink:#735a00;
   --flxc-quote-in:#06cf9c;--flxc-quote-in-ink:#00755a;--flxc-quote-mine:#53bdeb;--flxc-quote-mine-ink:#0a6c98;
-  --flxc-url:#026a99;--flxc-sender:#b8394a;--flxc-del:#b9302c;--flxc-tick:#53bdeb;--flxc-doc:#e57373;
+  --flxc-url:#026a99;--flxc-sender:#b8394a;--flxc-del:#b9302c;--flxc-tick:#1a8ac2;--flxc-tick-over:#53bdeb;--flxc-doc:#e57373;
   --flxc-ai:#7c3aed;--flxc-ai-soft:#ede9fe;--flxc-wait:#92400e;--flxc-wait-soft:#fef3c7;
   --flxc-ok:#25d366;--flxc-warn-dot:#ffbc00;--flxc-gray:rgb(134 150 160 / 22%);
   --flxc-shadow:0 1px .5px rgb(11 20 26 / 13%);--flxc-pop:0 12px 36px rgb(9 28 39 / 14%),0 2px 7px rgb(9 28 39 / 8%);
@@ -29,7 +29,7 @@
   --flxc-bubble-in:#202c33;--flxc-bubble-out:#005c4b;--flxc-sys:#182229;--flxc-quote:rgb(255 255 255 / 6%);
   --flxc-note:#3a3416;--flxc-note-line:#7a6a26;--flxc-note-ink:#e6c84f;
   --flxc-quote-in-ink:#2fe0b1;--flxc-quote-mine-ink:#7fd0f4;--flxc-url:#7fd0f4;--flxc-sender:#f1a0a0;--flxc-del:#ff9a94;
-  --flxc-ai:#c4b5fd;--flxc-ai-soft:#2e2350;--flxc-wait:#f0d77a;--flxc-wait-soft:#3a3416;
+  --flxc-tick:#53bdeb;--flxc-ai:#c4b5fd;--flxc-ai-soft:#2e2350;--flxc-wait:#f0d77a;--flxc-wait-soft:#3a3416;
   --flxc-shadow:0 1px .5px rgb(11 20 26 / 50%);--flxc-pop:0 2px 5px rgb(0 0 0 / 50%),0 2px 10px rgb(0 0 0 / 40%);
   --flxc-wall:var(--flxc-wall-dark);
   color-scheme:dark;
@@ -43,7 +43,7 @@
     --flxc-bubble-in:#202c33;--flxc-bubble-out:#005c4b;--flxc-sys:#182229;--flxc-quote:rgb(255 255 255 / 6%);
     --flxc-note:#3a3416;--flxc-note-line:#7a6a26;--flxc-note-ink:#e6c84f;
     --flxc-quote-in-ink:#2fe0b1;--flxc-quote-mine-ink:#7fd0f4;--flxc-url:#7fd0f4;--flxc-sender:#f1a0a0;--flxc-del:#ff9a94;
-    --flxc-ai:#c4b5fd;--flxc-ai-soft:#2e2350;--flxc-wait:#f0d77a;--flxc-wait-soft:#3a3416;
+    --flxc-tick:#53bdeb;--flxc-ai:#c4b5fd;--flxc-ai-soft:#2e2350;--flxc-wait:#f0d77a;--flxc-wait-soft:#3a3416;
     --flxc-shadow:0 1px .5px rgb(11 20 26 / 50%);--flxc-pop:0 2px 5px rgb(0 0 0 / 50%),0 2px 10px rgb(0 0 0 / 40%);
     --flxc-wall:var(--flxc-wall-dark);
     color-scheme:dark;
@@ -54,7 +54,7 @@
   --flux-text:var(--flxc-text);--flux-text-muted:var(--flxc-muted);--flux-border:var(--flxc-line);
   --flux-hover:var(--flxc-hover);--flux-press:var(--flxc-active);--flux-selected:var(--flxc-selected);
   --flux-selected-hover:color-mix(in srgb,var(--flxc-accent) 16%,var(--flxc-panel));
-  --flux-primary:var(--flxc-accent);--flux-primary-contrast:var(--flxc-on-accent);--flux-primary-text:var(--flxc-accent-ink);--flux-focus:var(--flxc-accent-ink);
+  --flux-primary:var(--flxc-accent);--flux-primary-hover:color-mix(in srgb,var(--flxc-accent) 90%,black);--flux-primary-active:color-mix(in srgb,var(--flxc-accent) 82%,black);--flux-primary-contrast:var(--flxc-on-accent);--flux-primary-text:var(--flxc-accent-ink);--flux-focus:var(--flxc-accent-ink);
   --flux-danger:var(--flxc-danger);--flux-success:var(--flxc-success);--flux-warning:var(--flxc-warning);--flux-info:var(--flxc-info);
   --input:var(--flxc-stroke);
   --flxc-stroke:color-mix(in srgb,var(--flxc-muted) 26%,var(--flxc-panel));
@@ -127,6 +127,7 @@
 #flxc-app .flxc-search-in{width:100%;padding-inline:38px 12px}
 #flxc-app .flxc-filters{display:flex;flex:none;gap:6px;padding:2px 12px 10px;overflow-x:auto;border-block-end:1px solid var(--flxc-line);scrollbar-width:none}
 #flxc-app .flxc-chip{flex:none;color:var(--flxc-muted);font-weight:500}
+#flxc-app .flxc-chip:is(:hover,:active){color:var(--flxc-text)}
 #flxc-app .flxc-chip[aria-pressed=true]{background:var(--flxc-selected);color:var(--flxc-accent-ink);font-weight:600}
 #flxc-app .flxc-chip-label[aria-pressed=true]{background:color-mix(in srgb,var(--lc,var(--flxc-accent)) 18%,var(--flxc-panel));color:var(--flxc-text)}
 #flxc-app .flxc-list{flex:1;min-height:0;padding:6px;overflow-y:auto;overscroll-behavior:contain}
@@ -248,7 +249,8 @@
 #flxc-app .flxc-tick{flex:none;width:16px;height:11px;color:var(--flxc-muted)}
 #flxc-app .flxc-meta.is-over>.flxc-tick{color:inherit}
 #flxc-app :is(.flxc-tick-pending,.flxc-tick-failed){width:13px;height:13px}
-#flxc-app :is(.flxc-tick,.is-over>.flxc-tick):is(.flxc-tick-read,.flxc-tick-played){color:var(--flxc-tick)}
+#flxc-app .flxc-tick:is(.flxc-tick-read,.flxc-tick-played){color:var(--flxc-tick)}
+#flxc-app .is-over>.flxc-tick:is(.flxc-tick-read,.flxc-tick-played){color:var(--flxc-tick-over)}
 #flxc-app .flxc-tick.flxc-tick-failed{color:var(--flxc-danger)}
 #flxc-app .flxc-m-menu{position:absolute;inset-block-start:2px;inset-inline-end:3px;z-index:1;display:flex;align-items:center;justify-content:center;width:28px;height:24px;border-radius:0 10px 0 12px;background:radial-gradient(at top right,var(--b) 55%,transparent 75%);color:var(--flxc-muted)}
 #flxc-app .flxc-m-menu:not(:focus-visible){opacity:0}
@@ -438,7 +440,7 @@
 #flxc-app .flxc-lb-who>*{overflow:hidden;color:inherit;font-size:15px;text-overflow:ellipsis;white-space:nowrap}
 #flxc-app .flxc-lb-who>small{color:var(--flxc-view-muted);font-size:12.5px}
 #flxc-app .flxc-lb-cap{flex:none;width:100%;max-width:720px;max-height:22%;overflow-y:auto;font-size:14.5px;line-height:1.45;text-align:center;overflow-wrap:anywhere}
-#flxc-app .flxc-lb-cap a{color:var(--flxc-tick)}
+#flxc-app .flxc-lb-cap a{color:var(--flxc-tick-over)}
 
 /* Phone: the list, then the conversation slides over it */
 @media (max-width:899px){

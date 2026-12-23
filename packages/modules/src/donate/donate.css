@@ -211,7 +211,7 @@
 .flxpt-app .flxdn-bcol__note{color:var(--flux-text-muted);font-size:12.5px}
 .flxpt-app .flxdn-bcol__note.is-danger{color:var(--flux-danger)}
 .flxpt-app .flxdn-bcol__note.is-warn{color:var(--flux-warning)}
-.flxpt-app .flxdn-bcol__note.is-ok{color:var(--flux-success)}
+.flxpt-app .flxdn-bcol__note.is-ok{color:color-mix(in srgb,var(--flux-success) 85%,var(--flux-text))}
 .flxdn-bcol__list{display:flex;flex:1;flex-direction:column;align-items:stretch;gap:6px;min-height:0;overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:thin}
 .flxdn-bvlist{position:relative;flex:none}
 .flxdn-bvrow{position:absolute;inset:0 0 auto}
