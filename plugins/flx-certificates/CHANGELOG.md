@@ -7,6 +7,7 @@
 - "Başkasına gönder" penceresinde hata, pencerenin içinde görünür. Yazdıklarınız kaybolmaz.
 - Liste ve kişi sayfasında uzun ay adlı tarihlerin sonu kesilmez ("Dec 23, 20" yerine "Dec 23, 2026").
 - Telefonda pano grafiğinin başlığı ve şablon düzenleyici ekrana sığar.
+- Sitede etkinlik kartları ve etkinlik paneli koyu sayfada okunur: tarih, etiket, sayı ve bağlantılar koyu temanın bağlantı rengini kullanır.
 - Eklentinin eski yönetim stil dosyası kaldırıldı. Flux CRM etkinlik ekranına eklenen iki kutu kendi küçük dosyasını kullanır, görünümleri aynı.
 
 ## 2.7.0

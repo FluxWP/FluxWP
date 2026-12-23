@@ -308,7 +308,6 @@ function Records({ t, tn, start, onNotice }: { t: Translate; tn: (a: string, b: 
     {
       id: 'person',
       label: t('Person'),
-      className: 'flxpt-block',
       render: (row) => {
         const who = personBits(row);
         const shown = row.holderName || who.name;
@@ -325,7 +324,6 @@ function Records({ t, tn, start, onNotice }: { t: Translate; tn: (a: string, b: 
     {
       id: 'event',
       label: t('Event / Template'),
-      className: 'flxpt-block',
       render: (row) => (
         <div className="flxpt-cell">
           {row.eventName ? <strong>{row.eventName}</strong> : null}
@@ -355,7 +353,6 @@ function Records({ t, tn, start, onNotice }: { t: Translate; tn: (a: string, b: 
     {
       id: 'referrer',
       label: t('Referrer / Created by'),
-      className: 'flxpt-block',
       render: (row) => (
         <div className="flxpt-cell">
           {row.referrerName ? <strong>{row.referrerName}</strong> : null}

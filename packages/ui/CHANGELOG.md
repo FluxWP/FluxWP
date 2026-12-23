@@ -1,6 +1,7 @@
 # @fluxwp/ui
 
 ## 0.13.0
+- `SegmentedField`: kapalı seçeneğin yazısı açık temada da okunur.
 - `DatePicker` ve `Select`, `Dialog` ya da `Sheet` içinde de çalışır: takvim ve liste tıklamayı, odağı ve kaydırmayı alır, Esc yalnız onları kapatır.
 - ReUI parçaları: koyu panelin içinde kendi açık görünümünü kullanan ekran (Tasks, Studio) düğme, alan ve menülerin koyu hallerini almaz. Seçili olmayan sekmenin yazısı her vurgu renginde okunur. `Alert` içindeki kapatma düğmesi telefonda da yazının yanında durur.
 - Takvimin hızlı seçim bölümü ekranın renklerini kullanır.

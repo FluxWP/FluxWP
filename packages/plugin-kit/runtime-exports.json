@@ -321,6 +321,7 @@
     "tablePredicate",
     "tableText",
     "textKey",
+    "useOpener",
     "useOverlay",
     "usePageHead",
     "useScreenHead",

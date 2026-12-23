@@ -3,7 +3,8 @@
 .flx-reui .flx-dt { min-height: 0; min-width: 0; max-width: 100%; gap: 8px; font-weight: 400; font-size: var(--flux-control-font); }
 .flx-reui .flx-dt > svg { width: 16px; height: 16px; color: var(--muted-foreground); }
 .flx-dt__val { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; text-align: start; }
-.flx-dt.is-empty .flx-dt__val { color: var(--muted-foreground); }
+/* wp-admin also loads the classic pages' date.css, which fades the empty value. */
+.flx-reui .flx-dt.is-empty .flx-dt__val { color: var(--muted-foreground); opacity: 1; }
 .flx-reui .flx-dt.is-open { border-color: var(--ring); }
 
 .flx-cal {
