@@ -126,7 +126,7 @@
    "wait": 500
   },
   {
-   "click": ".flxi-logrow >> nth=1",
+   "click": ".flxmail-open >> nth=1",
    "css": true,
    "wait": 1800
   },

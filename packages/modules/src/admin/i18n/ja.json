@@ -95,7 +95,6 @@
  "Default layout": "デフォルトのレイアウト",
  "You have unsaved changes.": "未保存の変更があります。",
  "New group": "新しいグループ",
- "+ Add group": "+ グループを追加",
  "Copy from another role…": "別のロールからコピー...",
  "Reset this role to default": "このロールをデフォルトにリセットします",
  "Move up": "上に移動",
@@ -117,5 +116,18 @@
  "Preview": "プレビュー",
  "Mobile bottom bar": "モバイルボトムバー",
  "Up to 4 shortcuts; the fifth button \"More\" opens the side panel.": "最大 4 つのショートカット。 5 番目のボタン「More」をクリックすると、サイドパネルが開きます。",
- "— empty —": "— 空 —"
+ "— empty —": "— 空 —",
+ "Add group": "グループを追加",
+ "Role": "役割",
+ "The action could not be completed.": "アクションを完了できませんでした。",
+ "Unsaved changes": "未保存の変更",
+ "Full width": "全幅",
+ "Screen width": "画面の幅",
+ "Narrow (1440 px)": "狭い（1440 px）",
+ "Normal (1680 px)": "標準（1680 px）",
+ "Wide (1920 px)": "広い（1920 px）",
+ "Open the system check": "システムチェックを開く",
+ "All permissions: Users › Roles": "すべての権限：ユーザー › 役割",
+ "Largest width of the main panel of all FluxWP screens. The panel stays centered; on smaller windows the side space shrinks first, then the panel.": "すべての FluxWP 画面のメインパネルの最大幅です。パネルは中央に表示され、ウィンドウが小さくなると先に左右の余白、次にパネルが縮みます。",
+ "\"Block access\" really closes that menu for this role: it isn't shown, and opening it by URL shows a \"no permission\" page. Detailed permissions are on Users › Roles.": "「アクセスをブロックする」はこの役割に対してメニューを実際に閉じます。メニューに表示されず、URL で開くと「権限がありません」ページが表示されます。詳細な権限は「ユーザー › 役割」にあります。"
 }

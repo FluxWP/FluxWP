@@ -1,5 +1,12 @@
 # Değişiklikler
 
+## 0.10.0
+
+- İstatistikler, Yolculuklar, Telemetri merkezi ve Ayarlar panelin ortak ReUI bileşenleriyle yeniden kuruldu: süzgeçler, sayılar, kartlar, tablolar ve pencereler diğer modüllerle aynı. Isı haritası ve akış çizimleri panelin grafik renklerini kullanır.
+- Yüzdeler panelin dilindeki gibi yazılır. Isı haritasındaki sayılar her renkte okunur.
+- **Düzeltme:** yolculuk akışında bir adımın üzerine gelince ona giden yollar öne çıkar; sağdan sola dillerde akış ilk adımdan başlar.
+- Anlamı bozuk birkaç çeviri düzeltildi.
+
 ## 0.9.2
 
 - Ekranlar panelin renklerini birebir kullanıyor: düğme, menü, sekme ve satırların üzerinde, basılı, seçili ve odak halleri her yerde aynı. Koyu temada kart ve alanlar çevresiyle aynı tonda; telefonda açılır menüler alttan tam genişlikte açılır.

@@ -14,7 +14,7 @@ $parts = '';
 $toc   = '';
 foreach ( $items as $item ) {
 	$id     = $legal && $item->has( 'title' ) ? $s->uid( 'part-' . ( $item->index() + 1 ) ) : '';
-	$parts .= '<div class="flx-text__part"' . $s->attr( 'id', $id ) . '>' . $item->heading( 'title', 'flx-text__sub' ) . '<div class="flx-prose">' . $item->prose( 'body' ) . '</div></div>';
+	$parts .= '<div class="flx-text__part"' . $s->attr( 'id', $id ) . '>' . $item->heading( 'title', 'flx-text__sub' ) . '<div class="flx-prose">' . $item->prose( 'body', true ) . '</div></div>';
 	if ( '' !== $id ) {
 		$toc .= '<li><a href="#' . esc_attr( $id ) . '">' . $item->text( 'title' ) . '</a></li>';
 	}

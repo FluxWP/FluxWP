@@ -191,6 +191,8 @@
     "You cannot manage sections.": "No puedes manejar secciones.",
     "A section name is required.": "Se requiere un nombre de sección.",
     "Section not found.": "La sección no se encuentra.",
-    "The section could not be deleted.": "La sección no se puede eliminar."
+    "The section could not be deleted.": "La sección no se puede eliminar.",
+    "Unsaved changes": "Cambios no guardados",
+    "Actions": "Acciones"
   }
 }

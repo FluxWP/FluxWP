@@ -8,6 +8,7 @@
 - Takip: liste görünümü, yıl ve "yalnız gecikenler" seçimi sayfa yenilenince korunur.
 - Bağış kartındaki kutuların sırası ve katlanmış hali yeniden kaydedilir. Bağış ayarları panel içinden sayfa yenilenmeden açıldığında da yüklenir.
 - Kaydedilmemiş değişiklik varken sayfadan ayrılırken uyarı verilir (tür, iş ortağı ve ayar formları).
+- Aynı sayfada birden çok form varken ödeme kutusu kendi formunun düğmesini bulur (Flux Forms 2.15.0 ile).
 
 ## 2.70.0
 

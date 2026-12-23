@@ -1,13 +1,15 @@
 // Forms › Forms: every form with its responses, shortcode, builder link, copy and delete.
-import { Badge, Button, Card, Input, SelectField, SelectOption, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@fluxwp/ui/reui';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
+import { ClipboardList } from 'lucide-react';
 import type { FlxFormsAdminFormsQuery } from '@fluxwp/graphql/types';
 import { flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
 import { FlxFormsAdminForms, FlxFormsDashboard, FlxFormsFormDelete, FlxFormsFormDuplicate, FlxFormsFormOptions } from '@fluxwp/graphql/operations';
-import { Loading } from '@fluxwp/ui';
+import { DataTable, ListFilters, Loading, PageActions, type DataTableColumn } from '@fluxwp/ui';
+import { Button, DropdownMenuItem, DropdownMenuSeparator, SelectField, SelectOption } from '@fluxwp/ui/reui';
 import { useHost } from '../host';
-import { FormsError, FormsDialog, errorText, payloadError, typeLabel, useForms } from './common';
+import { ConfirmDialog, EmptyBox, RowMenu, StatusBadge, useTyped } from '../parts';
+import { FormsError, copyText, errorText, payloadError, typeLabel, useForms, useGrowing } from './common';
 
 type Row = FlxFormsAdminFormsQuery['flxFormsAdminForms']['nodes'][number];
 
@@ -18,34 +20,18 @@ export function FormsPage() {
   const host = useHost();
   const qc = useQueryClient();
   const { scope } = useGraphQL();
-  const [search, setSearch] = useState('');
-  const [q, setQ] = useState('');
-  const [type, setType] = useState('');
   const [cursor, setCursor] = useState<string | undefined>(undefined);
-  const [rows, setRows] = useState<Row[]>([]);
+  const first = () => setCursor(undefined);
+  const [typed, setTyped, search, find] = useTyped('', first);
+  const [type, setType] = useState('');
   const [ask, setAsk] = useState<Row | null>(null);
 
-  useEffect(() => {
-    const timer = window.setTimeout(() => setQ(search.trim()), 300);
-    return () => window.clearTimeout(timer);
-  }, [search]);
-  useEffect(() => {
-    setCursor(undefined);
-  }, [q, type]);
-
-  const list = useFlxQuery(FlxFormsAdminForms, { first: 50, after: cursor, search: q || undefined, type: type || undefined });
-  useEffect(() => {
-    const nodes = list.data?.flxFormsAdminForms.nodes;
-    if (!nodes) return;
-    setRows((prev) => {
-      const next = cursor ? [...prev, ...nodes] : nodes;
-      const seen = new Set<number>();
-      return next.filter((r) => (seen.has(r.databaseId) ? false : (seen.add(r.databaseId), true)));
-    });
-  }, [list.dataUpdatedAt]); // eslint-disable-line react-hooks/exhaustive-deps
+  const list = useFlxQuery(FlxFormsAdminForms, { first: 50, after: cursor, search: search || undefined, type: type || undefined });
+  const page = list.data?.flxFormsAdminForms;
+  const [rows, setRows] = useGrowing<Row>(page?.nodes, list.dataUpdatedAt, cursor !== undefined);
 
   const refresh = () => {
-    setCursor(undefined);
+    first();
     void qc.invalidateQueries({ queryKey: flxQueryKey(scope, FlxFormsAdminForms) });
     void qc.invalidateQueries({ queryKey: flxQueryKey(scope, FlxFormsFormOptions) });
     void qc.invalidateQueries({ queryKey: flxQueryKey(scope, FlxFormsDashboard) });
@@ -53,14 +39,6 @@ export function FormsPage() {
   const dup = useFlxMutation(FlxFormsFormDuplicate);
   const del = useFlxMutation(FlxFormsFormDelete);
 
-  const copy = async (text: string) => {
-    try {
-      await navigator.clipboard.writeText(text);
-      toast(t('Copied.'));
-    } catch {
-      toast(text);
-    }
-  };
   const duplicate = async (row: Row) => {
     try {
       const r = (await dup.mutateAsync({ input: { id: row.databaseId } })).flxFormsFormDuplicate;
@@ -86,105 +64,147 @@ export function FormsPage() {
     }
   };
 
-  const total = list.data?.flxFormsAdminForms.totalCount ?? rows.length;
+  const total = page?.totalCount ?? rows.length;
+  const columns: DataTableColumn<Row>[] = [
+    {
+      id: 'name',
+      label: t('Name'),
+      className: 'flxpt-block',
+      render: (row) => (
+        <span className="flxpt-cell">
+          <Button variant="link" size={null} type="button" className="flxpt-link" onClick={() => go('responses', { form: row.databaseId })}>
+            {row.title}
+          </Button>
+          <small>
+            #{row.databaseId} · {t('Created')} {row.createdAt.label}
+          </small>
+        </span>
+      ),
+    },
+    { id: 'type', label: t('Type'), render: (row) => <StatusBadge>{typeLabel(row.formType, t)}</StatusBadge> },
+    {
+      id: 'responses',
+      label: t('Responses'),
+      minPreset: 'simple',
+      className: 'flxpt-num flxpt-tabular',
+      render: (row) => (
+        <span className="flxpt-cell">
+          {num(row.responses)}
+          {row.unread ? <StatusBadge tone="accent">{t('{n} unread', { n: num(row.unread) })}</StatusBadge> : null}
+        </span>
+      ),
+    },
+    { id: 'last', label: t('Last response'), className: 'flxpt-nowrap', render: (row) => (row.lastResponseAt ? <span title={row.lastResponseAt.label}>{row.lastResponseAt.relative}</span> : '—') },
+    {
+      id: 'shortcode',
+      label: t('Shortcode'),
+      render: (row) => (
+        <Button variant="secondary" size="xs" type="button" className="flxfrm-code" title={t('Copy shortcode')} onClick={() => void copyText(row.shortcode, toast, t)}>
+          {row.shortcode}
+        </Button>
+      ),
+    },
+    {
+      id: 'actions',
+      label: t('Actions'),
+      locked: true,
+      className: 'flxpt-num',
+      render: (row) => (
+        <span className="flxpt-row is-tight is-end">
+          {wp ? (
+            <Button variant="outline" size="sm" type="button" aria-label={t('Edit') + ': ' + row.title} onClick={() => host.openUrl(row.editUrl)}>
+              {t('Edit')}
+            </Button>
+          ) : null}
+          <RowMenu label={t('Actions')} name={row.title}>
+            <DropdownMenuItem disabled={dup.isPending} onSelect={() => void duplicate(row)}>
+              {t('Duplicate')}
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem variant="destructive" onSelect={() => setAsk(row)}>
+              {t('Delete')}
+            </DropdownMenuItem>
+          </RowMenu>
+        </span>
+      ),
+    },
+  ];
 
   return (
-    <div>
-      <div className="flxfrm-filters">
-        <Input type="search" value={search} placeholder={t('Search name or id')} aria-label={t('Search name or id')} onChange={(e) => setSearch(e.target.value)} />
-        <SelectField aria-label={t('Type')} value={type} onValueChange={setType}>
-          <SelectOption value="">{t('All types')}</SelectOption>
-          {TYPES.map((x) => (
-            <SelectOption key={x} value={x}>
-              {typeLabel(x, t)}
-            </SelectOption>
-          ))}
-        </SelectField>
-        <span className="flxfrm-muted">{t('{n} forms', { n: num(total) })}</span>
-        {wp ? (
-          <Button size="sm" type="button" className="flxfrm-push" onClick={() => go('create')}>
+    <>
+      {wp ? (
+        <PageActions>
+          <Button type="button" onClick={() => go('create')}>
             {t('New form')}
           </Button>
-        ) : null}
-      </div>
-      {list.isLoading && !rows.length ? <Loading /> : null}
-      {list.isError ? <FormsError>{errorText(list.error, t('Something went wrong.'))}</FormsError> : null}
-      <Card size="sm" className="flxfrm-card is-flush">
-        <Table className="flxfrm-table">
-          <TableHeader>
-            <TableRow>
-              <TableHead>{t('Name')}</TableHead>
-              <TableHead>{t('Type')}</TableHead>
-              <TableHead className="is-num">{t('Responses')}</TableHead>
-              <TableHead>{t('Last response')}</TableHead>
-              <TableHead>{t('Shortcode')}</TableHead>
-              <TableHead aria-label={t('Edit')} />
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {!rows.length && list.isSuccess ? (
-              <TableRow>
-                <TableCell colSpan={6} className="flxfrm-muted">
-                  {t('No forms yet.')}
-                </TableCell>
-              </TableRow>
-            ) : null}
-            {rows.map((row) => (
-              <TableRow key={row.databaseId}>
-                <TableCell data-label={t('Name')}>
-                  <Button variant="link" size="sm" type="button" className="flxfrm-link" onClick={() => go('responses', { form: row.databaseId })}>
-                    <strong>{row.title}</strong>
-                  </Button>
-                  <div className="flxfrm-muted">
-                    #{row.databaseId} · {t('Created')} {row.createdAt.label}
-                  </div>
-                </TableCell>
-                <TableCell data-label={t('Type')}>
-                  <Badge radius="full" variant="secondary" className="flxfrm-badge">{typeLabel(row.formType, t)}</Badge>
-                </TableCell>
-                <TableCell data-label={t('Responses')} className="is-num">
-                  {num(row.responses)}
-                  {row.unread ? <Badge radius="full" variant="primary-light" className="flxfrm-badge is-new">{t('{n} unread', { n: num(row.unread) })}</Badge> : null}
-                </TableCell>
-                <TableCell data-label={t('Last response')}>{row.lastResponseAt ? <span title={row.lastResponseAt.label}>{row.lastResponseAt.relative}</span> : <span className="flxfrm-muted">—</span>}</TableCell>
-                <TableCell data-label={t('Shortcode')}>
-                  <Button variant="secondary" size="xs" type="button" className="flxfrm-code" title={t('Copy shortcode')} onClick={() => void copy(row.shortcode)}>
-                    {row.shortcode}
-                  </Button>
-                </TableCell>
-                <TableCell className="flxfrm-rowactions">
-                  {wp ? (
-                    <Button variant="outline" size="sm" type="button" onClick={() => host.openUrl(row.editUrl)}>
-                      {t('Edit')}
-                    </Button>
-                  ) : null}
-                  <Button variant="outline" size="sm" type="button" disabled={dup.isPending} onClick={() => void duplicate(row)}>
-                    {t('Duplicate')}
-                  </Button>
-                  <Button variant="outline" size="sm" type="button" className="is-danger-text" onClick={() => setAsk(row)}>
-                    {t('Delete')}
-                  </Button>
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </Card>
-      {list.data?.flxFormsAdminForms.pageInfo.hasNextPage ? (
-        <Button variant="outline" size="sm" type="button" disabled={list.isFetching} onClick={() => setCursor(list.data?.flxFormsAdminForms.pageInfo.endCursor ?? undefined)}>
-          {t('Load more')}
-        </Button>
+        </PageActions>
+      ) : null}
+      <DataTable<Row>
+        id="flxfrm-forms"
+        label={t('Forms')}
+        rows={rows}
+        rowId={(row) => String(row.databaseId)}
+        columns={columns}
+        features={['search', 'filters', 'resizing', 'reordering']}
+        busy={list.isFetching}
+        searchActive={search !== ''}
+        filtersActive={type !== ''}
+        toolbar={(visible) => (
+          <ListFilters
+            id="flxfrm-forms"
+            search={visible.search && { label: t('Search name or id'), value: typed, onChange: setTyped, onSubmit: () => find(), ...(typed ? { onClear: () => find('') } : {}) }}
+            chips={
+              visible.filters && (
+                <div className="flxfrm-filters">
+                  <SelectField
+                    aria-label={t('Type')}
+                    value={type}
+                    onValueChange={(next) => {
+                      setType(next);
+                      first();
+                    }}
+                  >
+                    <SelectOption value="">{t('All types')}</SelectOption>
+                    {TYPES.map((x) => (
+                      <SelectOption key={x} value={x}>
+                        {typeLabel(x, t)}
+                      </SelectOption>
+                    ))}
+                  </SelectField>
+                  <span className="flxpt-muted">{t('{n} forms', { n: num(total) })}</span>
+                </div>
+              )
+            }
+          />
+        )}
+        status={
+          list.isLoading && !rows.length ? (
+            <Loading />
+          ) : list.isError && !rows.length ? (
+            <FormsError error={list.error} retry={() => void list.refetch()} />
+          ) : !rows.length && list.isSuccess ? (
+            <EmptyBox icon={ClipboardList} title={t('No forms yet.')} />
+          ) : undefined
+        }
+      />
+      {page?.pageInfo.hasNextPage ? (
+        <div className="flxpt-row">
+          <Button variant="outline" type="button" disabled={list.isFetching} onClick={() => setCursor(page.pageInfo.endCursor ?? undefined)}>
+            {t('Load more')}
+          </Button>
+        </div>
       ) : null}
       {ask ? (
-        <FormsDialog title={t('Delete')} onClose={() => setAsk(null)} description={t('Delete the form "{name}" and its {n} responses? This cannot be undone.', { name: ask.title, n: num(ask.responses) })}>
-          <Button variant="outline" size="sm" type="button" onClick={() => setAsk(null)}>
-            {t('Cancel')}
-          </Button>
-          <Button variant="destructive" size="sm" type="button" disabled={del.isPending} onClick={() => void remove(ask)}>
-            {t('Delete')}
-          </Button>
-        </FormsDialog>
+        <ConfirmDialog
+          title={t('Delete')}
+          text={t('Delete the form "{name}" and its {n} responses? This cannot be undone.', { name: ask.title, n: num(ask.responses) })}
+          cancel={t('Cancel')}
+          action={t('Delete')}
+          busy={del.isPending}
+          onConfirm={() => void remove(ask)}
+          onClose={() => setAsk(null)}
+        />
       ) : null}
-    </div>
+    </>
   );
 }

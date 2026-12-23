@@ -1,6 +1,6 @@
 // CRM › Events: gatherings (list, dashboard, people, messages) through Flux CRM GraphQL.
-import { Alert, Badge, Button, Card as ReCard, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, Input, Label, SelectField, SelectOption, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Textarea } from '@fluxwp/ui/reui';
-import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { ArrowLeft, ArrowRight, BadgeCheck, CalendarDays, ChartLine, Clock, Coins, Heart, Link2, Mail, MapPin, MessageCircle, Paperclip, Pencil, Phone, Plus, Send as SendIcon, Users } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
 import {
@@ -20,16 +20,20 @@ import {
 import type {
   FlxCrmGatheringFormQuery,
   FlxCrmGatheringMessagesQuery,
+  FlxCrmGatheringPeopleQuery,
   FlxCrmGatheringQuery,
+  FlxCrmGatheringSendViewQuery,
   FlxCrmGatheringsQuery,
   FlxGatheringChannel,
   FlxGatheringControl,
   FlxGatheringKind,
   FlxGatheringStatus,
 } from '@fluxwp/graphql/types';
-import { DatePicker, Loading, useWpGlobal } from '@fluxwp/ui';
+import { Check, DataTable, DatePicker, ListFilters, Loading, useWpGlobal, type DataTableColumn } from '@fluxwp/ui';
+import { Button, Card, DropdownMenuItem, Field, Input, Progress, Segmented, SelectField, SelectOption, Stat, StatGroup, Textarea } from '@fluxwp/ui/reui';
 import { useHost } from '../host';
-import { Modal, badgeTone, Card, Empty, Head, Ic, errText, href, useCrm, type Route } from './ui';
+import { ConfirmDialog, EmptyBox, RowMenu, Section, StatusBadge } from '../parts';
+import { Bars, Blank, Failed, Head, ItemList, errText, href, toneOf, useCrm, type Route } from './ui';
 
 type CardNode = FlxCrmGatheringsQuery['flxGatherings']['events']['nodes'][number];
 type Detail = NonNullable<FlxCrmGatheringQuery['flxGathering']>;
@@ -51,6 +55,8 @@ function siteLocalInput(timestamp: number, timeZone: string): string {
   return `${pick('year')}-${pick('month')}-${pick('day')}T${hour}:${pick('minute')}`;
 }
 type Send = Messages['sends'][number];
+type Person = FlxCrmGatheringPeopleQuery['flxGatheringPeople']['nodes'][number];
+type Recipient = NonNullable<FlxCrmGatheringSendViewQuery['flxGatheringSend']>['recipients']['nodes'][number];
 type FormData = NonNullable<FlxCrmGatheringFormQuery['flxGatheringForm']>;
 
 interface WpAttachment {
@@ -73,7 +79,7 @@ export function Events({ route, go }: { route: Route; go: (to: string) => void }
     return <GatheringDetail id={Number(route.id)} route={route} go={go} />;
   }
   if (route.id === 'new') return <GatheringForm id={0} go={go} />;
-  return <GatheringList route={route} />;
+  return <GatheringList route={route} go={go} />;
 }
 
 function useRefresh() {
@@ -86,15 +92,25 @@ function useRefresh() {
   };
 }
 
-function GatheringList({ route }: { route: Route }) {
+/** Label of a choice with how many records it holds. */
+function Counted({ label, n }: { label: ReactNode; n: number }) {
+  const { num } = useCrm();
+  return (
+    <>
+      {label} <small>{num(n)}</small>
+    </>
+  );
+}
+
+function GatheringList({ route, go }: { route: Route; go: (to: string) => void }) {
   const crm = useCrm();
-  const { t, num, can } = crm;
+  const { t, can } = crm;
   const tab = route.q.get('tab') === 'site' ? 'site' : route.q.get('status') === 'closed' ? 'closed' : 'open';
   const after = route.q.get('after') || undefined;
   const status: FlxGatheringStatus = tab === 'closed' ? 'CLOSED' : 'OPEN';
   const q = useFlxQuery(FlxCrmGatherings, { status, first: 24, after });
   if (q.isLoading) return <Loading />;
-  if (!q.data) return <Alert variant="destructive" className="flxcrm-notice is-bad">{q.error?.message ?? t('The action could not be completed.')}</Alert>;
+  if (!q.data) return <Failed error={q.error} />;
   const board = q.data.flxGatherings;
   const page = board.events;
   return (
@@ -104,50 +120,48 @@ function GatheringList({ route }: { route: Route }) {
         lead={t('Events of every FluxWP package in one place. Close an event when it is over: it moves to the archive, its records stay valid and packages stop adding new ones.')}
         actions={
           can && (
-            <Button asChild><a href={href('events/new')}>
-              <Ic n="plus" /> {t('New event')}
-            </a></Button>
+            <Button asChild>
+              <a href={href('events/new')}>
+                <Plus aria-hidden="true" />
+                {t('New event')}
+              </a>
+            </Button>
           )
         }
       />
-      <nav className="flxcrm-subtabs">
-        <Button asChild variant="ghost" size="sm"><a href={href('events')} className={tab === 'open' ? 'is-on' : undefined} aria-current={tab === 'open' ? 'page' : undefined}>
-          {t('Open')} <b>{num(board.openCount)}</b>
-        </a></Button>
-        <Button asChild variant="ghost" size="sm"><a href={href('events?status=closed')} className={tab === 'closed' ? 'is-on' : undefined} aria-current={tab === 'closed' ? 'page' : undefined}>
-          {t('Archived')} <b>{num(board.closedCount)}</b>
-        </a></Button>
-        {board.hasSite && (
-          <Button asChild variant="ghost" size="sm"><a href={href('events?tab=site')} className={tab === 'site' ? 'is-on' : undefined} aria-current={tab === 'site' ? 'page' : undefined}>
-            {t('On the site')}
-          </a></Button>
-        )}
-      </nav>
+      <Segmented
+        aria-label={t('Events')}
+        value={tab}
+        onValueChange={(v) => go(v === 'open' ? 'events' : v === 'closed' ? 'events?status=closed' : 'events?tab=site')}
+        options={[
+          { value: 'open', label: <Counted label={t('Open')} n={board.openCount} /> },
+          { value: 'closed', label: <Counted label={t('Archived')} n={board.closedCount} /> },
+          ...(board.hasSite ? [{ value: 'site' as const, label: t('On the site') }] : []),
+        ]}
+      />
       {tab === 'site' ? (
-        <div className="flxcrm-evsite" dangerouslySetInnerHTML={{ __html: board.siteHtml }} />
+        <div className="flxcrm-html" dangerouslySetInnerHTML={{ __html: board.siteHtml }} />
       ) : page.nodes.length === 0 ? (
-        <Empty icon="clock" title={tab === 'open' ? t('No open events.') : t('The archive is empty.')}>
+        <Blank icon={CalendarDays} title={tab === 'open' ? t('No open events.') : t('The archive is empty.')}>
           {can && tab === 'open' && (
-            <p>
-              <Button asChild><a href={href('events/new')}>
-                {t('New event')}
-              </a></Button>
-            </p>
+            <Button asChild>
+              <a href={href('events/new')}>{t('New event')}</a>
+            </Button>
           )}
-        </Empty>
+        </Blank>
       ) : (
         <>
-          <div className="flxcrm-evgrid">
+          <div className="flxcrm-events">
             {page.nodes.map((e) => (
               <EventCard key={e.databaseId} e={e} mailReady={board.mailReady} />
             ))}
           </div>
           {page.pageInfo.hasNextPage && page.pageInfo.endCursor && (
-            <p>
-              <Button asChild variant="outline"><a href={href('events?' + qs({ status: tab === 'closed' ? 'closed' : undefined, after: page.pageInfo.endCursor }))}>
-                {t('Load more')}
-              </a></Button>
-            </p>
+            <div className="flxcrm-center">
+              <Button asChild variant="outline">
+                <a href={href('events?' + qs({ status: tab === 'closed' ? 'closed' : undefined, after: page.pageInfo.endCursor }))}>{t('Load more')}</a>
+              </Button>
+            </div>
           )}
         </>
       )}
@@ -157,71 +171,75 @@ function GatheringList({ route }: { route: Route }) {
 
 function EventCard({ e, mailReady }: { e: CardNode; mailReady: boolean }) {
   const crm = useCrm();
-  const { t, num, can } = crm;
+  const { t, num, percent, can } = crm;
   const url = href('event/' + e.databaseId);
   const bar = e.stats.find((s) => s.progress != null) ?? (e.progress != null ? { progress: e.progress, hint: e.progressHint } : null);
   return (
-    <ReCard role="article" className={'flxcrm-card flxcrm-evcard' + (e.status === 'CLOSED' ? ' is-closed' : '')}>
-      <a className="flxcrm-evcard__cover" href={url} tabIndex={-1} aria-hidden="true">
+    <Card role="article" className="flxcrm-event">
+      <a className="flxcrm-cover" href={url} tabIndex={-1} aria-hidden="true">
         <Cover e={e} />
       </a>
-      <div className="flxcrm-evcard__body">
-        <Badge variant={badgeTone(e.phaseTone)} radius="full" className={'flxcrm-badge is-' + e.phaseTone}>{e.phaseLabel}</Badge>
+      <div className="flxcrm-event__body">
+        <StatusBadge tone={toneOf(e.phaseTone)}>{e.phaseLabel}</StatusBadge>
         <h2>
           <a href={url}>{e.name}</a>
         </h2>
-        <p className="flxcrm-evcard__meta">
+        <p className="flxcrm-contact flxpt-muted">
           <span>
-            <Ic n="clock" size={13} /> {e.whenLabel}
+            <Clock size={13} aria-hidden="true" />
+            {e.whenLabel}
           </span>
           {e.place ? (
             <span>
-              <Ic n="pin" size={13} /> {e.place}
+              <MapPin size={13} aria-hidden="true" />
+              {e.place}
             </span>
           ) : null}
         </p>
-        <div className="flxcrm-evcard__nums">
+        <div className="flxcrm-nums">
           <div>
-            <b>{num(e.peopleCount)}</b>
-            <span>{t('contacts')}</span>
+            <strong>{num(e.peopleCount)}</strong>
+            <small>{t('contacts')}</small>
           </div>
           {e.stats.map((s) => (
             <div key={s.label}>
-              <b>{s.value}</b>
-              <span>{s.label}</span>
+              <strong>{s.value}</strong>
+              <small>{s.label}</small>
             </div>
           ))}
         </div>
         {bar && bar.progress != null && (
-          <div className="flxcrm-evcard__goal">
-            <i className="flxcrm-evbar">
-              <em style={{ width: bar.progress + '%' }} />
-            </i>
+          <div className="flxcrm-meter">
+            <Progress value={bar.progress} aria-label={bar.hint || percent(bar.progress)} />
             <small>
-              {t('%s%%', num(bar.progress))}
+              {percent(bar.progress)}
               {bar.hint ? ' · ' + bar.hint : ''}
             </small>
           </div>
         )}
       </div>
-      <footer className="flxcrm-evcard__foot">
-        <Button asChild size="sm"><a href={url}>
-          {t('Open dashboard')}
-        </a></Button>
+      <footer className="flxpt-row">
+        <Button asChild variant="outline" size="sm">
+          <a href={url}>{t('Open dashboard')}</a>
+        </Button>
         {can && mailReady && (
-          <Button asChild variant="outline" size="sm"><a href={href('event/' + e.databaseId + '?view=message&sub=new')}>
-            <Ic n="send" size={14} /> {t('Message')}
-          </a></Button>
+          <Button asChild variant="outline" size="sm">
+            <a href={href('event/' + e.databaseId + '?view=message&sub=new')}>
+              <SendIcon aria-hidden="true" />
+              {t('Message')}
+            </a>
+          </Button>
         )}
-        <span className="flxcrm-evcard__sp" />
-        <EventMore e={e} />
+        <span className="is-last">
+          <EventMore e={e} />
+        </span>
       </footer>
-    </ReCard>
+    </Card>
   );
 }
 
 /** "⋯" menu of an event (card footer and detail header, like the classic page). */
-function EventMore({ e, size = 'small' }: { e: CardNode; size?: 'small' | 'normal' }) {
+function EventMore({ e }: { e: CardNode }) {
   const crm = useCrm();
   const { t, can } = crm;
   const refresh = useRefresh();
@@ -242,72 +260,59 @@ function EventMore({ e, size = 'small' }: { e: CardNode; size?: 'small' | 'norma
   if (!can && !e.actions.length) return null;
   return (
     <>
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button type="button" variant="outline" size={size === 'small' ? 'icon-sm' : 'icon'} aria-label={t('More actions')}>⋯</Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end">
-          {e.actions.map((a) => (
-            <DropdownMenuItem asChild key={a.url + a.label}>
-              <a href={a.url} target={a.target || undefined} rel={a.target === '_blank' ? 'noopener' : undefined}>
-                <Ic n="link" /> {a.label}
-              </a>
+      <RowMenu label={t('More actions')} name={e.name}>
+        {e.actions.map((a) => (
+          <DropdownMenuItem asChild key={a.url + a.label}>
+            <a href={a.url} target={a.target || undefined} rel={a.target === '_blank' ? 'noopener' : undefined}>
+              {a.label}
+            </a>
+          </DropdownMenuItem>
+        ))}
+        {can && (
+          <>
+            <DropdownMenuItem asChild>
+              <a href={href('event/' + e.databaseId + '?edit=1')}>{t('Edit')}</a>
             </DropdownMenuItem>
-          ))}
-          {can && (
-            <>
+            {e.pageState === 'published' && e.pageUrl ? (
               <DropdownMenuItem asChild>
-                <a href={href('event/' + e.databaseId + '?edit=1')}>
-                  <Ic n="edit" /> {t('Edit')}
+                <a href={e.pageUrl} target="_blank" rel="noopener">
+                  {t('View on site')}
                 </a>
               </DropdownMenuItem>
-              {e.pageState === 'published' && e.pageUrl ? (
-                <DropdownMenuItem asChild>
-                  <a href={e.pageUrl} target="_blank" rel="noopener">
-                    <Ic n="arrow" /> {t('View on site')}
-                  </a>
+            ) : (
+              e.canCreatePage && (
+                <DropdownMenuItem disabled={page.isPending} onSelect={() => void run(async () => (await page.mutateAsync({ input: { id: e.databaseId } })).flxGatheringEnsurePage, e.postId ? t('Publish on site') : t('Create site page'))}>
+                  {e.postId ? t('Publish on site') : t('Create site page')}
                 </DropdownMenuItem>
-              ) : (
-                e.canCreatePage && (
-                  <DropdownMenuItem disabled={page.isPending} onSelect={() => void run(async () => (await page.mutateAsync({ input: { id: e.databaseId } })).flxGatheringEnsurePage, e.postId ? t('Publish on site') : t('Create site page'))}>
-                    {e.postId ? t('Publish on site') : t('Create site page')}
-                  </DropdownMenuItem>
-                )
-              )}
-              <DropdownMenuItem
-                disabled={status.isPending}
-                onSelect={() => void run(async () => (await status.mutateAsync({ input: { id: e.databaseId, status: e.status === 'CLOSED' ? 'OPEN' : 'CLOSED' } })).flxGatheringSetStatus, t('Saved.'))}
-              >
-                {e.status === 'CLOSED' ? t('Reopen') : t('Close and archive')}
-              </DropdownMenuItem>
-              {e.status === 'CLOSED' && (
-                <DropdownMenuItem variant="destructive" onSelect={() => setAsk(true)}>
-                  {t('Delete')}
-                </DropdownMenuItem>
-              )}
-            </>
-          )}
-        </DropdownMenuContent>
-      </DropdownMenu>
-      {ask && (
-        <Modal title={t('Delete')} onClose={() => setAsk(false)}>
-          <p>{t('Are you sure? This cannot be undone.')}</p>
-          <div className="flxcrm-modal-actions">
-            <Button variant="outline" type="button" onClick={() => setAsk(false)}>
-              {t('Cancel')}
-            </Button>
-            <Button variant="destructive"
-              type="button"
-              disabled={del.isPending}
-              onClick={() => {
-                setAsk(false);
-                void run(async () => (await del.mutateAsync({ input: { id: e.databaseId } })).flxGatheringDelete, t('Deleted.'));
-              }}
+              )
+            )}
+            <DropdownMenuItem
+              disabled={status.isPending}
+              onSelect={() => void run(async () => (await status.mutateAsync({ input: { id: e.databaseId, status: e.status === 'CLOSED' ? 'OPEN' : 'CLOSED' } })).flxGatheringSetStatus, t('Saved.'))}
             >
-              {t('Delete')}
-            </Button>
-          </div>
-        </Modal>
+              {e.status === 'CLOSED' ? t('Reopen') : t('Close and archive')}
+            </DropdownMenuItem>
+            {e.status === 'CLOSED' && (
+              <DropdownMenuItem variant="destructive" onSelect={() => setAsk(true)}>
+                {t('Delete')}
+              </DropdownMenuItem>
+            )}
+          </>
+        )}
+      </RowMenu>
+      {ask && (
+        <ConfirmDialog
+          title={t('Delete')}
+          text={t('Are you sure? This cannot be undone.')}
+          cancel={t('Cancel')}
+          action={t('Delete')}
+          busy={del.isPending}
+          onConfirm={() => {
+            setAsk(false);
+            void run(async () => (await del.mutateAsync({ input: { id: e.databaseId } })).flxGatheringDelete, t('Deleted.'));
+          }}
+          onClose={() => setAsk(false)}
+        />
       )}
     </>
   );
@@ -315,12 +320,17 @@ function EventMore({ e, size = 'small' }: { e: CardNode; size?: 'small' | 'norma
 
 function Cover({ e }: { e: { coverUrl: string; dateDay: string; dateMonth: string; dateYear: string } }) {
   if (e.coverUrl) return <img src={e.coverUrl} alt="" />;
-  if (!e.dateDay) return <span className="flxcrm-evdate"><Ic n="clock" size={26} /></span>;
   return (
-    <span className="flxcrm-evdate">
-      <b>{e.dateDay}</b>
-      <span>{e.dateMonth}</span>
-      <small>{e.dateYear}</small>
+    <span className="flxcrm-date">
+      {e.dateDay ? (
+        <>
+          <strong>{e.dateDay}</strong>
+          <span>{e.dateMonth}</span>
+          <small>{e.dateYear}</small>
+        </>
+      ) : (
+        <CalendarDays size={26} aria-hidden="true" />
+      )}
     </span>
   );
 }
@@ -334,6 +344,7 @@ function GatheringDetail({ id, route, go }: { id: number; route: Route; go: (to:
     return (
       <>
         <Head title={crm.t('Event not found.')} back={{ to: 'events', label: crm.t('Events') }} />
+        <Blank icon={CalendarDays} title={crm.t('Event not found.')} />
       </>
     );
   }
@@ -348,200 +359,173 @@ function GatheringDetail({ id, route, go }: { id: number; route: Route; go: (to:
         actions={
           crm.can && (
             <>
-              <Button asChild variant="outline"><a href={href('event/' + id + '?edit=1')}>
-                <Ic n="edit" /> {crm.t('Edit')}
-              </a></Button>
+              <Button asChild variant="outline">
+                <a href={href('event/' + id + '?edit=1')}>
+                  <Pencil aria-hidden="true" />
+                  {crm.t('Edit')}
+                </a>
+              </Button>
               {e.mailReady && view !== 'message' && (
-                <Button asChild><a href={href('event/' + id + '?view=message&sub=new')}>
-                  <Ic n="send" /> {crm.t('Send message')}
-                </a></Button>
+                <Button asChild>
+                  <a href={href('event/' + id + '?view=message&sub=new')}>
+                    <SendIcon aria-hidden="true" />
+                    {crm.t('Send message')}
+                  </a>
+                </Button>
               )}
-              <EventMore e={e} size="normal" />
+              <EventMore e={e} />
             </>
           )
         }
       />
-      <nav className="flxcrm-subtabs">
-        <Button asChild variant="ghost" size="sm"><a href={href('event/' + id)} className={view === 'overview' ? 'is-on' : undefined} aria-current={view === 'overview' ? 'page' : undefined}>
-          {crm.t('Overview')}
-        </a></Button>
-        <Button asChild variant="ghost" size="sm"><a href={href('event/' + id + '?view=people')} className={view === 'people' ? 'is-on' : undefined} aria-current={view === 'people' ? 'page' : undefined}>
-          {crm.t('Contacts')} <b>{crm.num(e.peopleCount)}</b>
-        </a></Button>
-        {crm.can && (
-          <Button asChild variant="ghost" size="sm"><a href={href('event/' + id + '?view=message')} className={view === 'message' ? 'is-on' : undefined} aria-current={view === 'message' ? 'page' : undefined}>
-            {crm.t('Messages')} <b>{crm.num(e.sendCount)}</b>
-          </a></Button>
-        )}
-      </nav>
+      <Segmented
+        aria-label={e.name}
+        value={view}
+        onValueChange={(v) => go('event/' + id + (v === 'overview' ? '' : '?view=' + v))}
+        options={[
+          { value: 'overview', label: crm.t('Overview') },
+          { value: 'people', label: <Counted label={crm.t('Contacts')} n={e.peopleCount} /> },
+          ...(crm.can ? [{ value: 'message', label: <Counted label={crm.t('Messages')} n={e.sendCount} /> }] : []),
+        ]}
+      />
       {view === 'people' ? <People id={id} /> : view === 'message' ? <Messages id={id} route={route} go={go} name={e.name} /> : <Overview e={e} />}
     </>
   );
 }
 
+const STAT_ICONS = [ChartLine, BadgeCheck, Coins, Heart, ChartLine];
+
 function Overview({ e }: { e: Detail }) {
-  const { t, num, can, lang } = useCrm();
-  const icons = ['chart', 'badge', 'coins', 'heart', 'chart'];
-  const max = Math.max(1, ...e.reasons.map((r) => r.count));
+  const { t, tn, num, can, lang } = useCrm();
+  const facts: [string, ReactNode][] = [[t('Date'), e.whenLabel]];
+  if (e.place)
+    facts.push([
+      t('Place'),
+      <span key="place" className="flxpt-cell">
+        {e.place}
+        {e.address ? <small>{e.address}</small> : null}
+        {e.mapUrl ? (
+          <a href={e.mapUrl} target="_blank" rel="noopener">
+            {t('Map')}
+          </a>
+        ) : null}
+      </span>,
+    ]);
+  facts.push([
+    t('Page on the site'),
+    e.pageState === 'published' && e.pageUrl ? (
+      <a key="page" href={e.pageUrl} target="_blank" rel="noreferrer">
+        {e.pageTitle || e.pageUrl}
+      </a>
+    ) : e.postId ? (
+      t('Not published')
+    ) : (
+      t('None')
+    ),
+  ]);
+  if (can && e.note) facts.push([t('Note'), e.note]);
   return (
     <>
-      <div className="flxcrm-kpis flxcrm-evkpis">
-        <ReCard className="flxcrm-kpi">
-          <span className="flxcrm-kpi__icon">
-            <Ic n="users" size={17} />
-          </span>
-          <div className="flxcrm-kpi__body">
-            <span className="flxcrm-kpi__label">{t('Contacts')}</span>
-            <span className="flxcrm-kpi__value">{num(e.peopleCount)}</span>
-          </div>
-        </ReCard>
-        {e.stats.map((s, i) => (
-          <ReCard className="flxcrm-kpi" key={s.label}>
-            <span className="flxcrm-kpi__icon">
-              <Ic n={icons[i % icons.length] ?? 'chart'} size={17} />
-            </span>
-            <div className="flxcrm-kpi__body">
-              <span className="flxcrm-kpi__label">{s.label.charAt(0).toLocaleUpperCase(lang) + s.label.slice(1)}</span>
-              <span className="flxcrm-kpi__value">{s.value}</span>
-              {s.hint ? <span className="flxcrm-kpi__hint">{s.hint}</span> : null}
-              {s.progress != null && (
-                <i className="flxcrm-evbar">
-                  <em style={{ width: s.progress + '%' }} />
-                </i>
-              )}
-            </div>
-          </ReCard>
-        ))}
-        <ReCard className="flxcrm-kpi">
-          <span className="flxcrm-kpi__icon">
-            <Ic n="send" size={17} />
-          </span>
-          <div className="flxcrm-kpi__body">
-            <span className="flxcrm-kpi__label">{t('Messages delivered')}</span>
-            <span className="flxcrm-kpi__value">{num(e.deliveredCount)}</span>
-            <span className="flxcrm-kpi__hint">{useCrm().tn('%s send', '%s sends', e.sendCount, num(e.sendCount))}</span>
-          </div>
-        </ReCard>
-      </div>
-      <div className="flxcrm-evdash">
-        <div className="flxcrm-evdash__main">
-          <ReCard className="flxcrm-card flxcrm-evinfo">
-            <div className="flxcrm-evinfo__cover">
+      <StatGroup>
+        <Stat icon={<Users aria-hidden="true" />} label={t('Contacts')} value={num(e.peopleCount)} />
+        {e.stats.map((s, i) => {
+          const Icon = STAT_ICONS[i % STAT_ICONS.length] ?? ChartLine;
+          return (
+            <Stat
+              key={s.label}
+              icon={<Icon aria-hidden="true" />}
+              label={s.label.charAt(0).toLocaleUpperCase(lang) + s.label.slice(1)}
+              value={s.value}
+              note={
+                s.hint || s.progress != null ? (
+                  <span className="flxcrm-meter">
+                    {s.hint}
+                    {s.progress != null && <Progress value={s.progress} aria-label={s.label} />}
+                  </span>
+                ) : undefined
+              }
+            />
+          );
+        })}
+        <Stat icon={<SendIcon aria-hidden="true" />} label={t('Messages delivered')} value={num(e.deliveredCount)} note={tn('%s send', '%s sends', e.sendCount, num(e.sendCount))} />
+      </StatGroup>
+      <div className="flxcrm-profile">
+        <div className="flxpt-stack">
+          <Card className="flxcrm-about">
+            <div className="flxcrm-cover">
               <Cover e={e} />
             </div>
-            <div className="flxcrm-evinfo__body">
-              <Badge variant={badgeTone(e.phaseTone)} radius="full" className={'flxcrm-badge is-' + e.phaseTone}>{e.phaseLabel}</Badge>
-              {e.summary ? <p className="flxcrm-evinfo__sum">{e.summary}</p> : null}
-              <dl className="flxcrm-evinfo__dl">
-                <dt>{t('Date')}</dt>
-                <dd>{e.whenLabel}</dd>
-                {e.place ? (
-                  <>
-                    <dt>{t('Place')}</dt>
-                    <dd>
-                      {e.place}
-                      {e.address ? <small>{e.address}</small> : null}
-                      {e.mapUrl ? (
-                        <a href={e.mapUrl} target="_blank" rel="noopener">
-                          {t('Map')}
-                        </a>
-                      ) : null}
-                    </dd>
-                  </>
-                ) : null}
-                <dt>{t('Page on the site')}</dt>
-                <dd>
-                  {e.pageState === 'published' && e.pageUrl ? (
-                    <a href={e.pageUrl} target="_blank" rel="noreferrer">
-                      {e.pageTitle || e.pageUrl}
-                    </a>
-                  ) : e.postId ? (
-                    t('Not published')
-                  ) : (
-                    t('None')
-                  )}
-                </dd>
+            <div className="flxcrm-event__body">
+              <StatusBadge tone={toneOf(e.phaseTone)}>{e.phaseLabel}</StatusBadge>
+              {e.summary ? <p>{e.summary}</p> : null}
+              <dl className="flxcrm-details">
+                {facts.map(([name, value]) => (
+                  <div key={name}>
+                    <dt>{name}</dt>
+                    <dd>{value}</dd>
+                  </div>
+                ))}
               </dl>
-              {can && e.note ? (
-                <p className="flxcrm-evinfo__note">
-                  <Ic n="note" size={14} /> {e.note}
-                </p>
-              ) : null}
             </div>
-          </ReCard>
-          <ReCard className="flxcrm-card">
-            <div className="flxcrm-card__row">
-              <h2 className="flxcrm-card__title">{t('Last messages')}</h2>
-              {can && (
-                <Button asChild variant="outline" size="sm"><a href={href('event/' + e.databaseId + '?view=message')}>
-                  {t('All and new')}
-                </a></Button>
-              )}
-            </div>
+          </Card>
+          <Section
+            title={t('Last messages')}
+            icon={SendIcon}
+            actions={
+              can && (
+                <Button asChild variant="outline" size="sm">
+                  <a href={href('event/' + e.databaseId + '?view=message')}>{t('All and new')}</a>
+                </Button>
+              )
+            }
+          >
             {e.recentSends.length === 0 ? (
-              <p className="flxcrm-muted">{t('No message sent to this event yet.')}</p>
+              <EmptyBox icon={SendIcon} title={t('No message sent to this event yet.')} />
             ) : (
-              <ul className="flxcrm-evlast">
-                {e.recentSends.map((s) => (
-                  <li key={s.key}>
-                    <a href={href('event/' + e.databaseId + '?view=message&send=' + s.key)}>
-                      <div>
-                        <strong>{s.text}</strong>
-                        <small>
-                          {(s.sendAt ? t('Planned for %s', s.sendAt.label) : s.at?.relative ?? '') + ' · ' + s.channels.map((c) => c.label).join(', ')}
-                          {s.eta ? ' · ' + t('Estimated finish: %s', s.eta.label) : ''}
-                        </small>
-                      </div>
-                      <Badge variant={badgeTone(s.tone)} radius="full" className={'flxcrm-badge is-' + s.tone}>{s.overallLabel}</Badge>
-                      <Badge variant="secondary" radius="full" className="flxcrm-pill">
+              <ItemList
+                items={e.recentSends.map((s) => ({
+                  key: s.key,
+                  href: href('event/' + e.databaseId + '?view=message&send=' + s.key),
+                  title: <strong className="flxcrm-line">{s.text}</strong>,
+                  sub: (s.sendAt ? t('Planned for %s', s.sendAt.label) : (s.at?.relative ?? '')) + ' · ' + s.channels.map((c) => c.label).join(', ') + (s.eta ? ' · ' + t('Estimated finish: %s', s.eta.label) : ''),
+                  side: (
+                    <>
+                      <StatusBadge tone={toneOf(s.tone)}>{s.overallLabel}</StatusBadge>
+                      <small className="flxpt-tabular">
                         {num(s.channels.reduce((n, c) => n + c.sent, 0))} / {num(s.channels.reduce((n, c) => n + c.total, 0))}
-                      </Badge>
-                      <Ic n="arrow" size={14} />
-                    </a>
-                  </li>
-                ))}
-              </ul>
+                      </small>
+                    </>
+                  ),
+                }))}
+              />
             )}
-          </ReCard>
+          </Section>
         </div>
-        <aside className="flxcrm-evdash__side">
-          <ReCard className="flxcrm-card">
-            <div className="flxcrm-card__row">
-              <h2 className="flxcrm-card__title">{t('Who is in this event')}</h2>
-              <Button asChild variant="outline" size="sm"><a href={href('event/' + e.databaseId + '?view=people')}>
-                {t('List')}
-              </a></Button>
-            </div>
-            {e.reasons.length === 0 ? (
-              <p className="flxcrm-muted">{t('No one is tied to this event yet.')}</p>
-            ) : (
-              <ul className="flxcrm-evwhy">
-                {e.reasons.map((r) => (
-                  <li key={r.label}>
-                    <span>{r.label}</span>
-                    <b>{num(r.count)}</b>
-                    <i className="flxcrm-evbar">
-                      <em style={{ width: Math.round((r.count / max) * 100) + '%' }} />
-                    </i>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </ReCard>
+        <aside className="flxpt-stack">
+          <Section
+            title={t('Who is in this event')}
+            icon={Users}
+            actions={
+              <Button asChild variant="outline" size="sm">
+                <a href={href('event/' + e.databaseId + '?view=people')}>{t('List')}</a>
+              </Button>
+            }
+          >
+            {e.reasons.length === 0 ? <EmptyBox icon={Users} title={t('No one is tied to this event yet.')} /> : <Bars items={e.reasons.map((r) => ({ key: r.label, label: r.label, name: r.label, value: r.count, text: num(r.count) }))} />}
+          </Section>
           {e.actions.length > 0 && (
-            <ReCard className="flxcrm-card">
-              <div className="flxcrm-card__row">
-                <h2 className="flxcrm-card__title">{t('Shortcuts')}</h2>
-              </div>
-              <div className="flxcrm-evlinks">
+            <Section title={t('Shortcuts')} icon={Link2}>
+              <div className="flxpt-stack">
                 {e.actions.map((a) => (
-                  <a key={a.url + a.label} href={a.url} target={a.target || undefined}>
-                    <Ic n="link" /> <span>{a.label}</span>
-                    <Ic n="arrow" size={14} />
-                  </a>
+                  <Button asChild variant="outline" key={a.url + a.label}>
+                    <a href={a.url} target={a.target || undefined} rel={a.target === '_blank' ? 'noopener' : undefined}>
+                      {a.label}
+                      <ArrowRight aria-hidden="true" className="flxpt-flip" />
+                    </a>
+                  </Button>
                 ))}
               </div>
-            </ReCard>
+            </Section>
           )}
         </aside>
       </div>
@@ -550,7 +534,7 @@ function Overview({ e }: { e: Detail }) {
 }
 
 function People({ id }: { id: number }) {
-  const { t, num } = useCrm();
+  const { t, num, lang } = useCrm();
   const [search, setSearch] = useState('');
   const [q, setQ] = useState('');
   const [after, setAfter] = useState<string | undefined>();
@@ -564,69 +548,71 @@ function People({ id }: { id: number }) {
   const query = useFlxQuery(FlxCrmGatheringPeople, { id, search: q || undefined, first: 40, after });
   const rows = query.data?.flxGatheringPeople.nodes ?? [];
   const page = query.data?.flxGatheringPeople;
+  const columns: DataTableColumn<Person>[] = [
+    { id: 'name', label: t('Name'), locked: true, minPreset: 'simple', render: (p) => <strong>{p.name || t('(no name)')}</strong> },
+    { id: 'phone', label: t('Phone'), minPreset: 'simple', className: 'flxpt-nowrap', render: (p) => (p.phone ? <span className="flxpt-amount">{p.phone}</span> : '—') },
+    { id: 'email', label: t('E-mail'), minPreset: 'simple', render: (p) => p.email || '—' },
+    { id: 'why', label: t('Why'), minPreset: 'simple', render: (p) => p.why },
+  ];
   return (
-    <ReCard className="flxcrm-card flxcrm-card--flush">
-      <div className="flxcrm-evpeople__bar">
-        <Input type="search" value={search} placeholder={t('Filter by name, phone or e-mail')} aria-label={t('Filter')} onChange={(e) => setSearch(e.currentTarget.value)} />
-        {page?.totalCount != null && <small className="flxcrm-muted">{num(page.totalCount)}</small>}
-      </div>
-      {query.isLoading ? (
-        <Loading />
-      ) : rows.length === 0 ? (
-        <p className="flxcrm-muted" style={{ padding: '14px 18px' }}>
-          {t('No one is tied to this event yet.')}
-        </p>
-      ) : (
-        <Table className="widefat striped flxcrm-table">
-          <TableHeader>
-            <TableRow>
-              <TableHead>{t('Name')}</TableHead>
-              <TableHead>{t('Phone')}</TableHead>
-              <TableHead>{t('E-mail')}</TableHead>
-              <TableHead>{t('Why')}</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {rows.map((p) => (
-              <TableRow key={p.databaseId + ':' + p.why}>
-                <TableCell>{p.name || t('(no name)')}</TableCell>
-                <TableCell>{p.phone}</TableCell>
-                <TableCell>{p.email}</TableCell>
-                <TableCell>{p.why}</TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      )}
-      {page?.pageInfo.hasNextPage && page.pageInfo.endCursor && (
-        <p style={{ padding: '12px 14px' }}>
-          <Button variant="outline" type="button" onClick={() => setAfter(page.pageInfo.endCursor ?? undefined)}>
+    <>
+      <DataTable<Person>
+        id="flxcrm-event-people"
+        label={t('Contacts')}
+        locale={lang}
+        rows={rows}
+        rowId={(p) => p.databaseId + ':' + p.why}
+        columns={columns}
+        features={['search', 'resizing', 'reordering']}
+        busy={query.isFetching}
+        searchActive={search !== ''}
+        toolbar={(visible) => (
+          <ListFilters
+            id="flxcrm-event-people"
+            locale={lang}
+            search={
+              visible.search && {
+                label: t('Filter'),
+                placeholder: t('Filter by name, phone or e-mail'),
+                value: search,
+                onChange: setSearch,
+                onSubmit: () => setQ(search),
+                ...(search ? { onClear: () => setSearch('') } : {}),
+              }
+            }
+          />
+        )}
+        status={query.isLoading ? <Loading /> : query.isError ? <Failed error={query.error} /> : rows.length === 0 ? <EmptyBox icon={Users} title={t('No one is tied to this event yet.')} /> : undefined}
+      />
+      <div className="flxpt-row">
+        {page?.totalCount != null && <small>{num(page.totalCount)}</small>}
+        {page?.pageInfo.hasNextPage && page.pageInfo.endCursor && (
+          <Button variant="outline" size="sm" type="button" className="is-last" onClick={() => setAfter(page.pageInfo.endCursor ?? undefined)}>
             {t('Load more')}
           </Button>
-        </p>
-      )}
-    </ReCard>
+        )}
+      </div>
+    </>
   );
 }
 
 function Messages({ id, route, go, name }: { id: number; route: Route; go: (to: string) => void; name: string }) {
   const sendKey = route.q.get('send') ?? '';
-  if (sendKey) return <SendDetail id={id} sendKey={sendKey} route={route} />;
+  if (sendKey) return <SendDetail id={id} sendKey={sendKey} route={route} go={go} />;
   return <MessageBoard id={id} route={route} go={go} name={name} />;
 }
 
 function MessageBoard({ id, route, go, name }: { id: number; route: Route; go: (to: string) => void; name: string }) {
-  const { t, num } = useCrm();
+  const { t } = useCrm();
   const q = useFlxQuery(FlxCrmGatheringMessages, { id }, { refetchInterval: (query) => (query.state.data?.flxGatheringMessages?.sends.some((s) => s.overall === 'RUNNING' || s.overall === 'PAUSED') ? 60_000 : false) });
   if (q.isLoading) return <Loading />;
   const m = q.data?.flxGatheringMessages;
-  if (!m) return <Alert variant="destructive" className="flxcrm-notice is-bad">{q.error?.message ?? t('The action could not be completed.')}</Alert>;
+  if (!m) return <Failed error={q.error} />;
   if (!m.mailReady) {
     return (
-      <ReCard className="flxcrm-card flxcrm-evmsg">
-        <h2 className="flxcrm-card__title">{t('Message to the event')}</h2>
-        <p className="flxcrm-muted">{t('Install and turn on Flux Mail to send e-mail, WhatsApp and SMS to the people of this event.')}</p>
-      </ReCard>
+      <Section title={t('Message to the event')} icon={SendIcon}>
+        <EmptyBox icon={Mail} title={t('Install and turn on Flux Mail to send e-mail, WhatsApp and SMS to the people of this event.')} />
+      </Section>
     );
   }
   const active = m.sends.filter((s) => s.overall === 'RUNNING' || s.overall === 'PAUSED');
@@ -638,35 +624,32 @@ function MessageBoard({ id, route, go, name }: { id: number; route: Route; go: (
   return (
     <>
       {active.length > 0 && sub !== 'sent' && (
-        <div className="flxcrm-sendlist flxcrm-sendlist--active">
+        <div className="flxpt-stack">
           {active.map((s) => (
             <SendCard key={s.key} id={id} s={s} />
           ))}
         </div>
       )}
-      <nav className="flxcrm-segtabs" aria-label={t('Messages')}>
-        <Button asChild variant="ghost" size="sm"><a href={href('event/' + id + '?view=message&sub=new')} className={sub === 'new' ? 'is-on' : undefined} aria-current={sub === 'new' ? 'page' : undefined}>
-          <Ic n="plus" size={14} /> {t('New message')}
-        </a></Button>
-        <Button asChild variant="ghost" size="sm"><a href={href('event/' + id + '?view=message&sub=sent')} className={sub === 'sent' ? 'is-on' : undefined} aria-current={sub === 'sent' ? 'page' : undefined}>
-          {t('Sent %s', '').trim()} <b>{num(active.length + sent.length)}</b>
-        </a></Button>
-        <Button asChild variant="ghost" size="sm"><a href={href('event/' + id + '?view=message&sub=planned')} className={sub === 'planned' ? 'is-on' : undefined} aria-current={sub === 'planned' ? 'page' : undefined}>
-          {t('Planned %s', '').trim()} <b>{num(planned.length)}</b>
-        </a></Button>
-      </nav>
+      <Segmented
+        aria-label={t('Messages')}
+        value={sub}
+        onValueChange={(v) => go('event/' + id + '?view=message&sub=' + v)}
+        options={[
+          { value: 'new', icon: <Plus aria-hidden="true" />, label: t('New message') },
+          { value: 'sent', label: <Counted label={t('Sent %s', '').trim()} n={active.length + sent.length} /> },
+          { value: 'planned', label: <Counted label={t('Planned %s', '').trim()} n={planned.length} /> },
+        ]}
+      />
       {sub === 'new' ? (
         <Composer id={id} name={name} data={m} go={go} />
       ) : list.length === 0 ? (
-        <Empty icon="send" title={sub === 'sent' ? t('No message sent to this event yet.') : t('No planned message.')}>
-          <p>
-            <Button asChild><a href={href('event/' + id + '?view=message&sub=new')}>
-              {t('New message')}
-            </a></Button>
-          </p>
-        </Empty>
+        <Blank icon={SendIcon} title={sub === 'sent' ? t('No message sent to this event yet.') : t('No planned message.')}>
+          <Button asChild>
+            <a href={href('event/' + id + '?view=message&sub=new')}>{t('New message')}</a>
+          </Button>
+        </Blank>
       ) : (
-        <div className="flxcrm-sendlist">
+        <div className="flxpt-stack">
           {list.map((s) => (
             <SendCard key={s.key} id={id} s={s} />
           ))}
@@ -692,65 +675,75 @@ function SendCard({ id, s, full }: { id: number; s: Send; full?: boolean }) {
       crm.fail(e);
     }
   };
+  const tone = s.overall === 'DONE' ? 'success' : s.overall === 'PAUSED' ? 'warning' : 'default';
+  const numbers: [string, number, ('warn' | 'bad')?][] = [];
+  if (s.delivered != null) numbers.push([t('Reached'), s.delivered]);
+  if (s.read != null) numbers.push([t('Read'), s.read]);
+  if (s.replied != null) numbers.push([t('Replied'), s.replied]);
+  if (s.optout != null) numbers.push([t('Turned off messages'), s.optout, 'warn']);
+  numbers.push([t('Failed'), s.failed, 'bad']);
   return (
-    <ReCard role="article" className={'flxcrm-card flxcrm-sendcard is-' + s.overall.toLowerCase() + (full ? ' is-full' : '')}>
-      {!full && <a className="flxcrm-sendcard__link" href={url} aria-label={t('View details')} />}
-      <div className="flxcrm-sendcard__top">
-        <Badge variant={badgeTone(s.tone)} radius="full" className={'flxcrm-badge is-' + s.tone}>
-          {s.overall === 'RUNNING' && <i className="flxcrm-livedot" />}
-          {s.overallLabel}
-        </Badge>
-        <Badge variant="secondary" radius="full" className="flxcrm-badge">{s.kind === 'MARKETING' ? t('Promotion') : t('Information')}</Badge>
-        <span className="flxcrm-muted">{(s.sendAt ? t('Planned for %s', s.sendAt.label) : s.at?.label ?? '') + (s.byName ? ' · ' + s.byName : '')}</span>
+    <Section className={full ? 'flxcrm-send is-full' : 'flxcrm-send'}>
+      <div className="flxpt-row">
+        <StatusBadge tone={toneOf(s.tone)}>{s.overallLabel}</StatusBadge>
+        <StatusBadge>{s.kind === 'MARKETING' ? t('Promotion') : t('Information')}</StatusBadge>
+        <small>{(s.sendAt ? t('Planned for %s', s.sendAt.label) : (s.at?.label ?? '')) + (s.byName ? ' · ' + s.byName : '')}</small>
       </div>
-      <div className="flxcrm-sendcard__main">
-        {s.thumbUrl ? <img className="flxcrm-sendcard__thumb" src={s.thumbUrl} alt="" /> : s.mediaId ? <span className="flxcrm-sendcard__thumb"><Ic n="link" size={18} /></span> : null}
-        <p className="flxcrm-sendcard__text">{s.text}</p>
+      <div className="flxcrm-send__main">
+        {s.thumbUrl ? (
+          <img src={s.thumbUrl} alt="" />
+        ) : s.mediaId ? (
+          <span className="flxcrm-file">
+            <Paperclip size={18} aria-hidden="true" />
+          </span>
+        ) : null}
+        <p>{s.text}</p>
       </div>
       {s.overall !== 'PLANNED' && (
-        <div className="flxcrm-sendnums">
-          {s.delivered != null && <Num icon="send" label={t('Reached')} n={s.delivered} />}
-          {s.read != null && <Num icon="check" label={t('Read')} n={s.read} />}
-          {s.replied != null && <Num icon="message" label={t('Replied')} n={s.replied} />}
-          {s.optout != null && <Num icon="x" label={t('Turned off messages')} n={s.optout} tone="is-warn" />}
-          <Num icon="alert" label={t('Failed')} n={s.failed} tone={s.failed ? 'is-bad' : ''} />
+        <div className="flxcrm-nums">
+          {numbers.map(([label, n, kind]) => (
+            <div key={label} data-tone={n ? kind : undefined}>
+              <strong>{num(n)}</strong>
+              <small>{label}</small>
+            </div>
+          ))}
         </div>
       )}
-      <div className="flxcrm-sendcard__chs">
-        {s.channels.map((c) => (
-          <div className="flxcrm-sendcard__ch" key={c.key}>
-            <b>
-              <Ic n={c.key === 'email' ? 'mail' : c.key === 'sms' ? 'phone' : 'message'} size={14} /> {c.label}
-            </b>
-            {c.missing ? (
-              <small>{t('not found')}</small>
-            ) : (
-              <>
-                <i className="flxcrm-evbar">
-                  <em style={{ width: c.percent + '%' }} />
-                </i>
-                <small>
-                  <strong>
+      <div className="flxpt-fields">
+        {s.channels.map((c) => {
+          const Icon = c.key === 'email' ? Mail : c.key === 'sms' ? Phone : MessageCircle;
+          return (
+            <div className="flxcrm-meter" key={c.key}>
+              <span className="flxpt-row is-tight">
+                <Icon size={14} aria-hidden="true" />
+                <strong>{c.label}</strong>
+              </span>
+              {c.missing ? (
+                <small>{t('not found')}</small>
+              ) : (
+                <>
+                  <Progress value={c.percent} tone={tone} aria-label={c.label} />
+                  <small className="flxpt-tabular">
                     {num(c.sent)} / {num(c.total)}
-                  </strong>
-                  {c.failed ? ' · ' + t('%s failed', num(c.failed)) : ''}
-                  {c.skipped ? ' · ' + t('%s skipped', num(c.skipped)) : ''}
-                </small>
-              </>
-            )}
-          </div>
-        ))}
+                    {c.failed ? ' · ' + t('%s failed', num(c.failed)) : ''}
+                    {c.skipped ? ' · ' + t('%s skipped', num(c.skipped)) : ''}
+                  </small>
+                </>
+              )}
+            </div>
+          );
+        })}
       </div>
-      <div className="flxcrm-sendcard__foot">
+      <div className="flxpt-row">
         {s.eta ? (
-          <span className="flxcrm-sendcard__eta">
-            <Ic n="clock" size={14} /> {t('Estimated finish: %s', s.eta.label)}
+          <span className="flxpt-row is-tight">
+            <Clock size={14} aria-hidden="true" />
+            {t('Estimated finish: %s', s.eta.label)}
           </span>
         ) : s.overall === 'RUNNING' ? (
-          <span className="flxcrm-sendcard__eta flxcrm-muted">{t('Estimated finish shows after the first messages.')}</span>
+          <small>{t('Estimated finish shows after the first messages.')}</small>
         ) : null}
-        <span className="flxcrm-evcard__sp" />
-        <div className="flxcrm-sendcard__acts">
+        <span className="flxpt-row is-last">
           {s.canPause && s.overall === 'RUNNING' && (
             <Button variant="outline" size="sm" type="button" disabled={control.isPending} onClick={() => void act('PAUSE')}>
               {t('Pause')}
@@ -762,136 +755,131 @@ function SendCard({ id, s, full }: { id: number; s: Send; full?: boolean }) {
             </Button>
           )}
           {s.pending && (
-            <Button variant="outline" size="sm" type="button" className="flxcrm-btn-bad" onClick={() => setAsk(true)}>
+            <Button variant="outline" size="sm" type="button" className="flxcrm-danger" onClick={() => setAsk(true)}>
               {s.overall === 'PLANNED' ? t('Cancel the plan') : t('Stop the send')}
             </Button>
           )}
-          {!full && <span className="flxcrm-sendcard__more">{t('View details')} <Ic n="arrow" size={14} /></span>}
-        </div>
+          {!full && (
+            <Button asChild variant="outline" size="sm">
+              <a href={url}>
+                {t('View details')}
+                <ArrowRight aria-hidden="true" className="flxpt-flip" />
+              </a>
+            </Button>
+          )}
+        </span>
       </div>
       {ask && (
-        <Modal title={s.overall === 'PLANNED' ? t('Cancel the plan') : t('Stop the send')} onClose={() => setAsk(false)}>
-          <p>{t('Messages not sent yet will not go out. This cannot be undone.')}</p>
-          <div className="flxcrm-modal-actions">
-            <Button variant="outline" type="button" onClick={() => setAsk(false)}>
-              {t('Cancel')}
-            </Button>
-            <Button variant="destructive"
-              type="button"
-              onClick={() => {
-                setAsk(false);
-                void act('CANCEL');
-              }}
-            >
-              {s.overall === 'PLANNED' ? t('Cancel the plan') : t('Stop the send')}
-            </Button>
-          </div>
-        </Modal>
+        <ConfirmDialog
+          title={s.overall === 'PLANNED' ? t('Cancel the plan') : t('Stop the send')}
+          text={t('Messages not sent yet will not go out. This cannot be undone.')}
+          cancel={t('Cancel')}
+          action={s.overall === 'PLANNED' ? t('Cancel the plan') : t('Stop the send')}
+          onConfirm={() => {
+            setAsk(false);
+            void act('CANCEL');
+          }}
+          onClose={() => setAsk(false)}
+        />
       )}
-    </ReCard>
+    </Section>
   );
 }
 
-function Num({ icon, label, n, tone }: { icon: string; label: string; n: number; tone?: string }) {
-  const { num } = useCrm();
-  return (
-    <div className={'flxcrm-sendnums__i ' + (n && tone ? tone : '')}>
-      <span>
-        <Ic n={icon} size={13} /> {label}
-      </span>
-      <b>{num(n)}</b>
-    </div>
-  );
-}
-
-function SendDetail({ id, sendKey, route }: { id: number; sendKey: string; route: Route }) {
-  const { t, num } = useCrm();
+function SendDetail({ id, sendKey, route, go }: { id: number; sendKey: string; route: Route; go: (to: string) => void }) {
+  const { t, lang } = useCrm();
   const channel = route.q.get('ch') || undefined;
   const status = route.q.get('st') || undefined;
   const after = route.q.get('after') || undefined;
   const q = useFlxQuery(FlxCrmGatheringSendView, { id, key: sendKey, channel, status, first: 40, after }, { refetchInterval: (query) => (query.state.data?.flxGatheringSend?.overall === 'RUNNING' ? 60_000 : false) });
   if (q.isLoading) return <Loading />;
   const s = q.data?.flxGatheringSend;
-  if (!s) return <p className="flxcrm-muted">{t('not found')}</p>;
+  if (!s) return q.isError ? <Failed error={q.error} /> : <Blank icon={SendIcon} title={t('not found')} />;
   const back = s.overall === 'PLANNED' ? 'planned' : 'sent';
   const rec = s.recipients;
   const base = 'event/' + id + '?view=message&send=' + sendKey;
+  const views: [string, string, number][] = [
+    ['', t('All'), (rec.countSent ?? 0) + (rec.countWaiting ?? 0) + (rec.countFailed ?? 0) + (rec.countOther ?? 0)],
+    ['sent', t('Sent'), rec.countSent],
+    ['waiting', t('Waiting'), rec.countWaiting],
+    ['failed', t('Failed'), rec.countFailed],
+    ['other', t('Skipped or cancelled'), rec.countOther],
+  ];
+  const columns: DataTableColumn<Recipient>[] = [
+    { id: 'name', label: t('Name'), locked: true, minPreset: 'simple', render: (r) => <strong>{r.name || t('(no name)')}</strong> },
+    { id: 'to', label: rec.channel === 'email' ? t('E-mail') : t('Phone'), minPreset: 'simple', render: (r) => (rec.channel === 'email' ? r.recipient : <span className="flxpt-amount">{r.recipient}</span>) },
+    {
+      id: 'status',
+      label: t('Status'),
+      minPreset: 'simple',
+      render: (r) => (
+        <div className="flxpt-cell">
+          <StatusBadge>{r.status}</StatusBadge>
+          {r.error ? <small className="flxcrm-danger">{r.error}</small> : null}
+        </div>
+      ),
+    },
+    { id: 'time', label: t('Time'), minPreset: 'simple', render: (r) => r.sentAt?.label || r.scheduledAt?.label || '—' },
+  ];
   return (
     <>
-      <a className="flxcrm-back" href={href('event/' + id + '?view=message&sub=' + back)}>
-        <Ic n="back" size={15} /> {back === 'planned' ? t('Planned %s', '').trim() : t('Sent %s', '').trim()}
-      </a>
+      <Button asChild variant="outline" size="sm" className="flxcrm-back">
+        <a href={href('event/' + id + '?view=message&sub=' + back)}>
+          <ArrowLeft aria-hidden="true" className="flxpt-flip" />
+          {back === 'planned' ? t('Planned %s', '').trim() : t('Sent %s', '').trim()}
+        </a>
+      </Button>
       <SendCard id={id} s={s} full />
-      <ReCard className="flxcrm-card flxcrm-card--flush flxcrm-sendrec">
-        <div className="flxcrm-sendrec__bar">
-          <h2 className="flxcrm-card__title">{t('Recipients')}</h2>
-          {rec.channels.length > 1 && (
-            <nav className="flxcrm-segtabs flxcrm-segtabs--sm">
-              {rec.channels.map((c) => (
-                <Button asChild variant="ghost" size="sm" key={c}><a href={href(base + '&ch=' + c)} className={c === rec.channel ? 'is-on' : undefined} aria-current={c === rec.channel ? 'page' : undefined}>
-                  {c}
-                </a></Button>
-              ))}
-            </nav>
-          )}
-        </div>
-        <nav className="flxcrm-chips flxcrm-sendrec__filter">
-          <FilterChip to={base + '&ch=' + rec.channel} on={!status} label={t('All')} n={(rec.countSent ?? 0) + (rec.countWaiting ?? 0) + (rec.countFailed ?? 0) + (rec.countOther ?? 0)} />
-          <FilterChip to={base + '&ch=' + rec.channel + '&st=sent'} on={status === 'sent'} label={t('Sent')} n={rec.countSent} />
-          <FilterChip to={base + '&ch=' + rec.channel + '&st=waiting'} on={status === 'waiting'} label={t('Waiting')} n={rec.countWaiting} />
-          <FilterChip to={base + '&ch=' + rec.channel + '&st=failed'} on={status === 'failed'} label={t('Failed')} n={rec.countFailed} />
-          <FilterChip to={base + '&ch=' + rec.channel + '&st=other'} on={status === 'other'} label={t('Skipped or cancelled')} n={rec.countOther} />
-        </nav>
-        {rec.nodes.length === 0 ? (
-          <p className="flxcrm-muted" style={{ padding: '6px 18px 16px' }}>
-            {t('Nobody here.')}
-          </p>
-        ) : (
-          <Table className="widefat striped flxcrm-table">
-            <TableHeader>
-              <TableRow>
-                <TableHead>{t('Name')}</TableHead>
-                <TableHead>{rec.channel === 'email' ? t('E-mail') : t('Phone')}</TableHead>
-                <TableHead>{t('Status')}</TableHead>
-                <TableHead>{t('Time')}</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {rec.nodes.map((r, i) => (
-                <TableRow key={i}>
-                  <TableCell>
-                    <strong>{r.name || t('(no name)')}</strong>
-                  </TableCell>
-                  <TableCell>{r.recipient}</TableCell>
-                  <TableCell>
-                    <Badge variant="secondary" radius="full" className="flxcrm-badge">{r.status}</Badge>
-                    {r.error ? <small className="flxcrm-sendrec__err">{r.error}</small> : null}
-                  </TableCell>
-                  <TableCell>{r.sentAt?.label || r.scheduledAt?.label || '—'}</TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        )}
-        {rec.pageInfo.hasNextPage && rec.pageInfo.endCursor && (
-          <div className="flxcrm-sendrec__pager">
-            <Button asChild variant="outline" size="sm"><a href={href(base + '&ch=' + rec.channel + (status ? '&st=' + status : '') + '&after=' + encodeURIComponent(rec.pageInfo.endCursor))}>
-              {t('Next')}
-            </a></Button>
+      <DataTable<Recipient>
+        id="flxcrm-recipients"
+        label={t('Recipients')}
+        locale={lang}
+        header={
+          <div className="flxpt-row">
+            <h2 className="flxpt-head">{t('Recipients')}</h2>
+            {rec.channels.length > 1 && (
+              <span className="is-last">
+                <Segmented size="sm" aria-label={t('Channels')} value={rec.channel} onValueChange={(c) => go(base + '&ch=' + c)} options={rec.channels.map((c) => ({ value: c, label: c }))} />
+              </span>
+            )}
           </div>
+        }
+        rows={rec.nodes}
+        rowId={(r) => String(rec.nodes.indexOf(r))}
+        columns={columns}
+        features={['filters', 'resizing', 'reordering']}
+        filtersActive={!!status}
+        busy={q.isFetching}
+        toolbar={(visible) => (
+          <ListFilters
+            id="flxcrm-recipients"
+            locale={lang}
+            chips={
+              visible.filters && (
+                <Segmented
+                  size="sm"
+                  aria-label={t('Status')}
+                  value={status ?? ''}
+                  onValueChange={(st) => go(base + '&ch=' + rec.channel + (st ? '&st=' + st : ''))}
+                  options={views.filter(([key, , n]) => n > 0 || key === (status ?? '')).map(([value, label, n]) => ({ value, label: <Counted label={label} n={n} /> }))}
+                />
+              )
+            }
+          />
         )}
-      </ReCard>
+        status={rec.nodes.length === 0 ? <EmptyBox icon={Users} title={t('Nobody here.')} /> : undefined}
+      />
+      {rec.pageInfo.hasNextPage && rec.pageInfo.endCursor && (
+        <div className="flxpt-row is-end">
+          <Button asChild variant="outline" size="sm">
+            <a href={href(base + '&ch=' + rec.channel + (status ? '&st=' + status : '') + '&after=' + encodeURIComponent(rec.pageInfo.endCursor))}>
+              {t('Next')}
+              <ArrowRight aria-hidden="true" className="flxpt-flip" />
+            </a>
+          </Button>
+        </div>
+      )}
     </>
-  );
-}
-
-function FilterChip({ to, on, label, n }: { to: string; on: boolean; label: string; n: number }) {
-  const { num } = useCrm();
-  if (!on && !n) return null;
-  return (
-    <Button asChild variant="ghost" size="sm"><a aria-current={on ? 'page' : undefined} className={'flxcrm-chip' + (on ? ' is-on' : '')} href={href(to)}>
-      {label} <b>{num(n)}</b>
-    </a></Button>
   );
 }
 
@@ -983,138 +971,145 @@ function Composer({ id, name, data, go }: { id: number; name: string; data: Mess
     setMediaUrl(file.name);
   };
   return (
-    <ReCard className="flxcrm-card flxcrm-evmsg">
-      <h2 className="flxcrm-card__title">
-        <Ic n="send" size={16} /> {t('Message to the event')}
-      </h2>
-      <p className="flxcrm-muted">{t('One extra message to everyone tied to this event, e.g. a thank-you with a photo when it is over. Send it now or plan it. It goes through Flux Mail: its queue, the wait between WhatsApp messages, the blocklist and the daily e-mail limit apply.')}</p>
-      <form className="flxcrm-form flxcrm-evmsg__form" onSubmit={(e) => void onSubmit(e)}>
-        <fieldset>
-          <legend>{t('Channels')}</legend>
-          <div className="flxcrm-evmsg__chips">
-            {data.channels.map((c) => (
-              <Label key={c.key} className={'flxcrm-evmsg__chip' + (c.ready ? '' : ' is-off')}>
-                <input
-                  type="checkbox"
-                  checked={!!channelEnum(c.key) && channels.includes(channelEnum(c.key)!)}
+    <Section title={t('Message to the event')} icon={SendIcon} description={t('One extra message to everyone tied to this event, e.g. a thank-you with a photo when it is over. Send it now or plan it. It goes through Flux Mail: its queue, the wait between WhatsApp messages, the blocklist and the daily e-mail limit apply.')}>
+      <form className="flxpt-stack flxcrm-narrow" onSubmit={(e) => void onSubmit(e)}>
+        <Field group label={t('Channels')} help={t('The number is how many people get it on that channel (one per address).')}>
+          <div className="flxcrm-checks">
+            {data.channels.map((c) => {
+              const key = channelEnum(c.key);
+              return (
+                <Check
+                  key={c.key}
+                  checked={!!key && channels.includes(key)}
                   disabled={!c.ready}
-                  onChange={(e) => {
-                    const key = channelEnum(c.key);
-                    if (!key) return;
-                    setChannels((cur) => (e.currentTarget.checked ? [...cur, key] : cur.filter((x) => x !== key)));
-                  }}
-                />
-                <span>{c.label}</span> <b>{crm.num(counts(c.key))}</b>
-                {!c.ready && <small>{t('no connection')}</small>}
-              </Label>
-            ))}
+                  onChange={(on) => key && setChannels((cur) => (on ? [...cur, key] : cur.filter((x) => x !== key)))}
+                  note={c.ready ? undefined : t('no connection')}
+                >
+                  {c.label} <strong className="flxpt-tabular">{crm.num(counts(c.key))}</strong>
+                </Check>
+              );
+            })}
           </div>
-          <small>{t('The number is how many people get it on that channel (one per address).')}</small>
-        </fieldset>
-        <fieldset>
-          <legend>{t('Message type')}</legend>
-          <Label className="flxcrm-check">
-            <input type="radio" checked={kind === 'INFO'} onChange={() => setKind('INFO')} /> {t('Event information or thank-you: everyone of the event')}
-          </Label>
-          <Label className="flxcrm-check">
-            <input type="radio" checked={kind === 'MARKETING'} onChange={() => setKind('MARKETING')} /> {t('Promotion or campaign: only people who allowed that channel')}
-          </Label>
-        </fieldset>
+        </Field>
+        <Field group label={t('Message type')}>
+          <Check radio name="flxcrm-kind" checked={kind === 'INFO'} onChange={() => setKind('INFO')}>
+            {t('Event information or thank-you: everyone of the event')}
+          </Check>
+          <Check radio name="flxcrm-kind" checked={kind === 'MARKETING'} onChange={() => setKind('MARKETING')}>
+            {t('Promotion or campaign: only people who allowed that channel')}
+          </Check>
+        </Field>
         {channels.includes('EMAIL') && (
-          <Label>
-            <span>{t('E-mail subject')}</span>
+          <Field label={t('E-mail subject')} help={t('Empty: the event name.')}>
             <Input value={subject} maxLength={190} placeholder={t('Thank you for joining %s', name)} onChange={(e) => setSubject(e.currentTarget.value)} />
-            <small>{t('Empty: the event name.')}</small>
-          </Label>
+          </Field>
         )}
-        <Label>
-          <span>{t('Message')} *</span>
+        <Field label={t('Message')} required help={t('The same text goes on every channel; e-mail turns it into paragraphs. Click a value below to add it where the cursor is.')}>
           <Textarea ref={text} rows={6} required value={body} placeholder={t('Hello {ad}, thank you for being with us at %s. 🌱', name)} onChange={(e) => setBody(e.currentTarget.value)} />
-          <small>{t('The same text goes on every channel; e-mail turns it into paragraphs. Click a value below to add it where the cursor is.')}</small>
-        </Label>
-        <div className="flxcrm-evmsg__vars">
+        </Field>
+        <div className="flxcrm-vars">
           {groupVars(data.variables).map((g) => (
-            <div className="flxcrm-evmsg__vgroup" key={g.group}>
-              <span>{({ PERSON: t('Person'), EVENT: t('Event'), SITE: t('Site') } as Record<string, string>)[g.group.toUpperCase()] ?? g.group}</span>
+            <div className="flxpt-row" key={g.group}>
+              <small>{({ PERSON: t('Person'), EVENT: t('Event'), SITE: t('Site') } as Record<string, string>)[g.group.toUpperCase()] ?? g.group}</small>
               {g.items.map((v) => (
-                <Button variant="ghost" size="sm" key={v.key} type="button" className={'flxcrm-evmsg__var' + (v.off ? ' is-off' : '')} disabled={v.off} title={'{' + v.key + '}'} onClick={() => insert(v.key)}>
+                <Button variant="outline" size="xs" key={v.key} type="button" disabled={v.off} title={'{' + v.key + '}'} onClick={() => insert(v.key)}>
                   {v.label}
                 </Button>
               ))}
             </div>
           ))}
         </div>
-        <div className="flxcrm-evmsg__row">
-          <span className="flxcrm-evmsg__label">{t('Photo, video or file (optional)')}</span>
-          <div className="flxcrm-evimg flxcrm-evmsg__media">
-            <div className="flxcrm-evimg__prev">
-              {mediaUploadId ? <span>{mediaUrl}</span> : mediaUrl ? <img src={mediaUrl} alt="" /> : <span>{t('None')}</span>}
-            </div>
-            <p>
-              <Button variant="outline" type="button" disabled={uploading} onClick={() => void pick()}>
+        <Field group label={t('Photo, video or file (optional)')} help={data.hasMedia ? t('WhatsApp: sent as an attachment with the text. E-mail: a photo shows above the text, other files get a button. SMS: the link is added.') : t('E-mail: a photo shows above the text, other files get a button. WhatsApp and SMS: the file link is added to the text.')}>
+          <div className="flxcrm-image">
+            <div>{mediaUploadId ? <small>{mediaUrl}</small> : mediaUrl ? <img src={mediaUrl} alt="" /> : <small>{t('None')}</small>}</div>
+            <span className="flxpt-row">
+              <Button variant="outline" size="sm" type="button" disabled={uploading} onClick={() => void pick()}>
                 {t('Choose from media')}
               </Button>
-              <Button variant="outline" type="button" disabled={uploading} onClick={() => fileInput.current?.click()}>
+              <Button variant="outline" size="sm" type="button" disabled={uploading} onClick={() => fileInput.current?.click()}>
                 {uploading ? t('Loading…') : t('Upload')}
               </Button>
-              <input
+              <Input
                 ref={fileInput}
                 type="file"
                 hidden
+                aria-label={t('Upload')}
                 onChange={(e) => {
                   const file = e.currentTarget.files?.[0];
                   e.currentTarget.value = '';
                   if (!file) return;
                   setUploading(true);
-                  void upload(file).catch(crm.fail).finally(() => setUploading(false));
+                  void upload(file)
+                    .catch(crm.fail)
+                    .finally(() => setUploading(false));
                 }}
               />
               {(mediaId > 0 || mediaUploadId) && (
-                <Button variant="link" size="sm" type="button" disabled={uploading} onClick={() => { setMediaId(0); setMediaUploadId(''); setMediaUrl(''); }}>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  type="button"
+                  disabled={uploading}
+                  onClick={() => {
+                    setMediaId(0);
+                    setMediaUploadId('');
+                    setMediaUrl('');
+                  }}
+                >
                   {t('Remove')}
                 </Button>
               )}
-            </p>
+            </span>
           </div>
-          <small>{data.hasMedia ? t('WhatsApp: sent as an attachment with the text. E-mail: a photo shows above the text, other files get a button. SMS: the link is added.') : t('E-mail: a photo shows above the text, other files get a button. WhatsApp and SMS: the file link is added to the text.')}</small>
-        </div>
-        <div className="flxcrm-evmsg__preview">
-          <div className="flxcrm-evmsg__phead">
-            <span className="flxcrm-evmsg__label">{t('Preview')}</span>
-            <SelectField aria-label={t('Preview for')} value={who} onValueChange={(next) => setWho(Number(next))}>
+        </Field>
+        <Field
+          group
+          label={t('Preview')}
+          aside={
+            <SelectField className="flxcrm-pick" aria-label={t('Preview for')} value={who} onValueChange={(next) => setWho(Number(next))}>
               {data.samples.map((s, i) => (
                 <SelectOption key={i} value={i}>
                   {s.name}
                 </SelectOption>
               ))}
             </SelectField>
+          }
+        >
+          <div className="flxcrm-chat">
+            <div>{preview || '…'}</div>
           </div>
-          <div className="flxcrm-evmsg__chat">
-            <div className="flxcrm-evmsg__bubble">{preview || '…'}</div>
+        </Field>
+        <Field
+          group
+          label={t('When')}
+          help={
+            <>
+              {t('Site time (%s). Planned sends can be cancelled below until they start.', data.timezone)}{' '}
+              {t('WhatsApp and SMS do not go out in the quiet hours of the Flux Mail connection (21:00–09:00 by default); a message planned then waits for the next allowed hour.')}
+            </>
+          }
+        >
+          <div className="flxpt-row">
+            <Segmented
+              aria-label={t('When')}
+              value={when}
+              onValueChange={setWhen}
+              options={[
+                { value: 'now', label: t('Now') },
+                { value: 'later', label: t('Plan for') },
+              ]}
+            />
+            <DatePicker time value={sendAt} disabled={when !== 'later'} onChange={(v) => setSendAt(v)} />
           </div>
-        </div>
-        <fieldset>
-          <legend>{t('When')}</legend>
-          <Label className="flxcrm-check">
-            <input type="radio" checked={when === 'now'} onChange={() => setWhen('now')} /> {t('Now')}
-          </Label>
-          <Label className="flxcrm-check">
-            <input type="radio" checked={when === 'later'} onChange={() => setWhen('later')} /> {t('Plan for')}
-          </Label>
-          <DatePicker time value={sendAt} disabled={when !== 'later'} onChange={(v) => setSendAt(v)} />
-          <small>
-            {t('Site time (%s). Planned sends can be cancelled below until they start.', data.timezone)}{' '}
-            {t('WhatsApp and SMS do not go out in the quiet hours of the Flux Mail connection (21:00–09:00 by default); a message planned then waits for the next allowed hour.')}
-          </small>
-        </fieldset>
-        <p className="flxcrm-evmsg__submit">
+        </Field>
+        <div className="flxpt-row">
           <Button type="submit" disabled={uploading || send.isPending || !body.trim() || channels.length === 0}>
             {when === 'later' ? t('Plan the message') : t('Send now')}
           </Button>
-          <span className="flxcrm-muted">{t('%s messages in total', crm.num(total))}</span>
-        </p>
+          <span className="flxpt-muted">{t('%s messages in total', crm.num(total))}</span>
+        </div>
       </form>
-    </ReCard>
+    </Section>
   );
 }
 
@@ -1166,34 +1161,27 @@ function GatheringForm({ id, go }: { id: number; go: (to: string) => void }) {
   return (
     <>
       <Head title={id ? crm.t('Edit event') : crm.t('New event')} lead={id ? form.name : undefined} back={{ to: id ? 'event/' + id : 'events', label: id ? form.name : crm.t('Events') }} />
-      <form className="flxcrm-evform" onSubmit={(e) => void onSubmit(e)}>
-        <div className="flxcrm-form--grid">
+      <form className="flxpt-stack" onSubmit={(e) => void onSubmit(e)}>
+        <div className="flxcrm-cards is-three">
           {form.sections.map((s) => (
-            <ReCard className="flxcrm-card flxcrm-form" key={s.key}>
-              {s.title ? <h2 className="flxcrm-card__title">{s.title}</h2> : null}
+            <Section title={s.title || undefined} key={s.key}>
               {s.fields.map((f) => (
-                <Field
-                  key={f.key}
-                  f={f}
-                  value={values[f.key] ?? ''}
-                  onChange={(v) => set(f.key, v)}
-                  postType={form.postType}
-                  createPost={createPost}
-                  setCreatePost={setCreatePost}
-                />
+                <EventField key={f.key} f={f} value={values[f.key] ?? ''} onChange={(v) => set(f.key, v)} postType={form.postType} createPost={createPost} setCreatePost={setCreatePost} />
               ))}
               {s.html ? <div className="flxcrm-html" dangerouslySetInnerHTML={{ __html: s.html }} /> : null}
-            </ReCard>
+            </Section>
           ))}
         </div>
-        <ReCard className="flxcrm-card flxcrm-form">
-          {form.afterHtml ? <div className="flxcrm-html" dangerouslySetInnerHTML={{ __html: form.afterHtml }} /> : null}
-          <p>
-            <Button type="submit" size="lg" disabled={save.isPending}>
-              {id ? crm.t('Save') : crm.t('Create event')}
-            </Button>
-          </p>
-        </ReCard>
+        {form.afterHtml ? (
+          <Section>
+            <div className="flxcrm-html" dangerouslySetInnerHTML={{ __html: form.afterHtml }} />
+          </Section>
+        ) : null}
+        <div>
+          <Button type="submit" disabled={save.isPending}>
+            {id ? crm.t('Save') : crm.t('Create event')}
+          </Button>
+        </div>
       </form>
     </>
   );
@@ -1217,38 +1205,26 @@ function packageControls(form: HTMLFormElement): { key: string; value: string }[
 
 type FormField = FormData['sections'][number]['fields'][number];
 
-/** One field of the event form, laid out like the classic form: label, control, help below. */
-function Field({ f, value, onChange, postType, createPost, setCreatePost }: { f: FormField; value: string; onChange: (v: string) => void; postType: boolean; createPost: boolean; setCreatePost: (on: boolean) => void }) {
+/** One field of the event form: label, control, help below. */
+function EventField({ f, value, onChange, postType, createPost, setCreatePost }: { f: FormField; value: string; onChange: (v: string) => void; postType: boolean; createPost: boolean; setCreatePost: (on: boolean) => void }) {
   const { t } = useCrm();
-  const label = (
-    <span>
-      {f.label}
-      {f.required ? ' *' : ''}
-    </span>
-  );
-  const help = f.help ? <small>{f.help}</small> : null;
-  if (f.type === 'image') {
+  const shell = { label: f.label, required: f.required, help: f.help || undefined };
+  if (f.type === 'image')
     return (
-      <>
-        <Label>{label}</Label>
+      <Field group {...shell}>
         <EventImage value={value} onChange={onChange} />
-        {help}
-      </>
+      </Field>
     );
-  }
   if (f.type === 'post') {
-    if (!postType) {
+    if (!postType)
       return (
-        <Label>
-          {label}
-          <small>{t('The theme has no event post type; the event has no page of its own.')}</small>
-        </Label>
+        <Field group label={f.label}>
+          <p className="flxpt-muted">{t('The theme has no event post type; the event has no page of its own.')}</p>
+        </Field>
       );
-    }
     return (
       <>
-        <Label>
-          {label}
+        <Field {...shell}>
           <SelectField value={value} onValueChange={onChange}>
             <SelectOption value="0">{t('— Not linked —')}</SelectOption>
             {f.options.map((o) => (
@@ -1257,38 +1233,39 @@ function Field({ f, value, onChange, postType, createPost, setCreatePost }: { f:
               </SelectOption>
             ))}
           </SelectField>
-          {help}
-        </Label>
+        </Field>
         {!Number(value) ? (
-          <Label className="flxcrm-check">
-            <input type="checkbox" checked={createPost} onChange={(e) => setCreatePost(e.currentTarget.checked)} />{' '}
+          <Check checked={createPost} onChange={setCreatePost}>
             {t('Create the page on the site when none is linked (links a page with the same title if there is one)')}
-          </Label>
+          </Check>
         ) : null}
       </>
     );
   }
-  let control;
-  if (f.type === 'textarea') control = <Textarea rows={3} required={f.required} placeholder={f.placeholder} value={value} onChange={(e) => onChange(e.currentTarget.value)} />;
-  else if (f.options.length > 0) {
-    control = (
-      <SelectField value={value} onValueChange={onChange}>
-        {f.options.map((o) => (
-          <SelectOption key={o.value} value={o.value}>
-            {o.label}
-          </SelectOption>
-        ))}
-      </SelectField>
+  if (f.type === 'date')
+    return (
+      <Field group {...shell}>
+        <DatePicker value={value} onChange={(v: string) => onChange(v)} />
+      </Field>
     );
-  } else if (f.type === 'date') control = <DatePicker value={value} onChange={(v: string) => onChange(v)} />;
-  else if (f.type === 'number') control = <Input type="number" min={0} required={f.required} placeholder={f.placeholder} value={Number(value) ? value : ''} onChange={(e) => onChange(e.currentTarget.value)} />;
-  else control = <Input type="text" required={f.required} placeholder={f.placeholder} value={value} onChange={(e) => onChange(e.currentTarget.value)} />;
   return (
-    <Label>
-      {label}
-      {control}
-      {help}
-    </Label>
+    <Field {...shell}>
+      {f.type === 'textarea' ? (
+        <Textarea rows={3} required={f.required} placeholder={f.placeholder} value={value} onChange={(e) => onChange(e.currentTarget.value)} />
+      ) : f.options.length > 0 ? (
+        <SelectField value={value} onValueChange={onChange}>
+          {f.options.map((o) => (
+            <SelectOption key={o.value} value={o.value}>
+              {o.label}
+            </SelectOption>
+          ))}
+        </SelectField>
+      ) : f.type === 'number' ? (
+        <Input type="number" min={0} required={f.required} placeholder={f.placeholder} value={Number(value) ? value : ''} onChange={(e) => onChange(e.currentTarget.value)} />
+      ) : (
+        <Input type="text" required={f.required} placeholder={f.placeholder} value={value} onChange={(e) => onChange(e.currentTarget.value)} />
+      )}
+    </Field>
   );
 }
 
@@ -1327,18 +1304,18 @@ function EventImage({ value, onChange }: { value: string; onChange: (v: string) 
     frame.open();
   };
   return (
-    <div className="flxcrm-evimg">
-      <div className="flxcrm-evimg__prev">{url ? <img src={url} alt="" /> : <span>{t('No image')}</span>}</div>
-      <p>
-        <Button variant="outline" type="button" onClick={() => void pick()}>
+    <div className="flxcrm-image">
+      <div>{url ? <img src={url} alt="" /> : <small>{t('No image')}</small>}</div>
+      <span className="flxpt-row">
+        <Button variant="outline" size="sm" type="button" onClick={() => void pick()}>
           {t('Choose image')}
-        </Button>{' '}
+        </Button>
         {id ? (
-          <Button variant="link" size="sm" type="button" className="is-bad" onClick={() => onChange('0')}>
+          <Button variant="ghost" size="sm" type="button" onClick={() => onChange('0')}>
             {t('Remove')}
           </Button>
         ) : null}
-      </p>
+      </span>
     </div>
   );
 }

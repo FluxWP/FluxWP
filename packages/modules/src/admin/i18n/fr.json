@@ -95,7 +95,6 @@
  "Default layout": "Disposition par défaut",
  "You have unsaved changes.": "Vous avez des modifications non enregistrées.",
  "New group": "Nouveau groupe",
- "+ Add group": "+ Ajouter un groupe",
  "Copy from another role…": "Copier depuis un autre rôle...",
  "Reset this role to default": "Réinitialiser ce rôle par défaut",
  "Move up": "Monter",
@@ -117,5 +116,18 @@
  "Preview": "Aperçu",
  "Mobile bottom bar": "Barre inférieure mobile",
  "Up to 4 shortcuts; the fifth button \"More\" opens the side panel.": "Jusqu'à 4 raccourcis ; le cinquième bouton \"Plus\" ouvre le panneau latéral.",
- "— empty —": "- vide -"
+ "— empty —": "- vide -",
+ "Add group": "Ajouter un groupe",
+ "Role": "Rôle",
+ "The action could not be completed.": "L'action n'a pas pu être complétée.",
+ "Unsaved changes": "Modifications non enregistrées",
+ "Full width": "Pleine largeur",
+ "Screen width": "Largeur de l’écran",
+ "Narrow (1440 px)": "Étroit (1440 px)",
+ "Normal (1680 px)": "Normal (1680 px)",
+ "Wide (1920 px)": "Large (1920 px)",
+ "Open the system check": "Ouvrir la vérification du système",
+ "All permissions: Users › Roles": "Toutes les permissions : Utilisateurs › Rôles",
+ "Largest width of the main panel of all FluxWP screens. The panel stays centered; on smaller windows the side space shrinks first, then the panel.": "Largeur maximale du panneau principal de tous les écrans FluxWP. Le panneau reste centré ; dans une fenêtre plus petite, l’espace latéral se réduit d’abord, puis le panneau.",
+ "\"Block access\" really closes that menu for this role: it isn't shown, and opening it by URL shows a \"no permission\" page. Detailed permissions are on Users › Roles.": "« Bloquer l’accès » ferme réellement ce menu pour ce rôle : il n’est pas affiché et l’ouvrir par son URL affiche une page « accès refusé ». Les permissions détaillées sont dans Utilisateurs › Rôles."
 }

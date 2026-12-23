@@ -11,6 +11,7 @@ on:
       - 'themes/**.php'
       - 'tools/brand/**.php'
       - 'tools/phpstan/**'
+      - 'tools/tests/admin-functions.php'
       - '.github/workflows/phpstan.yml'
   push:
     branches: [main]
@@ -43,6 +44,10 @@ jobs:
           php-version: '8.3'
           tools: composer
           coverage: none
+      # PHPStan's WordPress stubs know every function, also those WordPress loads only on its admin pages.
+      - name: Admin functions are loaded where they are called
+        if: matrix.config == 'legacy'
+        run: php tools/tests/admin-functions.php
       - name: Install PHPStan
         working-directory: tools/phpstan
         run: composer install --no-interaction --no-progress

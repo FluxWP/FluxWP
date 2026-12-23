@@ -203,5 +203,8 @@
  "Delete %s copied messages from timelines": "Zaman tünelindeki %s kopya mesajı sil",
  "This cannot be undone. Chats and messages in Flux Chat stay. Contacts with donations, certificates, orders or forms are never deleted.": "Bu geri alınamaz. Flux Chat'teki sohbet ve mesajlar kalır. Bağışı, sertifikası, siparişi ya da formu olan kişiler asla silinmez.",
  "Cleaning up: %1$s contacts, %2$s messages removed": "Temizleniyor: %1$s kişi, %2$s mesaj silindi",
- "Clean-up done: %1$s contacts and %2$s timeline messages removed.": "Temizlik bitti: %1$s kişi ve %2$s zaman tüneli mesajı silindi."
+ "Clean-up done: %1$s contacts and %2$s timeline messages removed.": "Temizlik bitti: %1$s kişi ve %2$s zaman tüneli mesajı silindi.",
+ "Date added": "Eklenme tarihi",
+ "Unsaved changes": "Kaydedilmemiş değişiklikler",
+ "Syncing: %s (%s of %s)": "Eşitleniyor: %s (%s / %s)"
 }

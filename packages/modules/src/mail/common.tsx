@@ -1,6 +1,6 @@
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
-import { useOverlay } from '@fluxwp/ui';
-import { Button, Dialog, DialogContent, DialogHeader, DialogTitle } from '@fluxwp/ui/reui';
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { Button } from '@fluxwp/ui/reui';
+import { Note } from '../parts';
 import type { Translate } from './i18n';
 
 export type Page = 'templates' | 'send' | 'queue' | 'logs' | 'blocklist' | 'connections' | 'settings' | 'system';
@@ -68,49 +68,19 @@ export function payloadError(errors: ReadonlyArray<{ message: string }> | undefi
   return errors.map((e) => e.message).join(' ');
 }
 
-/** Connection, preview and confirmation dialogs open from different controls,
- * so restore focus explicitly when there is no Radix trigger. */
-export function MailDialog({ title, className = '', onClose, children }: { title: string; className?: string; onClose: () => void; children: ReactNode }) {
-  const trigger = useRef<HTMLElement | null>(null);
-  useEffect(() => useOverlay.getState().pushOverlay(), []);
-  return (
-    <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
-      <DialogContent
-        className={'flxi-wrap flxi-dialog ' + className}
-        aria-describedby={undefined}
-        onOpenAutoFocus={() => {
-          trigger.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-        }}
-        onCloseAutoFocus={(e) => {
-          if (trigger.current?.isConnected) {
-            e.preventDefault();
-            trigger.current.focus({ preventScroll: true });
-          }
-        }}
-      >
-        <DialogHeader className="flxi-dialog__head">
-          <DialogTitle>{title}</DialogTitle>
-        </DialogHeader>
-        {children}
-      </DialogContent>
-    </Dialog>
-  );
-}
-
-/** Asks before an action that cannot be taken back quietly. */
-export function ConfirmDialog({ title, text, yes, danger = false, busy = false, onYes, onClose }: { title: string; text: string; yes: string; danger?: boolean; busy?: boolean; onYes: () => void; onClose: () => void }) {
+/** A list or a page could not be read: the reason and another try. */
+export function LoadError({ error, retry }: { error: unknown; retry: () => void }) {
   const { t } = useMail();
   return (
-    <MailDialog className="flxi-confirm-dialog" title={title} onClose={onClose}>
-      <p>{text}</p>
-      <div className="flxi-actions">
-        <Button variant="outline" type="button" onClick={onClose}>
-          {t('Cancel')}
+    <Note
+      kind="bad"
+      action={
+        <Button type="button" variant="outline" size="sm" onClick={retry}>
+          {t('Try again')}
         </Button>
-        <Button variant={danger ? 'destructive' : 'default'} type="button" disabled={busy} onClick={onYes}>
-          {yes}
-        </Button>
-      </div>
-    </MailDialog>
+      }
+    >
+      {errorText(error, t('Something went wrong.'))}
+    </Note>
   );
 }

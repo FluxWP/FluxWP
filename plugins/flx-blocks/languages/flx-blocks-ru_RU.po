@@ -3939,8 +3939,8 @@ msgstr "Часть"
 msgid "Subheading"
 msgstr "Подзаголовок"
 
-msgid "An empty line starts a new paragraph. Lines starting with \"- \" make a list."
-msgstr "Пустая строка начинает новый абзац. Строки, начинающиеся с \"- \", становятся списком."
+msgid "An empty line starts a new paragraph. Lines starting with \"- \" make a list, lines like \"| a | b |\" a table."
+msgstr "Пустая строка начинает новый абзац. Строки, начинающиеся с \"- \", становятся списком, строки вида \"| a | b |\" — таблицей."
 
 msgid "Link below the text"
 msgstr "Ссылка под текстом"

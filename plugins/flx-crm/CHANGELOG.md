@@ -1,5 +1,13 @@
 # Değişiklikler
 
+## 0.17.0
+
+- Genel bakış, Kişiler, Segmentler, Etkinlikler, Yolculuklar ve Ayarlar panelin ortak ReUI bileşenleriyle yeniden kuruldu: kartlar, tablolar, onay kutuları, yan panel ve pencereler diğer modüllerle aynı. İşleyiş, veriler ve yetkiler değişmedi.
+- Ayarlarda kaydedilmemiş değişiklik varken bunu yazan bir çubuk çıkar.
+- **Düzeltme:** kişi kartındaki kayıp riski ve öteki yüzdeler panelin dilindeki gibi yazılır (İngilizcede "33%", Türkçede "%33").
+- **Düzeltme:** kişi kartında "İlk ödeme" tarihi tam yazılır.
+- Anlamı bozuk birkaç çeviri düzeltildi.
+
 ## 0.16.3
 
 - Kişiler, Etkinlikler, Segmentler, Yolculuklar ve Ayarlar sayfa yenilenmeden açılır. WordPress medya kütüphanesi yalnız etkinlik görseli seçerken yüklenir.

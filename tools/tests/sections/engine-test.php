@@ -178,6 +178,16 @@ $raw  = get_post( $made['id'] ?? 0 )->post_content ?? '';
 $ok( '' !== $raw && ! preg_match( '/script|evil/i', $raw ), 'an author cannot store bad data through REST', $raw );
 wp_delete_post( $made['id'] ?? 0, true );
 
+/* ---------- Tables in a long text ---------- */
+
+$words = static fn( string $body ): string => $draw( array( 'type' => 'text', 'look' => 'legal', 'data' => array( 'items' => array( array( 'title' => 'Data "1"', 'body' => $body ) ) ) ) );
+$html  = $words( 'Before<br><br>| Name | Why |<br>| <strong>A</strong> &lt;b&gt; | <a href="https://example.org/?a|b">x</a> |<br>| only one | |<br>| a | b | c |<br><br>After' );
+$ok( str_contains( $html, '<thead><tr><th scope="col">Name</th><th scope="col">Why</th></tr></thead>' ) && str_contains( $html, 'aria-label="Data &quot;1&quot;"' ), 'the first line of a table names the columns', $html );
+$ok( str_contains( $html, '<td><strong>A</strong> &lt;b&gt;</td><td><a href="https://example.org/?a' ) && str_contains( $html, '<td>only one</td><td></td>' ) && str_contains( $html, '<td>a</td><td>b</td></tr></tbody>' ), 'cells keep their words and fit the columns', $html );
+$ok( str_contains( $html, '<p>Before</p>' ) && str_contains( $html, '<p>After</p>' ), 'text around a table stays text', $html );
+$ok( ! str_contains( $words( '| a | b |' ) . $words( '| a | b |<br>c' ) . $words( '|a|<br>|b|' ), '<table' ), 'one line, a mixed paragraph and a single column are no table' );
+$ok( ! preg_match( '/<script|onerror/i', $words( '| <img src=x onerror=alert(1)> | b |<br>| <script>alert(1)</script> | <strong>c |' ) ), 'nothing hostile in a table' );
+
 /* ---------- Readable text ---------- */
 
 wp_set_current_user( $admin );

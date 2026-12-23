@@ -1,12 +1,13 @@
-// Forms › Dashboard: the classic dashboard (includes/flx/dashboard/dashboard.js in 2.x) as React: the same markup
-// (flxfd-*), hand-drawn SVG charts and tooltip; includes/flx/assets/classic/dashboard.css styles it. Numbers come
-// from flxFormsDashboard (the classic stats payload).
-import { Badge, Button, Card, Label, SelectField, SelectOption, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@fluxwp/ui/reui';
+// Forms › Dashboard: numbers, hand-drawn SVG charts and the two short lists of flxFormsDashboard (the classic stats
+// payload). The drawings take their colours from the custom properties in forms.css (--flxfrm-*).
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { ClipboardList, Download, Eye, Inbox, MailOpen, Percent, Wallet } from 'lucide-react';
 import { useFlxQuery } from '@fluxwp/graphql/react';
 import { FlxFormsDashboard, FlxFormsFormOptions } from '@fluxwp/graphql/operations';
-import { DatePicker, Loading, PageActions, usePageHead } from '@fluxwp/ui';
-import { useForms } from './common';
+import { DataTable, DatePicker, Loading, PageActions, usePageHead, type DataTableColumn } from '@fluxwp/ui';
+import { Button, Segmented, SelectField, SelectOption, Stat, StatGroup } from '@fluxwp/ui/reui';
+import { EmptyBox, Note, Section, StatusBadge } from '../parts';
+import { follow, useForms } from './common';
 import type { Translate } from './i18n';
 
 interface Stats {
@@ -25,10 +26,12 @@ interface Stats {
   recent: { id: number; form_id: number; form: string; track: string; date: string; unread: boolean; preview: string }[];
 }
 
-const PRIMARY = '#1F2937';
-const PREV = '#8A9AA3';
-const PAY: Record<string, string> = { paid: '#1F2937', pending: '#B7791F', failed: '#B83227', refunded: '#6B7C88' };
-const HEAT = ['#DCEFE3', '#A9D8BB', '#6DBE94', '#2E9A6D', '#111827'];
+/** Colours of the drawings: named in forms.css, readable on the light and the dark surface. */
+const PRIMARY = 'var(--flxfrm-now)';
+const PREV = 'var(--flxfrm-before)';
+const PAY: Record<string, string> = { paid: 'var(--flux-success)', pending: 'var(--flux-warning)', failed: 'var(--flux-danger)', refunded: 'var(--flxfrm-before)' };
+const HEAT = [1, 2, 3, 4, 5].map((n) => 'var(--flxfrm-heat-' + n + ')');
+const HEAT_NONE = 'var(--flxfrm-heat-0)';
 const KEY = 'flxfd_filters';
 
 const pad = (x: number) => (x < 10 ? '0' : '') + x;
@@ -196,26 +199,14 @@ export function DashboardPage() {
   const openForm = (id: number, entry?: number) => go('responses', entry ? { entry } : { form: id });
   const head = (
     <PageActions>
-      <Button asChild variant="outline" size="sm">
-        <a
-          href="#/forms"
-          onClick={(e) => {
-            e.preventDefault();
-            go('forms');
-          }}
-        >
+      <Button asChild variant="outline">
+        <a href="#/forms" onClick={follow(() => go('forms'))}>
           {t('Open panel')}
         </a>
       </Button>
       {wp ? (
-        <Button asChild size="sm">
-          <a
-            href="#/create"
-            onClick={(e) => {
-              e.preventDefault();
-              go('create');
-            }}
-          >
+        <Button asChild>
+          <a href="#/create" onClick={follow(() => go('create'))}>
             {t('New form')}
           </a>
         </Button>
@@ -225,23 +216,17 @@ export function DashboardPage() {
 
   if (options.data && !forms.length) {
     return (
-      <div className="flxfd flx-raw">
+      <Section>
         {head}
-        <Card size="sm" className="flxfd-card flxfd-emptystate">
-          <h2>{t('You have not created a form yet.')}</h2>
-          <Button asChild size="sm">
-            <a
-              href="#/create"
-              onClick={(e) => {
-                e.preventDefault();
-                go('create');
-              }}
-            >
+        <EmptyBox icon={ClipboardList} title={t('You have not created a form yet.')} />
+        <div className="flxfrm-center">
+          <Button asChild>
+            <a href="#/create" onClick={follow(() => go('create'))}>
               {t('Create a form')}
             </a>
           </Button>
-        </Card>
-      </div>
+        </div>
+      </Section>
     );
   }
 
@@ -255,105 +240,85 @@ export function DashboardPage() {
       '&form=' +
       encodeURIComponent(form)
     : '#';
-  const presets: [string, string][] = [
-    ['7', t('7 days')],
-    ['30', t('30 days')],
-    ['90', t('90 days')],
-    ['custom', t('Custom')],
+  const presets = [
+    { value: '7', label: t('7 days') },
+    { value: '30', label: t('30 days') },
+    { value: '90', label: t('90 days') },
+    { value: 'custom', label: t('Custom') },
   ];
-  const shownFrom = st.preset === 'custom' ? draft.from || st.from : range[0];
-  const shownTo = st.preset === 'custom' ? draft.to || st.to : range[1];
+  const pick = (p: string) => {
+    if (p !== 'custom') {
+      update({ preset: p });
+      return;
+    }
+    const from = st.from || addDays(today, -29);
+    const to = st.to || today;
+    setDraft({ from, to });
+    update({ preset: 'custom', from, to });
+  };
 
   return (
-    <div className="flxfd flx-raw">
+    <>
       {head}
-      <div className={'flxfd-app' + (q.isFetching && S ? ' is-busy' : '')} aria-live="polite">
-        <div className="flxfd-filters">
-          <div className="flxfd-seg" role="group" aria-label={t('Date range')}>
-            {presets.map(([p, label]) => (
-              <Button variant={st.preset === p ? 'default' : 'ghost'} size="sm"
-                key={p}
-                type="button"
-                data-p={p}
-                className={st.preset === p ? 'is-on' : ''}
-                aria-pressed={st.preset === p}
-                onClick={() => {
-                  if (p === 'custom') {
-                    const from = st.from || addDays(today, -29);
-                    const to = st.to || today;
-                    setDraft({ from, to });
-                    update({ preset: 'custom', from, to });
-                    return;
-                  }
-                  update({ preset: p });
-                }}
-              >
-                {label}
-              </Button>
-            ))}
-          </div>
-          <div className={'flxfd-custom' + (st.preset === 'custom' ? ' is-open' : '')}>
-            <Label>
-              <span className="screen-reader-text">{t('From')}</span>
-              <DatePicker max={today} aria-label={t('From')} value={shownFrom} onChange={(v) => setDraft((d) => ({ ...d, from: v }))} />
-            </Label>
-            <span className="flxfd-dash" aria-hidden="true">
+      <div className="flxpt-row flxfrm-range">
+        <Segmented aria-label={t('Date range')} value={st.preset} onValueChange={pick} options={presets} />
+        {st.preset === 'custom' ? (
+          <div className="flxpt-row">
+            <DatePicker max={today} aria-label={t('From')} value={draft.from || st.from} onChange={(v) => setDraft((d) => ({ ...d, from: v }))} />
+            <span className="flxpt-muted" aria-hidden="true">
               –
             </span>
-            <Label>
-              <span className="screen-reader-text">{t('Until')}</span>
-              <DatePicker max={today} aria-label={t('Until')} value={shownTo} onChange={(v) => setDraft((d) => ({ ...d, to: v }))} />
-            </Label>
-            <Button variant="outline" size="sm"
+            <DatePicker max={today} aria-label={t('Until')} value={draft.to || st.to} onChange={(v) => setDraft((d) => ({ ...d, to: v }))} />
+            <Button
+              variant="outline"
               type="button"
               onClick={() => {
                 if (!draft.from || !draft.to) return;
-                const a = draft.from < draft.to ? draft.from : draft.to;
-                const b = draft.from < draft.to ? draft.to : draft.from;
-                update({ preset: 'custom', from: a, to: b });
+                const [from, to] = draft.from < draft.to ? [draft.from, draft.to] : [draft.to, draft.from];
+                update({ preset: 'custom', from, to });
               }}
             >
               {t('Apply')}
             </Button>
           </div>
-          <div className="flxfd-filters__end">
-            <SelectField aria-label={t('Form')} value={form} onValueChange={(next) => update({ form: next })}>
-              <SelectOption value="">{t('All forms')}</SelectOption>
-              {forms.map((x) => (
-                <SelectOption key={x.databaseId} value={String(x.databaseId)}>
-                  {x.title}
-                </SelectOption>
-              ))}
-            </SelectField>
-            <Button asChild variant="secondary" size="sm">
-              <a href={csv} title={t('Download the responses in the selected range and form as a spreadsheet file.')}>
-                <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2" />
-                </svg>
-                <span>{t('Export CSV')}</span>
-              </a>
-            </Button>
-          </div>
+        ) : null}
+        <div className="flxpt-row is-last">
+          <SelectField className="flxfrm-pick" aria-label={t('Form')} value={form} onValueChange={(next) => update({ form: next })}>
+            <SelectOption value="">{t('All forms')}</SelectOption>
+            {forms.map((x) => (
+              <SelectOption key={x.databaseId} value={String(x.databaseId)}>
+                {x.title}
+              </SelectOption>
+            ))}
+          </SelectField>
+          <Button asChild variant="outline">
+            <a href={csv} title={t('Download the responses in the selected range and form as a spreadsheet file.')}>
+              <Download aria-hidden="true" />
+              {t('Export CSV')}
+            </a>
+          </Button>
         </div>
-        <div className="flxfd-body">
-          {q.isError && !S ? (
-            <Card size="sm" className="flxfd-card flxfd-error" role="alert">
-              <p>{t('The dashboard data could not be loaded.')}</p>
+      </div>
+      <div className="flxpt-stack flxfrm-board" aria-live="polite" aria-busy={q.isFetching}>
+        {q.isError && !S ? (
+          <Note
+            kind="bad"
+            action={
               <Button variant="outline" size="sm" type="button" onClick={() => void q.refetch()}>
                 {t('Try again')}
               </Button>
-            </Card>
-          ) : !S ? (
-            <Card size="sm" className="flxfd-card flxfd-loading">
-              <Loading />
-            </Card>
-          ) : (
-            <Body S={S} t={t} f={f} form={form} showTip={showTip} hideTip={hideTip} openForm={openForm} go={go} />
-          )}
-        </div>
+            }
+          >
+            {t('The dashboard data could not be loaded.')}
+          </Note>
+        ) : !S ? (
+          <Loading />
+        ) : (
+          <Body S={S} t={t} f={f} form={form} busy={q.isFetching} showTip={showTip} hideTip={hideTip} openForm={openForm} go={go} />
+        )}
       </div>
       {tip ? <TipBox tip={tip} /> : null}
-    </div>
+    </>
   );
 }
 
@@ -372,11 +337,11 @@ function TipBox({ tip }: { tip: Tip }) {
     setPos({ left: x, top: y });
   }, [tip]);
   return (
-    <div ref={ref} className="flxfd-tip" role="tooltip" style={pos}>
+    <div ref={ref} className="flxfrm-tip" role="tooltip" style={pos}>
       <strong>{tip.title}</strong>
       {tip.lines.map((l, i) => (
-        <span key={i} className="flxfd-tip__row">
-          {l.color ? <i className={'flxfd-sw' + (l.dashed ? ' is-dashed' : '')} style={{ background: l.color }} /> : null}
+        <span key={i} className="flxfrm-tip__row">
+          {l.color ? <Swatch color={l.color} dashed={l.dashed} /> : null}
           <span>{l.label}</span>
           <b>{l.value}</b>
         </span>
@@ -390,217 +355,194 @@ interface BodyProps {
   t: Translate;
   f: F;
   form: string;
+  busy: boolean;
   showTip: ShowTip;
   hideTip: () => void;
   openForm: (id: number, entry?: number) => void;
   go: ReturnType<typeof useForms>['go'];
 }
 
-function DashboardCard({ title, hint, aside, cls, children }: { title: string; hint?: string; aside?: ReactNode; cls?: string; children: ReactNode }) {
-  return (
-    <Card size="sm" className={'flxfd-card' + (cls ? ' ' + cls : '')}>
-      <header className="flxfd-card__head">
-        <div>
-          <h2 className="flxfd-card__title">{title}</h2>
-          {hint ? <p className="flxfd-card__hint">{hint}</p> : null}
-        </div>
-        {aside ?? null}
-      </header>
-      {children}
-    </Card>
-  );
+type Recent = Stats['recent'][number];
+type FormRow = Stats['forms'][number];
+
+/** The colour of a line or a bar, next to its name. */
+function Swatch({ color, dashed }: { color: string; dashed?: boolean | undefined }) {
+  return <i className="flxfrm-swatch" data-dashed={dashed || undefined} style={{ background: color }} />;
 }
 
 function Body(p: BodyProps) {
   const { S, t, f, form } = p;
   const formTitle = (id: number, title: string) => title || t('Deleted form') + ' #' + id;
-  const empty = (text: string) => <div className="flxfd-empty">{text}</div>;
   const hasPay = S.payments.status.length > 0 || (S.payments.source ?? 'none') !== 'none';
   const link = (id: number, entry?: number) => ({
     href: '#/responses?' + (entry ? 'entry=' + entry : 'form=' + id),
-    onClick: (e: React.MouseEvent) => {
-      e.preventDefault();
-      p.openForm(id, entry);
-    },
+    onClick: follow(() => p.openForm(id, entry)),
   });
   const panel = {
     href: form ? '#/responses?form=' + form : '#/responses',
-    onClick: (e: React.MouseEvent) => {
-      e.preventDefault();
-      if (form) p.openForm(Number(form));
-      else p.go('responses');
-    },
+    onClick: follow(() => (form ? p.openForm(Number(form)) : p.go('responses'))),
   };
+  const none = t('No responses in this range yet.');
+  const when = (date: string) => (
+    <time dateTime={date} title={f.dateTime(date)}>
+      {f.ago(date, S.now)}
+    </time>
+  );
+
+  const recent: DataTableColumn<Recent>[] = [
+    {
+      id: 'form',
+      label: t('Form'),
+      className: 'flxpt-block',
+      render: (r) => (
+        <a {...link(r.form_id)}>
+          <strong>{formTitle(r.form_id, r.form)}</strong>
+        </a>
+      ),
+    },
+    {
+      id: 'preview',
+      label: t('Preview'),
+      minPreset: 'simple',
+      className: 'flxfrm-preview',
+      render: (r) => (
+        <a {...link(r.form_id, r.id)} className="flxfrm-clip">
+          {r.unread ? <strong>{r.preview || t('(empty response)')}</strong> : r.preview || t('(empty response)')}
+        </a>
+      ),
+    },
+    { id: 'date', label: t('Date'), className: 'flxpt-nowrap', render: (r) => when(r.date) },
+    { id: 'status', label: t('Status'), render: (r) => <StatusBadge tone={r.unread ? 'accent' : undefined}>{r.unread ? t('New') : t('Read')}</StatusBadge> },
+    {
+      id: 'open',
+      label: t('Actions'),
+      locked: true,
+      className: 'flxpt-num',
+      render: (r) => (
+        <Button asChild variant="ghost" size="sm">
+          <a {...link(r.form_id, r.id)} aria-label={t('Open') + ': ' + formTitle(r.form_id, r.form) + ' #' + r.id}>
+            {t('Open')}
+          </a>
+        </Button>
+      ),
+    },
+  ];
+
+  const share = (r: FormRow) => (S.totals.n ? (r.n / S.totals.n) * 100 : 0);
+  const top: DataTableColumn<FormRow>[] = [
+    {
+      id: 'form',
+      label: t('Form'),
+      className: 'flxpt-block',
+      render: (r) => (
+        <span className="flxpt-row">
+          <a {...link(r.id)}>
+            <strong>{formTitle(r.id, r.title)}</strong>
+          </a>
+          {r.unread ? <StatusBadge tone="accent">{f.num(r.unread) + ' ' + t('New').toLocaleLowerCase(document.documentElement.lang || undefined)}</StatusBadge> : null}
+        </span>
+      ),
+    },
+    {
+      id: 'responses',
+      label: t('Responses'),
+      minPreset: 'simple',
+      className: 'flxpt-num flxpt-tabular',
+      render: (r) => (
+        <span className="flxfrm-share" title={f.pct(share(r), 0)}>
+          <b>{f.num(r.n)}</b>
+          <span aria-hidden="true">
+            <span style={{ width: Math.max(r.n ? 3 : 0, share(r)).toFixed(1) + '%' }} />
+          </span>
+        </span>
+      ),
+    },
+    { id: 'views', label: t('Views'), className: 'flxpt-num flxpt-tabular', render: (r) => (r.views === null ? '—' : f.num(r.views)) },
+    { id: 'conversion', label: t('Conversion'), className: 'flxpt-num flxpt-tabular', render: (r) => (r.conv === null ? '—' : f.pct(r.conv, 1)) },
+    { id: 'total', label: t('All time'), className: 'flxpt-num flxpt-tabular', render: (r) => f.num(r.total) },
+    { id: 'last', label: t('Last response'), className: 'flxpt-nowrap', render: (r) => (r.last ? when(r.last) : <span className="flxpt-muted">{t('Never')}</span>) },
+    {
+      id: 'open',
+      label: t('Actions'),
+      locked: true,
+      className: 'flxpt-num',
+      render: (r) =>
+        r.exists ? (
+          <Button asChild variant="ghost" size="sm">
+            <a {...link(r.id)} aria-label={t('View responses') + ': ' + formTitle(r.id, r.title)}>
+              {t('View responses')}
+            </a>
+          </Button>
+        ) : null,
+    },
+  ];
 
   return (
     <>
       <Kpis {...p} />
-      <div className={'flxfd-grid' + (hasPay ? ' flxfd-grid--2-1' : '')}>
-        <DashboardCard
+      <div className={'flxfrm-pair' + (hasPay ? ' is-wide' : ' is-one')}>
+        <Section
           title={t('Daily responses')}
-          aside={
-            <div className="flxfd-legend">
+          actions={
+            <span className="flxfrm-legend">
               <span>
-                <i className="flxfd-sw" style={{ background: PRIMARY }} />
+                <Swatch color={PRIMARY} />
                 {t('Selected period')}
               </span>
               <span>
-                <i className="flxfd-sw is-dashed" style={{ background: PREV }} />
+                <Swatch color={PREV} dashed />
                 {t('Previous period')}
               </span>
-            </div>
+            </span>
           }
         >
-          {S.totals.n || S.prev.n ? <LineChart {...p} /> : empty(t('No responses in this range yet.'))}
-        </DashboardCard>
+          {S.totals.n || S.prev.n ? <LineChart {...p} /> : <EmptyBox title={none} />}
+        </Section>
         {hasPay ? (
-          <DashboardCard title={t('Payment status')}>
+          <Section title={t('Payment status')}>
             <PayChart {...p} />
-          </DashboardCard>
+          </Section>
         ) : null}
       </div>
-      <div className={'flxfd-grid' + (form ? '' : ' flxfd-grid--1-1')}>
+      <div className={'flxfrm-pair' + (form ? ' is-one' : '')}>
         {form ? null : (
-          <DashboardCard title={t('Responses by form')}>
+          <Section title={t('Responses by form')}>
             <BarChart {...p} />
-          </DashboardCard>
+          </Section>
         )}
-        <DashboardCard title={t('When responses arrive')} hint={t('Day of week and hour of day')}>
+        <Section title={t('When responses arrive')} description={t('Day of week and hour of day')}>
           <Heatmap {...p} />
-        </DashboardCard>
+        </Section>
       </div>
-      <DashboardCard
-        title={t('Recent responses')}
-        aside={
-          <a className="flxfd-link" {...panel}>
-            {t('Open panel')} →
-          </a>
+      <DataTable<Recent>
+        id="flxfrm-recent"
+        label={t('Recent responses')}
+        header={
+          <div className="flxpt-row">
+            <h2 className="flxpt-head">{t('Recent responses')}</h2>
+            <a className="is-last" {...panel}>
+              {t('Open panel')}
+            </a>
+          </div>
         }
-      >
-        {!S.recent.length ? (
-          empty(t('No responses in this range yet.'))
-        ) : (
-          <div className="flxfd-tablewrap">
-            <Table className="flxfd-table flxfd-table--recent">
-              <TableHeader>
-                <TableRow>
-                  <TableHead scope="col">{t('Form')}</TableHead>
-                  <TableHead scope="col">{t('Preview')}</TableHead>
-                  <TableHead scope="col">{t('Date')}</TableHead>
-                  <TableHead scope="col">{t('Status')}</TableHead>
-                  <TableHead scope="col">
-                    <span className="screen-reader-text">{t('Open')}</span>
-                  </TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {S.recent.map((r) => (
-                  <TableRow key={r.id} className={r.unread ? 'is-unread' : ''}>
-                    <TableCell className="flxfd-col-form" data-label={t('Form')}>
-                      <a {...link(r.form_id)}>{formTitle(r.form_id, r.form)}</a>
-                    </TableCell>
-                    <TableCell className="flxfd-col-preview" data-label={t('Preview')}>
-                      <a {...link(r.form_id, r.id)} className="flxfd-preview">
-                        {r.preview || t('(empty response)')}
-                      </a>
-                    </TableCell>
-                    <TableCell className="flxfd-col-date" data-label={t('Date')}>
-                      <time dateTime={r.date} title={f.dateTime(r.date)}>
-                        {f.ago(r.date, S.now)}
-                      </time>
-                    </TableCell>
-                    <TableCell className="flxfd-col-status" data-label={t('Status')}>
-                      <Badge radius="full" variant={r.unread ? 'primary-light' : 'secondary'} className={'flxfd-badge' + (r.unread ? ' is-new' : '')}>{r.unread ? t('New') : t('Read')}</Badge>
-                    </TableCell>
-                    <TableCell className="flxfd-col-act">
-                      <a {...link(r.form_id, r.id)} className="flxfd-open" aria-label={t('Open') + ': ' + formTitle(r.form_id, r.form) + ' #' + r.id}>
-                        {t('Open')} →
-                      </a>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
-        )}
-      </DashboardCard>
-      <DashboardCard title={t('Top forms')}>
-        {!S.forms.length ? (
-          empty(t('No responses in this range yet.'))
-        ) : (
-          <div className="flxfd-tablewrap">
-            <Table className="flxfd-table flxfd-table--forms">
-              <TableHeader>
-                <TableRow>
-                  <TableHead scope="col">{t('Form')}</TableHead>
-                  <TableHead scope="col" className="num">
-                    {t('Responses')}
-                  </TableHead>
-                  <TableHead scope="col" className="num">
-                    {t('Views')}
-                  </TableHead>
-                  <TableHead scope="col" className="num">
-                    {t('Conversion')}
-                  </TableHead>
-                  <TableHead scope="col" className="num">
-                    {t('All time')}
-                  </TableHead>
-                  <TableHead scope="col">{t('Last response')}</TableHead>
-                  <TableHead scope="col">
-                    <span className="screen-reader-text">{t('Open')}</span>
-                  </TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {S.forms.map((r) => {
-                  const share = S.totals.n ? (r.n / S.totals.n) * 100 : 0;
-                  return (
-                    <TableRow key={r.id}>
-                      <TableHead scope="row" className="flxfd-col-form" data-label={t('Form')}>
-                        <a {...link(r.id)}>{formTitle(r.id, r.title)}</a>
-                        {r.unread ? <Badge radius="full" variant="primary-light" className="flxfd-badge is-new">{f.num(r.unread) + ' ' + t('New').toLocaleLowerCase(document.documentElement.lang || undefined)}</Badge> : null}
-                      </TableHead>
-                      <TableCell className="num" data-label={t('Responses')}>
-                        <span className="flxfd-sharecell">
-                          <b>{f.num(r.n)}</b>
-                          <span className="flxfd-share" title={f.pct(share, 0)}>
-                            <span style={{ width: Math.max(r.n ? 3 : 0, share).toFixed(1) + '%' }} />
-                          </span>
-                        </span>
-                      </TableCell>
-                      <TableCell className="num" data-label={t('Views')}>
-                        {r.views === null ? '—' : f.num(r.views)}
-                      </TableCell>
-                      <TableCell className="num" data-label={t('Conversion')}>
-                        {r.conv === null ? '—' : f.pct(r.conv, 1)}
-                      </TableCell>
-                      <TableCell className="num" data-label={t('All time')}>
-                        {f.num(r.total)}
-                      </TableCell>
-                      <TableCell data-label={t('Last response')}>
-                        {r.last ? (
-                          <time dateTime={r.last} title={f.dateTime(r.last)}>
-                            {f.ago(r.last, S.now)}
-                          </time>
-                        ) : (
-                          <span className="flxfd-muted">{t('Never')}</span>
-                        )}
-                      </TableCell>
-                      <TableCell className="flxfd-col-act">
-                        {r.exists ? (
-                          <a {...link(r.id)} className="flxfd-open">
-                            {t('View responses')} →
-                          </a>
-                        ) : null}
-                      </TableCell>
-                    </TableRow>
-                  );
-                })}
-              </TableBody>
-            </Table>
-          </div>
-        )}
-      </DashboardCard>
+        rows={S.recent}
+        rowId={(r) => String(r.id)}
+        columns={recent}
+        features={['resizing', 'reordering']}
+        busy={p.busy}
+        status={S.recent.length ? undefined : <EmptyBox icon={Inbox} title={none} />}
+      />
+      <DataTable<FormRow>
+        id="flxfrm-top"
+        label={t('Top forms')}
+        header={<h2 className="flxpt-head">{t('Top forms')}</h2>}
+        rows={S.forms}
+        rowId={(r) => String(r.id)}
+        columns={top}
+        features={['resizing', 'reordering']}
+        busy={p.busy}
+        status={S.forms.length ? undefined : <EmptyBox icon={ClipboardList} title={none} />}
+      />
     </>
   );
 }
@@ -612,98 +554,64 @@ function Kpis({ S, t, f, go }: BodyProps) {
   const vs = t('vs previous {n} days', { n: S.days });
   const delta = (cur: number, before: number | null | undefined): ReactNode => {
     if (before === null || before === undefined) return null;
-    const muted = <span className="flxfd-muted">{vs}</span>;
-    if (!before && !cur)
+    const x = before ? ((cur - before) / before) * 100 : 0;
+    if (before ? Math.abs(x) < 0.5 : !cur)
       return (
-        <span className="flxfd-delta">
-          <span>= {t('no change')}</span> {muted}
-        </span>
+        <>
+          = {t('no change')} {vs}
+        </>
       );
-    if (!before)
-      return (
-        <span className="flxfd-delta is-up">
-          <span>▲ {t('new')}</span> {muted}
-        </span>
-      );
-    const x = ((cur - before) / before) * 100;
-    if (Math.abs(x) < 0.5)
-      return (
-        <span className="flxfd-delta">
-          <span>= {t('no change')}</span> {muted}
-        </span>
-      );
+    const up = !before || x > 0;
     return (
-      <span className={'flxfd-delta ' + (x > 0 ? 'is-up' : 'is-down')}>
-        <span aria-label={(x > 0 ? t('up') : t('down')) + ' ' + f.pct(Math.abs(x), 0)}>{(x > 0 ? '▲ ' : '▼ ') + f.pct(Math.abs(x), 0)}</span> {muted}
-      </span>
+      <>
+        <span className="flxfrm-delta" data-up={up} {...(before ? { 'aria-label': (up ? t('up') : t('down')) + ' ' + f.pct(Math.abs(x), 0), role: 'img' } : {})}>
+          {before ? (up ? '▲ ' : '▼ ') + f.pct(Math.abs(x), 0) : '▲ ' + t('new')}
+        </span>{' '}
+        {vs}
+      </>
     );
   };
-  const kpi = (label: string, value: string, sub: ReactNode, accent: string) => (
-    <Card size="sm" className="flxfd-kpi" style={{ ['--accent' as string]: accent }}>
-      <div className="flxfd-kpi__label">{label}</div>
-      <div className="flxfd-kpi__value" title={value}>
-        {value}
-      </div>
-      <div className="flxfd-kpi__sub">{sub ?? ' '}</div>
-    </Card>
-  );
   const unreadSub =
     tot.unreadAll !== tot.unread ? (
-      <span>{t('{n} unread in total', { n: f.num(tot.unreadAll) })}</span>
+      t('{n} unread in total', { n: f.num(tot.unreadAll) })
     ) : (
-      <a
-        href="#/responses"
-        onClick={(e) => {
-          e.preventDefault();
-          go('responses');
-        }}
-      >
-        {t('Open panel')} →
+      <a href="#/responses" onClick={follow(() => go('responses'))}>
+        {t('Open panel')}
       </a>
     );
   const viewsSub =
-    tot.views === null ? (
-      <span className="flxfd-muted">{t('No view data')}</span>
-    ) : tot.viewsSince ? (
-      <span className="flxfd-muted">{t('Recorded since {date}', { date: f.dayShort(tot.viewsSince) })}</span>
-    ) : prev.views === null ? (
-      <span className="flxfd-muted">{t('View data is kept for about 8 days')}</span>
-    ) : (
-      delta(tot.views, prev.views)
-    );
-  const convSub = <span className="flxfd-muted">{tot.viewsSince ? t('Responses per view since {date}', { date: f.dayShort(tot.viewsSince) }) : t('Responses per form view')}</span>;
+    tot.views === null
+      ? t('No view data')
+      : tot.viewsSince
+        ? t('Recorded since {date}', { date: f.dayShort(tot.viewsSince) })
+        : prev.views === null
+          ? t('View data is kept for about 8 days')
+          : delta(tot.views, prev.views);
+  const convSub = tot.viewsSince ? t('Responses per view since {date}', { date: f.dayShort(tot.viewsSince) }) : t('Responses per form view');
   const main = pay.paid[0] ?? { cur: S.currency, amount: 0, n: 0 };
-  let paySub: ReactNode;
+  let paySub: ReactNode = t('No payments in this range');
   if (pay.paid.length) {
-    const paidN = pay.paid.reduce((a, x) => a + x.n, 0);
+    const paid = t('{n} paid', { n: f.num(pay.paid.reduce((a, x) => a + x.n, 0)) });
     if (pay.paid.length > 1)
-      paySub = (
-        <>
-          <span>{t('{n} paid', { n: f.num(paidN) })}</span>
-          <span className="flxfd-muted">
-            {' · ' +
-              t('Also {list}', {
-                list: pay.paid
-                  .slice(1)
-                  .map((x) => f.money(x.amount, x.cur))
-                  .join(', '),
-              })}
-          </span>
-        </>
-      );
-    else if (prev.paid !== null && prev.paid !== undefined) paySub = delta(main.amount, prev.paid);
-    else paySub = <span>{t('{n} paid', { n: f.num(paidN) })}</span>;
-  } else {
-    paySub = <span className="flxfd-muted">{t('No payments in this range')}</span>;
+      paySub =
+        paid +
+        ' · ' +
+        t('Also {list}', {
+          list: pay.paid
+            .slice(1)
+            .map((x) => f.money(x.amount, x.cur))
+            .join(', '),
+        });
+    else paySub = prev.paid !== null && prev.paid !== undefined ? delta(main.amount, prev.paid) : paid;
   }
   return (
-    <div className="flxfd-kpis">
-      {kpi(t('Responses'), f.num(tot.n), delta(tot.n, prev.n), PRIMARY)}
-      {kpi(t('Unread'), f.num(tot.unread), unreadSub, '#2F8F6A')}
-      {kpi(t('Form views'), tot.views === null ? '—' : f.num(tot.views), viewsSub, '#3A7CA5')}
-      {kpi(t('Conversion rate'), tot.conversion === null ? '—' : f.pct(tot.conversion, 1), convSub, '#111827')}
-      {kpi(t('Payments received'), f.money(main.amount, main.cur), paySub, '#B7791F')}
-    </div>
+    <StatGroup>
+      <Stat icon={<Inbox aria-hidden="true" />} label={t('Responses')} value={f.num(tot.n)} note={delta(tot.n, prev.n)} />
+      <Stat icon={<MailOpen aria-hidden="true" />} label={t('Unread')} value={f.num(tot.unread)} note={unreadSub} />
+      <Stat icon={<Eye aria-hidden="true" />} label={t('Form views')} value={tot.views === null ? '—' : f.num(tot.views)} note={viewsSub} />
+      <Stat icon={<Percent aria-hidden="true" />} label={t('Conversion rate')} value={tot.conversion === null ? '—' : f.pct(tot.conversion, 1)} note={convSub} />
+      <Stat icon={<Wallet aria-hidden="true" />} label={t('Payments received')} value={f.money(main.amount, main.cur)} note={paySub} />
+    </StatGroup>
   );
 }
 
@@ -746,10 +654,10 @@ function LineChart({ S, t, f, showTip, hideTip }: BodyProps) {
   };
   const hp = hover >= 0 ? pts[hover] : undefined;
   return (
-    <div className="flxfd-chart" ref={ref}>
+    <div className="flxfrm-chart" ref={ref}>
       {width ? (
         <svg viewBox={'0 0 ' + W + ' ' + H} width={W} height={H} direction="ltr" role="img" aria-label={t('Daily responses') + ': ' + f.num(total) + ' ' + t('responses')}>
-          <g className="flxfd-gl">
+          <g className="flxfrm-gl">
             {Array.from({ length: ticks + 1 }, (_, g) => {
               const gv = (top / ticks) * g;
               const gy = Math.round(y(gv)) + 0.5;
@@ -763,7 +671,7 @@ function LineChart({ S, t, f, showTip, hideTip }: BodyProps) {
               );
             })}
           </g>
-          <g className="flxfd-axis">
+          <g className="flxfrm-axis">
             {pts.map((p, i) => {
               const last = i === n - 1;
               if (!((i % every === 0 && (n - 1 - i >= every * 0.85 || last)) || last)) return null;
@@ -775,17 +683,17 @@ function LineChart({ S, t, f, showTip, hideTip }: BodyProps) {
             })}
           </g>
           <defs>
-            <linearGradient id="flxfd-area" x1="0" x2="0" y1="0" y2="1">
+            <linearGradient id="flxfrm-area" x1="0" x2="0" y1="0" y2="1">
               <stop offset="0" stopColor={PRIMARY} stopOpacity="0.16" />
               <stop offset="1" stopColor={PRIMARY} stopOpacity="0" />
             </linearGradient>
           </defs>
-          {n ? <path d={path('n') + ' L' + x(n - 1).toFixed(1) + ' ' + y(0) + ' L' + x(0).toFixed(1) + ' ' + y(0) + ' Z'} fill="url(#flxfd-area)" /> : null}
+          {n ? <path d={path('n') + ' L' + x(n - 1).toFixed(1) + ' ' + y(0) + ' L' + x(0).toFixed(1) + ' ' + y(0) + ' Z'} fill="url(#flxfrm-area)" /> : null}
           <path d={path('p')} fill="none" stroke={PREV} strokeWidth="1.5" strokeDasharray="4 4" strokeLinejoin="round" />
           <path d={path('n')} fill="none" stroke={PRIMARY} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
-          <line className="flxfd-cross" x1={hp ? x(hover) : 0} x2={hp ? x(hover) : 0} y1={TP} y2={TP + ih} visibility={hp ? 'visible' : 'hidden'} />
-          <circle r="4" fill={PREV} stroke="#fff" strokeWidth="2" cx={hp ? x(hover) : 0} cy={hp ? y(hp.p) : 0} visibility={hp ? 'visible' : 'hidden'} />
-          <circle r="5" fill={PRIMARY} stroke="#fff" strokeWidth="2" cx={hp ? x(hover) : 0} cy={hp ? y(hp.n) : 0} visibility={hp ? 'visible' : 'hidden'} />
+          <line className="flxfrm-cross" x1={hp ? x(hover) : 0} x2={hp ? x(hover) : 0} y1={TP} y2={TP + ih} visibility={hp ? 'visible' : 'hidden'} />
+          <circle r="4" fill={PREV} stroke="var(--flux-surface)" strokeWidth="2" cx={hp ? x(hover) : 0} cy={hp ? y(hp.p) : 0} visibility={hp ? 'visible' : 'hidden'} />
+          <circle r="5" fill={PRIMARY} stroke="var(--flux-surface)" strokeWidth="2" cx={hp ? x(hover) : 0} cy={hp ? y(hp.n) : 0} visibility={hp ? 'visible' : 'hidden'} />
           <rect
             x={L - 6}
             y={0}
@@ -813,8 +721,8 @@ function BarChart({ S, t, f, showTip, hideTip, openForm }: BodyProps) {
   let rows: (Stats['forms'][number] & { other?: number })[] = S.forms.filter((r) => r.n > 0);
   if (!rows.length)
     return (
-      <div className="flxfd-chart" ref={ref}>
-        <div className="flxfd-empty">{t('No responses in this range yet.')}</div>
+      <div className="flxfrm-chart" ref={ref}>
+        <EmptyBox title={t('No responses in this range yet.')} />
       </div>
     );
   const MAXR = 8;
@@ -834,7 +742,7 @@ function BarChart({ S, t, f, showTip, hideTip, openForm }: BodyProps) {
   const maxChars = Math.max(8, Math.floor(iw / 7.2));
   const titleOf = (r: (typeof rows)[number]) => (r.other ? t('{n} other forms', { n: f.num(r.other) }) : r.title || t('Deleted form') + ' #' + r.id);
   return (
-    <div className="flxfd-chart" ref={ref}>
+    <div className="flxfrm-chart" ref={ref}>
       {width ? (
         <svg viewBox={'0 0 ' + W + ' ' + H} width={W} height={H} direction="ltr" role="img" aria-label={t('Responses by form')}>
           {rows.map((r, i) => {
@@ -847,8 +755,8 @@ function BarChart({ S, t, f, showTip, hideTip, openForm }: BodyProps) {
             const g = (
               <g
                 key={i}
-                className="flxfd-barrow"
-                style={r.id && !r.other ? { cursor: 'pointer' } : undefined}
+                className="flxfrm-bar"
+                data-open={(r.id && !r.other) || undefined}
                 onClick={r.id && !r.other ? () => openForm(r.id) : undefined}
                 onMouseMove={(ev) =>
                   showTip(ev, titleOf(r), [
@@ -859,16 +767,16 @@ function BarChart({ S, t, f, showTip, hideTip, openForm }: BodyProps) {
                 }
                 onMouseLeave={hideTip}
               >
-                <text x={0} y={y0 + 14} className="flxfd-bar__label">
+                <text x={0} y={y0 + 14} className="flxfrm-bar__label">
                   {label}
                 </text>
-                <rect x={0} y={y0 + 21} width={iw} height={BAR} rx={4} className="flxfd-bar__track" />
+                <rect x={0} y={y0 + 21} width={iw} height={BAR} rx={4} className="flxfrm-bar__track" />
                 <path
-                  className="flxfd-bar__fill"
+                  className="flxfrm-bar__fill"
                   fill={PRIMARY}
                   d={'M0 ' + (y0 + 21) + ' h' + (bw - rr) + ' a' + rr + ' ' + rr + ' 0 0 1 ' + rr + ' ' + rr + ' v' + (BAR - 2 * rr) + ' a' + rr + ' ' + rr + ' 0 0 1 -' + rr + ' ' + rr + ' h-' + (bw - rr) + ' Z'}
                 />
-                <text x={W} y={y0 + 31} textAnchor="end" className="flxfd-bar__val">
+                <text x={W} y={y0 + 31} textAnchor="end" className="flxfrm-bar__val">
                   {f.num(r.n)}
                 </text>
                 <rect x={0} y={y0} width={W} height={ROW} fill="transparent" />
@@ -887,8 +795,8 @@ function PayChart({ S, t, f, showTip, hideTip }: BodyProps) {
   const list = S.payments.status;
   if (!list.length)
     return (
-      <div className="flxfd-chart" ref={ref}>
-        <div className="flxfd-empty">{t('No payments in this range')}</div>
+      <div className="flxfrm-chart" ref={ref}>
+        <EmptyBox title={t('No payments in this range')} />
       </div>
     );
   const label = (s: string) => ({ paid: t('Payment paid'), pending: t('Pending'), failed: t('Failed or canceled'), refunded: t('Refunded') })[s] ?? s;
@@ -907,7 +815,7 @@ function PayChart({ S, t, f, showTip, hideTip }: BodyProps) {
   });
   const lines = (x: (typeof list)[number]) => [{ label: t('{n} payments', { n: f.num(x.n) }), value: '' }, ...Object.keys(x.amount ?? {}).map((c) => ({ label: c, value: f.money(x.amount[c] ?? 0, c) }))];
   return (
-    <div className="flxfd-chart" ref={ref}>
+    <div className="flxfrm-chart" ref={ref}>
       {width ? (
         <svg viewBox={'0 0 ' + W + ' ' + H} width={W} height={H} direction="ltr" role="img" aria-label={t('Payment status')}>
           {segs.map((g, i) => (
@@ -915,13 +823,13 @@ function PayChart({ S, t, f, showTip, hideTip }: BodyProps) {
           ))}
         </svg>
       ) : null}
-      <ul className="flxfd-paylegend">
+      <ul className="flxfrm-paylegend">
         {list.map((x) => (
           <li key={x.s}>
-            <i className="flxfd-sw" style={{ background: PAY[x.s] ?? PREV }} />
-            <span className="flxfd-paylegend__label">{label(x.s)}</span>
-            <span className="flxfd-paylegend__n">{f.num(x.n) + ' · ' + f.pct((x.n / total) * 100, 0)}</span>
-            <span className="flxfd-paylegend__amt">
+            <Swatch color={PAY[x.s] ?? PREV} />
+            <span className="flxfrm-paylegend__label">{label(x.s)}</span>
+            <span className="flxfrm-paylegend__n">{f.num(x.n) + ' · ' + f.pct((x.n / total) * 100, 0)}</span>
+            <span className="flxfrm-paylegend__amt">
               {Object.keys(x.amount ?? {})
                 .map((c) => f.money(x.amount[c] ?? 0, c))
                 .join(' + ')}
@@ -937,8 +845,8 @@ function Heatmap({ S, t, f, showTip, hideTip }: BodyProps) {
   const [ref, width] = useWidth<HTMLDivElement>();
   if (!S.heat.length)
     return (
-      <div className="flxfd-chart flxfd-chart--heat" ref={ref}>
-        <div className="flxfd-empty">{t('No responses in this range yet.')}</div>
+      <div className="flxfrm-chart is-heat" ref={ref}>
+        <EmptyBox title={t('No responses in this range yet.')} />
       </div>
     );
   const m: Record<string, number> = {};
@@ -961,11 +869,11 @@ function Heatmap({ S, t, f, showTip, hideTip }: BodyProps) {
   const hours: number[] = [];
   for (let hr = 0; hr < 24; hr += cell < 14 ? 6 : 3) hours.push(hr);
   return (
-    <div className="flxfd-chart flxfd-chart--heat" ref={ref}>
+    <div className="flxfrm-chart is-heat" ref={ref}>
       {width ? (
         <svg viewBox={'0 0 ' + W + ' ' + H} width={W} height={H} direction="ltr" role="img" aria-label={t('When responses arrive') + ' — ' + t('Day of week and hour of day')}>
           {hours.map((hr) => (
-            <text key={hr} x={LBL + hr * (cell + GAP)} y={11} className="flxfd-axis-t">
+            <text key={hr} x={LBL + hr * (cell + GAP)} y={11} className="flxfrm-axis">
               {pad(hr)}
             </text>
           ))}
@@ -975,7 +883,7 @@ function Heatmap({ S, t, f, showTip, hideTip }: BodyProps) {
             const y0 = TOPL + row * (cell + GAP);
             return (
               <g key={d}>
-                <text x={0} y={y0 + cell / 2 + 4} className="flxfd-axis-t">
+                <text x={0} y={y0 + cell / 2 + 4} className="flxfrm-axis">
                   {f.weekday(day)}
                 </text>
                 {Array.from({ length: 24 }, (_, hh) => {
@@ -989,7 +897,7 @@ function Heatmap({ S, t, f, showTip, hideTip }: BodyProps) {
                       width={cell}
                       height={cell}
                       rx={Math.min(3, cell / 4)}
-                      fill={lvl < 0 ? 'var(--flxfd-cell0)' : HEAT[lvl]}
+                      fill={lvl < 0 ? HEAT_NONE : HEAT[lvl]}
                       onMouseMove={(ev) => showTip(ev, f.weekday(day, true) + ' ' + pad(hh) + ':00–' + pad((hh + 1) % 24) + ':00', [{ label: t('Responses'), value: f.num(v) }])}
                       onMouseLeave={hideTip}
                     />
@@ -1000,9 +908,9 @@ function Heatmap({ S, t, f, showTip, hideTip }: BodyProps) {
           })}
         </svg>
       ) : null}
-      <div className="flxfd-heatlegend">
+      <div className="flxfrm-heatlegend">
         <span>{t('Less')}</span>
-        {['var(--flxfd-cell0)', ...HEAT].map((c) => (
+        {[HEAT_NONE, ...HEAT].map((c) => (
           <i key={c} style={{ background: c }} />
         ))}
         <span>{t('More')}</span>

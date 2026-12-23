@@ -3921,8 +3921,8 @@ msgstr "部分"
 msgid "Subheading"
 msgstr "小見出し"
 
-msgid "An empty line starts a new paragraph. Lines starting with \"- \" make a list."
-msgstr "空行で新しい段落になります。\"- \" で始まる行はリストになります。"
+msgid "An empty line starts a new paragraph. Lines starting with \"- \" make a list, lines like \"| a | b |\" a table."
+msgstr "空行で新しい段落になります。\"- \" で始まる行はリスト、\"| a | b |\" のような行は表になります。"
 
 msgid "Link below the text"
 msgstr "テキストの下のリンク"

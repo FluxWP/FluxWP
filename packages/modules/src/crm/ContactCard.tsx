@@ -1,6 +1,6 @@
 // CRM › one contact: summary, timeline with notes, details (view + edit), tags, sources; and the new-contact form.
-import { Alert, Badge, Button, Card as ReCard, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, Input, Label, SelectField, SelectOption, Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger, Textarea } from '@fluxwp/ui/reui';
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from 'react';
+import { ArrowLeft, ChartLine, Check as CheckIcon, CircleAlert, Clock, Coins, Heart, Link2, Mail, MessageCircle, Pencil, Phone, Tag, TrendingUp, User, X } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
 import {
@@ -15,8 +15,10 @@ import {
   FlxCrmTimeline,
 } from '@fluxwp/graphql/operations';
 import type { FlxContactNoteType, FlxCrmContactCardFragment, FlxCrmEventFragment, FlxCrmTimelineQuery } from '@fluxwp/graphql/types';
-import { Loading } from '@fluxwp/ui';
-import { Modal, Avatar, Card, Head, Ic, Kpi, Money, RolePills, errText, href, siteTimeZone, useCrm } from './ui';
+import { Avatar, Check, Loading } from '@fluxwp/ui';
+import { Button, DropdownMenuItem, Field, Input, Segmented, SelectField, SelectOption, Stat, StatGroup, Textarea } from '@fluxwp/ui/reui';
+import { ConfirmDialog, EmptyBox, FormSheet, Note, RowMenu, Section, StatusBadge } from '../parts';
+import { ColorBadge, EventIcon, Head, ItemList, Money, RoleBadges, errText, href, siteTimeZone, useCrm } from './ui';
 import { PersonSections } from './Sections';
 
 type Card_ = FlxCrmContactCardFragment;
@@ -53,58 +55,48 @@ function Fields({ f, set, withTags }: { f: Form; set: (f: Form) => void; withTag
   const m = shell.flxCrmMeta;
   const up = (patch: Partial<Form>) => set({ ...f, ...patch });
   return (
-    <div className="flxcrm-form">
-      <Label>
-        <span>{t('Full name')}</span>
-        <Input type="text" value={f.name} autoComplete="off" onChange={(e) => up({ name: e.currentTarget.value })} />
-      </Label>
-      <Label>
-        <span>{t('E-mail')}</span>
-        <Input type="email" value={f.email} autoComplete="off" onChange={(e) => up({ email: e.currentTarget.value })} />
-      </Label>
-      <Label>
-        <span>{t('Phone')}</span>
-        <Input type="tel" value={f.phone} placeholder="+90 5xx xxx xx xx" autoComplete="off" onChange={(e) => up({ phone: e.currentTarget.value })} />
-      </Label>
-      <div className="flxcrm-form__row">
-        <Label>
-          <span>{t('Organisation')}</span>
+    <>
+      <div className="flxpt-fields">
+        <Field label={t('Full name')} className="is-wide">
+          <Input type="text" value={f.name} autoComplete="off" onChange={(e) => up({ name: e.currentTarget.value })} />
+        </Field>
+        <Field label={t('E-mail')}>
+          <Input type="email" value={f.email} autoComplete="off" onChange={(e) => up({ email: e.currentTarget.value })} />
+        </Field>
+        <Field label={t('Phone')}>
+          <Input type="tel" value={f.phone} placeholder="+90 5xx xxx xx xx" autoComplete="off" onChange={(e) => up({ phone: e.currentTarget.value })} />
+        </Field>
+        <Field label={t('Organisation')}>
           <Input type="text" value={f.company} onChange={(e) => up({ company: e.currentTarget.value })} />
-        </Label>
-        <Label>
-          <span>{t('City')}</span>
+        </Field>
+        <Field label={t('City')}>
           <Input type="text" value={f.city} onChange={(e) => up({ city: e.currentTarget.value })} />
-        </Label>
+        </Field>
       </div>
-      <fieldset className="flxcrm-fs">
-        <legend>{t('Roles')}</legend>
-        <div className="flxcrm-rolepick">
+      <Field group label={t('Roles')}>
+        <div className="flxcrm-checks">
           {m.roles
             .filter((r) => !r.hidden || f.roles.includes(r.key))
             .map((r) => (
-              <Label key={r.key} style={{ ['--rc' as string]: r.color }}>
-                <input type="checkbox" checked={f.roles.includes(r.key)} onChange={(e) => up({ roles: e.currentTarget.checked ? [...f.roles, r.key] : f.roles.filter((x) => x !== r.key) })} />
-                <span>{r.label}</span>
-              </Label>
+              <Check key={r.key} checked={f.roles.includes(r.key)} onChange={(on) => up({ roles: on ? [...f.roles, r.key] : f.roles.filter((x) => x !== r.key) })}>
+                <ColorBadge color={r.color}>{r.label}</ColorBadge>
+              </Check>
             ))}
         </div>
-      </fieldset>
-      <fieldset className="flxcrm-fs">
-        <legend>{t('Contact consents')}</legend>
-        <div className="flxcrm-switches">
+      </Field>
+      <Field group label={t('Contact consents')}>
+        <div className="flxcrm-checks">
           {m.consents.map((c) => {
             const k = c.key as keyof Form['consent'];
             return (
-              <Label key={c.key} className="flxcrm-switch">
-                <input type="checkbox" checked={f.consent[k] ?? false} onChange={(e) => up({ consent: { ...f.consent, [k]: e.currentTarget.checked } })} />
-                <span>{c.label}</span>
-              </Label>
+              <Check key={c.key} checked={f.consent[k] ?? false} onChange={(on) => up({ consent: { ...f.consent, [k]: on } })}>
+                {c.label}
+              </Check>
             );
           })}
         </div>
-      </fieldset>
-      <Label>
-        <span>{t('Owner')}</span>
+      </Field>
+      <Field label={t('Owner')}>
         <SelectField value={f.ownerId} onValueChange={(next) => up({ ownerId: next })}>
           <SelectOption value="0">{t('— none —')}</SelectOption>
           {m.owners.map((o) => (
@@ -113,18 +105,16 @@ function Fields({ f, set, withTags }: { f: Form; set: (f: Form) => void; withTag
             </SelectOption>
           ))}
         </SelectField>
-      </Label>
-      <Label>
-        <span>{t('Short note')}</span>
+      </Field>
+      <Field label={t('Short note')}>
         <Textarea rows={3} value={f.note} onChange={(e) => up({ note: e.currentTarget.value })} />
-      </Label>
+      </Field>
       {withTags && (
-        <Label>
-          <span>{t('Tags')}</span>
+        <Field label={t('Tags')}>
           <Input type="text" value={f.tags} placeholder={t('separate with commas')} onChange={(e) => up({ tags: e.currentTarget.value })} />
-        </Label>
+        </Field>
       )}
-    </div>
+    </>
   );
 }
 
@@ -135,7 +125,7 @@ export function ContactNew({ go }: { go: (to: string) => void }) {
   const create = useFlxMutation(FlxCrmContactCreate);
   const qc = useQueryClient();
   const { scope } = useGraphQL();
-  if (!crm.can) return <Alert variant="destructive" className="flxcrm-notice is-bad">{t('You are not allowed to do this.')}</Alert>;
+  if (!crm.can) return <Note kind="bad">{t('You are not allowed to do this.')}</Note>;
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     try {
@@ -165,19 +155,19 @@ export function ContactNew({ go }: { go: (to: string) => void }) {
   return (
     <>
       <Head title={t('New contact')} lead={t('An e-mail or a phone number is enough. If a contact with the same e-mail or phone exists, their card opens.')} back={{ to: 'contacts', label: t('Contacts') }} />
-      <ReCard className="flxcrm-card flxcrm-narrow">
-        <form onSubmit={(e) => void submit(e)}>
+      <form className="flxcrm-narrow" onSubmit={(e) => void submit(e)}>
+        <Section>
           <Fields f={f} set={setF} withTags />
-          <p className="flxcrm-actions">
+          <div className="flxpt-row">
             <Button type="submit" disabled={create.isPending}>
               {t('Add contact')}
             </Button>
-            <Button asChild variant="outline"><a href={href('contacts')}>
-              {t('Cancel')}
-            </a></Button>
-          </p>
-        </form>
-      </ReCard>
+            <Button asChild variant="outline">
+              <a href={href('contacts')}>{t('Cancel')}</a>
+            </Button>
+          </div>
+        </Section>
+      </form>
     </>
   );
 }
@@ -213,7 +203,7 @@ function useTimeline(id: string, filter: string) {
 
 export function ContactCard({ id, go }: { id: string; go: (to: string) => void }) {
   const crm = useCrm();
-  const { t, num, can, shell } = crm;
+  const { t, num, percent, can, shell } = crm;
   const qc = useQueryClient();
   const { scope } = useGraphQL();
   const q = useFlxQuery(FlxCrmContact, { id });
@@ -328,97 +318,120 @@ export function ContactCard({ id, go }: { id: string; go: (to: string) => void }
 
   let lastDay = '';
   const tz = siteTimeZone(shell.flxCrmMeta.timezone);
-  const none = <span className="flxcrm-muted">—</span>;
+  const none = <span className="flxpt-muted">—</span>;
+  const details: [string, ReactNode][] = [
+    [t('Full name'), c.rawName || none],
+    [t('E-mail'), c.email ? <a href={'mailto:' + c.email}>{c.email}</a> : none],
+    [t('Phone'), c.phone ? <a href={'tel:' + c.phone.e164}>{c.phone.display}</a> : none],
+    [t('Organisation'), c.company || none],
+    [t('City'), c.city || none],
+    [t('Roles'), c.roles?.length ? <RoleBadges keys={c.roles} /> : none],
+    [
+      t('Contact consents'),
+      <span key="consents" className="flxcrm-consents">
+        {shell.flxCrmMeta.consents.map((x) => {
+          const on = c.consent?.[x.key as keyof Form['consent']] ?? false;
+          return (
+            <span key={x.key} data-on={on || undefined}>
+              {on ? <CheckIcon size={14} aria-hidden="true" /> : <X size={14} aria-hidden="true" />}
+              {x.label}
+              <span className="sr-only">{on ? t('allowed') : t('not allowed')}</span>
+            </span>
+          );
+        })}
+        {c.consentAt && <small>{t('Last changed: %s', c.consentAt.label)}</small>}
+      </span>,
+    ],
+    [t('Owner'), c.ownerName || none],
+    [t('Short note'), c.note?.trim() ? c.note : none],
+  ];
   return (
     <>
-      <a className="flxcrm-back" href={href('contacts')}>
-        <Ic n="back" size={15} />
-        {t('Contacts')}
-      </a>
-      <ReCard className="flxcrm-card flxcrm-hero">
-        <Avatar name={c.name} size="lg" />
-        <div className="flxcrm-hero__main">
-          <h2 className="flxcrm-hero__name" aria-level={1}>{c.name}</h2>
-          <span className="flxcrm-pills">
-            <RolePills keys={c.roles ?? []} />
-            {c.status === 'ARCHIVED' && <Badge variant="secondary" radius="full" className="flxcrm-badge">{t('Archived')}</Badge>}
-            {c.segmentLabel && paid && <Badge variant="info-light" radius="full" className="flxcrm-badge is-info">{c.segmentLabel}</Badge>}
-          </span>
-          <p className="flxcrm-hero__meta">
-            {c.email && (
-              <a href={'mailto:' + c.email}>
-                <Ic n="mail" size={14} />
-                {c.email}
-              </a>
+      <Button asChild variant="outline" size="sm" className="flxcrm-back">
+        <a href={href('contacts')}>
+          <ArrowLeft aria-hidden="true" className="flxpt-flip" />
+          {t('Contacts')}
+        </a>
+      </Button>
+      <Section>
+        <div className="flxcrm-hero">
+          <Avatar name={c.name} size={60} />
+          <div className="flxpt-cell">
+            <h2 aria-level={1}>{c.name}</h2>
+            <span className="flxpt-row">
+              <RoleBadges keys={c.roles ?? []} />
+              {c.status === 'ARCHIVED' && <StatusBadge>{t('Archived')}</StatusBadge>}
+              {c.segmentLabel && paid && <StatusBadge tone="info">{c.segmentLabel}</StatusBadge>}
+            </span>
+            <span className="flxcrm-contact">
+              {c.email && (
+                <a href={'mailto:' + c.email}>
+                  <Mail size={14} aria-hidden="true" />
+                  {c.email}
+                </a>
+              )}
+              {c.phone && (
+                <a href={'tel:' + c.phone.e164}>
+                  <Phone size={14} aria-hidden="true" />
+                  {c.phone.display}
+                </a>
+              )}
+              {c.company && <span>{c.company}</span>}
+              {c.city && <span>{c.city}</span>}
+              <span className="flxpt-muted">{t('Since %1$s · %2$s', c.createdAt?.label ?? '—', c.sourceLabel ?? t('Added by hand.'))}</span>
+            </span>
+          </div>
+          <div className="flxpt-row">
+            {wa && (
+              <Button asChild variant="outline">
+                <a href={'https://wa.me/' + wa} target="_blank" rel="noopener">
+                  <MessageCircle aria-hidden="true" />
+                  {t('WhatsApp')}
+                </a>
+              </Button>
             )}
-            {c.phone && (
-              <a href={'tel:' + c.phone.e164}>
-                <Ic n="phone" size={14} />
-                {c.phone.display}
-              </a>
+            {c.email && can && (
+              <Button asChild variant="outline">
+                <a href={'mailto:' + c.email}>
+                  <Mail aria-hidden="true" />
+                  {t('Write an e-mail')}
+                </a>
+              </Button>
             )}
-            {c.company && <span>{c.company}</span>}
-            {c.city && <span>{c.city}</span>}
-            <span className="flxcrm-muted">{t('Since %1$s · %2$s', c.createdAt?.label ?? '—', c.sourceLabel ?? t('Added by hand.'))}</span>
-          </p>
-        </div>
-        <div className="flxcrm-hero__actions">
-          {wa && (
-            <Button asChild variant="outline"><a href={'https://wa.me/' + wa} target="_blank" rel="noopener">
-              <Ic n="message" /> {t('WhatsApp')}
-            </a></Button>
-          )}
-          {c.email && can && (
-            <Button asChild variant="outline"><a href={'mailto:' + c.email}>
-              <Ic n="mail" /> {t('Write an e-mail')}
-            </a></Button>
-          )}
-          <PersonSections sections={c.sections} placement="ACTIONS" />
-          {can && (
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="outline" size="icon-sm" type="button" aria-label={t('More actions')}>⋯</Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
+            <PersonSections sections={c.sections} placement="ACTIONS" />
+            {can && (
+              <RowMenu label={t('More actions')} name={c.name}>
                 <DropdownMenuItem variant="destructive" onSelect={() => setConfirm('contact')}>
                   {t('Delete permanently')}
                 </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          )}
+              </RowMenu>
+            )}
+          </div>
         </div>
-      </ReCard>
+      </Section>
 
-      <div className="flxcrm-kpis flxcrm-kpis--6">
-        <Kpi icon="coins" label={t('Total value')} value={paid && c.ltv ? c.ltv.formatted : '—'} hint={[c.donations ? t('%s donations', num(c.donations)) : '', c.orders ? t('%s orders', num(c.orders)) : ''].filter(Boolean).join(' · ')} />
-        <Kpi icon="heart" label={t('First payment')} value={paid && c.firstPaidAt ? c.firstPaidAt.label.split(' ')[0] : '—'} />
-        <Kpi icon="clock" label={t('Last payment')} value={paid && c.lastPaidAt ? c.lastPaidAt.relative : '—'} hint={c.avgGapDays ? t('once every %s days on average', num(c.avgGapDays)) : ''} />
-        <Kpi icon="alert" label={t('Churn risk')} value={paid ? '%' + c.churn : '—'} warn={paid && !!c.atRisk} />
-        <Kpi icon="chart" label={t('RFM')} value={paid && c.rfm && c.rfm.recency ? `${c.rfm.recency} · ${c.rfm.frequency} · ${c.rfm.monetary}` : '—'} hint={t('recency · frequency · value (1–5)')} />
-        <Kpi icon="trend" label={t('Last activity')} value={c.lastActivityAt?.relative ?? '—'} />
-      </div>
+      <StatGroup className="flxcrm-six">
+        <Stat icon={<Coins aria-hidden="true" />} label={t('Total value')} value={paid && c.ltv ? c.ltv.formatted : '—'} note={[c.donations ? t('%s donations', num(c.donations)) : '', c.orders ? t('%s orders', num(c.orders)) : ''].filter(Boolean).join(' · ')} />
+        <Stat icon={<Heart aria-hidden="true" />} label={t('First payment')} value={paid && c.firstPaidAt ? new Date(c.firstPaidAt.iso).toLocaleDateString(crm.lang, { day: 'numeric', month: 'short', year: 'numeric', timeZone: tz }) : '—'} />
+        <Stat icon={<Clock aria-hidden="true" />} label={t('Last payment')} value={paid && c.lastPaidAt ? c.lastPaidAt.relative : '—'} note={c.avgGapDays ? t('once every %s days on average', num(c.avgGapDays)) : ''} />
+        <Stat icon={<CircleAlert aria-hidden="true" />} label={t('Churn risk')} value={paid ? percent(c.churn ?? 0) : '—'} tone={paid && c.atRisk ? 'warning' : 'default'} />
+        <Stat icon={<ChartLine aria-hidden="true" />} label={t('RFM')} value={paid && c.rfm && c.rfm.recency ? `${c.rfm.recency} · ${c.rfm.frequency} · ${c.rfm.monetary}` : '—'} note={t('recency · frequency · value (1–5)')} />
+        <Stat icon={<TrendingUp aria-hidden="true" />} label={t('Last activity')} value={c.lastActivityAt?.relative ?? '—'} />
+      </StatGroup>
 
       <div className="flxcrm-profile">
-        <div className="flxcrm-profile__main">
+        <div className="flxpt-stack">
           <PersonSections sections={c.sections} placement="MAIN_BEFORE" />
-          <Card
+          <Section
             title={t('Timeline')}
-            icon="clock"
-            aside={
-              <div className="flxcrm-seg">
-                {shell.flxCrmMeta.timelineFilters.map((x) => (
-                  <Button variant="ghost" size="sm" aria-pressed={x.key === filter} key={x.key} type="button" className={'flxcrm-seg__btn' + (x.key === filter ? ' is-on' : '')} onClick={() => setFilter(x.key)}>
-                    {x.label}
-                  </Button>
-                ))}
-              </div>
-            }
+            icon={Clock}
+            actions={<Segmented size="sm" aria-label={t('Timeline')} value={filter} onValueChange={setFilter} options={shell.flxCrmMeta.timelineFilters.map((x) => ({ value: x.key, label: x.label }))} />}
           >
             {can && (
               <form className="flxcrm-composer" onSubmit={(e) => void addNote(e)}>
                 <Textarea id="flxcrm-note" aria-label={t('Note')} rows={2} value={note} required placeholder={t('Add a note: talked on the phone, call again about the qurban…')} onChange={(e) => setNote(e.currentTarget.value)} />
-                <div className="flxcrm-composer__bar">
-                  <SelectField value={noteType} aria-label={t('Type')} onValueChange={(next) => setNoteType(next as FlxContactNoteType)}>
+                <div className="flxpt-row is-end">
+                  <SelectField className="flxcrm-pick" value={noteType} aria-label={t('Type')} onValueChange={(next) => setNoteType(next as FlxContactNoteType)}>
                     {manual.map((m) => (
                       <SelectOption key={m.key} value={NOTE_TYPES[m.key] ?? 'NOTE'}>
                         {m.label}
@@ -434,7 +447,7 @@ export function ContactCard({ id, go }: { id: string; go: (to: string) => void }
             {tl.loading && tl.events.length === 0 ? (
               <Loading />
             ) : tl.events.length === 0 ? (
-              <p className="flxcrm-empty">{t('No events for this filter.')}</p>
+              <EmptyBox icon={Clock} title={t('No events for this filter.')} />
             ) : (
               <ol className="flxcrm-timeline">
                 {tl.events.map((e) => {
@@ -443,188 +456,115 @@ export function ContactCard({ id, go }: { id: string; go: (to: string) => void }
                   const head = day !== lastDay;
                   lastDay = day;
                   return (
-                    <li key={e.databaseId} style={{ display: 'contents' }}>
-                      {head && <div className="flxcrm-timeline__day">{day}</div>}
-                      <div className={'flxcrm-ev is-' + e.type}>
-                        <span className="flxcrm-ev__icon">
-                          <Ic n={e.icon} />
-                        </span>
-                        <div className="flxcrm-ev__body">
-                          <div className="flxcrm-ev__top">
-                            <span className="flxcrm-ev__type">{e.typeLabel}</span>
-                            {e.amount && e.amount.amount > 0 && (
-                              <>
-                                <Money value={e.amount} strike={!e.paid} />
-                                {!e.paid && e.status && <Badge variant="warning-light" radius="full" className="flxcrm-badge is-warn">{statusLabel(t, e.status)}</Badge>}
-                              </>
-                            )}
+                    <li key={e.databaseId}>
+                      {head && <h3>{day}</h3>}
+                      <EventIcon icon={e.icon} type={e.type} />
+                      <div className="flxpt-cell">
+                        <span className="flxpt-row">
+                          <strong>{e.typeLabel}</strong>
+                          {e.amount && e.amount.amount > 0 && (
+                            <>
+                              <Money value={e.amount} strike={!e.paid} />
+                              {!e.paid && e.status && <StatusBadge tone="warn">{statusLabel(t, e.status)}</StatusBadge>}
+                            </>
+                          )}
+                          <small className="is-last">
                             <time dateTime={e.at.iso}>{d.toLocaleTimeString(crm.lang, { hour: '2-digit', minute: '2-digit', timeZone: tz })}</time>
-                          </div>
-                          {e.title && <p className="flxcrm-ev__title">{e.url ? <a href={e.url}>{e.title}</a> : e.title}</p>}
-                          {e.body && e.body.trim() !== e.title && (
-                            <div className="flxcrm-ev__text">
-                              {e.body.split(/\n+/).map((l, i) => (
-                                <p key={i}>{l}</p>
+                          </small>
+                        </span>
+                        {e.title && <p>{e.url ? <a href={e.url}>{e.title}</a> : e.title}</p>}
+                        {e.body && e.body.trim() !== e.title && e.body.split(/\n+/).map((l, i) => <p key={i}>{l}</p>)}
+                        {e.answers.length > 0 && (
+                          <details>
+                            <summary>{t('Answers')}</summary>
+                            <dl className="flxcrm-details">
+                              {e.answers.map((a, i) => (
+                                <div key={i}>
+                                  <dt>{a.question}</dt>
+                                  <dd>{a.answer}</dd>
+                                </div>
                               ))}
-                            </div>
-                          )}
-                          {e.answers.length > 0 && (
-                            <details className="flxcrm-ev__more">
-                              <summary>{t('Answers')}</summary>
-                              <dl>
-                                {e.answers.map((a, i) => (
-                                  <div key={i} style={{ display: 'contents' }}>
-                                    <dt>{a.question}</dt>
-                                    <dd>{a.answer}</dd>
-                                  </div>
-                                ))}
-                              </dl>
-                            </details>
-                          )}
-                          {(e.userName || e.deletable) && (
-                            <div className="flxcrm-ev__foot">
-                              {e.userName && <span className="flxcrm-muted">{e.userName}</span>}
-                              {e.deletable && can && (
-                                <Button variant="link" size="sm" type="button" className="is-bad" onClick={() => setConfirm(e.databaseId)}>
-                                  {t('Delete')}
-                                </Button>
-                              )}
-                            </div>
-                          )}
-                        </div>
+                            </dl>
+                          </details>
+                        )}
+                        {(e.userName || e.deletable) && (
+                          <span className="flxpt-row">
+                            {e.userName && <small>{e.userName}</small>}
+                            {e.deletable && can && (
+                              <Button variant="ghost" size="sm" type="button" className="flxcrm-danger" onClick={() => setConfirm(e.databaseId)}>
+                                {t('Delete')}
+                              </Button>
+                            )}
+                          </span>
+                        )}
                       </div>
                     </li>
                   );
                 })}
-                {tl.more && (
-                  <li className="flxcrm-timeline__more" style={{ display: 'flex' }}>
-                    <Button variant="outline" type="button" disabled={tl.loading} onClick={tl.loadMore}>
-                      {tl.loading ? t('Loading…') : t('Load more')}
-                    </Button>
-                  </li>
-                )}
               </ol>
             )}
-          </Card>
+            {tl.more && (
+              <div className="flxcrm-center">
+                <Button variant="outline" type="button" disabled={tl.loading} onClick={tl.loadMore}>
+                  {tl.loading ? t('Loading…') : t('Load more')}
+                </Button>
+              </div>
+            )}
+          </Section>
           <PersonSections sections={c.sections} placement="MAIN" />
         </div>
 
-        <aside className="flxcrm-profile__side">
-          <Card
+        <aside className="flxpt-stack">
+          <Section
             title={t('Details')}
-            icon="user"
-            aside={
+            icon={User}
+            actions={
               can && (
-                <Sheet
-                  open={editing}
-                  onOpenChange={(open) => {
-                    if (update.isPending) return;
-                    if (open) {
-                      setF(formOf(c));
-                      setEditError('');
-                    }
-                    setEditing(open);
+                <Button
+                  variant="outline"
+                  size="sm"
+                  type="button"
+                  onClick={() => {
+                    setF(formOf(c));
+                    setEditError('');
+                    setEditing(true);
                   }}
                 >
-                  <SheetTrigger asChild>
-                    <Button variant="outline" size="sm" type="button">
-                      <Ic n="edit" /> {t('Edit')}
-                    </Button>
-                  </SheetTrigger>
-                  <SheetContent side="right" panelSize="lg" className="flxcrm-edit">
-                    <SheetHeader>
-                      <SheetTitle>{t('Edit')}</SheetTitle>
-                      <SheetDescription>{c.name}</SheetDescription>
-                    </SheetHeader>
-                    <form onSubmit={(e) => void save(e)}>
-                      <div className="flxcrm-edit__body">
-                        <Fields f={f} set={setF} />
-                      </div>
-                      {editError && <Alert variant="destructive">{editError}</Alert>}
-                      <SheetFooter>
-                        <Button variant="outline" type="button" disabled={update.isPending} onClick={() => setEditing(false)}>
-                          {t('Cancel')}
-                        </Button>
-                        <Button type="submit" disabled={update.isPending}>
-                          {t('Save')}
-                        </Button>
-                      </SheetFooter>
-                    </form>
-                  </SheetContent>
-                </Sheet>
+                  <Pencil aria-hidden="true" />
+                  {t('Edit')}
+                </Button>
               )
             }
           >
-            <dl className="flxcrm-dl">
-              <div>
-                <dt>{t('Full name')}</dt>
-                <dd>{c.rawName || none}</dd>
-              </div>
-              <div>
-                <dt>{t('E-mail')}</dt>
-                <dd>{c.email ? <a href={'mailto:' + c.email}>{c.email}</a> : none}</dd>
-              </div>
-              <div>
-                <dt>{t('Phone')}</dt>
-                <dd>{c.phone ? <a href={'tel:' + c.phone.e164}>{c.phone.display}</a> : none}</dd>
-              </div>
-              <div className="is-half">
-                <dt>{t('Organisation')}</dt>
-                <dd>{c.company || none}</dd>
-              </div>
-              <div className="is-half">
-                <dt>{t('City')}</dt>
-                <dd>{c.city || none}</dd>
-              </div>
-              <div>
-                <dt>{t('Roles')}</dt>
-                <dd>{c.roles?.length ? <span className="flxcrm-chips"><RolePills keys={c.roles} /></span> : none}</dd>
-              </div>
-              <div>
-                <dt>{t('Contact consents')}</dt>
-                <dd>
-                  <span className="flxcrm-consents">
-                    {shell.flxCrmMeta.consents.map((x) => {
-                      const on = c.consent?.[x.key as keyof Form['consent']] ?? false;
-                      return (
-                        <span key={x.key} className={'flxcrm-consent' + (on ? ' is-on' : '')}>
-                          <Ic n={on ? 'check' : 'x'} size={13} />
-                          <span>{x.label}</span>
-                          <span className="flxcrm-sr">{on ? t('allowed') : t('not allowed')}</span>
-                        </span>
-                      );
-                    })}
-                    {c.consentAt && <small className="flxcrm-muted">{t('Last changed: %s', c.consentAt.label)}</small>}
-                  </span>
-                </dd>
-              </div>
-              <div>
-                <dt>{t('Owner')}</dt>
-                <dd>{c.ownerName || none}</dd>
-              </div>
-              <div>
-                <dt>{t('Short note')}</dt>
-                <dd>{c.note?.trim() ? c.note : none}</dd>
-              </div>
-            </dl>
-          </Card>
-
-          <Card title={t('Tags')} icon="tag">
-            <div className="flxcrm-tags flxcrm-tags--edit">
-              {(c.tags ?? []).length === 0 && <span className="flxcrm-muted">{t('No tags.')}</span>}
-              {(c.tags ?? []).map((x) => (
-                <Badge variant="outline" radius="full" key={x.databaseId} className="flxcrm-tag" style={{ ['--tc' as string]: x.color ?? '#64748b' }}>
-                  <a href={href('contacts?tag=' + x.databaseId)}>{x.name}</a>
-                  {can && (
-                    <Button variant="ghost" size="icon-sm" type="button" aria-label={t('Remove the %s tag', x.name)} onClick={() => void removeTag(x.databaseId)}>
-                      ×
-                    </Button>
-                  )}
-                </Badge>
+            <dl className="flxcrm-details">
+              {details.map(([name, value]) => (
+                <div key={name}>
+                  <dt>{name}</dt>
+                  <dd>{value}</dd>
+                </div>
               ))}
-            </div>
+            </dl>
+          </Section>
+
+          <Section title={t('Tags')} icon={Tag}>
+            {(c.tags ?? []).length === 0 ? (
+              <p className="flxpt-muted">{t('No tags.')}</p>
+            ) : (
+              <span className="flxcrm-badges">
+                {(c.tags ?? []).map((x) => (
+                  <ColorBadge tag key={x.databaseId} color={x.color}>
+                    <a href={href('contacts?tag=' + x.databaseId)}>{x.name}</a>
+                    {can && (
+                      <Button variant="ghost" size="icon-xs" type="button" aria-label={t('Remove the %s tag', x.name)} onClick={() => void removeTag(x.databaseId)}>
+                        <X aria-hidden="true" />
+                      </Button>
+                    )}
+                  </ColorBadge>
+                ))}
+              </span>
+            )}
             {can && (
-              <form className="flxcrm-addtag" onSubmit={(e) => void addTags(e)}>
+              <form className="flxpt-row is-tight" onSubmit={(e) => void addTags(e)}>
                 <Input type="text" list="flxcrm-tag-list" value={tag} placeholder={t('Add tags (comma for several)')} aria-label={t('Add tag')} onChange={(e) => setTag(e.currentTarget.value)} />
                 <datalist id="flxcrm-tag-list">
                   {shell.flxTags.map((x) => (
@@ -636,54 +576,54 @@ export function ContactCard({ id, go }: { id: string; go: (to: string) => void }
                 </Button>
               </form>
             )}
-          </Card>
+          </Section>
 
-          <Card title={t('Sources')} icon="link">
-            <ul className="flxcrm-list flxcrm-list--plain">
-              {(c.sources ?? []).length === 0 && !c.userId && <li className="flxcrm-muted">{t('Added by hand.')}</li>}
-              {(c.sources ?? []).map((s, i) => (
-                <li key={i}>
-                  {s.url ? (
-                    <a href={s.url}>
-                      <span className="flxcrm-list__main">
-                        <strong>{s.label}</strong>
-                        {s.date && <small>{s.date}</small>}
-                      </span>
-                      <Ic n="arrow" size={14} />
-                    </a>
-                  ) : (
-                    <span>
-                      <span className="flxcrm-list__main">
-                        <strong>{s.label}</strong>
-                        {s.date && <small>{s.date}</small>}
-                      </span>
-                    </span>
-                  )}
-                </li>
-              ))}
-            </ul>
+          <Section title={t('Sources')} icon={Link2}>
+            {(c.sources ?? []).length === 0 && !c.userId && <p className="flxpt-muted">{t('Added by hand.')}</p>}
+            {(c.sources ?? []).length > 0 && <ItemList items={(c.sources ?? []).map((s, i) => ({ key: i, href: s.url, title: <strong>{s.label}</strong>, sub: s.date }))} />}
             {(c.utmSource || c.utmCampaign) && (
-              <p className="flxcrm-muted">
+              <p className="flxpt-muted">
                 {t('First campaign')}: {[c.utmSource, c.utmCampaign].filter(Boolean).join(' / ')}
               </p>
             )}
-          </Card>
+          </Section>
           <PersonSections sections={c.sections} placement="SIDE" />
         </aside>
       </div>
 
+      {editing && (
+        <FormSheet
+          title={t('Edit')}
+          text={c.name}
+          size="lg"
+          busy={update.isPending}
+          onClose={() => setEditing(false)}
+          footer={
+            <>
+              <Button variant="outline" type="button" disabled={update.isPending} onClick={() => setEditing(false)}>
+                {t('Cancel')}
+              </Button>
+              <Button type="submit" form="flxcrm-edit" disabled={update.isPending}>
+                {t('Save')}
+              </Button>
+            </>
+          }
+        >
+          <form id="flxcrm-edit" className="flxpt-stack" onSubmit={(e) => void save(e)}>
+            <Fields f={f} set={setF} />
+          </form>
+          {editError && <Note kind="bad">{editError}</Note>}
+        </FormSheet>
+      )}
       {confirm !== '' && (
-        <Modal title={confirm === 'contact' ? t('Delete contact') : t('Delete entry')} onClose={() => setConfirm('')}>
-          <p>{confirm === 'contact' ? t('Donations and orders stay in their own plugins; only the CRM card is deleted.') : t('This timeline entry will be deleted.')}</p>
-          <div className="flxcrm-modal-actions">
-            <Button variant="outline" type="button" onClick={() => setConfirm('')}>
-              {t('Cancel')}
-            </Button>
-            <Button variant="destructive" type="button" onClick={() => void confirmed()}>
-              {t('Delete')}
-            </Button>
-          </div>
-        </Modal>
+        <ConfirmDialog
+          title={confirm === 'contact' ? t('Delete contact') : t('Delete entry')}
+          text={confirm === 'contact' ? t('Donations and orders stay in their own plugins; only the CRM card is deleted.') : t('This timeline entry will be deleted.')}
+          cancel={t('Cancel')}
+          action={t('Delete')}
+          onConfirm={() => void confirmed()}
+          onClose={() => setConfirm('')}
+        />
       )}
     </>
   );

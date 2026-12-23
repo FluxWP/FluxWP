@@ -1,10 +1,13 @@
 // Account status and activity (1.11.0). An inactive account keeps its data but has no access at all (sign-in, app,
 // API, WhatsApp assistant); it can be made active again. Used by the Users screen (column, filter, bulk action)
 // and the user window (status line, Make inactive / Make active). The activity list is on the profile page (Activity tab).
+import { useState, type ReactNode } from 'react';
+import { Lock, LockOpen } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { flxQueryKey, useFlxMutation, useGraphQL } from '@fluxwp/graphql/react';
 import { FlxRolesScreen, FlxUserActivity, FlxUsersScreen, FlxUsersSetActive } from '@fluxwp/graphql/operations';
-import { Icon, confirmDialog } from '@fluxwp/ui';
+import { Badge, Button } from '@fluxwp/ui/reui';
+import { ConfirmDialog, type PanelConfirm } from '../panelParts';
 import type { Translate } from './i18n';
 import type { Notice, UserRow } from './UserForm';
 
@@ -30,15 +33,16 @@ export function ago(iso: string | null | undefined, lang: string): string {
 }
 
 export function StatusBadge({ t, active }: { t: Translate; active: boolean }) {
-  return active ? <span className="flxr-badge is-ok flxr-status">{t('Active')}</span> : <span className="flxr-badge is-warn flxr-status">{t('Inactive')}</span>;
+  return <Badge variant={active ? 'success-light' : 'warning-light'}>{active ? t('Active') : t('Inactive')}</Badge>;
 }
 
 /**
- * Make accounts active or inactive, after the shared confirmation when making inactive. Refreshes the Users screen.
+ * Make accounts active or inactive; making inactive asks first (`dialog` goes into the screen). Refreshes the Users screen.
  */
 export function useSetActive(t: Translate, onNotice: (n: Notice) => void, onDone?: () => void) {
   const qc = useQueryClient();
   const { scope } = useGraphQL();
+  const [ask, setAsk] = useState<PanelConfirm | null>(null);
   const m = useFlxMutation(FlxUsersSetActive, {
     onSuccess: (r, v) => {
       const p = r.flxUsersSetActive;
@@ -53,45 +57,51 @@ export function useSetActive(t: Translate, onNotice: (n: Notice) => void, onDone
     },
     onError: (e) => onNotice({ kind: 'error', text: e.message || t('The action could not be completed.') }),
   });
-  const run = async (ids: number[], active: boolean, name?: string) => {
+  const run = (ids: number[], active: boolean, name?: string) => {
     if (!ids.length) return;
-    if (!active) {
-      const msg =
-        (name ? t('Make %s inactive?', name) : t('Make %s users inactive?', ids.length)) +
-        ' ' +
-        t('They will be signed out everywhere and cannot use the site, the app or the WhatsApp assistant. Nothing is deleted; you can make them active again.');
-      if (!(await confirmDialog(msg, true))) return;
-    }
-    m.mutate({ input: { ids, active } });
+    const apply = () => m.mutate({ input: { ids, active } });
+    if (active) return apply();
+    setAsk({
+      title: name ? t('Make %s inactive?', name) : t('Make %s users inactive?', ids.length),
+      text: t('They will be signed out everywhere and cannot use the site, the app or the WhatsApp assistant. Nothing is deleted; you can make them active again.'),
+      action: t('Make inactive'),
+      run: () => {
+        setAsk(null);
+        apply();
+      },
+    });
   };
-  return { run, busy: m.isPending };
+  const dialog: ReactNode = ask && <ConfirmDialog confirm={ask} onClose={() => setAsk(null)} cancelLabel={t('Cancel')} />;
+  return { run, busy: m.isPending, dialog };
 }
 
 /** Status line of the user window: badge, since when, last sign-in, and the button that changes it. */
 export function UserStatusLine({ t, lang, user, onNotice, onDone }: { t: Translate; lang: string; user: UserRow; onNotice: (n: Notice) => void; onDone?: () => void }) {
-  const { run, busy } = useSetActive(t, onNotice, onDone);
+  const { run, busy, dialog } = useSetActive(t, onNotice, onDone);
   return (
-    <div className={'flxr-ustatus' + (user.active ? '' : ' is-off')}>
-      <div className="flxr-ustatus__info">
+    <div className="flxpp-row is-between">
+      <div className="flxpp-row flxpp-note">
         <StatusBadge t={t} active={user.active} />
-        {!user.active && user.inactiveSince && <span className="flxr-muted">{t('since %s', when(user.inactiveSince, lang))}</span>}
-        <span className="flxr-muted">
+        {!user.active && user.inactiveSince && <span>{t('since %s', when(user.inactiveSince, lang))}</span>}
+        <span>
           {t('Last sign-in')}: {user.lastLogin ? <time title={when(user.lastLogin, lang)}>{ago(user.lastLogin, lang)}</time> : t('Never')}
         </span>
         {user.lastSeen && (
-          <span className="flxr-muted">
+          <span>
             {t('Last seen')}: <time title={when(user.lastSeen, lang)}>{ago(user.lastSeen, lang)}</time>
           </span>
         )}
       </div>
       {!user.isSelf &&
         (user.statusBlock ? (
-          <span className="flxr-muted flxr-ustatus__why">{user.statusBlock}</span>
+          <span className="flxpp-note">{user.statusBlock}</span>
         ) : (
-          <button type="button" className={'flxr-btn' + (user.active ? ' is-danger-text' : '')} disabled={busy} onClick={() => void run([user.databaseId], !user.active, user.name)}>
-            <Icon name={user.active ? 'lock' : 'unlock'} size={15} /> {user.active ? t('Make inactive') : t('Make active')}
-          </button>
+          <Button type="button" size="sm" variant={user.active ? 'destructive' : 'outline'} disabled={busy} onClick={() => run([user.databaseId], !user.active, user.name)}>
+            {user.active ? <Lock aria-hidden="true" /> : <LockOpen aria-hidden="true" />}
+            {user.active ? t('Make inactive') : t('Make active')}
+          </Button>
         ))}
+      {dialog}
     </div>
   );
 }

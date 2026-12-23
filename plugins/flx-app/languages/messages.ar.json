@@ -488,6 +488,7 @@
     "The realtime service runs but has no public address (FLX_REALTIME_URL); apps poll.": "وتدير الخدمة في الوقت الحقيقي ولكن ليس لها عنوان عام (FLX_REALTIME_URL)؛ وتطبق الاقتراع.",
     "Panel and app get changes at once.": "الفريق والتطبيق يحصلان على تغييرات في آن واحد.",
     "Not checked yet; shown after the next app sign-in.": "لم يتم فحصها بعد؛ موضحة بعد دخول التطبيق التالي.",
-    "The realtime service is not answering; apps poll until it is back.": "الخدمة في الوقت الحقيقي لا تجيب، بل تتقدم بطلبات الاقتراع حتى يعود."
+    "The realtime service is not answering; apps poll until it is back.": "الخدمة في الوقت الحقيقي لا تجيب، بل تتقدم بطلبات الاقتراع حتى يعود.",
+    "Actions": "الإجراءات"
   }
 }

@@ -16,9 +16,10 @@ import {
   FlxMailTestSend,
 } from '@fluxwp/graphql/operations';
 import type { FlxMailCampaignCreateInput, FlxMailCampaignsQuery, FlxMailRecipientsPreviewMutation, FlxMailSendFormQuery } from '@fluxwp/graphql/types';
-import { DatePicker, Loading } from '@fluxwp/ui';
-import { Button, Card, CardTitle, Input, Label, SelectField, SelectOption, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Textarea } from '@fluxwp/ui/reui';
-import { ConfirmDialog, errorText, PageLink, payloadError, useMail } from './common';
+import { Check, DataTable, DatePicker, Loading, type DataTableColumn } from '@fluxwp/ui';
+import { Button, Field, Input, Segmented, SelectField, SelectOption, Textarea } from '@fluxwp/ui/reui';
+import { ConfirmDialog, Note, Section } from '../parts';
+import { errorText, LoadError, PageLink, payloadError, useMail } from './common';
 import { fmt } from './i18n';
 import { MessagePreview } from './MessagePreview';
 import { Preview, type Device } from './Preview';
@@ -84,7 +85,7 @@ export function SendPage({ draft, onDraft, campaign }: { draft: SendDraft; onDra
   const form = useFlxQuery(FlxMailSendForm, {});
   if (form.data)
     return (
-      <div className="flxi-send">
+      <>
         {campaign ? (
           <p>
             <PageLink page="queue" slug="flxi-kuyruk" query={{ campaign: String(campaign) }}>
@@ -94,17 +95,10 @@ export function SendPage({ draft, onDraft, campaign }: { draft: SendDraft; onDra
         ) : null}
         <SendForm form={form.data.flxMailSendForm} fetchedAt={form.dataUpdatedAt} draft={draft} onDraft={onDraft} />
         <Recent />
-      </div>
+      </>
     );
   if (!form.isError) return <Loading />;
-  return (
-    <p className="flxi-err" role="alert">
-      {errorText(form.error, t('Something went wrong.'))}{' '}
-      <Button type="button" variant="link" size={null} onClick={() => void form.refetch()}>
-        {t('Try again')}
-      </Button>
-    </p>
-  );
+  return <LoadError error={form.error} retry={() => void form.refetch()} />;
 }
 
 function SendForm({ form, fetchedAt, draft, onDraft }: { form: Form; fetchedAt: number; draft: SendDraft; onDraft: (next: SendDraft) => void }) {
@@ -224,219 +218,201 @@ function SendForm({ form, fetchedAt, draft, onDraft }: { form: Form; fetchedAt: 
   const problem = (field: FieldName) => (error?.field === field ? { 'aria-invalid': true, 'aria-describedby': 'flxi-send-err' } : {});
   const people = who.data?.count ? fmt(t('%s recipients'), who.data.count.toLocaleString(lang)) : '';
   const note = error ? (
-    <p className="flxi-err" id="flxi-send-err" role="alert">
-      {error.text}
-      {conflict.current ? (
-        <>
-          {' '}
-          <Button type="button" variant="link" size={null} onClick={() => go('queue')}>
-            {t('View delivery queue')}
-          </Button>
-        </>
-      ) : null}
-    </p>
+    <div id="flxi-send-err">
+      <Note
+        kind="bad"
+        action={
+          conflict.current ? (
+            <Button type="button" variant="outline" size="sm" onClick={() => go('queue')}>
+              {t('View delivery queue')}
+            </Button>
+          ) : undefined
+        }
+      >
+        {error.text}
+      </Note>
+    </div>
   ) : null;
 
   return (
-    <form className="flxi-editor" onSubmit={submit} noValidate>
-      <div className="flxi-editor__form">
-        <Card className="flxi-card">
-          <fieldset className="flxi-field">
-            <legend>{t('Channel')}</legend>
-            <div className="flxi-seg flxi-seg--wide">
-              {form.channels.map((c) => (
-                <label key={c.channel} className={(c.connected ? '' : 'is-disabled') + (draft.channel === c.channel ? ' is-active' : '')}>
-                  <input type="radio" name="flxi-channel" value={c.channel} checked={draft.channel === c.channel} disabled={!c.connected} onChange={() => set({ channel: c.channel })} />
-                  <span>
-                    {c.label}
-                    {c.connected ? null : <small> ({t('no connection')})</small>}
-                  </span>
-                </label>
+    <form className="flxmail-split" onSubmit={submit} noValidate>
+      <Section>
+        <Field group label={t('Channel')}>
+          <Segmented
+            aria-label={t('Channel')}
+            value={draft.channel}
+            onValueChange={(channel) => set({ channel })}
+            options={form.channels.map((c) => ({ value: c.channel, label: c.connected ? c.label : c.label + ' (' + t('no connection') + ')', disabled: !c.connected }))}
+          />
+        </Field>
+
+        <Field label={t('Recipients')} help={t('One person per line: email, phone, or "Full Name <email>" / "Full Name, email, phone".')}>
+          <Textarea
+            rows={4}
+            value={draft.manual}
+            placeholder={t('ayse@ornek.com\nMehmet Demir <mehmet@ornek.com>\nZeynep Kaya, 0532 123 45 67')}
+            {...problem('manual')}
+            onChange={(e) => set({ manual: e.target.value })}
+          />
+        </Field>
+        {form.sources.length ? (
+          <div className="flxmail-sources">
+            {form.sources.map((s) => (
+              <Check key={s.key} checked={draft.sources.includes(s.key)} onChange={(on) => set({ sources: on ? [...draft.sources, s.key] : draft.sources.filter((k) => k !== s.key) })}>
+                {s.label}
+              </Check>
+            ))}
+          </div>
+        ) : null}
+        <div className={'flxmail-count' + (who.data && !who.data.count ? ' is-empty' : '')}>
+          <p role="status">{who.checking ? t('Checking…') : who.data ? countLine(who.data, people || t('No recipients')) : ''}</p>
+          {who.data?.why.length ? (
+            <ul className="flxpt-muted">
+              {who.data.why.map((l) => (
+                <li key={l}>{l}</li>
               ))}
-            </div>
-          </fieldset>
+            </ul>
+          ) : null}
+        </div>
 
-          <div className="flxi-field">
-            <span id="flxi-send-to">{t('Recipients')}</span>
-            <Textarea
-              rows={4}
-              value={draft.manual}
-              aria-labelledby="flxi-send-to"
-              placeholder={t('ayse@ornek.com\nMehmet Demir <mehmet@ornek.com>\nZeynep Kaya, 0532 123 45 67')}
-              {...problem('manual')}
-              onChange={(e) => set({ manual: e.target.value })}
-            />
-            <small>{t('One person per line: email, phone, or "Full Name <email>" / "Full Name, email, phone".')}</small>
-            {form.sources.length ? (
-              <div className="flxi-sources">
-                {form.sources.map((s) => (
-                  <label key={s.key} className="flxi-source">
-                    <input type="checkbox" checked={draft.sources.includes(s.key)} onChange={(e) => set({ sources: e.target.checked ? [...draft.sources, s.key] : draft.sources.filter((k) => k !== s.key) })} />
-                    <span>{s.label}</span>
-                  </label>
-                ))}
-              </div>
-            ) : null}
-            <p className={'flxi-send-count' + (who.data && !who.data.count ? ' is-empty' : '')} role="status">
-              {who.checking ? t('Checking…') : who.data ? countLine(who.data, people || t('No recipients')) : ''}
-            </p>
-            {who.data?.why.length ? (
-              <ul className="flxi-count__why">
-                {who.data.why.map((l) => (
-                  <li key={l}>{l}</li>
-                ))}
-              </ul>
-            ) : null}
-          </div>
-
-          <div className="flxi-field">
-            <span>{t('Scheduled send (optional)')}</span>
-            <DatePicker time value={draft.sendAt} aria-label={t('Scheduled send (optional)')} onChange={(v) => set({ sendAt: v })} />
-            <small>
+        <Field
+          group
+          label={t('Scheduled send (optional)')}
+          help={
+            <>
               {t('Uses the WordPress time zone. Future Netgsm sends can be cancelled before sending starts.')} <SiteClock offset={form.utcOffset} skew={form.now * 1000 - fetchedAt} timezone={form.timezone} />
-            </small>
-          </div>
-
-          {email ? (
-            <>
-              <Label className="flxi-field">
-                <span>{t('Subject')}</span>
-                <Input ref={subject} type="text" value={draft.subject} {...problem('subject')} onFocus={() => (target.current = 'subject')} onChange={(e) => set({ subject: e.target.value })} />
-              </Label>
-              <Label className="flxi-field">
-                <span>{t('Heading')}</span>
-                <Input ref={heading} type="text" value={draft.heading} placeholder={t('Hello {ad}')} onFocus={() => (target.current = 'heading')} onChange={(e) => set({ heading: e.target.value })} />
-              </Label>
-              <div className="flxi-field">
-                <span>{t('Content')}</span>
-                <RichText ref={editor} t={t} label={t('Content')} value={draft.body} onChange={(body) => set({ body })} onFocus={() => (target.current = 'body')} onImage={upload} />
-              </div>
-              <div className="flxi-grid2">
-                <Label className="flxi-field">
-                  <span>{t('Button text')}</span>
-                  <Input type="text" value={draft.buttonText} placeholder={t('Donate')} onChange={(e) => set({ buttonText: e.target.value })} />
-                </Label>
-                <Label className="flxi-field">
-                  <span>{t('Button link')}</span>
-                  <Input type="url" value={draft.buttonUrl} placeholder={form.siteUrl + 'bagis/'} onChange={(e) => set({ buttonUrl: e.target.value })} />
-                </Label>
-              </div>
-              <div className="flxi-grid2 flxi-send-from">
-                <Label className="flxi-field">
-                  <span>{t('From')}</span>
-                  <SelectField aria-label={t('From')} value={draft.sender} onValueChange={(v) => set({ sender: v === 'NOREPLY' ? 'NOREPLY' : 'INFO' })}>
-                    <SelectOption value="INFO">{form.senderInfo}</SelectOption>
-                    <SelectOption value="NOREPLY">{form.senderNoreply}</SelectOption>
-                  </SelectField>
-                </Label>
-                <div className="flxi-field">
-                  <Switch on={draft.unsubscribe} label={t('Add an "unsubscribe" link (recommended for bulk sends)')} onChange={(unsubscribe) => set({ unsubscribe })} />
-                </div>
-              </div>
-              <div className="flxi-vars">
-                <span>{t('Variables')}</span>
-                <div className="flxi-chips">
-                  {(
-                    [
-                      ['{ad}', t('First name')],
-                      ['{ad_soyad}', t('Full name')],
-                      ['{eposta}', t('Email')],
-                      ['{site}', t('Site name')],
-                    ] as const
-                  ).map(([v, d]) => (
-                    <Button key={v} type="button" variant="secondary" size="sm" className="flxi-chip" title={d} aria-label={d + ' ' + v} onMouseDown={(e) => e.preventDefault()} onClick={() => insert(v)}>
-                      {v}
-                    </Button>
-                  ))}
-                </div>
-              </div>
             </>
-          ) : (
-            <>
-              <Label className="flxi-field">
-                <span>{t('Message')}</span>
-                <Textarea rows={6} value={draft.text} placeholder={t('Hello {ad} 🌱 …')} {...problem('text')} onChange={(e) => set({ text: e.target.value })} />
-                <small>
-                  {t('Variables: {ad}, {ad_soyad}, {telefon}. *Bold* and _italic_ work in WhatsApp.')} {t('Variation: {Hello|Hi|Good day} picks one at random for each person, so the same text does not go out hundreds of times.')}
-                </small>
-              </Label>
-              {draft.channel === 'WHATSAPP' ? (
-                <div className="flxi-field">
-                  <span id="flxi-send-media">{t('Image, video or file (optional)')}</span>
-                  <div className="flxi-media-pick">
-                    <Input type="url" value={draft.media} placeholder="https://…/davet.jpg" aria-labelledby="flxi-send-media" onChange={(e) => set({ media: e.target.value })} />
-                    <Button type="button" variant="outline" disabled={uploading} onClick={() => picker.current?.click()}>
-                      {uploading ? t('Uploading…') : t('Upload a file')}
-                    </Button>
-                    <input
-                      ref={picker}
-                      type="file"
-                      hidden
-                      accept="image/*,video/mp4,audio/mpeg,.pdf,.docx,.xlsx"
-                      onChange={(e) => {
-                        const file = e.target.files?.[0];
-                        e.target.value = '';
-                        if (!file) return;
-                        setUploading(true);
-                        void upload(file).then((url) => {
-                          setUploading(false);
-                          if (url) set({ media: url });
-                        });
-                      }}
-                    />
-                  </div>
-                  <small>{t('An image or video goes with the message as its caption; a PDF goes as a separate file after the message.')}</small>
-                </div>
-              ) : null}
-              <div className="flxi-field">
-                <Switch on={draft.marketing} label={t('Promotional message (not sent to people who replied STOP; the opt-out line is added at the bottom)')} onChange={(marketing) => set({ marketing })} />
-                <small>{t('Turn off only for information messages people expect, such as event details or a receipt.')}</small>
-              </div>
-              {connections.length > 1 && connection ? (
-                <Label className="flxi-field">
-                  <span>{t('Connection')}</span>
-                  <SelectField aria-label={t('Connection')} value={String(connection.databaseId)} onValueChange={(v) => set({ connections: { ...draft.connections, [draft.channel]: Number(v) } })}>
-                    {connections.map((c) => (
-                      <SelectOption key={c.databaseId} value={String(c.databaseId)}>
-                        {c.name}
-                      </SelectOption>
-                    ))}
-                  </SelectField>
-                </Label>
-              ) : null}
-            </>
-          )}
+          }
+        >
+          <DatePicker time value={draft.sendAt} aria-label={t('Scheduled send (optional)')} onChange={(v) => set({ sendAt: v })} />
+        </Field>
 
-          <Label className="flxi-field">
-            <span>{t('Campaign name (only visible to you)')}</span>
-            <Input type="text" value={draft.name} maxLength={190} placeholder={t('E.g. November sapling planting invitation')} onChange={(e) => set({ name: e.target.value })} />
-          </Label>
-          {note}
-          <div className="flxi-actions">
-            <Button type="submit" size="lg" disabled={create.isPending || uploading}>
-              {create.isPending ? t('Sending…') : t('Send')}
-            </Button>
-            {email ? (
-              <Button type="button" variant="outline" size="lg" disabled={test.isPending} onClick={() => void sendTest()}>
-                {t('Send me a test')}
-              </Button>
+        {email ? (
+          <>
+            <Field label={t('Subject')}>
+              <Input ref={subject} type="text" value={draft.subject} {...problem('subject')} onFocus={() => (target.current = 'subject')} onChange={(e) => set({ subject: e.target.value })} />
+            </Field>
+            <Field label={t('Heading')}>
+              <Input ref={heading} type="text" value={draft.heading} placeholder={t('Hello {ad}')} onFocus={() => (target.current = 'heading')} onChange={(e) => set({ heading: e.target.value })} />
+            </Field>
+            <Field group label={t('Content')}>
+              <RichText ref={editor} t={t} label={t('Content')} value={draft.body} onChange={(body) => set({ body })} onFocus={() => (target.current = 'body')} onImage={upload} />
+            </Field>
+            <Field group label={t('Variables')}>
+              <div className="flxpt-row">
+                {(
+                  [
+                    ['{ad}', t('First name')],
+                    ['{ad_soyad}', t('Full name')],
+                    ['{eposta}', t('Email')],
+                    ['{site}', t('Site name')],
+                  ] as const
+                ).map(([v, d]) => (
+                  <Button key={v} type="button" variant="secondary" size="xs" title={d} aria-label={d + ' ' + v} onMouseDown={(e) => e.preventDefault()} onClick={() => insert(v)}>
+                    {v}
+                  </Button>
+                ))}
+              </div>
+            </Field>
+            <div className="flxpt-fields">
+              <Field label={t('Button text')}>
+                <Input type="text" value={draft.buttonText} placeholder={t('Donate')} onChange={(e) => set({ buttonText: e.target.value })} />
+              </Field>
+              <Field label={t('Button link')}>
+                <Input type="url" value={draft.buttonUrl} placeholder={form.siteUrl + 'bagis/'} onChange={(e) => set({ buttonUrl: e.target.value })} />
+              </Field>
+            </div>
+            <Field label={t('From')}>
+              <SelectField value={draft.sender} onValueChange={(v) => set({ sender: v === 'NOREPLY' ? 'NOREPLY' : 'INFO' })}>
+                <SelectOption value="INFO">{form.senderInfo}</SelectOption>
+                <SelectOption value="NOREPLY">{form.senderNoreply}</SelectOption>
+              </SelectField>
+            </Field>
+            <Check switch checked={draft.unsubscribe} onChange={(unsubscribe) => set({ unsubscribe })}>
+              {t('Add an "unsubscribe" link (recommended for bulk sends)')}
+            </Check>
+          </>
+        ) : (
+          <>
+            <Field
+              label={t('Message')}
+              help={t('Variables: {ad}, {ad_soyad}, {telefon}. *Bold* and _italic_ work in WhatsApp.') + ' ' + t('Variation: {Hello|Hi|Good day} picks one at random for each person, so the same text does not go out hundreds of times.')}
+            >
+              <Textarea rows={6} value={draft.text} placeholder={t('Hello {ad} 🌱 …')} {...problem('text')} onChange={(e) => set({ text: e.target.value })} />
+            </Field>
+            {draft.channel === 'WHATSAPP' ? (
+              <Field group label={t('Image, video or file (optional)')} help={t('An image or video goes with the message as its caption; a PDF goes as a separate file after the message.')}>
+                <div className="flxmail-pair">
+                  <Input type="url" value={draft.media} placeholder="https://…/davet.jpg" aria-label={t('Image, video or file (optional)')} onChange={(e) => set({ media: e.target.value })} />
+                  <Button type="button" variant="outline" disabled={uploading} onClick={() => picker.current?.click()}>
+                    {uploading ? t('Uploading…') : t('Upload a file')}
+                  </Button>
+                  <input
+                    ref={picker}
+                    type="file"
+                    hidden
+                    accept="image/*,video/mp4,audio/mpeg,.pdf,.docx,.xlsx"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      e.target.value = '';
+                      if (!file) return;
+                      setUploading(true);
+                      void upload(file).then((url) => {
+                        setUploading(false);
+                        if (url) set({ media: url });
+                      });
+                    }}
+                  />
+                </div>
+              </Field>
             ) : null}
-            <span className={'flxi-status' + (status?.kind === 'ok' ? ' is-ok' : status?.kind === 'err' ? ' is-err' : '')} role="status">
-              {email ? status?.text : ''}
-            </span>
-          </div>
-        </Card>
-      </div>
-      <div className="flxi-editor__preview">
+            <Check switch checked={draft.marketing} note={t('Turn off only for information messages people expect, such as event details or a receipt.')} onChange={(marketing) => set({ marketing })}>
+              {t('Promotional message (not sent to people who replied STOP; the opt-out line is added at the bottom)')}
+            </Check>
+            {connections.length > 1 && connection ? (
+              <Field label={t('Connection')}>
+                <SelectField value={String(connection.databaseId)} onValueChange={(v) => set({ connections: { ...draft.connections, [draft.channel]: Number(v) } })}>
+                  {connections.map((c) => (
+                    <SelectOption key={c.databaseId} value={String(c.databaseId)}>
+                      {c.name}
+                    </SelectOption>
+                  ))}
+                </SelectField>
+              </Field>
+            ) : null}
+          </>
+        )}
+
+        <Field label={t('Campaign name (only visible to you)')}>
+          <Input type="text" value={draft.name} maxLength={190} placeholder={t('E.g. November sapling planting invitation')} onChange={(e) => set({ name: e.target.value })} />
+        </Field>
+        {note}
+        <div className="flxpt-row">
+          <Button type="submit" size="lg" disabled={create.isPending || uploading}>
+            {create.isPending ? t('Sending…') : t('Send')}
+          </Button>
+          {email ? (
+            <Button type="button" variant="outline" size="lg" disabled={test.isPending} onClick={() => void sendTest()}>
+              {t('Send me a test')}
+            </Button>
+          ) : null}
+          <span className={status?.kind === 'ok' ? 'flxmail-ok' : status?.kind === 'err' ? 'flxmail-bad' : 'flxpt-muted'} role="status">
+            {email ? status?.text : ''}
+          </span>
+        </div>
+      </Section>
+      <div className="flxmail-split__side">
         {email ? <EmailPreview draft={draft} /> : <MessagePreview form={form} draft={draft} connection={connection} recipients={who.data} />}
       </div>
       {asking ? (
         <ConfirmDialog
           title={t('Start sending?')}
           text={[people, draft.sendAt ? draft.sendAt.replace('T', ' ') : '', who.data?.quotaNote].filter(Boolean).join(' · ')}
-          yes={t('Send')}
+          cancel={t('Cancel')}
+          action={t('Send')}
+          safe
           busy={create.isPending}
-          onYes={() => void start()}
+          onConfirm={() => void start()}
           onClose={() => setAsking(false)}
         />
       ) : null}
@@ -510,9 +486,9 @@ function EmailPreview({ draft }: { draft: SendDraft }) {
   return (
     <Preview
       head={
-        <div className="flxi-preview__subject">
-          <span className="flxi-muted">{t('Subject:')}</span> <strong>{shown.subject}</strong>
-        </div>
+        <>
+          <span className="flxpt-muted">{t('Subject:')}</span> <strong>{shown.subject}</strong>
+        </>
       }
       html={shown.html}
       device={device}
@@ -533,19 +509,9 @@ function SiteClock({ offset, skew, timezone }: { offset: number; skew: number; t
   }, []);
   const at = new Date(now + skew + offset * 1000);
   return (
-    <span className="flxi-now">
+    <span className="flxpt-tabular">
       {t('Site time now:')} <strong>{new Intl.DateTimeFormat(lang, { dateStyle: 'short', timeStyle: 'medium', timeZone: 'UTC' }).format(at)}</strong> ({timezone})
     </span>
-  );
-}
-
-export function Switch({ on, label, onChange }: { on: boolean; label: string; onChange: (on: boolean) => void }) {
-  return (
-    <Label className="flxi-switch">
-      <input type="checkbox" role="switch" checked={on} onChange={(e) => onChange(e.target.checked)} />
-      <span className="flxi-switch__track" aria-hidden="true" />
-      <span className="flxi-switch__label">{label}</span>
-    </Label>
   );
 }
 
@@ -584,56 +550,69 @@ function Recent() {
     return parts.flatMap(([v, label]) => (typeof v === 'number' ? [fmt(label, n(v))] : [])).join(' · ');
   };
 
+  const columns: DataTableColumn<Campaign>[] = [
+    {
+      id: 'name',
+      label: t('Name'),
+      className: 'flxpt-block flxmail-break',
+      render: (c) => (
+        <PageLink page="queue" slug="flxi-kuyruk" query={{ campaign: String(c.databaseId) }}>
+          {c.name || '#' + c.databaseId}
+        </PageLink>
+      ),
+    },
+    { id: 'channel', label: t('Channel'), render: (c) => c.channelLabel },
+    {
+      id: 'status',
+      label: t('Status'),
+      minPreset: 'simple',
+      render: (c) => (
+        <span className="flxpt-cell">
+          {c.statusLabel}
+          {c.wait ? <small>{c.wait}</small> : null}
+          {c.canPause && c.eta ? <small>{fmt(t('Estimated finish: %1$s (%2$s)'), c.eta.label, c.eta.relative)}</small> : null}
+        </span>
+      ),
+    },
+    {
+      id: 'sent',
+      label: t('Sent'),
+      minPreset: 'simple',
+      className: 'flxpt-tabular',
+      render: (c) => (
+        <span className="flxpt-cell">
+          {n(c.sent)} / {n(c.total)}
+          {engagement(c) ? <small>{engagement(c)}</small> : null}
+        </span>
+      ),
+    },
+    { id: 'failed', label: t('Failed'), className: 'flxpt-num flxpt-tabular', render: (c) => n(c.failed) },
+    { id: 'date', label: t('Date'), className: 'flxpt-nowrap', render: (c) => c.createdAt?.label ?? '' },
+    {
+      id: 'actions',
+      label: t('Actions'),
+      locked: true,
+      className: 'flxpt-num',
+      render: (c) =>
+        c.canPause || c.canResume ? (
+          <Button type="button" variant="outline" size="sm" disabled={busy} aria-label={(c.canResume ? t('Resume') : t('Pause')) + ': ' + c.name} onClick={() => void toggle(c)}>
+            {c.canResume ? t('Resume') : t('Pause')}
+          </Button>
+        ) : null,
+    },
+  ];
+
   return (
-    <Card className="flxi-card flxi-card--flush flxi-recent">
-      <CardTitle className="flxi-card__title flxi-q-title">{t('Recent sends')}</CardTitle>
-      <div className="flxi-tablewrap">
-        <Table className="flxi-table flxi-table--recent">
-          <TableHeader>
-            <TableRow>
-              <TableHead scope="col">{t('Name')}</TableHead>
-              <TableHead scope="col">{t('Channel')}</TableHead>
-              <TableHead scope="col">{t('Status')}</TableHead>
-              <TableHead scope="col">{t('Sent')}</TableHead>
-              <TableHead scope="col">{t('Failed')}</TableHead>
-              <TableHead scope="col">{t('Date')}</TableHead>
-              <TableHead scope="col">
-                <span className="flxmail-sr">{t('Actions')}</span>
-              </TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {rows.map((c) => (
-              <TableRow key={c.databaseId}>
-                <TableCell>
-                  <PageLink page="queue" slug="flxi-kuyruk" query={{ campaign: String(c.databaseId) }}>
-                    {c.name || '#' + c.databaseId}
-                  </PageLink>
-                </TableCell>
-                <TableCell>{c.channelLabel}</TableCell>
-                <TableCell>
-                  {c.statusLabel}
-                  {c.wait ? <div className="flxi-muted">{c.wait}</div> : null}
-                </TableCell>
-                <TableCell data-label={t('Sent')}>
-                  {n(c.sent)} / {n(c.total)}
-                  {engagement(c) ? <div className="flxi-muted">{engagement(c)}</div> : null}
-                </TableCell>
-                <TableCell data-label={t('Failed')}>{n(c.failed)}</TableCell>
-                <TableCell>{c.createdAt?.label ?? ''}</TableCell>
-                <TableCell>
-                  {c.canPause && c.eta ? <div className="flxi-muted">{fmt(t('Estimated finish: %1$s (%2$s)'), c.eta.label, c.eta.relative)}</div> : null}
-                  {c.canPause || c.canResume ? (
-                    <Button type="button" variant="outline" size="sm" disabled={busy} aria-label={(c.canResume ? t('Resume') : t('Pause')) + ': ' + c.name} onClick={() => void toggle(c)}>
-                      {c.canResume ? t('Resume') : t('Pause')}
-                    </Button>
-                  ) : null}
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </div>
-    </Card>
+    <DataTable<Campaign>
+      id="flxi-recent"
+      label={t('Recent sends')}
+      locale={lang}
+      header={<h2 className="flxpt-head">{t('Recent sends')}</h2>}
+      rows={rows}
+      rowId={(c) => String(c.databaseId)}
+      columns={columns}
+      features={['resizing', 'reordering']}
+      busy={list.isFetching}
+    />
   );
 }

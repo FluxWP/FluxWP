@@ -4,6 +4,10 @@
 
 - Takvim: soldaki hızlı seçim bölümü bej yerine panelin kendi yüzey renginde.
 - Koyu tema: FluxWP ekranlarındaki kod kutuları ve kod düzenleyicisi kendi renklerini korur.
+- **Panel teması, Kullanıcılar ve Roller ekranları yenilendi:** ortak tablo, alan ve pencereler. Kullanıcı listesinde arama, rol ve durum süzgeçleri, sütun seçimi ve toplu işlemler tek çubukta; telefonda satırlar kart olarak görünür.
+- Kullanıcı formunda hata, ilgili alanın altında yazar.
+- Roller tablosunda izinler gruplar halinde açılıp kapanır, bir grubun bütün izinleri tek kutuyla açılıp kapatılır; arama yazarken takılmaz.
+- Menü düzenleyicide satır okla taşınınca odak satırda kalır.
 
 ## 1.24.0
 
@@ -15,6 +19,7 @@
 - Kullanıcılar ekranı telefon alanının dosyasını beklemeden açılır.
 - Giriş, profil, eklenti ayrıntısı ve uygulama değiştirici de aynı renk ve odak kurallarına uyar.
 - Sayfalar daha az iş yükler: ayarlar tek sorguda okunur, eklentinin dosyaları her açılışta yeniden taranmaz, ekranın verisi yalnız gereken GraphQL şemasıyla hazırlanır (Flux GraphQL 0.10.0 ile).
+- **"Kullanıcıları indir" ve içe aktarma şablonu yeniden çalışıyor**; Excel dosyası hazırlanırken sunucu hatası oluşuyordu.
 
 ## 1.23.5
 

@@ -17,6 +17,7 @@
 - Asistan: test sohbeti, AI ile düzenleme, benchmark, hafıza ve arka plan sekmeleri telefonda da kullanılır. Canlı bilgiler 10 saniyede bir yenilenir, tarayıcı sekmesi gizliyken durur.
 - Sohbetler ekranı açıkken arka plan işleri (hafıza özeti, hatırlatıcı) GraphQL üzerinden de dürtülür; önceden yalnız REST istekleri dürtüyordu.
 - Sayfalar daha az iş yükler: ayarlar tek sorguda okunur, eklentinin dosyaları her açılışta yeniden taranmaz, ekranın verisi yalnız gereken GraphQL şemasıyla hazırlanır (Flux GraphQL 0.10.0 ile).
+- Asistanın WhatsApp'tan gönderdiği görseller, Excel cevapları ve okuduğu ekler yeniden çalışıyor: geçici dosya hazırlanırken hata oluşabiliyordu.
 
 ## 1.91.3
 

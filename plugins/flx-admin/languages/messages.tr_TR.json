@@ -542,6 +542,8 @@
     "Donations: days it covers (7, 14 or 30).": "Bağışlar: kapsadığı gün (7, 14 veya 30).",
     "Donations: how the chart is split.": "Bağışlar: grafiğin nasıl bölündüğü.",
     "The module's body as the dashboard shows it (HTML rendered by Flux Admin).": "Modülün gövdesi, başlangıç sayfasının gösterdiği biçimde (Flux Admin'in oluşturduğu HTML).",
-    "The user's filters after the change.": "Değişiklikten sonra kullanıcının filtreleri."
+    "The user's filters after the change.": "Değişiklikten sonra kullanıcının filtreleri.",
+    "Role": "Rol",
+    "Add group": "Grup ekle"
   }
 }

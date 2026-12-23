@@ -20233,7 +20233,7 @@ msgid "Subheading"
 msgstr ""
 
 #: sections/text/section.php
-msgid "An empty line starts a new paragraph. Lines starting with \"- \" make a list."
+msgid "An empty line starts a new paragraph. Lines starting with \"- \" make a list, lines like \"| a | b |\" a table."
 msgstr ""
 
 #: sections/text/section.php

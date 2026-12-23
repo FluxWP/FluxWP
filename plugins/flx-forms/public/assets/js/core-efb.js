@@ -16,7 +16,7 @@ function efb_steps_dom_debug_efb(form_id, scope) {
     const root = scope || document;
     const body = document.getElementById('body_efb_' + form_id);
     const shell = body ? body.querySelector('.efb-sp') : root.querySelector('.efb-sp');
-    const row = body ? body.querySelector('#steps-efb') : root.querySelector('#steps-efb');
+    const row = body ? body.querySelector(':is(#steps-efb,[data-efb-id="steps-efb"])') : root.querySelector(':is(#steps-efb,[data-efb-id="steps-efb"])');
     const ring = shell ? shell.querySelector('.efb-sp__ring') : null;
     const fill = shell ? (shell.querySelector('.efb-sp__fill') || shell.querySelector('.progress-bar-efb')) : null;
     const active = row ? row.querySelector('.efb-sp__item.is-active, li.active') : null;
@@ -75,7 +75,7 @@ function efb_steps_sync_fallback_efb(scope, current, total, currentName) {
   }
 
   const items = root.querySelectorAll('.efb-sp__item');
-  const rowLen = items.length || root.querySelectorAll('#steps-efb li').length;
+  const rowLen = items.length || root.querySelectorAll(':is(#steps-efb,[data-efb-id="steps-efb"]) li').length;
   total = rowLen || Number(total) || 1;
   current = Number(current) || 1;
   if (current < 1) current = 1;
@@ -613,6 +613,7 @@ function check_body_efb_timer (){
 setTimeout( fun_efb_run, g_timeout_efb)
 
 async function createStepsOfPublic() {
+ document.querySelectorAll('.body_efb[data-heading]').forEach((body) => efb_level_headings_efb(body.dataset.formid));
  state_efb = "run";
  efb_var = ajax_object_efm;
  setting_emsFormBuilder = typeof ajax_object_efm.form_setting == "string" ? JSON.parse(ajax_object_efm.form_setting.replace(/[\\]/g, '')) : ajax_object_efm.form_setting;
@@ -763,7 +764,7 @@ async function createStepsOfPublic() {
           break;
           case 'select-one':
             const selected_option_tag = el.querySelector('option:checked');
-            if (selected_option_tag && selected_option_tag.id !== 'efbNotingSelected') {
+            if (selected_option_tag && (selected_option_tag.dataset.efbId || selected_option_tag.id) !== 'efbNotingSelected') {
               handle_change_event_efb_v4(el,form_id);
             }
 
@@ -1003,9 +1004,30 @@ function efb_find_in_form_efb(form_id, selector, scope) {
   return document.querySelector(selector);
 }
 
+/* Send, Next, Back and "choose a file" are links or boxes without an address: Enter and Space press them too. */
+document.addEventListener('keydown', (e) => {
+  const el = e.target;
+  if ((e.key !== 'Enter' && e.key !== ' ') || e.repeat || !(el instanceof Element) || !el.matches('.body_efb [role="button"][tabindex="0"]')) return;
+  e.preventDefault();
+  if (!el.classList.contains('disabled') && el.getAttribute('aria-disabled') !== 'true') el.click();
+});
+
+/* [EMS_Form_Builder id=7 heading=2]: the headings of the result follow the level given for the form's title. */
+function efb_level_headings_efb(form_id) {
+  const body = document.getElementById('body_efb_' + form_id);
+  const step = body && body.dataset.heading ? efb_get_final_step_efb(form_id, body) : null;
+  if (!step || step.dataset.heading) return;
+  step.dataset.heading = body.dataset.heading;
+  const apply = () => step.querySelectorAll('h1,h2,h3,h4,h5,h6').forEach((h) => {
+    if (h.getAttribute('role') !== 'presentation' && !h.hasAttribute('aria-level')) h.setAttribute('aria-level', step.dataset.heading);
+  });
+  apply();
+  new MutationObserver(apply).observe(step, { childList: true, subtree: true });
+}
+
 function efb_get_final_step_efb(form_id, scope) {
   const safeId = String(form_id == null ? '' : form_id).replace(/[^0-9_-]/g, '');
-  const selector = safeId ? '#efb-final-step[data-formid="' + safeId + '"]' : '#efb-final-step';
+  const selector = safeId ? ':is(#efb-final-step,[data-efb-id="efb-final-step"])[data-formid="' + safeId + '"]' : ':is(#efb-final-step,[data-efb-id="efb-final-step"])';
   return efb_find_in_form_efb(form_id, selector, scope) || document.getElementById('efb-final-step');
 }
 
@@ -1054,9 +1076,9 @@ function efb_error_prev_button_efb(valj_efb, onclick) {
    * missing global throw and leave the visitor with no way back. */
   const gap = (typeof efb_var !== 'undefined' && efb_var.rtl == 1) ? 'ms-2' : 'me-2';
   const iconTag = icon && icon.length > 3 && icon != 'bi-undefined' && icon != 'bXXX'
-    ? `<i class="efb ${icon} ${gap} ${v.icon_color} ${height}" id="button_group_Previous_icon"></i>` : '';
+    ? `<i class="efb ${icon} ${gap} ${v.icon_color} ${height}"></i>` : '';
 
-  return `<button id="prev_efb_send" type="button" class="efb btn ${color} ${corner} ${height} p-2 text-center btn-lg" onclick="${onclick}">${iconTag}<span id="button_group_Previous_button_text" class="efb ${v.el_text_color}">${v.button_Previous_text}</span></button>`;
+  return `<button id="prev_efb_send" type="button" class="efb btn ${color} ${corner} ${height} p-2 text-center btn-lg" onclick="${onclick}">${iconTag}<span class="efb ${v.el_text_color}">${v.button_Previous_text}</span></button>`;
 }
 
  async function endMessage_emsFormBuilder_view(current_step,form_id) {
@@ -1122,7 +1144,7 @@ function efb_error_prev_button_efb(valj_efb, onclick) {
   if (countRequired != valueExistsRequired && sendBack_emsFormBuilder_pub.length < 1) {
     let str = ""
     currentTab_emsFormBuilder = 0;
-    efb_final_step.innerHTML = `<h1 class='efb emsFormBuilder'><i class="efb nmsgefb bi-exclamation-triangle-fill text-center"></i></h1><h3 class="efb text-center">${ajax_object_efm.text.error}</h3> <span class="efb mb-2  text-center">${ajax_object_efm.text.pleaseMakeSureAllFields}</span>
+    efb_final_step.innerHTML = `<h1 class='efb emsFormBuilder' role='presentation'><i class="efb nmsgefb bi-exclamation-triangle-fill text-center"></i></h1><h3 class="efb text-center">${ajax_object_efm.text.error}</h3> <span class="efb mb-2  text-center">${ajax_object_efm.text.pleaseMakeSureAllFields}</span>
     <div class="efb m-1">${efb_error_prev_button_efb(valj_efb, btn_prev)}</div></div>`;
   } else {
     let checkFile = 0;
@@ -1131,7 +1153,7 @@ function efb_error_prev_button_efb(valj_efb, onclick) {
         checkFile += 1;
       } else if (files_emsFormBuilder.length > 0 && file.state == 3) {
         checkFile = -100;
-        efb_final_step.innerHTML = `<h3 class='efb emsFormBuilder'><i class="efb nmsgefb bi-exclamation-triangle-fill text-center"></i></h1><h3 class="efb font-weight-bold  text-center">${ajax_object_efm.text.error} - ${ajax_object_efm.text.file}</h3> <span class="efb font-weight-bold  text-center">${ajax_object_efm.text.youNotPermissionUploadFile}</br>${file.url}</span>
+        efb_final_step.innerHTML = `<h3 class='efb emsFormBuilder' role='presentation'><i class="efb nmsgefb bi-exclamation-triangle-fill text-center"></i></h1><h3 class="efb font-weight-bold  text-center">${ajax_object_efm.text.error} - ${ajax_object_efm.text.file}</h3> <span class="efb font-weight-bold  text-center">${ajax_object_efm.text.youNotPermissionUploadFile}</br>${file.url}</span>
          <div class="efb m-1">${efb_error_prev_button_efb(valj_efb, btn_prev)}</div></div>`;
         return;
       }
@@ -1156,7 +1178,7 @@ function efb_error_prev_button_efb(valj_efb, onclick) {
             checkFile += 1;
           } else if (files_emsFormBuilder.length > 0 && file.state == 3) {
             checkFile = -100;
-            efb_final_step.innerHTML = `<h3 class='efb emsFormBuilder'><i class="efb nmsgefb bi-exclamation-triangle-fill text-center"></i></h1><h3 class="efb fs-4  text-center">${ajax_object_efm.text.error} - ${ajax_object_efm.text.file}</h3> <span class="efb fs-6  text-center">${ajax_object_efm.text.youNotPermissionUploadFile}</br>${file.url}</span>
+            efb_final_step.innerHTML = `<h3 class='efb emsFormBuilder' role='presentation'><i class="efb nmsgefb bi-exclamation-triangle-fill text-center"></i></h1><h3 class="efb fs-4  text-center">${ajax_object_efm.text.error} - ${ajax_object_efm.text.file}</h3> <span class="efb fs-6  text-center">${ajax_object_efm.text.youNotPermissionUploadFile}</br>${file.url}</span>
                <div class="efb m-1">${efb_error_prev_button_efb(valj_efb, btn_prev)}</div></div>`;
             return;
           }
@@ -1513,7 +1535,7 @@ async function validation_before_send_efb(form_id) {
   if (((count[1] == 0 && count[0] != 0) || (count[0] == 0 && count[1] == 0) || require == 1) && ( (valj_efb[0].hasOwnProperty("logic")== true || valj_efb[0].hasOwnProperty("logic")==false) && valj_efb[0].logic==false )) {
     const body_efb = document.getElementById(id_body);
     const efb_final_step = efb_get_final_step_efb(form_id, body_efb);
-    if (efb_final_step) efb_final_step.innerHTML = `<h3 class='efb emsFormBuilder'><i class="efb nmsgefb bi-exclamation-triangle-fill text-center fs-2 efb"></i></h1><h3 class="efb fs-3 efb text-muted">${ajax_object_efm.text.error}</h3> <span class="efb mb-2 fs-5 efb text-muted"> ${require != 1 ? ajax_object_efm.text.PleaseFillForm : ajax_object_efm.text.pleaseFillInRequiredFields} </br></span>
+    if (efb_final_step) efb_final_step.innerHTML = `<h3 class='efb emsFormBuilder' role='presentation'><i class="efb nmsgefb bi-exclamation-triangle-fill text-center fs-2 efb"></i></h1><h3 class="efb fs-3 efb text-muted">${ajax_object_efm.text.error}</h3> <span class="efb mb-2 fs-5 efb text-muted"> ${require != 1 ? ajax_object_efm.text.PleaseFillForm : ajax_object_efm.text.pleaseFillInRequiredFields} </br></span>
      <div class="efb m-1">${efb_error_prev_button_efb(valj_efb, btn_prev)}</div></div>`;
     smoothy_scroll_postion_efb(id_body)
     for (const v of valj_efb) {
@@ -1739,7 +1761,7 @@ async function response_fill_form_efb(res ,form_id=0) {
      * make fun_prev_send() throw trying to hide a fieldset that doesn't
      * exist. */
     const _erroredField = (res.data && res.data.field_id)
-      ? valj_efb.find((f) => f && f.id_ === res.data.field_id)
+      ? valj_efb.find((f) => f && (f.id_ === res.data.field_id || f.id_ === res.data.field_id + (body_efb.dataset.copy || '')))
       : null;
     const _backStep = (_erroredField && _erroredField.step != null) ? Number(_erroredField.step) : (Number(stps) || 1);
     btn_prev = `efb_go_to_step_direct(${form_id}, ${_backStep})`;
@@ -1886,7 +1908,7 @@ async function response_fill_form_efb(res ,form_id=0) {
 
       if(stps>1 ){smoothy_scroll_postion_efb(id_body)}
   } else {
-    if(efb_final_step){efb_final_step.innerHTML = `<h3 class='efb emsFormBuilder text-center'><i class="efb nmsgefb bi-exclamation-triangle-fill text-center efb fs-3  text-center"></i></h1><h3 class="efb  text-center fs-3 text-muted">${ajax_object_efm.text.error}</h3> <span class="efb mb-2 efb fs-5"> ${res.data.m}</span>
+    if(efb_final_step){efb_final_step.innerHTML = `<h3 class='efb emsFormBuilder text-center' role='presentation'><i class="efb nmsgefb bi-exclamation-triangle-fill text-center efb fs-3  text-center"></i></h1><h3 class="efb  text-center fs-3 text-muted">${ajax_object_efm.text.error}</h3> <span class="efb mb-2 efb fs-5"> ${res.data.m}</span>
     ${isSubmitAjaxError ? `<div class="efb efb-submit-error-badge-slot my-2 d-flex justify-content-center" id="efb-submit-error-badge-slot-${form_id}"></div>` : ``}
     <div class="efb m-1">${efb_error_prev_button_efb(valj_efb, `efb_hide_submit_ajax_badge_efb(${form_id}); ${btn_prev}`)}</div></div>`;
       if (isSubmitAjaxError) { efb_show_submit_ajax_badge_efb(form_id); efb_log_cache_plugin_notice_efb(form_id); }
@@ -2013,7 +2035,7 @@ change_url_back_persia_pay_efb=()=>{
 }
 window.addEventListener("popstate",e=>{
   if (e.state.search('EFBstep-') ==-1) return
-    Number(e.state.slice(8)) <= Number(current_s_efb)  ? prev_btn_efb() :jQuery("#next_efb").trigger('click');
+    Number(e.state.slice(8)) <= Number(current_s_efb)  ? prev_btn_efb() :jQuery(":is(#next_efb,[data-efb-id='next_efb'])").trigger('click');
  })
  fun_gets_url_efb =()=>{
   const getUrlparams = new URLSearchParams(location.search)
@@ -2208,7 +2230,7 @@ function efb_report_submit_ajax_error_efb(error, details = {}) {
   if(bdy){
     const steps = bdy.dataset.steps ? Number(bdy.dataset.steps) : 1;
     if(steps==1){ return; }
-    const prev_efb = bdy.querySelector('#prev_efb');
+    const prev_efb = bdy.querySelector(':is(#prev_efb,[data-efb-id="prev_efb"])');
     const next_efb = bdy.querySelector('next_efb');
     if(prev_efb && prev_efb.classList.contains('d-none')==false){prev_efb.classList.add('d-none')}
     if(next_efb && next_efb.classList.contains('d-none')==false){next_efb.classList.add('d-none')}
@@ -2380,17 +2402,17 @@ function updateStepButtonState_efb(form_id) {
 
     var currentStep = Number(body_efb.dataset.currentstep || 0);
     var maxStep = Number(body_efb.dataset.steps || 0);
-    var nextTextEl = body_efb.querySelector('#button_group_Next_button_text');
+    var nextTextEl = body_efb.querySelector(':is(#button_group_Next_button_text,[data-efb-id="button_group_Next_button_text"])');
     efb_steps_debug_efb('button-state:start', {
       form_id: form_id,
       current_step: currentStep,
       max_step: maxStep,
       next_text_found: !!nextTextEl,
       next_text: nextTextEl ? nextTextEl.textContent : null,
-      next_button_found: !!body_efb.querySelector('#next_efb'),
-      next_button_hidden: body_efb.querySelector('#next_efb') ? body_efb.querySelector('#next_efb').classList.contains('d-none') : null,
-      prev_button_found: !!body_efb.querySelector('#prev_efb'),
-      prev_button_hidden: body_efb.querySelector('#prev_efb') ? body_efb.querySelector('#prev_efb').classList.contains('d-none') : null
+      next_button_found: !!body_efb.querySelector(':is(#next_efb,[data-efb-id="next_efb"])'),
+      next_button_hidden: body_efb.querySelector(':is(#next_efb,[data-efb-id="next_efb"])') ? body_efb.querySelector(':is(#next_efb,[data-efb-id="next_efb"])').classList.contains('d-none') : null,
+      prev_button_found: !!body_efb.querySelector(':is(#prev_efb,[data-efb-id="prev_efb"])'),
+      prev_button_hidden: body_efb.querySelector(':is(#prev_efb,[data-efb-id="prev_efb"])') ? body_efb.querySelector(':is(#prev_efb,[data-efb-id="prev_efb"])').classList.contains('d-none') : null
     });
 
     if (nextTextEl) {
@@ -2714,9 +2736,9 @@ async function btn_navigate_handle_efb(form_id , form_type , btn_state,el){
   }
   step_payment_exists = -1;
 
-  const title_efb = parent_body.querySelector('#title_efb') ?? null;
-  const desc_efb = parent_body.querySelector('#desc_efb') ?? null;
-  const steps_efb = parent_body.querySelector('#steps-efb') ?? null;
+  const title_efb = parent_body.querySelector(':is(#title_efb,[data-efb-id="title_efb"])') ?? null;
+  const desc_efb = parent_body.querySelector(':is(#desc_efb,[data-efb-id="desc_efb"])') ?? null;
+  const steps_efb = parent_body.querySelector(':is(#steps-efb,[data-efb-id="steps-efb"])') ?? null;
   fun_handle_header_efb = async(no_step,nav_state)=>{
     efb_steps_debug_efb('header:start', {
       form_id: form_id,
@@ -2867,7 +2889,7 @@ async function btn_navigate_handle_efb(form_id , form_type , btn_state,el){
   }
 
   if(btn_state=='next_efb'){
-        let prev_btn = parent_body.querySelector('#prev_efb');
+        let prev_btn = parent_body.querySelector(':is(#prev_efb,[data-efb-id="prev_efb"])');
         const _liveStepAfterValidation = Number(parent_body.dataset.currentstep);
         const _jumpedDuringValidation = _liveStepAfterValidation !== no_step;
         efb_steps_debug_efb('next:post-validation-state', {
@@ -3004,7 +3026,7 @@ async function btn_navigate_handle_efb(form_id , form_type , btn_state,el){
 
     if (no_step <= 1) {
       no_step = 1;
-      let prev_btn = parent_body.querySelector('#prev_efb');
+      let prev_btn = parent_body.querySelector(':is(#prev_efb,[data-efb-id="prev_efb"])');
       if(prev_btn) prev_btn.classList.add('d-none');
     }
 
@@ -3361,21 +3383,21 @@ fun_prev_send =(form_id =0) =>{
   }
   if (current_s) current_s.classList.add("d-none");
   if (stp == 2) {
-       const btn_send_efb = efb_find_in_form_efb(form_id, '#btn_send_efb', body_efb);
+       const btn_send_efb = efb_find_in_form_efb(form_id, ':is(#btn_send_efb,[data-efb-id="btn_send_efb"])', body_efb);
        if (btn_send_efb) btn_send_efb.classList.remove('d-none');
-       const gRecaptcha = efb_find_in_form_efb(form_id, '#gRecaptcha', body_efb);
+       const gRecaptcha = efb_find_in_form_efb(form_id, ':is(#gRecaptcha,[data-efb-id="gRecaptcha"])', body_efb);
     if(gRecaptcha) {
       gRecaptcha.classList.remove('d-none');
       }
   } else {
-    const next_efb = efb_find_in_form_efb(form_id, '#next_efb', body_efb);
+    const next_efb = efb_find_in_form_efb(form_id, ':is(#next_efb,[data-efb-id="next_efb"])', body_efb);
     if (next_efb) next_efb.classList.remove('d-none');
   }
   var s = "" + _prevTarget + "";
   var val = valj_efb.find(x => x.step == s);
   if(Number(valj_efb[0].show_icon)!=1){
-    const title_efb = body_efb.querySelector("#title_efb");
-    const desc_efb = body_efb.querySelector("#desc_efb");
+    const title_efb = body_efb.querySelector(":is(#title_efb,[data-efb-id='title_efb'])");
+    const desc_efb = body_efb.querySelector(":is(#desc_efb,[data-efb-id='desc_efb'])");
     if (val && title_efb && desc_efb) {
       title_efb.className = colorTextChangerEfb(title_efb.className,val['label_text_color']);
       desc_efb.className = colorTextChangerEfb(desc_efb.className,val['message_text_color']);
@@ -3389,7 +3411,7 @@ fun_prev_send =(form_id =0) =>{
       if (next_active_step_icon) next_active_step_icon.classList.add('active');
     }
   }
-  const prev_efb = efb_find_in_form_efb(form_id, '#prev_efb', body_efb);
+  const prev_efb = efb_find_in_form_efb(form_id, ':is(#prev_efb,[data-efb-id="prev_efb"])', body_efb);
   if(prev_efb)prev_efb.classList.toggle("d-none");
   if(current_s) current_s.classList.add('d-none');
   if(prev_s_efb) prev_s_efb.classList.remove('d-none');
@@ -3492,21 +3514,21 @@ function efb_go_to_step_direct(form_id, targetStep) {
    * (`el.classList.add('d-none')`) when treating the form as finished, and
    * that `el` is #next_efb — so it must be explicitly shown again here,
    * since we are by definition NOT finished if we're displaying a real step. */
-  const nextBtn = efb_find_in_form_efb(form_id, '#next_efb', body_efb);
+  const nextBtn = efb_find_in_form_efb(form_id, ':is(#next_efb,[data-efb-id="next_efb"])', body_efb);
   if (nextBtn) nextBtn.classList.remove('d-none');
   /* #btn_send_efb is the equivalent single-step-form submit button (mutually
    * exclusive with #next_efb/#prev_efb) and gets hidden the same way on its
    * own overshoot path in btn_navigate_handle_efb — restore it too. */
-  const sendBtn = efb_find_in_form_efb(form_id, '#btn_send_efb', body_efb);
+  const sendBtn = efb_find_in_form_efb(form_id, ':is(#btn_send_efb,[data-efb-id="btn_send_efb"])', body_efb);
   if (sendBtn) sendBtn.classList.remove('d-none');
   if (typeof updateStepButtonState_efb === 'function') updateStepButtonState_efb(form_id);
 
-  const prevBtn = efb_find_in_form_efb(form_id, '#prev_efb', body_efb);
+  const prevBtn = efb_find_in_form_efb(form_id, ':is(#prev_efb,[data-efb-id="prev_efb"])', body_efb);
   if (prevBtn) prevBtn.classList.toggle('d-none', targetStep <= 1);
 
   if (Number(valj_efb[0].show_icon) !== 1) {
-    const titleEl = body_efb.querySelector('#title_efb');
-    const descEl = body_efb.querySelector('#desc_efb');
+    const titleEl = body_efb.querySelector(':is(#title_efb,[data-efb-id="title_efb"])');
+    const descEl = body_efb.querySelector(':is(#desc_efb,[data-efb-id="desc_efb"])');
     const stepData = valj_efb.find((x) => String(x.step) === String(targetStep));
     if (stepData && titleEl && descEl) {
       titleEl.className = colorTextChangerEfb(titleEl.className, stepData['label_text_color']);
@@ -4134,7 +4156,7 @@ async function fun_validation_efb_v4(form_id) {
 
 function noti_message_efb_v4(message, alert ,id,form_id=0){
   alert = alert ? `alert-${alert}` : 'alert-info';
-  let d = document.querySelector(`#${id}[data-formid="${form_id}"]`);
+  let d = document.querySelector(`:is(#${id},[data-efb-id="${id}"])[data-formid="${form_id}"]`);
   if(d.querySelector('#noti_content_efb')){
     d.querySelector('#noti_content_efb').remove()
   }
@@ -4237,13 +4259,13 @@ const check_form_payment_filled_efb = (form_id=0) =>{
     const bdy = document.getElementById(`body_efb_${form_id}`);
     if(!bdy) return false;
     if(steps==1){
-      const btn_el =bdy.querySelector('#btn_send_efb');
+      const btn_el =bdy.querySelector(':is(#btn_send_efb,[data-efb-id="btn_send_efb"])');
       btn_navigate_handle_efb(form_id , 'payment' , 'btn_send_efb' , btn_el);
 
     }else{
       bdy.dataset.currentstep = steps;
       current_s_efb = steps;
-      const btn_el =bdy.querySelector('#next_efb');
+      const btn_el =bdy.querySelector(':is(#next_efb,[data-efb-id="next_efb"])');
       btn_navigate_handle_efb(form_id , 'payment' , 'next_efb' , btn_el);
 
     }

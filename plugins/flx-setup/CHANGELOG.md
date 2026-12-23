@@ -14,6 +14,7 @@
 - Geçmiş yapılanı anlatır ("Eklendi", "Değişti").
 - Bir güncelleme (migration) eski sayfaları bölümlere çevirebilir: yalnız ön ayarın yazdığı ve sizin dokunmadığınız sayfalar çevrilir, elle düzenlenmiş ya da sitenin kendi sayfası listede "elle değiştirilmiş" diye durur ve olduğu gibi kalır.
 - Yeni sitede WordPress'in taslak bıraktığı gizlilik sayfası, ön ayarda bu sayfa varsa onun başlığı ve metniyle yayımlanır; geri alınca yine taslak olur.
+- Ortam kütüphanesinde sayfayla aynı adda bir görsel varsa sayfa yine oluşturulur; içerik görselin kaydına yazılmaz.
 - Bir güncellemenin gerek duyduğu eklenti ya da tema eskiyse güncelleme uygulanmaz; hangisini güncelleyeceğiniz yazar.
 - Eski ön ayarlar değişmeden çalışır. Bölümlü sayfalar için Flux Blocks 0.6.0 gerekir.
 

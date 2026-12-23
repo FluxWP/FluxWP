@@ -1,143 +1,45 @@
-/* Application settings / App access on FluxWP tokens. */
-.flxas-app{--flxas-bd:var(--flux-border);--flxas-mut:var(--flux-text-muted);--flxas-ac:var(--flux-primary);--flxas-card:var(--flux-surface);color:var(--flux-text);font-size:14px;line-height:1.5}
-.flxas-app h2{font-size:16px;font-weight:600;margin:22px 0 8px;display:block}
-.flxas-app h3{font-size:14px;font-weight:600;margin:14px 0 4px}
-.flxas-app a{color:var(--flux-primary-text,var(--flxas-ac))}
-.flxas-app a:where(:hover){color:var(--flux-link-hover)}
-.flxas-lead{font-size:14px;color:var(--flxas-mut);max-width:760px;margin:12px 0 16px}
-.flxas-desc{margin:6px 0 0;color:var(--flxas-mut);font-size:13px;max-width:700px}
-.flxas-muted{color:var(--flxas-mut)}
-.flxas-empty{color:var(--flxas-mut);margin:6px 0 14px}
-.flxas-bad{color:var(--flux-danger);font-size:12px}
-.flxas-notice{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;background:var(--flxas-card);border:1px solid var(--flxas-bd);border-left:4px solid var(--flux-success);border-radius:6px;padding:10px 12px;margin:12px 0}
-.flxas-notice.is-error{border-left-color:var(--flux-danger)}
-.flxas-notice.is-warning{border-left-color:var(--flux-warning)}
-.flxas-notice.is-secret{border-left-color:var(--flxas-ac)}
-.flxas-notice textarea{display:block;width:min(560px,100%);margin-top:6px;font-family:var(--flux-font-mono,monospace);font-size:12px}
-.flxas-x{font-size:18px;line-height:1;color:var(--flxas-mut)}
-.flxas-tab{padding:8px 14px;font-size:14px;color:var(--flxas-mut);border:1px solid transparent;border-bottom:0;border-radius:6px 6px 0 0;margin-bottom:-1px}
-.flxas-tab:hover{color:var(--flux-text)}
-.flxas-tab.is-active{color:var(--flux-text);font-weight:600;background:var(--flxas-card);border-color:var(--flxas-bd);box-shadow:inset 0 2px 0 var(--flxas-ac)}
-.flxas-card{background:var(--flxas-card);border:1px solid var(--flxas-bd);border-radius:10px;padding:16px 18px;margin:0 0 16px}
-.flxas-card h2{margin-top:0}
-.flxas-form{display:flex;flex-direction:column;gap:16px}
-.flxas-field{display:grid;grid-template-columns:240px 1fr;gap:12px;align-items:start}
-.flxas-field>label{font-weight:600;padding-top:4px}
-.flxas-field p{margin:0 0 8px}
-.flxas-check{display:flex;gap:8px;align-items:flex-start;margin:0 0 6px}
-.flxas-check input{margin-top:3px}
-.flxas-row{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;margin:0 0 8px}
-.flxas-row label{display:inline-flex;gap:6px;align-items:center}
-/* Classic: field label above its control (old .flxapp-row). */
-.flxas-row:has(>label>select,>label>input:not([type=checkbox])){align-items:flex-end;gap:12px}
-.flxas-row>label:not(:has(input[type=checkbox])){flex-direction:column;align-items:flex-start;gap:4px}
-.flxas-app select,.flxas-app input[type=text],.flxas-app input[type=number],.flxas-app input[type=url],.flxas-app input[type=password],.flxas-app textarea{border:1px solid var(--flxas-bd);border-radius:6px;background:var(--flux-bg);color:var(--flux-text);font:inherit;font-size:14px;max-width:100%}
-.flxas-app select,.flxas-app input[type=text],.flxas-app input[type=number],.flxas-app input[type=url],.flxas-app input[type=password]{height:34px;padding:0 10px}
-.flxas-app textarea{padding:8px 10px}
-.flxas-app input:where(:not([type=checkbox],[type=radio])):focus,.flxas-app select:focus,.flxas-app textarea:focus{outline:1px solid var(--flux-focus);border-color:var(--flux-focus)}
-.flxas-num{width:90px}
-.flxas-wide{width:min(520px,100%)}
-.flxas-select{max-width:220px}
-.flxas-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 8px}
-.flxas-dirty{font-size:13px;color:var(--flxas-mut)}
-.flxas-btn{display:inline-flex;align-items:center;justify-content:center;min-height:32px;padding:0 12px;border:1px solid var(--flxas-bd);border-radius:6px;background:var(--flux-surface2);color:var(--flux-text)!important;font-size:13px;text-decoration:none;white-space:nowrap}
-.flxas-btn{transition:background-color .14s ease,border-color .14s ease,color .14s ease}
-.flxas-btn:hover:not(:disabled){background:var(--flux-hover)}
-.flxas-btn:active:not(:disabled){background:var(--flux-press)}
-.flxas-btn.is-primary:hover:not(:disabled){background:var(--flux-primary-hover);border-color:var(--flux-primary-hover);color:var(--flux-primary-contrast,#fff)!important}
-.flxas-btn.is-primary:active:not(:disabled){background:var(--flux-primary-active);border-color:var(--flux-primary-active)}
-.flxas-btn.is-danger{background:var(--flux-danger-solid);border-color:var(--flux-danger-solid);color:var(--flux-on-danger,#fff)!important;font-weight:600}
-.flxas-btn.is-danger:hover:not(:disabled){background:var(--flux-danger-solid-hover);border-color:var(--flux-danger-solid-hover);color:var(--flux-on-danger,#fff)!important}
-.flxas-btn.is-primary{background:var(--flxas-ac);border-color:var(--flxas-ac);color:var(--flux-primary-contrast,#fff)!important;font-weight:600}
-.flxas-link{background:none;border:0;padding:0;font-size:13px;text-decoration:underline;color:var(--flux-primary-text,var(--flxas-ac))}
-.flxas-link.is-danger{color:var(--flux-danger)}
-.flxas-table-wrap{padding:0;overflow:auto}
-.flxas-table{width:100%;border-collapse:collapse}
-.flxas-table th,.flxas-table td{padding:10px 14px;border-bottom:1px solid var(--flxas-bd);text-align:left;vertical-align:top;font-weight:400}
-.flxas-table thead th{font-weight:600;background:color-mix(in srgb,var(--flux-text) 3%,transparent)}
-.flxas-table tbody tr:last-child td{border-bottom:0}
-.flxas-table code,.flxas-meta code{font-size:12px;background:none;border:0;padding:0;color:var(--flxas-mut);font-family:var(--flux-font-mono,monospace);overflow-wrap:anywhere}
-.flxas-table td strong{font-weight:600}
-.flxas-pf{display:inline-block;font-size:11px;line-height:1.7;padding:0 9px;border-radius:99px;background:var(--flux-surface2);color:var(--flxas-mut)}
-.flxas-pf.is-on{background:color-mix(in srgb,var(--flux-success) 16%,transparent);color:color-mix(in srgb,var(--flux-success) 70%,var(--flux-text))}
-.flxas-meta{margin:0;display:grid;gap:8px}
-.flxas-meta>div{display:grid;grid-template-columns:200px 1fr;gap:12px}
+/* Layout of the Application settings and App access screens; looks come from @fluxwp/ui/reui. */
+.flxas-lead{max-width:80ch;color:var(--flux-text-muted)}
+.flxas-name{display:grid;justify-items:start;gap:3px;min-width:0;overflow-wrap:anywhere}
+.flxas-uris{display:grid;gap:2px;min-width:0;overflow-wrap:anywhere}
+@media (min-width:783px){.flxas-app .flxas-col-end{text-align:end;white-space:nowrap}.flxas-app .flxas-col-main{min-width:15rem}}
+.flxas-meta{display:grid;gap:10px}
+.flxas-meta>div{display:grid;grid-template-columns:minmax(0,1fr);gap:4px 12px}
 .flxas-meta dt{font-weight:600}
-.flxas-meta dd{margin:0}
-.flxas-switch{position:relative;display:inline-block;width:40px;height:22px;cursor:pointer;vertical-align:middle}
-.flxas-switch input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer;appearance:none}
-.flxas-switch span[aria-hidden]{position:absolute;inset:0;border-radius:99px;background:color-mix(in srgb,var(--flux-text) 22%,transparent);transition:background .15s}
-.flxas-switch span[aria-hidden]::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .15s;box-shadow:0 1px 2px rgba(0,0,0,.25)}
-.flxas-switch input:checked+span{background:var(--flxas-ac)}
-.flxas-switch input:checked+span::after{transform:translateX(18px)}
-.flxas-switch input:focus-visible+span{outline:2px solid var(--flux-focus,var(--flxas-ac));outline-offset:2px}
-.flxas-sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(1px,1px,1px,1px);white-space:nowrap}
-.flxas-confirm{margin:0 0 16px}
-.flxas-modal-actions{display:flex;justify-content:flex-end;gap:8px}
+@media (min-width:783px){.flxas-meta>div{grid-template-columns:200px minmax(0,1fr);align-items:baseline}}
+.flxas-store{display:grid;grid-template-columns:minmax(0,32rem) auto;gap:8px 12px;align-items:center}
+.flxas-fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(190px,100%),1fr));gap:14px 16px;align-items:start}
+.flxas-checks,.flxas-screens{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr));gap:6px 16px}
+.flxpp-list>.flxas-brand{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));align-items:start;gap:12px 16px}
+.flxas-brand>.is-wide{grid-column:1/-1}
 /* Appearance */
-.flxas-appearance{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
-.flxas-colors{border-collapse:collapse;margin-top:8px}
-.flxas-colors th{font-weight:500;text-align:left;padding:4px 8px 4px 0;font-size:12px;color:var(--flxas-mut)}
-.flxas-colors td{padding:3px 8px 3px 0;white-space:nowrap}
-.flxas-swatch{display:inline-block;width:18px;height:18px;border-radius:5px;vertical-align:middle;margin-right:4px;border:1px solid rgba(0,0,0,.15)}
-.flxas-app input.flxas-hex{width:84px;font-family:var(--flux-font-mono,monospace);font-size:12px}
-.flxas-tabs{border-collapse:collapse;margin:6px 0 12px}
-.flxas-tabs th{padding:0 8px 0 0;font-weight:500;color:var(--flxas-mut)}
-.flxas-tabs td{padding:3px 8px 3px 0}
-.flxas-tabs input{width:130px}
-.flxas-screens{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:2px 16px}
-.flxas-preview{position:sticky;top:46px;display:flex;flex-wrap:wrap;gap:12px}
-.flxas-preview h2{width:100%;margin:0;font-size:15px}
-.flxas-preview .flxas-desc{width:100%}
-.flxas-phone{width:156px;height:300px;border-radius:22px;border:6px solid #1d2327;background:var(--bg);color:var(--tx);display:flex;flex-direction:column;overflow:hidden;font-size:9px;box-shadow:0 6px 20px rgba(0,0,0,.12)}
+.flxas-appearance{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
+.flxas-colors{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:20px 24px}
+.flxas-colors>div{display:grid;gap:10px;align-content:start}
+.flxas-colors .cn-field{grid-template-columns:7rem minmax(0,1fr);align-items:center}
+.flxas-tabs{display:grid;gap:8px;padding:0;list-style:none}
+.flxas-tabs>li{display:grid;grid-template-columns:1rem minmax(0,1.4fr) repeat(3,minmax(0,1fr));gap:8px;align-items:center;margin:0}
+@media (max-width:782px){.flxas-tabs>li{grid-template-columns:1rem repeat(3,minmax(0,1fr))}.flxas-tabs>li>.flxpp-select{grid-column:2/-1}.flxas-tabs>li>.flxpp-select+*{grid-column-start:2}}
+@media (min-width:1280px){.flxas-appearance{grid-template-columns:minmax(0,1fr) 340px}.flxas-app .cn-card.flxas-preview{position:sticky;top:46px}}
+/* The preview is a drawing of the app in the site's own colours (--p, --bg, --sf, --tx come from the settings). */
+.flxas-devices{--flxas-frame:#1d2327;display:flex;flex-wrap:wrap;gap:12px;font-size:9px;line-height:1.4}
+.flxas-phone{flex:1 1 130px;max-width:160px;height:300px;display:flex;flex-direction:column;overflow:hidden;border:6px solid var(--flxas-frame);border-radius:22px;background:var(--bg);color:var(--tx)}
 .flxas-phone-top{display:flex;align-items:center;gap:6px;padding:14px 10px 8px;font-size:11px}
-.flxas-phone-top img{border-radius:5px}
 .flxas-phone-body{flex:1;padding:0 8px;display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start}
-.flxas-ph-card{width:100%;height:46px;border-radius:10px;background:var(--p);opacity:.92}
-.flxas-ph-card.is-half{width:calc(50% - 3px);height:34px;background:var(--sf);opacity:1;box-shadow:0 1px 2px rgba(0,0,0,.08)}
-.flxas-ph-row{width:100%;height:16px;border-radius:6px;background:var(--sf);box-shadow:0 1px 2px rgba(0,0,0,.06)}
-.flxas-phone-tabs{display:flex;justify-content:space-around;padding:6px 2px 10px;background:var(--sf);border-top:1px solid rgba(127,127,127,.18)}
-.flxas-phone-tabs span{display:flex;flex-direction:column;align-items:center;gap:2px;max-width:30px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:.6}
-.flxas-phone-tabs span.is-on{color:var(--p);opacity:1;font-weight:600}
-.flxas-phone-tabs i{display:block;width:12px;height:12px;border-radius:4px;background:currentColor;opacity:.7}
-.flxas-desk{width:100%;height:210px;border-radius:10px;border:1px solid rgba(127,127,127,.3);display:flex;overflow:hidden;background:var(--bg);color:var(--tx);font-size:9px;box-shadow:0 6px 20px rgba(0,0,0,.1)}
-.flxas-desk-side{width:108px;background:var(--sf);padding:8px;display:flex;flex-direction:column;gap:3px;border-right:1px solid rgba(127,127,127,.18);overflow:hidden}
+.flxas-ph-card{width:100%;height:42px;border-radius:10px;background:var(--p)}
+.flxas-ph-card.is-half{width:calc(50% - 3px);height:34px;background:var(--sf)}
+.flxas-ph-row{width:100%;height:16px;border-radius:6px;background:var(--sf)}
+.flxas-phone-tabs{display:flex;justify-content:space-around;gap:2px;padding:6px 2px 10px;background:var(--sf)}
+.flxas-phone-tabs span{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.flxas-phone-tabs span.is-on{color:var(--p);font-weight:600}
+.flxas-phone-tabs i{width:12px;height:12px;border-radius:4px;background:currentColor}
+.flxas-desk{flex:1 1 100%;height:210px;display:flex;overflow:hidden;border:1px solid var(--flux-border);border-radius:10px;background:var(--bg);color:var(--tx)}
+.flxas-desk-side{flex:none;width:108px;display:flex;flex-direction:column;gap:3px;padding:8px;overflow:hidden;background:var(--sf)}
 .flxas-desk-side>*{flex-shrink:0}
-.flxas-desk-group{display:flex;flex-direction:column;gap:3px}
-.flxas-desk-side strong{font-size:10px;margin-bottom:4px}
-.flxas-desk-side em{font-style:normal;text-transform:uppercase;font-size:8px;opacity:.55;margin-top:4px}
-.flxas-desk-side span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.flxas-desk-group{display:grid;gap:3px}
+.flxas-desk-side strong{margin-bottom:4px;font-size:10px}
+.flxas-desk-side em{margin-top:4px;font-style:normal;font-weight:600}
+.flxas-desk-side span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .flxas-desk-side span.is-pin{color:var(--p);font-weight:600}
-.flxas-desk-main{flex:1;padding:8px;display:flex;flex-direction:column;gap:6px}
-.flxas-desk-top{align-self:flex-end;padding:2px 8px;border-radius:6px;background:var(--sf);font-size:9px;opacity:.8}
-.flxas-desk .flxas-ph-card{height:40px}
-@media (max-width:1100px){.flxas-appearance{grid-template-columns:minmax(0,1fr)}.flxas-preview{position:static}}
-@media (max-width:782px){
-.flxas-field{grid-template-columns:minmax(0,1fr);gap:6px}
-.flxas-field>label{padding-top:0}
-.flxas-meta>div{grid-template-columns:1fr;gap:2px}
-.flxas-table thead{display:none}
-.flxas-table tr{display:block;border-bottom:1px solid var(--flxas-bd);padding:8px 0}
-.flxas-table td{display:flex;gap:10px;justify-content:space-between;border:0;padding:4px 14px}
-.flxas-table td[data-label]::before{content:attr(data-label);font-weight:600;color:var(--flxas-mut);flex:0 0 40%}
-.flxas-colors{display:block;overflow-x:auto}
-.flxas-phone{width:calc(50% - 6px)}
-}
-/* App access, classic layout */
-.flxas-headbtn{margin-top:6px;min-height:32px;background:var(--flux-surface);font-weight:600;border-radius:8px}
-.flxas-card .flxas-row .flxas-btn,.flxas-keyform .flxas-btn{min-height:36px;padding:0 14px;border-radius:8px;font-weight:600}
-.flxas-card.flxas-keyform{align-items:flex-end;max-width:1100px}
-.flxas-keyform label{flex-direction:column;align-items:flex-start;gap:4px}
-.flxas-card{max-width:1100px;box-sizing:border-box}
-.flxas-card.flxas-form{background:transparent;border:0;padding:0;border-radius:0}
-/* App settings, classic spacing (old form-table: 200px label column, roomier rows) */
-.flxas-form{gap:28px}
-@media (min-width:783px){.flxas-field{grid-template-columns:200px minmax(0,1fr)}}
-.flxas-tabs select{max-width:240px}
-.flxas-tabs input{width:110px}
-.flxas-table-wrap{max-width:1100px}
-.flxas-table th,.flxas-table td{padding:7px 10px;vertical-align:middle}
-.flxas-table td code{background:color-mix(in srgb,var(--flux-text) 7%,transparent);padding:2px 6px;border-radius:4px;color:var(--flux-text);font-size:12.5px}
-/* App access inside the profile tab (flx-app 0.11.0). */
-.flxas-bare__sub{margin:0 0 12px}
-.flxas-bare__sub:empty{display:none}
+.flxas-desk-main{flex:1;display:flex;flex-direction:column;gap:6px;padding:8px}
+.flxas-desk-top{align-self:flex-end;padding:2px 8px;border-radius:6px;background:var(--sf)}

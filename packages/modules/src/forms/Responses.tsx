@@ -1,13 +1,15 @@
 // Forms › Responses: every response with filters, bulk read/unread/delete, and one response with its fields,
 // replies and the reply box (close/open the conversation).
-import { Badge, Button, Card, Input, SelectField, SelectOption, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Textarea } from '@fluxwp/ui/reui';
 import { useEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
+import { ArrowLeft, Inbox } from 'lucide-react';
 import type { FlxFormsEntriesQuery } from '@fluxwp/graphql/types';
 import { flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
 import { FlxFormsAdminForms, FlxFormsDashboard, FlxFormsEntries, FlxFormsEntriesDelete, FlxFormsEntriesMark, FlxFormsEntry, FlxFormsEntryReply, FlxFormsFormOptions } from '@fluxwp/graphql/operations';
-import { Check, Loading } from '@fluxwp/ui';
-import { FormsError, FormsDialog, errorText, payloadError, useForms } from './common';
+import { DataTable, ListFilters, Loading, type DataTableColumn } from '@fluxwp/ui';
+import { Button, SelectField, SelectOption, Textarea } from '@fluxwp/ui/reui';
+import { ConfirmDialog, EmptyBox, Note, Section, StatusBadge, useTyped } from '../parts';
+import { FormsError, errorText, payloadError, useForms, useGrowing } from './common';
 
 type Row = FlxFormsEntriesQuery['flxFormsEntries']['nodes'][number];
 
@@ -28,43 +30,33 @@ function EntryList({ form: startForm }: { form: number }) {
   const refreshAll = useRefresh();
   const [form, setForm] = useState(startForm);
   const [status, setStatus] = useState('');
-  const [search, setSearch] = useState('');
-  const [q, setQ] = useState('');
   const [cursor, setCursor] = useState<string | undefined>(undefined);
-  const [rows, setRows] = useState<Row[]>([]);
-  const [picked, setPicked] = useState<Set<number>>(new Set());
+  const [picked, setPicked] = useState<Set<string>>(new Set());
   const [ask, setAsk] = useState(false);
-
-  useEffect(() => setForm(startForm), [startForm]);
-  useEffect(() => {
-    const timer = window.setTimeout(() => setQ(search.trim()), 300);
-    return () => window.clearTimeout(timer);
-  }, [search]);
-  useEffect(() => {
+  // Another filter is another list: it starts at its first page with nothing selected.
+  const first = () => {
     setCursor(undefined);
     setPicked(new Set());
-  }, [q, form, status]);
+  };
+  const [typed, setTyped, search, find] = useTyped('', first);
+
+  useEffect(() => {
+    setForm(startForm);
+    first();
+  }, [startForm]);
 
   const options = useFlxQuery(FlxFormsFormOptions, {});
-  const list = useFlxQuery(FlxFormsEntries, { first: 50, after: cursor, form: form || undefined, status: status || undefined, search: q || undefined });
-  useEffect(() => {
-    const nodes = list.data?.flxFormsEntries.nodes;
-    if (!nodes) return;
-    setRows((prev) => {
-      const next = cursor ? [...prev, ...nodes] : nodes;
-      const seen = new Set<number>();
-      return next.filter((r) => (seen.has(r.databaseId) ? false : (seen.add(r.databaseId), true)));
-    });
-  }, [list.dataUpdatedAt]); // eslint-disable-line react-hooks/exhaustive-deps
+  const list = useFlxQuery(FlxFormsEntries, { first: 50, after: cursor, form: form || undefined, status: status || undefined, search: search || undefined });
+  const page = list.data?.flxFormsEntries;
+  const [rows, setRows] = useGrowing<Row>(page?.nodes, list.dataUpdatedAt, cursor !== undefined);
 
   const mark = useFlxMutation(FlxFormsEntriesMark);
   const del = useFlxMutation(FlxFormsEntriesDelete);
-  const ids = [...picked];
+  const ids = [...picked].map(Number);
   const busy = mark.isPending || del.isPending;
 
   const refresh = () => {
-    setCursor(undefined);
-    setPicked(new Set());
+    first();
     refreshAll();
   };
   const setRead = async (read: boolean) => {
@@ -72,7 +64,7 @@ function EntryList({ form: startForm }: { form: number }) {
       const r = (await mark.mutateAsync({ input: { ids, read } })).flxFormsEntriesMark;
       const err = payloadError(r?.errors);
       if (err) throw new Error(err);
-      setRows((l) => l.map((x) => (picked.has(x.databaseId) ? { ...x, read } : x)));
+      setRows((l) => l.map((x) => (picked.has(String(x.databaseId)) ? { ...x, read } : x)));
       toast(read ? t('Marked as read.') : t('Marked as unread.'));
       refresh();
     } catch (e) {
@@ -84,7 +76,7 @@ function EntryList({ form: startForm }: { form: number }) {
       const r = (await del.mutateAsync({ input: { ids } })).flxFormsEntriesDelete;
       const err = payloadError(r?.errors);
       if (err) throw new Error(err);
-      setRows((l) => l.filter((x) => !picked.has(x.databaseId)));
+      setRows((l) => l.filter((x) => !picked.has(String(x.databaseId))));
       toast(t('{n} responses deleted.', { n: num(r?.deleted ?? ids.length) }));
       setAsk(false);
       refresh();
@@ -93,108 +85,128 @@ function EntryList({ form: startForm }: { form: number }) {
     }
   };
 
-  const all = rows.length > 0 && rows.every((r) => picked.has(r.databaseId));
-  const toggle = (id: number, on: boolean) =>
-    setPicked((s) => {
-      const n = new Set(s);
-      if (on) n.add(id);
-      else n.delete(id);
-      return n;
-    });
-  const total = list.data?.flxFormsEntries.totalCount ?? rows.length;
+  const total = page?.totalCount ?? rows.length;
+  const columns: DataTableColumn<Row>[] = [
+    {
+      id: 'response',
+      label: t('Response'),
+      className: 'flxpt-block',
+      render: (row) => (
+        <span className="flxpt-cell">
+          <span className="flxpt-row">
+            <Button variant="link" size={null} type="button" className="flxpt-link" onClick={() => go('responses', { entry: row.databaseId })}>
+              {row.trackCode || '#' + row.databaseId}
+            </Button>
+            {row.read ? null : <StatusBadge tone="accent">{t('Unread')}</StatusBadge>}
+          </span>
+          <small className="flxfrm-clip">{row.preview}</small>
+        </span>
+      ),
+    },
+    { id: 'form', label: t('Form'), render: (row) => row.formTitle || '#' + row.formId },
+    { id: 'date', label: t('Date'), minPreset: 'simple', className: 'flxpt-nowrap', render: (row) => <span title={row.createdAt.label}>{row.createdAt.relative}</span> },
+  ];
 
   return (
-    <div>
-      <div className="flxfrm-filters">
-        <SelectField aria-label={t('All forms')} value={form} onValueChange={(next) => setForm(Number(next))}>
-          <SelectOption value={0}>{t('All forms')}</SelectOption>
-          {(options.data?.flxFormsFormOptions ?? []).map((f) => (
-            <SelectOption key={f.databaseId} value={f.databaseId}>
-              {f.title}
-            </SelectOption>
-          ))}
-        </SelectField>
-        <SelectField aria-label={t('Status')} value={status} onValueChange={setStatus}>
-          <SelectOption value="">{t('All')}</SelectOption>
-          <SelectOption value="unread">{t('Unread')}</SelectOption>
-          <SelectOption value="read">{t('Read')}</SelectOption>
-        </SelectField>
-        <Input type="search" value={search} placeholder={t('Search track code or text')} aria-label={t('Search track code or text')} onChange={(e) => setSearch(e.target.value)} />
-        <span className="flxfrm-muted">{t('{n} responses', { n: num(total) })}</span>
-      </div>
-      {ids.length ? (
-        <div className="flxfrm-filters is-bulk">
-          <strong>{t('{n} selected', { n: num(ids.length) })}</strong>
-          <Button variant="outline" size="sm" type="button" disabled={busy} onClick={() => void setRead(true)}>
-            {t('Mark as read')}
-          </Button>
-          <Button variant="outline" size="sm" type="button" disabled={busy} onClick={() => void setRead(false)}>
-            {t('Mark as unread')}
-          </Button>
-          <Button variant="outline" size="sm" type="button" className="is-danger-text" disabled={busy} onClick={() => setAsk(true)}>
-            {t('Delete')}
+    <>
+      <DataTable<Row>
+        id="flxfrm-responses"
+        label={t('Responses')}
+        rows={rows}
+        rowId={(row) => String(row.databaseId)}
+        columns={columns}
+        features={['search', 'filters', 'selection', 'resizing', 'reordering']}
+        busy={list.isFetching || busy}
+        searchActive={search !== ''}
+        filtersActive={form !== 0 || status !== ''}
+        selection={{
+          selected: picked,
+          onChange: setPicked,
+          label: (row) => t('Select') + ': ' + (row.trackCode || '#' + row.databaseId),
+          actions: (
+            <div className="flxpt-row flxfrm-bulk">
+              <strong>{t('{n} selected', { n: num(ids.length) })}</strong>
+              <Button variant="outline" size="sm" type="button" disabled={busy} onClick={() => void setRead(true)}>
+                {t('Mark as read')}
+              </Button>
+              <Button variant="outline" size="sm" type="button" disabled={busy} onClick={() => void setRead(false)}>
+                {t('Mark as unread')}
+              </Button>
+              <Button variant="destructive" size="sm" type="button" disabled={busy} onClick={() => setAsk(true)}>
+                {t('Delete')}
+              </Button>
+            </div>
+          ),
+        }}
+        toolbar={(visible) => (
+          <ListFilters
+            id="flxfrm-responses"
+            search={visible.search && { label: t('Search track code or text'), value: typed, onChange: setTyped, onSubmit: () => find(), ...(typed ? { onClear: () => find('') } : {}) }}
+            chips={
+              visible.filters && (
+                <div className="flxfrm-filters">
+                  <SelectField
+                    aria-label={t('All forms')}
+                    value={form}
+                    onValueChange={(next) => {
+                      setForm(Number(next));
+                      first();
+                    }}
+                  >
+                    <SelectOption value={0}>{t('All forms')}</SelectOption>
+                    {(options.data?.flxFormsFormOptions ?? []).map((f) => (
+                      <SelectOption key={f.databaseId} value={f.databaseId}>
+                        {f.title}
+                      </SelectOption>
+                    ))}
+                  </SelectField>
+                  <SelectField
+                    aria-label={t('Status')}
+                    value={status}
+                    onValueChange={(next) => {
+                      setStatus(next);
+                      first();
+                    }}
+                  >
+                    <SelectOption value="">{t('All')}</SelectOption>
+                    <SelectOption value="unread">{t('Unread')}</SelectOption>
+                    <SelectOption value="read">{t('Read')}</SelectOption>
+                  </SelectField>
+                  <span className="flxpt-muted">{t('{n} responses', { n: num(total) })}</span>
+                </div>
+              )
+            }
+          />
+        )}
+        status={
+          list.isLoading && !rows.length ? (
+            <Loading />
+          ) : list.isError && !rows.length ? (
+            <FormsError error={list.error} retry={() => void list.refetch()} />
+          ) : !rows.length && list.isSuccess ? (
+            <EmptyBox icon={Inbox} title={t('No responses yet.')} />
+          ) : undefined
+        }
+      />
+      {page?.pageInfo.hasNextPage ? (
+        <div className="flxpt-row">
+          <Button variant="outline" type="button" disabled={list.isFetching} onClick={() => setCursor(page.pageInfo.endCursor ?? undefined)}>
+            {t('Load more')}
           </Button>
         </div>
       ) : null}
-      {list.isLoading && !rows.length ? <Loading /> : null}
-      {list.isError ? <FormsError>{errorText(list.error, t('Something went wrong.'))}</FormsError> : null}
-      <Card size="sm" className="flxfrm-card is-flush">
-        <Table className="flxfrm-table">
-          <TableHeader>
-            <TableRow>
-              <TableHead className="is-check">
-                <Check aria-label={t('Select all')} checked={all} indeterminate={!all && ids.length > 0} onChange={(on) => setPicked(on ? new Set(rows.map((r) => r.databaseId)) : new Set())} />
-              </TableHead>
-              <TableHead>{t('Response')}</TableHead>
-              <TableHead>{t('Form')}</TableHead>
-              <TableHead>{t('Date')}</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {!rows.length && list.isSuccess ? (
-              <TableRow>
-                <TableCell colSpan={4} className="flxfrm-muted">
-                  {t('No responses yet.')}
-                </TableCell>
-              </TableRow>
-            ) : null}
-            {rows.map((row) => (
-              <TableRow key={row.databaseId} className={row.read ? '' : 'is-unread'}>
-                <TableCell className="is-check">
-                  <Check aria-label={t('Select')} checked={picked.has(row.databaseId)} onChange={(on) => toggle(row.databaseId, on)} />
-                </TableCell>
-                <TableCell data-label={t('Response')}>
-                  <Button variant="link" size="sm" type="button" className="flxfrm-link" onClick={() => go('responses', { entry: row.databaseId })}>
-                    {row.read ? null : <span className="flxfrm-dot" aria-label={t('Unread')} />}
-                    <strong>{row.trackCode || '#' + row.databaseId}</strong>
-                  </Button>
-                  <div className="flxfrm-muted flxfrm-clip">{row.preview}</div>
-                </TableCell>
-                <TableCell data-label={t('Form')}>{row.formTitle || '#' + row.formId}</TableCell>
-                <TableCell data-label={t('Date')}>
-                  <span title={row.createdAt.label}>{row.createdAt.relative}</span>
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </Card>
-      {list.data?.flxFormsEntries.pageInfo.hasNextPage ? (
-        <Button variant="outline" size="sm" type="button" disabled={list.isFetching} onClick={() => setCursor(list.data?.flxFormsEntries.pageInfo.endCursor ?? undefined)}>
-          {t('Load more')}
-        </Button>
-      ) : null}
       {ask ? (
-        <FormsDialog title={t('Delete')} onClose={() => setAsk(false)} description={t('Delete {n} responses? This cannot be undone.', { n: num(ids.length) })}>
-          <Button variant="outline" size="sm" type="button" onClick={() => setAsk(false)}>
-            {t('Cancel')}
-          </Button>
-          <Button variant="destructive" size="sm" type="button" disabled={del.isPending} onClick={() => void remove()}>
-            {t('Delete')}
-          </Button>
-        </FormsDialog>
+        <ConfirmDialog
+          title={t('Delete')}
+          text={t('Delete {n} responses? This cannot be undone.', { n: num(ids.length) })}
+          cancel={t('Cancel')}
+          action={t('Delete')}
+          busy={del.isPending}
+          onConfirm={() => void remove()}
+          onClose={() => setAsk(false)}
+        />
       ) : null}
-    </div>
+    </>
   );
 }
 
@@ -260,33 +272,32 @@ function EntryView({ id }: { id: number }) {
   };
 
   return (
-    <div className="flxfrm-entry">
-      <div className="flxfrm-filters">
+    <>
+      <div className="flxpt-row">
         <Button variant="outline" size="sm" type="button" onClick={() => go('responses', { form: e?.formId })}>
-          ← {t('Responses')}
+          <ArrowLeft aria-hidden="true" className="flxpt-flip" />
+          {t('Responses')}
         </Button>
         {e ? (
           <>
-            <Button variant="outline" size="sm" type="button" className="flxfrm-push" disabled={mark.isPending} onClick={() => void unread()}>
+            <Button variant="outline" size="sm" type="button" className="is-last" disabled={mark.isPending} onClick={() => void unread()}>
               {t('Mark as unread')}
             </Button>
-            <Button variant="outline" size="sm" type="button" className="is-danger-text" onClick={() => setAsk(true)}>
+            <Button variant="destructive" size="sm" type="button" onClick={() => setAsk(true)}>
               {t('Delete')}
             </Button>
           </>
         ) : null}
       </div>
       {q.isLoading ? <Loading /> : null}
-      {q.isError ? <FormsError>{errorText(q.error, t('Something went wrong.'))}</FormsError> : null}
-      {q.data && !e ? <p className="flxfrm-empty">{t('This response was not found.')}</p> : null}
+      {q.isError ? <FormsError error={q.error} retry={() => void q.refetch()} /> : null}
+      {q.data && !e ? <Note kind="warn">{t('This response was not found.')}</Note> : null}
       {e ? (
-        <div className="flxfrm-grid2 is-entry">
-          <Card size="sm" className="flxfrm-card">
-            <h2>{e.formTitle || '#' + e.formId}</h2>
-            <p className="flxfrm-muted">
+        <div className="flxfrm-pair is-entry">
+          <Section title={e.formTitle || '#' + e.formId} actions={e.closed ? <StatusBadge>{t('Closed')}</StatusBadge> : undefined}>
+            <p className="flxpt-muted">
               {t('Track code')}: <strong>{e.trackCode}</strong> · {e.createdAt.label}
               {e.ip ? ' · IP ' + e.ip : ''}
-              {e.closed ? <Badge radius="full" variant="secondary" className="flxfrm-badge">{t('Closed')}</Badge> : null}
             </p>
             <dl className="flxfrm-fields">
               {(e.fields ?? []).map((f, i) => (
@@ -304,17 +315,16 @@ function EntryView({ id }: { id: number }) {
                 </div>
               ))}
             </dl>
-          </Card>
-          <Card size="sm" className="flxfrm-card">
-            <h2>{t('Replies')}</h2>
+          </Section>
+          <Section title={t('Replies')}>
             {e.replies?.length ? (
               <ul className="flxfrm-replies">
                 {e.replies.map((r) => (
                   <li key={r.databaseId} className={r.byStaff ? 'is-staff' : ''}>
-                    <span className="flxfrm-muted">
+                    <small>
                       {r.author || (r.byStaff ? t('Staff') : t('Visitor'))} · <span title={r.createdAt.label}>{r.createdAt.relative}</span>
-                    </span>
-                    {r.state ? <span className="flxfrm-muted">{r.state === 'closed' ? t('Closed the conversation.') : t('Opened the conversation.')}</span> : null}
+                    </small>
+                    {r.state ? <small>{r.state === 'closed' ? t('Closed the conversation.') : t('Opened the conversation.')}</small> : null}
                     {r.body ? <p>{r.body}</p> : null}
                     {r.attachments.map((a) => (
                       <a key={a} href={a} target="_blank" rel="noopener noreferrer" className="flxfrm-clip">
@@ -325,30 +335,31 @@ function EntryView({ id }: { id: number }) {
                 ))}
               </ul>
             ) : (
-              <p className="flxfrm-muted">{t('No replies yet.')}</p>
+              <p className="flxpt-muted">{t('No replies yet.')}</p>
             )}
             <Textarea rows={4} value={text} placeholder={t('Write a reply')} aria-label={t('Write a reply')} onChange={(ev) => setText(ev.target.value)} />
-            <div className="flxfrm-actions">
-              <Button size="sm" type="button" disabled={reply.isPending || !text.trim()} onClick={() => void send()}>
+            <div className="flxpt-row">
+              <Button type="button" disabled={reply.isPending || !text.trim()} onClick={() => void send()}>
                 {t('Send reply')}
               </Button>
-              <Button variant="outline" size="sm" type="button" className="flxfrm-push" disabled={reply.isPending} onClick={() => void send(!e.closed)}>
+              <Button variant="outline" type="button" className="is-last" disabled={reply.isPending} onClick={() => void send(!e.closed)}>
                 {e.closed ? t('Open conversation') : t('Close conversation')}
               </Button>
             </div>
-          </Card>
+          </Section>
         </div>
       ) : null}
       {ask ? (
-        <FormsDialog title={t('Delete')} onClose={() => setAsk(false)} description={t('Delete this response and its replies? This cannot be undone.')}>
-          <Button variant="outline" size="sm" type="button" onClick={() => setAsk(false)}>
-            {t('Cancel')}
-          </Button>
-          <Button variant="destructive" size="sm" type="button" disabled={del.isPending} onClick={() => void remove()}>
-            {t('Delete')}
-          </Button>
-        </FormsDialog>
+        <ConfirmDialog
+          title={t('Delete')}
+          text={t('Delete this response and its replies? This cannot be undone.')}
+          cancel={t('Cancel')}
+          action={t('Delete')}
+          busy={del.isPending}
+          onConfirm={() => void remove()}
+          onClose={() => setAsk(false)}
+        />
       ) : null}
-    </div>
+    </>
   );
 }

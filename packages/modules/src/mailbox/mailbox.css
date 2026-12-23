@@ -6,9 +6,14 @@
 	/* Marks and links: the brand color in the tone that stays readable on the light and the dark surface. */
 	--flxm-mark: var(--flux-primary-text);
 	--flxm-tint: color-mix(in srgb, var(--flxm-mark) 13%, var(--flux-surface));
-	--flxm-ai: color-mix(in srgb, #7c5ce0 72%, var(--flux-text));
-	--flxm-ai-bg: color-mix(in srgb, #7c5ce0 9%, var(--flux-surface));
-	--flxm-ai-line: color-mix(in srgb, #7c5ce0 28%, var(--flux-surface));
+	/* The AI mark keeps its own violet beside the brand color. */
+	--flxm-violet: #7c5ce0;
+	--flxm-ai: color-mix(in srgb, var(--flxm-violet) 72%, var(--flux-text));
+	--flxm-ai-bg: color-mix(in srgb, var(--flxm-violet) 9%, var(--flux-surface));
+	--flxm-ai-line: color-mix(in srgb, var(--flxm-violet) 28%, var(--flux-surface));
+	/* An email and a company logo are drawn on their own paper; the dark preview shows it as a dark mail app does. */
+	--flxm-paper: #fff;
+	--flxm-paper-dark: #1d2329;
 	display: grid;
 	grid-template-columns: 216px minmax(280px, 360px) minmax(0, 1fr);
 	height: calc(100dvh - 190px);
@@ -27,8 +32,8 @@
 .flxm-small { font-size: 12px; margin: 0; }
 .flxm-err { color: var(--flux-danger); }
 .flxm-ai.cn-button { color: var(--flxm-ai); border-color: var(--flxm-ai-line); background: var(--flxm-ai-bg); }
-.flxm .is-star.cn-button { color: #d99a00; }
-.flxm .is-star svg, .flxm svg.is-star { fill: currentColor; color: #d99a00; }
+.flxm .is-star.cn-button { color: var(--flux-warning); }
+.flxm .is-star svg, .flxm svg.is-star { fill: currentColor; color: var(--flux-warning); }
 .flxm-callout { display: flex; gap: 10px; align-items: flex-start; margin: 0; padding: 10px 12px; border: 1px solid var(--flxm-line); border-radius: 10px; background: var(--flxm-soft); font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
 .flxm-callout.is-error { color: var(--flux-danger); border-color: color-mix(in srgb, var(--flux-danger) 35%, var(--flux-surface)); background: color-mix(in srgb, var(--flux-danger) 8%, var(--flux-surface)); }
 .flxm-callout.is-ai { background: var(--flxm-ai-bg); border-color: var(--flxm-ai-line); }
@@ -70,7 +75,7 @@
 .flxm-items__empty { margin: 0; padding: 32px 16px; color: var(--flux-text-muted); text-align: center; }
 .flxm-rows { list-style: none; margin: 0; padding: 0; }
 .flxm-rows > li { display: flex; margin: 0; border-bottom: 1px solid var(--flxm-line); }
-.flxm-check { display: flex; align-items: center; padding-inline-start: 14px; cursor: pointer; }
+.flxm-check { align-self: center; padding-inline-start: 14px; }
 .flxm-item { position: relative; flex: 1; min-width: 0; display: flex; gap: 11px; padding: 12px 14px 12px 16px; color: var(--flux-text); text-decoration: none; }
 .flxm-item:is(:hover, :focus) { color: var(--flux-text); }
 .flxm-item:hover { background: var(--flxm-soft); }
@@ -88,7 +93,7 @@
 .flxm-av { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 50%; font-weight: 700; font-size: 14px; background: color-mix(in srgb, hsl(var(--hue, 150) 55% 50%) 20%, var(--flux-surface)); color: color-mix(in srgb, hsl(var(--hue, 150) 55% 40%) 55%, var(--flux-text)); }
 .flxm-av.is-icon { background: var(--flxm-soft); color: var(--flux-text-muted); border: 1px solid var(--flxm-line); }
 .flxm-av.is-icon.is-ai { background: var(--flxm-ai-bg); color: var(--flxm-ai); border-color: var(--flxm-ai-line); }
-.flxm-av.is-logo { object-fit: contain; background: #fff; border: 1px solid var(--flxm-line); padding: 3px; }
+.flxm-av.is-logo { object-fit: contain; background: var(--flxm-paper); border: 1px solid var(--flxm-line); padding: 3px; }
 .flxm-badges { display: inline-flex; align-items: center; gap: 5px; flex: none; color: var(--flux-text-muted); }
 .flxm-badges svg { width: 13px; height: 13px; }
 .flxm-badge { flex: none; display: inline-flex; align-items: center; height: 18px; padding: 0 7px; border-radius: 99px; background: color-mix(in srgb, var(--flux-text) 9%, var(--flux-surface)); color: var(--flux-text-muted); font-size: 10.5px; font-weight: 700; vertical-align: middle; }
@@ -139,7 +144,7 @@
 .flxm-atts small { color: var(--flux-text-muted); }
 .flxm-imgbar { margin: 12px 0 0; padding: 8px 12px; border: 1px solid color-mix(in srgb, var(--flux-warning) 35%, var(--flux-surface)); border-radius: 9px; background: color-mix(in srgb, var(--flux-warning) 9%, var(--flux-surface)); font-size: 12.5px; }
 /* An email is designed for white paper, in the dark theme too. */
-.flxm-body { display: block; width: 100%; min-height: 160px; margin-top: 14px; border: 0; border-radius: 8px; background: #fff; color-scheme: light; }
+.flxm-body { display: block; width: 100%; min-height: 160px; margin-top: 14px; border: 0; border-radius: 8px; background: var(--flxm-paper); color-scheme: light; }
 
 /* Writing */
 .flxm.is-composing .flxm-pane { padding: 0; }
@@ -172,10 +177,10 @@
 .flxm-pv > .flxm-err { margin: 10px 14px 0; font-size: 12.5px; }
 .flxm-pv__stage { flex: 1; display: flex; justify-content: center; padding: 14px; transition: opacity .2s; }
 .flxm-pv[aria-busy="true"] .flxm-pv__stage { opacity: .55; }
-.flxm-pv__stage iframe { width: 100%; max-width: 680px; min-height: 620px; border: 0; border-radius: 10px; background: #fff; color-scheme: light; }
+.flxm-pv__stage iframe { width: 100%; max-width: 680px; min-height: 620px; border: 0; border-radius: 10px; background: var(--flxm-paper); color-scheme: light; }
 .flxm-pv__stage.is-phone iframe { max-width: 375px; }
-.flxm-pv__stage.is-dark { background: #1d2329; }
-.flxm-pv__stage.is-dark iframe { background: #1d2329; }
+.flxm-pv__stage.is-dark { background: var(--flxm-paper-dark); }
+.flxm-pv__stage.is-dark iframe { background: var(--flxm-paper-dark); }
 @container flxm-pane (min-width: 900px) {
 	.flxm-compose__body { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 	.flxm-compose .flxm-pv { display: flex; border-inline-start: 1px solid var(--flxm-line); }
@@ -194,10 +199,9 @@
 .flxm-lgrid > .flxm-pv { align-self: start; margin-top: 0; }
 .flxm-lfield { display: flex; flex-direction: column; gap: 5px; margin: 0 0 12px; }
 .flxm-lfield > :is(span, label):first-child { font-size: 12.5px; font-weight: 600; color: var(--flux-text-muted); }
-.flux-root .flxm .flxm-lfield input[type="color"] { width: 54px; height: 34px; padding: 2px; border: 1px solid var(--flxm-line); border-radius: 8px; background: var(--flux-surface); }
 .flxm-logo { display: flex; gap: 8px; align-items: center; }
 .flxm-logo > input:not([hidden]) { flex: 1; min-width: 0; }
-.flxm-logo img { height: 34px; width: auto; max-width: 120px; padding: 3px 6px; border: 1px solid var(--flxm-line); border-radius: 8px; background: #fff; object-fit: contain; }
+.flxm-logo img { height: 34px; width: auto; max-width: 120px; padding: 3px 6px; border: 1px solid var(--flxm-line); border-radius: 8px; background: var(--flxm-paper); object-fit: contain; }
 .flxm-lfoot { display: flex; flex-wrap: wrap; gap: 8px; }
 .flxm-del.cn-button { color: var(--flux-danger); }
 @container flxm-pane (min-width: 760px) {
@@ -212,10 +216,6 @@
 .flxm-shortcuts dt { flex: 0 0 64px; margin: 0; }
 .flxm-shortcuts dd { margin: 0; }
 .flxm-shortcuts kbd { padding: 2px 7px; border: 1px solid var(--flxm-line); border-radius: 6px; background: var(--flxm-soft); font-size: 12px; }
-
-.flxm-toasts { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 100000; display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: none; }
-.flxm-toasts > div { max-width: min(420px, 90vw); padding: 10px 16px; border-radius: 11px; background: var(--flux-text); color: var(--flux-surface); font-size: 13px; box-shadow: 0 8px 28px rgb(0 0 0 / .2); overflow-wrap: anywhere; }
-.flxm-toasts > .is-error { background: var(--flux-danger); color: #fff; }
 
 /* Little room, or writing: the folders are icons; while writing the list gives its place to the email. */
 @container flxm (max-width: 1080px) {

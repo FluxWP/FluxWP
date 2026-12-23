@@ -4,8 +4,10 @@ import { useQueryClient } from '@tanstack/react-query';
 import { flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
 import { FlxAppAdminMobile, FlxAppAdminMobileSave, FlxAppAdminPushTest } from '@fluxwp/graphql/operations';
 import type { FlxAppAdminMobileQuery } from '@fluxwp/graphql/types';
-import { Loading } from '@fluxwp/ui';
-import { Check, Field, payloadError, SaveBar, useScreen } from './common';
+import { Check, Loading } from '@fluxwp/ui';
+import { Button, Field, Input, SelectField, SelectOption, Textarea } from '@fluxwp/ui/reui';
+import { Callout, Section } from '../panelParts';
+import { FormSave, Lead, LoadError, Meta, payloadError, useScreen } from './common';
 
 type Mobile = FlxAppAdminMobileQuery['flxAppAdminMobile'];
 interface AppRow {
@@ -75,7 +77,7 @@ export function MobileTab() {
   });
 
   if (q.isLoading || (!draft && !q.isError)) return <Loading />;
-  if (q.isError || !q.data || !draft) return <div className="flxas-notice is-error">{q.error?.message || t('The action could not be completed.')}</div>;
+  if (q.isError || !q.data || !draft) return <LoadError error={q.error} />;
   const m = q.data.flxAppAdminMobile;
   const set = <K extends keyof Draft>(k: K, v: Draft[K]) => {
     setDraft((d) => d && { ...d, [k]: v });
@@ -104,135 +106,101 @@ export function MobileTab() {
   };
 
   return (
-    <form onSubmit={submit}>
-      <p className="flxas-lead">{t('Which apps may connect to this site, store links and notifications.')}</p>
-      <div className="flxas-card flxas-form">
-        <Field label={t('Main FluxWP app')} desc={t('When off, only the branded apps below can connect; open sessions of the main app end at their next refresh.')}>
+    <form className="flxpp-stack" onSubmit={submit}>
+      <Section title={t('Applications')}>
+        <Lead>{t('Which apps may connect to this site, store links and notifications.')}</Lead>
+        <Field layout="row" label={t('Main FluxWP app')} group help={t('When off, only the branded apps below can connect; open sessions of the main app end at their next refresh.')}>
           <Check checked={draft.genericApp} onChange={(v) => set('genericApp', v)}>
             {t('Allow the FluxWP desktop and mobile app (flx-masaustu, flx-mobil)')}
           </Check>
         </Field>
-        <Field label={t('Store links')}>
-          <p>
-            <input type="url" className="flxas-wide" placeholder="https://apps.apple.com/…" aria-label="App Store" value={draft.storeIos} onChange={(e) => set('storeIos', e.currentTarget.value)} /> App Store
-          </p>
-          <p>
-            <input type="url" className="flxas-wide" placeholder="https://play.google.com/…" aria-label="Google Play" value={draft.storeAndroid} onChange={(e) => set('storeAndroid', e.currentTarget.value)} /> Google Play
-          </p>
+        <Field layout="row" label={t('Store links')} group>
+          <span className="flxas-store">
+            <Input type="url" placeholder="https://apps.apple.com/…" aria-label="App Store" value={draft.storeIos} onChange={(e) => set('storeIos', e.currentTarget.value)} />
+            <span className="flxpp-note">App Store</span>
+            <Input type="url" placeholder="https://play.google.com/…" aria-label="Google Play" value={draft.storeAndroid} onChange={(e) => set('storeAndroid', e.currentTarget.value)} />
+            <span className="flxpp-note">Google Play</span>
+          </span>
         </Field>
-        <Field label={t('Notifications')} desc={t('Only needed when enhanced push security is on in the Expo account. The desktop app does not receive push; it shows notifications through sync while open.')}>
+        <Field layout="row" label={t('Notifications')} group help={t('Only needed when enhanced push security is on in the Expo account. The desktop app does not receive push; it shows notifications through sync while open.')}>
           <Check checked={draft.pushEnabled} onChange={(v) => set('pushEnabled', v)}>
             {t('Send push notifications to mobile devices (Expo)')}
           </Check>
           <Check checked={draft.pushHide} onChange={(v) => set('pushHide', v)}>
             {t('Hide content on the lock screen (only the notification type shows)')}
           </Check>
-          <p>
-            <input
+          <p className="flxpp-note">
+            {t('Devices: %1$d · notifications on: %2$d', m.deviceCount, m.pushCount)}
+            {m.lastPush && ' · ' + t('Last send %1$s: %2$d sent, %3$d failed', m.lastPush.ago, m.lastPush.sent, m.lastPush.failed)}
+          </p>
+          {m.lastPush?.error && <Callout kind="error">{m.lastPush.error}</Callout>}
+          <span className="flxpp-row">
+            <Input
               type="password"
-              className="flxas-wide"
+              className="flxpp-medium"
               autoComplete="new-password"
               aria-label={t('Expo access token (optional)')}
               placeholder={m.hasExpoToken ? t('Saved (type to replace)') : t('Expo access token (optional)')}
               value={draft.expoToken}
               onChange={(e) => set('expoToken', e.currentTarget.value)}
-            />{' '}
+            />
             <Check checked={draft.clearExpoToken} onChange={(v) => set('clearExpoToken', v)}>
               {t('Delete')}
             </Check>
-          </p>
-          <p>
-            {t('Devices: %1$d · notifications on: %2$d', m.deviceCount, m.pushCount)}
-            {m.lastPush && (
-              <>
-                {' · ' + t('Last send %1$s: %2$d sent, %3$d failed', m.lastPush.ago, m.lastPush.sent, m.lastPush.failed)}
-                {m.lastPush.error && <span className="flxas-bad"> {m.lastPush.error}</span>}
-              </>
-            )}
-          </p>
+          </span>
         </Field>
-        <Field label={t('Web view')}>
+        <Field layout="row" label={t('Web view')} group>
           <Check checked={draft.embedFront} onChange={(v) => set('embedFront', v)}>
             {t('Hide the admin bar on site pages opened in the app')}
           </Check>
         </Field>
-        <Field label={t('Developer mode')} desc={t('Turn on only on test sites.')}>
+        <Field layout="row" label={t('Developer mode')} group help={t('Turn on only on test sites.')}>
           <Check checked={draft.devRedirects} onChange={(v) => set('devRedirects', v)}>
             {t('Allow Expo development redirects (exp://…/--/oauth/callback)')}
           </Check>
         </Field>
-      </div>
+      </Section>
 
-      <h2>{t('Branded apps')}</h2>
-      <p className="flxas-desc">{t("An app published under the organisation's own name connects to this site only if it is listed here. Usually filled in by the preset.")}</p>
-      <div className="flxas-card flxas-table-wrap">
-        <table className="flxas-table">
-          <thead>
-            <tr>
-              <th>client_id</th>
-              <th>{t('Name')}</th>
-              <th>{t('Platform')}</th>
-              <th>{t('Redirect URIs (one per line)')}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {draft.apps.map((a, i) => (
-              <tr key={i}>
-                <td data-label="client_id">
-                  <input type="text" placeholder="flx-mobil-marka" aria-label="client_id" value={a.id} onChange={(e) => setApp(i, { id: e.currentTarget.value })} />
-                </td>
-                <td data-label={t('Name')}>
-                  <input type="text" aria-label={t('Name')} value={a.name} onChange={(e) => setApp(i, { name: e.currentTarget.value })} />
-                </td>
-                <td data-label={t('Platform')}>
-                  <select aria-label={t('Platform')} value={a.platform} onChange={(e) => setApp(i, { platform: e.currentTarget.value })}>
-                    <option value="mobile">{t('Mobile')}</option>
-                    <option value="desktop">{t('Desktop')}</option>
-                  </select>
-                </td>
-                <td data-label={t('Redirect URIs')}>
-                  <textarea rows={2} className="flxas-wide" placeholder="marka://oauth/callback" aria-label={t('Redirect URIs')} value={a.uris} onChange={(e) => setApp(i, { uris: e.currentTarget.value })} />
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <SaveBar busy={save.isPending} dirty={dirty}>
-        <button type="button" className="flxas-btn" disabled={test.isPending} onClick={() => test.mutate({})}>
+      <Section title={t('Branded apps')}>
+        <p className="flxpp-note">{t("An app published under the organisation's own name connects to this site only if it is listed here. Usually filled in by the preset.")}</p>
+        <ul className="flxpp-list">
+          {draft.apps.map((a, i) => (
+            <li key={i} className="flxas-brand">
+              <Field label="client_id">
+                <Input className="flxpp-mono" placeholder="flx-mobil-marka" value={a.id} onChange={(e) => setApp(i, { id: e.currentTarget.value })} />
+              </Field>
+              <Field label={t('Name')}>
+                <Input value={a.name} onChange={(e) => setApp(i, { name: e.currentTarget.value })} />
+              </Field>
+              <Field label={t('Platform')}>
+                <SelectField value={a.platform} onValueChange={(v) => setApp(i, { platform: v })}>
+                  <SelectOption value="mobile">{t('Mobile')}</SelectOption>
+                  <SelectOption value="desktop">{t('Desktop')}</SelectOption>
+                </SelectField>
+              </Field>
+              <Field label={t('Redirect URIs (one per line)')} className="is-wide">
+                <Textarea rows={2} className="flxpp-mono" placeholder="marka://oauth/callback" value={a.uris} onChange={(e) => setApp(i, { uris: e.currentTarget.value })} />
+              </Field>
+            </li>
+          ))}
+        </ul>
+      </Section>
+      <FormSave busy={save.isPending} dirty={dirty}>
+        <Button type="button" variant="outline" disabled={test.isPending} onClick={() => test.mutate({})}>
           {t('Send me a test notification')}
-        </button>
-      </SaveBar>
+        </Button>
+      </FormSave>
 
-      <h2>{t('Connection details')}</h2>
-      <div className="flxas-card">
-        <dl className="flxas-meta">
-          <div>
-            <dt>bootstrap</dt>
-            <dd>
-              <code>{m.bootstrapUrl}</code>
-            </dd>
-          </div>
-          <div>
-            <dt>flx-mobil</dt>
-            <dd>
-              <code>fluxwp://oauth/callback</code>
-            </dd>
-          </div>
-          <div>
-            <dt>flx-masaustu</dt>
-            <dd>
-              <code>http://127.0.0.1:&lt;port&gt;/callback</code> · <code>fluxapp://oauth/callback</code>
-            </dd>
-          </div>
-          <div>
-            <dt>{t('Active preset')}</dt>
-            <dd>
-              <code>{m.preset || '—'}</code>
-            </dd>
-          </div>
-        </dl>
-      </div>
+      <Section title={t('Connection details')}>
+        <Meta
+          rows={[
+            ['bootstrap', [m.bootstrapUrl]],
+            ['flx-mobil', ['fluxwp://oauth/callback']],
+            ['flx-masaustu', ['http://127.0.0.1:<port>/callback', 'fluxapp://oauth/callback']],
+            [t('Active preset'), [m.preset || '—']],
+          ]}
+        />
+      </Section>
     </form>
   );
 }

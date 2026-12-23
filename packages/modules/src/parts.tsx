@@ -1,6 +1,6 @@
 // ReUI building blocks shared by the screens: notices, titled cards, dialogs and side panels.
 // Texts come in as props; the CSS (parts.css) is layout only. Controls themselves are used from @fluxwp/ui/reui.
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode, type RefObject } from 'react';
 import { ChevronLeft, ChevronRight, CircleAlert, CircleCheck, Ellipsis, FileSpreadsheet, Info, TriangleAlert, X, type LucideIcon } from 'lucide-react';
 import { Avatar, Empty, useOverlay } from '@fluxwp/ui';
 import {
@@ -126,9 +126,9 @@ export function EmptyBox({ icon: Icon, title, body }: { icon?: LucideIcon; title
   );
 }
 
-/** Asks before the page is left while something typed is not saved yet. */
-export function useLeaveGuard(dirty: boolean) {
-  useEffect(() => (dirty ? guardNavigation() : undefined), [dirty]);
+/** Asks before the page is left while something typed is not saved yet. `leaving`: the screen itself reloads the page. */
+export function useLeaveGuard(dirty: boolean, leaving?: RefObject<boolean>) {
+  useEffect(() => (dirty ? guardNavigation(() => !leaving?.current) : undefined), [dirty, leaving]);
 }
 
 /** A search box that asks the server once the typing stops: [typed, setTyped, search, now]. */

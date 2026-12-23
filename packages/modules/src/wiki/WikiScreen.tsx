@@ -3,9 +3,10 @@
 // General / Appearance / AI
 // settings, addresses, bundled guides import, page list with filters, sections and the Markdown editor
 // (write / preview / side by side, toolbar, parent, section, status, summary, order).
-import { createContext, useContext, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
+import { Bold, Bot, Brackets, Code, FileText, Heading2, Heading3, Italic, Link, Link2, List, MessageSquareWarning, Palette, Settings2, SquareCode, Table, Trash2 } from 'lucide-react';
 import { createGraphQLClient } from '@fluxwp/graphql';
 import { FlxGraphQLProvider, flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
 import {
@@ -22,22 +23,23 @@ import {
   FlxWikiTree,
 } from '@fluxwp/graphql/operations';
 import type { FlxSettingsWikiInput, FlxWikiPageStatus, FlxWikiPagesQuery, FlxWikiScreenQuery } from '@fluxwp/graphql/types';
-import { Loading, Modal, sanitizeHtml, Screen } from '@fluxwp/ui';
+import { Check, DataTable, Empty, ListFilters, listPerPage, Loading, sanitizeHtml, Screen, type DataTableColumn } from '@fluxwp/ui';
+import { Badge, Button, ColorField, Field, Input, Label, SaveBar, Segmented, SelectField, SelectOption, Textarea } from '@fluxwp/ui/reui';
 import { useHost } from '../host';
+import { Callout, ConfirmDialog, NoticeBar, SearchSelect, Section, useLeaveGuard, type PanelConfirm, type PanelNotice } from '../panelParts';
 import { translator, type Translate } from './i18n';
 import './wiki.css';
 
 type Screen = FlxWikiScreenQuery;
 type Settings = NonNullable<Screen['flxSettings']['wiki']>;
 type Row = FlxWikiPagesQuery['flxWikiPages']['nodes'][number];
-type Notice = { kind: 'success' | 'error'; text: string };
-type Confirm = { text: string; action: string; run: () => void };
-type Tab = 'pages' | 'general' | 'look' | 'ai' | 'tools';
-
-/** wp-admin settings page: the classic WordPress layout (form-table, nav tabs, side panels); the app keeps cards. */
-const Classic = createContext(false);
+type Notice = PanelNotice;
+type Confirm = PanelConfirm;
+type SettingsTab = 'general' | 'look' | 'ai';
+type Tab = 'pages' | SettingsTab | 'tools';
 
 const STATUSES: FlxWikiPageStatus[] = ['PUBLISH', 'DRAFT', 'PENDING', 'PRIVATE'];
+const isSettings = (tab: Tab): tab is SettingsTab => tab === 'general' || tab === 'look' || tab === 'ai';
 
 export function WikiScreen() {
   const host = useHost();
@@ -76,204 +78,131 @@ function Wiki() {
   if (q.isLoading) return <Loading />;
   if (q.isError || !q.data)
     return (
-      <div className="flxw-app">
-        <div className="flxw-notice is-error">{q.error?.message || t('The action could not be completed.')}</div>
+      <div className="flxw-app flxpp-app flx-reui">
+        <Callout kind="error">{q.error?.message || t('The action could not be completed.')}</Callout>
       </div>
     );
 
   const d = q.data;
   const o = d.flxWikiOverview;
   const s = d.flxSettings.wiki;
-  const tabs: [Tab, string][] = [
-    ['pages', t('Pages')],
-    ['general', t('General')],
-    ['look', t('Appearance')],
-    ['ai', t('AI')],
-    ['tools', t('Addresses and guides')],
+  const changed = () => {
+    void refreshPages();
+    void refreshScreen();
+  };
+  const settingsTabs: { id: Tab; label: string; icon: ReactNode }[] = [
+    { id: 'general', label: t('General'), icon: <Settings2 aria-hidden="true" /> },
+    { id: 'look', label: t('Appearance'), icon: <Palette aria-hidden="true" /> },
+    { id: 'ai', label: t('AI'), icon: <Bot aria-hidden="true" /> },
   ];
-
-  if (wp) {
-    const st = tab === 'look' || tab === 'ai' ? tab : 'general';
-    return (
-      <Classic.Provider value={true}>
-        <Screen
-          className="flxw-app"
-          icon={host.appIcon}
-          title={t('Wiki settings')}
-          subtitle={t('Developer wiki: Markdown pages, search, LLM and MCP support')}
-          actions={
-            <>
-              <a className="flxw-btn" href={(host.adminUrl ?? '/wp-admin/') + 'post-new.php?post_type=flx_wiki'}>
-                {t('Add page')}
-              </a>
-              <a className="flxw-btn" href={o.homeUrl} target="_blank" rel="noopener noreferrer">
-                {t('Open wiki')}
-              </a>
-            </>
-          }
-        >
-          <div className="flx-raw">
-            {s && s.enabled === false && (
-              <div className="notice notice-warning">
-                <p>{t('The wiki is closed to visitors; only people who can write pages see it.')}</p>
-              </div>
-            )}
-            {notice && (
-              <div className={'notice is-dismissible notice-' + notice.kind}>
-                <p>{notice.text}</p>
-                <button type="button" className="notice-dismiss" onClick={() => setNotice(null)}>
-                  <span className="screen-reader-text">{t('Close')}</span>
-                </button>
-              </div>
-            )}
-            <div className="flxwk-admin__grid">
-              {s && (
-                <SettingsForm
-                  key={st}
-                  t={t}
-                  tab={st}
-                  onTab={setTab}
-                  s={s}
-                  defaultTitle={o.defaultTitle}
-                  defaultIntro={o.defaultIntro}
-                  siteUrl={o.siteUrl}
-                  aiInstalled={o.aiInstalled}
-                  aiReady={o.aiReady}
-                  onSaved={() => {
-                    told(t('Settings saved.'));
-                    void refreshScreen();
-                  }}
-                  onFail={fail}
-                />
-              )}
-              <Tools t={t} o={o} onNotice={setNotice} onChanged={() => void refreshScreen()} />
-            </div>
-          </div>
-        </Screen>
-      </Classic.Provider>
-    );
-  }
+  // Stays mounted while another section is open: what is typed is kept until it is saved.
+  const settings = s && (
+    <SettingsForm
+      t={t}
+      tab={isSettings(tab) ? tab : null}
+      s={s}
+      o={o}
+      onSaved={() => {
+        told(t('Settings saved.'));
+        void refreshScreen();
+      }}
+      onFail={fail}
+    />
+  );
+  const tools = <Tools t={t} o={o} onNotice={setNotice} onChanged={changed} />;
 
   return (
-    <Screen
-      className="flxw-app"
+    <Screen<Tab>
+      className="flxw-app flxpp-app flx-reui"
       icon={host.appIcon}
-      title={t('Wiki')}
+      title={wp ? t('Wiki settings') : t('Wiki')}
+      {...(wp ? { subtitle: t('Developer wiki: Markdown pages, search, LLM and MCP support') } : {})}
       actions={
         <>
-          <button
-            type="button"
-            className="flxw-btn"
-            onClick={() => {
-              setTab('pages');
-              setEditing('new');
-            }}
-          >
-            {t('Add page')}
-          </button>
-          <a className="flxw-btn" href={o.homeUrl} target="_blank" rel="noopener noreferrer">
-            {t('Open wiki')}
-          </a>
+          {wp ? (
+            <Button asChild variant="outline">
+              <a href={(host.adminUrl ?? '/wp-admin/') + 'post-new.php?post_type=flx_wiki'}>{t('Add page')}</a>
+            </Button>
+          ) : (
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => {
+                setTab('pages');
+                setEditing('new');
+              }}
+            >
+              {t('Add page')}
+            </Button>
+          )}
+          <Button asChild variant="outline">
+            <a href={o.homeUrl} target="_blank" rel="noopener noreferrer">
+              {t('Open wiki')}
+            </a>
+          </Button>
         </>
       }
+      sections={{
+        label: wp ? t('Wiki settings') : t('Wiki'),
+        items: wp
+          ? settingsTabs
+          : [
+              { id: 'pages', label: t('Pages'), icon: <FileText aria-hidden="true" /> },
+              ...settingsTabs,
+              { id: 'tools', label: t('Addresses and guides'), icon: <Link2 aria-hidden="true" /> },
+            ],
+        current: tab,
+        onChange: (k) => {
+          setTab(k);
+          setEditing(null);
+        },
+        onReselect: () => setEditing(null),
+      }}
       notice={
         <>
-          {s && s.enabled === false && <div className="flxw-notice is-warn">{t('The wiki is closed to visitors; only people who can write pages see it.')}</div>}
-          {notice && (
-            <div className={'flxw-notice is-' + notice.kind} role={notice.kind === 'error' ? 'alert' : 'status'}>
-              <span>{notice.text}</span>
-              <button type="button" className="flxw-x" aria-label={t('Close')} onClick={() => setNotice(null)}>
-                ×
-              </button>
-            </div>
-          )}
+          {s && s.enabled === false && <Callout>{t('The wiki is closed to visitors; only people who can write pages see it.')}</Callout>}
+          <NoticeBar notice={notice} onClose={() => setNotice(null)} closeLabel={t('Close')} />
         </>
       }
-      tabs={tabs.map(([id, label]) => ({ id, label }))}
-      tab={tab}
-      onTab={(k) => {
-        setTab(k);
-        setEditing(null);
-      }}
     >
-      {tab === 'pages' && editing === null && (
-        <PageList
-          t={t}
-          tn={tn}
-          sections={d.flxWikiSections}
-          onEdit={setEditing}
-          onNotice={setNotice}
-          onConfirm={setConfirm}
-          onChanged={() => {
-            void refreshPages();
-            void refreshScreen();
-          }}
-        />
+      {wp ? (
+        <div className="flxw-side">
+          <div>{settings}</div>
+          {tools}
+        </div>
+      ) : (
+        settings
       )}
+      {tab === 'pages' && editing === null && <PageList t={t} tn={tn} lang={i18n.language} sections={d.flxWikiSections} onEdit={setEditing} onNotice={setNotice} onConfirm={setConfirm} onChanged={changed} />}
       {tab === 'pages' && editing !== null && (
         <Editor
+          key={editing}
           t={t}
           id={editing}
           sections={d.flxWikiSections}
           onClose={() => setEditing(null)}
           onSaved={(text) => {
             told(text);
-            void refreshPages();
-            void refreshScreen();
+            changed();
           }}
           onNotice={setNotice}
           onConfirm={setConfirm}
         />
       )}
-      {tab !== 'pages' && tab !== 'tools' && s && (
-        <SettingsForm
-          key={tab}
-          t={t}
-          tab={tab}
-          s={s}
-          defaultTitle={o.defaultTitle}
-          defaultIntro={o.defaultIntro}
-          siteUrl={o.siteUrl}
-          aiInstalled={o.aiInstalled}
-          aiReady={o.aiReady}
-          onSaved={() => {
-            told(t('Settings saved.'));
-            void refreshScreen();
-          }}
-          onFail={fail}
-        />
-      )}
-      {tab === 'tools' && (
-        <Tools
-          t={t}
-          o={o}
-          onNotice={setNotice}
-          onChanged={() => {
-            void refreshScreen();
-            void refreshPages();
-          }}
-        />
-      )}
+      {tab === 'tools' && tools}
 
       {confirm && (
-        <Modal title={confirm.action} onClose={() => setConfirm(null)}>
-          <p className="flxw-confirm">{confirm.text}</p>
-          <div className="flxw-modal-actions">
-            <button type="button" className="flxw-btn" onClick={() => setConfirm(null)}>
-              {t('Cancel')}
-            </button>
-            <button
-              type="button"
-              className="flxw-btn is-danger"
-              onClick={() => {
-                confirm.run();
-                setConfirm(null);
-              }}
-            >
-              {confirm.action}
-            </button>
-          </div>
-        </Modal>
+        <ConfirmDialog
+          confirm={{
+            ...confirm,
+            run: () => {
+              confirm.run();
+              setConfirm(null);
+            },
+          }}
+          onClose={() => setConfirm(null)}
+          cancelLabel={t('Cancel')}
+        />
       )}
     </Screen>
   );
@@ -283,94 +212,48 @@ interface Common {
   t: Translate;
 }
 
-function Field({ id, label, children, hint }: { id: string; label: string; children: ReactNode; hint?: string }) {
-  if (useContext(Classic)) {
-    return (
-      <tr>
-        <th scope="row">
-          <label htmlFor={id}>{label}</label>
-        </th>
-        <td>
-          {children}
-          {hint && <p className="description">{hint}</p>}
-        </td>
-      </tr>
-    );
-  }
-  return (
-    <div className="flxw-field">
-      <label htmlFor={id}>{label}</label>
-      <div>
-        {children}
-        {hint && <p className="flxw-desc">{hint}</p>}
-      </div>
-    </div>
-  );
-}
-
-/** Classic page: the fields sit in a form-table; the app: plain field rows. */
-function Rows({ children }: { children: ReactNode }) {
-  return useContext(Classic) ? (
-    <table className="form-table" role="presentation">
-      <tbody>{children}</tbody>
-    </table>
-  ) : (
-    <>{children}</>
-  );
-}
-
 /* ------------------------------ settings ------------------------------ */
 
-function SettingsForm({
-  t,
-  tab,
-  onTab,
-  s,
-  defaultTitle,
-  defaultIntro,
-  siteUrl,
-  aiInstalled,
-  aiReady,
-  onSaved,
-  onFail,
-}: Common & {
-  tab: 'general' | 'look' | 'ai';
-  /** Classic page only: the nav tabs sit inside the form. */
-  onTab?: (tab: Tab) => void;
-  s: Settings;
-  defaultTitle: string;
-  defaultIntro: string;
-  siteUrl: string;
-  aiInstalled: boolean;
-  aiReady: boolean;
-  onSaved: () => void;
-  onFail: (e: unknown) => void;
-}) {
-  const [v, setV] = useState({
-    enabled: s.enabled ?? true,
-    title: s.title ?? '',
-    intro: s.intro ?? '',
-    base: s.base ?? 'wiki',
-    aiLinks: s.aiLinks ?? true,
-    editLink: s.editLink ?? true,
-    accent: s.accent ?? '',
-    width: s.width ?? 'NORMAL',
-    nav: s.nav ?? true,
-    toc: s.toc ?? true,
-    ask: s.ask ?? 'USERS',
-    askLimit: String(s.askLimit ?? 20),
-  });
+const valuesOf = (s: Settings) => ({
+  enabled: s.enabled ?? true,
+  title: s.title ?? '',
+  intro: s.intro ?? '',
+  base: s.base ?? 'wiki',
+  aiLinks: s.aiLinks ?? true,
+  editLink: s.editLink ?? true,
+  accent: s.accent ?? '',
+  width: s.width ?? 'NORMAL',
+  nav: s.nav ?? true,
+  toc: s.toc ?? true,
+  ask: s.ask ?? 'USERS',
+  askLimit: String(s.askLimit ?? 20),
+});
+type Values = ReturnType<typeof valuesOf>;
+/** What each section saves. */
+const FIELDS: Record<SettingsTab, (keyof Values)[]> = {
+  general: ['enabled', 'title', 'intro', 'base', 'aiLinks', 'editLink'],
+  look: ['accent', 'width', 'nav', 'toc'],
+  ai: ['ask', 'askLimit'],
+};
+const pick = (from: Values, keys: (keyof Values)[]): Partial<Values> => Object.fromEntries(keys.map((k) => [k, from[k]]));
+
+function SettingsForm({ t, tab, s, o, onSaved, onFail }: Common & { /** null: another section is open. */ tab: SettingsTab | null; s: Settings; o: Screen['flxWikiOverview']; onSaved: () => void; onFail: (e: unknown) => void }) {
+  const saved = useMemo(() => valuesOf(s), [s]);
+  const [v, setV] = useState(saved);
   const [err, setErr] = useState('');
-  const set = <K extends keyof typeof v>(k: K, val: (typeof v)[K]) => setV((o) => ({ ...o, [k]: val }));
-  const save = useFlxMutation(FlxWikiSettingsSave, {
-    onSuccess: (r) => {
-      const p = r.flxSettingsUpdate;
-      if (p?.errors.length) return setErr(p.errors.map((e) => e.message).join(' '));
-      setErr('');
-      onSaved();
-    },
-    onError: onFail,
-  });
+  const dirtyIn = (keys: (keyof Values)[]) => keys.some((k) => v[k] !== saved[k]);
+  useLeaveGuard(dirtyIn(Object.values(FIELDS).flat()));
+  // Fresh values from the server replace everything that is not being edited.
+  const from = useRef(saved);
+  useEffect(() => {
+    const before = from.current;
+    if (before === saved) return;
+    from.current = saved;
+    setV((now) => ({ ...now, ...pick(saved, (Object.keys(saved) as (keyof Values)[]).filter((k) => now[k] === before[k])) }));
+  }, [saved]);
+  const set = <K extends keyof Values>(k: K, val: Values[K]) => setV((old) => ({ ...old, [k]: val }));
+  const save = useFlxMutation(FlxWikiSettingsSave, { onError: onFail });
+  if (!tab) return null;
   const submit = (e: FormEvent) => {
     e.preventDefault();
     let wiki: FlxSettingsWikiInput;
@@ -382,102 +265,88 @@ function SettingsForm({
       const n = Number.parseInt(v.askLimit, 10);
       wiki = { ask: v.ask, askLimit: Number.isFinite(n) ? Math.max(1, Math.min(500, n)) : 20 };
     }
-    save.mutate({ input: { wiki } });
+    save.mutate(
+      { input: { wiki } },
+      {
+        onSuccess: (r) => {
+          const p = r.flxSettingsUpdate;
+          if (p?.errors.length) return setErr(p.errors.map((x) => x.message).join(' '));
+          setErr('');
+          // As the server stored them (trimmed, clamped).
+          const now = p?.settings?.wiki;
+          if (now) setV((old) => ({ ...old, ...pick(valuesOf(now), FIELDS[tab]) }));
+          onSaved();
+        },
+      },
+    );
   };
-  const themeColour = v.accent === '';
-  const classic = useContext(Classic);
-  const c = (a: string, b: string) => (classic ? a : b);
+  const title = { general: t('General'), look: t('Appearance'), ai: t('AI') }[tab];
 
   return (
-    <form className={c('flxwk-panel', 'flxw-card')} onSubmit={submit}>
-      {classic && onTab && (
-        <nav className="nav-tab-wrapper flxwk-tabs">
-          {(
-            [
-              ['general', t('General')],
-              ['look', t('Appearance')],
-              ['ai', t('AI')],
-            ] as const
-          ).map(([k, label]) => (
-            <a
-              key={k}
-              className={'nav-tab' + (k === tab ? ' nav-tab-active' : '')}
-              href={'#' + k}
-              onClick={(e) => {
-                e.preventDefault();
-                onTab(k);
-              }}
-            >
-              {label}
-            </a>
-          ))}
-        </nav>
-      )}
-      {err && (
-        <div className={c('notice notice-error inline', 'flxw-notice is-error')} role="alert">
-          {classic ? <p>{err}</p> : err}
-        </div>
-      )}
-      {tab === 'general' && (
-        <Rows>
-          <Field id="flxw-enabled" label={t('Wiki')} hint={t('When closed, wiki addresses, .md and llms.txt return 404 to visitors and leave the sitemap. People who can write pages still see it.')}>
-            <label className="flxw-check">
-              <input id="flxw-enabled" type="checkbox" checked={v.enabled} onChange={(e) => set('enabled', e.currentTarget.checked)} /> {t('Wiki open to visitors')}
-            </label>
-          </Field>
-          <Field id="flxw-title" label={t('Wiki name')}>
-            <input id="flxw-title" className={c('regular-text', 'flxw-text')} value={v.title} placeholder={defaultTitle} onChange={(e) => set('title', e.currentTarget.value)} />
-          </Field>
-          <Field id="flxw-intro" label={t('Intro')} hint={t('Used on the wiki home, in the search engine description and in llms.txt.')}>
-            <textarea id="flxw-intro" className={c('large-text', 'flxw-text')} rows={2} value={v.intro} placeholder={defaultIntro} onChange={(e) => set('intro', e.currentTarget.value)} />
-          </Field>
-          <Field id="flxw-base" label={t('Address')} hint={t('Lowercase letters, digits and hyphens. Old addresses stop working when you change it.')}>
-            <code>{siteUrl}</code>
-            <input id="flxw-base" className={c('regular-text flxwk-base', 'flxw-base')} value={v.base} placeholder="wiki" pattern="[a-z0-9\-]+" onChange={(e) => set('base', e.currentTarget.value)} />
-            <code>/</code>
-          </Field>
-          <Field id="flxw-ailinks" label={t('Page buttons')}>
-            <label className="flxw-check">
-              <input id="flxw-ailinks" type="checkbox" checked={v.aiLinks} onChange={(e) => set('aiLinks', e.currentTarget.checked)} /> {t('ChatGPT, Claude, Google AI and Perplexity links in the "Ask AI" menu')}
-            </label>
-            <label className="flxw-check">
-              <input type="checkbox" checked={v.editLink} onChange={(e) => set('editLink', e.currentTarget.checked)} /> {t('"Edit" button for editors')}
-            </label>
-          </Field>
-        </Rows>
-      )}
-      {tab === 'look' && (
-        <Rows>
-          <Field id="flxw-accent" label={t('Accent colour')} hint={t('Links, the selected menu item and accent buttons.')}>
-            <label className="flxw-check">
-              <input type="checkbox" checked={themeColour} onChange={(e) => set('accent', e.currentTarget.checked ? '' : '#3b82f6')} /> {t('Use the theme colour')}
-            </label>
-            <input id="flxw-accent" type="color" value={v.accent || '#3b82f6'} disabled={themeColour} onChange={(e) => set('accent', e.currentTarget.value)} />
-          </Field>
-          <Field id="flxw-width" label={t('Width')}>
-            <label className={c('flxwk-radio', 'flxw-check')}>
-              <input type="radio" name="flxw-width" checked={v.width === 'NORMAL'} onChange={() => set('width', 'NORMAL')} /> {t('Normal')}
-            </label>
-            <label className={c('flxwk-radio', 'flxw-check')}>
-              <input type="radio" name="flxw-width" checked={v.width === 'WIDE'} onChange={() => set('width', 'WIDE')} /> {t('Wide (for long code and tables)')}
-            </label>
-          </Field>
-          <Field id="flxw-nav" label={t('Page layout')}>
-            <label className="flxw-check">
-              <input id="flxw-nav" type="checkbox" checked={v.nav} onChange={(e) => set('nav', e.currentTarget.checked)} /> {t('Page menu and search on the left')}
-            </label>
-            <label className="flxw-check">
-              <input type="checkbox" checked={v.toc} onChange={(e) => set('toc', e.currentTarget.checked)} /> {t('"On this page" (contents) on the right')}
-            </label>
-          </Field>
-        </Rows>
-      )}
-      {tab === 'ai' && (
-        <>
-          {!aiInstalled && <p className={c('flxwk-note', 'flxw-note')}>{t('Flux AI is not installed. Once installed, visitors can use "Ask the wiki", which answers from the wiki content.')}</p>}
-          {aiInstalled && !aiReady && <p className={c('flxwk-note', 'flxw-note')}>{t('Flux AI has no key or the Flux Wiki system is off (Flux AI › Connected systems).')}</p>}
-          <Rows>
-            <Field id="flxw-ask" label={t('Who can ask')} hint={t('Every question counts towards the Flux AI spending limit; keep the hourly limit low with "Everyone".')}>
+    <form onSubmit={submit}>
+      <Section title={title}>
+        {err && <Callout kind="error">{err}</Callout>}
+        {tab === 'general' && (
+          <>
+            <Field layout="row" label={t('Wiki')} group help={t('When closed, wiki addresses, .md and llms.txt return 404 to visitors and leave the sitemap. People who can write pages still see it.')}>
+              <Check switch checked={v.enabled} onChange={(x) => set('enabled', x)}>
+                {t('Wiki open to visitors')}
+              </Check>
+            </Field>
+            <Field layout="row" id="flxw-title" label={t('Wiki name')}>
+              <Input value={v.title} placeholder={o.defaultTitle} onChange={(e) => set('title', e.currentTarget.value)} />
+            </Field>
+            <Field layout="row" id="flxw-intro" label={t('Intro')} help={t('Used on the wiki home, in the search engine description and in llms.txt.')}>
+              <Textarea rows={3} value={v.intro} placeholder={o.defaultIntro} onChange={(e) => set('intro', e.currentTarget.value)} />
+            </Field>
+            <Field layout="row" label={t('Address')} group help={t('Lowercase letters, digits and hyphens. Old addresses stop working when you change it.')}>
+              <span className="flxpp-row flxw-address" dir="ltr">
+                <span className="flxpp-code">{o.siteUrl}</span>
+                <Input id="flxw-base" className="flxw-base" aria-label={t('Address')} value={v.base} placeholder="wiki" pattern="[a-z0-9\-]+" onChange={(e) => set('base', e.currentTarget.value)} />
+                <span className="flxpp-code">/</span>
+              </span>
+            </Field>
+            <Field layout="row" label={t('Page buttons')} group>
+              <Check checked={v.aiLinks} onChange={(x) => set('aiLinks', x)}>
+                {t('ChatGPT, Claude, Google AI and Perplexity links in the "Ask AI" menu')}
+              </Check>
+              <Check checked={v.editLink} onChange={(x) => set('editLink', x)}>
+                {t('"Edit" button for editors')}
+              </Check>
+            </Field>
+          </>
+        )}
+        {tab === 'look' && (
+          <>
+            <Field layout="row" label={t('Accent colour')} group help={t('Links, the selected menu item and accent buttons.')}>
+              <Check checked={v.accent === ''} onChange={(x) => set('accent', x ? '' : DEFAULT_ACCENT)}>
+                {t('Use the theme colour')}
+              </Check>
+              {v.accent !== '' && <ColorField aria-label={t('Accent colour')} value={v.accent} fallback={DEFAULT_ACCENT} onValueChange={(x) => set('accent', x || DEFAULT_ACCENT)} />}
+            </Field>
+            <Field layout="row" label={t('Width')} group>
+              <Check radio name="flxw-width" checked={v.width === 'NORMAL'} onChange={() => set('width', 'NORMAL')}>
+                {t('Normal')}
+              </Check>
+              <Check radio name="flxw-width" checked={v.width === 'WIDE'} onChange={() => set('width', 'WIDE')}>
+                {t('Wide (for long code and tables)')}
+              </Check>
+            </Field>
+            <Field layout="row" label={t('Page layout')} group>
+              <Check checked={v.nav} onChange={(x) => set('nav', x)}>
+                {t('Page menu and search on the left')}
+              </Check>
+              <Check checked={v.toc} onChange={(x) => set('toc', x)}>
+                {t('"On this page" (contents) on the right')}
+              </Check>
+            </Field>
+          </>
+        )}
+        {tab === 'ai' && (
+          <>
+            {!o.aiInstalled && <Callout kind="info">{t('Flux AI is not installed. Once installed, visitors can use "Ask the wiki", which answers from the wiki content.')}</Callout>}
+            {o.aiInstalled && !o.aiReady && <Callout>{t('Flux AI has no key or the Flux Wiki system is off (Flux AI › Connected systems).')}</Callout>}
+            <Field layout="row" label={t('Who can ask')} group help={t('Every question counts towards the Flux AI spending limit; keep the hourly limit low with "Everyone".')}>
               {(
                 [
                   ['OFF', t('Off')],
@@ -485,26 +354,24 @@ function SettingsForm({
                   ['ALL', t('Everyone (including visitors)')],
                 ] as const
               ).map(([k, label]) => (
-                <label key={k} className={c('flxwk-radio', 'flxw-check')}>
-                  <input type="radio" name="flxw-ask" checked={v.ask === k} onChange={() => set('ask', k)} /> {label}
-                </label>
+                <Check key={k} radio name="flxw-ask" checked={v.ask === k} onChange={() => set('ask', k)}>
+                  {label}
+                </Check>
               ))}
             </Field>
-            <Field id="flxw-limit" label={t('Hourly question limit')}>
-              <input id="flxw-limit" type="number" min={1} max={500} className={c('small-text', 'flxw-num')} value={v.askLimit} onChange={(e) => set('askLimit', e.currentTarget.value)} />{' '}
-              {t('per person (unlimited for administrators)')}
+            <Field layout="row" id="flxw-limit" label={t('Hourly question limit')} help={t('per person (unlimited for administrators)')}>
+              <Input type="number" min={1} max={500} className="flxpp-short" value={v.askLimit} onChange={(e) => set('askLimit', e.currentTarget.value)} />
             </Field>
-          </Rows>
-        </>
-      )}
-      <div className={c('submit', 'flxw-actions')}>
-        <button type="submit" className={c('button button-primary', 'flxw-btn is-primary')} disabled={save.isPending}>
-          {t('Save')}
-        </button>
-      </div>
+          </>
+        )}
+        <SaveBar label={t('Save')} busy={save.isPending} dirty={dirtyIn(FIELDS[tab])} dirtyLabel={t('Unsaved changes')} />
+      </Section>
     </form>
   );
 }
+
+/** Where the picker starts when the theme colour is switched off. */
+const DEFAULT_ACCENT = '#3b82f6';
 
 /* ------------------------------- tools -------------------------------- */
 
@@ -519,54 +386,56 @@ function Tools({ t, o, onNotice, onChanged }: Common & { o: Screen['flxWikiOverv
     onError: (e) => onNotice({ kind: 'error', text: errText(e, t('The action could not be completed.')) }),
   });
   const rel = (u: string) => u.replace(/^https?:\/\/[^/]+/, '');
-  const classic = useContext(Classic);
-  const c = (a: string, b: string) => (classic ? a : b);
+  const urls: [string, ReactNode][] = [
+    [t('Wiki'), <Address href={o.homeUrl} text={rel(o.homeUrl)} />],
+    ['llms.txt', <Address href={o.llmsUrl} text={'/' + o.base + '/llms.txt'} />],
+    ['llms-full.txt', <Address href={o.llmsFullUrl} text={'/' + o.base + '/llms-full.txt'} />],
+    [t('Search API'), <Address text={o.searchApi} />],
+    ['MCP', o.mcpEnabled ? <Address text={o.mcpTools.join(', ')} /> : t('Flux AI › MCP is off')],
+  ];
   return (
-    <div className={c('flxwk-side', 'flxw-grid')}>
-      <div className={c('flxwk-panel', 'flxw-card')}>
-        <h2>{t('Addresses')}</h2>
-        <ul className={c('flxwk-urls', 'flxw-urls')}>
-          <li>
-            <span>{t('Wiki')}</span>{' '}
-            <a href={o.homeUrl} target="_blank" rel="noopener noreferrer">
-              <code>{rel(o.homeUrl)}</code>
-            </a>
-          </li>
-          <li>
-            <span>llms.txt</span>{' '}
-            <a href={o.llmsUrl} target="_blank" rel="noopener noreferrer">
-              <code>/{o.base}/llms.txt</code>
-            </a>
-          </li>
-          <li>
-            <span>llms-full.txt</span>{' '}
-            <a href={o.llmsFullUrl} target="_blank" rel="noopener noreferrer">
-              <code>/{o.base}/llms-full.txt</code>
-            </a>
-          </li>
-          <li>
-            <span>{t('Search API')}</span> <code>{o.searchApi}</code>
-          </li>
-          <li>
-            <span>MCP</span> {o.mcpEnabled ? <code>{o.mcpTools.join(', ')}</code> : <em>{t('Flux AI › MCP is off')}</em>}
-          </li>
-        </ul>
-        <p className={c('description', 'flxw-desc')}>{t('Add .md to any page address to get it as Markdown. With Flux SEO installed, a "Wiki" section is added to the site\'s /llms.txt.')}</p>
-      </div>
-      <div className={c('flxwk-panel', 'flxw-card')}>
-        <h2>{t('Bundled guides')}</h2>
+    <div className="flxw-tools">
+      <Section title={t('Addresses')}>
+        <dl className="flxw-urls">
+          {urls.map(([label, value]) => (
+            <div key={label}>
+              <dt className="flxpp-note">{label}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+        </dl>
+        <p className="flxpp-note">{t('Add .md to any page address to get it as Markdown. With Flux SEO installed, a "Wiki" section is added to the site\'s /llms.txt.')}</p>
+      </Section>
+      <Section title={t('Bundled guides')}>
         <p>
           {t(
             'The plugin ships %d guides: writing plugins and themes, AI-enabled plugins, MCP tools, settings schema, translation, versions and releases. Missing pages are added; pages you have not edited are updated to the new version.',
             o.guideCount,
           )}
         </p>
-        <button type="button" className={c('button', 'flxw-btn')} disabled={imp.isPending} onClick={() => imp.mutate({})}>
-          {t('Import / update guides')}
-        </button>
-        <p className={c('description', 'flxw-desc')}>{t('%d published pages.', o.publishedCount)}</p>
-      </div>
+        <div className="flxpp-row">
+          <Button type="button" variant="outline" disabled={imp.isPending} onClick={() => imp.mutate({})}>
+            {t('Import / update guides')}
+          </Button>
+          <span className="flxpp-note">{t('%d published pages.', o.publishedCount)}</span>
+        </div>
+      </Section>
     </div>
+  );
+}
+
+function Address({ href, text }: { href?: string; text: string }) {
+  const code = (
+    <span className="flxpp-mono" dir="ltr">
+      {text}
+    </span>
+  );
+  return href ? (
+    <a href={href} target="_blank" rel="noopener noreferrer">
+      {code}
+    </a>
+  ) : (
+    code
   );
 }
 
@@ -575,10 +444,13 @@ function Tools({ t, o, onNotice, onChanged }: Common & { o: Screen['flxWikiOverv
 function statusLabel(t: Translate, s: FlxWikiPageStatus): string {
   return { PUBLISH: t('Published'), DRAFT: t('Draft'), PENDING: t('Pending review'), PRIVATE: t('Private') }[s];
 }
+const STATUS_TONE = { PUBLISH: 'success-light', DRAFT: 'secondary', PENDING: 'warning-light', PRIVATE: 'secondary' } as const;
+const TABLE_ID = 'flxw-pages';
 
 function PageList({
   t,
   tn,
+  lang,
   sections,
   onEdit,
   onNotice,
@@ -586,6 +458,7 @@ function PageList({
   onChanged,
 }: Common & {
   tn: (single: string, plural: string, n: number, ...args: (string | number)[]) => string;
+  lang: string;
   sections: Screen['flxWikiSections'];
   onEdit: (id: number) => void;
   onNotice: (n: Notice) => void;
@@ -596,16 +469,21 @@ function PageList({
   const [term, setTerm] = useState('');
   const [status, setStatus] = useState<FlxWikiPageStatus | ''>('');
   const [section, setSection] = useState('');
-  const [after, setAfter] = useState<string[]>([]);
+  const [page, setPage] = useState(1);
+  const [per, setPer] = useState(() => listPerPage(TABLE_ID, 20));
   useEffect(() => {
     const h = window.setTimeout(() => {
       setTerm(search.trim());
-      setAfter([]);
+      setPage(1);
     }, 250);
     return () => window.clearTimeout(h);
   }, [search]);
-  const cursor = after[after.length - 1] ?? null;
-  const q = useFlxQuery(FlxWikiPages, { first: 20, after: cursor, search: term || null, statuses: status ? [status] : null, section: section || null });
+  const offset = (page - 1) * per;
+  const q = useFlxQuery(
+    FlxWikiPages,
+    { first: per, after: offset > 0 ? btoa('flxo:' + String(offset - 1)) : null, search: term || null, statuses: status ? [status] : null, section: section || null },
+    { placeholderData: (old) => old },
+  );
   const trash = useFlxMutation(FlxWikiPageTrash, {
     onSuccess: (r) => {
       if (r.flxWikiPageTrash?.errors.length) return onNotice({ kind: 'error', text: r.flxWikiPageTrash.errors[0]?.message ?? '' });
@@ -615,108 +493,164 @@ function PageList({
     onError: (e) => onNotice({ kind: 'error', text: errText(e, t('The action could not be completed.')) }),
   });
   const list = q.data?.flxWikiPages;
+  const rows = list?.nodes ?? [];
+  const total = list?.totalCount ?? rows.length;
+  const pages = Math.max(1, Math.ceil(total / per));
+  // The last row of the last page is gone: show the page before it.
+  useEffect(() => {
+    if (list && !q.isPlaceholderData && page > pages) setPage(pages);
+  }, [list, q.isPlaceholderData, page, pages]);
+  const clear = () => {
+    setStatus('');
+    setSection('');
+    setPage(1);
+  };
+  const columns: DataTableColumn<Row>[] = [
+    {
+      id: 'title',
+      label: t('Title'),
+      locked: true,
+      minPreset: 'simple',
+      className: 'flxw-col-title',
+      render: (p) => (
+        <span className="flxw-name">
+          <Button type="button" variant="link" size={null} onClick={() => onEdit(p.databaseId)}>
+            {p.title || t('(no title)')}
+          </Button>
+          <span className="flxpp-note flxpp-mono" dir="ltr">
+            /{p.path}
+          </span>
+        </span>
+      ),
+    },
+    { id: 'section', label: t('Section'), render: (p) => p.section?.name ?? '—' },
+    { id: 'status', label: t('Status'), minPreset: 'simple', render: (p) => <Badge variant={STATUS_TONE[p.status]}>{statusLabel(t, p.status)}</Badge> },
+    { id: 'updated', label: t('Updated'), render: (p) => p.modified?.relative ?? '' },
+    {
+      id: 'actions',
+      label: t('Actions'),
+      locked: true,
+      minPreset: 'simple',
+      className: 'flxw-col-actions',
+      render: (p) => (
+        <span className="flxpp-row is-end">
+          {p.status === 'PUBLISH' && (
+            <Button asChild variant="outline" size="sm">
+              <a href={p.url} target="_blank" rel="noopener noreferrer">
+                {t('View')}
+              </a>
+            </Button>
+          )}
+          {p.markdownUrl && p.status === 'PUBLISH' && (
+            <Button asChild variant="ghost" size="sm">
+              <a href={p.markdownUrl} target="_blank" rel="noopener noreferrer">
+                .md
+              </a>
+            </Button>
+          )}
+          {p.canEdit && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              aria-label={t('Trash')}
+              title={t('Trash')}
+              onClick={() => onConfirm({ text: t('Move this page to the trash?'), action: t('Move to trash'), run: () => trash.mutate({ input: { id: String(p.databaseId) } }) })}
+            >
+              <Trash2 aria-hidden="true" />
+            </Button>
+          )}
+        </span>
+      ),
+    },
+  ];
+  const active = (status ? 1 : 0) + (section ? 1 : 0);
   return (
     <>
-      <div className="flxw-filters">
-        <input type="search" className="flxw-text" value={search} placeholder={t('Search pages…')} aria-label={t('Search pages…')} onChange={(e) => setSearch(e.currentTarget.value)} />
-        <select
-          value={status}
-          aria-label={t('Status')}
-          onChange={(e) => {
-            setStatus(e.currentTarget.value as FlxWikiPageStatus | '');
-            setAfter([]);
-          }}
-        >
-          <option value="">{t('All statuses')}</option>
-          {STATUSES.map((s) => (
-            <option key={s} value={s}>
-              {statusLabel(t, s)}
-            </option>
-          ))}
-        </select>
-        <select
-          value={section}
-          aria-label={t('Section')}
-          onChange={(e) => {
-            setSection(e.currentTarget.value);
-            setAfter([]);
-          }}
-        >
-          <option value="">{t('All sections')}</option>
-          {sections.map((s) => (
-            <option key={s.databaseId} value={s.slug}>
-              {s.name}
-            </option>
-          ))}
-        </select>
-      </div>
-      <div className="flxw-card flxw-listcard">
-        {q.isLoading && <Loading />}
-        {q.isError && <p className="flxw-note">{q.error.message}</p>}
-        {list && list.nodes.length === 0 && <p className="flxw-empty">{t('No pages found')}</p>}
-        {list && list.nodes.length > 0 && (
-          <table className="flxw-table">
-            <thead>
-              <tr>
-                <th scope="col">{t('Title')}</th>
-                <th scope="col">{t('Section')}</th>
-                <th scope="col">{t('Status')}</th>
-                <th scope="col">{t('Updated')}</th>
-                <th scope="col" />
-              </tr>
-            </thead>
-            <tbody>
-              {list.nodes.map((p: Row) => (
-                <tr key={p.databaseId}>
-                  <td data-label={t('Title')}>
-                    <button type="button" className="flxw-link" onClick={() => onEdit(p.databaseId)}>
-                      {p.title || t('(no title)')}
-                    </button>
-                    <code className="flxw-path">/{p.path}</code>
-                  </td>
-                  <td data-label={t('Section')}>{p.section?.name ?? '—'}</td>
-                  <td data-label={t('Status')}>
-                    <span className={'flxw-badge is-' + p.status.toLowerCase()}>{statusLabel(t, p.status)}</span>
-                  </td>
-                  <td data-label={t('Updated')}>{p.modified?.relative ?? ''}</td>
-                  <td className="flxw-rowactions">
-                    {p.status === 'PUBLISH' && (
-                      <a href={p.url} target="_blank" rel="noopener noreferrer">
-                        {t('View')}
-                      </a>
-                    )}
-                    {p.markdownUrl && p.status === 'PUBLISH' && (
-                      <a href={p.markdownUrl} target="_blank" rel="noopener noreferrer">
-                        .md
-                      </a>
-                    )}
-                    {p.canEdit && (
-                      <button
-                        type="button"
-                        className="flxw-link is-danger"
-                        onClick={() => onConfirm({ text: t('Move this page to the trash?'), action: t('Move to trash'), run: () => trash.mutate({ input: { id: String(p.databaseId) } }) })}
-                      >
-                        {t('Trash')}
-                      </button>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+      <DataTable<Row>
+        id={TABLE_ID}
+        label={t('Pages')}
+        locale={lang}
+        rows={rows}
+        rowId={(p) => String(p.databaseId)}
+        columns={columns}
+        searchActive={term !== ''}
+        filtersActive={active > 0}
+        busy={q.isFetching}
+        header={list && <span className="flxpp-note">{tn('%s page', '%s pages', total, String(total))}</span>}
+        status={q.isLoading ? <Loading /> : q.isError ? <Callout kind="error">{q.error.message}</Callout> : rows.length === 0 ? <Empty title={t('No pages found')} /> : undefined}
+        pagination={{
+          total,
+          page,
+          per,
+          onPage: setPage,
+          onPer: (n) => {
+            setPer(n);
+            setPage(1);
+          },
+        }}
+        toolbar={(visible) => (
+          <ListFilters
+            id={TABLE_ID}
+            locale={lang}
+            active={active}
+            {...(active ? { onClear: clear } : {})}
+            search={
+              visible.search && {
+                label: t('Search pages…'),
+                value: search,
+                onChange: setSearch,
+                onSubmit: () => {
+                  setTerm(search.trim());
+                  setPage(1);
+                },
+                ...(search ? { onClear: () => setSearch('') } : {}),
+              }
+            }
+          >
+            {visible.filters && (
+              <>
+                <Label>
+                  {t('Status')}
+                  <SelectField
+                    aria-label={t('Status')}
+                    value={status}
+                    onValueChange={(x) => {
+                      setStatus(x as FlxWikiPageStatus | '');
+                      setPage(1);
+                    }}
+                  >
+                    <SelectOption value="">{t('All statuses')}</SelectOption>
+                    {STATUSES.map((s) => (
+                      <SelectOption key={s} value={s}>
+                        {statusLabel(t, s)}
+                      </SelectOption>
+                    ))}
+                  </SelectField>
+                </Label>
+                <Label>
+                  {t('Section')}
+                  <SelectField
+                    aria-label={t('Section')}
+                    value={section}
+                    onValueChange={(x) => {
+                      setSection(x);
+                      setPage(1);
+                    }}
+                  >
+                    <SelectOption value="">{t('All sections')}</SelectOption>
+                    {sections.map((s) => (
+                      <SelectOption key={s.databaseId} value={s.slug}>
+                        {s.name}
+                      </SelectOption>
+                    ))}
+                  </SelectField>
+                </Label>
+              </>
+            )}
+          </ListFilters>
         )}
-        {list && (
-          <div className="flxw-pager">
-            <span>{tn('%s page', '%s pages', list.totalCount ?? list.nodes.length, String(list.totalCount ?? list.nodes.length))}</span>
-            <button type="button" className="flxw-btn" disabled={after.length === 0} onClick={() => setAfter((a) => a.slice(0, -1))}>
-              {t('Previous')}
-            </button>
-            <button type="button" className="flxw-btn" disabled={!list.pageInfo.hasNextPage} onClick={() => list.pageInfo.endCursor && setAfter((a) => [...a, list.pageInfo.endCursor ?? ''])}>
-              {t('Next')}
-            </button>
-          </div>
-        )}
-      </div>
+      />
       <Sections t={t} sections={sections} onNotice={onNotice} onConfirm={onConfirm} onChanged={onChanged} />
     </>
   );
@@ -741,46 +675,53 @@ function Sections({ t, sections, onNotice, onConfirm, onChanged }: Common & { se
     onError: (e) => onNotice({ kind: 'error', text: errText(e, t('The action could not be completed.')) }),
   });
   return (
-    <div className="flxw-card">
-      <h2>{t('Sections')}</h2>
-      <p className="flxw-desc">{t('Lower numbers come first on the wiki home and in the menu.')}</p>
-      <ul className="flxw-sections">
-        {sections.map((s) => (
-          <li key={s.databaseId}>
-            <span className="flxw-secname">{s.name}</span>
-            <span className="flxw-muted">{s.pageCount}</span>
-            <label className="flxw-inline">
-              {t('Order')}
-              <input
-                type="number"
-                className="flxw-num"
-                value={orders[s.databaseId] ?? String(s.order)}
-                onChange={(e) => {
-                  const v = e.currentTarget.value;
-                  setOrders((o) => ({ ...o, [s.databaseId]: v }));
-                }}
-              />
-            </label>
-            <button
-              type="button"
-              className="flxw-btn"
-              disabled={save.isPending || orders[s.databaseId] === undefined || orders[s.databaseId] === String(s.order)}
-              onClick={() => save.mutate({ input: { id: s.databaseId, name: s.name, order: Number.parseInt(orders[s.databaseId] ?? '0', 10) || 0 } })}
-            >
-              {t('Save')}
-            </button>
-            <button
-              type="button"
-              className="flxw-link is-danger"
-              onClick={() => onConfirm({ text: t('Delete this section? Its pages stay and move out of any section.'), action: t('Delete section'), run: () => del.mutate({ input: { id: s.databaseId } }) })}
-            >
-              {t('Delete section')}
-            </button>
-          </li>
-        ))}
-      </ul>
+    <Section title={t('Sections')}>
+      <p className="flxpp-note">{t('Lower numbers come first on the wiki home and in the menu.')}</p>
+      {sections.length > 0 && (
+        <ul className="flxpp-list">
+          {sections.map((s) => (
+            <li key={s.databaseId}>
+              <span className="is-main">
+                <span>
+                  <strong>{s.name}</strong> <Badge variant="secondary">{s.pageCount}</Badge>
+                </span>
+              </span>
+              <Label className="flxpp-row">
+                {t('Order')}
+                <Input
+                  type="number"
+                  className="flxw-order"
+                  value={orders[s.databaseId] ?? String(s.order)}
+                  onChange={(e) => {
+                    const v = e.currentTarget.value;
+                    setOrders((o) => ({ ...o, [s.databaseId]: v }));
+                  }}
+                />
+              </Label>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={save.isPending || orders[s.databaseId] === undefined || orders[s.databaseId] === String(s.order)}
+                onClick={() => save.mutate({ input: { id: s.databaseId, name: s.name, order: Number.parseInt(orders[s.databaseId] ?? '0', 10) || 0 } })}
+              >
+                {t('Save')}
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                aria-label={t('Delete section') + ': ' + s.name}
+                title={t('Delete section')}
+                onClick={() => onConfirm({ text: t('Delete this section? Its pages stay and move out of any section.'), action: t('Delete section'), run: () => del.mutate({ input: { id: s.databaseId } }) })}
+              >
+                <Trash2 aria-hidden="true" />
+              </Button>
+            </li>
+          ))}
+        </ul>
+      )}
       <form
-        className="flxw-inlineform"
+        className="flxpp-row"
         onSubmit={(e) => {
           e.preventDefault();
           if (name.trim()) {
@@ -789,12 +730,12 @@ function Sections({ t, sections, onNotice, onConfirm, onChanged }: Common & { se
           }
         }}
       >
-        <input className="flxw-text" value={name} placeholder={t('New section')} aria-label={t('New section')} onChange={(e) => setName(e.currentTarget.value)} />
-        <button type="submit" className="flxw-btn" disabled={save.isPending || !name.trim()}>
+        <Input className="flxw-new" value={name} placeholder={t('New section')} aria-label={t('New section')} onChange={(e) => setName(e.currentTarget.value)} />
+        <Button type="submit" variant="outline" disabled={save.isPending || !name.trim()}>
           {t('Add section')}
-        </button>
+        </Button>
       </form>
-    </div>
+    </Section>
   );
 }
 
@@ -840,6 +781,8 @@ function applyTool(tool: Tool, text: string, a: number, b: number, t: Translate)
   }
 }
 
+const EMPTY = { title: '', slug: '', parent: '0', section: '', status: 'DRAFT' as FlxWikiPageStatus, summary: '', order: '0', markdown: '' };
+
 function Editor({
   t,
   id,
@@ -859,7 +802,8 @@ function Editor({
   const existing = id === 'new' ? null : id;
   const page = useFlxQuery(FlxWikiPageEdit, { id: String(existing ?? 0) }, { enabled: existing !== null });
   const tree = useFlxQuery(FlxWikiTree, {});
-  const [f, setF] = useState({ title: '', slug: '', parent: '0', section: '', status: 'DRAFT' as FlxWikiPageStatus, summary: '', order: '0', markdown: '' });
+  const [f, setF] = useState(EMPTY);
+  const [clean, setClean] = useState(EMPTY);
   const [loaded, setLoaded] = useState(existing === null);
   const [view, setView] = useState<'write' | 'preview' | 'split'>('write');
   const [html, setHtml] = useState('');
@@ -868,10 +812,14 @@ function Editor({
   const p = page.data?.flxWikiPage;
   useEffect(() => {
     if (!loaded && p) {
-      setF({ title: p.title, slug: p.slug, parent: String(p.parentId ?? 0), section: p.section?.name ?? '', status: p.status, summary: p.summary, order: String(p.menuOrder), markdown: p.markdown });
+      const next = { title: p.title, slug: p.slug, parent: String(p.parentId ?? 0), section: p.section?.name ?? '', status: p.status, summary: p.summary, order: String(p.menuOrder), markdown: p.markdown };
+      setF(next);
+      setClean(next);
       setLoaded(true);
     }
   }, [p, loaded]);
+  const dirty = (Object.keys(f) as (keyof typeof f)[]).some((k) => f[k] !== clean[k]);
+  useLeaveGuard(dirty);
   const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => setF((o) => ({ ...o, [k]: v }));
   const preview = useFlxMutation(FlxWikiPreview, { onSuccess: (r) => setHtml(r.flxWikiPreview?.rendered?.html ?? ''), onError: () => setHtml('') });
   const previewMutate = preview.mutate;
@@ -906,12 +854,14 @@ function Editor({
   if (existing !== null && page.isLoading) return <Loading />;
   if (existing !== null && !p)
     return (
-      <div className="flxw-card">
-        <p className="flxw-note">{t('Wiki page not found.')}</p>
-        <button type="button" className="flxw-btn" onClick={onClose}>
-          {t('Back to pages')}
-        </button>
-      </div>
+      <Section title={t('Edit wiki page')}>
+        <p>{t('Wiki page not found.')}</p>
+        <div className="flxpp-row">
+          <Button type="button" variant="outline" onClick={onClose}>
+            {t('Back to pages')}
+          </Button>
+        </div>
+      </Section>
     );
 
   const parents = (tree.data?.flxWikiTree ?? []).flatMap((g) => g.pages).filter((e) => e.page.databaseId !== existing);
@@ -932,18 +882,18 @@ function Editor({
       },
     });
   };
-  const tools: [Tool, string, string][] = [
-    ['h2', 'H2', t('Heading')],
-    ['h3', 'H3', t('Subheading')],
-    ['b', 'B', t('Bold')],
-    ['i', 'I', t('Italic')],
-    ['code', '`', t('Inline code')],
-    ['pre', '```', t('Code block')],
-    ['link', '🔗', t('Link')],
-    ['wiki', '[[ ]]', t('Wiki link')],
-    ['ul', '•', t('List')],
-    ['note', '!', t('Callout')],
-    ['table', '▦', t('Table')],
+  const tools: [Tool, ReactNode, string][] = [
+    ['h2', <Heading2 aria-hidden="true" />, t('Heading')],
+    ['h3', <Heading3 aria-hidden="true" />, t('Subheading')],
+    ['b', <Bold aria-hidden="true" />, t('Bold')],
+    ['i', <Italic aria-hidden="true" />, t('Italic')],
+    ['code', <Code aria-hidden="true" />, t('Inline code')],
+    ['pre', <SquareCode aria-hidden="true" />, t('Code block')],
+    ['link', <Link aria-hidden="true" />, t('Link')],
+    ['wiki', <Brackets aria-hidden="true" />, t('Wiki link')],
+    ['ul', <List aria-hidden="true" />, t('List')],
+    ['note', <MessageSquareWarning aria-hidden="true" />, t('Callout')],
+    ['table', <Table aria-hidden="true" />, t('Table')],
   ];
   const insert = (tool: Tool) => {
     const el = area.current;
@@ -956,133 +906,121 @@ function Editor({
       el?.setSelectionRange(r.start, r.end);
     }, 0);
   };
-  const err = (k: string) =>
-    fieldErr[k] ? (
-      <p className="flxw-err" role="alert">
-        {fieldErr[k]}
-      </p>
-    ) : null;
 
   return (
-    <form className="flxw-card flxw-editor" onSubmit={submit}>
-      <div className="flxw-edhead">
-        <h2>{existing === null ? t('New wiki page') : t('Edit wiki page')}</h2>
-        <button type="button" className="flxw-link" onClick={onClose}>
-          {t('Back to pages')}
-        </button>
-      </div>
-      <Field id="flxw-t" label={t('Title')}>
-        <input id="flxw-t" className="flxw-text" required value={f.title} onChange={(e) => set('title', e.currentTarget.value)} />
-        {err('title')}
-      </Field>
-      <div className="flxw-meta">
-        <Field id="flxw-slug" label={t('Short name')}>
-          <input id="flxw-slug" className="flxw-text" value={f.slug} onChange={(e) => set('slug', e.currentTarget.value)} />
+    <form onSubmit={submit}>
+      <Section
+        title={existing === null ? t('New wiki page') : t('Edit wiki page')}
+        actions={
+          <Button type="button" variant="outline" size="sm" onClick={onClose}>
+            {t('Back to pages')}
+          </Button>
+        }
+      >
+        <Field id="flxw-t" label={t('Title')} error={fieldErr.title}>
+          <Input required value={f.title} onChange={(e) => set('title', e.currentTarget.value)} />
         </Field>
-        <Field id="flxw-parent" label={t('Parent page')}>
-          <select id="flxw-parent" value={f.parent} onChange={(e) => set('parent', e.currentTarget.value)}>
-            <option value="0">{t('(top level)')}</option>
-            {parents.map((e) => (
-              <option key={e.page.databaseId} value={e.page.databaseId}>
-                {'— '.repeat(e.depth) + e.page.title}
-              </option>
-            ))}
-          </select>
-          {err('parent')}
-        </Field>
-        <Field id="flxw-section" label={t('Section')} hint={t('Only top-level pages need a section.')}>
-          <input id="flxw-section" className="flxw-text" list="flxw-sections" value={f.section} onChange={(e) => set('section', e.currentTarget.value)} />
-          <datalist id="flxw-sections">
-            {sections.map((s) => (
-              <option key={s.databaseId} value={s.name} />
-            ))}
-          </datalist>
-        </Field>
-        <Field id="flxw-status" label={t('Status')}>
-          <select id="flxw-status" value={f.status} onChange={(e) => set('status', e.currentTarget.value as FlxWikiPageStatus)}>
-            {STATUSES.map((s) => (
-              <option key={s} value={s}>
-                {statusLabel(t, s)}
-              </option>
-            ))}
-          </select>
-        </Field>
-        <Field id="flxw-order" label={t('Order')}>
-          <input id="flxw-order" type="number" className="flxw-num" value={f.order} onChange={(e) => set('order', e.currentTarget.value)} />
-        </Field>
-      </div>
-      <Field id="flxw-sum" label={t('Summary')} hint={t('One sentence, used as the search engine description. Empty: the first paragraph is used.')}>
-        <textarea id="flxw-sum" className="flxw-text" rows={2} value={f.summary} onChange={(e) => set('summary', e.currentTarget.value)} />
-      </Field>
-      <div className="flxw-ed">
-        <div className="flxw-edbar">
-          <div className="flxw-edtabs" role="tablist">
-            {(
-              [
-                ['write', t('Write')],
-                ['preview', t('Preview')],
-                ['split', t('Side by side')],
-              ] as const
-            ).map(([k, label]) => (
-              <button key={k} type="button" role="tab" aria-selected={view === k} className={view === k ? 'is-on' : undefined} onClick={() => setView(k)}>
-                {label}
-              </button>
-            ))}
-          </div>
-          <div className="flxw-edtools">
-            {tools.map(([k, label, title]) => (
-              <button key={k} type="button" title={title} aria-label={title} onClick={() => insert(k)} disabled={view === 'preview'}>
-                {label}
-              </button>
-            ))}
-          </div>
-        </div>
-        <div className={'flxw-edbody is-' + view}>
-          {view !== 'preview' && (
-            <textarea
-              ref={area}
-              className="flxw-md"
-              spellCheck
-              value={f.markdown}
-              aria-label={t('Content')}
-              placeholder={t('Write Markdown. ## Heading, ```php code```, [[page-slug]] wiki link, > [!NOTE] callout.')}
-              onChange={(e) => set('markdown', e.currentTarget.value)}
+        <div className="flxw-meta">
+          <Field id="flxw-slug" label={t('Short name')} error={fieldErr.slug}>
+            <Input value={f.slug} onChange={(e) => set('slug', e.currentTarget.value)} />
+          </Field>
+          <Field id="flxw-parent" label={t('Parent page')} error={fieldErr.parent}>
+            <SearchSelect
+              value={f.parent}
+              onChange={(x) => set('parent', x)}
+              options={[{ value: '0', label: t('(top level)') }, ...parents.map((e) => ({ value: String(e.page.databaseId), label: '— '.repeat(e.depth) + e.page.title }))]}
             />
-          )}
-          {view !== 'write' && <div className="flxw-preview" dangerouslySetInnerHTML={{ __html: sanitizeHtml(html) || '<p class="flxw-muted"></p>' }} />}
+          </Field>
+          <Field id="flxw-section" label={t('Section')} help={t('Only top-level pages need a section.')} error={fieldErr.section}>
+            <Input list="flxw-sections" value={f.section} onChange={(e) => set('section', e.currentTarget.value)} />
+          </Field>
+          <Field id="flxw-status" label={t('Status')} error={fieldErr.status}>
+            <SelectField value={f.status} onValueChange={(x) => set('status', x as FlxWikiPageStatus)}>
+              {STATUSES.map((s) => (
+                <SelectOption key={s} value={s}>
+                  {statusLabel(t, s)}
+                </SelectOption>
+              ))}
+            </SelectField>
+          </Field>
+          <Field id="flxw-order" label={t('Order')}>
+            <Input type="number" value={f.order} onChange={(e) => set('order', e.currentTarget.value)} />
+          </Field>
         </div>
-        <p className="flxw-desc">
-          {t('Markdown: GitHub flavour (tables, code blocks). Wiki links [[slug]] or [[slug|label]]. Callouts: > [!NOTE], [!TIP], [!IMPORTANT], [!WARNING], [!CAUTION]. Do not repeat the title in the content.')}
-        </p>
-      </div>
-      <div className="flxw-actions">
-        <button type="submit" className="flxw-btn is-primary" disabled={save.isPending}>
-          {t('Save')}
-        </button>
-        <button type="button" className="flxw-btn" onClick={onClose}>
-          {t('Cancel')}
-        </button>
-        {p?.status === 'PUBLISH' && (
-          <a className="flxw-btn" href={p.url} target="_blank" rel="noopener noreferrer">
-            {t('View')}
-          </a>
-        )}
-        {p?.editUrl && (
-          <a className="flxw-btn" href={p.editUrl}>
-            {t('WordPress editor')}
-          </a>
-        )}
-        {existing !== null && p?.canEdit && (
-          <button
-            type="button"
-            className="flxw-btn is-danger"
-            disabled={trash.isPending}
-            onClick={() => onConfirm({ text: t('Move this page to the trash?'), action: t('Move to trash'), run: () => trash.mutate({ input: { id: String(existing) } }) })}
-          >
-            {t('Trash')}
-          </button>
-        )}
-      </div>
+        <datalist id="flxw-sections">
+          {sections.map((s) => (
+            <option key={s.databaseId} value={s.name} />
+          ))}
+        </datalist>
+        <Field id="flxw-sum" label={t('Summary')} help={t('One sentence, used as the search engine description. Empty: the first paragraph is used.')} error={fieldErr.summary}>
+          <Textarea rows={2} value={f.summary} onChange={(e) => set('summary', e.currentTarget.value)} />
+        </Field>
+        <div className="flxw-ed">
+          <div className="flxpp-row is-between">
+            <Segmented
+              aria-label={t('Content')}
+              value={view}
+              onValueChange={setView}
+              options={[
+                { value: 'write', label: t('Write') },
+                { value: 'preview', label: t('Preview') },
+                { value: 'split', label: t('Side by side') },
+              ]}
+            />
+            <div className="flxpp-row flxw-tools-row">
+              {tools.map(([k, icon, title]) => (
+                <Button key={k} type="button" variant="ghost" size="icon-sm" title={title} aria-label={title} onClick={() => insert(k)} disabled={view === 'preview'}>
+                  {icon}
+                </Button>
+              ))}
+            </div>
+          </div>
+          <div className={'flxw-edbody is-' + view}>
+            {view !== 'preview' && (
+              <Textarea
+                ref={area}
+                className="flxw-md"
+                spellCheck
+                value={f.markdown}
+                aria-label={t('Content')}
+                placeholder={t('Write Markdown. ## Heading, ```php code```, [[page-slug]] wiki link, > [!NOTE] callout.')}
+                onChange={(e) => set('markdown', e.currentTarget.value)}
+              />
+            )}
+            {view !== 'write' && <div className="flxw-preview" dangerouslySetInnerHTML={{ __html: sanitizeHtml(html) }} />}
+          </div>
+          <p className="flxpp-note">
+            {t('Markdown: GitHub flavour (tables, code blocks). Wiki links [[slug]] or [[slug|label]]. Callouts: > [!NOTE], [!TIP], [!IMPORTANT], [!WARNING], [!CAUTION]. Do not repeat the title in the content.')}
+          </p>
+        </div>
+        <SaveBar label={t('Save')} busy={save.isPending} dirty={dirty} dirtyLabel={t('Unsaved changes')}>
+          <Button type="button" variant="outline" onClick={onClose}>
+            {t('Cancel')}
+          </Button>
+          {p?.status === 'PUBLISH' && (
+            <Button asChild variant="outline">
+              <a href={p.url} target="_blank" rel="noopener noreferrer">
+                {t('View')}
+              </a>
+            </Button>
+          )}
+          {p?.editUrl && (
+            <Button asChild variant="outline">
+              <a href={p.editUrl}>{t('WordPress editor')}</a>
+            </Button>
+          )}
+          {existing !== null && p?.canEdit && (
+            <Button
+              type="button"
+              variant="destructive"
+              disabled={trash.isPending}
+              onClick={() => onConfirm({ text: t('Move this page to the trash?'), action: t('Move to trash'), run: () => trash.mutate({ input: { id: String(existing) } }) })}
+            >
+              {t('Trash')}
+            </Button>
+          )}
+        </SaveBar>
+      </Section>
     </form>
   );
 }

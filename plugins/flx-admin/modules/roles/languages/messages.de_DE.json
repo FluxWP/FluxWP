@@ -119,6 +119,8 @@
     "Search permissions…": "Suchberechtigungen...",
     "Permissions before the first change are backed up (%s).": "Berechtigungen vor der ersten Änderung werden gesichert (%s).",
     "Restore backup": "Sicherung wiederherstellen",
-    "Restore all roles to the backup?": "Alle Rollen im Backup wiederherstellen?"
+    "Restore all roles to the backup?": "Alle Rollen im Backup wiederherstellen?",
+    "Permission": "Berechtigung",
+    "No permission matches.": "Keine passende Berechtigung."
   }
 }

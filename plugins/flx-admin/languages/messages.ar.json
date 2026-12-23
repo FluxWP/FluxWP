@@ -416,6 +416,8 @@
     "The uploaded file was not found. Upload it again.": "لم يتم العثور على الملف المُحمّل، قم بتحميله مجدداً.",
     "The file could not be saved on the server.": "الملف لا يمكن إنقاذه على الخادم",
     "Choose auto, light or dark.": "اختر سيارة أو ضوء أو مظلم",
-    "You do not have permission to do this.": "ليس لديك الإذن للقيام بذلك."
+    "You do not have permission to do this.": "ليس لديك الإذن للقيام بذلك.",
+    "Role": "الدور",
+    "Add group": "إضافة مجموعة"
   }
 }

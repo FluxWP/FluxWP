@@ -3681,8 +3681,8 @@ msgstr "جزء"
 msgid "Subheading"
 msgstr "عنوان فرعي"
 
-msgid "An empty line starts a new paragraph. Lines starting with \"- \" make a list."
-msgstr "السطر الفارغ يبدأ فقرة جديدة. الأسطر التي تبدأ بـ \"- \" تصبح قائمة."
+msgid "An empty line starts a new paragraph. Lines starting with \"- \" make a list, lines like \"| a | b |\" a table."
+msgstr "السطر الفارغ يبدأ فقرة جديدة. الأسطر التي تبدأ بـ \"- \" تصبح قائمة، والأسطر من نوع \"| a | b |\" تصبح جدولًا."
 
 msgid "Link below the text"
 msgstr "رابط تحت النص"

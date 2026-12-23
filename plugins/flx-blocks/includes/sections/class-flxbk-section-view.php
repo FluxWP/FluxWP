@@ -167,11 +167,14 @@ final class FLXBK_Section_View {
 
 	/**
 	 * A long text as paragraphs: an empty line starts a new one, lines starting with "- " make a list. Works
-	 * for a textarea and for a rich text (there an empty line is two <br>).
+	 * for a textarea and for a rich text (there an empty line is two <br>). With $tables, a paragraph whose
+	 * lines all look like "| a | b |" is a table; its first line names the columns. The type styles
+	 * `.flx-prose__table` itself.
 	 *
-	 * @param string $key Field.
+	 * @param string $key    Field.
+	 * @param bool   $tables Draw tables.
 	 */
-	public function prose( string $key ): string {
+	public function prose( string $key, bool $tables = false ): string {
 		$v = $this->value( $key );
 		if ( ! is_scalar( $v ) || '' === (string) $v ) {
 			return '';
@@ -186,6 +189,8 @@ final class FLXBK_Section_View {
 			if ( $items && count( $items ) === count( $lines ) ) {
 				$items = array_map( static fn( string $l ): string => $rich ? force_balance_tags( (string) preg_replace( '/^[-•*]\s+/u', '', $l ) ) : (string) preg_replace( '/^[-•*]\s+/u', '', $l ), $lines );
 				$out  .= '<ul><li>' . $mark . implode( '</li><li>', $items ) . '</li></ul>';
+			} elseif ( $tables && count( $lines ) > 1 && count( preg_grep( '/^\|.*\|.*\|$/u', $lines ) ?: array() ) === count( $lines ) ) {
+				$out .= $this->prose_table( $lines, $mark );
 			} elseif ( $lines ) {
 				$html = implode( '<br>', $lines );
 				$out .= '<p>' . $mark . ( $rich ? force_balance_tags( $html ) : $html ) . '</p>';
@@ -195,6 +200,28 @@ final class FLXBK_Section_View {
 			$mark = '';
 		}
 		return $out;
+	}
+
+	/**
+	 * The lines "| a | b |" as a table that scrolls by itself on a narrow screen.
+	 *
+	 * @param string[] $lines Lines, already escaped; the first one names the columns.
+	 * @param string   $mark  Mark of the field for the editor.
+	 */
+	private function prose_table( array $lines, string $mark ): string {
+		$rows = array_map(
+			// A "|" inside a tag (an address) does not end a cell.
+			static fn( string $l ): array => array_map( static fn( string $c ): string => force_balance_tags( trim( $c ) ), preg_split( '/\|(?![^<>]*>)/', substr( $l, 1, -1 ) ) ?: array() ),
+			$lines
+		);
+		$head = array_shift( $rows );
+		$n    = count( $head );
+		$name = $this->has( 'title' ) ? wp_strip_all_tags( (string) $this->value( 'title' ) ) : __( 'Table', 'flx-blocks' );
+		$out  = '';
+		foreach ( $rows as $row ) {
+			$out .= '<tr><td>' . implode( '</td><td>', array_slice( array_pad( $row, $n, '' ), 0, $n ) ) . '</td></tr>';
+		}
+		return '<div class="flx-prose__table" role="region" tabindex="0" aria-label="' . esc_attr( $name ) . '"><table' . $this->attr( 'style', '--_n:' . $n ) . '><thead><tr><th scope="col">' . $mark . implode( '</th><th scope="col">', $head ) . '</th></tr></thead><tbody>' . $out . '</tbody></table></div>';
 	}
 
 	/**

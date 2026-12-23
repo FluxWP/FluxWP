@@ -27,6 +27,7 @@
 - Panodaki büyük sayı kutusu açık bir vurgu renginde de okunur.
 - Geliştirici: 37 yeni GraphQL işlemi (`docs/flx-certificates/GRAPHQL.md`). Klasik sayfa dosyaları, `admin.js`, `create.js`, `dashboard.js`, `template-editor.js` ve bunların admin-post adresleri kaldırıldı. Şablon dışa aktarma adresi `flxs_tpl_export` oldu. Çeviri dosyaları `tools/i18n.py` ile üretilir.
 - Sayfalar daha az iş yükler: ayarlar tek sorguda okunur, eklentinin dosyaları her açılışta yeniden taranmaz, ekranın verisi yalnız gereken GraphQL şemasıyla hazırlanır (Flux GraphQL 0.10.0 ile).
+- Sertifika listesini Excel, e-kartları zip olarak indirmek hangi ekrandan başlatılırsa başlatılsın çalışır.
 
 ## 2.6.3
 

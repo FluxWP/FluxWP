@@ -45,7 +45,7 @@ function flxf_register_screens(): void {
 	if ( ! function_exists( 'flx_admin_screen' ) ) {
 		return;
 	}
-	$old = ! function_exists( 'flx_admin_screen_parts_request' ); // Flux GraphQL before 0.10: the page brings the styles below itself.
+	$old = ! function_exists( 'flx_admin_screen_parts_request' ); // Flux GraphQL before 0.10: the menu does not open the page in place.
 	foreach ( flxf_react_pages() as $page => $route ) {
 		// The shell looks the page up by sanitize_key() (lower case): "Emsfb_addon" is registered as "emsfb_addon".
 		flx_admin_screen(
@@ -59,7 +59,6 @@ function flxf_register_screens(): void {
 				'options'       => 'flxf_screen_options',
 				'start'         => $route,
 				'container_id'  => 'flxf-app',
-				'styles'        => 'flxf_classic_styles',
 				'needs_element' => $old ? 'flxf-islands' : '',
 				'needs'         => 'create' === $route ? array( 'flxfBuilder' ) : array(), // Only the builder has the block editor.
 				'preload'       => static function ( array $query ) use ( $route ): array {
@@ -261,38 +260,3 @@ function flxf_hide_panel_item(): void {
 	remove_submenu_page( 'Emsfb', 'Emsfb' );
 }
 add_action( 'admin_menu', 'flxf_hide_panel_item', 999 );
-
-/**
- * The classic stylesheets of Dashboard, Automations and Payments: the React pages print the classic markup, so the
- * pages look as they did (includes/flx/assets/classic/).
- *
- * @return list<string> URLs.
- */
-function flxf_classic_styles(): array {
-	return array_map(
-		static function ( string $name ): string {
-			$file = __DIR__ . '/assets/classic/' . $name . '.css';
-			return add_query_arg( 'ver', is_readable( $file ) ? (string) filemtime( $file ) : FLXF_FORK_VERSION, plugins_url( 'assets/classic/' . $name . '.css', __FILE__ ) );
-		},
-		array( 'dashboard', 'automations', 'payments' )
-	);
-}
-
-/**
- * Flux GraphQL before 0.10 does not load a screen's 'styles'.
- *
- * @param string $hook Admin page hook.
- */
-function flxf_classic_assets( $hook ): void {
-	unset( $hook );
-	// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-	$raw  = $_GET['page'] ?? '';
-	$page = is_string( $raw ) ? sanitize_text_field( wp_unslash( $raw ) ) : '';
-	if ( function_exists( 'flx_admin_screen_parts_request' ) || ! isset( flxf_react_pages()[ $page ] ) ) {
-		return;
-	}
-	foreach ( flxf_classic_styles() as $i => $url ) {
-		wp_enqueue_style( 'flxf-classic-' . $i, $url, array(), null ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- the URL carries its version.
-	}
-}
-add_action( 'admin_enqueue_scripts', 'flxf_classic_assets', 20 );

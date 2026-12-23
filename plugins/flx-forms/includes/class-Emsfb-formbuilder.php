@@ -1427,9 +1427,9 @@
 			'<div class="efb icon efb">
 				<i class="efb fs-3 %1$s %2$s" id="%3$s_icon"></i>
 			</div>
-			<h6 id="%3$s_txt" class="efb text-center m-1 fs-6">%4$s %5$s</h6>
+			<h6 id="%3$s_txt" class="efb text-center m-1 fs-6" role="presentation">%4$s %5$s</h6>
 			<div class="efb efb-slot"><span class="efb fs-7 my-1">%6$s</span></div>
-			<div class="efb btn %7$s efb-btn-lg fs-6 mb-1" id="%3$s_b" %8$s>
+			<div class="efb btn %7$s efb-btn-lg fs-6 mb-1" id="%3$s_b" role="button" tabindex="0" %8$s>
 				<i class="efb bi-upload mx-2 fs-6"></i>%9$s
 			</div>
 			<div class="efb d-none"><input type="file" hidden="" accept="%10$s" data-type="dadfile" data-vid="%3$s" data-id="%3$s" class="efb emsFormBuilder_v %11$s dadfile" id="%3$s_" data-id="%3$s-el" data-formid="%13$s" %12$s %8$s></div>',
@@ -2219,7 +2219,7 @@
 				<div class="efb card col-md-3 mx-0 my-1 w-100" style="">
 					<img src="%s" alt="%s" style="width: 100%%" id="%s_img">
 					<div class="efb card-body">
-						<h5 class="efb card-title text-dark" id="%s_value">%s</h5>
+						<h5 class="efb card-title text-dark" id="%s_value" role="presentation">%s</h5>
 						<p class="efb card-text" id="%s_value_sub">%s</p>
 					</div>
 				</div>
@@ -2298,9 +2298,9 @@
 			$style = 'opacity:0.5 !important;text-decoration:none !important;text-decoration-line:none !important;border:none !important;outline:none !important;box-shadow:none !important;';
 
 			$copyRight = '<div class="efb  d-md-block" id="copyrightEfb" style="font-size: 10px;' . $style . '">
-							<h2 class="efb fs-8" style="' . $style . '">' . $s . '</h2>
+							<h2 class="efb fs-8" role="presentation" style="' . $style . '">' . $s . '</h2>
 							<aside class="efb-ai-context">
-							  <h2 class="efb fs-8" style="' . $style . '">' .
+							  <h2 class="efb fs-8" role="presentation" style="' . $style . '">' .
 								/* translators: %1$s: opening link tag to plugin page, %2$s: closing link tag, %3$s: opening link tag to developer website, %4$s: closing link tag */
 								sprintf(
 									esc_html__('Powered by %1$sYT Form%2$s. %3$sbest Form plugin for Wordpress%4$s.', 'flx-forms'),
@@ -2348,7 +2348,7 @@
 
 		$s = sprintf(
 			'<div class="efb d-flex %s %s text-center efb mx-3" id="f_btn_send_efb" data-tag="buttonNav" data-formid="%s">
-				<a id="btn_send_efb" role="button" class="efb text-decoration-none mx-0 btn p-2 %s %s %s %s %s efb-btn-lg btn_send_efb" data-formid="%s" data-currentstep="1" onclick="btn_navigate_handle_efb(\'%s\' ,\'%s\' ,\'%s\',this)">%s<span id="button_group_button_single_text" class="efb %s" >%s</span></a>
+				<a id="btn_send_efb" role="button" tabindex="0" class="efb text-decoration-none mx-0 btn p-2 %s %s %s %s %s efb-btn-lg btn_send_efb" data-formid="%s" data-currentstep="1" onclick="btn_navigate_handle_efb(\'%s\' ,\'%s\' ,\'%s\',this)">%s<span id="button_group_button_single_text" class="efb %s" >%s</span></a>
 			</div>',
 			$btns_align,
 			$state == 0 ? 'd-block' : 'd-none',
@@ -2369,8 +2369,8 @@
 
 		$d = sprintf(
 			'<div class="efb d-flex %s %s %s text-center efb" id="f_button_form_np" data-formid="%s" data-step="1">
-				<a id="prev_efb"  data-formid="%s" data-currentstep="1" role="button" class="efb text-decoration-none btn p-2  %s %s %s efb-btn-lg m-1 d-none prev_efb" onclick="btn_navigate_handle_efb(\'%s\' ,\'%s\' ,\'%s\',this)">%s<span id="button_group_Previous_button_text" class="efb %s">%s</span></a>
-				<a id="next_efb"  data-formid="%s" data-currentstep="1" role="button" class="efb text-decoration-none btn %s p-2 %s %s %s efb-btn-lg m-1 next_efb" onclick="btn_navigate_handle_efb(\'%s\' ,\'%s\' ,\'%s\',this)"><span id="button_group_Next_button_text" class="efb %s">%s</span>%s</a>
+				<a id="prev_efb"  data-formid="%s" data-currentstep="1" role="button" tabindex="0" class="efb text-decoration-none btn p-2  %s %s %s efb-btn-lg m-1 d-none prev_efb" onclick="btn_navigate_handle_efb(\'%s\' ,\'%s\' ,\'%s\',this)">%s<span id="button_group_Previous_button_text" class="efb %s">%s</span></a>
+				<a id="next_efb"  data-formid="%s" data-currentstep="1" role="button" tabindex="0" class="efb text-decoration-none btn %s p-2 %s %s %s efb-btn-lg m-1 next_efb" onclick="btn_navigate_handle_efb(\'%s\' ,\'%s\' ,\'%s\',this)"><span id="button_group_Next_button_text" class="efb %s">%s</span>%s</a>
 			</div>',
 			$btns_align,
 			$state == 1 ? 'd-block' : 'd-none',
@@ -3531,6 +3531,8 @@ public function check_error_console_efb(){
 	$value = '
 	(function() {
 		"use strict";
+		// Two forms on a page: one monitor for both.
+		if (window.EFB_ERROR_PANEL) return;
 
 		const EFB_ERROR_PANEL = {
 			errors: [],
@@ -3645,11 +3647,11 @@ public function check_error_console_efb(){
 					z-index: auto !important;
 					background: #dc3545 !important;
 					color: #fff !important; padding: 12px 18px !important; border-radius: 50px !important;
-					cursor: pointer !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; gap: 10px !important;
+					cursor: pointer !important; display: none !important; align-items: center !important; justify-content: center !important; gap: 10px !important;
 					font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
 					font-size: 13px !important; font-weight: 600 !important;
 					box-shadow: 0 4px 15px rgba(220,53,69,0.4) !important;
-					opacity: 0 !important; pointer-events: none !important; visibility: hidden !important;
+					opacity: 0 !important; pointer-events: none !important; visibility: hidden !important; max-width: 100% !important;
 					direction: ltr !important; box-sizing: border-box !important;
 					line-height: normal !important; text-transform: none !important;
 					text-decoration: none !important; letter-spacing: normal !important;
@@ -4037,11 +4039,11 @@ public function check_error_console_efb(){
 				const id = formId !== null && formId !== undefined ? String(formId) : "";
 				if (id !== "") {
 					return document.getElementById("efb-submit-error-badge-slot-" + id)
-						|| document.querySelector("#body_efb_" + id + " #efb-final-step")
+						|| document.querySelector("#body_efb_" + id + " :is(#efb-final-step,[data-efb-id=\"efb-final-step\"])")
 						|| document.querySelector("#body_efb_" + id + " .view-efb");
 				}
 				return document.querySelector(".efb-submit-error-badge-slot")
-					|| document.querySelector(".view-efb #efb-final-step")
+					|| document.querySelector(".view-efb :is(#efb-final-step,[data-efb-id=\"efb-final-step\"])")
 					|| document.querySelector(".view-efb");
 			},
 
@@ -4061,6 +4063,7 @@ public function check_error_console_efb(){
 
 			showBadge() {
 				if (!this.badge) return;
+				this.badge.style.setProperty("display", "inline-flex", "important");
 				this.badge.style.setProperty("visibility", "visible", "important");
 				this.badge.style.setProperty("opacity", "1", "important");
 				this.badge.style.setProperty("pointer-events", "auto", "important");
@@ -4071,6 +4074,8 @@ public function check_error_console_efb(){
 				this.badge.style.setProperty("opacity", "0", "important");
 				this.badge.style.setProperty("pointer-events", "none", "important");
 				this.badge.style.setProperty("visibility", "hidden", "important");
+				// Out of the layout: an unseen badge at the end of the page made it scroll sideways on a phone.
+				this.badge.style.setProperty("display", "none", "important");
 			},
 
 			clearSubmissionBadge(formId = null) {

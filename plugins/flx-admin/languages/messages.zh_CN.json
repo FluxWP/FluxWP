@@ -416,6 +416,8 @@
     "The uploaded file was not found. Upload it again.": "上传的卷宗没有找到,再次上传。",
     "The file could not be saved on the server.": "案卷无法在服务器上节省。",
     "Choose auto, light or dark.": "选择自动、轻或暗。",
-    "You do not have permission to do this.": "您没有执行此操作的权限。"
+    "You do not have permission to do this.": "您没有执行此操作的权限。",
+    "Role": "角色",
+    "Add group": "添加群组"
   }
 }

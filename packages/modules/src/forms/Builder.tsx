@@ -2,14 +2,15 @@
 // editor, so the form looks the same in both). wp-admin's Emsfb_create page loads the editor
 // (plugins/flx-forms/includes/flx/blocks/src/builder.js → window.flxfBuilder); this screen reads and saves the form
 // over flxFormsBuilderForm / flxFormsBuilderSave and starts a new form blank or from a template.
-import { Badge, Button, Input, Label } from '@fluxwp/ui/reui';
+import { Button, Input } from '@fluxwp/ui/reui';
 import { guardNavigation } from '../leaveGuard';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { FlxFormsBuilderTemplatesQuery } from '@fluxwp/graphql/types';
 import { useFlxMutation, useFlxQuery } from '@fluxwp/graphql/react';
 import { FlxFormsBuilderForm, FlxFormsBuilderSave, FlxFormsBuilderTemplates } from '@fluxwp/graphql/operations';
 import { Loading } from '@fluxwp/ui';
-import { BUILDER_SLUG, FormsError, FormsDialog, copyText, errorText, typeLabel, useForms } from './common';
+import { FormDialog, Note, StatusBadge } from '../parts';
+import { BUILDER_SLUG, FormsError, copyText, errorText, typeLabel, useForms } from './common';
 
 type Structure = unknown[];
 
@@ -54,17 +55,17 @@ interface Start {
 
 export function BuilderPage({ form }: { form: number }) {
   const { t } = useForms();
-  if (!builderHere()) return <p className="flxfrm-muted">{t('The form builder opens in wp-admin.')}</p>;
+  if (!builderHere()) return <Note>{t('The form builder opens in wp-admin.')}</Note>;
   return form > 0 ? <EditForm id={form} /> : <NewForm />;
 }
 
 function EditForm({ id }: { id: number }) {
   const { t } = useForms();
   const q = useFlxQuery(FlxFormsBuilderForm, { id });
-  if (q.isError) return <FormsError>{errorText(q.error, t('Something went wrong.'))}</FormsError>;
+  if (q.isError) return <FormsError error={q.error} retry={() => void q.refetch()} />;
   if (!q.data) return <Loading />;
   const f = q.data.flxFormsBuilderForm;
-  if (!f) return <FormsError>{t('Form not found.')}</FormsError>;
+  if (!f) return <Note kind="bad">{t('Form not found.')}</Note>;
   return <Editor start={{ id: f.id, name: f.name, structure: Array.isArray(f.structure) ? (f.structure as Structure) : [], hash: f.hash }} />;
 }
 
@@ -73,27 +74,27 @@ function NewForm() {
   const q = useFlxQuery(FlxFormsBuilderTemplates, {});
   const [start, setStart] = useState<Start | null>(null);
   if (start) return <Editor start={start} />;
-  if (q.isError) return <FormsError>{errorText(q.error, t('Something went wrong.'))}</FormsError>;
+  if (q.isError) return <FormsError error={q.error} retry={() => void q.refetch()} />;
   if (!q.data) return <Loading />;
   const list = q.data.flxFormsBuilderTemplates;
   const pick = (tpl: Template | null) => setStart({ id: 0, name: tpl ? tpl.title : '', structure: tpl && Array.isArray(tpl.structure) ? (tpl.structure as Structure) : [], hash: '' });
   return (
-    <div>
-      <p className="flxfrm-muted flxfrm-lead">{t('Start with a blank form or a template. You can change everything after.')}</p>
+    <>
+      <p className="flxpt-muted">{t('Start with a blank form or a template. You can change everything after.')}</p>
       <div className="flxfrm-templates">
-        <Button variant="outline" size="sm" type="button" className="flxfrm-template" onClick={() => pick(null)}>
+        <Button variant="outline" size={null} type="button" className="flxfrm-template" onClick={() => pick(null)}>
           <strong>{t('Blank form')}</strong>
-          <span className="flxfrm-muted">{t('Name, email and message fields to start with.')}</span>
+          <span className="flxpt-muted">{t('Name, email and message fields to start with.')}</span>
         </Button>
         {list.map((tpl) => (
-          <Button variant="outline" size="sm" key={tpl.key} type="button" className="flxfrm-template" onClick={() => pick(tpl)}>
+          <Button variant="outline" size={null} key={tpl.key} type="button" className="flxfrm-template" onClick={() => pick(tpl)}>
             <strong>{tpl.title}</strong>
-            <Badge radius="full" variant="secondary" className="flxfrm-badge">{typeLabel(tpl.type, t)}</Badge>
-            {tpl.description ? <span className="flxfrm-muted">{tpl.description}</span> : null}
+            <StatusBadge>{typeLabel(tpl.type, t)}</StatusBadge>
+            {tpl.description ? <span className="flxpt-muted">{tpl.description}</span> : null}
           </Button>
         ))}
       </div>
-    </div>
+    </>
   );
 }
 
@@ -195,20 +196,19 @@ function Editor({ start }: { start: Start }) {
 
   return (
     <div className="flxfrm-builder">
-      <div className="flxfrm-toolbar flxfrm-builder__bar">
-        <Label className="flxfrm-builder__name">
-          <span className="screen-reader-text">{t('Form name')}</span>
-          <Input
-            type="text"
-            value={name}
-            placeholder={t('Untitled form')}
-            onChange={(e) => {
-              setName(e.target.value);
-              ed.current?.setName(e.target.value);
-            }}
-          />
-        </Label>
-        <div className="flxfrm-actions">
+      <div className="flxfrm-builder__bar">
+        <Input
+          type="text"
+          className="flxfrm-builder__name"
+          value={name}
+          aria-label={t('Form name')}
+          placeholder={t('Untitled form')}
+          onChange={(e) => {
+            setName(e.target.value);
+            ed.current?.setName(e.target.value);
+          }}
+        />
+        <div className="flxpt-row">
           {id ? (
             <>
               <Button variant="secondary" size="xs" type="button" className="flxfrm-code" title={t('Copy shortcode')} onClick={() => void copyText(shortcode, toast, t)}>
@@ -219,7 +219,7 @@ function Editor({ start }: { start: Start }) {
               </Button>
             </>
           ) : null}
-          <span className="flxfrm-muted" aria-live="polite">
+          <span className="flxpt-muted" aria-live="polite">
             {dirty ? t('Unsaved changes') : t('Saved')}
           </span>
           <Button size="sm" type="button" disabled={save.isPending} onClick={() => void submit()}>
@@ -229,20 +229,29 @@ function Editor({ start }: { start: Start }) {
       </div>
       <div ref={box} className="flxfrm-builder__editor" />
       {conflict ? (
-        <FormsDialog title={t('The form was changed')} onClose={() => setConflict(false)} description={t('This form was changed somewhere else after you opened it. Save your version over it, or reload to see the other one (your changes here are lost).')}>
-          <Button variant="outline" size="sm"
-            type="button"
-            onClick={() => {
-              leaving.current = true;
-              window.location.reload();
-            }}
-          >
-            {t('Reload')}
-          </Button>
-          <Button size="sm" type="button" disabled={save.isPending} onClick={() => void submit(true)}>
-            {t('Save my version')}
-          </Button>
-        </FormsDialog>
+        <FormDialog
+          title={t('The form was changed')}
+          text={t('This form was changed somewhere else after you opened it. Save your version over it, or reload to see the other one (your changes here are lost).')}
+          busy={save.isPending}
+          onClose={() => setConflict(false)}
+          footer={
+            <>
+              <Button
+                variant="outline"
+                type="button"
+                onClick={() => {
+                  leaving.current = true;
+                  window.location.reload();
+                }}
+              >
+                {t('Reload')}
+              </Button>
+              <Button type="button" disabled={save.isPending} onClick={() => void submit(true)}>
+                {t('Save my version')}
+              </Button>
+            </>
+          }
+        />
       ) : null}
     </div>
   );
