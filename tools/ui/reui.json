@@ -1,8 +1,4 @@
 {
-  "analytics": {
-    "raw": 6,
-    "colors": 30
-  },
   "certificates": {
     "raw": 2,
     "colors": 0
@@ -11,25 +7,9 @@
     "raw": 5,
     "colors": 2
   },
-  "crm": {
-    "raw": 21,
-    "colors": 12
-  },
   "donate": {
     "raw": 18,
     "colors": 66
-  },
-  "forms": {
-    "raw": 4,
-    "colors": 0
-  },
-  "mail": {
-    "raw": 12,
-    "colors": 162
-  },
-  "mailbox": {
-    "raw": 2,
-    "colors": 9
   },
   "panel": {
     "raw": 57,
@@ -38,10 +18,6 @@
   "render-web": {
     "raw": 39,
     "colors": 1
-  },
-  "seo": {
-    "raw": 1,
-    "colors": 2
   },
   "whatsapp": {
     "raw": 7,
