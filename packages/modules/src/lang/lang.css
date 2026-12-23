@@ -1,63 +1,24 @@
-/* Languages screen on FluxWP tokens. */
-.flxl-app{--flxl-bd:var(--flux-border);--flxl-mut:var(--flux-text-muted);--flxl-ac:var(--flux-primary);--flxl-card:var(--flux-surface);color:var(--flux-text);font-size:14px;line-height:1.5}
-.flxl-app h2{font-size:16px;font-weight:600;margin:0 0 6px;display:block}
-.flxl-app h3{font-size:15px;font-weight:600;margin:0 0 6px}
-.flxl-app a{color:var(--flux-primary-text,var(--flxl-ac))}
-.flxl-app a:where(:hover){color:var(--flux-link-hover)}
-.flxl-lead{font-size:14px;color:var(--flxl-mut);max-width:760px;margin:12px 0 16px}
-.flxl-notice{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;background:var(--flxl-card);border:1px solid var(--flxl-bd);border-left:4px solid var(--flux-success);border-radius:6px;padding:10px 12px;margin:12px 0}
-.flxl-notice.is-error{border-left-color:var(--flux-danger)}
-.flxl-x{font-size:18px;line-height:1;color:var(--flxl-mut)}
-.flxl-card{background:var(--flxl-card);border:1px solid var(--flxl-bd);border-radius:10px;padding:16px 18px;margin:0 0 16px}
-.flxl-roles>.flxl-card{margin:0}
-.flxl-sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(1px,1px,1px,1px);white-space:nowrap}
-.flxl-app select,.flxl-app input[type=text],.flxl-app input[type=number]{height:34px;padding:0 10px;border:1px solid var(--flxl-bd);border-radius:6px;background:var(--flux-bg);color:var(--flux-text);font:inherit;font-size:14px;max-width:100%}
-.flxl-app input:where(:not([type=checkbox],[type=radio])):focus,.flxl-app select:focus{outline:1px solid var(--flux-focus);border-color:var(--flux-focus)}
-.flxl-desc{margin:6px 0 0;color:var(--flxl-mut);font-size:13px;max-width:640px}
-.flxl-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 8px}
-.flxl-dirty{font-size:13px;color:var(--flxl-mut)}
-.flxl-btn{display:inline-flex;align-items:center;justify-content:center;min-height:32px;padding:0 12px;border:1px solid var(--flxl-bd);border-radius:6px;background:var(--flux-surface2);color:var(--flux-text);font-size:13px;white-space:nowrap}
-.flxl-btn{transition:background-color .14s ease,border-color .14s ease,color .14s ease}
-.flxl-btn:hover:not(:disabled){background:var(--flux-hover)}
-.flxl-btn:active:not(:disabled){background:var(--flux-press)}
-.flxl-btn.is-primary:hover:not(:disabled){background:var(--flux-primary-hover);border-color:var(--flux-primary-hover);color:var(--flux-primary-contrast,#fff)}
-.flxl-btn.is-primary:active:not(:disabled){background:var(--flux-primary-active);border-color:var(--flux-primary-active)}
-.flxl-btn.is-danger{background:var(--flux-danger-solid);border-color:var(--flux-danger-solid);color:var(--flux-on-danger,#fff);font-weight:600}
-.flxl-btn.is-danger:hover:not(:disabled){background:var(--flux-danger-solid-hover);border-color:var(--flux-danger-solid-hover);color:var(--flux-on-danger,#fff)}
-.flxl-btn.is-primary{background:var(--flxl-ac);border-color:var(--flxl-ac);color:var(--flux-primary-contrast,#fff);font-weight:600}
-.flxl-btn.is-small{min-height:26px;padding:0 8px;font-size:12px}
-.flxl-muted{color:var(--flxl-mut)}
-.flxl-app h3{font-size:15px;font-weight:600;margin:14px 0 6px}
-.flxl-app h2{margin:22px 0 8px}
-.flxl-app textarea{width:min(100%,640px);padding:8px 10px;border:1px solid var(--flxl-bd);border-radius:6px;background:var(--flux-bg);color:var(--flux-text);font:inherit;font-size:14px}
-.flxl-app textarea:focus{outline:1px solid var(--flux-focus);border-color:var(--flux-focus)}
-.flxl-table-wrap{padding:0;overflow:auto}
-.flxl-langs{width:100%;border-collapse:collapse}
-.flxl-langs th,.flxl-langs td{padding:10px 14px;border-bottom:1px solid var(--flxl-bd);text-align:left;vertical-align:middle;font-weight:400}
-.flxl-langs thead th{font-weight:600;background:color-mix(in srgb,var(--flux-text) 3%,transparent)}
-.flxl-langs tbody tr:last-child td{border-bottom:0}
-.flxl-langs tr.is-removed td:not(:last-child){opacity:.45}
-.flxl-langs code{background:none;border:0;padding:0;font-family:var(--flux-font-mono,monospace);font-size:13px}
-.flxl-small{width:150px}
-.flxl-tiny{width:70px}
-.flxl-wide{width:min(100%,520px)}
-.flxl-add{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0 0}
-.flxl-field{display:grid;grid-template-columns:240px 1fr;gap:12px;align-items:start;padding:10px 0;border-bottom:1px solid var(--flxl-bd)}
-.flxl-field:last-child{border-bottom:0}
-.flxl-card>.flxl-field:first-child{padding-top:0}
-.flxl-label{font-weight:600;padding-top:6px}
-.flxl-inline{display:inline-block;margin:0 14px 4px 0}
-.flxl-radios{border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
-.flxl-geo{margin:0;padding-top:4px}
-.flxl-texts+.flxl-texts{border-top:1px solid var(--flxl-bd);margin-top:8px}
-.flxl-ai{margin:0}
+/* Languages screen: layout only. Controls, cards and the table come from @fluxwp/ui/reui. */
+.flxl-app.flx-reui{color:var(--flux-text);font-size:14px;line-height:1.5}
+.flxl-app>.flx-page__body{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+.flxl-app :where(p,h3){margin:0}
+.flxl-app .flxl-texts{display:grid;gap:14px}
+.flxl-app .flxl-texts>h3{font-size:14px;font-weight:600}
+.flxl-app .flxl-texts+.flxl-texts{padding-top:16px;border-top:1px solid var(--flux-border)}
+.flxl-app .flxl-desc{color:var(--flux-text-muted);font-size:13px;overflow-wrap:anywhere}
+.flxl-app .flxl-text{padding-block:6px}
+.flxl-checks{display:flex;flex-wrap:wrap;gap:8px 18px;padding-block:6px}
+.flxl-radios{display:grid;gap:8px;padding-block:6px}
+.flxl-app .flxl-langs [data-removed] code{color:var(--flux-text-muted);text-decoration:line-through}
+.flxl-app .flxl-langs .flxl-small{width:150px}
+.flxl-app .flxl-langs .flxl-tiny{width:70px}
+/* A language is a card on a phone: every value next to its name. */
 @media (max-width:782px){
-.flxl-field{grid-template-columns:1fr;gap:6px}
-.flxl-label{padding-top:0}
-.flxl-langs thead{display:none}
-.flxl-langs,.flxl-langs tbody,.flxl-langs tr,.flxl-langs td{display:block;width:100%}
-.flxl-langs tr{padding:8px 0;border-bottom:1px solid var(--flxl-bd)}
-.flxl-langs td{border:0;padding:6px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px}
-.flxl-langs td::before{content:attr(data-label);font-weight:600;color:var(--flxl-mut)}
-.flxl-small,.flxl-tiny{width:60%}
+  .flxl-app .flxl-langs>thead{display:none}
+  .flxl-app .flxl-langs :is(tbody,tr){display:block}
+  .flxl-app .flxl-langs tr{padding-block:8px}
+  .flxl-app .flxl-langs td{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:5px 0}
+  .flxl-app .flxl-langs td::before{content:attr(data-label);color:var(--flux-text-muted);font-size:13px}
+  .flxl-app .flxl-langs td[data-empty]{display:none}
+  .flxl-app .flxl-langs :is(.flxl-small,.flxl-tiny){width:60%}
 }

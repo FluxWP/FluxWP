@@ -1,5 +1,11 @@
 # Değişiklikler
 
+## 0.13.0
+
+- Özet, kayıtlar, sunucu, veritabanı, cron, PageSpeed, önbellek ve ayarlar panelin yeni ortak görünümünde. Ölçümler iyi, orta ve kötü durumuna göre renklenir; değer ve yazı her zaman yanındadır.
+- Kayıtlar listesinde arama, süzgeçler, sütun seçimi ve sayfa boyu bir arada. Telefonda her satır, değerleri adıyla yan yana gösteren karta dönüşür.
+- Kaydedilmemiş ayarlarla sayfadan ayrılırken sorulur.
+
 ## 0.12.6
 
 - Panodaki Flux Speed kartı binlerce kaydı her açılışta okumuyor; sayılar beş dakikada bir hesaplanır.

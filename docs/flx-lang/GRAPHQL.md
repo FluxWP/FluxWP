@@ -30,4 +30,4 @@ query { page(id: "/hakkimizda/", idType: URI) { title flxLanguage flxTranslation
 
 ## Ekran
 
-Ayarlar > Languages varsayılan olarak React ekranını açar (`flxl-lang`, FluxWP uygulamasında da). Klasik sayfa "Classic view" bağlantısıyla (kullanıcı meta `flxl_ui=classic`).
+Ayarlar > Languages React ekranını açar (`flxl-lang`, FluxWP uygulamasında da). Klasik görünüm yok.
