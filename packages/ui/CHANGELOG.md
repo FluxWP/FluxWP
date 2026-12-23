@@ -12,6 +12,7 @@
 - `DropdownMenuSub`, `DropdownMenuSubTrigger`, `DropdownMenuSubContent`: menü içinde menü. Geniş ekranda yanda açılır; telefonda alttan açılan menünün içinde, başlığının altında açılır.
 - `NativeSelect`: ok simgesi ve iç boşluk sağdan sola dillerde doğru tarafta.
 - `ColorField`: `pattern` ile formun kabul ettiği renk kodu verilebilir; tarayıcı başka yazıyla kaydı durdurur. Renk kodu sağdan sola dillerde de soldan sağa yazılır.
+- `DataTable`: `header` var, arama ve filtre yoksa "Görünüm" ve satır filtresi düğmesi başlıkla aynı satırda, satır sonunda durur (boş bir araç satırı açılmaz). Telefonda ilk sütun da kartın kenarıyla hizalı.
 
 ## 0.12.0
 - ReUI görünümünde ortak parçalar (`@fluxwp/ui/reui`): `Field` (etiket, alan, yardım, hata; erişilebilirlik bağları kendiliğinden), `Segmented`, `ColorField`, `SaveBar`, `Stat` / `StatGroup`, `Progress`, `Skeleton`, `useToasts`. Kullanım: `src/reui/README.md`.

@@ -265,3 +265,20 @@ it('opens the record from anywhere in the row, but not from its own controls', a
   await click(row.querySelector('input')!);
   expect(open).toHaveBeenCalledTimes(1);
 });
+
+it('puts the view button on the title line when there is no search or filter', async () => {
+  const columnFilters = { count: 0, clear: vi.fn() };
+  await render({ header: <h2>Son yanıtlar</h2>, columnFilters });
+  const header = find('.flx-data__header');
+  expect(header.querySelector('.flx-data__view')).toBeTruthy();
+  expect(header.querySelector('.flx-data__rowtoggle')).toBeTruthy();
+  expect(find('.flx-data__tools')).toBeNull();
+  // Sorting on a phone keeps its own line.
+  await render({ header: <h2>Son yanıtlar</h2>, sort: { key: 'NAME', direction: 'ASC', onChange: vi.fn() } });
+  expect(find('.flx-data__tools .flx-data__mobile-sort')).toBeTruthy();
+  expect(find('.flx-data__tools .flx-data__view')).toBeNull();
+  // A search keeps the button beside it.
+  await render({ header: <h2>Son yanıtlar</h2>, toolbar: () => <input type="search" /> });
+  expect(find('.flx-data__header .flx-data__view')).toBeNull();
+  expect(find('.flx-data__tools .flx-data__view')).toBeTruthy();
+});

@@ -265,18 +265,22 @@ function TableView<Row, Key extends string>(props: DataTableProps<Row, Key>) {
   };
   const ascending = sort?.direction === 'ASC';
   const Direction = ascending ? ArrowUp : ArrowDown;
+  const tools = toolbar?.({ search: enabled('search'), filters: enabled('filters') });
+  // Without a search and filters a titled table has one line above its columns, not two.
+  const titled = !!props.header && !tools;
   const pages = pagination ? Math.ceil(pagination.total / Math.max(1, pagination.per)) : 0;
   const status = props.status || (!rows.length && <p role="status">{s.emptyRows}</p>);
   return (
     <div className="flx-data flx-reui" data-preset={view.preset} data-compact={view.compact} data-grid={view.grid} data-stripes={view.stripes}>
-      {props.header && <div className="flx-data__header">{props.header}</div>}
+      {titled ? <div className="flx-data__header" data-tools><div>{props.header}</div>{picker}</div>
+        : props.header && <div className="flx-data__header">{props.header}</div>}
       {view.summary && !!props.summary?.length && <div className="flx-data__summary">{props.summary.map(item => {
         const body = <><span>{item.label}</span><strong>{item.value}</strong>{item.note && <small>{item.note}</small>}</>;
         return item.onClick ? <button key={item.label} type="button" onClick={item.onClick} aria-pressed={item.active}>{body}</button>
           : <div key={item.label}>{body}</div>;
       })}</div>}
-      <div className="flx-data__tools">
-        {toolbar?.({ search: enabled('search'), filters: enabled('filters') })}
+      {(!titled || sort) && <div className="flx-data__tools">
+        {tools}
         {sort && (
           <div className="flx-data__mobile-sort" data-hidden-sort={!shown.some((c) => c.sortKey === sort.key)}>
             <SelectField value={sort.key} aria-label={s.sorting} onValueChange={value => sort.onChange(value as Key)}>
@@ -287,8 +291,8 @@ function TableView<Row, Key extends string>(props: DataTableProps<Row, Key>) {
             </Button>
           </div>
         )}
-        {picker}
-      </div>
+        {!titled && picker}
+      </div>}
       {props.columnFilters && filterRow && <div className="flx-data__mobile-fields">
         {ordered.map(col => col.filter && <label key={col.id}>{col.label}{col.filter}</label>)}
         <Button type="button" variant="ghost" onClick={props.columnFilters.clear}>{s.clear}</Button>
