@@ -5,12 +5,12 @@
 - Bütün ekranlar panelin ortak ReUI bileşenleriyle yeniden kuruldu: hesaplar, hareketler, eşleştirme, dekontlar, POS hesapları ve kart işlemleri aynı tabloyu kullanır; sütunlar gizlenir, sıralanır ve genişletilir, telefonda satırlar karta dönüşür. Tutarlar, renkler ve hizalama aynı kaldı.
 - Hesap ve hareket düzenleme yandan açılan panelde; Excel ve banka ekstresi yükleme iki adımlı pencerede yapılır (dosyayı seç, satırları kontrol edip yaz). Az kullanılan işlemler satırın "…" menüsünde.
 - Sekmelerin kendi adresi var: sekme değişince sayfa yenilenmez, geri tuşu ve sol menü doğru yeri gösterir. Kaydedilmemiş değişiklik varken sayfadan çıkmadan önce sorulur.
-- **Düzeltme:** Hesapları Excel olarak indirme, Excel ile yükleme ve banka ekstresi yükleme "Internal server error" veriyordu; artık çalışıyor.
 
 ## 1.0.6
 
 - Ekranlar panelin renklerini birebir kullanıyor: düğme, menü, sekme ve satırların üzerinde, basılı, seçili ve odak halleri her yerde aynı. Koyu temada kart ve alanlar çevresiyle aynı tonda; telefonda açılır menüler alttan tam genişlikte açılır.
 - Sayfalar daha az iş yükler: ayarlar tek sorguda okunur, eklentinin dosyaları her açılışta yeniden taranmaz, ekranın verisi yalnız gereken GraphQL şemasıyla hazırlanır (Flux GraphQL 0.10.0 ile).
+- Hesaplar ekranında Excel indirme ve yükleme ile banka ekstresi yükleme "Internal server error" veriyordu; düzeldi.
 
 ## 1.0.5
 

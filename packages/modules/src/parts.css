@@ -17,6 +17,13 @@
 /* Stacks, rows and grids */
 .flxpt-stack{display:grid;gap:14px;grid-template-columns:minmax(0,1fr);min-width:0}
 .flxpt-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0}
+/* The same two for screens that do not use the flxpt-app layout. */
+.flx-stack{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.flx-acts{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+/* A narrow card: a row of buttons goes under the title, it does not squeeze it. */
+@container card-header (max-width:480px){
+  .flx-reui :is(.flx-acts,.flxpt-row)[data-slot=card-action]:has(>:nth-child(3)){grid-row:auto;grid-column:1/-1;justify-self:start}
+}
 .flxpt-row.is-tight{flex-wrap:nowrap;gap:4px}
 .flxpt-row.is-end{justify-content:flex-end}
 .flxpt-app .cn-segmented:not([data-full]){justify-self:start;width:max-content;max-width:100%}

@@ -121,6 +121,8 @@
     "Search permissions…": "Разрешения на поиск...",
     "Permissions before the first change are backed up (%s).": "Разрешения до первого изменения копируются (%s).",
     "Restore backup": "Восстановить резервную копию",
-    "Restore all roles to the backup?": "Восстановить все роли в резервную копию?"
+    "Restore all roles to the backup?": "Восстановить все роли в резервную копию?",
+    "Permission": "Право",
+    "No permission matches.": "Подходящих прав нет."
   }
 }

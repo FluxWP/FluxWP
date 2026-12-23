@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.9.0
+
+- Pano, liste, ayrıntı ve ayarlar panelin yeni ortak görünümünde. Listede sütunlar seçilir ve genişliği ayarlanır; telefonda her yedek ayrı kart olur.
+- Süren yedekleme ya da geri yükleme, pencere kapatılsa veya sayfa yenilense de sayfada kaldığı yerden ilerleme çubuğuyla görünür.
+- Geri yükleme ikinci soruda durur ve odak "Vazgeç" düğmesindedir. Kaydedilmemiş ayarlarla sayfadan ayrılırken sorulur.
+- Düzeltme: telefonda yedek göstergesi üst çubuğu iki satıra taşırıp ekranın başlığını ve düğmelerini kapatmıyor; çubukta yalnız ilerleme halkası durur, dokununca ayrıntı açılır.
+
 ## 1.8.11
 
 - Ekranlar panelin renklerini birebir kullanıyor: düğme, menü, sekme ve satırların üzerinde, basılı, seçili ve odak halleri her yerde aynı. Koyu temada kart ve alanlar çevresiyle aynı tonda; telefonda açılır menüler alttan tam genişlikte açılır.

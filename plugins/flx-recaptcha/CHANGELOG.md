@@ -1,5 +1,10 @@
 # Flux reCAPTCHA
 
+## 0.6.0
+
+- **reCAPTCHA ekranı yenilendi:** anahtarlar, korunan formlar ve ayarlar panelin ortak kart ve alanlarında. Kaydet çubuğu değişiklik olunca görünür kalır, kaydedilmemiş değişiklik varken sayfadan çıkmadan önce sorulur.
+- Gizli anahtar alanı boş gelir, yalnız yeni anahtar yazılabilir.
+
 ## 0.5.8
 
 - Ekranlar panelin renklerini birebir kullanıyor: düğme, menü, sekme ve satırların üzerinde, basılı, seçili ve odak halleri her yerde aynı. Koyu temada kart ve alanlar çevresiyle aynı tonda; telefonda açılır menüler alttan tam genişlikte açılır.

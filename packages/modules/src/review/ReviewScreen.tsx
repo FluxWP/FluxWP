@@ -1,11 +1,14 @@
 // Flux Donate › Onay bekleyenler: dekontu gelen Havale/EFT bağışları.
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { AlertTriangle, Check, FileText, Mail, Phone, RefreshCw, StickyNote, Users, X, Inbox } from 'lucide-react';
+import { Check, FileText, Inbox, Mail, Phone, RefreshCw, StickyNote, User, X } from 'lucide-react';
 import { bagisReview, loadReviewReceipt, type PendingDonation, type ReviewReceipt } from '@fluxwp/core';
+import { Avatar, Check as CheckBox, Empty, FilePreview, Loading, Screen } from '@fluxwp/ui';
+import { Badge, Button, Card, CardContent, DialogFooter, Field, Table, TableBody, TableCell, TableRow, Textarea, useToasts } from '@fluxwp/ui/reui';
 import { useHost, useModuleApi } from '../host';
-import { Avatar, Empty, FilePreview, Loading, Modal } from '@fluxwp/ui';
+import { Callout, PanelDialog, Section } from '../panelParts';
+import './review.css';
 
 export function ReviewScreen() {
   const { t } = useTranslation();
@@ -16,16 +19,17 @@ export function ReviewScreen() {
   const sel = items.find((i) => i.id === selId) ?? items[0] ?? null;
   const [rejecting, setRejecting] = useState(false);
   const [asking, setAsking] = useState(false);
-  const [toast, setToast] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!toast) return;
-    const h = setTimeout(() => setToast(null), 3500);
-    return () => clearTimeout(h);
-  }, [toast]);
+  const { toast, toasts } = useToasts();
+  const detail = useRef<HTMLDivElement>(null);
+  /** Under each other on a narrow screen: the chosen donation comes into view. */
+  const pick = (id: number) => {
+    setSelId(id);
+    const el = detail.current;
+    if (el && el.offsetLeft <= (el.previousElementSibling as HTMLElement).offsetLeft + 1) requestAnimationFrame(() => el.scrollIntoView({ block: 'start', behavior: 'smooth' }));
+  };
 
   const done = (msg: string, id: number) => {
-    setToast(msg);
+    toast(msg);
     qc.setQueryData(key('flxb', 'pending'), (old: typeof q.data) => old && { ...old, items: old.items.filter((i) => i.id !== id), total: old.total - 1 });
     setSelId(null);
     void refreshCounts();
@@ -42,101 +46,123 @@ export function ReviewScreen() {
   });
 
   return (
-    <div className="split">
-      <section className="split-list">
-        <header className="split-head">
-          <div>
-            <h1>{t('review.title')}</h1>
-            <p className="muted small">{t('review.count', { count: q.data?.total ?? 0 })}</p>
-          </div>
-          <button className="icon-btn" onClick={() => q.refetch()} aria-label={t('common.refresh')}>
-            <RefreshCw size={16} className={q.isFetching ? 'spin' : ''} />
-          </button>
-        </header>
-        {q.isLoading && <Loading />}
-        {q.isError && <p className="error pad">{t('errors.server')}</p>}
-        {q.isSuccess && items.length === 0 && <Empty icon={<Inbox size={28} />} title={t('review.emptyTitle')} body={t('review.emptyBody')} />}
-        <div className="rows">
-          {items.map((d) => (
-            <button key={d.id} className={'row-item' + (sel?.id === d.id ? ' sel' : '')} onClick={() => setSelId(d.id)}>
-              <Avatar name={d.donor.name || '?'} size={34} />
-              <span className="grow">
-                <span className="row-line"><strong>{d.donor.name}</strong><span className="amount">{d.amount_label}</span></span>
-                <span className="row-line muted small">
-                  <span>{d.title}</span>
-                  <span className={d.receipt ? '' : 'text-warn'}>{d.receipt ? d.waiting_label : t('review.noReceipt')}</span>
-                </span>
-              </span>
-            </button>
-          ))}
-        </div>
-      </section>
-
-      <section className="split-detail">
-        {!sel ? (
-          q.isSuccess && <Empty icon={<Check size={28} />} title={t('review.allDone')} />
-        ) : (
-          <div className="detail">
-            <header className="detail-head">
-              <div>
-                <h2 className="big">{sel.amount_label}</h2>
-                <p className="muted">{sel.title} · #{sel.order_id} · {sel.date_label}</p>
-              </div>
-              <span className="pill warn">{sel.waiting_label}</span>
-            </header>
-
-            <div className="facts">
-              <div><Users size={15} /> {sel.donor.name}</div>
-              {sel.donor.phone && <div><Phone size={15} /> {sel.donor.phone}</div>}
-              {sel.donor.email && <div><Mail size={15} /> {sel.donor.email}</div>}
-              {sel.ref && <div><StickyNote size={15} /> {t('review.ref')}: {sel.ref.name}</div>}
-              {sel.note && <div><StickyNote size={15} /> {sel.note}</div>}
-            </div>
-
-            <table className="lines">
-              <tbody>
-                {sel.lines.map((l, i) => (
-                  <tr key={i}><td>{l.title}</td><td className="muted">× {l.quantity}</td><td className="num">{l.amount_label}</td></tr>
-                ))}
-              </tbody>
-            </table>
-
-            <h3 className="sub-title">{t('review.receipt')}</h3>
-            {sel.receipt?.url ? (
-              <div className="receipt">
-                {sel.receipt.warn && <p className="notice warn"><AlertTriangle size={14} /> {sel.receipt.warn}</p>}
-                <Receipt key={JSON.stringify([host.scope, sel.id, sel.receipt.url])} receipt={sel.receipt} />
-                <small className="muted">{sel.receipt.at_label}</small>
-              </div>
-            ) : (
-              <p className="notice">{t('review.noReceiptBody')}</p>
-            )}
-
-            <footer className="detail-actions">
-              <button className="btn-ghost danger" onClick={() => setRejecting(true)} disabled={approve.isPending}><X size={16} /> {t('review.reject')}</button>
-              <button className="btn-primary" disabled={approve.isPending} onClick={() => setAsking(true)}>
-                <Check size={16} /> {t('review.approve')}
-              </button>
-            </footer>
-            {(approve.isError || reject.isError) && <p className="error">{(approve.error ?? reject.error)?.message || t('errors.server')}</p>}
-          </div>
-        )}
-      </section>
-
-      {rejecting && sel && <RejectModal d={sel} busy={reject.isPending} onClose={() => setRejecting(false)} onSubmit={(reason, notify) => reject.mutate({ d: sel, reason, notify })} />}
-      {asking && sel && (
-        <Modal title={t('review.approve')} onClose={() => setAsking(false)}>
-          <div className="stack">
-            <p>{t('review.approveConfirm', { name: sel.donor.name, amount: sel.amount_label })}</p>
-            <div className="row end">
-              <button type="button" className="btn-ghost" onClick={() => setAsking(false)}>{t('common.cancel')}</button>
-              <button type="button" className="btn-primary" autoFocus disabled={approve.isPending} onClick={() => (setAsking(false), approve.mutate(sel))}><Check size={16} /> {t('review.approve')}</button>
-            </div>
-          </div>
-        </Modal>
+    <Screen
+      className="flxpp-app flxrv-app flx-reui"
+      width="wide"
+      icon={host.appIcon}
+      title={t('review.title')}
+      subtitle={t('review.count', { count: q.data?.total ?? 0 })}
+      actions={
+        <Button type="button" variant="outline" size="icon" disabled={q.isFetching} onClick={() => void q.refetch()} aria-label={t('common.refresh')} title={t('common.refresh')}>
+          <RefreshCw aria-hidden="true" />
+        </Button>
+      }
+    >
+      {q.isLoading && <Loading />}
+      {q.isError && <Callout kind="error">{t('errors.server')}</Callout>}
+      {q.isSuccess && items.length === 0 && (
+        <Card>
+          <CardContent>
+            <Empty icon={<Inbox size={28} aria-hidden="true" />} title={t('review.emptyTitle')} body={t('review.emptyBody')} />
+          </CardContent>
+        </Card>
       )}
-      {toast && <div className="toast" role="status">{toast}</div>}
-    </div>
+      {sel && (
+        <div className="flxrv-split">
+          <Card className="flxrv-list">
+            {items.map((d) => (
+              <Button key={d.id} type="button" variant={sel.id === d.id ? 'secondary' : 'ghost'} size={null} className="flxrv-row" aria-current={sel.id === d.id || undefined} onClick={() => pick(d.id)}>
+                <Avatar name={d.donor.name || '?'} size={34} />
+                <span className="flxrv-row__text">
+                  <strong>{d.donor.name}</strong>
+                  <strong>{d.amount_label}</strong>
+                  <span className="flxpp-note">{d.title}</span>
+                  {d.receipt ? <span className="flxpp-note">{d.waiting_label}</span> : <Badge variant="warning-light">{t('review.noReceipt')}</Badge>}
+                </span>
+              </Button>
+            ))}
+          </Card>
+
+          <div ref={detail} className="flxrv-detail">
+            <Section title={sel.amount_label} actions={<Badge variant="warning-light">{sel.waiting_label}</Badge>}>
+              <p className="flxpp-note">
+                {sel.title} · #{sel.order_id} · {sel.date_label}
+              </p>
+              <ul className="flxrv-facts">
+                <li>
+                  <User aria-hidden="true" /> {sel.donor.name}
+                </li>
+                {sel.donor.phone && (
+                  <li>
+                    <Phone aria-hidden="true" /> {sel.donor.phone}
+                  </li>
+                )}
+                {sel.donor.email && (
+                  <li>
+                    <Mail aria-hidden="true" /> {sel.donor.email}
+                  </li>
+                )}
+                {sel.ref && (
+                  <li>
+                    <StickyNote aria-hidden="true" /> {t('review.ref')}: {sel.ref.name}
+                  </li>
+                )}
+                {sel.note && (
+                  <li>
+                    <StickyNote aria-hidden="true" /> {sel.note}
+                  </li>
+                )}
+              </ul>
+              <Table>
+                <TableBody>
+                  {sel.lines.map((l, i) => (
+                    <TableRow key={i}>
+                      <TableCell>{l.title}</TableCell>
+                      <TableCell>× {l.quantity}</TableCell>
+                      <TableCell className="flxrv-num">{l.amount_label}</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+              <h3 className="flxpp-sub">{t('review.receipt')}</h3>
+              {sel.receipt?.url ? (
+                <>
+                  {sel.receipt.warn && <Callout>{sel.receipt.warn}</Callout>}
+                  <Receipt key={JSON.stringify([host.scope, sel.id, sel.receipt.url])} receipt={sel.receipt} />
+                  <span className="flxpp-note">{sel.receipt.at_label}</span>
+                </>
+              ) : (
+                <Callout kind="info">{t('review.noReceiptBody')}</Callout>
+              )}
+              {(approve.isError || reject.isError) && <Callout kind="error">{(approve.error ?? reject.error)?.message || t('errors.server')}</Callout>}
+              <div className="flxpp-row is-end">
+                <Button type="button" variant="destructive" onClick={() => setRejecting(true)} disabled={approve.isPending}>
+                  <X aria-hidden="true" /> {t('review.reject')}
+                </Button>
+                <Button type="button" disabled={approve.isPending} onClick={() => setAsking(true)}>
+                  <Check aria-hidden="true" /> {t('review.approve')}
+                </Button>
+              </div>
+            </Section>
+          </div>
+        </div>
+      )}
+
+      {rejecting && sel && <RejectDialog d={sel} busy={reject.isPending} onClose={() => setRejecting(false)} onSubmit={(reason, notify) => reject.mutate({ d: sel, reason, notify })} />}
+      {asking && sel && (
+        <PanelDialog title={t('review.approve')} text={t('review.approveConfirm', { name: sel.donor.name, amount: sel.amount_label })} onClose={() => setAsking(false)}>
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={() => setAsking(false)}>
+              {t('common.cancel')}
+            </Button>
+            <Button type="button" autoFocus disabled={approve.isPending} onClick={() => (setAsking(false), approve.mutate(sel))}>
+              <Check aria-hidden="true" /> {t('review.approve')}
+            </Button>
+          </DialogFooter>
+        </PanelDialog>
+      )}
+      {toasts}
+    </Screen>
   );
 }
 
@@ -161,37 +187,68 @@ function Receipt({ receipt }: { receipt: ReviewReceipt }) {
   }, [client, url, type, attempt]);
 
   if (src === null) return <Loading />;
-  if (!src) return <button className="btn-ghost" onClick={() => { setSrc(null); setAttempt(attempt + 1); }}><RefreshCw size={16} /> {t('common.retry')}</button>;
+  if (!src)
+    return (
+      <Button
+        type="button"
+        variant="outline"
+        className="flxrv-start"
+        onClick={() => {
+          setSrc(null);
+          setAttempt(attempt + 1);
+        }}
+      >
+        <RefreshCw aria-hidden="true" /> {t('common.retry')}
+      </Button>
+    );
   const label = name || t('review.receipt');
   return (
     <>
       {type === 'image' ? (
-        <button className="receipt-img" onClick={() => setOpen(true)}><img src={src} alt={label} /></button>
+        <Button type="button" variant="outline" size={null} className="flxrv-receipt" onClick={() => setOpen(true)}>
+          <img src={src} alt={label} />
+        </Button>
       ) : (
-        <button className="btn-ghost" onClick={() => setOpen(true)}><FileText size={16} /> {label}</button>
+        <Button type="button" variant="outline" className="flxrv-start" onClick={() => setOpen(true)}>
+          <FileText aria-hidden="true" /> {label}
+        </Button>
       )}
-      {open && <FilePreview kind={type} url={src} name={label} onClose={() => setOpen(false)} />}
+      {open && (
+        <PanelDialog title={label} wide onClose={() => setOpen(false)}>
+          <FilePreview inline kind={type} url={src} name={label} />
+        </PanelDialog>
+      )}
     </>
   );
 }
 
-function RejectModal({ d, busy, onClose, onSubmit }: { d: PendingDonation; busy: boolean; onClose: () => void; onSubmit: (reason: string, notify: boolean) => void }) {
+function RejectDialog({ d, busy, onClose, onSubmit }: { d: PendingDonation; busy: boolean; onClose: () => void; onSubmit: (reason: string, notify: boolean) => void }) {
   const { t } = useTranslation();
   const [reason, setReason] = useState('');
   const [notify, setNotify] = useState(true);
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (reason.trim()) onSubmit(reason.trim(), notify);
+  };
   return (
-    <Modal title={t('review.rejectTitle', { name: d.donor.name })} onClose={onClose}>
-      <form className="stack" onSubmit={(e) => (e.preventDefault(), onSubmit(reason.trim(), notify))}>
-        <label className="field">
-          <span>{t('review.reason')}</span>
-          <textarea autoFocus rows={3} value={reason} onChange={(e) => setReason(e.target.value)} placeholder={t('review.reasonPlaceholder')} />
-        </label>
-        <label className="check"><input type="checkbox" checked={notify} onChange={(e) => setNotify(e.target.checked)} /> {t('review.notify')}</label>
-        <div className="row end">
-          <button type="button" className="btn-ghost" onClick={onClose}>{t('common.cancel')}</button>
-          <button className="btn-primary danger-bg" disabled={!reason.trim() || busy}>{t('review.reject')}</button>
-        </div>
+    <PanelDialog title={t('review.rejectTitle', { name: d.donor.name })} onClose={onClose}>
+      <form className="flxpp-stack" onSubmit={submit}>
+        <Field label={t('review.reason')}>
+          <Textarea autoFocus rows={3} value={reason} onChange={(e) => setReason(e.target.value)} placeholder={t('review.reasonPlaceholder')} />
+        </Field>
+        <CheckBox checked={notify} onChange={setNotify}>
+          {t('review.notify')}
+        </CheckBox>
+        <DialogFooter>
+          <Button type="button" variant="outline" onClick={onClose}>
+            {t('common.cancel')}
+          </Button>
+          <Button type="submit" variant="destructive" disabled={!reason.trim() || busy}>
+            {t('review.reject')}
+          </Button>
+        </DialogFooter>
       </form>
-    </Modal>
+    </PanelDialog>
   );
 }

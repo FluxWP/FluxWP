@@ -1,7 +1,10 @@
 // Shared pieces of the Backups screen: the context the panels use, byte formatting, the type badge.
 import { createContext, useContext } from 'react';
+import { Badge } from '@fluxwp/ui/reui';
 import type { FlxBackupHealthFieldsFragment, FlxBackupJobFieldsFragment, FlxBackupRowFragment } from '@fluxwp/graphql/types';
 import type { Translate } from './i18n';
+
+export { Note, Section } from '../parts';
 
 export type Job = FlxBackupJobFieldsFragment;
 export type Row = FlxBackupRowFragment;
@@ -42,11 +45,17 @@ export function bytes(n: number, lang: string): string {
   return new Intl.NumberFormat(lang, { maximumFractionDigits: i ? 1 : 0 }).format(v) + ' ' + (u[i] ?? 'B');
 }
 
-export function Badge({ label, color }: { label: string; color: string }) {
+/** The colour of a type or a section, as the server and the charts use it. */
+export function Dot({ color }: { color: string }) {
+  return <i className="flxy-dot" style={{ background: color }} aria-hidden="true" />;
+}
+
+export function TypeBadge({ label, color }: { label: string; color: string }) {
   return (
-    <span className="flxy-badge" style={{ ['--c' as string]: color }}>
+    <Badge variant="outline" className="flxy-type">
+      <Dot color={color} />
       {label}
-    </span>
+    </Badge>
   );
 }
 

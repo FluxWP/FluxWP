@@ -1,0 +1,38 @@
+/* Layout shared by the panel's own settings screens (panelParts.tsx). Looks come from @fluxwp/ui/reui. */
+.flx-reui.flxpp-app{color:var(--flux-text);font-size:14px;line-height:1.5}
+.flxpp-app>.flx-page__body,.flxpp-app .flx-sections__panel>.flx-page__body,.flxpp-stack{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;min-width:0}
+.flxpp-app :where(p,ul,ol,dl,dd,pre,h2,h3){margin:0}
+.flxpp-app a:not([data-slot]){color:var(--flux-primary-text)}
+.flxpp-app a:not([data-slot]):hover{color:var(--flux-link-hover)}
+.flxpp-app .flxpp-notice{margin:0 0 16px}
+.flx-page__body .flxpp-notice,.flxpp-dialog .flxpp-notice{margin:0}
+.flxpp-app .flxpp-title{display:flex;align-items:center;gap:8px;min-width:0}
+.flxpp-title>svg{flex:none;width:17px;height:17px;color:var(--flux-text-muted)}
+.flxpp-app .cn-card.flxpp-card{min-width:0}
+.flxpp-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0}
+.flxpp-row.is-between{justify-content:space-between}
+.flxpp-row.is-end{justify-content:flex-end}
+.flxpp-row>.is-grow{flex:1 1 200px;min-width:0}
+.flx-reui .flxpp-note{color:var(--flux-text-muted);font-size:12.5px;font-weight:400;line-height:1.5}
+.flx-reui .flxpp-sub{font-size:13.5px;font-weight:600}
+.flx-reui .flxpp-code{padding:2px 6px;border-radius:var(--flux-radius-sm);background:var(--flux-surface2);color:var(--flux-text);font-family:var(--flux-font-mono,monospace);font-size:12.5px;overflow-wrap:anywhere}
+.flx-reui pre.flxpp-code{padding:10px 12px;white-space:pre-wrap}
+.flx-reui .flxpp-mono{font-family:var(--flux-font-mono,monospace)}
+.flxpp-app .flxpp-short{width:7.5rem;max-width:100%}
+.flxpp-app .flxpp-medium{width:26rem;max-width:100%}
+.flxpp-app .cn-field-body>:is(.flxpp-short,.flxpp-medium){width:100%;max-width:7.5rem}
+.flxpp-app .cn-field-body>.flxpp-medium{max-width:26rem}
+.flxpp-list{display:grid;padding:0;list-style:none}
+.flxpp-list>li{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;min-width:0;margin:0;padding:12px 0;border-top:1px solid var(--flux-border)}
+.flxpp-list>li:first-child{padding-top:0;border-top:0}
+.flxpp-list>li:last-child{padding-bottom:0}
+.flxpp-list>li>.is-main{display:grid;flex:1 1 220px;gap:3px;min-width:0;overflow-wrap:anywhere}
+.flx-reui .cn-dialog-content.flxpp-dialog{max-width:min(520px,calc(100% - 32px))}
+.flx-reui .cn-dialog-content.flxpp-dialog.is-wide{max-width:min(780px,calc(100% - 32px))}
+.flxpp-dialog>*{min-width:0}
+.flxpp-dialog :where(p,ul,pre){margin:0}
+/* Short radio choices stand side by side. */
+.flxpp-app .cn-field-body:has(>.chk>input[type=radio]):not(:has(.chk small)){display:flex;flex-wrap:wrap;gap:8px 20px}
+.flxpp-app .cn-field-body:has(>.chk>input[type=radio])>:not(.chk){flex:1 1 100%}
+.flxpp-app .flxpp-select,.flxpp-dialog .flxpp-select{position:relative;display:block;width:100%;min-width:0}
+.flxpp-select>svg{position:absolute;right:auto;inset-inline-end:10px;pointer-events:none}

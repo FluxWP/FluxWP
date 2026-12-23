@@ -488,6 +488,7 @@
     "The realtime service runs but has no public address (FLX_REALTIME_URL); apps poll.": "リアルタイムサービスは実行されますが、パブリックアドレス(FLX_REALTIME_URL)はありません。",
     "Panel and app get changes at once.": "パネルとアプリはすぐに変更されます。",
     "Not checked yet; shown after the next app sign-in.": "チェックイン後、次のアプリにサインインします。",
-    "The realtime service is not answering; apps poll until it is back.": "リアルタイムサービスは応答しない。"
+    "The realtime service is not answering; apps poll until it is back.": "リアルタイムサービスは応答しない。",
+    "Actions": "操作"
   }
 }

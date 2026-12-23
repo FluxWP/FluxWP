@@ -139,10 +139,10 @@ export function FileIcon({ it, big, cfg }: { it: Pick<Item, 'name' | 'extension'
   if (it.isDir) {
     return (
       <span className="flxfm-fi flxfm-fi--dir">
-        <Ic n="folder" />
+        <Ic n="folder" size={big ? 56 : 24} />
         {it.shared ? (
           <span className="flxfm-fi-badge">
-            <Ic n="globe" />
+            <Ic n="globe" size={10} />
           </span>
         ) : null}
       </span>
@@ -158,17 +158,21 @@ export function FileIcon({ it, big, cfg }: { it: Pick<Item, 'name' | 'extension'
   const b = badge(it);
   if (b.gear) {
     return (
-      <span className="flxfm-fi flxfm-fi--c-orange">
-        <Ic n="settings" />
+      <span className="flxfm-fi" data-color="orange">
+        <Ic n="settings" size={big ? 42 : 18} />
       </span>
     );
   }
   if (!b.text) {
     return (
-      <span className="flxfm-fi flxfm-fi--c-slate">
-        <Ic n="file" />
+      <span className="flxfm-fi" data-color="slate">
+        <Ic n="file" size={big ? 42 : 18} />
       </span>
     );
   }
-  return <span className={'flxfm-fi flxfm-fi--ext flxfm-fi--c-' + b.color}>{b.text}</span>;
+  return (
+    <span className="flxfm-fi flxfm-fi--ext" data-color={b.color}>
+      {b.text}
+    </span>
+  );
 }

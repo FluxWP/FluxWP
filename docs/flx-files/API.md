@@ -14,6 +14,10 @@ Tüm uçlar `POST`, `X-WP-Nonce` ister, yanıtlar önbelleğe alınmaz (LiteSpee
 
 `write`: `hash` (beklenen MD5; uymazsa `409`), `create_only`. Önceki içerik sürüm olarak saklanır.
 
+## Ekran bağlantıları
+
+`admin.php?page=flx-files` sonuna eklenir: `#path=<kodlanmış yol>` klasörü, `#trash` çöp kutusunu, `#activity` hareketleri, `#settings` ayarları açar; `&open=<yol>` dosyayı düzenleyicide açar.
+
 ## Koruma kuralları
 
 - Kilitli (taşınamaz, silinemez, adı değişmez): kök, `wp-admin`, `wp-includes`, `wp-content` ve ana alt klasörleri, `wp-config.php`, `index.php`, `wp-load.php`, `wp-settings.php`, `wp-blog-header.php`, `.htaccess`, veri klasörü, eklentinin kendisi.

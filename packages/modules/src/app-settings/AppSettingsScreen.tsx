@@ -2,10 +2,12 @@
 // All access. Same screen in wp-admin (wp-embed) and the FluxWP app; every read and write goes through the Flux App
 // GraphQL operations (plugins/flx-app/graphql/operations).
 import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { AppWindow, Blocks, KeyRound, Menu, Palette, Settings2, ShieldCheck } from 'lucide-react';
 import { createGraphQLClient } from '@fluxwp/graphql';
 import { FlxGraphQLProvider } from '@fluxwp/graphql/react';
 import { useHost } from '../host';
-import { ScreenProvider, useScreen } from './common';
+import { ScreenProvider } from './common';
 import { translator } from './i18n';
 import { GeneralTab } from './GeneralTab';
 import { AppearanceTab } from './AppearanceTab';
@@ -14,12 +16,11 @@ import { ModulesTab } from './ModulesTab';
 import { MenuTab } from './MenuTab';
 import { ClientsTab } from './ClientsTab';
 import { AccessTab } from './AccessTab';
-import { useTranslation } from 'react-i18next';
 import './app-settings.css';
-import { Tabs as UiTabs } from '@fluxwp/ui';
 
 const TABS = ['settings', 'appearance', 'mobile', 'modules', 'menu', 'apps', 'all'] as const;
 type Tab = (typeof TABS)[number];
+const ICONS = { settings: Settings2, appearance: Palette, mobile: AppWindow, modules: Blocks, menu: Menu, apps: KeyRound, all: ShieldCheck };
 
 const isTab = (v: string | null | undefined): v is Tab => !!v && (TABS as readonly string[]).includes(v);
 
@@ -28,18 +29,6 @@ export function AppSettingsScreen() {
   const client = useMemo(() => createGraphQLClient({ api: host.client }), [host.client]);
   const { i18n } = useTranslation();
   const { t } = useMemo(() => translator(i18n.language), [i18n.language]);
-  return (
-    <FlxGraphQLProvider client={client} scope={host.scope}>
-      <ScreenProvider title={t('Application')}>
-        <Tabs />
-      </ScreenProvider>
-    </FlxGraphQLProvider>
-  );
-}
-
-function Tabs() {
-  const host = useHost();
-  const { t } = useScreen();
   const fromUrl = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('tab') : null;
   const [tab, setTab] = useState<Tab>(isTab(host.startPage) ? host.startPage : isTab(fromUrl) ? fromUrl : 'settings');
   const labels: Record<Tab, string> = {
@@ -60,15 +49,27 @@ function Tabs() {
     }
   };
   return (
-    <>
-      <UiTabs items={TABS.map((k) => ({ id: k, label: labels[k] }))} current={tab} onChange={go} label={t('Application')} />
-      {tab === 'settings' && <GeneralTab />}
-      {tab === 'appearance' && <AppearanceTab />}
-      {tab === 'mobile' && <MobileTab />}
-      {tab === 'modules' && <ModulesTab />}
-      {tab === 'menu' && <MenuTab />}
-      {tab === 'apps' && <ClientsTab />}
-      {tab === 'all' && <AccessTab all />}
-    </>
+    <FlxGraphQLProvider client={client} scope={host.scope}>
+      <ScreenProvider<Tab>
+        title={t('Application')}
+        sections={{
+          label: t('Application'),
+          items: TABS.map((id) => {
+            const Icon = ICONS[id];
+            return { id, label: labels[id], icon: <Icon aria-hidden="true" /> };
+          }),
+          current: tab,
+          onChange: go,
+        }}
+      >
+        {tab === 'settings' && <GeneralTab />}
+        {tab === 'appearance' && <AppearanceTab />}
+        {tab === 'mobile' && <MobileTab />}
+        {tab === 'modules' && <ModulesTab />}
+        {tab === 'menu' && <MenuTab />}
+        {tab === 'apps' && <ClientsTab />}
+        {tab === 'all' && <AccessTab all />}
+      </ScreenProvider>
+    </FlxGraphQLProvider>
   );
 }

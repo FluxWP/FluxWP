@@ -416,6 +416,8 @@
     "The uploaded file was not found. Upload it again.": "O arquivo carregado não foi encontrado.",
     "The file could not be saved on the server.": "O arquivo não poderia ser salvo no servidor.",
     "Choose auto, light or dark.": "Escolha auto, luz ou escuro.",
-    "You do not have permission to do this.": "Você não tem permissão para fazer isso."
+    "You do not have permission to do this.": "Você não tem permissão para fazer isso.",
+    "Role": "Função",
+    "Add group": "Adicionar grupo"
   }
 }

@@ -488,6 +488,7 @@
     "The realtime service runs but has no public address (FLX_REALTIME_URL); apps poll.": "El servicio en tiempo real funciona pero no tiene dirección pública (FLX_REALTIME_URL); encuesta de aplicaciones.",
     "Panel and app get changes at once.": "Panel y aplicación consiguen cambios a la vez.",
     "Not checked yet; shown after the next app sign-in.": "Aún no se ha comprobado; se muestra después del siguiente registro de la aplicación.",
-    "The realtime service is not answering; apps poll until it is back.": "El servicio en tiempo real no está respondiendo; las aplicaciones encuestan hasta que está de vuelta."
+    "The realtime service is not answering; apps poll until it is back.": "El servicio en tiempo real no está respondiendo; las aplicaciones encuestan hasta que está de vuelta.",
+    "Actions": "Acciones"
   }
 }

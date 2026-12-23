@@ -2,7 +2,8 @@
 /**
  * Test only, in two roles (http-test.sh):
  *  - copied to mu-plugins: a request with the header X-Flxt-Quiet appends its database writes that come from FluxWP
- *    code, and the options it read one by one, to wp-content/flxt-quiet.log;
+ *    code, and the options it read one by one, to wp-content/flxt-quiet.log; a request with the header
+ *    X-Flxt-Forget deletes the remembered option lists when it ends;
  *  - php log.php <log> <most>: prints what is wrong with that request, nothing when it was quiet.
  */
 
@@ -52,6 +53,16 @@ if ( isset( $_SERVER['HTTP_X_FLXT_QUIET'] ) ) {
 	register_shutdown_function(
 		static function () use ( $flxt_quiet ) {
 			file_put_contents( WP_CONTENT_DIR . '/flxt-quiet.log', wp_json_encode( $flxt_quiet ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+		}
+	);
+}
+
+if ( isset( $_SERVER['HTTP_X_FLXT_FORGET'] ) ) {
+	// Registered after WordPress' own shutdown function, so this request cannot write the lists again.
+	register_shutdown_function(
+		static function () {
+			delete_option( 'flx_boot_options' );
+			delete_option( 'flx_boot_sample' );
 		}
 	);
 }

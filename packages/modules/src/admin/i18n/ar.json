@@ -95,7 +95,6 @@
  "Default layout": "التخطيط الافتراضي",
  "You have unsaved changes.": "لديك تغييرات غير محفوظة.",
  "New group": "مجموعة جديدة",
- "+ Add group": "+ إضافة مجموعة",
  "Copy from another role…": "نسخ من دور آخر...",
  "Reset this role to default": "إعادة تعيين هذا الدور إلى الافتراضي",
  "Move up": "تحرك للأعلى",
@@ -117,5 +116,18 @@
  "Preview": "معاينة",
  "Mobile bottom bar": "الشريط السفلي المحمول",
  "Up to 4 shortcuts; the fifth button \"More\" opens the side panel.": "ما يصل إلى 4 اختصارات؛ الزر الخامس \"المزيد\" يفتح اللوحة الجانبية.",
- "— empty —": "— فارغة —"
+ "— empty —": "— فارغة —",
+ "Add group": "إضافة مجموعة",
+ "Role": "الدور",
+ "The action could not be completed.": "لا يمكن إكمال الإجراء.",
+ "Unsaved changes": "التغييرات غير المحفوظة",
+ "Full width": "العرض الكامل",
+ "Screen width": "عرض الشاشة",
+ "Narrow (1440 px)": "ضيق (1440 بكسل)",
+ "Normal (1680 px)": "عادي (1680 بكسل)",
+ "Wide (1920 px)": "واسع (1920 بكسل)",
+ "Open the system check": "فتح فحص النظام",
+ "All permissions: Users › Roles": "كل الصلاحيات: المستخدمون › الأدوار",
+ "Largest width of the main panel of all FluxWP screens. The panel stays centered; on smaller windows the side space shrinks first, then the panel.": "أقصى عرض للوحة الرئيسية في كل شاشات FluxWP. تبقى اللوحة في الوسط؛ وفي النوافذ الأصغر تتقلص المساحة الجانبية أولًا ثم اللوحة.",
+ "\"Block access\" really closes that menu for this role: it isn't shown, and opening it by URL shows a \"no permission\" page. Detailed permissions are on Users › Roles.": "يغلق «منع الوصول» هذه القائمة فعليًا لهذا الدور: لا تظهر، وعند فتحها عبر الرابط تظهر صفحة «لا توجد صلاحية». الصلاحيات التفصيلية في المستخدمون › الأدوار."
 }

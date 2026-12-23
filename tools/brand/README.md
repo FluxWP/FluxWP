@@ -217,8 +217,9 @@ a query of its own the first time a request asks for it. With all packages activ
 public page, 193 on the dashboard and 70 on a GraphQL request. `options.php` remembers which options the requests
 of one kind always ask for and reads them with one query when the first package loads.
 
-- Kinds: public page (`front`), `login`, `admin`, `ajax`, `api` (REST and GraphQL). Cron, WP-CLI, XML-RPC and
-  multisite are left alone.
+- Kinds: public page (`front`), `login`, `admin`, `ajax`, `rest`, `graphql`. REST loads the routes of every package,
+  a GraphQL request only the packages it needs, so they have separate lists. Cron, WP-CLI, XML-RPC and multisite are
+  left alone.
 - Learning: six requests of a kind are watched (`pre_option`), and the names all of them but one asked for are kept
   in the autoloaded option `flx_boot_options`. The sample in between is `flx_boot_sample`. The list is checked again
   every week, after an update and when the active plugins or the theme change; the old list stays in use meanwhile.

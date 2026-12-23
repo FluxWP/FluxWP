@@ -1,6 +1,6 @@
-// ReUI building blocks shared by the Payments, Store and Ads screens: notices, titled cards, dialogs and side panels.
+// ReUI building blocks shared by the screens: notices, titled cards, dialogs and side panels.
 // Texts come in as props; the CSS (parts.css) is layout only. Controls themselves are used from @fluxwp/ui/reui.
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode, type RefObject } from 'react';
 import { ChevronLeft, ChevronRight, CircleAlert, CircleCheck, Ellipsis, FileSpreadsheet, Info, TriangleAlert, X, type LucideIcon } from 'lucide-react';
 import { Avatar, Empty, useOverlay } from '@fluxwp/ui';
 import {
@@ -34,6 +34,7 @@ import {
 } from '@fluxwp/ui/reui';
 import { guardNavigation } from './leaveGuard';
 import { useOpener } from './opener';
+import { keepForMessage } from './window';
 import './parts.css';
 
 export type Tone = 'ok' | 'warn' | 'bad' | 'info' | 'accent';
@@ -56,10 +57,10 @@ export function StatusBadge({ tone, title, children }: { tone?: Tone | undefined
 }
 
 /** A message inside a page or a dialog. */
-export function Note({ kind = 'info', action, className, children }: { kind?: 'ok' | 'warn' | 'bad' | 'info'; action?: ReactNode; className?: string; children: ReactNode }) {
+export function Note({ kind = 'info', role, action, className, children }: { kind?: 'ok' | 'warn' | 'bad' | 'info'; role?: 'alert' | 'status' | 'note'; action?: ReactNode; className?: string; children: ReactNode }) {
   const Icon = ICONS[kind];
   return (
-    <Alert variant={ALERTS[kind]} role={kind === 'bad' ? 'alert' : 'status'} className={className}>
+    <Alert variant={ALERTS[kind]} role={role ?? (kind === 'bad' ? 'alert' : 'status')} className={className}>
       <Icon aria-hidden="true" />
       <AlertDescription className="flxpt-note">{children}</AlertDescription>
       {action && <AlertAction>{action}</AlertAction>}
@@ -125,9 +126,9 @@ export function EmptyBox({ icon: Icon, title, body }: { icon?: LucideIcon; title
   );
 }
 
-/** Asks before the page is left while something typed is not saved yet. */
-export function useLeaveGuard(dirty: boolean) {
-  useEffect(() => (dirty ? guardNavigation() : undefined), [dirty]);
+/** Asks before the page is left while something typed is not saved yet. `leaving`: the screen itself reloads the page. */
+export function useLeaveGuard(dirty: boolean, leaving?: RefObject<boolean>) {
+  useEffect(() => (dirty ? guardNavigation(() => !leaving?.current) : undefined), [dirty, leaving]);
 }
 
 /** A search box that asks the server once the typing stops: [typed, setTyped, search, now]. */
@@ -219,7 +220,7 @@ export function FormDialog({ title, text, busy, size = 'sm', className, footer, 
   const opener = useWindow();
   return (
     <Dialog open onOpenChange={(open) => !open && !busy && onClose()}>
-      <DialogContent ref={opener.ref} className={'flxpt-dialog is-' + size + (className ? ' ' + className : '')} onCloseAutoFocus={opener.restore} {...(text ? {} : { 'aria-describedby': undefined })}>
+      <DialogContent ref={opener.ref} className={'flxpt-dialog is-' + size + (className ? ' ' + className : '')} onCloseAutoFocus={opener.restore} onInteractOutside={keepForMessage} {...(text ? {} : { 'aria-describedby': undefined })}>
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           {text && <DialogDescription>{text}</DialogDescription>}
@@ -236,7 +237,7 @@ export function FormSheet({ title, text, busy, size = 'md', className, footer, o
   const opener = useWindow();
   return (
     <Sheet open onOpenChange={(open) => !open && !busy && onClose()}>
-      <SheetContent ref={opener.ref} panelSize={size} className={'flxpt-sheet' + (className ? ' ' + className : '')} onCloseAutoFocus={opener.restore} {...(text ? {} : { 'aria-describedby': undefined })}>
+      <SheetContent ref={opener.ref} panelSize={size} className={'flxpt-sheet' + (className ? ' ' + className : '')} onCloseAutoFocus={opener.restore} onInteractOutside={keepForMessage} {...(text ? {} : { 'aria-describedby': undefined })}>
         <SheetHeader>
           <SheetTitle>{title}</SheetTitle>
           {text && <SheetDescription>{text}</SheetDescription>}

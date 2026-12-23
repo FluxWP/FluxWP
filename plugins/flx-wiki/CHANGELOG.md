@@ -1,5 +1,11 @@
 # Flux Wiki
 
+## 0.6.0
+
+- **Wiki ekranı yenilendi:** sayfa listesi panelin ortak tablosunda; sütunlar seçilebilir, arama ve süzgeçler tek satırda, telefonda satırlar kart olarak görünür. Düzenleyicideki araçlar simgeli.
+- Önizleme sayfanın kendi paragraf aralıklarıyla görünür.
+- Eski ayar sayfasından kalan, artık kullanılmayan stiller kaldırıldı.
+
 ## 0.5.4
 
 - Bağlantı kurallarının durumu her istekte yeniden aranmaz, tek ayarda tutulur.

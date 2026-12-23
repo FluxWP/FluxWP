@@ -191,6 +191,8 @@
     "You cannot manage sections.": "你无法管理各科。",
     "A section name is required.": "需要一个章节的名称。",
     "Section not found.": "但没有发现。",
-    "The section could not be deleted.": "不能删除该节。"
+    "The section could not be deleted.": "不能删除该节。",
+    "Unsaved changes": "未保存的更改",
+    "Actions": "操作"
   }
 }

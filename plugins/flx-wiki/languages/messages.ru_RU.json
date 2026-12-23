@@ -191,6 +191,8 @@
     "You cannot manage sections.": "Вы не можете управлять участками.",
     "A section name is required.": "Для этого требуется название участка.",
     "Section not found.": "Раздел не найден.",
-    "The section could not be deleted.": "Этот раздел не может быть исключен."
+    "The section could not be deleted.": "Этот раздел не может быть исключен.",
+    "Unsaved changes": "Несохраненные изменения",
+    "Actions": "Действия"
   }
 }
