@@ -2,7 +2,7 @@
 
 ## 1.11.1
 
-- Ön ayarlar, kurulum sihirbazı, Paketler ve bağlantı ekranları panelin ortak ReUI bileşenlerini kullanır: düğme, alan, tablo ve pencereler diğer ekranlarla aynıdır.
+- Ekranlar, panelin ortak ReUI bileşenlerinin son haliyle yeniden derlendi; düğme, alan ve pencereler diğer FluxWP ekranlarıyla aynı görünür.
 
 ## 1.11.0
 
