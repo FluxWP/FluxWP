@@ -1,32 +1,32 @@
 /* Flux Migrate screen: layout only. Controls, cards and the table come from @fluxwp/ui/reui. */
-.flxm-app.flx-reui{color:var(--flux-text);font-size:14px;line-height:1.5}
-.flxm-app>.flx-page__body,.flxm-stack{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
-.flxm-app .flxm-stack{gap:10px}
-.flxm-app :where(p,ul,h2){margin:0}
-.flxm-app small{display:block;color:var(--flux-text-muted);font-size:12.5px}
-.flxm-app .flxm-title{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.flxm-app .flxm-sub{color:var(--flux-text-muted);font-size:13px;overflow-wrap:anywhere}
-.flxm-app .flxm-blocked{color:var(--flux-warning);font-size:13px}
-.flxm-jobs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(360px,100%),1fr));gap:16px;align-items:start}
-.flxm-actions,.flxm-rowacts{display:flex;flex-wrap:wrap;gap:8px}
-.flxm-actions{margin-top:4px}
-.flxm-rowacts{justify-content:flex-end}
-.flxm-app .flxm-log{padding:0;list-style:none;font-size:13px}
-.flxm-app .flxm-log li{margin:0 0 4px;padding:2px 0;padding-inline-start:10px;border-inline-start:3px solid var(--flux-border);overflow-wrap:anywhere}
-.flxm-app .flxm-log li[data-level=WARN]{border-color:var(--flux-warning)}
-.flxm-app .flxm-log li[data-level=ERROR]{border-color:var(--flux-danger)}
-.flxm-log time{margin-inline-end:6px;color:var(--flux-text-muted)}
-.flxm-app .flxm-tablecard{padding-block:0}
-.flxm-app .flxm-table td{vertical-align:top;white-space:normal}
-.flxm-group{display:grid;gap:8px}
-.flxm-app .flxm-group h2{color:var(--flux-text-muted);font-size:13px;font-weight:600}
+.flxmg-app.flx-reui{color:var(--flux-text);font-size:14px;line-height:1.5}
+.flxmg-app>.flx-page__body,.flxmg-stack{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+.flxmg-app .flxmg-stack{gap:10px}
+.flxmg-app :where(p,ul,h2){margin:0}
+.flxmg-app small{display:block;color:var(--flux-text-muted);font-size:12.5px}
+.flxmg-app .flxmg-title{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.flxmg-app .flxmg-sub{color:var(--flux-text-muted);font-size:13px;overflow-wrap:anywhere}
+.flxmg-app .flxmg-blocked{color:var(--flux-warning);font-size:13px}
+.flxmg-jobs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(360px,100%),1fr));gap:16px;align-items:start}
+.flxmg-actions,.flxmg-rowacts{display:flex;flex-wrap:wrap;gap:8px}
+.flxmg-actions{margin-top:4px}
+.flxmg-rowacts{justify-content:flex-end}
+.flxmg-app .flxmg-log{padding:0;list-style:none;font-size:13px}
+.flxmg-app .flxmg-log li{margin:0 0 4px;padding:2px 0;padding-inline-start:10px;border-inline-start:3px solid var(--flux-border);overflow-wrap:anywhere}
+.flxmg-app .flxmg-log li[data-level=WARN]{border-color:var(--flux-warning)}
+.flxmg-app .flxmg-log li[data-level=ERROR]{border-color:var(--flux-danger)}
+.flxmg-log time{margin-inline-end:6px;color:var(--flux-text-muted)}
+.flxmg-app .flxmg-tablecard{padding-block:0}
+.flxmg-app .flxmg-table td{vertical-align:top;white-space:normal}
+.flxmg-group{display:grid;gap:8px}
+.flxmg-app .flxmg-group h2{color:var(--flux-text-muted);font-size:13px;font-weight:600}
 @media (max-width:782px){
-  .flxm-app .flxm-table>thead{display:none}
-  .flxm-app .flxm-table :is(tbody,tr,td){display:block}
-  .flxm-app .flxm-table tr{padding:10px 12px}
-  .flxm-app .flxm-table td{padding:4px 0}
-  .flxm-app .flxm-table td[data-label]{display:flex;justify-content:space-between;gap:12px;text-align:end}
-  .flxm-app .flxm-table td[data-label]::before{content:attr(data-label);color:var(--flux-text-muted);font-size:13px}
-  .flxm-actions .cn-button{flex:1}
-  .flxm-rowacts{justify-content:flex-start}
+  .flxmg-app .flxmg-table>thead{display:none}
+  .flxmg-app .flxmg-table :is(tbody,tr,td){display:block}
+  .flxmg-app .flxmg-table tr{padding:10px 12px}
+  .flxmg-app .flxmg-table td{padding:4px 0}
+  .flxmg-app .flxmg-table td[data-label]{display:flex;justify-content:space-between;gap:12px;text-align:end}
+  .flxmg-app .flxmg-table td[data-label]::before{content:attr(data-label);color:var(--flux-text-muted);font-size:13px}
+  .flxmg-actions .cn-button{flex:1}
+  .flxmg-rowacts{justify-content:flex-start}
 }

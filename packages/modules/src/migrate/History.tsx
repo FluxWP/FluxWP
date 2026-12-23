@@ -20,8 +20,8 @@ export function History({ busy, t, onRollback }: Props) {
   if (!runs) return q.isError ? <Failure text={t('The history could not be loaded. Reload the page.')} /> : <Loading />;
   if (!runs.length) return <Empty title={t('No transfers yet')} />;
   return (
-    <Card className="flxm-tablecard">
-      <Table className="flxm-table">
+    <Card className="flxmg-tablecard">
+      <Table className="flxmg-table">
         <TableHeader>
           <TableRow>
             <TableHead scope="col">{t('Transfer')}</TableHead>
@@ -47,7 +47,7 @@ export function History({ busy, t, onRollback }: Props) {
                   </div>
                 </TableCell>
                 <TableCell>
-                  <div className="flxm-rowacts">
+                  <div className="flxmg-rowacts">
                     <Button type="button" variant="outline" size="sm" aria-expanded={open === r.id} onClick={() => setOpen(open === r.id ? null : r.id)}>
                       {open === r.id ? t('Hide log') : t('Log')}
                     </Button>
@@ -61,10 +61,10 @@ export function History({ busy, t, onRollback }: Props) {
               </TableRow>
               {open === r.id && (
                 <TableRow>
-                  <TableCell colSpan={4} className="flxm-logcell">
-                    <div className="flxm-stack">
+                  <TableCell colSpan={4} className="flxmg-logcell">
+                    <div className="flxmg-stack">
                       {r.error && <Failure text={r.error} />}
-                      {r.rollbackProblem && !r.canRollback && !r.rolledBack && !r.dry && <p className="flxm-sub">{r.rollbackProblem}</p>}
+                      {r.rollbackProblem && !r.canRollback && !r.rolledBack && !r.dry && <p className="flxmg-sub">{r.rollbackProblem}</p>}
                       <LogLines lines={r.log} times />
                     </div>
                   </TableCell>

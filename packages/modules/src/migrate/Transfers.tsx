@@ -19,7 +19,7 @@ interface Props {
 export function Transfers({ jobs, busy, backupProblem, t, onStart }: Props) {
   if (!jobs.length) return <Empty title={t('There is nothing to transfer on this site.')} />;
   return (
-    <div className="flxm-jobs">
+    <div className="flxmg-jobs">
       {jobs.map((job) => {
         const blocked = job.blocked[0] ?? '';
         const last = job.lastReal ?? job.last;
@@ -35,16 +35,16 @@ export function Transfers({ jobs, busy, backupProblem, t, onStart }: Props) {
                 </CardAction>
               )}
             </CardHeader>
-            <CardContent className="flxm-stack">
+            <CardContent className="flxmg-stack">
               <p>{job.description}</p>
-              {job.pending !== null && job.pending !== undefined && <p className="flxm-sub">{t('%s records are waiting.', job.pending)}</p>}
-              {blocked && <p className="flxm-blocked">{blocked}</p>}
+              {job.pending !== null && job.pending !== undefined && <p className="flxmg-sub">{t('%s records are waiting.', job.pending)}</p>}
+              {blocked && <p className="flxmg-blocked">{blocked}</p>}
               {last && (
-                <p className="flxm-sub">
+                <p className="flxmg-sub">
                   {last.dry ? t('Last scan') : t('Last run')}: {last.finished?.label ?? last.started?.label} · <PhaseBadge run={last} t={t} /> · {counts(last, t)}
                 </p>
               )}
-              <div className="flxm-actions">
+              <div className="flxmg-actions">
                 <Button type="button" variant="outline" disabled={busy} onClick={() => onStart(job, true)}>
                   {t('Scan')}
                 </Button>

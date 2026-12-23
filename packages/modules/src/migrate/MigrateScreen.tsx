@@ -129,7 +129,7 @@ function Migrate() {
   if (ov && (ov.leftovers > 0 || ov.legacyDone)) tabs.push({ id: 'leftovers', label: ov.leftovers > 0 ? t('Leftovers (%s)', ov.leftovers) : t('Leftovers') });
 
   return (
-    <Screen className="flxm-app flx-reui" width="wide" icon={host.appIcon} title={t('Data transfers')} subtitle={t('Move data between plugins by hand, with a backup first and a way back')} tabs={tabs} tab={tab} onTab={setTab}>
+    <Screen className="flxmg-app flx-reui" width="wide" icon={host.appIcon} title={t('Data transfers')} subtitle={t('Move data between plugins by hand, with a backup first and a way back')} tabs={tabs} tab={tab} onTab={setTab}>
       {notice && (
         <Alert variant={notice.kind === 'error' ? 'destructive' : 'success'} role={notice.kind === 'error' ? 'alert' : 'status'}>
           <AlertDescription>{notice.text}</AlertDescription>

@@ -41,7 +41,7 @@ export function PhaseBadge({ run, t }: { run: Pick<RunFields, 'phase' | 'dry' | 
 /** Log lines, oldest first; a warning or an error is marked with its tone. */
 export function LogLines({ lines, times }: { lines: FlxMigrateLogFieldsFragment['log']; times?: boolean }) {
   return (
-    <ul className="flxm-log">
+    <ul className="flxmg-log">
       {lines.map((l, i) => (
         <li key={i} data-level={l.level}>
           {times && <time>{l.at?.label}</time>} {l.text}

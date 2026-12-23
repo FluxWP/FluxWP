@@ -19,22 +19,22 @@ export function ActiveRun({ run, stalled, t, onResume, onCancel, onRollback, onD
   return (
     <Card role="status">
       <CardHeader>
-        <CardTitle role="heading" aria-level={2} className="flxm-title">
+        <CardTitle role="heading" aria-level={2} className="flxmg-title">
           {run.title} {run.dry && <Badge variant="secondary">{t('Scan')}</Badge>}
         </CardTitle>
         <CardAction>
           <PhaseBadge run={run} t={t} />
         </CardAction>
       </CardHeader>
-      <CardContent className="flxm-stack">
+      <CardContent className="flxmg-stack">
         {active && <Progress value={run.percent > 0 ? run.percent : null} tone={stalled ? 'warning' : 'default'} aria-label={phaseLabel(run, t)} />}
-        <p className="flxm-sub">
+        <p className="flxmg-sub">
           {run.note && active ? run.note + ' · ' : ''}
           {run.phase === 'BACKUP' ? t('The backup comes first. Do not close this page.') : counts(run, t)}
         </p>
         {run.error && <Failure text={run.error} />}
         {lines.length > 0 && <LogLines lines={lines} />}
-        <div className="flxm-actions">
+        <div className="flxmg-actions">
           {active && stalled && (
             <Button type="button" onClick={onResume}>
               {t('Continue')}

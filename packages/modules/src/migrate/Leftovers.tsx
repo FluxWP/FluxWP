@@ -45,10 +45,10 @@ export function Leftovers({ busy, t, onDone, onFail }: Props) {
   };
   return (
     <Card>
-      <CardContent className="flxm-stack">
+      <CardContent className="flxmg-stack">
         <p>{t('What is left under the old names after the migration. Delete it once you have checked that the site works with the new plugins; deleting cannot be undone.')}</p>
         {groups.map((g) => (
-          <section key={g} className="flxm-group">
+          <section key={g} className="flxmg-group">
             <h2>{rows.find((r) => r.group === g)?.groupLabel}</h2>
             {rows
               .filter((r) => r.group === g)
@@ -59,7 +59,7 @@ export function Leftovers({ busy, t, onDone, onFail }: Props) {
               ))}
           </section>
         ))}
-        <div className="flxm-actions">
+        <div className="flxmg-actions">
           <Button type="button" variant="destructive" disabled={busy || del.isPending || sel.size === 0} onClick={() => void go()}>
             {t('Delete selected')}
           </Button>
