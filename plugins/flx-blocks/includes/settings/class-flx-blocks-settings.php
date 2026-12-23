@@ -66,7 +66,6 @@ class Flx_Blocks_Settings {
 			add_action( 'admin_head', [ $this, 'menu_logo' ] );
 			add_action( 'network_admin_menu', [ $this, 'add_network_menu' ], 1 );
 			add_filter( 'plugin_action_links_flx-blocks/flx-blocks.php', [ $this, 'add_settings_link' ] );
-			add_action( 'in_plugin_update_message-flx-blocks/flx-blocks.php', [ $this, 'plugin_update_message' ], 10, 2 );
 		}
 		add_action( 'enqueue_block_editor_assets', [ $this, 'deregister_blocks' ] );
 		add_action( 'admin_init', [ $this, 'activation_redirect' ] );

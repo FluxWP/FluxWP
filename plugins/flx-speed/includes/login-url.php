@@ -36,6 +36,7 @@ class FLXP_Login_URL {
 		}
 		add_filter( 'wp_speculation_rules_href_exclude_paths', array( __CLASS__, 'speculation_exclude' ) );
 		add_filter( 'wp_login_errors', array( __CLASS__, 'moved_message' ) );
+		add_filter( 'pre_http_request', array( __CLASS__, 'probe_request' ), 10, 3 );
 		// /login, /admin, /dashboard kısayolları gerçek adresi ele vermesin.
 		remove_action( 'template_redirect', 'wp_redirect_admin_locations', 1000 );
 	}
@@ -204,6 +205,25 @@ class FLXP_Login_URL {
 		 * @param bool $ok
 		 */
 		return (bool) apply_filters( 'flxp_login_head_probe', $ok );
+	}
+
+	/**
+	 * Aynı yoklama, sitenin kendisinden çıkarken: giriş sayfası neredeyse ona sorulur. is_probe() tek başına yetmez;
+	 * önbellekli bir CDN HEAD isteğini sunucuya GET olarak iletir ve wp-login.php yine 404 döner.
+	 *
+	 * @param mixed  $pre  Başka bir filtrenin verdiği yanıt; false: yok.
+	 * @param mixed  $args İstek seçenekleri.
+	 * @param mixed  $url  İstenen adres.
+	 * @return mixed
+	 */
+	public static function probe_request( $pre, $args, $url ) {
+		if ( false !== $pre || ! is_array( $args ) || 'HEAD' !== ( $args['method'] ?? '' ) || ! is_string( $url ) ) {
+			return $pre;
+		}
+		$bare = static function ( $u ) {
+			return (string) preg_replace( '#^https?://#i', '', $u );
+		};
+		return $bare( $url ) === $bare( site_url() . '/wp-login.php' ) ? wp_remote_head( self::url(), $args ) : $pre;
 	}
 
 	/**

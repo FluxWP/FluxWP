@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.2
+
+- **Eklentiler sayfası bu eklentinin güncellemesi beklerken çökmüyor.** Klasik ekranlarla birlikte kaldırılmış bir işlev hâlâ çağrılıyordu. Eklentiler sayfası şu an hata veren sitede güncellemeyi Başlangıç › Güncellemeler sayfasından yapın.
+
 ## 0.6.1
 
 - **Blok ayarları ekranı yenilendi:** blok kartları, tasarım kütüphanesi ve ayarlar panelin ortak parçalarında. Tasarım önizlemesi klavyeyle kapanır, odak karta geri döner.
