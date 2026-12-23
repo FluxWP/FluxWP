@@ -96,6 +96,9 @@ function Seo() {
  * Shared bits
  * ------------------------------------------------------------------------------------------------------- */
 
+/** Badge of an audit priority; its bar and edge take the same tone in seo.css. */
+const PRIORITY = { CRITICAL: 'destructive-light', HIGH: 'warning-light', MEDIUM: 'info-light', LOW: 'secondary' } as const satisfies Record<FlxSeoPriority, string>;
+
 const errText = (e: unknown, t: Translate) => (e instanceof Error && e.message ? e.message : t('The action could not be completed.'));
 
 /* ---------------------------------------------------------------------------------------------------------
@@ -1130,7 +1133,7 @@ function Audit({ t, onNotice }: { t: Translate; onNotice: (n: Notice | null) => 
           {list.map((f) => (
             <details key={f.id} className={'au-f au-p-' + f.priority.toLowerCase()}>
               <summary>
-                <Badge variant="secondary" className={'au-badge au-p-' + f.priority.toLowerCase()}>{f.priorityLabel}</Badge>
+                <Badge variant={PRIORITY[f.priority]} className="au-badge">{f.priorityLabel}</Badge>
                 <span className="au-f__title">
                   {f.title}
                   {f.detail ? <span className="au-f__detail"> {f.detail}</span> : null}
@@ -1391,7 +1394,7 @@ function History({ history, t }: { history: AuditData['flxSeoAuditHistory'] | nu
                   <TableCell className="au-td-trig">{e.triggerLabel}</TableCell>
                   <TableCell className="au-counts">
                     {prioCls.map(([k, l]) => (
-                      <Badge variant="secondary" key={k} className={'au-badge au-p-' + k} title={l}>
+                      <Badge variant={PRIORITY[k.toUpperCase() as FlxSeoPriority]} key={k} className="au-badge" title={l}>
                         {e.counts[k]}
                       </Badge>
                     ))}
