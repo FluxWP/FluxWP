@@ -276,7 +276,9 @@ body:has(.flxdn-board) #wpbody-content{padding-bottom:0}
   .flxdn-bfilters>.chk{margin-inline-start:0}
   .flxdn-board.is-picking .flxdn-bcard__foot{display:none}
   .flxdn-bbar,[dir=rtl] .flxdn-bbar{inset-inline:8px;inset-block-end:8px;max-width:none;transform:none}
-  .flxdn-items td:first-child{width:auto}
+  .flxdn-items tr{display:grid;grid-template-columns:repeat(3,minmax(0,auto));justify-content:space-between}
+  .flxdn-items :is(td,th){display:block;height:auto;border:0}
+  .flxdn-items :is(td,th):first-child{grid-column:1/-1;width:auto}
 }
 @media (max-width:480px){
   .flxpt-app .flxdn-six{grid-template-columns:repeat(2,minmax(0,1fr))}
