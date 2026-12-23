@@ -1175,5 +1175,16 @@
   "zh_CN": "登录窗口：图片文字",
   "ar": "نافذة الدخول: نص الصورة",
   "ru_RU": "Окно входа: текст на картинке"
+ },
+ "Cookie preferences": {
+  "tr_TR": "Çerez tercihleri",
+  "de_DE": "Cookie-Einstellungen",
+  "es_ES": "Preferencias de cookies",
+  "fr_FR": "Préférences de cookies",
+  "pt_BR": "Preferências de cookies",
+  "ja": "Cookie の設定",
+  "zh_CN": "Cookie 偏好设置",
+  "ar": "تفضيلات ملفات تعريف الارتباط",
+  "ru_RU": "Настройки файлов cookie"
  }
 }

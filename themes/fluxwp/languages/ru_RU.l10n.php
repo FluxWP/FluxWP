@@ -1058,5 +1058,6 @@ return array(
   'Sign-in window: picture label' => 'Окно входа: метка на картинке',
   'Sign-in window: picture title' => 'Окно входа: заголовок на картинке',
   'Sign-in window: picture text' => 'Окно входа: текст на картинке',
+  'Cookie preferences' => 'Настройки файлов cookie',
  ),
 );

@@ -623,6 +623,7 @@
     "Sign-in window heading; empty uses the translated default.": "ログイン画面の見出し。空欄なら翻訳済みの既定文を使います。",
     "Shown to customers who pay by bank transfer.": "銀行振込で支払う人に表示されます。",
     "Google Analytics 4 measurement ID (G-XXXXXXX).": "Google Analytics 4 の測定 ID（G-XXXXXXX）。",
-    "Show the header logo at the top of the sign-in window.": "ログイン画面の上部にヘッダーのロゴを表示します。"
+    "Show the header logo at the top of the sign-in window.": "ログイン画面の上部にヘッダーのロゴを表示します。",
+    "Cookie preferences": "Cookie の設定"
   }
 }

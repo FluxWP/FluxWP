@@ -193,6 +193,22 @@ function flx_site_menu( int $menu = 0 ): string {
 }
 
 /**
+ * A menu without links of its own lists the pages. WordPress puts that list, a <ul>, straight into the <ul> of the
+ * menu, which is not valid HTML and is read as an empty list: the entries become entries of the menu itself.
+ */
+add_filter(
+	'render_block_core/page-list',
+	static function ( $html, $parsed, $block ) {
+		if ( ! $block instanceof WP_Block || ! array_key_exists( 'showSubmenuIcon', $block->context ) ) { // Set by the Navigation block only.
+			return $html;
+		}
+		return (string) preg_replace( '#^\s*<ul\b[^>]*>(.*)</ul>\s*$#s', '$1', (string) $html );
+	},
+	10,
+	3
+);
+
+/**
  * First-level links of a menu, for the footer.
  *
  * @param int    $menu  Menu (wp_navigation), 0 = the site's main menu.
@@ -294,6 +310,9 @@ function flx_legal_links(): string {
 	$out   = '';
 	foreach ( $links as $url => $words ) {
 		$out .= '<li><a href="' . esc_url( (string) $url ) . '">' . esc_html( (string) $words ) . '</a></li>';
+	}
+	if ( flx_cookie_active() ) { // Shown by the class of the body while the notice is on; assets/js/cerez.js opens it.
+		$out .= '<li class="flx-cookie-open"><a href="#cerez-tercihleri">' . esc_html__( 'Cookie preferences', 'fluxwp' ) . '</a></li>';
 	}
 	return '' === $out ? '' : '<ul class="flx-sf__legal">' . $out . '</ul>';
 }

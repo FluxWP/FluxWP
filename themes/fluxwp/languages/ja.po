@@ -3165,3 +3165,6 @@ msgstr "ログイン画面：画像のタイトル"
 
 msgid "Sign-in window: picture text"
 msgstr "ログイン画面：画像の文章"
+
+msgid "Cookie preferences"
+msgstr "Cookie の設定"

@@ -3723,3 +3723,6 @@ msgstr "Elle seçilmiş liste. \"Otomatiğe dön\" ile iyzico bandı ve etkin sa
 
 msgid "SVG ya da şeffaf PNG önerilir; renkli logolar koyu footer'da beyaz kutu içinde gösterilir."
 msgstr "SVG ya da şeffaf PNG önerilir; renkli logolar koyu footer'da beyaz kutu içinde gösterilir."
+
+msgid "Cookie preferences"
+msgstr "Çerez tercihleri"

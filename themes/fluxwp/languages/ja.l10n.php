@@ -1058,5 +1058,6 @@ return array(
   'Sign-in window: picture label' => 'ログイン画面：画像のラベル',
   'Sign-in window: picture title' => 'ログイン画面：画像のタイトル',
   'Sign-in window: picture text' => 'ログイン画面：画像の文章',
+  'Cookie preferences' => 'Cookie の設定',
  ),
 );

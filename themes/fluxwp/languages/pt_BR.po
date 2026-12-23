@@ -3165,3 +3165,6 @@ msgstr "Janela de login: título da imagem"
 
 msgid "Sign-in window: picture text"
 msgstr "Janela de login: texto da imagem"
+
+msgid "Cookie preferences"
+msgstr "Preferências de cookies"

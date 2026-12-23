@@ -1058,5 +1058,6 @@ return array(
   'Sign-in window: picture label' => '登录窗口：图片标签',
   'Sign-in window: picture title' => '登录窗口：图片标题',
   'Sign-in window: picture text' => '登录窗口：图片文字',
+  'Cookie preferences' => 'Cookie 偏好设置',
  ),
 );

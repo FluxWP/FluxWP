@@ -3165,3 +3165,6 @@ msgstr "Окно входа: заголовок на картинке"
 
 msgid "Sign-in window: picture text"
 msgstr "Окно входа: текст на картинке"
+
+msgid "Cookie preferences"
+msgstr "Настройки файлов cookie"

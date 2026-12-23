@@ -1058,5 +1058,6 @@ return array(
   'Sign-in window: picture label' => 'Fenêtre de connexion : étiquette de l’image',
   'Sign-in window: picture title' => 'Fenêtre de connexion : titre de l’image',
   'Sign-in window: picture text' => 'Fenêtre de connexion : texte de l’image',
+  'Cookie preferences' => 'Préférences de cookies',
  ),
 );

@@ -623,6 +623,7 @@
     "Sign-in window heading; empty uses the translated default.": "Título da janela de login; vazio: texto padrão traduzido.",
     "Shown to customers who pay by bank transfer.": "Exibido para quem paga por transferência.",
     "Google Analytics 4 measurement ID (G-XXXXXXX).": "ID de medição do Google Analytics 4 (G-XXXXXXX).",
-    "Show the header logo at the top of the sign-in window.": "Mostrar o logotipo do cabeçalho no topo da janela de login."
+    "Show the header logo at the top of the sign-in window.": "Mostrar o logotipo do cabeçalho no topo da janela de login.",
+    "Cookie preferences": "Preferências de cookies"
   }
 }

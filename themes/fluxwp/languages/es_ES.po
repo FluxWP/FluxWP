@@ -3165,3 +3165,6 @@ msgstr "Ventana de acceso: título de la imagen"
 
 msgid "Sign-in window: picture text"
 msgstr "Ventana de acceso: texto de la imagen"
+
+msgid "Cookie preferences"
+msgstr "Preferencias de cookies"

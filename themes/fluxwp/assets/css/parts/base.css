@@ -167,7 +167,7 @@ html.flx-modal-open{overflow:hidden}
 }
 .flx-header .wp-block-navigation__responsive-container-open svg{display:none}
 .flx-header .wp-block-navigation__responsive-container-open::before{content:"";width:1.3rem;height:1.3rem;background:#fff;-webkit-mask:var(--flx-i-menu) center/contain no-repeat;mask:var(--flx-i-menu) center/contain no-repeat}
-.flx-header .wp-block-navigation__responsive-container-open::after{content:"Menü"}
+.flx-header .wp-block-navigation__responsive-container-open::after{content:attr(data-label)}
 .flx-header .wp-block-navigation__responsive-container-open:hover{background:var(--flx-primary-dark)}
 .flx-header .wp-block-navigation__responsive-container-open:active{transform:scale(.96)}
 @media (max-width:599px){
@@ -458,6 +458,7 @@ body.flx-decoration--leaves .flx-header .wp-block-navigation__responsive-contain
 .flx-header .is-menu-open .wp-block-navigation__submenu-container .wp-block-navigation-item__content{white-space:normal;min-width:0}
 @media (min-width:1080px){
   .flx-header .flx-mainnav .wp-block-navigation__container{flex-wrap:nowrap;gap:1.15rem}
+  .flx-header .flx-mainnav .wp-block-navigation__container:has(>.wp-block-pages-list__item){flex-wrap:wrap}
   .flx-header .flx-mainnav .wp-block-navigation-item__content{white-space:nowrap}
 }
 @media (min-width:1320px) and (max-width:1439px){

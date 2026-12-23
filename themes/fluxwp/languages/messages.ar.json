@@ -623,6 +623,7 @@
     "Sign-in window heading; empty uses the translated default.": "عنوان نافذة الدخول؛ إن تُرك فارغًا يُستخدم النص الافتراضي المترجم.",
     "Shown to customers who pay by bank transfer.": "يظهر لمن يدفع بالتحويل المصرفي.",
     "Google Analytics 4 measurement ID (G-XXXXXXX).": "معرّف القياس في Google Analytics 4 ‏(G-XXXXXXX).",
-    "Show the header logo at the top of the sign-in window.": "إظهار شعار الرأس أعلى نافذة الدخول."
+    "Show the header logo at the top of the sign-in window.": "إظهار شعار الرأس أعلى نافذة الدخول.",
+    "Cookie preferences": "تفضيلات ملفات تعريف الارتباط"
   }
 }

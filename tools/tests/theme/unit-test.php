@@ -212,5 +212,20 @@ foreach ( array( 'tr_TR', 'de_DE', 'es_ES', 'fr_FR', 'pt_BR', 'ja', 'zh_CN', 'ar
 $base = (string) file_get_contents( get_template_directory() . '/assets/css/parts/base.min.css' );
 $is( strpos( $base, '.flx-cookie-on .flx-cookie-open{display:block}' ) > strpos( $base, '.flx-cookie-open{display:none}' ), 'the way back to the cookie choice is in the part every page loads' );
 
+/* 8. The menu: its button carries a word the visitor can read, and a list of pages is no list inside a list. */
+$menu = do_blocks( '<!-- wp:navigation {"overlayMenu":"mobile"} --><!-- wp:page-list /--><!-- /wp:navigation -->' );
+$tags = new WP_HTML_Tag_Processor( $menu );
+$is( $tags->next_tag( array( 'class_name' => 'wp-block-navigation__responsive-container-open' ) ) && __( 'Menu', 'fluxwp' ) === $tags->get_attribute( 'data-label' ), 'the word on the menu button' );
+$is( str_contains( $menu, 'wp-block-pages-list__item' ) && ! preg_match( '#<ul[^>]*>\s*<ul#', $menu ), 'the pages are entries of the menu itself' );
+$is( str_contains( do_blocks( '<!-- wp:page-list /-->' ), '<ul class="wp-block-page-list' ), 'a page list outside a menu stays a list' );
+$on  = static fn() => array( 'cookie_enabled' => 1 );
+$off = static fn() => array( 'cookie_enabled' => 0 );
+add_filter( 'pre_option_flx_ayarlar', $on );
+$is( str_contains( flx_legal_links(), '#cerez-tercihleri' ), 'the footer has the way back to the cookie choice' );
+remove_filter( 'pre_option_flx_ayarlar', $on );
+add_filter( 'pre_option_flx_ayarlar', $off );
+$is( ! str_contains( flx_legal_links(), '#cerez-tercihleri' ), 'and none while the notice is off' );
+remove_filter( 'pre_option_flx_ayarlar', $off );
+
 echo $bad ? "$bad of $ran failed\n" : "$ran checks passed\n";
 exit( $bad ? 1 : 0 );

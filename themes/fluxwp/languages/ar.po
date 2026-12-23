@@ -3165,3 +3165,6 @@ msgstr "نافذة الدخول: عنوان الصورة"
 
 msgid "Sign-in window: picture text"
 msgstr "نافذة الدخول: نص الصورة"
+
+msgid "Cookie preferences"
+msgstr "تفضيلات ملفات تعريف الارتباط"

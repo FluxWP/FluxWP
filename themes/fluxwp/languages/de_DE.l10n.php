@@ -1058,5 +1058,6 @@ return array(
   'Sign-in window: picture label' => 'Anmeldefenster: Bildetikett',
   'Sign-in window: picture title' => 'Anmeldefenster: Bildtitel',
   'Sign-in window: picture text' => 'Anmeldefenster: Bildtext',
+  'Cookie preferences' => 'Cookie-Einstellungen',
  ),
 );

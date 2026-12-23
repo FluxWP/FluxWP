@@ -623,6 +623,7 @@
     "Sign-in window heading; empty uses the translated default.": "登录窗口标题；留空则使用已翻译的默认文字。",
     "Shown to customers who pay by bank transfer.": "向通过银行转账付款的人显示。",
     "Google Analytics 4 measurement ID (G-XXXXXXX).": "Google Analytics 4 衡量 ID（G-XXXXXXX）。",
-    "Show the header logo at the top of the sign-in window.": "在登录窗口顶部显示页眉标志。"
+    "Show the header logo at the top of the sign-in window.": "在登录窗口顶部显示页眉标志。",
+    "Cookie preferences": "Cookie 偏好设置"
   }
 }

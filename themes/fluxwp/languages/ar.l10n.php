@@ -1058,5 +1058,6 @@ return array(
   'Sign-in window: picture label' => 'نافذة الدخول: وسم الصورة',
   'Sign-in window: picture title' => 'نافذة الدخول: عنوان الصورة',
   'Sign-in window: picture text' => 'نافذة الدخول: نص الصورة',
+  'Cookie preferences' => 'تفضيلات ملفات تعريف الارتباط',
  ),
 );

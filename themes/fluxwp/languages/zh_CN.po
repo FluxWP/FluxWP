@@ -3165,3 +3165,6 @@ msgstr "登录窗口：图片标题"
 
 msgid "Sign-in window: picture text"
 msgstr "登录窗口：图片文字"
+
+msgid "Cookie preferences"
+msgstr "Cookie 偏好设置"

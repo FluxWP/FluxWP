@@ -3165,3 +3165,6 @@ msgstr "Anmeldefenster: Bildtitel"
 
 msgid "Sign-in window: picture text"
 msgstr "Anmeldefenster: Bildtext"
+
+msgid "Cookie preferences"
+msgstr "Cookie-Einstellungen"

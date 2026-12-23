@@ -3165,3 +3165,6 @@ msgstr "Fenêtre de connexion : titre de l’image"
 
 msgid "Sign-in window: picture text"
 msgstr "Fenêtre de connexion : texte de l’image"
+
+msgid "Cookie preferences"
+msgstr "Préférences de cookies"

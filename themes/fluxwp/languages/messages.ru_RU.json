@@ -623,6 +623,7 @@
     "Sign-in window heading; empty uses the translated default.": "Заголовок окна входа; пусто: переведённый текст по умолчанию.",
     "Shown to customers who pay by bank transfer.": "Показывается тем, кто платит переводом.",
     "Google Analytics 4 measurement ID (G-XXXXXXX).": "Идентификатор Google Analytics 4 (G-XXXXXXX).",
-    "Show the header logo at the top of the sign-in window.": "Показывать логотип сайта вверху окна входа."
+    "Show the header logo at the top of the sign-in window.": "Показывать логотип сайта вверху окна входа.",
+    "Cookie preferences": "Настройки файлов cookie"
   }
 }

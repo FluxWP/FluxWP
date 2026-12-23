@@ -883,6 +883,9 @@ msgstr ""
 msgid "See the status of plugins, cron and settings on the %s screen."
 msgstr ""
 
+msgid "Cookie preferences"
+msgstr ""
+
 msgid "Header: classic"
 msgstr ""
 

@@ -231,7 +231,7 @@ if (on('attack')) {
     if (getComputedStyle(document.body).display === 'none') bad.push('the page is hidden');
     for (const e of document.querySelectorAll('.flx-s, .flx-s *')) {
       for (const a of e.attributes) { if (/^on/i.test(a.name)) bad.push(`${e.tagName} ${a.name}`); if (/^(href|src|action|formaction|data-flx-video|data-src|poster)$/.test(a.name) && /^\s*(javascript|data|vbscript):/i.test(a.value) && !/^data:image\/(gif|svg|png)/.test(a.value)) bad.push(`${e.tagName} ${a.name}=${a.value.slice(0, 40)}`); if (a.name === 'style' && /fixed|url\(|[<>]/.test(a.value)) bad.push(`style ${a.value.slice(0, 60)}`); }
-      if (/^(SCRIPT|STYLE|IFRAME|OBJECT|EMBED)$/.test(e.tagName) && !e.closest('form,.efb')) bad.push(e.tagName);
+      if (/^(SCRIPT|STYLE|IFRAME|OBJECT|EMBED)$/.test(e.tagName) && !e.closest('form,.efb') && !(e.tagName === 'STYLE' && e.closest('.flx-s-site-header,.flx-s-site-footer'))) bad.push(e.tagName); // WordPress prints the style of the menu's layout there.
     }
     if (document.body.textContent.length > 400000) bad.push(`the page has ${document.body.textContent.length} characters`);
     return bad;

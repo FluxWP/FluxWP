@@ -1058,5 +1058,6 @@ return array(
   'Sign-in window: picture label' => 'Janela de login: etiqueta da imagem',
   'Sign-in window: picture title' => 'Janela de login: título da imagem',
   'Sign-in window: picture text' => 'Janela de login: texto da imagem',
+  'Cookie preferences' => 'Preferências de cookies',
  ),
 );
