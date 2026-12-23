@@ -165,7 +165,17 @@ export function LogDialog({ id, onClose }: { id: number; onClose: () => void }) 
           ))}
         </dl>
       ) : null}
-      {r ? <iframe title={t('Email preview')} sandbox="allow-same-origin" srcDoc={r.body || '<p style="font-family:sans-serif;color:#767676;margin:16px">—</p>'} /> : q.isError ? null : <Loading />}
+      {r ? (
+        <iframe
+          title={t('Email preview')}
+          sandbox="allow-same-origin"
+          srcDoc={r.body || '<p style="font-family:sans-serif;color:#767676;margin:16px">—</p>'}
+          // The window opens with the keyboard in the email, where Esc would not reach the window.
+          onLoad={(e) => e.currentTarget.contentDocument?.addEventListener('keydown', (k) => k.key === 'Escape' && onClose())}
+        />
+      ) : q.isError ? null : (
+        <Loading />
+      )}
     </FormDialog>
   );
 }
