@@ -8,6 +8,8 @@ export interface SaveBarProps {
   busyLabel?: string;
   busy?: boolean;
   dirty?: boolean;
+  /** Nothing to save yet, or what is typed cannot be saved. */
+  disabled?: boolean;
   /** Shown while there is something to save. */
   dirtyLabel?: string;
   /** Without it the button submits its form. */
@@ -19,10 +21,10 @@ export interface SaveBarProps {
   className?: string;
 }
 
-function SaveBar({ label, busyLabel, busy = false, dirty = false, dirtyLabel, onSave, resetLabel, onReset, children, className }: SaveBarProps) {
+function SaveBar({ label, busyLabel, busy = false, dirty = false, disabled = false, dirtyLabel, onSave, resetLabel, onReset, children, className }: SaveBarProps) {
   return (
     <div data-slot="save-bar" data-dirty={dirty || undefined} className={cn('cn-save-bar', className)}>
-      <Button type={onSave ? 'button' : 'submit'} disabled={busy} onClick={onSave}>
+      <Button type={onSave ? 'button' : 'submit'} disabled={busy || disabled} onClick={onSave}>
         {busy && busyLabel ? busyLabel : label}
       </Button>
       {dirty && onReset && resetLabel ? (

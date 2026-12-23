@@ -7,6 +7,8 @@
 - Aranabilir `Select` alanının klavye odağı halkası açık vurgu renklerinde de görünür.
 - `DataTable`: telefonda satır karta dönüştüğünde sütun adı uzun değerin yanında ezilmez. Yeni `onRowClick`: satırın boş yerine basınca kayıt açılır (satırdaki bağlantı, düğme ve kutular kendi işini yapar). İlk sütun kartın başlığıyla aynı hizada başlar.
 - `PhoneField`: ReUI düğmesi ve alanı; yeni `placeholder`.
+- `confirmDialog`: `Dialog` ya da `Sheet` açıkken sorulan soru tıklamayı ve Esc'i kendisi alır; arkadaki pencere kapanmaz, soru ikinci kez açılmaz.
+- `SaveBar`: yeni `disabled` (değişiklik var ama henüz kaydedilemez).
 
 ## 0.12.0
 - ReUI görünümünde ortak parçalar (`@fluxwp/ui/reui`): `Field` (etiket, alan, yardım, hata; erişilebilirlik bağları kendiliğinden), `Segmented`, `ColorField`, `SaveBar`, `Stat` / `StatGroup`, `Progress`, `Skeleton`, `useToasts`. Kullanım: `src/reui/README.md`.
