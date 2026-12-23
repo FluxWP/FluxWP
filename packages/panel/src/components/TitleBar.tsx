@@ -2,24 +2,26 @@
 // ve pencereyi sürükleme alanıdır.
 import { useTranslation } from 'react-i18next';
 import { ChevronLeft, ChevronRight, PanelLeft } from 'lucide-react';
+import { Button } from '@fluxwp/ui/reui';
 import { useRoute } from '../state/route';
-import { useSidebar } from '../state/sidebar';
+import { useMenuHidden, useSidebar } from '../state/sidebar';
 
 export function TitleBar({ className = '' }: { className?: string }) {
   const { t } = useTranslation();
   const { past, future, back, forward } = useRoute();
-  const { collapsed, toggle } = useSidebar();
+  const hidden = useMenuHidden();
+  const toggle = useSidebar((s) => s.toggle);
   return (
     <div className={'titlebar ' + className} data-tauri-drag-region>
-      <button className="icon-btn tb-btn" onClick={toggle} aria-label={t(collapsed ? 'nav.expand' : 'nav.collapse')} title={t(collapsed ? 'nav.expand' : 'nav.collapse')}>
+      <Button type="button" variant="ghost" size="icon-sm" className="tb-btn" onClick={toggle} aria-label={t(hidden ? 'nav.expand' : 'nav.collapse')} title={t(hidden ? 'nav.expand' : 'nav.collapse')}>
         <PanelLeft size={17} />
-      </button>
-      <button className="icon-btn tb-btn" onClick={back} disabled={!past.length} aria-label={t('nav.back')} title={t('nav.back')}>
+      </Button>
+      <Button type="button" variant="ghost" size="icon-sm" className="tb-btn" onClick={back} disabled={!past.length} aria-label={t('nav.back')} title={t('nav.back')}>
         <ChevronLeft size={19} />
-      </button>
-      <button className="icon-btn tb-btn" onClick={forward} disabled={!future.length} aria-label={t('nav.forward')} title={t('nav.forward')}>
+      </Button>
+      <Button type="button" variant="ghost" size="icon-sm" className="tb-btn" onClick={forward} disabled={!future.length} aria-label={t('nav.forward')} title={t('nav.forward')}>
         <ChevronRight size={19} />
-      </button>
+      </Button>
     </div>
   );
 }

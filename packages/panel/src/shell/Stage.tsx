@@ -3,6 +3,7 @@
 // while it is hidden. The site warm-up mounts screens here ahead of the first click.
 import { Activity, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Button, Card, CardContent, CardHeader, CardTitle } from '@fluxwp/ui/reui';
 import { ManifestScreen } from '@fluxwp/render-web';
 import { screens } from '../modules/registry';
 import { Dashboard } from '../screens/Dashboard';
@@ -108,12 +109,12 @@ function More({ groups }: { groups: SideGroup[] }) {
     <div className="page">
       <header className="page-head"><h1>{t('nav.menu')}</h1></header>
       {groups.map((g) => (
-        <section key={g.id} className="panel">
-          {g.label && <h2>{g.label}</h2>}
-          {g.items.map((item) => (
-            <button key={item.id} className="btn-ghost" onClick={() => go(item.route)}>{item.title}</button>
-          ))}
-        </section>
+        <Card key={g.id}>
+          {g.label && <CardHeader><CardTitle>{g.label}</CardTitle></CardHeader>}
+          <CardContent className="row">
+            {g.items.map((item) => <Button key={item.id} type="button" variant="outline" onClick={() => go(item.route)}>{item.title}</Button>)}
+          </CardContent>
+        </Card>
       ))}
     </div>
   );

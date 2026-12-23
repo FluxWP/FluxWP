@@ -1,10 +1,10 @@
-import { useEffect, useMemo, useState } from 'react';
-import { useOverlay } from '@fluxwp/ui';
+import { useEffect, useId, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CornerDownLeft } from 'lucide-react';
 import { parsePage, resolveTarget, runRequest, sourceRequest, useApi, useManifest, useResolveEnv } from '@fluxwp/runtime';
 import { render, value } from '@fluxwp/manifest';
-import { Icon } from '@fluxwp/ui';
+import { Icon, useOpener, useOverlay } from '@fluxwp/ui';
+import { Button, Dialog, DialogContent, DialogTitle, Input } from '@fluxwp/ui/reui';
 import type { Route } from '../state/route';
 import type { SideLink } from '../shell/links';
 
@@ -83,6 +83,12 @@ export function CommandPalette({ links, commands, onClose, onOpen }: { links: Si
   const list = q.trim().length >= 2 ? [...hits, ...local] : local;
   useEffect(() => setSel(0), [q]);
 
+  const box = useId();
+  const opener = useOpener();
+  useEffect(() => {
+    document.getElementById(`${box}-${sel}`)?.scrollIntoView({ block: 'nearest' });
+  }, [box, sel]);
+
   const choose = (e?: Entry) => {
     if (!e) return;
     onOpen(e.route);
@@ -90,32 +96,37 @@ export function CommandPalette({ links, commands, onClose, onOpen }: { links: Si
   };
 
   return (
-    <div className="overlay" onMouseDown={onClose}>
-      <div className="palette" onMouseDown={(e) => e.stopPropagation()} role="dialog" aria-label={t('nav.search')}>
-        <input
+    <Dialog open onOpenChange={(open) => !open && onClose()}>
+      <DialogContent ref={opener.ref} className="palette" onCloseAutoFocus={opener.restore} showCloseButton={false} aria-describedby={undefined}>
+        <DialogTitle className="sr-only">{t('nav.search')}</DialogTitle>
+        <Input
           autoFocus
+          role="combobox"
+          aria-expanded="true"
+          aria-controls={box}
+          aria-activedescendant={list[sel] ? `${box}-${sel}` : undefined}
+          aria-label={t('nav.search')}
           value={q}
           placeholder={t('palette.placeholder')}
           onChange={(e) => setQ(e.target.value)}
           onKeyDown={(e) => {
-            if (e.key === 'Escape') onClose();
             if (e.key === 'ArrowDown') { e.preventDefault(); setSel((s) => Math.min(s + 1, Math.max(list.length - 1, 0))); }
             if (e.key === 'ArrowUp') { e.preventDefault(); setSel((s) => Math.max(s - 1, 0)); }
-            if (e.key === 'Enter') choose(list[sel]);
+            if (e.key === 'Enter' && !e.nativeEvent.isComposing) choose(list[sel]);
           }}
         />
-        <div className="palette-list">
-          {list.length === 0 && <p className="muted pad">{t('palette.empty')}</p>}
+        <div className="palette-list" id={box} role="listbox" aria-label={t('nav.search')}>
           {list.map((e, i) => (
-            <button key={e.key} className={'palette-item' + (i === sel ? ' sel' : '')} onMouseEnter={() => setSel(i)} onClick={() => choose(e)}>
+            <Button key={e.key} id={`${box}-${i}`} type="button" variant="ghost" size={null} role="option" aria-selected={i === sel} tabIndex={-1} className="palette-item" onMouseMove={() => setSel(i)} onClick={() => choose(e)}>
               <Icon name={e.icon} slug={e.slug} size={16} />
-              <span className="grow">{e.title}</span>
+              <span className="grow ellipsis-1">{e.title}</span>
               {e.hint && <span className="muted small">{e.hint}</span>}
               {i === sel && <CornerDownLeft size={14} className="muted" />}
-            </button>
+            </Button>
           ))}
         </div>
-      </div>
-    </div>
+        {list.length === 0 && <p className="palette-none" role="status">{t('palette.empty')}</p>}
+      </DialogContent>
+    </Dialog>
   );
 }
