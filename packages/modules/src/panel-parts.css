@@ -34,5 +34,4 @@
 /* Short radio choices stand side by side. */
 .flxpp-app .cn-field-body:has(>.chk>input[type=radio]):not(:has(.chk small)){display:flex;flex-wrap:wrap;gap:8px 20px}
 .flxpp-app .cn-field-body:has(>.chk>input[type=radio])>:not(.chk){flex:1 1 100%}
-.flxpp-app .flxpp-select,.flxpp-dialog .flxpp-select{position:relative;display:block;width:100%;min-width:0}
-.flxpp-select>svg{position:absolute;right:auto;inset-inline-end:10px;pointer-events:none}
+.flxpp-app .flxpp-select,.flxpp-dialog .flxpp-select{width:100%}

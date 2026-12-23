@@ -3,6 +3,13 @@
 import type { ReactNode, Ref, SyntheticEvent } from 'react';
 import * as Layer from '@radix-ui/react-dialog';
 
+/** Where a popup is drawn: the screen around the field, so its colours apply. Not a part inside it (a table that is a size container would hold a fixed box). */
+export function layerHost(el: Element | null): HTMLElement {
+  let host: HTMLElement | null = null;
+  for (let at = el?.closest<HTMLElement>('.flx-reui'); at; at = at.parentElement?.closest<HTMLElement>('.flx-reui')) host = at;
+  return host ?? document.body;
+}
+
 const keep = (e: Event) => e.preventDefault();
 // The window behind stops every scroll outside itself, on the document.
 const scroll = (e: SyntheticEvent) => e.stopPropagation();

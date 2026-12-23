@@ -1,7 +1,7 @@
 // Shared parts of the panel's own settings screens (Admin, Users & Roles, Application, Wiki, Headless, reCAPTCHA,
 // Blocks), on top of parts.tsx: titled card, dialogs and the searchable select. Controls come from @fluxwp/ui/reui.
 import { useEffect, type ReactNode } from 'react';
-import { ChevronDown, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import { Select, useOverlay, type SelectProps } from '@fluxwp/ui';
 import {
   Button,
@@ -120,12 +120,7 @@ export function ConfirmDialog({ confirm, busy, onClose, cancelLabel }: { confirm
   );
 }
 
-/** The searchable select (long lists), drawn and focused like the other fields of the page. */
+/** The searchable select (long lists), as wide as its place. */
 export function SearchSelect({ className, ...props }: SelectProps) {
-  return (
-    <span className={'cn-native-select-wrapper flxpp-select' + (className ? ' ' + className : '')}>
-      <Select {...props} className="cn-native-select" />
-      <ChevronDown aria-hidden="true" className="cn-native-select-icon" />
-    </span>
-  );
+  return <Select {...props} className={'flxpp-select' + (className ? ' ' + className : '')} />;
 }
