@@ -270,6 +270,7 @@ function flxs_handle_ecards_zip() {
 	if ( ! class_exists( 'ZipArchive' ) ) {
 		wp_die( esc_html__( 'The server has no ZipArchive (PHP zip extension).', 'flx-certificates' ) );
 	}
+	require_once ABSPATH . 'wp-admin/includes/file.php'; // wp_tempnam(): only the panel's own pages load it.
 	$file   = wp_tempnam( 'e-kartlar.zip' );
 	$zip    = new ZipArchive();
 	$titles = flxs_fonzip_ecards();
