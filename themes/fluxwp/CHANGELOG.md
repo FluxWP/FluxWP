@@ -12,6 +12,7 @@
 - Ön ayarlar ekranında tema ayarlarının adı ve açıklaması kullanıcının dilinde (on dil). AI ve ön ayar yazarı için olan İngilizce açıklama `note` alanında durur.
 - **Marka renkleri:** kurum profilinde renk varsa site paleti ondan üretilir; bütün yazı ve düğme renkleri en az 4,5:1 kontrastla. Düzenleyicide elle seçilmiş renk ya da stil varsa dokunulmaz. **Güncellenen site yeniden boyanmaz:** profilde önceden duran renkler, siz birini değiştirene kadar görünüşü değiştirmez. Kapatmak için: `add_filter( 'flx_brand_palette', '__return_false' )`.
 - **Çerez tercihleri** bağlantısı alt bölüm düzenlerinde, yasal bağlantıların yanında: ziyaretçi kararını istediği an değiştirir (çerez bildirimi açıkken görünür).
+- Bölümlerden kurulan çerez sayfası tercihlere metninin içinden bağlanıyorsa başlığın üstüne ayrıca düğme eklenmez.
 - Tablet ve telefondaki menü düğmesinin yazısı ziyaretçinin dilinde (önceden her dilde "Menü").
 - Menüsü olmayan sitede sayfa listesi geçerli HTML ile, menünün kendi ögeleri olarak basılır; ekran okuyucular boş liste okumaz.
 - Yazı tipi gelene kadar kullanılan yedek yazı aynı ölçüde: yazılar yerinden oynamaz.
