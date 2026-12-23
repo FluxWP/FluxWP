@@ -42,6 +42,7 @@
 .flx-auth-tabs{display:flex;gap:.35rem;max-width:480px;margin:0 auto 1rem;padding:.35rem;border-radius:var(--flx-pill);background:var(--flx-mint);border:1.5px solid var(--flx-line)}
 .flx-auth-tabs button{flex:1;padding:.7em 1em;border:0;border-radius:var(--flx-pill);background:transparent;color:var(--flx-ink);font-family:var(--wp--preset--font-family--heading);font-weight:800;font-size:1rem;cursor:pointer;transition:background .2s,color .2s,box-shadow .2s}
 .flx-auth-tabs button[aria-selected="true"]{background:var(--flx-surface);color:var(--flx-primary);box-shadow:0 4px 14px color-mix(in srgb,var(--flx-shade) 10%,transparent)}
+@media (prefers-color-scheme:dark){body.flx-dark .flx-auth-tabs button[aria-selected="true"]{color:var(--flx-d-link)}}
 #customer_login.flx-tabbed{display:block;max-width:480px;margin:0 auto}
 #customer_login.flx-tabbed>.u-column2{display:none;background:var(--flx-surface)}
 #customer_login.flx-tabbed.is-register>.u-column1{display:none}

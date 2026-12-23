@@ -157,6 +157,9 @@ msgstr "Preajuste no encontrado."
 msgid "Migration not found."
 msgstr "Migración no encontrada."
 
+msgid "This update needs the following, active and up to date: %s. Update them in FluxWP Panel › Packages, then try again."
+msgstr "Esta actualización necesita lo siguiente, activo y al día: %s. Actualícelo en FluxWP Panel › Paquetes e inténtelo de nuevo."
+
 msgid "%s activated."
 msgstr "%s activado."
 

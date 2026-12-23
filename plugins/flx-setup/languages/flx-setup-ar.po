@@ -157,6 +157,9 @@ msgstr "لم يتم العثور على الإعداد المسبق."
 msgid "Migration not found."
 msgstr "لم يتم العثور على الهجرة."
 
+msgid "This update needs the following, active and up to date: %s. Update them in FluxWP Panel › Packages, then try again."
+msgstr "يتطلب هذا التحديث أن يكون ما يلي مفعّلًا ومحدّثًا: %s. حدّثه من FluxWP Panel › الحزم ثم أعد المحاولة."
+
 msgid "%s activated."
 msgstr "تم تفعيل %s."
 

@@ -55,6 +55,7 @@ return array(
   'Record not found.' => 'Запись не найдена.',
   'Preset not found.' => 'Предустановка не найдена.',
   'Migration not found.' => 'Миграция не обнаружена.',
+  'This update needs the following, active and up to date: %s. Update them in FluxWP Panel › Packages, then try again.' => 'Для этого обновления должны быть включены и обновлены: %s. Обновите их в FluxWP Panel › Пакеты и повторите попытку.',
   '%s activated.' => '%s активирован.',
   'Settings synced (%s)' => 'Настройки синхронизированы (%s)',
   'Exported from %1$s on %2$s.' => 'Экспортировано из %1$s в %2$s.',

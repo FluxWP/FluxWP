@@ -56,6 +56,7 @@
     "Record not found.": "Enregistrement introuvable.",
     "Preset not found.": "Préréglage introuvable.",
     "Migration not found.": "Migration introuvable.",
+    "This update needs the following, active and up to date: %s. Update them in FluxWP Panel › Packages, then try again.": "Cette mise à jour nécessite les éléments suivants, actifs et à jour : %s. Mettez-les à jour dans le panneau FluxWP › Packages, puis réessayez.",
     "%s activated.": "%s activé.",
     "Settings synced (%s)": "Paramètres synchronisés (%s)",
     "Exported from %1$s on %2$s.": "Exporté de %1$s sur %2$s.",

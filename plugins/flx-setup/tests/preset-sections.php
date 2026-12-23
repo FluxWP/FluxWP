@@ -345,6 +345,51 @@ flxk_apply_preset( 'qa-sections' );
 qa( isset( qa_sections( $one )['text'] ) && str_contains( get_post( $two )->post_content, 'By hand' ), 'E: … and so it does' );
 $undo_all( 'qa-sections' );
 
+// The same as an update that somebody has to approve; "legacy3" is a page of the site itself at that address.
+$own3 = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Own', 'post_name' => 'legacy3', 'post_content' => $para( 'Own text' ) ) );
+$install( $old );
+flxk_apply_preset( 'qa-sections' );
+$one = flxk_find_by_key( 'page', 'legacy' );
+$two = flxk_find_by_key( 'page', 'legacy2' );
+wp_update_post( array( 'ID' => $two, 'post_content' => $para( 'By hand' ) ) );
+$st = flxk_state( 'qa-sections' ); // A site from before "See what is new".
+unset( $st['content_ver'] );
+flxk_save_state( 'qa-sections', $st );
+$move               = $new;
+$move['version']    = '1.0.1';
+$move['content'][]  = array( 'type' => 'page', 'key' => 'legacy3', 'title' => 'Legacy 3', 'sections' => $new['content'][0]['sections'] );
+$move['migrations'] = array( array( 'id' => 'to-sections', 'title' => 'Pages as sections', 'auto' => false, 'content' => array_merge( $move['content'], array(
+	array( 'type' => 'navigation', 'key' => 'qa-foot', 'title' => 'QA foot', 'items' => array( array( 'label' => 'Legacy', 'page' => '@page:legacy' ) ) ),
+	array( 'type' => 'part', 'key' => 'footer', 'body' => '<!-- wp:navigation {"ref":{id:@navigation:qa-foot}} /-->' ),
+) ) ) );
+$install( $move );
+$mig    = $move['migrations'][0];
+$before3 = qa_dump();
+flxk_auto_migrations();
+qa_same( array( 'to-sections' ), array_column( flxk_pending_migrations( 'qa-sections' ), 'id' ), 'E: an update that is not "auto" waits' );
+$plan = qa_status( flxk_plan( 'qa-sections', $mig ) );
+qa_same( array( 'change', 'manual', 'manual' ), array( $plan['content:page:legacy'], $plan['content:page:legacy2'], $plan['content:page:legacy3'] ), 'E: as an update: own pages and pages changed by hand are listed, not touched' );
+qa_same( $before3, qa_dump(), 'E: … and looking at it changes nothing' );
+$late = $move;
+$late['migrations'][0]['requires'] = array( 'theme' => get_template() . '>=0.1', 'plugins' => array( 'flx-setup>=1.0', 'flx-blocks>=999.0', 'qa-none' ) );
+$install( $late );
+$r = flxk_apply_migration( 'qa-sections', 'to-sections' );
+qa_same( array( 'requirements', true, true, false ), is_wp_error( $r ) ? array( $r->get_error_code(), str_contains( $r->get_error_message(), ' 999.0, qa-none' ), $before3 === qa_dump(), str_contains( $r->get_error_message(), 'Flux Setup' ) ) : $r, 'E: a plugin that is off or too old is named and nothing changes' );
+$install( $move );
+$r = flxk_apply_migration( 'qa-sections', 'to-sections' );
+qa_same( array(), is_wp_error( $r ) ? $r->get_error_message() : $r['errors'], 'E: as an update: no errors' );
+qa_same( array( array( 'text' ), 'Legacy', 'legacy' ), array( array_keys( qa_sections( $one ) ), get_post( $one )->post_title, get_post( $one )->post_name ), 'E: the page keeps its title and address' );
+qa( str_contains( get_post( $two )->post_content, 'By hand' ) && str_contains( get_post( $own3 )->post_content, 'Own text' ), 'E: the two others are as they were' );
+$foot = get_block_template( get_stylesheet() . '//footer', 'wp_template_part' );
+qa( str_contains( (string) ( $foot->content ?? '' ), '"ref":' . flxk_find_by_key( 'wp_navigation', 'qa-foot' ) . '}' ), 'E: a footer after its menu knows the menu' );
+qa_same( '1.0.1', flxk_state( 'qa-sections' )['content_ver'] ?? '', 'E: later versions are offered from here on' );
+$x = flxk_revert_run( $r['run'] );
+qa_same( array( array(), array() ), array( is_wp_error( $x ) ? $x->get_error_message() : $x['skipped'], qa_diff( $before3, qa_dump() ) ), 'E: undone, everything is what it was' );
+$r = flxk_apply_migration( 'qa-sections', 'to-sections', array( 'force' => array( 'content:page:legacy2', 'content:page:legacy2#text' ) ) );
+qa_same( array( 'text' ), array_keys( qa_sections( $two ) ), 'E: a page changed by hand is taken when its row is chosen' );
+$undo_all( 'qa-sections' );
+wp_delete_post( $own3, true );
+
 $install( $v1 );
 flxk_apply_preset( 'qa-sections' );
 $out   = flxk_export( array( 'pages' => true ) );
@@ -402,6 +447,24 @@ $undo_all( 'qa-sections' );
 qa_same( array(), qa_diff( $before, qa_dump() ), 'E: the site is what it was' );
 wp_delete_post( $news, true );
 array_map( 'update_option', array_keys( $was ), $was );
+
+// WordPress makes a draft of the privacy policy on every new site; a preset with that page takes it over whole.
+$draft  = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'draft', 'post_title' => 'Policy draft', 'post_name' => 'qa-policy', 'post_content' => '<!-- wp:paragraph --><p>Suggested text</p><!-- /wp:paragraph -->' ) );
+$before = qa_dump();
+$install(
+	array(
+		'format'  => 'flx-preset/1',
+		'id'      => 'qa-sections',
+		'name'    => 'QA',
+		'version' => '11',
+		'content' => array( array( 'type' => 'page', 'key' => 'policy', 'slug' => 'qa-policy', 'title' => 'Our policy', 'status' => 'publish', 'meta' => array( '_flxseo_title' => 'Policy | QA' ), 'sections' => array( array( 'key' => 'text', 'type' => 'text', 'data' => array( 'heading' => 'Policy' ) ) ) ) ),
+	)
+);
+flxk_apply_preset( 'qa-sections', 'apply' );
+qa_same( array( 'publish', 'Our policy', $draft, 'Policy | QA', array( 'text' ) ), array( get_post_status( $draft ), get_the_title( $draft ), flxk_find_by_key( 'page', 'policy' ), get_post_meta( $draft, '_flxseo_title', true ), array_keys( qa_sections( $draft ) ) ), 'E: an unused draft at the address of a page is taken over and published' );
+$undo_all( 'qa-sections' );
+qa_same( array(), qa_diff( $before, qa_dump() ), 'E: the draft is what it was' );
+wp_delete_post( $draft, true );
 
 /* ---------- F: the preset of the theme ---------- */
 $file = dirname( __DIR__, 3 ) . '/themes/fluxwp/preset/preset.json';

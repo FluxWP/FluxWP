@@ -55,6 +55,7 @@ return array(
   'Record not found.' => 'Datensatz nicht gefunden.',
   'Preset not found.' => 'Voreinstellung nicht gefunden.',
   'Migration not found.' => 'Migration nicht gefunden.',
+  'This update needs the following, active and up to date: %s. Update them in FluxWP Panel › Packages, then try again.' => 'Für dieses Update müssen folgende Komponenten aktiv und aktuell sein: %s. Aktualisieren Sie sie im FluxWP-Panel › Pakete und versuchen Sie es erneut.',
   '%s activated.' => '%s aktiviert.',
   'Settings synced (%s)' => 'Einstellungen synchronisiert (%s)',
   'Exported from %1$s on %2$s.' => 'Von %1$s auf %2$s exportiert.',

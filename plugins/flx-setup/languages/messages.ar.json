@@ -56,6 +56,7 @@
     "Record not found.": "لم يتم العثور على السجل.",
     "Preset not found.": "لم يتم العثور على الإعداد المسبق.",
     "Migration not found.": "لم يتم العثور على الهجرة.",
+    "This update needs the following, active and up to date: %s. Update them in FluxWP Panel › Packages, then try again.": "يتطلب هذا التحديث أن يكون ما يلي مفعّلًا ومحدّثًا: %s. حدّثه من FluxWP Panel › الحزم ثم أعد المحاولة.",
     "%s activated.": "تم تفعيل %s.",
     "Settings synced (%s)": "تمت مزامنة الإعدادات (%s)",
     "Exported from %1$s on %2$s.": "تم التصدير من %1$s على %2$s.",

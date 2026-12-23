@@ -12,6 +12,9 @@
 - Dışarıdaki yapay zekâ araçlarının (MCP) sayfa bölümlerinde yaptığı değişiklikler Ön ayarlar'da onayınızı bekler; bölüm bölüm bakıp bir kısmını onaylayabilirsiniz. Dış araçlar uygulanmış bir değişikliği de sizden habersiz geri alamaz. Yeni `flxk_site_gaps` aracı eksik ya da boş sayfaları bulup önerir.
 - Ön ayarın sürümü değişince, sitede olmayan bir sayfayı gösteren ayar artık var olan seçimi (ör. yazılar sayfası) boşaltmaz.
 - Geçmiş yapılanı anlatır ("Eklendi", "Değişti").
+- Bir güncelleme (migration) eski sayfaları bölümlere çevirebilir: yalnız ön ayarın yazdığı ve sizin dokunmadığınız sayfalar çevrilir, elle düzenlenmiş ya da sitenin kendi sayfası listede "elle değiştirilmiş" diye durur ve olduğu gibi kalır.
+- Yeni sitede WordPress'in taslak bıraktığı gizlilik sayfası, ön ayarda bu sayfa varsa onun başlığı ve metniyle yayımlanır; geri alınca yine taslak olur.
+- Bir güncellemenin gerek duyduğu eklenti ya da tema eskiyse güncelleme uygulanmaz; hangisini güncelleyeceğiniz yazar.
 - Eski ön ayarlar değişmeden çalışır. Bölümlü sayfalar için Flux Blocks 0.6.0 gerekir.
 
 ## 1.10.0

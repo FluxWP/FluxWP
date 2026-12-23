@@ -157,6 +157,9 @@ msgstr "Ön ayar bulunamadı."
 msgid "Migration not found."
 msgstr "Migration bulunamadı."
 
+msgid "This update needs the following, active and up to date: %s. Update them in FluxWP Panel › Packages, then try again."
+msgstr "Bu güncelleme için şunlar etkin ve güncel olmalı: %s. FluxWP Panel › Paketler ekranından güncelleyip yeniden deneyin."
+
 msgid "%s activated."
 msgstr "%s etkinleştirildi."
 

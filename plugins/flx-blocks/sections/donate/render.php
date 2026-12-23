@@ -20,7 +20,9 @@ $points = '' === $points ? '' : '<ul class="flx-give__points">' . $points . '</u
 
 if ( $s->is( 'form' ) ) {
 	$form = $s->donation_form( $slugs );
-	if ( '' !== $form ) {
+	if ( str_contains( $form, 'class="flxwb' ) ) { // The donation options of the shop are a card of their own and need the whole width.
+		echo $s->head() . $points . '<div class="flx-give__shop ' . trim( str_replace( 'flx-box', '', $s->paper() ) ) . '">' . $form . '</div>';
+	} elseif ( '' !== $form ) {
 		echo '<div class="flx-duo flx-give__two">' . '<div>' . $s->head() . $points . '</div><div class="flx-give__form ' . $s->paper() . '">' . $form . '</div></div>';
 	}
 	return;

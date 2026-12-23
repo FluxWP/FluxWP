@@ -200,13 +200,17 @@ final class FLXBK_Section_Sources {
 	}
 
 	/**
-	 * A form, drawn by Flux Forms.
+	 * A form, drawn by Flux Forms. Its own block leaves out the form's title and the steps of a form with one step:
+	 * the section has a heading already.
 	 *
 	 * @param int $id Form.
 	 */
 	public static function form( int $id ): string {
 		if ( $id < 1 || ! shortcode_exists( 'EMS_Form_Builder' ) ) {
 			return '';
+		}
+		if ( WP_Block_Type_Registry::get_instance()->is_registered( 'flxf/form' ) ) {
+			return trim( do_blocks( '<!-- wp:flxf/form {"formId":' . $id . '} /-->' ) );
 		}
 		return trim( do_shortcode( '[EMS_Form_Builder id=' . $id . ']' ) );
 	}

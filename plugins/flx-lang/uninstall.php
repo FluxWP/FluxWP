@@ -11,3 +11,4 @@ defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
 delete_option( 'flxl_settings' );
 delete_option( 'flxl_index' );
 delete_option( 'flxl_geo_seen' );
+delete_option( 'flxl_words' );

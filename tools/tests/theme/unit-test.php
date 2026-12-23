@@ -52,6 +52,8 @@ $is( array() === flx_brand_palette( array( 'accent' => '#ff0000' ) ), 'no primar
 $is( array() === flx_brand_palette( array( 'primary' => 'red;}' ) ), 'not a colour, no palette' );
 $given = flx_brand_palette( array( 'primary' => '#0a5', 'mint_soft' => '#fafafa', 'dark_primary' => '#123456' ) );
 $is( '#fafafa' === $given['palette']['mint-soft'] && '#123456' === $given['dark']['primary'], 'given colours are kept' );
+$pale = flx_brand_palette( array( 'primary' => '#0b5e6f', 'dark_primary' => '#2bb8c4' ) );
+$is( flx_color_contrast( '#ffffff', $pale['dark']['primary'] ) >= FLX_CONTRAST, 'a given dark primary carries white words' );
 
 /* 2. The palette reaches the page, under what was chosen by hand. */
 $profile = get_option( 'flx_profile' );
@@ -205,6 +207,10 @@ foreach ( array( 'tr_TR', 'de_DE', 'es_ES', 'fr_FR', 'pt_BR', 'ja', 'zh_CN', 'ar
 	$gone  = array_filter( array_unique( $words ), static fn( $w ) => '' === ( $there[ $w ] ?? '' ) );
 	$is( ! $gone, "names and help texts of the settings in $locale: " . implode( ' | ', $gone ) );
 }
+
+/* 7. "Cookie preferences" stays after the visitor has chosen: the cookie part only loads with the notice. */
+$base = (string) file_get_contents( get_template_directory() . '/assets/css/parts/base.min.css' );
+$is( strpos( $base, '.flx-cookie-on .flx-cookie-open{display:block}' ) > strpos( $base, '.flx-cookie-open{display:none}' ), 'the way back to the cookie choice is in the part every page loads' );
 
 echo $bad ? "$bad of $ran failed\n" : "$ran checks passed\n";
 exit( $bad ? 1 : 0 );

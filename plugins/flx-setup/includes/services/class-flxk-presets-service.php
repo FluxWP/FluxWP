@@ -1301,6 +1301,7 @@ final class FLXK_Presets_Service {
 				'run'       => array( 'NOT_FOUND', 'run' ),
 				'patch'     => array( 'CONFLICT', 'id' ),
 				'busy'       => array( 'CONFLICT', '' ),
+				'requirements' => array( 'CONFLICT', '' ),
 				'unfinished' => array( 'CONFLICT', '' ),
 			);
 			$data  = FLXK_Val::arr( $res->get_error_data() );

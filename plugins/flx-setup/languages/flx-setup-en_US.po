@@ -157,6 +157,9 @@ msgstr "Preset not found."
 msgid "Migration not found."
 msgstr "Migration not found."
 
+msgid "This update needs the following, active and up to date: %s. Update them in FluxWP Panel › Packages, then try again."
+msgstr "This update needs the following, active and up to date: %s. Update them in FluxWP Panel › Packages, then try again."
+
 msgid "%s activated."
 msgstr "%s activated."
 

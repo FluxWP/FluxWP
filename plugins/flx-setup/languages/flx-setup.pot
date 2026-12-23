@@ -157,6 +157,9 @@ msgstr ""
 msgid "Migration not found."
 msgstr ""
 
+msgid "This update needs the following, active and up to date: %s. Update them in FluxWP Panel › Packages, then try again."
+msgstr ""
+
 msgid "%s activated."
 msgstr ""
 
