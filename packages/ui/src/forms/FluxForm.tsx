@@ -2,6 +2,7 @@
 // A Flux Forms form in React: the flxForm data in, the flxFormSubmit input out. Steps, checks, widths, totals and
 // server errors are handled here; the caller only sends the request (any GraphQL client, or fetch).
 import { useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { Button } from '../reui/button';
 import { FluxField, type FluxFieldComponents } from './fields';
 import { FLUX_FORM_LABELS, fill } from './labels';
 import { formSteps, initialValues, isAnswer, splitErrors, toAnswers, total, validateStep } from './logic';
@@ -166,13 +167,13 @@ export function FluxForm({ form, onSubmit, onUpload, captchaToken, lang = 'en', 
       ) : null}
       <div className="flxff-actions">
         {at > 0 ? (
-          <button type="button" className="flxff-btn flxff-btn--ghost" disabled={busy} onClick={() => (setErrors({}), setAt(at - 1))}>
+          <Button type="button" variant="outline" size={null} className="flxff-btn flxff-btn--ghost" disabled={busy} onClick={() => (setErrors({}), setAt(at - 1))}>
             {labels.back}
-          </button>
+          </Button>
         ) : null}
-        <button type="submit" className="flxff-btn" disabled={busy}>
+        <Button type="submit" size={null} className="flxff-btn" disabled={busy}>
           {busy ? labels.sending : last ? form.buttonLabel || labels.submit : labels.next}
-        </button>
+        </Button>
       </div>
     </form>
   );
