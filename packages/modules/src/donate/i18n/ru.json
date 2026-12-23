@@ -187,7 +187,6 @@
   "Receipts awaiting approval": "Квитанции ждут подтверждения",
   "The donor sent a receipt. Open it, check the bank account, then approve or reject.": "Жертвователь прислал квитанцию. Откройте её, проверьте банковский счёт, затем подтвердите или отклоните.",
   "Show in the list": "Показать в списке",
-  "Select all": "Выбрать все",
   "Donation type / form": "Тип/форма пожертвования",
   "Confirmation code": "Код подтверждения",
   "Actions": "Действия",
@@ -572,5 +571,6 @@
   "Raised": "Собрано",
   "No donation types in this view": "В этом представлении нет видов пожертвований",
   "Every option uses this unless you choose another one in its details.": "Каждый вариант использует это, если в его деталях не выбрано другое.",
-  "As the type: %s": "Как у вида: %s"
+  "As the type: %s": "Как у вида: %s",
+  "Unsaved changes": "Несохраненные изменения"
 }

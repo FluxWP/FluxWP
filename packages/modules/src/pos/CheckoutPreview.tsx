@@ -1,6 +1,7 @@
 import { Check } from '@fluxwp/ui';
-import { ArrowUpRight, CreditCard, Eye, LockKeyhole, Wallet } from 'lucide-react';
-import { EmptyState, Panel } from './components';
+import { Button } from '@fluxwp/ui/reui';
+import { ArrowUpRight, CreditCard, LockKeyhole, Wallet } from 'lucide-react';
+import { EmptyBox, Section } from '../parts';
 import type { Translate } from './i18n';
 import type { Method } from './types';
 
@@ -18,12 +19,7 @@ export function CheckoutPreview({
   checkoutUrl: string;
 }) {
   return (
-    <Panel
-      icon={Eye}
-      title={t('Checkout preview')}
-      description={t('How the payment step looks at checkout (with unsaved changes).')}
-      className="flxpos-preview"
-    >
+    <Section title={t('Checkout preview')} description={t('How the payment step looks at checkout (with unsaved changes).')}>
       {methods.length > 0 ? (
         <div className="flxpos-pv">
           <div className="flxpos-pv__title">
@@ -59,13 +55,17 @@ export function CheckoutPreview({
           <div className="flxpos-pv__btn">{t('Place order')}</div>
         </div>
       ) : (
-        <EmptyState icon={Wallet} title={t('No payment method is on. Customers cannot pay.')} />
+        <EmptyBox icon={Wallet} title={t('No payment method is on. Customers cannot pay.')} />
       )}
       {checkoutUrl && (
-        <a className="btn-link flxpos-preview__link" href={checkoutUrl} target="_blank" rel="noopener">
-          {t('Open checkout')} <ArrowUpRight size={15} aria-hidden="true" />
-        </a>
+        <div>
+          <Button asChild variant="link" size={null}>
+            <a href={checkoutUrl} target="_blank" rel="noopener">
+              {t('Open checkout')} <ArrowUpRight size={15} aria-hidden="true" />
+            </a>
+          </Button>
+        </div>
       )}
-    </Panel>
+    </Section>
   );
 }

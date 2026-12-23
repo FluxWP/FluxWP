@@ -1,10 +1,13 @@
 // Dialogs of the Studio screen: gallery picker, Brainstorm, people, settings.
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { Check as CheckIcon, Lightbulb, Pencil, Plus, Trash2 } from 'lucide-react';
+import { Check } from '@fluxwp/ui';
+import { Button, Field, Input, Textarea } from '@fluxwp/ui/reui';
 import { useGraphQL } from '@fluxwp/graphql/react';
 import { FlxStudioBrainstorm, FlxStudioItems, FlxStudioPersonCreate, FlxStudioPersonDelete, FlxStudioPersonRename, FlxStudioRefCreate, FlxStudioRefDelete, FlxStudioSettingsUpdate } from '@fluxwp/graphql/operations';
 import { useQuery } from '@tanstack/react-query';
 import { useHost } from '../host';
-import { Btn, Ic, IconBtn, Modal, Select, useT, useUi } from './ui';
+import { Busy, Choice, IconBtn, Modal, RemoveBtn, Spinner, useT, useUi } from './ui';
 import { call, modelsOf, money, refPayload, toKind, uploadFile, type Cfg, type CRef, type Item, type Model, type Workspace } from './lib';
 
 export function GalleryPicker({ onClose, onPick }: { onClose: () => void; onPick: (items: Item[]) => void }) {
@@ -16,31 +19,37 @@ export function GalleryPicker({ onClose, onPick }: { onClose: () => void; onPick
   return (
     <Modal
       title={t('Pick references from gallery')}
-      wide
+      size="wide"
       onClose={onClose}
       foot={
         <>
-          <Btn label={t('Cancel')} onClick={onClose} />
-          <Btn
-            label={t('Add')}
-            cls="is-primary"
+          <Button type="button" variant="outline" onClick={onClose}>
+            {t('Cancel')}
+          </Button>
+          <Button
+            type="button"
             onClick={() => {
               onPick([...chosen.values()]);
               onClose();
             }}
-          />
+          >
+            {t('Add')}
+          </Button>
         </>
       }
     >
       <div className="flxst-pick">
-        {q.isLoading && <div className="flxst-spin" />}
         {rows.map((it) => {
           const on = chosen.has(it.databaseId);
           return (
-            <button
+            <Button
               key={it.databaseId}
               type="button"
-              className={'flxst-pick-i' + (on ? ' is-sel' : '')}
+              variant="ghost"
+              size={null}
+              className="flxst-tile"
+              aria-pressed={on}
+              aria-label={it.title || it.prompt.slice(0, 80)}
               onClick={() =>
                 setChosen((m) => {
                   const n = new Map(m);
@@ -51,13 +60,14 @@ export function GalleryPicker({ onClose, onPick }: { onClose: () => void; onPick
               }
             >
               <img src={it.thumb ?? ''} alt="" loading="lazy" />
-              <span className="flxst-check">
-                <Ic n="check" size={14} />
+              <span className="flxst-ck" aria-hidden="true">
+                <CheckIcon size={14} />
               </span>
-            </button>
+            </Button>
           );
         })}
       </div>
+      {q.isLoading && <Spinner />}
       {!q.isLoading && !rows.length && <p className="flxst-muted">{t('No images yet.')}</p>}
     </Modal>
   );
@@ -115,51 +125,54 @@ export function Brainstorm({ ws, cfg, model, refs, brief0, locale, onRun, onClos
   return (
     <Modal
       title={t('Brainstorm')}
-      wide
+      size="wide"
       onClose={onClose}
       foot={
         <>
-          <Btn label={t('Close')} onClick={onClose} />
+          <Button type="button" variant="outline" onClick={onClose}>
+            {t('Close')}
+          </Button>
           {ideas.length > 0 && (
-            <button type="button" className="flxst-btn is-primary" disabled={!todo.length || !!sending} onClick={() => void run()}>
+            <Button type="button" disabled={!todo.length || !!sending} onClick={() => void run()}>
               <span>{sending ? t('Sending {i}/{n}', sending) : t('Generate selected ({n})', { n: todo.length })}</span>
               {!sending && unit > 0 && <small>~{money(unit * todo.length, locale)}</small>}
-            </button>
+            </Button>
           )}
         </>
       }
     >
       <p className="flxst-muted">{t('Creates distinct prompts from one idea. Pick the ones you like and generate them in one go. Model and ratio come from the generation bar.')}</p>
-      <div className="flxst-field">
-        <label>{t('Idea')}</label>
-        <textarea className="flxst-input" rows={3} value={brief} placeholder={t('Describe the idea: e.g. Instagram post for the 11 November tree planting event')} onChange={(e) => setBrief(e.target.value)} />
-      </div>
+      <Field label={t('Idea')}>
+        <Textarea rows={3} value={brief} placeholder={t('Describe the idea: e.g. Instagram post for the 11 November tree planting event')} onChange={(e) => setBrief(e.target.value)} />
+      </Field>
       <div className="flxst-row">
-        <Select label={t('Number of ideas')} value={count} options={Array.from({ length: max - 1 }, (_, i) => [i + 2, t('{n} ideas', { n: i + 2 })] as [number, string])} onChange={(v) => setCount(+v)} />
-        <Select label={t('Style')} value={style} options={[['SIMPLE', t('General')], ['YOUTUBE', t('YouTube thumbnail')]]} onChange={(v) => setStyle(v === 'YOUTUBE' ? 'YOUTUBE' : 'SIMPLE')} />
+        <Choice aria-label={t('Number of ideas')} title={t('Number of ideas')} value={count} options={Array.from({ length: max - 1 }, (_, i) => [i + 2, t('{n} ideas', { n: i + 2 })])} onChange={(v) => setCount(+v)} />
+        <Choice
+          aria-label={t('Style')}
+          title={t('Style')}
+          value={style}
+          options={[
+            ['SIMPLE', t('General')],
+            ['YOUTUBE', t('YouTube thumbnail')],
+          ]}
+          onChange={(v) => setStyle(v === 'YOUTUBE' ? 'YOUTUBE' : 'SIMPLE')}
+        />
         <span className="flxst-grow" />
-        <button type="button" className={'flxst-btn is-primary' + (busy ? ' is-busy' : '')} disabled={busy} onClick={() => void go()}>
-          <Ic n="bulb" size={16} />
-          <span>{t('Generate ideas')}</span>
-        </button>
+        <Button type="button" disabled={busy} aria-busy={busy} onClick={() => void go()}>
+          <Busy on={busy} icon={Lightbulb} />
+          {t('Generate ideas')}
+        </Button>
       </div>
-      <div className="flxst-ideas">
-        {busy && (
-          <div className="flxst-pend">
-            <div className="flxst-spin" />
-            <span>{t('Preparing ideas…')}</span>
+      {busy && <Spinner text={t('Preparing ideas…')} />}
+      {ideas.map((idea, i) => (
+        <div key={i} className="flxst-idea" data-on={idea.on || undefined}>
+          <div className="flxst-idea-h">
+            <Check checked={idea.on} onChange={(on) => upd(i, { on })} aria-label={idea.title || t('Idea')} />
+            <Input type="text" value={idea.title} aria-label={t('Title')} onChange={(e) => upd(i, { title: e.target.value })} />
           </div>
-        )}
-        {ideas.map((idea, i) => (
-          <div key={i} className={'flxst-idea' + (idea.on ? ' is-on' : '')}>
-            <label className="flxst-chk">
-              <input type="checkbox" checked={idea.on} onChange={(e) => upd(i, { on: e.target.checked })} />
-              <input className="flxst-input is-title" type="text" value={idea.title} aria-label={t('Title')} onChange={(e) => upd(i, { title: e.target.value })} />
-            </label>
-            <textarea className="flxst-input" rows={4} value={idea.prompt} onChange={(e) => upd(i, { prompt: e.target.value })} />
-          </div>
-        ))}
-      </div>
+          <Textarea rows={4} value={idea.prompt} aria-label={t('Idea') + ': ' + idea.title} onChange={(e) => upd(i, { prompt: e.target.value })} />
+        </div>
+      ))}
     </Modal>
   );
 }
@@ -183,90 +196,100 @@ export function People({ ws, addNew, onClose, onChanged }: { ws: Workspace; addN
         }),
       ),
     );
-  const [started, setStarted] = useState(false);
-  if (addNew && !started) {
-    setStarted(true);
-    void add();
-  }
+  // "Add person": the question comes right after the window.
+  const addRef = useRef(add);
+  addRef.current = add;
+  useEffect(() => {
+    if (!addNew) return;
+    const id = window.setTimeout(() => void addRef.current(), 0);
+    return () => window.clearTimeout(id);
+  }, [addNew]);
   return (
     <Modal
       title={t('People')}
-      wide
+      size="wide"
       onClose={onClose}
       foot={
         <>
-          <Btn label={t('Close')} onClick={onClose} />
-          <Btn icon="plus" label={t('Add person')} cls="is-primary" onClick={() => void add()} />
+          <Button type="button" variant="outline" onClick={onClose}>
+            {t('Close')}
+          </Button>
+          <Button type="button" onClick={() => void add()}>
+            <Plus /> {t('Add person')}
+          </Button>
         </>
       }
     >
-      <div className="flxst-plist">
-        {!ws.people.length && <p className="flxst-muted">{t('No people yet. Add a person and upload 1-4 clear face photos; typing @name in the prompt sends them as identity references.')}</p>}
-        {ws.people.map((pe) => {
-          const mine = pe.ownerId === ws.userId || ws.canManage;
-          return (
-            <div key={pe.databaseId} className="flxst-pcard">
-              <div className="flxst-pcard-h">
-                <strong>{pe.name}</strong>
-                <small className="flxst-muted">{t('{n} photos', { n: pe.photos.length })}</small>
-                <span className="flxst-grow" />
-                {mine && (
-                  <IconBtn
-                    icon="edit"
-                    title={t('Rename')}
-                    cls="is-xs"
-                    onClick={() => {
-                      void ui.prompt(t('Person name'), pe.name).then((n) => {
-                        if (n) void run(call(client.request(FlxStudioPersonRename, { input: { id: pe.databaseId, name: n } }).then((x) => x.flxStudioPersonRename)));
-                      });
-                    }}
-                  />
-                )}
-                {mine && (
-                  <IconBtn
-                    icon="trash"
-                    title={t('Delete person')}
-                    cls="is-xs"
-                    onClick={() => {
-                      void ui.confirm(t('Delete {name}?', { name: pe.name }), t('The person and their photos are deleted. Earlier generations stay.'), t('Delete'), true).then((ok) => {
-                        if (ok) void run(call(client.request(FlxStudioPersonDelete, { input: { id: pe.databaseId } }).then((x) => x.flxStudioPersonDelete)));
-                      });
-                    }}
-                  />
-                )}
-              </div>
-              <div className="flxst-pphotos">
-                {pe.photos.map((ph) => (
-                  <div key={ph.databaseId} className="flxst-pphoto">
-                    <img src={ph.thumb} alt="" />
-                    {mine && (
-                      <button type="button" className="flxst-ref-x" title={t('Delete photo')} aria-label={t('Delete photo')} onClick={() => void run(call(client.request(FlxStudioRefDelete, { input: { id: ph.databaseId } }).then((x) => x.flxStudioRefDelete)))}>
-                        <Ic n="x" size={12} />
-                      </button>
-                    )}
-                  </div>
-                ))}
-                {mine && pe.photos.length < 8 && (
-                  <label className="flxst-ref-add" title={t('Add photo')}>
-                    <Ic n="plus" size={18} />
-                    <input
-                      type="file"
-                      hidden
-                      multiple
-                      accept="image/png,image/jpeg,image/webp"
-                      onChange={(e) => {
-                        void addPhotos(pe.databaseId, pe.name, Array.from(e.target.files ?? []));
-                        e.target.value = '';
-                      }}
-                    />
-                  </label>
-                )}
-              </div>
+      {!ws.people.length && <p className="flxst-muted">{t('No people yet. Add a person and upload 1-4 clear face photos; typing @name in the prompt sends them as identity references.')}</p>}
+      {ws.people.map((pe) => {
+        const mine = pe.ownerId === ws.userId || ws.canManage;
+        return (
+          <section key={pe.databaseId} className="flxst-pcard" aria-label={pe.name}>
+            <div className="flxst-pcard-h">
+              <h3>{pe.name}</h3>
+              <small className="flxst-muted">{t('{n} photos', { n: pe.photos.length })}</small>
+              <span className="flxst-grow" />
+              {mine && (
+                <IconBtn
+                  icon={Pencil}
+                  title={t('Rename')}
+                  size="icon-sm"
+                  onClick={() => {
+                    void ui.prompt(t('Person name'), pe.name).then((n) => {
+                      if (n) void run(call(client.request(FlxStudioPersonRename, { input: { id: pe.databaseId, name: n } }).then((x) => x.flxStudioPersonRename)));
+                    });
+                  }}
+                />
+              )}
+              {mine && (
+                <IconBtn
+                  icon={Trash2}
+                  title={t('Delete person')}
+                  size="icon-sm"
+                  onClick={() => {
+                    void ui.confirm(t('Delete {name}?', { name: pe.name }), t('The person and their photos are deleted. Earlier generations stay.'), t('Delete'), true).then((ok) => {
+                      if (ok) void run(call(client.request(FlxStudioPersonDelete, { input: { id: pe.databaseId } }).then((x) => x.flxStudioPersonDelete)));
+                    });
+                  }}
+                />
+              )}
             </div>
-          );
-        })}
-      </div>
+            <div className="flxst-row">
+              {pe.photos.map((ph) => (
+                <div key={ph.databaseId} className="flxst-pphoto">
+                  <img src={ph.thumb} alt="" />
+                  {mine && <RemoveBtn title={t('Delete photo')} onClick={() => void run(call(client.request(FlxStudioRefDelete, { input: { id: ph.databaseId } }).then((x) => x.flxStudioRefDelete)))} />}
+                </div>
+              ))}
+              {mine && pe.photos.length < 8 && <AddPhoto onFiles={(files) => void addPhotos(pe.databaseId, pe.name, files)} />}
+            </div>
+          </section>
+        );
+      })}
     </Modal>
+  );
+}
+
+function AddPhoto({ onFiles }: { onFiles: (files: File[]) => void }) {
+  const t = useT();
+  const file = useRef<HTMLInputElement>(null);
+  return (
+    <>
+      <Button type="button" variant="outline" size={null} className="flxst-ref-add" title={t('Add photo')} aria-label={t('Add photo')} onClick={() => file.current?.click()}>
+        <Plus />
+      </Button>
+      <input
+        ref={file}
+        type="file"
+        hidden
+        multiple
+        accept="image/png,image/jpeg,image/webp"
+        onChange={(e) => {
+          onFiles(Array.from(e.target.files ?? []));
+          e.target.value = '';
+        }}
+      />
+    </>
   );
 }
 
@@ -301,37 +324,35 @@ export function SettingsDialog({ ws, onClose, onChanged }: { ws: Workspace; onCl
       onClose={onClose}
       foot={
         <>
-          <Btn label={t('Cancel')} onClick={onClose} />
-          <Btn label={t('Save')} cls="is-primary" onClick={() => void save()} disabled={busy} />
+          <Button type="button" variant="outline" onClick={onClose}>
+            {t('Cancel')}
+          </Button>
+          <Button type="button" onClick={() => void save()} disabled={busy}>
+            {t('Save')}
+          </Button>
         </>
       }
     >
-      <div className="flxst-field">
-        <label>{t('Default image model')}</label>
-        <Select label={t('Default image model')} value={imageModel} options={opts('image')} onChange={setImageModel} />
+      <Field label={t('Default image model')}>
+        <Choice value={imageModel} options={opts('image')} onChange={setImageModel} />
+      </Field>
+      <Field label={t('Default video model')}>
+        <Choice value={videoModel} options={opts('video')} onChange={setVideoModel} />
+      </Field>
+      <Field label={t('Enhance / Brainstorm text model')}>
+        <Input type="text" value={textModel} placeholder={t('Empty: Flux AI default')} onChange={(e) => setTextModel(e.target.value)} />
+      </Field>
+      <div className="flxst-two">
+        <Field label={t('Max images per request')}>
+          <Input type="number" min={1} max={8} value={maxCount} onChange={(e) => setMaxCount(e.target.value)} />
+        </Field>
+        <Field label={t('Max brainstorm ideas')}>
+          <Input type="number" min={1} max={40} value={maxBatch} onChange={(e) => setMaxBatch(e.target.value)} />
+        </Field>
       </div>
-      <div className="flxst-field">
-        <label>{t('Default video model')}</label>
-        <Select label={t('Default video model')} value={videoModel} options={opts('video')} onChange={setVideoModel} />
-      </div>
-      <div className="flxst-field">
-        <label>{t('Enhance / Brainstorm text model')}</label>
-        <input className="flxst-input" type="text" value={textModel} placeholder={t('Empty: Flux AI default')} onChange={(e) => setTextModel(e.target.value)} />
-      </div>
-      <div className="flxst-row">
-        <div className="flxst-field">
-          <label>{t('Max images per request')}</label>
-          <input className="flxst-input" type="number" min={1} max={8} value={maxCount} onChange={(e) => setMaxCount(e.target.value)} />
-        </div>
-        <div className="flxst-field">
-          <label>{t('Max brainstorm ideas')}</label>
-          <input className="flxst-input" type="number" min={1} max={40} value={maxBatch} onChange={(e) => setMaxBatch(e.target.value)} />
-        </div>
-      </div>
-      <label className="flxst-chk">
-        <input type="checkbox" checked={shared} onChange={(e) => setShared(e.target.checked)} />
-        <span>{t('Share people with all Studio users')}</span>
-      </label>
+      <Check checked={shared} onChange={setShared}>
+        {t('Share people with all Studio users')}
+      </Check>
       <p className="flxst-muted">
         {t('Keys, providers and the spending limit are in Flux AI & MCP › Settings.')} {ws.setupUrl && <a href={ws.setupUrl}>{t('Flux AI settings')}</a>}
       </p>

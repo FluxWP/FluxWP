@@ -402,6 +402,8 @@
     "whatsapp, email or empty (do not send).": "whatsapp, email ya da boş (gönderme).",
     "Number of users done.": "Yapılan kullanıcı sayısı.",
     "Users that could not be done, with the reason.": "Yapılamayan kullanıcılar ve nedeni.",
-    "Enter a temporary password or choose how to send the sign-in details.": "Geçici şifre girin ya da giriş bilgilerinin nasıl gönderileceğini seçin."
+    "Enter a temporary password or choose how to send the sign-in details.": "Geçici şifre girin ya da giriş bilgilerinin nasıl gönderileceğini seçin.",
+    "Permission": "Yetki",
+    "No permission matches.": "Eşleşen yetki yok."
   }
 }

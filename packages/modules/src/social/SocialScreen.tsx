@@ -8,7 +8,9 @@ import { useQueryClient } from '@tanstack/react-query';
 import { createGraphQLClient } from '@fluxwp/graphql';
 import { FlxGraphQLProvider, flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
 import { FlxSocialBoot, FlxSocialCounts, FlxSocialTickRun } from '@fluxwp/graphql/operations';
-import { Loading, Modal } from '@fluxwp/ui';
+import { ChevronLeft, Menu, Plus, RefreshCw, TriangleAlert } from 'lucide-react';
+import { Loading } from '@fluxwp/ui';
+import { Badge, Button, Sheet, SheetContent, SheetHeader, SheetTitle, useToasts } from '@fluxwp/ui/reui';
 import { useHost } from '../host';
 import { translator } from './i18n';
 import { SocialCtx, type Ctx, type Page, type Post, type Query } from './common';
@@ -19,16 +21,12 @@ import { AccountsPage } from './Accounts';
 import { SettingsPage } from './Settings';
 import { Composer } from './Composer';
 import { PostDetail } from './PostDetail';
+import { Note, Win } from './parts';
 import './social.css';
 
 interface Route {
   page: Page;
   query: Query;
-}
-interface Toast {
-  id: number;
-  text: string;
-  kind: 'ok' | 'error';
 }
 interface ConfirmState {
   title: string;
@@ -70,7 +68,7 @@ function Social() {
   const [detail, setDetail] = useState<Post | null>(null);
   // Right side of the page header; a page puts its own controls there (classic top bar).
   const [topSlot, setTopSlot] = useState<HTMLElement | null>(null);
-  const [toasts, setToasts] = useState<Toast[]>([]);
+  const { toast, toasts } = useToasts();
   const [confirm, setConfirm] = useState<ConfirmState | null>(null);
   const [menu, setMenu] = useState(false);
 
@@ -85,12 +83,6 @@ function Social() {
     window.location.hash = '/' + page + qs;
     setRoute({ page, query: query ?? {} });
     setMenu(false);
-  }, []);
-
-  const toast = useCallback((text: string, kind: 'ok' | 'error' = 'ok') => {
-    const id = Date.now() + Math.random();
-    setToasts((l) => [...l, { id, text, kind }]);
-    window.setTimeout(() => setToasts((l) => l.filter((x) => x.id !== id)), kind === 'error' ? 7000 : 3500);
   }, []);
 
   const refreshPosts = useCallback(() => {
@@ -138,8 +130,11 @@ function Social() {
       locale: loc,
       fmt,
       inputToTs: (v) => {
-        const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(v);
-        return m ? Math.floor(Date.UTC(+m[1]!, +m[2]! - 1, +m[3]!, +m[4]!, +m[5]!) / 1000) - tz : 0;
+        const m = /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?/.exec(v);
+        if (!m) return 0;
+        const ts = Math.floor(Date.UTC(+m[1]!, +m[2]! - 1, +m[3]!, +(m[4] ?? 10), +(m[5] ?? 0)) / 1000) - tz;
+        // Only a day was chosen: ten in the morning, or in an hour when that has passed.
+        return m[4] ? ts : Math.max(ts, Math.floor(Date.now() / 1000) + 3600);
       },
       tsToInput: (ts) => {
         if (!ts) return '';
@@ -155,11 +150,17 @@ function Social() {
   if (boot.isLoading) return <Loading />;
   if (boot.isError || !ctx || !cfg) {
     return (
-      <div className="flxsm-app">
-        <div className="flxsm-notice is-error">{boot.error?.message || t('Something went wrong.')}</div>
-        <button type="button" className="flxsm-btn" onClick={() => void boot.refetch()}>
-          {t('Try again')}
-        </button>
+      <div className="flxsm-app flx-reui is-failed">
+        <Note
+          kind="error"
+          action={
+            <Button type="button" variant="outline" size="sm" onClick={() => void boot.refetch()}>
+              <RefreshCw /> {t('Try again')}
+            </Button>
+          }
+        >
+          {boot.error?.message || t('Something went wrong.')}
+        </Note>
       </div>
     );
   }
@@ -175,44 +176,66 @@ function Social() {
   ];
   const page = route.page === 'settings' && !cfg.canManage ? 'dashboard' : route.page === 'approvals' && !cfg.canPublish ? 'posts' : route.page;
 
+  const title = nav.find((n) => n.page === page)?.label;
+  // The same list stands at the side on wide screens and in a sheet on the phone.
+  const side = (
+    <>
+      <Button
+        type="button"
+        className="flxsm-new"
+        onClick={() => {
+          setMenu(false);
+          ctx.edit(null);
+        }}
+      >
+        <Plus /> {t('New post')}
+      </Button>
+      <nav aria-label={t('Social Media')}>
+        {nav
+          .filter((n) => n.show)
+          .map((n) => (
+            <Button key={n.page} type="button" variant="ghost" className="flxsm-nav" aria-current={page === n.page ? 'page' : undefined} onClick={() => go(n.page)}>
+              <span>{n.label}</span>
+              {!!n.badge && (
+                <Badge radius="full" className="flxsm-count">
+                  {n.badge}
+                </Badge>
+              )}
+            </Button>
+          ))}
+      </nav>
+      {c.failed > 0 && (
+        <Button type="button" variant="ghost" className="flxsm-nav is-warn" onClick={() => go('posts', { status: 'FAILED,PARTIAL' })}>
+          <span>{t('{n} posts with errors', { n: c.failed })}</span>
+          <TriangleAlert />
+        </Button>
+      )}
+      {host.adminUrl && host.mode === 'wp' && (
+        <Button asChild variant="ghost" size="sm" className="flxsm-back">
+          <a href={host.adminUrl}>
+            <ChevronLeft className="flxsm-flip" /> {t('Back to dashboard')}
+          </a>
+        </Button>
+      )}
+    </>
+  );
+
   return (
     <SocialCtx.Provider value={ctx}>
-      <div className="flxsm-app" data-menu={menu ? 'open' : 'closed'}>
+      <div className="flxsm-app flx-reui">
         <aside className="flxsm-side">
           <div className="flxsm-brand">
             {host.appIcon && <img src={host.appIcon} alt="" width={24} height={24} />}
             <strong>{t('Social Media')}</strong>
           </div>
-          <button type="button" className="flxsm-btn is-primary flxsm-new" onClick={() => ctx.edit(null)}>
-            + {t('New post')}
-          </button>
-          <nav>
-            {nav
-              .filter((n) => n.show)
-              .map((n) => (
-                <button key={n.page} type="button" className={'flxsm-nav' + (page === n.page ? ' is-on' : '')} onClick={() => go(n.page)}>
-                  <span>{n.label}</span>
-                  {!!n.badge && <span className="flxsm-count">{n.badge}</span>}
-                </button>
-              ))}
-          </nav>
-          {c.failed > 0 && (
-            <button type="button" className="flxsm-nav is-warn" onClick={() => go('posts', { status: 'FAILED,PARTIAL' })}>
-              {t('{n} posts with errors', { n: c.failed })}
-            </button>
-          )}
-          <div className="flxsm-side-foot">
-            {host.adminUrl && host.mode === 'wp' && (
-              <a href={host.adminUrl}>{t('Back to dashboard')}</a>
-            )}
-          </div>
+          {side}
         </aside>
         <main className="flxsm-main">
           <header className="flxsm-top">
-            <button type="button" className="flxsm-burger" aria-label={t('Menu')} onClick={() => setMenu((m) => !m)}>
-              ☰
-            </button>
-            <h1>{nav.find((n) => n.page === page)?.label}</h1>
+            <Button type="button" variant="outline" size="icon" className="flxsm-burger" aria-label={t('Menu')} aria-haspopup="dialog" aria-expanded={menu} onClick={() => setMenu(true)}>
+              <Menu />
+            </Button>
+            <h1>{title}</h1>
             <div className="flxsm-top-acts" ref={setTopSlot} />
           </header>
           {page === 'dashboard' && <Dashboard />}
@@ -221,6 +244,14 @@ function Social() {
           {page === 'accounts' && <AccountsPage query={route.query} />}
           {page === 'settings' && <SettingsPage tab={route.query.tab} />}
         </main>
+        <Sheet open={menu} onOpenChange={setMenu}>
+          <SheetContent side="left" className="flxsm-drawer" aria-describedby={undefined}>
+            <SheetHeader>
+              <SheetTitle>{t('Social Media')}</SheetTitle>
+            </SheetHeader>
+            <div className="flxsm-drawer-body">{side}</div>
+          </SheetContent>
+        </Sheet>
         {composer && (
           <Composer
             post={composer.post}
@@ -234,34 +265,33 @@ function Social() {
         )}
         {detail && <PostDetail postId={detail.databaseId} initial={detail} onClose={() => setDetail(null)} />}
         {confirm && (
-          <Modal title={confirm.title} onClose={() => setConfirm(null)}>
-            <p className="flxsm-confirm">{confirm.text}</p>
+          <Win
+            title={confirm.title}
+            onClose={() => setConfirm(null)}
+            footer={
+              <>
+                <Button type="button" variant="outline" onClick={() => setConfirm(null)}>
+                  {t('Cancel')}
+                </Button>
+                <Button
+                  type="button"
+                  variant={confirm.danger ? 'destructive' : 'default'}
+                  onClick={() => {
+                    const run = confirm.run;
+                    setConfirm(null);
+                    run();
+                  }}
+                >
+                  {confirm.action}
+                </Button>
+              </>
+            }
+          >
+            <p>{confirm.text}</p>
             {confirm.extra}
-            <div className="flxsm-actions">
-              <button type="button" className="flxsm-btn" onClick={() => setConfirm(null)}>
-                {t('Cancel')}
-              </button>
-              <button
-                type="button"
-                className={'flxsm-btn ' + (confirm.danger ? 'is-danger' : 'is-primary')}
-                onClick={() => {
-                  const run = confirm.run;
-                  setConfirm(null);
-                  run();
-                }}
-              >
-                {confirm.action}
-              </button>
-            </div>
-          </Modal>
+          </Win>
         )}
-        <div className="flxsm-toasts" aria-live="polite">
-          {toasts.map((x) => (
-            <div key={x.id} className={'flxsm-toast is-' + x.kind}>
-              {x.text}
-            </div>
-          ))}
-        </div>
+        {toasts}
       </div>
     </SocialCtx.Provider>
   );

@@ -1,5 +1,14 @@
 # Değişiklikler
 
+## 0.10.0
+
+- Mağaza ekranları panelin ortak ReUI bileşenleriyle yeniden kuruldu. Müşteriler, abonelikler ve rapordaki ürünler aynı tabloyu kullanır: sütunlar gizlenir, sıralanır ve genişletilir, telefonda satırlar karta dönüşür. Abonelik işlemleri satırın "…" menüsünde; "Şimdi bitir" hangi aboneliğin biteceğini de yazarak sorar.
+- Günlük ciro grafiği panelin ortak grafiği oldu: üzerine gelince günün tutarı ve sipariş sayısı görünür.
+- Her sekmenin, her müşterinin ve seçilen rapor aralığının kendi adresi var; sekme değişince sayfa yenilenmez, geri tuşu çalışır.
+- Ayarlarda kaydedilmemiş değişiklik varken "Geri al" çıkar ve sayfadan ayrılmadan önce sorulur. Müşteri aramasında yazmayı bırakınca liste kendiliğinden süzülür.
+- **Düzeltme:** Türkçe panelde abonelik listesindeki "3 renewals" yazısı ve kapatma düğmesinin adı çevrildi.
+- Artık hiçbir sayfanın yüklemediği eski `assets/admin.css` ve `assets/admin.js` kaldırıldı.
+
 ## 0.9.4
 
 - Ekranlar panelin renklerini birebir kullanıyor: düğme, menü, sekme ve satırların üzerinde, basılı, seçili ve odak halleri her yerde aynı. Koyu temada kart ve alanlar çevresiyle aynı tonda; telefonda açılır menüler alttan tam genişlikte açılır.

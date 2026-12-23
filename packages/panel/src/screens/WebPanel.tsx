@@ -4,7 +4,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ExternalLink, Loader2, MonitorSmartphone } from 'lucide-react';
 import { platform, trimEnd, trimStart, type EmbeddedView } from '@fluxwp/core';
-import { useOverlay } from '@fluxwp/ui';
+import { Empty, Loading, useOverlay } from '@fluxwp/ui';
+import { Alert, AlertDescription, Button, Card, CardContent } from '@fluxwp/ui/reui';
 import { WebSessionManager, classifyNavigation, parseBridgeMessage, useAccount, useApi, useBootstrap, useConfig, useRenderer, useResolveEnv } from '@fluxwp/runtime';
 
 export function WebPanel({ path, title }: { path: string; title: string }) {
@@ -143,11 +144,11 @@ function Embedded({ title, resolveUrl, fallbackUrl, onNavigate, onMessage }: {
   return (
     <div className="embed" aria-label={title}>
       <div className="embed-host" ref={host}>
-        {state === 'loading' && <div className="loading"><Loader2 className="spin" size={20} /></div>}
+        {state === 'loading' && <Loading />}
         {state === 'error' && (
-          <div className="empty-state">
-            <p className="error">{t('errors.server')}</p>
-            <button className="btn-ghost" onClick={() => void platform().openExternal(fallbackUrl)}><ExternalLink size={15} /> {t('web.openBrowser')}</button>
+          <div className="embed-fail">
+            <Alert variant="destructive"><AlertDescription>{t('errors.server')}</AlertDescription></Alert>
+            <Button type="button" variant="outline" onClick={() => void platform().openExternal(fallbackUrl)}><ExternalLink /> {t('web.openBrowser')}</Button>
           </div>
         )}
       </div>
@@ -175,16 +176,16 @@ function OpenOutside({ title, resolveUrl }: { title: string; resolveUrl: () => P
   return (
     <div className="page">
       <header className="page-head"><h1>{title}</h1></header>
-      <div className="empty-state">
-        <MonitorSmartphone size={36} strokeWidth={1.4} className="muted" />
-        <h2>{t('web.title')}</h2>
-        <p className="muted">{t('web.body')}</p>
-        <button className="btn-primary" onClick={() => void open()} disabled={busy}>
-          {busy ? <Loader2 className="spin" size={16} /> : <ExternalLink size={16} />}
-          {t('web.open')}
-        </button>
-        {err && <p className="error">{t('errors.server')}</p>}
-      </div>
+      <Card>
+        <CardContent className="web-out">
+          <Empty icon={<MonitorSmartphone size={36} strokeWidth={1.4} />} title={t('web.title')} body={t('web.body')} />
+          <Button type="button" onClick={() => void open()} disabled={busy}>
+            {busy ? <Loader2 className="spin" /> : <ExternalLink />}
+            {t('web.open')}
+          </Button>
+          {err && <Alert variant="destructive"><AlertDescription>{t('errors.server')}</AlertDescription></Alert>}
+        </CardContent>
+      </Card>
     </div>
   );
 }

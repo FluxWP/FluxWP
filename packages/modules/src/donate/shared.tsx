@@ -1,8 +1,10 @@
 // Shared pieces of the Donations screen: context, the list filter as the classic URL arguments, icons.
-import { createContext, useContext, type ComponentProps, type MouseEvent } from 'react';
+import { createContext, useContext, useState, type ComponentProps, type MouseEvent, type ReactNode } from 'react';
 import type { FlxDonationListFilter } from '@fluxwp/graphql/types';
 import type { Translate, TranslateN } from './i18n';
-import { ListPages, type ScreenBack } from '@fluxwp/ui';
+import { type ScreenBack } from '@fluxwp/ui';
+import { Button, SaveBar } from '@fluxwp/ui/reui';
+import { Note, StatusBadge, useLeaveGuard, type Tone } from '../parts';
 
 export type Page = 'dashboard' | 'list' | 'detail' | 'donors' | 'donor' | 'subscriptions' | 'types' | 'type' | 'add' | 'partners' | 'settle' | 'partner' | 'orgs' | 'track' | 'item' | 'import' | 'reports' | 'report-edit' | 'settings';
 export type Notice = { kind: 'ok' | 'error'; text: string };
@@ -126,18 +128,84 @@ export function Go({ href, children, onClick, ...props }: ComponentProps<'a'> & 
   );
 }
 
-export function donationBadgeVariant(tone: string) {
-  switch (tone.toLowerCase()) {
-    case 'ok': return 'success-light';
-    case 'pending': return 'warning-light';
-    case 'failed': return 'destructive-light';
-    case 'receipt':
-    case 'recurring': return 'info-light';
-    default: return 'secondary';
-  }
+/** The server's status words (ok, pending, failed, receipt, recurring, muted) in the tones of the badges. */
+const TONES: Record<string, Tone> = { ok: 'ok', pending: 'warn', failed: 'bad', receipt: 'info', recurring: 'info' };
+
+export function Pill({ tone, title, children }: { tone: string; title?: string | undefined; children: ReactNode }) {
+  return (
+    <StatusBadge tone={TONES[tone.toLowerCase()]} title={title}>
+      {children}
+    </StatusBadge>
+  );
 }
 
-/** Page numbers and "Per page" of a list (the classic Flux Admin list pagination). */
-export function Pager({ offset, per, total, onGo, id, onPer }: { offset: number; per: number; total: number; hasNext?: boolean; onGo: (offset: number) => void; id?: string; onPer?: (per: number) => void }) {
-  return <ListPages id={id} total={total} per={per} page={Math.floor(offset / per) + 1} onPage={(n) => onGo((n - 1) * per)} onPer={onPer} />;
+/** `n` is 0–100. */
+export function percent(n: number, lang: string, sign = false): string {
+  return new Intl.NumberFormat(lang.replace('_', '-'), { style: 'percent', maximumFractionDigits: 0, signDisplay: sign ? 'exceptZero' : 'auto' }).format(n / 100);
+}
+
+/** A read that failed, with its retry. */
+export function Failed({ retry }: { retry: () => void }) {
+  const { t } = useDonate();
+  return (
+    <Note
+      kind="bad"
+      action={
+        <Button variant="outline" size="sm" type="button" onClick={retry}>
+          {t('Try again')}
+        </Button>
+      }
+    >
+      {t('The data could not be loaded.')}
+    </Note>
+  );
+}
+
+type Changed = { message?: string | null; warning?: boolean | null; errors?: { message: string }[] | null } | null | undefined;
+
+/** Result of a mutation → the notice; true when it went through. */
+export function useTold() {
+  const { t, told } = useDonate();
+  return (res: Changed): boolean => {
+    const err = res?.errors?.[0]?.message;
+    if (err || !res?.message) {
+      told({ kind: 'error', text: err || t('The action could not be completed.') });
+      return false;
+    }
+    told({ kind: res.warning ? 'error' : 'ok', text: res.message });
+    return true;
+  };
+}
+
+/** Name and value pairs. `html` values are escaped by the server. */
+export function Facts({ rows, className }: { rows: { label: string; value?: ReactNode; html?: string }[]; className?: string }) {
+  return (
+    <dl className={'flxdn-facts' + (className ? ' ' + className : '')}>
+      {rows.map((r, i) => (
+        <div key={r.label + i}>
+          <dt>{r.label}</dt>
+          {r.html !== undefined ? <dd dangerouslySetInnerHTML={{ __html: r.html }} /> : <dd>{r.value}</dd>}
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+/** What a form holds against what was saved last: asks before the page is left. [dirty, call after a save] */
+export function useDirty(value: unknown): [boolean, () => void] {
+  const now = JSON.stringify(value);
+  const [saved, setSaved] = useState(now);
+  const dirty = now !== saved;
+  useLeaveGuard(dirty);
+  return [dirty, () => setSaved(now)];
+}
+
+/** The save button at the end of a form. */
+export function Save({ label, busy, dirty, children }: { label: string; busy: boolean; dirty: boolean; children?: ReactNode }) {
+  const { t } = useDonate();
+  return (
+    <SaveBar label={label} busy={busy} dirty={dirty} dirtyLabel={t('Unsaved changes')}>
+      {children}
+    </SaveBar>
+  );
 }

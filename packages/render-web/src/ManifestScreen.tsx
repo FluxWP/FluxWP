@@ -1,11 +1,13 @@
 // Picks the view for a manifest screen. Unknown type or a render error opens the web fallback.
 import { Component, type ReactNode } from 'react';
 import type { Manifest } from '@fluxwp/manifest';
+import { Button } from '@fluxwp/ui/reui';
 import { screenOf, useManifest, useRenderer } from '@fluxwp/runtime';
 import { ContentScreenView, SettingsScreenView, TabsScreenView } from './MiscScreens';
 import { DashboardScreenView, DetailScreen } from './DetailScreen';
 import { FormScreen } from './FormScreen';
 import { ListScreen } from './ListScreen';
+import { Blank, Waiting } from './blank';
 
 class Boundary extends Component<{ fallback: ReactNode; children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
@@ -27,15 +29,14 @@ export function ManifestScreen({ module, screen, params }: { module: string; scr
   const q = useManifest();
   const found = screenOf(q.data?.modules, module, screen);
   if (!found) {
-    return q.isPending ? <div className="fx-skel" /> : <div className="fx-empty"><strong>{t('shell.notFound')}</strong></div>;
+    return q.isPending ? <Waiting /> : <Blank title={t('shell.notFound')} />;
   }
   const { manifest, screen: model } = found;
   const path = webPath(manifest);
   const fallback = (
-    <div className="fx-empty">
-      <strong>{t('shell.openedInWeb')}</strong>
-      {path && <button type="button" className="fx-btn" onClick={() => nav.push({ kind: 'web', path })}>{t('core.openInPanel')}</button>}
-    </div>
+    <Blank title={t('shell.openedInWeb')}>
+      {path && <Button type="button" variant="outline" onClick={() => nav.push({ kind: 'web', path })}>{t('core.openInPanel')}</Button>}
+    </Blank>
   );
   let body: ReactNode;
   switch (model.type) {
@@ -62,10 +63,9 @@ export function ManifestScreen({ module, screen, params }: { module: string; scr
       break;
     case 'web':
       return (
-        <div className="fx-empty">
-          <strong>{t('shell.openedInWeb')}</strong>
-          <button type="button" className="fx-btn" onClick={() => nav.push({ kind: 'web', path: model.path })}>{t('core.openInPanel')}</button>
-        </div>
+        <Blank title={t('shell.openedInWeb')}>
+          <Button type="button" variant="outline" onClick={() => nav.push({ kind: 'web', path: model.path })}>{t('core.openInPanel')}</Button>
+        </Blank>
       );
     default:
       return fallback;

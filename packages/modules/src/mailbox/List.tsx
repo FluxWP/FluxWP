@@ -4,6 +4,7 @@ import { CornerUpLeft, FileText, LayoutTemplate, ListChecks, Paperclip, Plus, Sp
 import { useFlxQuery } from '@fluxwp/graphql/react';
 import { FlxMailDrafts, FlxMailLayouts, FlxMailMailbox } from '@fluxwp/graphql/operations';
 import type { FlxMailMailboxMessageFragment } from '@fluxwp/graphql/types';
+import { Check } from '@fluxwp/ui';
 import { Button, Input } from '@fluxwp/ui/reui';
 import { cursorAt, errorText } from '../mail/common';
 import { Avatar, FIRST, plainClick, useMailbox, type Folder } from './ui';
@@ -156,9 +157,7 @@ function MailPage({
         {rows.map((m) => (
           <li key={m.databaseId} className={chosen ? 'is-choosing' : undefined}>
             {chosen ? (
-              <label className="flxm-check">
-                <input type="checkbox" checked={chosen.has(m.databaseId)} aria-label={m.from + ', ' + m.subject} onChange={() => toggle(m.databaseId)} />
-              </label>
+              <Check className="flxm-check" checked={chosen.has(m.databaseId)} aria-label={m.from + ', ' + m.subject} onChange={() => toggle(m.databaseId)} />
             ) : null}
             <MailRow m={m} open={open === m.databaseId} />
           </li>

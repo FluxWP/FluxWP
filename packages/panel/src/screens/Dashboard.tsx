@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import { Eye, EyeOff, GripVertical, Pencil, RefreshCw } from 'lucide-react';
 import { arrangeCards, decodeEntities, layoutStore, moveItem, platform, type DashboardCard } from '@fluxwp/core';
 import { resolveTarget, useMe, useResolveEnv } from '@fluxwp/runtime';
 import { Icon } from '@fluxwp/ui';
+import { Alert, AlertDescription, Button, Card, CardContent, CardHeader, CardTitle, Skeleton } from '@fluxwp/ui/reui';
 import { useActiveAccount, useApi, useLayoutPrefs } from '../state/hooks';
 import { useRoute } from '../state/route';
 
@@ -52,66 +53,77 @@ export function Dashboard() {
           <p className="muted">{me?.site.name}</p>
         </div>
         <div className="row">
-          <button className="icon-btn" onClick={() => q.refetch()} aria-label={t('common.refresh')}>
-            <RefreshCw size={16} className={q.isFetching ? 'spin' : ''} />
-          </button>
-          <button className={edit ? 'btn-primary small' : 'btn-ghost small'} onClick={() => setEdit((e) => !e)}>
-            {edit ? t('common.done') : (<><Pencil size={14} /> {t('dashboard.customize')}</>)}
-          </button>
+          <Button type="button" variant="ghost" size="icon" onClick={() => void q.refetch()} aria-label={t('common.refresh')}>
+            <RefreshCw className={q.isFetching ? 'spin' : ''} />
+          </Button>
+          <Button type="button" variant={edit ? 'default' : 'outline'} onClick={() => setEdit((e) => !e)}>
+            {edit ? t('common.done') : (<><Pencil /> {t('dashboard.customize')}</>)}
+          </Button>
         </div>
       </header>
 
-      {q.isError && <p className="error">{t('errors.server')}</p>}
-      {q.isLoading && <div className="cards">{Array.from({ length: 4 }, (_, i) => <div key={i} className="card skeleton" />)}</div>}
+      {q.isError && <Alert variant="destructive" className="page-alert"><AlertDescription>{t('errors.server')}</AlertDescription></Alert>}
+      {q.isLoading && <div className="cards">{Array.from({ length: 4 }, (_, i) => <Skeleton key={i} className="dash-card" />)}</div>}
 
       <div className="cards">
         {shown.map((c, i) => (
-          <div
+          <DashCard
             key={c.id}
-            className={`card tone-${c.tone || 'none'}${c.hidden ? ' is-hidden' : ''}${c.open && !edit ? ' clickable' : ''}`}
-            onClick={() => open(c)}
-            draggable={edit}
-            onDragStart={() => setDrag(i)}
-            onDragOver={(e) => edit && e.preventDefault()}
-            onDrop={() => drop(i)}
+            card={c}
+            onOpen={c.open && !edit ? () => open(c) : undefined}
+            drag={edit ? { onDragStart: () => setDrag(i), onDrop: () => drop(i) } : undefined}
           >
-            <div className="card-top">
-              <span className="card-icon"><Icon name={c.icon} size={16} /></span>
-              <span className="muted grow">{decodeEntities(c.title)}</span>
-              {edit && (
-                <>
-                  <button className="icon-btn" onClick={() => toggle(c.id)} aria-label={c.hidden ? t('nav.show') : t('nav.hide')}>
-                    {c.hidden ? <EyeOff size={14} /> : <Eye size={14} />}
-                  </button>
-                  <GripVertical size={14} className="muted grip" />
-                </>
-              )}
-            </div>
-            <div className="card-value">{c.value}</div>
-            {c.sub && <div className="card-sub muted">{decodeEntities(c.sub)}</div>}
-          </div>
+            {edit && (
+              <>
+                <Button type="button" variant="ghost" size="icon-xs" onClick={() => toggle(c.id)} aria-label={`${c.hidden ? t('nav.show') : t('nav.hide')}: ${decodeEntities(c.title)}`}>
+                  {c.hidden ? <EyeOff /> : <Eye />}
+                </Button>
+                <GripVertical size={14} className="muted" aria-hidden="true" />
+              </>
+            )}
+          </DashCard>
         ))}
       </div>
 
       <div className="lists">
         {lists.map((l) => (
-          <section key={l.id} className="panel">
-            <h2><Icon name={l.icon} size={16} /> {decodeEntities(l.title)}</h2>
-            {l.items.length === 0 && <p className="muted small">{t('common.empty')}</p>}
-            <ul>
-              {l.items.map((it, i) => (
-                <li key={i}>
-                  <div className="grow">
-                    <div>{decodeEntities(it.title)}</div>
-                    {it.sub && <small className="muted">{decodeEntities(it.sub)}</small>}
-                  </div>
-                  {it.meta && <small className="muted">{decodeEntities(it.meta)}</small>}
-                </li>
-              ))}
-            </ul>
-          </section>
+          <Card key={l.id}>
+            <CardHeader><CardTitle><Icon name={l.icon} size={16} /> {decodeEntities(l.title)}</CardTitle></CardHeader>
+            <CardContent>
+              {l.items.length === 0 && <p className="muted small">{t('common.empty')}</p>}
+              <ul className="set-list">
+                {l.items.map((it, i) => (
+                  <li key={i}>
+                    <div className="grow">
+                      <div>{decodeEntities(it.title)}</div>
+                      {it.sub && <small className="muted">{decodeEntities(it.sub)}</small>}
+                    </div>
+                    {it.meta && <small className="muted">{decodeEntities(it.meta)}</small>}
+                  </li>
+                ))}
+              </ul>
+            </CardContent>
+          </Card>
         ))}
       </div>
     </div>
   );
+}
+
+/** One figure. With `onOpen` the whole card is a button; while arranging it can be dragged and holds its own buttons. */
+function DashCard({ card: c, onOpen, drag, children }: { card: DashboardCard & { hidden?: boolean }; onOpen?: () => void; drag?: { onDragStart: () => void; onDrop: () => void }; children?: ReactNode }) {
+  const cls = `dash-card tone-${c.tone || 'none'}${c.hidden ? ' is-hidden' : ''}`;
+  const body = (
+    <>
+      <span className="dash-top">
+        <span className="dash-icon"><Icon name={c.icon} size={16} /></span>
+        <span className="grow">{decodeEntities(c.title)}</span>
+        {children}
+      </span>
+      <span className="dash-value">{c.value}</span>
+      {c.sub && <span className="dash-sub">{decodeEntities(c.sub)}</span>}
+    </>
+  );
+  if (onOpen) return <Button type="button" variant="outline" size={null} className={cls} onClick={onOpen}>{body}</Button>;
+  return <Card className={cls} draggable={!!drag} onDragStart={drag?.onDragStart} onDragOver={(e) => drag && e.preventDefault()} onDrop={drag?.onDrop}>{body}</Card>;
 }

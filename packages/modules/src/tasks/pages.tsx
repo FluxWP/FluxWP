@@ -1,16 +1,21 @@
 // Flux Tasks diğer sayfalar (WP assets/js/pages.js karşılığı): kullanım panosu, ayarlar (sistem kontrolü dahil),
-// profil, yapay zekâ asistanı paneli. Görünüm WP ile aynı (flxg.css).
+// profil, yapay zekâ asistanı paneli. Görünüm ReUI parçalarından gelir.
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
-import type { FlxgAiAction, FlxgDashboard, FlxgSettings, FlxgSystemCheck } from '@fluxwp/core';
-import { openSanitizedLink, sanitizeHtml, useWpGlobal } from '@fluxwp/ui';
+import type { FlxgAiAction, FlxgDashboard, FlxgSettings } from '@fluxwp/core';
+import { Check, openSanitizedLink, sanitizeHtml, SystemChecks, useWpGlobal } from '@fluxwp/ui';
 import { Chart } from '../deferred';
 import { useHost } from '../host';
-import { cmpStr, store } from './engine';
+import { guardNavigation } from '../leaveGuard';
+import { store } from './engine';
 import { flxgLocale, tt } from './i18n';
-import { Avatar, bytes, Ic, richText, useYtg, type Ctx } from './ui';
+import { Toggle } from './fields';
+import { Avatar, bytes, cls, Ic, richText, useYtg, type Ctx } from './ui';
+import {
+  Alert, AlertAction, AlertDescription, Badge, Button, Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle, Field, Input, Progress, SaveBar, Segmented, Stat, StatGroup,
+  Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow, Textarea,
+} from '@fluxwp/ui/reui';
 import { Skel } from './admin';
 
-const cls = (...a: (string | false | null | undefined | 0)[]) => a.filter(Boolean).join(' ');
 const num = (n: number) => (n || 0).toLocaleString(flxgLocale());
 
 /* ---------------- Tema tercihi (WP ile aynı anahtar: flxg-theme) ---------------- */
@@ -56,20 +61,42 @@ const Crumb = ({ t }: { t: string }) => (
 );
 
 /* ---------------- Kullanım panosu (yönetici) ---------------- */
-function Kpi({ label, value, sub, tone }: { label: string; value: string; sub?: string; tone?: string }) {
+function Box({ title, note, action, children }: { title: string; note?: ReactNode; action?: ReactNode; children: ReactNode }) {
   return (
-    <div className={cls('flxg-kpi', tone && 'is-' + tone)}>
-      <span className="flxg-kpi-label">{label}</span>
-      <b className="flxg-kpi-val">{value}</b>
-      {sub && <span className="flxg-kpi-sub">{sub}</span>}
-    </div>
+    <Card>
+      <CardHeader>
+        <CardTitle>
+          <h2>{title}</h2>
+        </CardTitle>
+        {note && <CardDescription>{note}</CardDescription>}
+        {action && <CardAction>{action}</CardAction>}
+      </CardHeader>
+      <CardContent className="flxg-box">{children}</CardContent>
+    </Card>
   );
 }
-function Bar({ v, max, color }: { v: number; max: number; color?: string }) {
+const Fail = ({ text }: { text: string }) => (
+  <Alert variant="destructive">
+    <AlertDescription>{text}</AlertDescription>
+  </Alert>
+);
+/** Ad ve değer satırları. */
+function Facts({ rows }: { rows: ([string, ReactNode, ReactNode?] | false)[] }) {
   return (
-    <span className="flxg-bar">
-      <span style={{ width: (max ? Math.max(1, Math.round((v / max) * 100)) : 0) + '%', background: color ?? 'var(--accent)' }} />
-    </span>
+    <dl className="flxg-dl">
+      {rows.map(
+        (r) =>
+          r && (
+            <div key={r[0]}>
+              <dt>{r[0]}</dt>
+              <dd>
+                <b>{r[1]}</b>
+                {r[2]}
+              </dd>
+            </div>
+          ),
+      )}
+    </dl>
   );
 }
 function MonthBars({ months }: { months: Record<string, number> }) {
@@ -86,7 +113,7 @@ function MonthBars({ months }: { months: Record<string, number> }) {
       labels={keys}
       tickLabel={(k) => month(k, { month: 'short' })}
       formatLabel={(k) => month(k, { month: 'long', year: 'numeric' })}
-      series={[{ label: tt("Monthly uploads"), data: keys.map((k) => months[k] ?? 0), color: 'var(--accent, var(--flux-primary))' }]}
+      series={[{ label: tt("Monthly uploads"), data: keys.map((k) => months[k] ?? 0), color: 'var(--flux-primary)' }]}
       format={(v) => bytes(v)}
     />
   );
@@ -106,13 +133,13 @@ export function DashboardPage({ Top }: { Top: Top }) {
   useEffect(load, []); // eslint-disable-line react-hooks/exhaustive-deps
   const fileUrl = (id: number) => (host.siteUrl ?? '') + '/wp-json/flx-tasks/v1/files/' + id + '?download=1';
   const body = (() => {
-    if (err) return <p className="flxg-error">{err}</p>;
+    if (err) return <Fail text={err} />;
     if (!d) return <Skel rows={4} />;
     const s = d.storage;
     const tk = d.tasks;
     const kinds: Record<string, [string, string]> = {
-      image: [tt("Images"), '#22c55e'], pdf: [tt("PDF"), '#ef4444'], doc: [tt("Documents"), '#3b82f6'], video: [tt("Video"), '#a855f7'],
-      audio: [tt("Audio"), '#f59e0b'], archive: [tt("Archives"), '#64748b'], other: [tt("Other"), '#94a3b8'],
+      image: [tt("Images"), 'var(--flxg-kind-image)'], pdf: [tt("PDF"), 'var(--flxg-kind-pdf)'], doc: [tt("Documents"), 'var(--flxg-kind-doc)'], video: [tt("Video"), 'var(--flxg-kind-video)'],
+      audio: [tt("Audio"), 'var(--flxg-kind-audio)'], archive: [tt("Archives"), 'var(--flxg-kind-archive)'], other: [tt("Other"), 'var(--flxg-kind-other)'],
     };
     const ks = Object.keys(kinds).filter((k) => s.kinds[k]);
     const up = s.uploads;
@@ -120,16 +147,15 @@ export function DashboardPage({ Top }: { Top: Top }) {
     const maxU = Math.max(1, ...d.users.map((x) => x.size));
     return (
       <>
-        <div className="flxg-kpis">
-          <Kpi label={tt("File storage")} value={bytes(s.total)} sub={tt("{n} files", { n: num(s.count) }) + (s.thumbs ? ' · ' + tt("previews {s}", { s: bytes(s.thumbs) }) : '')} />
-          <Kpi label={tt("Open tasks")} value={num(tk.open)} sub={tt("{n} completed", { n: num(tk.done) })} />
-          <Kpi label={tt("Overdue")} value={num(tk.overdue)} sub={tt("open tasks past their due date")} tone={tk.overdue ? 'warn' : ''} />
-          <Kpi label={tt("Last 30 days")} value={'+' + num(tk.created30)} sub={tt("{n} tasks completed", { n: num(tk.completed30) })} />
-          <Kpi label={tt("Comments")} value={num(tk.comments)} sub={tt("{n} active users (30 days)", { n: num(tk.active30) })} />
-          <Kpi label={tt("Structure")} value={num(tk.spaces) + ' / ' + num(tk.lists)} sub={tt("projects / lists · {n} users", { n: num(tk.users) })} />
-        </div>
-        <section className="flxg-card-box">
-          <h2>{tt("Storage")}</h2>
+        <StatGroup>
+          <Stat label={tt("File storage")} value={bytes(s.total)} note={tt("{n} files", { n: num(s.count) }) + (s.thumbs ? ' · ' + tt("previews {s}", { s: bytes(s.thumbs) }) : '')} />
+          <Stat label={tt("Open tasks")} value={num(tk.open)} note={tt("{n} completed", { n: num(tk.done) })} />
+          <Stat label={tt("Overdue")} value={num(tk.overdue)} note={tt("open tasks past their due date")} tone={tk.overdue ? 'warning' : 'default'} />
+          <Stat label={tt("Last 30 days")} value={'+' + num(tk.created30)} note={tt("{n} tasks completed", { n: num(tk.completed30) })} />
+          <Stat label={tt("Comments")} value={num(tk.comments)} note={tt("{n} active users (30 days)", { n: num(tk.active30) })} />
+          <Stat label={tt("Structure")} value={num(tk.spaces) + ' / ' + num(tk.lists)} note={tt("projects / lists · {n} users", { n: num(tk.users) })} />
+        </StatGroup>
+        <Box title={tt("Storage")}>
           {s.total ? (
             <div className="flxg-stack">
               {ks.map((k) => (
@@ -149,128 +175,105 @@ export function DashboardPage({ Top }: { Top: Top }) {
               </span>
             ))}
           </div>
-          <div className="flxg-dl">
-            <div>
-              <span>{tt("Task files (uploads/flx-tasks)")}</span>
-              <b>{bytes(s.total + s.thumbs)}</b>
-            </div>
-            {s.pending.count > 0 && (
-              <div>
-                <span>{tt("Unsent comment attachments (deleted after 24 hours)")}</span>
-                <b>{bytes(s.pending.size) + ' · ' + num(s.pending.count)}</b>
-              </div>
-            )}
-            <div>
-              <span>{tt("Single file limit")}</span>
-              <b>{bytes(s.limit)}</b>
-            </div>
-            {s.free !== null && (
-              <div>
-                <span>{tt("Free space on server")}</span>
-                <b>{bytes(s.free)}</b>
-              </div>
-            )}
-            <div>
-              <span>{tt("Entire media folder (wp-content/uploads)")}</span>
-              <b>{up ? bytes(up.size) + ' · ' + tt("{n} files", { n: num(up.count) }) + (up.complete ? '' : ' +') : '—'}</b>
-              <button type="button" className="flxg-btn is-sm" disabled={scan} onClick={() => (setScan(true), e.api.dashboardScan().then(load, ui.fail).finally(() => setScan(false)))}>
-                {scan ? tt("Calculating…") : up ? tt("Recalculate") : tt("Calculate")}
-              </button>
-            </div>
-          </div>
-        </section>
-        <section className="flxg-card-box">
-          <h2>{tt("By list")}</h2>
-          <div className="flxg-table-wrap">
-            <table className="flxg-table">
-              <thead>
-                <tr>
-                  <th>{tt("List")}</th>
-                  <th>{tt("Project")}</th>
-                  <th className="is-num">{tt("Task")}</th>
-                  <th className="is-num">{tt("File")}</th>
-                  <th className="is-num">{tt("Size")}</th>
-                  <th />
-                </tr>
-              </thead>
-              <tbody>
+          <Facts
+            rows={[
+              [tt("Task files (uploads/flx-tasks)"), bytes(s.total + s.thumbs)],
+              s.pending.count > 0 && [tt("Unsent comment attachments (deleted after 24 hours)"), bytes(s.pending.size) + ' · ' + num(s.pending.count)],
+              [tt("Single file limit"), bytes(s.limit)],
+              s.free !== null && [tt("Free space on server"), bytes(s.free)],
+              [
+                tt("Entire media folder (wp-content/uploads)"),
+                up ? bytes(up.size) + ' · ' + tt("{n} files", { n: num(up.count) }) + (up.complete ? '' : ' +') : '—',
+                <Button key="scan" type="button" variant="outline" size="sm" disabled={scan} onClick={() => (setScan(true), e.api.dashboardScan().then(load, ui.fail).finally(() => setScan(false)))}>
+                  {scan ? tt("Calculating…") : up ? tt("Recalculate") : tt("Calculate")}
+                </Button>,
+              ],
+            ]}
+          />
+        </Box>
+        <Box title={tt("By list")}>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>{tt("List")}</TableHead>
+                  <TableHead>{tt("Project")}</TableHead>
+                  <TableHead className="is-num">{tt("Task")}</TableHead>
+                  <TableHead className="is-num">{tt("File")}</TableHead>
+                  <TableHead className="is-num">{tt("Size")}</TableHead>
+                  <TableHead aria-hidden="true" />
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {d.lists.map((x) => (
-                  <tr key={x.id}>
-                    <td>
+                  <TableRow key={x.id}>
+                    <TableCell>
                       <a href={'#/list/' + x.id} onClick={(ev) => (ev.preventDefault(), void e.go({ page: 'list', id: x.id }))}>
                         {x.name}
                       </a>
-                    </td>
-                    <td className="flxg-muted">{x.space}</td>
-                    <td className="is-num">{num(x.tasks)}</td>
-                    <td className="is-num">{num(x.files)}</td>
-                    <td className="is-num">{bytes(x.size)}</td>
-                    <td className="is-bar">
-                      <Bar v={x.size} max={maxL} />
-                    </td>
-                  </tr>
+                    </TableCell>
+                    <TableCell className="flxg-muted">{x.space}</TableCell>
+                    <TableCell className="is-num">{num(x.tasks)}</TableCell>
+                    <TableCell className="is-num">{num(x.files)}</TableCell>
+                    <TableCell className="is-num">{bytes(x.size)}</TableCell>
+                    <TableCell className="is-bar">
+                      <Progress value={x.size} max={maxL} aria-label={x.name} />
+                    </TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
+              </TableBody>
+            </Table>
+        </Box>
         <div className="flxg-two">
-          <section className="flxg-card-box">
-            <h2>{tt("Uploaded by person")}</h2>
+          <Box title={tt("Uploaded by person")}>
             {d.users.length ? (
-              <div className="flxg-table-wrap">
-                <table className="flxg-table">
-                  <tbody>
+                <Table>
+                  <TableBody>
                     {d.users.map((x) => (
-                      <tr key={x.user}>
-                        <td>
+                      <TableRow key={x.user}>
+                        <TableCell>
                           <span className="flxg-person">
                             <Avatar u={e.S.users[x.user]} size={22} />
                             {x.name}
                           </span>
-                        </td>
-                        <td className="is-num">{num(x.count)}</td>
-                        <td className="is-num">{bytes(x.size)}</td>
-                        <td className="is-bar">
-                          <Bar v={x.size} max={maxU} />
-                        </td>
-                      </tr>
+                        </TableCell>
+                        <TableCell className="is-num">{num(x.count)}</TableCell>
+                        <TableCell className="is-num">{bytes(x.size)}</TableCell>
+                        <TableCell className="is-bar">
+                          <Progress value={x.size} max={maxU} aria-label={x.name} />
+                        </TableCell>
+                      </TableRow>
                     ))}
-                  </tbody>
-                </table>
-              </div>
+                  </TableBody>
+                </Table>
             ) : (
               <p className="flxg-muted">{tt("No data.")}</p>
             )}
-          </section>
-          <section className="flxg-card-box">
-            <h2>{tt("Monthly uploads")}</h2>
+          </Box>
+          <Box title={tt("Monthly uploads")}>
             <MonthBars months={s.months} />
-          </section>
+          </Box>
         </div>
-        <section className="flxg-card-box">
-          <h2>{tt("Largest files")}</h2>
+        <Box title={tt("Largest files")}>
           {d.largest.length ? (
-            <div className="flxg-table-wrap">
-              <table className="flxg-table">
-                <thead>
-                  <tr>
-                    <th>{tt("File")}</th>
-                    <th>{tt("Task")}</th>
-                    <th>{tt("Uploader")}</th>
-                    <th className="is-num">{tt("Size")}</th>
-                    <th />
-                  </tr>
-                </thead>
-                <tbody>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>{tt("File")}</TableHead>
+                    <TableHead>{tt("Task")}</TableHead>
+                    <TableHead>{tt("Uploader")}</TableHead>
+                    <TableHead className="is-num">{tt("Size")}</TableHead>
+                    <TableHead aria-hidden="true" />
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
                   {d.largest.map((x) => (
-                    <tr key={x.id}>
-                      <td>
+                    <TableRow key={x.id}>
+                      <TableCell>
                         <a href={fileUrl(x.id)} target="_blank" rel="noopener noreferrer">
                           {x.name}
                         </a>
-                      </td>
-                      <td>
+                      </TableCell>
+                      <TableCell>
                         {x.task ? (
                           <a href={'#/task/' + x.task} onClick={(ev) => (ev.preventDefault(), e.openTask(x.task))}>
                             {x.title || '#' + x.task}
@@ -279,13 +282,15 @@ export function DashboardPage({ Top }: { Top: Top }) {
                           <span className="flxg-muted">{tt("unlinked")}</span>
                         )}
                         {x.list && <span className="flxg-muted">{' · ' + x.list}</span>}
-                      </td>
-                      <td className="flxg-muted">{x.user}</td>
-                      <td className="is-num">{bytes(x.size)}</td>
-                      <td>
-                        <button
+                      </TableCell>
+                      <TableCell className="flxg-muted">{x.user}</TableCell>
+                      <TableCell className="is-num">{bytes(x.size)}</TableCell>
+                      <TableCell>
+                        <Button
                           type="button"
-                          className="flxg-icon-btn is-sm"
+                          variant="ghost"
+                          size="icon-sm"
+                          aria-label={tt("Delete") + ': ' + x.name}
                           title={tt("Delete")}
                           onClick={() =>
                             void ui.confirm(tt("Delete file"), x.name + ' (' + bytes(x.size) + ')', tt("Delete"), true).then((ok) => {
@@ -294,77 +299,62 @@ export function DashboardPage({ Top }: { Top: Top }) {
                           }
                         >
                           <Ic n="trash" s={15} />
-                        </button>
-                      </td>
-                    </tr>
+                        </Button>
+                      </TableCell>
+                    </TableRow>
                   ))}
-                </tbody>
-              </table>
-            </div>
+                </TableBody>
+              </Table>
           ) : (
             <p className="flxg-muted">{tt("No files uploaded yet.")}</p>
           )}
-        </section>
+        </Box>
         <div className="flxg-two">
-          <section className="flxg-card-box">
-            <h2>{tt("Database")}</h2>
-            <div className="flxg-table-wrap">
-              <table className="flxg-table">
-                <thead>
-                  <tr>
-                    <th>{tt("Table")}</th>
-                    <th className="is-num">{tt("Rows")}</th>
-                    <th className="is-num">{tt("Size")}</th>
-                  </tr>
-                </thead>
-                <tbody>
+          <Box title={tt("Database")}>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>{tt("Table")}</TableHead>
+                    <TableHead className="is-num">{tt("Rows")}</TableHead>
+                    <TableHead className="is-num">{tt("Size")}</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
                   {d.db.tables.map((x) => (
-                    <tr key={x.name}>
-                      <td>
+                    <TableRow key={x.name}>
+                      <TableCell>
                         <code>{'flxg_' + x.name}</code>
-                      </td>
-                      <td className="is-num">{num(x.rows)}</td>
-                      <td className="is-num">{x.size === null ? '—' : bytes(x.size)}</td>
-                    </tr>
+                      </TableCell>
+                      <TableCell className="is-num">{num(x.rows)}</TableCell>
+                      <TableCell className="is-num">{x.size === null ? '—' : bytes(x.size)}</TableCell>
+                    </TableRow>
                   ))}
-                </tbody>
+                </TableBody>
                 {d.db.total !== null && (
-                  <tfoot>
-                    <tr>
-                      <th>{tt("Total")}</th>
-                      <th />
-                      <th className="is-num">{bytes(d.db.total)}</th>
-                    </tr>
-                  </tfoot>
+                  <TableFooter>
+                    <TableRow>
+                      <TableCell>{tt("Total")}</TableCell>
+                      <TableCell />
+                      <TableCell className="is-num">{bytes(d.db.total)}</TableCell>
+                    </TableRow>
+                  </TableFooter>
                 )}
-              </table>
-            </div>
-          </section>
-          <section className="flxg-card-box">
-            <h2>{tt("AI usage")}</h2>
+              </Table>
+          </Box>
+          <Box title={tt("AI usage")}>
             {d.ai ? (
-              <div className="flxg-dl">
-                <div>
-                  <span>{tt("Month")}</span>
-                  <b>{d.ai.month}</b>
-                </div>
-                <div>
-                  <span>{tt("Requests")}</span>
-                  <b>{num(d.ai.calls)}</b>
-                </div>
-                <div>
-                  <span>{tt("Tokens")}</span>
-                  <b>{num(d.ai.tokens)}</b>
-                </div>
-                <div>
-                  <span>{tt("Cost (OpenRouter)")}</span>
-                  <b>{'$' + (d.ai.cost || 0).toFixed(4)}</b>
-                </div>
-              </div>
+              <Facts
+                rows={[
+                  [tt("Month"), d.ai.month],
+                  [tt("Requests"), num(d.ai.calls)],
+                  [tt("Tokens"), num(d.ai.tokens)],
+                  [tt("Cost (OpenRouter)"), '$' + (d.ai.cost || 0).toFixed(4)],
+                ]}
+              />
             ) : (
               <p className="flxg-muted">{tt("No usage this month.")}</p>
             )}
-          </section>
+          </Box>
         </div>
       </>
     );
@@ -374,9 +364,9 @@ export function DashboardPage({ Top }: { Top: Top }) {
       {Top({
         title: <Crumb t={tt("Usage dashboard")} />,
         extra: (
-          <button type="button" className="flxg-btn is-sm" onClick={load}>
+          <Button type="button" variant="outline" size="sm" onClick={load}>
             {tt("Refresh")}
-          </button>
+          </Button>
         ),
       })}
       <Page wide>{body}</Page>
@@ -385,57 +375,19 @@ export function DashboardPage({ Top }: { Top: Top }) {
 }
 
 /* ---------------- Ayarlar (yönetici) ---------------- */
-function SystemChecks({ checks, refresh }: { checks: FlxgSystemCheck[]; refresh: () => void }) {
-  const order = { error: 0, warning: 1, info: 2, ok: 3 } as const;
-  const cnt = { ok: 0, warning: 0, error: 0, info: 0 };
-  for (const x of checks) cnt[x.status] = (cnt[x.status] || 0) + 1;
-  const label = { ok: tt("OK"), warning: tt("Warning"), error: tt("Error"), info: tt("Info") };
-  const sum = cnt.error ? tt("{n} problem(s)", { n: num(cnt.error) }) : cnt.warning ? tt("{n} warning(s)", { n: num(cnt.warning) }) : tt("Everything is in place");
-  const bySrc: Record<string, FlxgSystemCheck[]> = {};
-  for (const x of checks) (bySrc[x.source ?? ''] ??= []).push(x);
+/** Ortak sistem kontrolü ekranı; bu sayfanın kendisine giden işlem bağlantısı gösterilmez. */
+function Checks({ checks, refresh }: { checks: NonNullable<FlxgSettings['checks']>; refresh: () => void }) {
+  const [at] = useState(() => new Date().toLocaleTimeString(flxgLocale(), { hour: '2-digit', minute: '2-digit' }));
   return (
-    <section className="flxg-card-box flxg-syscheck">
-      <div className="flxg-sys-head">
-        <div className={'flxg-sys-badge is-' + (cnt.error ? 'error' : cnt.warning ? 'warning' : 'ok')}>
-          <Ic n={cnt.error || cnt.warning ? 'alert' : 'check'} s={16} />
-        </div>
-        <div>
-          <h3>{tt("System check")}</h3>
-          <p className="flxg-muted">{sum}</p>
-        </div>
-        <span className="flxg-grow" />
-        <button type="button" className="flxg-btn is-sm" onClick={refresh}>
-          {tt("Check again")}
-        </button>
-      </div>
-      {Object.keys(bySrc).map((src) => {
-        const list = bySrc[src]!.slice().sort((a, b) => order[a.status] - order[b.status] || cmpStr(a.group, b.group));
-        const bad = list.filter((x) => x.status === 'error' || x.status === 'warning').length;
-        return (
-          <details key={src} className="flxg-sys-src" open={bad > 0}>
-            <summary>
-              <b>{src || tt("Other")}</b>
-              <span className="flxg-muted">{bad ? tt("{n} item(s)", { n: num(bad) }) : tt("OK")}</span>
-            </summary>
-            {list.map((x) => (
-              <div key={x.id} className={'flxg-sys-row is-' + x.status}>
-                <span className="flxg-sys-dot" title={label[x.status] ?? x.status} />
-                <div className="flxg-sys-txt">
-                  <b>{x.label}</b>
-                  {x.group && <span className="flxg-sys-group">{x.group}</span>}
-                  <span className="flxg-muted">{x.message}</span>
-                </div>
-                {x.action_url && !x.action_url.includes('page=flx-tasks-ayarlar') && (
-                  <a className="flxg-btn is-sm is-ghost" href={x.action_url}>
-                    {x.action_label || tt("Open")}
-                  </a>
-                )}
-              </div>
-            ))}
-          </details>
-        );
+    <SystemChecks
+      lang={flxgLocale()}
+      checkedAt={at}
+      onRecheck={refresh}
+      checks={checks.map((x) => {
+        const own = !x.action_url || x.action_url.includes('page=flx-tasks-ayarlar');
+        return { id: x.id, source: x.source ?? '', group: x.group ?? '', groupLabel: x.group ?? '', label: x.label, status: x.status, message: x.message, actionUrl: own ? null : x.action_url, actionLabel: own ? null : x.action_label || tt("Open") };
       })}
-    </section>
+    />
   );
 }
 
@@ -447,141 +399,123 @@ function SettingsForm({ d, reload }: { d: FlxgSettings; reload: (r: FlxgSettings
   const { e, ui } = c;
   const s = d.settings as Record<string, unknown> & FlxgSettings['settings'];
   const vals = useRef<Record<string, unknown>>({}).current;
+  const [dirty, setDirty] = useState(false);
+  useEffect(() => (dirty ? guardNavigation() : undefined), [dirty]);
+  const put = (key: string, v: unknown) => ((vals[key] = v), setDirty(true));
   const [busy, setBusy] = useState(false);
   const modelRef = useRef<HTMLInputElement>(null);
   const { load: loadPicker } = useWpGlobal<ModelPicker>('FLXAIModelPicker');
   useEffect(() => {
     if (s.ai_hub) void loadPicker().then((picker) => modelRef.current && picker?.attach(modelRef.current));
   }, [s.ai_hub, loadPicker]);
-  const roleChecks = (key: 'roles_use' | 'roles_create' | 'ai_roles') => (
-    <div className="flxg-checks">
-      {d.roles.map((r) => (
-        <label key={r.key} className="flxg-check-item">
-          <input
-            type="checkbox"
-            defaultChecked={(s[key] ?? []).includes(r.key) || r.key === 'administrator'}
+  const roleChecks = (key: 'roles_use' | 'roles_create' | 'ai_roles', label: string) => (
+    <Field group layout="row" label={label}>
+      <div className="flxg-checks">
+        {d.roles.map((r) => (
+          <Toggle
+            key={r.key}
+            initial={(s[key] ?? []).includes(r.key) || r.key === 'administrator'}
             disabled={r.key === 'administrator'}
-            onChange={(ev) => {
-              let arr = ((vals[key] as string[] | undefined) ?? s[key] ?? []).slice();
-              if (ev.target.checked) arr.push(r.key);
-              else arr = arr.filter((x) => x !== r.key);
-              vals[key] = arr;
+            onPick={(on) => {
+              const arr = ((vals[key] as string[] | undefined) ?? s[key] ?? []).filter((x) => x !== r.key);
+              put(key, on ? [...arr, r.key] : arr);
             }}
-          />
-          <span>{r.name}</span>
-        </label>
-      ))}
-    </div>
+          >
+            {r.name}
+          </Toggle>
+        ))}
+      </div>
+    </Field>
   );
   const sw = (key: string, label: string, help?: string) => (
-    <label className="flxg-switch-row is-setting">
-      <input type="checkbox" defaultChecked={!!s[key]} onChange={(ev) => (vals[key] = ev.target.checked ? 1 : 0)} />
-      <span>
-        <b>{label}</b>
-        {help && <small>{help}</small>}
-      </span>
-    </label>
+    <Toggle switch initial={!!s[key]} onPick={(on) => put(key, on ? 1 : 0)} note={help}>
+      {label}
+    </Toggle>
   );
-  const numIn = (key: string, label: string, min: number, max: number, help?: string) => (
-    <label className="flxg-field">
-      <span>{label}</span>
-      <input className="flxg-input" type="number" min={min} max={max} defaultValue={String(s[key] ?? '')} onChange={(ev) => (vals[key] = +ev.target.value)} />
-      {help && <small className="flxg-help">{help}</small>}
-    </label>
+  const numIn = (key: string, label: string, min: number, max: number, help?: string, step?: string) => (
+    <Field layout="row" label={label} help={help}>
+      <Input type="number" min={min} max={max} step={step} defaultValue={String(s[key] ?? '')} onChange={(ev) => put(key, +ev.target.value)} />
+    </Field>
   );
   const str = (k: string) => (typeof s[k] === 'string' ? (s[k] as string) : '');
   return (
     <>
-      <section className="flxg-card-box">
-        <h2>{tt("Access")}</h2>
-        <p className="flxg-muted">{tt("Choose which WordPress roles can use Tasks. Administrators always see all projects.")}</p>
-        <h3>{tt("Can use Tasks")}</h3>
-        {roleChecks('roles_use')}
-        <h3>{tt("Can create projects, folders and lists")}</h3>
-        {roleChecks('roles_create')}
-        <h3>{tt("Can use AI")}</h3>
-        {roleChecks('ai_roles')}
-      </section>
-      <section className="flxg-card-box">
-        <h2>{tt("Notifications and updates")}</h2>
+      <Box title={tt("Access")} note={tt("Choose which WordPress roles can use Tasks. Administrators always see all projects.")}>
+        {roleChecks('roles_use', tt("Can use Tasks"))}
+        {roleChecks('roles_create', tt("Can create projects, folders and lists"))}
+        {roleChecks('ai_roles', tt("Can use AI"))}
+      </Box>
+      <Box title={tt("Notifications and updates")}>
         {numIn('poll_interval', tt("Live update interval (seconds)"), 15, 600, tt("An open tab sends a single lightweight request at this interval; a background tab sends none. Increase it if the server is busy (default 45)."))}
         {sw('email_notify', tt("Email notifications"), tt("Emails are sent for assignments, mentions and upcoming due dates. People can turn them off in their profile."))}
-      </section>
-      <section className="flxg-card-box">
-        <h2>{tt("Files")}</h2>
+      </Box>
+      <Box title={tt("Files")}>
         {numIn('max_upload_mb', tt("Single file limit (MB)"), 1, 512, tt("If the server's PHP limit is lower, that limit applies."))}
         {sw('yt_preview', tt("Preview image for YouTube links"), tt("A YouTube link on its own line in a document shows as a card with the video thumbnail. The thumbnail is loaded from YouTube; when off, the link stays plain text."))}
-      </section>
-      <section className="flxg-card-box">
-        <h2>{tt("AI")}</h2>
+      </Box>
+      <Box title={tt("AI")}>
         {s.ai_ready ? (
           <p className="flxg-muted">
             {tt("Keys, spending limit and reports come from the Flux AI & MCP plugin. Leave the model empty to use the Flux AI default.")}{' '}
             <a href={str('ai_hub_url')}>{tt("Flux AI settings")}</a>
           </p>
         ) : (
-          <div className="flxg-notice is-warning">
+          <Alert variant="warning">
             <Ic n="alert" s={16} />
-            <span>{s.ai_hub ? tt("AI is off: a key or model is missing in Flux AI.") : tt("AI is off: the Flux AI & MCP plugin is not installed. The assistant and quick actions work through Flux AI.")}</span>{' '}
-            <a href={str('ai_hub_url')}>{s.ai_hub ? tt("Flux AI settings") : tt("Plugins")}</a>
-          </div>
+            <AlertDescription>{s.ai_hub ? tt("AI is off: a key or model is missing in Flux AI.") : tt("AI is off: the Flux AI & MCP plugin is not installed. The assistant and quick actions work through Flux AI.")}</AlertDescription>
+            <AlertAction>
+              <Button asChild variant="outline" size="sm">
+                <a href={str('ai_hub_url')}>{s.ai_hub ? tt("Flux AI settings") : tt("Plugins")}</a>
+              </Button>
+            </AlertAction>
+          </Alert>
         )}
         {!!s.ai_hub && (
-          <label className="flxg-field">
-            <span>{tt("Model (optional)")}</span>
-            <input
+          <Field layout="row" label={tt("Model (optional)")}>
+            <Input
               ref={modelRef}
               data-flxai-model=""
-              className="flxg-input"
               type="text"
               defaultValue={str('ai_model')}
               placeholder={str('ai_model_eff') ? tt("Flux AI default: {m}", { m: str('ai_model_eff') }) : tt("Flux AI default")}
-              onChange={(ev) => (vals.ai_model = ev.target.value.trim())}
+              onChange={(ev) => put('ai_model', ev.target.value.trim())}
             />
-          </label>
+          </Field>
         )}
-        <label className="flxg-field">
-          <span>{tt("Creativity (temperature)")}</span>
-          <input className="flxg-input" type="number" step="0.1" min={0} max={1.5} defaultValue={String(s.ai_temperature ?? '')} onChange={(ev) => (vals.ai_temperature = +ev.target.value)} />
-        </label>
-        <label className="flxg-field">
-          <span>{tt("Organization notes (the assistant knows this on every request)")}</span>
-          <textarea
-            className="flxg-input"
+        {numIn('ai_temperature', tt("Creativity (temperature)"), 0, 1.5, undefined, '0.1')}
+        <Field layout="row" label={tt("Organization notes (the assistant knows this on every request)")}>
+          <Textarea
             rows={4}
             defaultValue={str('ai_instructions')}
             placeholder={tt("E.g. Association Istanbul branch. Add the \"Event\" tag to event tasks. Write dates as day.month.year.")}
-            onChange={(ev) => (vals.ai_instructions = ev.target.value)}
+            onChange={(ev) => put('ai_instructions', ev.target.value)}
           />
-        </label>
+        </Field>
         {d.usage && <p className="flxg-muted">{tt("This month: {c} requests, {t} tokens, ${m}", { c: num(d.usage.calls), t: num(d.usage.tokens), m: (d.usage.cost || 0).toFixed(4) })}</p>}
-      </section>
-      <section className="flxg-card-box">
-        <h2>{tt("Data")}</h2>
+      </Box>
+      <Box title={tt("Data")}>
         {sw('delete_data', tt("Also delete all task data when the plugin is deleted"), tt("When off, deleting the plugin leaves your data untouched."))}
-      </section>
-      <div className="flxg-savebar">
-        <button
-          type="button"
-          className="flxg-btn is-primary"
-          disabled={busy}
-          onClick={() => {
-            setBusy(true);
-            e.api.saveSettings(vals).then(
-              (r) => {
-                setBusy(false);
-                ui.toast(tt("Settings saved"));
-                e.S.config.poll = Math.max(15, r.settings.poll_interval);
-                e.api.boot().then((b) => e.applyStructure(b), () => {});
-                reload(r);
-              },
-              (er) => (setBusy(false), ui.fail(er)),
-            );
-          }}
-        >
-          {tt("Save")}
-        </button>
-      </div>
+      </Box>
+      <SaveBar
+        label={tt("Save")}
+        busy={busy}
+        dirty={dirty}
+        dirtyLabel={tt("Unsaved changes")}
+        onSave={() => {
+          setBusy(true);
+          e.api.saveSettings(vals).then(
+            (r) => {
+              setBusy(false);
+              setDirty(false);
+              ui.toast(tt("Settings saved"));
+              e.S.config.poll = Math.max(15, r.settings.poll_interval);
+              e.api.boot().then((b) => e.applyStructure(b), () => {});
+              reload(r);
+            },
+            (er) => (setBusy(false), ui.fail(er)),
+          );
+        }}
+      />
     </>
   );
 }
@@ -601,12 +535,12 @@ export function SettingsPage({ Top }: { Top: Top }) {
       {Top({ title: <Crumb t={tt("Settings")} /> })}
       <Page>
         {err ? (
-          <p className="flxg-error">{err}</p>
+          <Fail text={err} />
         ) : !d ? (
           <Skel rows={5} />
         ) : (
           <>
-            {!!d.checks?.length && <SystemChecks checks={d.checks} refresh={load} />}
+            {!!d.checks?.length && <Checks checks={d.checks} refresh={load} />}
             <SettingsForm key={ver} d={d} reload={(r) => (setD(r), setVer((v) => v + 1))} />
           </>
         )}
@@ -629,51 +563,46 @@ export function ProfilePage({ Top }: { Top: Top }) {
     <>
       {Top({ title: <Crumb t={tt("Profile")} /> })}
       <Page>
-        <section className="flxg-card-box">
-          <div className="flxg-profile-head">
-            <Avatar u={S.me} size={48} />
-            <div>
-              <b>{S.me?.name}</b>
-              <span className="flxg-muted">{tt("Your profile photo and name come from your WordPress profile.")}</span>
+        <Card>
+          <CardContent className="flxg-box">
+            <div className="flxg-profile-head">
+              <Avatar u={S.me} size={48} />
+              <div>
+                <b>{S.me?.name}</b>
+                <span className="flxg-muted">{tt("Your profile photo and name come from your WordPress profile.")}</span>
+              </div>
             </div>
-          </div>
-          <h3>{tt("Theme")}</h3>
-          <div className="flxg-seg">
-            {(
-              [
-                ['auto', tt("System")],
-                ['light', tt("Light")],
-                ['dark', tt("Dark")],
-              ] as [ThemeMode, string][]
-            ).map(([k, l]) => (
-              <button key={k} type="button" className={mode === k ? 'is-on' : ''} onClick={() => themeMode.set(k)}>
-                {l}
-              </button>
-            ))}
-          </div>
-          {cfg.emailOn && (
-            <label className="flxg-switch-row is-setting">
-              <input
-                type="checkbox"
-                defaultChecked={!!S.me?.email}
-                onChange={(ev) => {
-                  if (S.me) S.me.email = ev.target.checked;
-                  e.api.me({ email: ev.target.checked }).then(() => ui.toast(tt("Saved")), ui.fail);
-                }}
+            <Field group layout="row" label={tt("Theme")}>
+              <Segmented
+                aria-label={tt("Theme")}
+                value={mode}
+                onValueChange={themeMode.set}
+                options={[
+                  { value: 'auto', label: tt("System") },
+                  { value: 'light', label: tt("Light") },
+                  { value: 'dark', label: tt("Dark") },
+                ]}
               />
-              <span>
-                <b>{tt("Email notifications")}</b>
-                <small>{tt("Get emails when you are assigned, mentioned, or a due date approaches.")}</small>
-              </span>
-            </label>
-          )}
-          {hasNotif && (
-            <label className="flxg-switch-row is-setting">
-              <input
-                type="checkbox"
+            </Field>
+            {cfg.emailOn && (
+              <Toggle
+                switch
+                initial={!!S.me?.email}
+                onPick={(on) => {
+                  if (S.me) S.me.email = on;
+                  e.api.me({ email: on }).then(() => ui.toast(tt("Saved")), ui.fail);
+                }}
+                note={tt("Get emails when you are assigned, mentioned, or a due date approaches.")}
+              >
+                {tt("Email notifications")}
+              </Toggle>
+            )}
+            {hasNotif && (
+              <Check
+                switch
                 checked={store.get('desktop') === '1' && Notification.permission === 'granted'}
-                onChange={(ev) => {
-                  if (ev.target.checked)
+                onChange={(on) => {
+                  if (on)
                     void Notification.requestPermission().then((p) => {
                       store.set('desktop', p === 'granted' ? '1' : null);
                       if (p !== 'granted') ui.toast(tt("The browser did not allow it."), { error: true });
@@ -684,16 +613,14 @@ export function ProfilePage({ Top }: { Top: Top }) {
                     force((n) => n + 1);
                   }
                 }}
-              />
-              <span>
-                <b>{tt("Desktop notifications")}</b>
-                <small>{tt("While the Tasks tab is open, new notifications also arrive as browser notifications.")}</small>
-              </span>
-            </label>
-          )}
-        </section>
-        <section className="flxg-card-box">
-          <h2>{tt("MCP")}</h2>
+                note={tt("While the Tasks tab is open, new notifications also arrive as browser notifications.")}
+              >
+                {tt("Desktop notifications")}
+              </Check>
+            )}
+          </CardContent>
+        </Card>
+        <Box title={tt("MCP")}>
           {cfg.aiMcpUrl ? (
             <p className="flxg-muted">
               {tt("Flux Tasks tools are available through Flux AI & MCP.")} <a href={cfg.aiMcpUrl}>{tt("Flux AI & MCP")}</a>
@@ -701,7 +628,7 @@ export function ProfilePage({ Top }: { Top: Top }) {
           ) : (
             <p className="flxg-muted">{tt("Flux Tasks tools require Flux AI & MCP.")}</p>
           )}
-        </section>
+        </Box>
       </Page>
     </>
   );
@@ -769,17 +696,19 @@ function AiEmbed({ close, dark }: { close: () => void; dark: boolean }) {
         <Ic n="sparkle" s={18} />
         <b>{tt("AI assistant")}</b>
         <span className="flxg-grow" />
-        <button type="button" className="flxg-icon-btn" title={tt("New chat")} onClick={() => void thread(true)}>
+        <Button type="button" variant="ghost" size="icon-sm" aria-label={tt("New chat")} title={tt("New chat")} onClick={() => void thread(true)}>
           <Ic n="plus" s={16} />
-        </button>
+        </Button>
         {url && (
-          <a className="flxg-icon-btn" href={url} target="_blank" rel="noopener noreferrer" title={tt("Open full screen")}>
-            <Ic n="external" s={16} />
-          </a>
+          <Button asChild variant="ghost" size="icon-sm">
+            <a aria-label={tt("Open full screen")} href={url} target="_blank" rel="noopener noreferrer" title={tt("Open full screen")}>
+              <Ic n="external" s={16} />
+            </a>
+          </Button>
         )}
-        <button type="button" className="flxg-icon-btn" title={tt("Close")} onClick={close}>
+        <Button type="button" variant="ghost" size="icon-sm" aria-label={tt("Close")} title={tt("Close")} onClick={close}>
           <Ic n="x" s={18} />
-        </button>
+        </Button>
       </header>
       <div className="flxg-ai-embed" ref={box} />
     </aside>
@@ -835,12 +764,12 @@ function AiSimple({ close, ctx }: { close: () => void; ctx: { task?: number; pag
         <Ic n="sparkle" s={18} />
         <b>{tt("AI assistant")}</b>
         <span className="flxg-grow" />
-        <button type="button" className="flxg-icon-btn" title={tt("Clear chat")} onClick={() => put([])}>
+        <Button type="button" variant="ghost" size="icon-sm" aria-label={tt("Clear chat")} title={tt("Clear chat")} onClick={() => put([])}>
           <Ic n="trash" s={16} />
-        </button>
-        <button type="button" className="flxg-icon-btn" title={tt("Close")} onClick={close}>
+        </Button>
+        <Button type="button" variant="ghost" size="icon-sm" aria-label={tt("Close")} title={tt("Close")} onClick={close}>
           <Ic n="x" s={18} />
-        </button>
+        </Button>
       </header>
       <div className="flxg-ai-log" ref={log}>
         {!msgs.length && (
@@ -849,9 +778,9 @@ function AiSimple({ close, ctx }: { close: () => void; ctx: { task?: number; pag
             <b>{tt("Hi! What shall we do with your tasks?")}</b>
             <div className="flxg-ai-sugs">
               {[tt("List my overdue tasks assigned to me"), tt("Add 3 tasks to this list: …"), tt("Summarize this week")].map((s) => (
-                <button key={s} type="button" className="flxg-chip-btn" onClick={() => (setText(s), ta.current?.focus())}>
+                <Button key={s} type="button" variant="outline" size="sm" onClick={() => (setText(s), ta.current?.focus())}>
                   {s}
-                </button>
+                </Button>
               ))}
             </div>
           </div>
@@ -878,15 +807,15 @@ function AiSimple({ close, ctx }: { close: () => void; ctx: { task?: number; pag
               <div className="flxg-ai-actions">
                 {m.actions.map((a, j) =>
                   a.task || a.doc ? (
-                    <a key={j} className={cls('flxg-chip', !a.ok && 'is-error')} href="#" onClick={(ev) => (ev.preventDefault(), go(a))}>
+                    <Button key={j} type="button" variant={a.ok ? 'outline' : 'destructive'} size="xs" onClick={() => go(a)}>
                       <Ic n={a.ok ? 'check' : 'x'} s={12} />
                       {aiLabel(a)}
-                    </a>
+                    </Button>
                   ) : (
-                    <span key={j} className={cls('flxg-chip', !a.ok && 'is-error')}>
+                    <Badge key={j} size="xl" variant={a.ok ? 'outline' : 'destructive-light'}>
                       <Ic n={a.ok ? 'check' : 'x'} s={12} />
                       {aiLabel(a)}
-                    </span>
+                    </Badge>
                   ),
                 )}
               </div>
@@ -895,46 +824,43 @@ function AiSimple({ close, ctx }: { close: () => void; ctx: { task?: number; pag
         ))}
         {busy && (
           <div className="flxg-ai-msg is-assistant">
-            <div className="flxg-typing">
-              <span />
-              <span />
-              <span />
-            </div>
+            <Progress aria-label={tt("AI is thinking…")} />
           </div>
         )}
       </div>
       <div className="flxg-ai-foot">
         <div className="flxg-ai-ctx">
           {listCtx && (
-            <span className="flxg-chip">
+            <Badge size="xl" variant="outline">
               <span className="flxg-dot" style={{ background: listCtx.color }} />
               {listCtx.name}
-            </span>
+            </Badge>
           )}
           {!!taskCtx && (
-            <span className="flxg-chip">
+            <Badge size="xl" variant="outline">
               {'#' + taskCtx}
-              <button type="button" aria-label={tt("Remove")} onClick={() => setTaskCtx(0)}>
+              <Button type="button" variant="ghost" size="icon-xs" aria-label={tt("Remove")} onClick={() => setTaskCtx(0)}>
                 <Ic n="x" s={12} />
-              </button>
-            </span>
+              </Button>
+            </Badge>
           )}
           {pageCtx && (
-            <span className="flxg-chip">
+            <Badge size="xl" variant="outline">
               <Ic n="doc" s={12} />
               {pageCtx.title || tt("Untitled")}
-              <button type="button" aria-label={tt("Remove")} onClick={() => setPageCtx(null)}>
+              <Button type="button" variant="ghost" size="icon-xs" aria-label={tt("Remove")} onClick={() => setPageCtx(null)}>
                 <Ic n="x" s={12} />
-              </button>
-            </span>
+              </Button>
+            </Badge>
           )}
         </div>
         <div className="flxg-composer">
-          <textarea
+          <Textarea
             ref={ta}
             className="flxg-composer-input"
             rows={2}
             value={text}
+            aria-label={PLACEHOLDER()}
             placeholder={PLACEHOLDER()}
             onChange={(ev) => setText(ev.target.value)}
             onKeyDown={(ev) => {
@@ -947,10 +873,10 @@ function AiSimple({ close, ctx }: { close: () => void; ctx: { task?: number; pag
           <div className="flxg-composer-bar">
             <span className="flxg-muted flxg-hint">{tt("The assistant adds and changes tasks with your permissions.")}</span>
             <span className="flxg-grow" />
-            <button type="button" className="flxg-btn is-primary is-sm" onClick={send}>
+            <Button type="button" size="sm" onClick={send}>
               <Ic n="send" s={14} />
               {tt("Send")}
-            </button>
+            </Button>
           </div>
         </div>
       </div>

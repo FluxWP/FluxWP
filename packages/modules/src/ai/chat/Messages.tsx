@@ -1,6 +1,7 @@
 // The conversation: user messages, assistant turns (reasoning + tools folded, answer open), approvals and errors.
-import { Brain, ChevronDown, Clock, FileText, Pencil, RotateCcw, Sparkles, Undo2, Wrench, X } from 'lucide-react';
+import { Brain, ChevronDown, Clock, FileText, Pencil, RotateCcw, Sparkles, TriangleAlert, Undo2, Wrench, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { Alert, AlertAction, AlertDescription, Button, Textarea } from '@fluxwp/ui/reui';
 import { useAi } from '../common';
 import type { ChatApi } from './api';
 import { Approval } from './Approval';
@@ -38,9 +39,9 @@ export function FileChip({ api, f, onRemove }: { api: ChatApi; f: { name: string
       {isImg && url ? <img src={url} alt="" /> : <FileText size={16} />}
       <span className="flxai-fn">{f.name}</span>
       {onRemove && (
-        <button type="button" className="flxai-frm" aria-label={t('Remove')} onClick={onRemove}>
-          <X size={12} />
-        </button>
+        <Button type="button" variant="ghost" size="icon-xs" title={t('Remove')} aria-label={t('Remove') + ' · ' + f.name} onClick={onRemove}>
+          <X aria-hidden="true" />
+        </Button>
       )}
     </span>
   );
@@ -93,27 +94,27 @@ function ToolRow({ w, boot, pending }: { w: Extract<AiTurn['work'][number], { k:
   if (res.length > 6000) res = res.slice(0, 6000) + '\n…';
   return (
     <div>
-      <button type="button" className={'flxai-tchip' + (state === 'err' ? ' is-err' : state === 'rej' ? ' is-rej' : '') + (meta?.write ? ' is-write' : '')} aria-expanded={open} onClick={() => setOpen(!open)}>
-        <span className="flxai-tico">{state === 'run' ? <span className="flxai-spin" /> : meta?.write ? <Pencil size={13} /> : <Wrench size={13} />}</span>
+      <Button type="button" variant="outline" size="xs" className={'flxai-tchip' + (state === 'err' ? ' is-err' : state === 'rej' ? ' is-rej' : '')} aria-expanded={open} onClick={() => setOpen(!open)}>
+        {state === 'run' ? <span className="flxai-spin" /> : meta?.write ? <Pencil aria-hidden="true" /> : <Wrench aria-hidden="true" />}
         <b>{meta?.title || w.name}</b>
         {lbl && <small>{lbl}</small>}
         {info && <span className="flxai-tms">{info}</span>}
-      </button>
+      </Button>
       {open && (
         <div className="flxai-tdetail">
           <div>
-            <label>{t('Tool')}</label>
-            <pre>{w.name}</pre>
+            <h4>{t('Tool')}</h4>
+            <pre className="flxai-pre">{w.name}</pre>
           </div>
           {w.args && Object.keys(w.args).length > 0 && (
             <div>
-              <label>{t('Input')}</label>
-              <pre>{pretty(w.args)}</pre>
+              <h4>{t('Input')}</h4>
+              <pre className="flxai-pre">{pretty(w.args)}</pre>
             </div>
           )}
           <div>
-            <label>{t('Result')}</label>
-            <pre>{res || t('No result')}</pre>
+            <h4>{t('Result')}</h4>
+            <pre className="flxai-pre">{res || t('No result')}</pre>
           </div>
         </div>
       )}
@@ -136,12 +137,12 @@ function AiTurnView({ x, live, p }: { x: AiTurn; live: boolean; p: BodyProps }) 
       <div className="flxai-b">
         {(x.work.length > 0 || live) && (
           <div className="flxai-work">
-            <button type="button" className="flxai-work-btn" aria-expanded={isOpen} onClick={() => setOpen(!isOpen)}>
-              {live ? <span className="flxai-spin" /> : <Brain size={14} />}
+            <Button type="button" variant="ghost" size="xs" className="flxai-work-btn" aria-expanded={isOpen} onClick={() => setOpen(!isOpen)}>
+              {live ? <span className="flxai-spin" /> : <Brain aria-hidden="true" />}
               <span className={live ? 'flxai-dots' : ''}>{label}</span>
-              {x.failed > 0 && <span className="flxai-fail"> · {tn('1 error', '%s errors', x.failed, num(x.failed))}</span>}
-              <ChevronDown size={14} className="flxai-chev" />
-            </button>
+              {x.failed > 0 && <span className="flxai-err"> · {tn('1 error', '%s errors', x.failed, num(x.failed))}</span>}
+              <ChevronDown aria-hidden="true" className="flxai-chev" />
+            </Button>
             {isOpen && (
               <div className="flxai-work-list">
                 {x.work.map((w, i) =>
@@ -162,22 +163,22 @@ function AiTurnView({ x, live, p }: { x: AiTurn; live: boolean; p: BodyProps }) 
         {changes.length > 0 && p.onChange && (
           <div className="flxai-chlinks">
             {changes.map((c) => (
-              <button key={c.id + (c.pr ? 'p' : 'c')} type="button" className={'flxai-chlink' + (c.pr ? ' is-pr' : '')} onClick={() => p.onChange?.(c.id)}>
+              <Button key={c.id + (c.pr ? 'p' : 'c')} type="button" variant="outline" size={null} className={'flxai-chlink' + (c.pr ? ' is-pr' : '')} onClick={() => p.onChange?.(c.id)}>
                 <span>{c.pr ? t('Change request #%s', c.id) : t('Change in the assistant\'s folder')}</span>
                 <b>{t('See the diff')}</b>
-              </button>
+              </Button>
             ))}
           </div>
         )}
         {reports.length > 0 && p.onReport && (
           <div className="flxai-chlinks">
             {reports.map((r) => (
-              <button key={r.path} type="button" className="flxai-chlink" onClick={() => p.onReport?.(r.path)}>
+              <Button key={r.path} type="button" variant="outline" size={null} className="flxai-chlink" onClick={() => p.onReport?.(r.path)}>
                 <span>
                   <strong>{r.title}</strong> <small>{t('Visual report')}</small>
                 </span>
                 <b>{t('Open')}</b>
-              </button>
+              </Button>
             ))}
           </div>
         )}
@@ -196,16 +197,16 @@ export function Body(p: BodyProps) {
   if (empty)
     return (
       <div className="flxai-empty-chat">
-        <span className="flxai-logo">
+        <span className="flxai-hello">
           <Sparkles size={22} />
         </span>
         <h3>{t('How can I help?')}</h3>
         <p>{p.boot?.canManage ? t('Content, settings, reports: everything your permissions allow. I ask for your approval before changing anything.') : t('Ask about this site or give me a task.')}</p>
         <div className="flxai-sugs">
           {(p.boot?.suggestions ?? []).map((s) => (
-            <button key={s} type="button" className="flxai-sug" onClick={() => p.onSuggest(s)}>
+            <Button key={s} type="button" variant="outline" size={null} className="flxai-sug" onClick={() => p.onSuggest(s)}>
               {s}
-            </button>
+            </Button>
           ))}
         </div>
       </div>
@@ -215,8 +216,11 @@ export function Body(p: BodyProps) {
       {turns.map((x, i) => {
         if (x.kind === 'err')
           return (
-            <div key={'e' + i} className="flxai-msg is-err">
-              <div className="flxai-b">⚠️ {x.m.content}</div>
+            <div key={'e' + i} className="flxai-msg">
+              <Alert variant="destructive" role="note">
+                <TriangleAlert aria-hidden="true" />
+                <AlertDescription>{x.m.content}</AlertDescription>
+              </Alert>
             </div>
           );
         if (x.kind === 'ai') return <AiTurnView key={x.id} x={x} live={x === last && p.running && !p.optimistic} p={p} />;
@@ -226,15 +230,15 @@ export function Body(p: BodyProps) {
           return (
             <div key={id} className="flxai-msg is-user is-editing">
               <div className="flxai-edit">
-                <textarea autoFocus rows={2} aria-label={t('Edit the message')} value={p.editText} onChange={(e) => p.setEditText(e.target.value)} />
+                <Textarea autoFocus rows={2} aria-label={t('Edit the message')} value={p.editText} onChange={(e) => p.setEditText(e.target.value)} />
                 <div className="flxai-edit-f">
                   <span>{t('This message and everything after it is rewritten.')}</span>
-                  <button type="button" className="flxai-btn" onClick={p.onEditCancel}>
+                  <Button type="button" variant="outline" size="sm" onClick={p.onEditCancel}>
                     {t('Cancel')}
-                  </button>
-                  <button type="button" className="flxai-btn is-primary" onClick={p.onEditSend}>
+                  </Button>
+                  <Button type="button" size="sm" onClick={p.onEditSend}>
                     {t('Send')}
-                  </button>
+                  </Button>
                 </div>
               </div>
             </div>
@@ -244,13 +248,13 @@ export function Body(p: BodyProps) {
           <div key={id || 'u' + i} className={'flxai-msg is-user' + (m._task ? ' is-task' : '')}>
             {id && !p.running && (
               <div className="flxai-acts">
-                <button type="button" title={t('Edit')} aria-label={t('Edit')} onClick={() => p.onEdit(id)}>
-                  <Pencil size={14} />
-                </button>
+                <Button type="button" variant="ghost" size="icon-xs" title={t('Edit')} aria-label={t('Edit')} onClick={() => p.onEdit(id)}>
+                  <Pencil aria-hidden="true" />
+                </Button>
                 {x !== lastUser && (
-                  <button type="button" title={t('Go back to this point')} aria-label={t('Go back to this point')} onClick={() => p.onRewind(id)}>
-                    <Undo2 size={14} />
-                  </button>
+                  <Button type="button" variant="ghost" size="icon-xs" title={t('Go back to this point')} aria-label={t('Go back to this point')} onClick={() => p.onRewind(id)}>
+                    <Undo2 aria-hidden="true" />
+                  </Button>
                 )}
               </div>
             )}
@@ -297,15 +301,18 @@ export function Body(p: BodyProps) {
       )}
       {p.pending.length > 0 && !p.running && <Approval pending={p.pending} decisions={p.decisions} onDecision={p.onDecision} onAll={p.onAll} onContinue={p.onContinue} mermaid={p.boot?.mermaid ?? ''} widgets={!!p.boot?.widgets} />}
       {p.err && (
-        <div className="flxai-msg is-err">
-          <div className="flxai-b">
-            ⚠️ {p.err}
+        <div className="flxai-msg">
+          <Alert variant="destructive">
+            <TriangleAlert aria-hidden="true" />
+            <AlertDescription>{p.err}</AlertDescription>
             {p.canRetry && (
-              <button type="button" className="flxai-btn" style={{ marginLeft: 6 }} onClick={p.onRetry}>
-                <RotateCcw size={13} /> {t('Try again')}
-              </button>
+              <AlertAction>
+                <Button type="button" variant="outline" size="xs" onClick={p.onRetry}>
+                  <RotateCcw aria-hidden="true" /> {t('Try again')}
+                </Button>
+              </AlertAction>
             )}
-          </div>
+          </Alert>
         </div>
       )}
     </>

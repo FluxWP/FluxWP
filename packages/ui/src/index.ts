@@ -13,6 +13,7 @@ export { Empty, Loading } from './Empty';
 export { Icon } from './Icon';
 export { openSanitizedLink, sanitizeHtml } from './sanitize';
 export { useOverlay } from './overlay';
+export { useOpener } from './opener';
 export { MenuIcon } from './MenuIcon';
 export { WpEditor, type WpEditorProps } from './WpEditor';
 export { useWpGlobal, type WpGlobal } from './wpGlobal';

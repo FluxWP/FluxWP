@@ -283,6 +283,7 @@
     "Delete page": "Sayfayı sil",
     "\"{p}\" and its {n} subpages will be deleted.": "\"{p}\" sayfası ve {n} alt sayfası silinecek.",
     "\"{p}\" will be deleted.": "\"{p}\" sayfası silinecek.",
+    "Last edited": "Son düzenleme",
     "Last edited by {n}, {t}": "Son düzenleme: {n}, {t}",
     "typing": "yazıyor",
     "Edit": "Düzenle",

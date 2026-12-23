@@ -131,6 +131,10 @@ Eklenen alanlar dahil tüm elemanlar açık: Metin, Ad, Şifre, E-posta, Sayı, 
 
 En kolayı "Flux Form" bloğu (2.2.0). Kısa kod da çalışır: `[EMS_Form_Builder id=3]` — sayfaya/yazıya "Kısa kod" bloğu ile ekleyin. Elementor/WPBakery widget'ları da mevcut.
 
+**Başlık seviyesi (2.15.0):** formun ilk başlığı varsayılan olarak H4'tür. Sayfanın başlık sırasına uydurmak için kısa koda `heading` ekleyin: `[EMS_Form_Builder id=3 heading=2]` (1-6). Gönderimden sonraki ekranın başlıkları da bu seviyeyi izler, görünüm değişmez.
+
+**Aynı form birden çok kez (2.15.0):** bir form aynı sayfada istediğiniz kadar durabilir; her kopya ayrı doldurulur ve gönderilir. İkinci kopyadan başlayarak `id` değerleri `--2`, `--3` ile biter. Kendi CSS'inizde formu `#id` ile değil sınıf adıyla seçin.
+
 Formlar temanın renklerini, yazı tiplerini ve karanlık modunu otomatik kullanır. Kapatmak isterseniz: `add_filter( 'flxf_theme_style', '__return_false' );`
 
 ## 4. Ödeme (Stripe ve diğer sağlayıcılar)

@@ -1,5 +1,10 @@
 # Flux Lang
 
+## 0.7.0
+
+- Diller ekranı panelin yeni ortak görünümünde: dil tablosu, içerik ayarları, dil önerisi ve dile göre metinler ayrı kartlarda, kaydet çubuğu altta.
+- Kaydedilmemiş değişiklikle sayfadan ayrılırken sorulur. Telefonda her dil ayrı kart olur.
+
 ## 0.6.0
 
 - Her dilde aynı kayıt olan sayfalarda (`flxl_shared_post_ids`) Flux Blocks bölümleri, header / footer bölümleri ve menü adları ziyaretçinin dilinde görünür. Metin varsayılan dilde bir kez yazılır; karşılığı sitenin sözlüğünden (`flxl_words`), yoksa ön ayar eklentisinin kataloğundan (`flxl_word` filtresi) gelir. Karşılığı olmayan metin yazıldığı gibi kalır. Sayfa açıklaması, sohbet botunun okuduğu metin ve soru-cevap verisi de aynı dildedir.

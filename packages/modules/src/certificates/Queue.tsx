@@ -1,15 +1,17 @@
 // Send queue (page-queue.php): every message with its state. While the page is open and messages wait, it also sends
 // them step by step (flxCertificateQueueStep), so a site without a reliable cron still delivers.
-import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { ListBar, ListPages, listPerPage } from '@fluxwp/ui';
-import { Button, Card, Input, SelectField, SelectOption, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@fluxwp/ui/reui';
+import { ArrowLeft, Send } from 'lucide-react';
+import { DataTable, ListFilters, Loading, listPerPage, type DataTableColumn } from '@fluxwp/ui';
+import { Button, Card, Label, Progress, Segmented, SelectField, SelectOption } from '@fluxwp/ui/reui';
 import { flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
 import { FlxCertificateMessageCancel, FlxCertificateMessageRetry, FlxCertificateMessages, FlxCertificateQueueStep } from '@fluxwp/graphql/operations';
 import type { FlxCertificateChannel, FlxCertificateMessageFilterInput, FlxCertificateMessageStatus, FlxCertificateMessagesQuery } from '@fluxwp/graphql/types';
+import { EmptyBox, Note } from '../parts';
 import { msg, type Translate } from './i18n';
 import { to } from './routing';
-import { CHANNEL_ICON, CHANNEL_NAME, Link, List, LoadError, PER_PAGE, Rich, Skeleton, State, afterOf, ask, errText, useGo, useHead, type Notice } from './shared';
+import { CHANNEL_NAME, ChannelIcon, HeadActions, Link, LoadError, PER_PAGE, Rich, State, afterOf, ask, errText, useGo, useHead, type Notice } from './shared';
 
 type Row = FlxCertificateMessagesQuery['flxCertificateMessages']['nodes'][number];
 type Batch = FlxCertificateMessagesQuery['flxCertificateQueue']['batches'][number];
@@ -59,7 +61,6 @@ export function Queue({ t, tn, q, onNotice }: { t: Translate; tn: (single: strin
   const { running, run } = useSender({ batch, pending, dueIn: queue?.adding ? 0 : (queue?.dueIn ?? null), refresh });
   const retry = useFlxMutation(FlxCertificateMessageRetry);
   const cancel = useFlxMutation(FlxCertificateMessageCancel);
-  const [open, setOpen] = useState<number[]>([]);
   const [busy, setBusy] = useState(0);
   useHead(t('Send queue'), queue ? t('Sender: %s. While this page is open, waiting messages are also sent from the browser.', queue.runner) : undefined);
 
@@ -68,9 +69,9 @@ export function Queue({ t, tn, q, onNotice }: { t: Translate; tn: (single: strin
     setBusy(id);
     try {
       const errors = errText((await op())?.errors);
-      onNotice(errors ? { kind: 'err', text: errors } : { kind: 'ok', text: done });
+      onNotice(errors ? { kind: 'bad', text: errors } : { kind: 'ok', text: done });
     } catch (e) {
-      onNotice({ kind: 'err', text: e instanceof Error ? e.message : t('Something went wrong.') });
+      onNotice({ kind: 'bad', text: e instanceof Error ? e.message : t('Something went wrong.') });
     }
     setBusy(0);
     void refresh();
@@ -87,19 +88,105 @@ export function Queue({ t, tn, q, onNotice }: { t: Translate; tn: (single: strin
       else if (r)
         onNotice({ kind: 'ok', text: r.added ? tn('%d recipient was added to the queue.', '%d recipients were added to the queue.', r.added) : r.processed ? t('%1$s sent, %2$s failed.', r.sent, r.failed) : t('Nothing is due yet.') });
     } catch (e) {
-      onNotice({ kind: 'err', text: e instanceof Error ? e.message : t('Something went wrong.') });
+      onNotice({ kind: 'bad', text: e instanceof Error ? e.message : t('Something went wrong.') });
     }
   };
 
-  if (list.isLoading) return <Skeleton t={t} rows={8} />;
+  if (list.isLoading) return <Loading />;
   if (!queue) return <LoadError t={t} error={list.error ?? new Error(t('Something went wrong.'))} onRetry={() => void list.refetch()} />;
+  const statusOf = (m: Row) => STATUS.find(([s]) => s === m.status) ?? STATUS[0]!;
+  const columns: DataTableColumn<Row>[] = [
+    {
+      id: 'recipient',
+      label: t('Recipient'),
+      render: (m) => (
+        <div className="flxpt-cell">
+          <strong>{m.recipientName || '–'}</strong>
+          <small>
+            <bdi dir="ltr">{m.recipient}</bdi> · #{m.databaseId}
+          </small>
+        </div>
+      ),
+    },
+    {
+      id: 'channel',
+      label: t('Channel'),
+      render: (m) => (
+        <span className="flxs-inline">
+          <ChannelIcon of={m.channel} label={t(CHANNEL_NAME[m.channel])} /> {m.providerName}
+        </span>
+      ),
+    },
+    {
+      id: 'status',
+      label: t('Status'),
+      className: 'flxs-c-status',
+      render: (m) => {
+        const [, key, label] = statusOf(m);
+        return (
+          <div className="flxpt-cell">
+            <span className="flxpt-row is-tight">
+              <State of={key}>{t(label)}</State>
+              {m.attempts > 1 || (m.status === 'QUEUED' && m.attempts) ? <small>{t('Attempt %d', m.attempts)}</small> : null}
+            </span>
+            {m.lastError ? <small className="flxs-err">{m.lastError}</small> : null}
+          </div>
+        );
+      },
+    },
+    {
+      id: 'time',
+      label: t('Time'),
+      render: (m) => (
+        <div className="flxpt-cell">
+          {m.status === 'SENT' ? t('Sent %s', m.sentAt?.short ?? '–') : m.status === 'QUEUED' ? t('Due %s', m.scheduledAt?.short ?? '–') : (m.updatedAt?.short ?? '–')}
+          <small>{t('Added %s', m.createdAt?.short ?? '–')}</small>
+        </div>
+      ),
+    },
+    {
+      id: 'sender',
+      label: t('Sender'),
+      render: (m) => (
+        <div className="flxpt-cell">
+          {m.createdByName}
+          <small>{m.source}</small>
+        </div>
+      ),
+    },
+    {
+      id: 'actions',
+      label: t('Actions'),
+      locked: true,
+      render: (m) =>
+        m.status === 'FAILED' || m.status === 'CANCELLED' ? (
+          <Button variant="outline" size="sm" type="button" disabled={busy === m.databaseId} onClick={() => void sendAgain(m)}>
+            {t('Try again')}
+          </Button>
+        ) : m.status === 'QUEUED' ? (
+          <Button variant="outline" size="sm" type="button" disabled={busy === m.databaseId} onClick={() => void stop(m)}>
+            {t('Cancel')}
+          </Button>
+        ) : null,
+    },
+  ];
+  const extra = (get('channel') ? 1 : 0) + (get('cert') ? 1 : 0);
   return (
     <>
+      <HeadActions>
+        {pending ? (
+          <Button variant="outline" type="button" disabled={running} onClick={() => void processNow()}>
+            <Send aria-hidden="true" />
+            {running ? t('Sending…') : t('Process now')}
+          </Button>
+        ) : null}
+      </HeadActions>
       {list.isError ? <LoadError t={t} error={list.error} onRetry={() => void list.refetch()} /> : null}
       {batch ? (
-        <p>
-          <Link to={link({ batch: '' })}>← {t('All messages')}</Link>
-        </p>
+        <Link to={link({ batch: '' })} className="flxs-inline">
+          <ArrowLeft size={16} aria-hidden="true" className="flxpt-flip" />
+          {t('All messages')}
+        </Link>
       ) : queue.batches.length ? (
         <div className="flxs-batches">
           {queue.batches.map((b) => (
@@ -107,158 +194,96 @@ export function Queue({ t, tn, q, onNotice }: { t: Translate; tn: (single: strin
           ))}
         </div>
       ) : null}
-      <div className="flxs-tabs">
-        <Link to={link({ status: '' })} variant={get('status') ? 'outline' : 'default'} size="sm" aria-current={get('status') ? undefined : 'page'}>
-          {t('All')} <b>{queue.counts.total}</b>
-        </Link>
-        {STATUS.map(([, key, label]) => (
-          <Link key={key} to={link({ status: key })} variant={get('status') === key ? 'default' : 'outline'} size="sm" aria-current={get('status') === key ? 'page' : undefined}>
-            {t(label)} <b>{queue.counts[key]}</b>
-          </Link>
-        ))}
-        <span className="flxs-tabs__right" aria-live="polite">
-          {pending ? (
-            <Button variant="outline" size="sm" type="button" disabled={running} onClick={() => void processNow()}>
-              {running ? t('Sending…') : t('Process now')}
-            </Button>
-          ) : null}
-        </span>
-      </div>
-      <ListBar
+      <DataTable
         id="flxs-queue"
-        className="flxs-filters"
-        onSubmit={() => go(link({ s: search.trim() }))}
-        onClear={
-          get('s') || get('channel') || get('cert')
-            ? () => {
-                setSearch('');
-                go(to('queue', { batch: get('batch'), status: get('status') }));
+        label={t('Send queue')}
+        rows={rows}
+        rowId={(m) => String(m.databaseId)}
+        columns={columns}
+        busy={list.isPlaceholderData}
+        expand={{ label: (m) => t('Details') + ' · ' + (m.recipientName || m.recipient), render: (m) => <Detail t={t} m={m} /> }}
+        status={!rows.length ? <EmptyBox icon={Send} title={t('No messages.')} /> : undefined}
+        searchActive={get('s') !== ''}
+        filtersActive={extra > 0}
+        toolbar={({ search: shown, filters: more }) => (
+          <ListFilters
+            id="flxs-queue"
+            chips={
+              <Segmented
+                aria-label={t('Status')}
+                value={get('status')}
+                onValueChange={(value) => go(link({ status: value }))}
+                options={[{ value: '', label: chip(t('All'), queue.counts.total) }, ...STATUS.map(([, key, label]) => ({ value: key as string, label: chip(t(label), queue.counts[key]) }))]}
+              />
+            }
+            active={extra}
+            onClear={extra ? () => go(link({ channel: '', cert: '' })) : undefined}
+            search={
+              shown && {
+                label: t('Search'),
+                placeholder: t('Recipient, number, text…'),
+                value: search,
+                onChange: setSearch,
+                onSubmit: () => go(link({ s: search.trim() })),
+                onClear: get('s')
+                  ? () => {
+                      setSearch('');
+                      go(link({ s: '' }));
+                    }
+                  : undefined,
               }
-            : undefined
-        }
-        search={<Input type="search" value={search} placeholder={t('Recipient, number, text…')} aria-label={t('Search')} onChange={(e) => setSearch(e.target.value)} />}
-        searchLabel={false}
-        primary={
-          <SelectField aria-label={t('Channel')} value={get('channel')} onValueChange={(value) => go(link({ channel: value }))}>
-            <SelectOption value="">{t('All channels')}</SelectOption>
-            {CHANNELS.map((c) => (
-              <SelectOption key={c} value={c.toLowerCase()}>
-                {t(CHANNEL_NAME[c])}
-              </SelectOption>
-            ))}
-          </SelectField>
-        }
-      />
-      <List className="flxs-table--queue" aria-busy={list.isPlaceholderData}>
-        <TableHeader>
-          <TableRow>
-            <TableHead>#</TableHead>
-            <TableHead>{t('Recipient')}</TableHead>
-            <TableHead>{t('Channel')}</TableHead>
-            <TableHead>{t('Status')}</TableHead>
-            <TableHead>{t('Time')}</TableHead>
-            <TableHead>{t('Sender')}</TableHead>
-            <TableHead />
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {!rows.length ? (
-            <TableRow>
-              <TableCell colSpan={7} className="flxs-empty">
-                {t('No messages.')}
-              </TableCell>
-            </TableRow>
-          ) : null}
-          {rows.map((m) => {
-            const [, key, label] = STATUS.find(([s]) => s === m.status) ?? STATUS[0]!;
-            const shown = open.includes(m.databaseId);
-            return (
-              <Fragment key={m.databaseId}>
-                <TableRow>
-                  <TableCell data-label="#">{m.databaseId}</TableCell>
-                  <TableCell data-label={t('Recipient')}>
-                    <div>
-                      <strong>{m.recipientName || '–'}</strong>
-                      <div className="flxs-muted">{m.recipient}</div>
-                    </div>
-                  </TableCell>
-                  <TableCell data-label={t('Channel')}>
-                    <span className={'dashicons ' + CHANNEL_ICON[m.channel.toLowerCase()]} title={t(CHANNEL_NAME[m.channel])} /> {m.providerName}
-                  </TableCell>
-                  <TableCell data-label={t('Status')}>
-                    <div>
-                      <State of={key}>{t(label)}</State> {m.attempts > 1 || (m.status === 'QUEUED' && m.attempts) ? <span className="flxs-muted">{t('Attempt %d', m.attempts)}</span> : null}
-                      {m.lastError ? <div className="flxs-err">{m.lastError}</div> : null}
-                    </div>
-                  </TableCell>
-                  <TableCell data-label={t('Time')} className="flxs-muted">
-                    <div>
-                      {m.status === 'SENT' ? t('Sent %s', m.sentAt?.short ?? '–') : m.status === 'QUEUED' ? t('Due %s', m.scheduledAt?.short ?? '–') : (m.updatedAt?.short ?? '–')}
-                      <div>{t('Added %s', m.createdAt?.short ?? '–')}</div>
-                    </div>
-                  </TableCell>
-                  <TableCell data-label={t('Sender')}>
-                    {m.createdByName}
-                    <div className="flxs-muted">{m.source}</div>
-                  </TableCell>
-                  <TableCell className="flxs-actions-cell">
-                    <Button variant="outline" size="sm" type="button" aria-expanded={shown} onClick={() => setOpen(shown ? open.filter((i) => i !== m.databaseId) : [...open, m.databaseId])}>
-                      {t('Details')}
-                    </Button>{' '}
-                    {m.status === 'FAILED' || m.status === 'CANCELLED' ? (
-                      <Button variant="outline" size="sm" type="button" disabled={busy === m.databaseId} onClick={() => void sendAgain(m)}>
-                        {t('Try again')}
-                      </Button>
-                    ) : m.status === 'QUEUED' ? (
-                      <Button variant="outline" size="sm" type="button" disabled={busy === m.databaseId} onClick={() => void stop(m)}>
-                        {t('Cancel')}
-                      </Button>
-                    ) : null}
-                  </TableCell>
-                </TableRow>
-                {shown ? (
-                  <TableRow className="flxs-detail">
-                    <TableCell colSpan={7}>
-                      <Detail t={t} m={m} />
-                    </TableCell>
-                  </TableRow>
-                ) : null}
-              </Fragment>
-            );
-          })}
-        </TableBody>
-      </List>
-      <ListPages
-        id="flxs-queue"
-        total={list.data?.flxCertificateMessages.totalCount ?? 0}
-        per={per}
-        page={page}
-        options={PER_PAGE}
-        onPage={(n) => setAt({ filters, page: n })}
-        onPer={(n) => {
-          setPer(n);
-          setAt({ filters, page: 1 });
+            }
+          >
+            {more && (
+              <Label>
+                {t('Channel')}
+                <SelectField aria-label={t('Channel')} value={get('channel')} onValueChange={(value) => go(link({ channel: value }))}>
+                  <SelectOption value="">{t('All channels')}</SelectOption>
+                  {CHANNELS.map((c) => (
+                    <SelectOption key={c} value={c.toLowerCase()}>
+                      {t(CHANNEL_NAME[c])}
+                    </SelectOption>
+                  ))}
+                </SelectField>
+              </Label>
+            )}
+          </ListFilters>
+        )}
+        pagination={{
+          total: list.data?.flxCertificateMessages.totalCount ?? 0,
+          per,
+          page,
+          options: PER_PAGE,
+          onPage: (n) => setAt({ filters, page: n }),
+          onPer: (n) => {
+            setPer(n);
+            setAt({ filters, page: 1 });
+          },
         }}
       />
-      {queue.scheduled ? null : <p className="flxs-muted">{t('Note: the WP-Cron schedule was not found. Deactivate the plugin and activate it again.')}</p>}
+      {queue.scheduled ? null : <Note kind="warn">{t('Note: the WP-Cron schedule was not found. Deactivate the plugin and activate it again.')}</Note>}
     </>
   );
 }
 
+const chip = (label: string, count: number) => (
+  <>
+    {label} <small>{count}</small>
+  </>
+);
+
 function BatchCard({ tn, b, to: path }: { tn: (single: string, plural: string, n: number) => string; b: Batch; to: string }) {
   return (
     <Card size="sm" className="flxs-batch">
-      <Link to={path}>
-        <div className="flxs-batch__name">
-          <span className={'dashicons ' + CHANNEL_ICON[b.channel.toLowerCase()]} aria-hidden="true" /> {b.name}
-        </div>
-        <div className="flxs-bar">
-          <span style={{ width: (b.total ? Math.round((100 * b.done) / (b.total + b.left)) : 0) + '%' }} />
-        </div>
-        <div className="flxs-muted">
+      <Link to={path} className="flxpt-stack">
+        <strong className="flxs-inline">
+          <ChannelIcon of={b.channel} /> {b.name}
+        </strong>
+        <Progress value={b.done} max={b.total + b.left} aria-label={b.name} />
+        <small>
           {b.done}/{b.total} · {b.sent} ✓ · {b.failed} ✕ · {b.createdByName} · {b.createdAt?.short}
           {b.left ? <div>{tn('%d recipient is still being added', '%d recipients are still being added', b.left)}</div> : null}
-        </div>
+        </small>
       </Link>
     </Card>
   );
@@ -266,8 +291,8 @@ function BatchCard({ tn, b, to: path }: { tn: (single: string, plural: string, n
 
 function Detail({ t, m }: { t: Translate; m: Row }) {
   return (
-    <div className="flxs-detail__grid">
-      <div>
+    <div className="flxpt-fields">
+      <div className="flxpt-stack">
         {m.subject ? (
           <div>
             <strong>{t('Subject')}:</strong> {m.subject}
@@ -276,7 +301,7 @@ function Detail({ t, m }: { t: Translate; m: Row }) {
         <pre className="flxs-pre">{m.body.replaceAll('{buton}', '[' + t('View certificate') + ']')}</pre>
         {m.certificateId ? <Link to={to('queue', { cert: m.certificateId })}>{t('All deliveries for this certificate')}</Link> : null}
       </div>
-      <div>
+      <div className="flxpt-stack">
         <div>
           <strong>{t('Provider response')}</strong>
           {m.externalId ? (

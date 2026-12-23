@@ -1,5 +1,24 @@
 # @fluxwp/ui
 
+## 0.13.0
+- `SegmentedField`: kapalı seçeneğin yazısı açık temada da okunur.
+- `DatePicker` ve `Select`, `Dialog` ya da `Sheet` içinde de çalışır: takvim ve liste tıklamayı, odağı ve kaydırmayı alır, Esc yalnız onları kapatır.
+- ReUI parçaları: koyu panelin içinde kendi açık görünümünü kullanan ekran (Tasks, Studio) düğme, alan ve menülerin koyu hallerini almaz. Seçili olmayan sekmenin yazısı her vurgu renginde okunur. `Alert` içindeki kapatma düğmesi telefonda da yazının yanında durur.
+- Takvimin hızlı seçim bölümü ekranın renklerini kullanır.
+- Aranabilir `Select` alanının klavye odağı halkası açık vurgu renklerinde de görünür.
+- `DataTable`: telefonda satır karta dönüştüğünde sütun adı uzun değerin yanında ezilmez. Yeni `onRowClick`: satırın boş yerine basınca kayıt açılır (satırdaki bağlantı, düğme ve kutular kendi işini yapar). İlk sütun kartın başlığıyla aynı hizada başlar.
+- `PhoneField`: ReUI düğmesi ve alanı; yeni `placeholder`.
+- `confirmDialog`: `Dialog` ya da `Sheet` açıkken sorulan soru tıklamayı ve Esc'i kendisi alır; arkadaki pencere kapanmaz, soru ikinci kez açılmaz.
+- `SaveBar`: yeni `disabled` (değişiklik var ama henüz kaydedilemez).
+- `DropdownMenuSub`, `DropdownMenuSubTrigger`, `DropdownMenuSubContent`: menü içinde menü. Geniş ekranda yanda açılır; telefonda alttan açılan menünün içinde, başlığının altında açılır.
+- `NativeSelect`: ok simgesi ve iç boşluk sağdan sola dillerde doğru tarafta.
+- `ColorField`: `pattern` ile formun kabul ettiği renk kodu verilebilir; tarayıcı başka yazıyla kaydı durdurur. Renk kodu sağdan sola dillerde de soldan sağa yazılır.
+- `DataTable`: `header` var, arama ve filtre yoksa "Görünüm" ve satır filtresi düğmesi başlıkla aynı satırda, satır sonunda durur (boş bir araç satırı açılmaz). Telefonda ilk sütun da kartın kenarıyla hizalı.
+- `Select`: ReUI alanı ve ok simgesi (`NativeSelect` görünümü), arama kutusu `Input`; liste, tema ve odak halkası ekranın belirteçlerinden. `className` ve `style` artık dış kutudadır. Yeni `aria-describedby`, `aria-invalid`, `aria-required` (`Field` içinde doğrudan kullanılabilir).
+- `DatePicker` ve `DateCalendar`: gün, ay, yıl ve hızlı seçim düğmeleri ReUI `Button`, elle yazma alanları `Input`. Stil artık `date-picker.css` (`flx-cal__*`); klasik PHP sayfalarının `date.css` dosyasına bağlı değil. Bileşen özellikleri değişmedi.
+- `Modal`: içi ReUI `Dialog`: odak pencerede kalır, Esc ve dışarı tıklama kapatır, kapanınca odak açan düğmeye döner, kapatma düğmesi vardır. Yeni `useOpener` (düğmesiz açılan pencereler için odak dönüşü). Yeni ekranlar doğrudan `Dialog` kullanır.
+- `@fluxwp/ui/forms`: düğme, alan, metin kutusu ve açılır liste ReUI parçalarıyla çizilir; odak halkası, etiket ve düğmeler aynı görünümde, anahtar sağdan sola dillerde doğru yöne kayar. Sınıflar (`flxff-*`), özellikler ve `--flxff-*` değişkenleri aynı; yeni `--flxff-focus`, `--flxff-star`, `--flxff-knob`.
+
 ## 0.12.0
 - ReUI görünümünde ortak parçalar (`@fluxwp/ui/reui`): `Field` (etiket, alan, yardım, hata; erişilebilirlik bağları kendiliğinden), `Segmented`, `ColorField`, `SaveBar`, `Stat` / `StatGroup`, `Progress`, `Skeleton`, `useToasts`. Kullanım: `src/reui/README.md`.
 - `useWpGlobal( 'wp.media' )`: ekran açıldıktan sonra gelen WordPress betiğini bekler. `WpEditor` düzenleyici gelene kadar düz metin kutusu gösterir.

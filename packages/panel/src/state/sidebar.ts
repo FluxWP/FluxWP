@@ -6,7 +6,13 @@ export const SIDEBAR_MIN = 200;
 export const SIDEBAR_MAX = 420;
 const DEFAULT = 260;
 
+/** Up to this width the menu is a drawer over the page instead of a column beside it. */
+const NARROW = '(max-width: 760px)';
+
 interface SidebarState {
+  narrow: boolean;
+  /** Is the drawer open? Kept for this visit only. */
+  drawer: boolean;
   width: number;
   collapsed: boolean;
   /** Alt menüsü açık öğeler (id). */
@@ -15,6 +21,7 @@ interface SidebarState {
   closedGroups: string[];
   setWidth(w: number): void;
   toggle(): void;
+  setDrawer(open: boolean): void;
   toggleOpen(id: string, force?: boolean): void;
   toggleGroup(id: string): void;
 }
@@ -37,7 +44,11 @@ export const useSidebar = create<SidebarState>((set, get) => {
       /* depolama yok */
     }
   };
+  const mq = typeof matchMedia === 'function' ? matchMedia(NARROW) : null;
+  mq?.addEventListener('change', (e) => set({ narrow: e.matches, drawer: false }));
   return {
+    narrow: mq?.matches ?? false,
+    drawer: false,
     width: Math.min(SIDEBAR_MAX, Math.max(SIDEBAR_MIN, Number(init.width) || DEFAULT)),
     collapsed: !!init.collapsed,
     open: Array.isArray(init.open) ? init.open : [],
@@ -48,7 +59,11 @@ export const useSidebar = create<SidebarState>((set, get) => {
       save();
     },
     setWidth: (w) => (set({ width: Math.round(Math.min(SIDEBAR_MAX, Math.max(SIDEBAR_MIN, w))) }), save()),
-    toggle: () => (set({ collapsed: !get().collapsed }), save()),
+    toggle: () => {
+      if (get().narrow) set({ drawer: !get().drawer });
+      else (set({ collapsed: !get().collapsed }), save());
+    },
+    setDrawer: (drawer) => set({ drawer }),
     toggleOpen: (id, force) => {
       const has = get().open.includes(id);
       const want = force ?? !has;
@@ -58,3 +73,6 @@ export const useSidebar = create<SidebarState>((set, get) => {
     },
   };
 });
+
+/** The menu is out of sight: hidden beside the page, or its drawer is closed. */
+export const useMenuHidden = () => useSidebar((s) => (s.narrow ? !s.drawer : s.collapsed));

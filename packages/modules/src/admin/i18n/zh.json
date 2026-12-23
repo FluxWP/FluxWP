@@ -95,7 +95,6 @@
  "Default layout": "默认布局",
  "You have unsaved changes.": "您有未保存的更改。",
  "New group": "新组",
- "+ Add group": "+ 添加群组",
  "Copy from another role…": "从另一个角色复制...",
  "Reset this role to default": "将此角色重置为默认值",
  "Move up": "向上移动",
@@ -117,5 +116,18 @@
  "Preview": "预览",
  "Mobile bottom bar": "手机底栏",
  "Up to 4 shortcuts; the fifth button \"More\" opens the side panel.": "最多 4 个快捷键;第五个按钮“更多”打开侧面板。",
- "— empty —": "— 空 —"
+ "— empty —": "— 空 —",
+ "Add group": "添加群组",
+ "Role": "角色",
+ "The action could not be completed.": "该操作无法完成。",
+ "Unsaved changes": "未保存的更改",
+ "Full width": "全宽",
+ "Screen width": "屏幕宽度",
+ "Narrow (1440 px)": "窄（1440 px）",
+ "Normal (1680 px)": "标准（1680 px）",
+ "Wide (1920 px)": "宽（1920 px）",
+ "Open the system check": "打开系统检查",
+ "All permissions: Users › Roles": "所有权限：用户 › 角色",
+ "Largest width of the main panel of all FluxWP screens. The panel stays centered; on smaller windows the side space shrinks first, then the panel.": "所有 FluxWP 屏幕主面板的最大宽度。面板保持居中；窗口变小时先缩小两侧空白，然后缩小面板。",
+ "\"Block access\" really closes that menu for this role: it isn't shown, and opening it by URL shows a \"no permission\" page. Detailed permissions are on Users › Roles.": "“阻止访问”会真正对该角色关闭此菜单：菜单不再显示，通过网址打开时显示“无权限”页面。详细权限位于“用户 › 角色”。"
 }

@@ -1,16 +1,17 @@
 // AI assistant (wp-admin page flx-chat-asistan): its chats, instructions, documents, AI editor, test chat, benchmark,
 // contact memory and background jobs. A tab stays mounted once it is opened, so a test or an unsaved text survives
 // looking at another one; only the open tab polls.
-import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useMemo, useState, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { flxQueryKey, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
 import { FlxChatAssistant, FlxChatAssistantCloud, FlxChatPromptText } from '@fluxwp/graphql/operations';
 import type { FlxChatAssistantQuery } from '@fluxwp/graphql/types';
 import { Loading, Screen } from '@fluxwp/ui';
-import { Button } from '@fluxwp/ui/reui';
+import { Button, useToasts } from '@fluxwp/ui/reui';
 import { BookText, Brain, FileText, FlaskConical, Gauge, ListChecks, MessagesSquare, Settings, Sparkles } from 'lucide-react';
 import { useHost } from '../../host';
-import { ChatAdminRoot, errorText, Note, useAdminUrl, useTab, useTexts } from '../common';
+import { Note } from '../../parts';
+import { ChatAdminRoot, errorText, useAdminUrl, useTab, useTexts } from '../common';
 import { ChatsTab } from './ChatsTab';
 import { DocsTab } from './DocsTab';
 import { JobsTab } from './JobsTab';
@@ -56,20 +57,14 @@ function AssistantPage() {
   const [month, setMonth] = useState<Month | null>(null);
   const [draft, setDraft] = useState<Studio['draft']>(null);
   const [source, setSource] = useState('live');
-  const [toast, setToast] = useState<{ text: string; bad: boolean; id: number } | null>(null);
-  const seq = useRef(0);
-  useEffect(() => {
-    if (!toast) return;
-    const timer = window.setTimeout(() => setToast(null), toast.bad ? 8000 : 3500);
-    return () => window.clearTimeout(timer);
-  }, [toast]);
+  const { toast, toasts } = useToasts();
 
   const data = q.data?.flxChatAssistant;
   const studio = useMemo((): Studio | null => {
     if (!data) return null;
     const put = (change: Partial<Assistant>) =>
       qc.setQueryData<FlxChatAssistantQuery>(flxQueryKey(scope, FlxChatAssistant, {}), (old) => old && { flxChatAssistant: { ...old.flxChatAssistant, ...change } });
-    const say: Studio['say'] = (text, bad = false) => setToast({ text, bad, id: ++seq.current });
+    const say: Studio['say'] = (text, bad = false) => toast(text, bad ? 'error' : 'ok');
     const go = (next: Tab) => {
       setOpened((now) => (now.has(next) ? now : new Set(now).add(next)));
       setTab(next);
@@ -118,7 +113,7 @@ function AssistantPage() {
 
   return (
     <Screen
-      className="flxca flxca-as flx-reui"
+      className="flxca flxca-as flxpt-app flx-reui"
       width="wide"
       icon={host.appIcon}
       title={t('AI assistant')}
@@ -126,7 +121,7 @@ function AssistantPage() {
       actions={
         <Button asChild variant="outline">
           <a href={admin('flx-chat-ayarlar&tab=ai')}>
-            <Settings size={16} />
+            <Settings aria-hidden="true" />
             {t('Assistant settings')}
           </a>
         </Button>
@@ -134,24 +129,18 @@ function AssistantPage() {
       sections={{ label: t('AI assistant'), items, current: tab, onChange: (id: Tab) => (studio ? studio.go(id) : setTab(id)) }}
     >
       {!studio ? (
-        q.isError ? <Note kind="destructive">{errorText(q.error, t)}</Note> : <Loading />
+        q.isError ? <Note kind="bad">{errorText(q.error, t)}</Note> : <Loading />
       ) : (
         <StudioContext.Provider value={studio}>
           {tab !== 'memory' && tab !== 'jobs' && <AssistantBanner cloud={cloud.data?.flxChatAssistantCloud} />}
           {TABS.filter((id) => id === tab || opened.has(id)).map((id) => (
-            <div key={id} hidden={id !== tab}>
+            <div key={id} hidden={id !== tab} className="flx-stack">
               <Suspense fallback={<Loading />}>{content[id]()}</Suspense>
             </div>
           ))}
         </StudioContext.Provider>
       )}
-      <div className="flxca-toast" role="status" aria-live="polite">
-        {toast && (
-          <div key={toast.id} className={toast.bad ? 'is-bad' : undefined}>
-            {toast.text}
-          </div>
-        )}
-      </div>
+      {toasts}
     </Screen>
   );
 }

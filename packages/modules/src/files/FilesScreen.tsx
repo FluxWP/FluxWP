@@ -25,16 +25,18 @@ import {
   FlxFilesZip,
 } from '@fluxwp/graphql/operations';
 import type { FlxFilesOrder, FlxFilesSort } from '@fluxwp/graphql/types';
-import { Loading } from '@fluxwp/ui';
+import { Check, Loading } from '@fluxwp/ui';
+import { Button, Input, Progress, Segmented } from '@fluxwp/ui/reui';
 import { useHost } from '../host';
+import { Note } from '../parts';
 import { translator, type Translate } from './i18n';
-import { Ic } from './icons';
-import { DialogProvider, Menu, useDialogs, type MenuAt, type MenuItem } from './ui';
+import { Ic, type IconName } from './icons';
+import { Blank, Crumb, DialogProvider, IconBtn, Menu, Sep, useDialogs, type MenuAt, type MenuItem } from './ui';
 import { copyText, download, EnvProvider, errCode, errText, FileIcon, loadFolder, ok, publicUrl, useEnv, type Cfg, type Settings } from './data';
 import { InfoDialog, PermsDialog, PickFolder, Preview, SettingsDialog, VersionsDialog } from './FilesDialogs';
 import { FilesEditor, type EditorApi } from './FilesEditor';
 import { LogView, TrashView, UploadPanel, type UpJob } from './FilesViews';
-import { base, canEdit, dir, extOf, join, lower, size, type Item, type Match, type SearchItem } from './util';
+import { base, canEdit, dir, join, size, type Item, type Match, type SearchItem } from './util';
 import './files.css';
 
 type Mode = 'browse' | 'editor' | 'trash' | 'log';
@@ -81,7 +83,7 @@ function Boot() {
   const t = useMemo(() => translator(i18n.language), [i18n.language]);
   const q = useFlxQuery(FlxFilesBootstrap, {});
   if (q.isPending) return <Loading />;
-  if (q.isError) return <div className="flxfm"><p className="flxfm-err">{errText(q.error, t('error'))}</p></div>;
+  if (q.isError) return <div className="flxfm-app flx-reui flxfm-pad"><Note kind="bad">{errText(q.error, t('error'))}</Note></div>;
   const cfg: Cfg = { ...q.data.flxFilesConfig };
   const settings: Settings = { ...q.data.flxFilesSettings, shared: [...q.data.flxFilesSettings.shared] };
   return (
@@ -102,8 +104,10 @@ function Files({ t, onSettings }: { t: Translate; onSettings: () => void }) {
   const editor = useRef<EditorApi>(null);
 
   /* ----------------------------------------------------------------- state */
+  // The address as it was opened: the folder effect below writes its own hash over it.
+  const opened = useRef(location.hash);
   const start = useMemo(() => {
-    const m = /^#path=(.*)$/.exec(location.hash);
+    const m = /^#path=(.*)$/.exec(opened.current);
     let p = '';
     if (m) {
       try {
@@ -151,6 +155,7 @@ function Files({ t, onSettings }: { t: Translate; onSettings: () => void }) {
   const dragInternal = useRef<string[] | null>(null);
   const dragDepth = useRef(0);
   const bodyRef = useRef<HTMLDivElement>(null);
+  const searchIn = useRef<HTMLInputElement>(null);
   const fileIn = useRef<HTMLInputElement>(null);
   const dirIn = useRef<HTMLInputElement>(null);
 
@@ -430,7 +435,12 @@ function Files({ t, onSettings }: { t: Translate; onSettings: () => void }) {
   };
 
   /* ---------------------------------------------------------------- menus */
-  const showMenu = (items: MenuItem[], x: number, y: number, right = false) => setMenu({ items, x, y, right });
+  const showMenu = (items: MenuItem[], x: number, y: number, opener: HTMLElement | null) => setMenu({ items, x, y, opener });
+  /** The menu of a button: under it. */
+  const dropMenu = (items: MenuItem[], button: HTMLElement) => {
+    const r = button.getBoundingClientRect();
+    setMenu({ items, x: r.right, y: r.bottom, right: true, opener: button });
+  };
   const newItems = (where: string): MenuItem[] => [
     { icon: 'fileplus', label: t('new_file'), run: () => void createNew(where, false) },
     { icon: 'folderplus', label: t('new_folder'), run: () => void createNew(where, true) },
@@ -513,8 +523,8 @@ function Files({ t, onSettings }: { t: Translate; onSettings: () => void }) {
     const p = it.path;
     if ((e.target as HTMLElement).closest('[data-rowmenu]')) {
       if (!sel.has(p)) setSel(new Set([p]));
-      const r = (e.target as HTMLElement).closest('button')?.getBoundingClientRect();
-      if (r) showMenu(ctxItems(sel.has(p) ? selItems() : [it]), r.right, r.bottom, true);
+      const button = (e.target as HTMLElement).closest('button');
+      if (button) dropMenu(ctxItems(sel.has(p) ? selItems() : [it]), button);
       return;
     }
     if (longPressed.current) {
@@ -546,7 +556,7 @@ function Files({ t, onSettings }: { t: Translate; onSettings: () => void }) {
       anchor.current = it.path;
       setSel(s);
     }
-    showMenu(ctxItems(visible.filter((i) => s.has(i.path))), e.clientX, e.clientY);
+    showMenu(ctxItems(visible.filter((i) => s.has(i.path))), e.clientX, e.clientY, e.currentTarget as HTMLElement);
   };
 
   /* ------------------------------------------------------------- keyboard */
@@ -555,7 +565,7 @@ function Files({ t, onSettings }: { t: Translate; onSettings: () => void }) {
     const key = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement;
       const tag = (el.tagName || '').toLowerCase();
-      if (tag === 'input' || tag === 'textarea' || tag === 'select' || el.isContentEditable || document.querySelector('dialog[open]') || document.querySelector('.flxfm-menu')) return;
+      if (tag === 'input' || tag === 'textarea' || tag === 'select' || el.isContentEditable || document.querySelector('.flx-window, .flxfm-menu')) return;
       const mod = e.metaKey || e.ctrlKey;
       const its = visible.filter((i) => sel.has(i.path));
       const k = e.key;
@@ -578,7 +588,7 @@ function Files({ t, onSettings }: { t: Translate; onSettings: () => void }) {
       } else if (k === 'F2' && its.length === 1 && w) {
         e.preventDefault();
         void act('rename', its);
-      } else if (k === 'Enter' && its.length === 1) {
+      } else if (k === 'Enter' && its.length === 1 && !el.closest('button, a')) {
         e.preventDefault();
         open(its[0]);
       } else if (k === 'Backspace' && !mod) {
@@ -590,8 +600,7 @@ function Files({ t, onSettings }: { t: Translate; onSettings: () => void }) {
         else setSel(new Set());
       } else if (k === '/') {
         e.preventDefault();
-        setQOpen(true);
-        setTimeout(() => document.querySelector<HTMLInputElement>('.flxfm-q')?.focus(), 0);
+        openSearch();
       } else if (k === 'ArrowDown' || k === 'ArrowUp' || ((k === 'ArrowLeft' || k === 'ArrowRight') && view === 'grid' && !e.altKey)) {
         e.preventDefault();
         const ps = visible.map((i) => i.path);
@@ -600,14 +609,15 @@ function Files({ t, onSettings }: { t: Translate; onSettings: () => void }) {
         let step = 1;
         if (view === 'grid' && (k === 'ArrowDown' || k === 'ArrowUp')) {
           const g = bodyRef.current?.querySelector<HTMLElement>('.flxfm-grid');
-          const tile = bodyRef.current?.querySelector<HTMLElement>('.flxfm-tile');
-          step = g ? Math.max(1, Math.round(g.clientWidth / (tile ? tile.offsetWidth + 12 : 150))) : 1;
+          step = g ? getComputedStyle(g).gridTemplateColumns.split(' ').length : 1;
         }
         const nx = Math.max(0, Math.min(ps.length - 1, cur < 0 ? 0 : cur + (k === 'ArrowDown' || k === 'ArrowRight' ? step : -step)));
         const to = ps[nx] ?? '';
         anchor.current = to;
         setSel(new Set([to]));
-        bodyRef.current?.querySelector(`[data-path="${CSS.escape(to)}"]`)?.scrollIntoView({ block: 'nearest' });
+        const next = bodyRef.current?.querySelector<HTMLElement>(`[data-path="${CSS.escape(to)}"]`);
+        next?.focus({ preventScroll: true }); // The menu key and screen readers follow the selection.
+        next?.scrollIntoView({ block: 'nearest' });
       } else if (e.altKey && k === 'ArrowLeft') {
         e.preventDefault();
         goBack();
@@ -620,6 +630,10 @@ function Files({ t, onSettings }: { t: Translate; onSettings: () => void }) {
     return () => document.removeEventListener('keydown', key);
   });
 
+  const openSearch = () => {
+    setQOpen(true);
+    setTimeout(() => searchIn.current?.focus(), 0);
+  };
   const clearSearch = () => {
     searchSeq.current++;
     setSearch(null);
@@ -713,7 +727,7 @@ function Files({ t, onSettings }: { t: Translate; onSettings: () => void }) {
   /* ---------------------------------------------------------- drag & drop */
   const hasFiles = (e: DragEvent) => Array.from(e.dataTransfer.types ?? []).includes('Files');
   const dropTarget = (e: DragEvent): string | null => {
-    const el = (e.target as HTMLElement).closest<HTMLElement>('.is-dir[data-path], [data-drop]');
+    const el = (e.target as HTMLElement).closest<HTMLElement>('[data-dir][data-path], [data-drop]');
     if (!el) return null;
     return el.getAttribute('data-path') ?? el.getAttribute('data-drop');
   };
@@ -773,7 +787,7 @@ function Files({ t, onSettings }: { t: Translate; onSettings: () => void }) {
       e.preventDefault();
       dragDepth.current = 0;
       setDragging(false);
-      const row = (e.target as HTMLElement).closest<HTMLElement>('.is-dir[data-path]');
+      const row = (e.target as HTMLElement).closest<HTMLElement>('[data-dir][data-path]');
       const dest = row?.getAttribute('data-path') ?? cwd;
       void collectDrop(e.dataTransfer).then((files) => enqueue(files, dest));
     },
@@ -781,7 +795,7 @@ function Files({ t, onSettings }: { t: Translate; onSettings: () => void }) {
 
   /* ----------------------------------------------------------- hash modes */
   useEffect(() => {
-    const h = location.hash;
+    const h = opened.current;
     if (h === '#settings') setModal({ k: 'settings' });
     if (h === '#trash') setMode('trash');
     if (h === '#activity') setMode('log');
@@ -803,24 +817,23 @@ function Files({ t, onSettings }: { t: Translate; onSettings: () => void }) {
   const showSelbar = mode === 'browse' && nSel > 0 && (nSel >= 2 || coarse());
   const footCount = mode === 'trash' || mode === 'log' ? count : visible.length;
 
-  const trailBtn = (label: string, to: string, cur?: boolean, site?: boolean) => (
-    <button type="button" className={'flxfm-tr' + (cur ? ' is-cur' : '') + (site ? ' flxfm-tr-site' : '')} onClick={() => go(to)}>
-      {site ? <Ic n="globe" /> : null}
-      <span>{label}</span>
-    </button>
-  );
-  const sep = (k: string) => <span key={k} className="flxfm-sep"><Ic n="right" /></span>;
   let acc = '';
 
   const rowFor = (it: SearchItem, grid: boolean) => {
-    const cls = (sel.has(it.path) ? ' is-sel' : '') + (clip?.op === 'cut' && clip.paths.includes(it.path) ? ' is-cut' : '') + (it.isDir ? ' is-dir' : '') + (dropOn === it.path ? ' is-dropt' : '');
-    const flags = it.locked ? (
-      <span className="flxfm-flag" title={t('locked_hint')}><Ic n="lock" /></span>
+    const flag = it.locked ? (
+      <span className="flxfm-flag" title={t('locked_hint')}>
+        <Ic n="lock" size={13} />
+      </span>
     ) : it.sensitive ? (
-      <span className="flxfm-flag flxfm-flag--warn" title={t('sensitive_hint')}><Ic n="shield" /></span>
+      <span className="flxfm-flag" data-warn title={t('sensitive_hint')}>
+        <Ic n="shield" size={13} />
+      </span>
     ) : null;
     const common = {
       'data-path': it.path,
+      'data-dir': it.isDir || undefined,
+      'data-cut': (clip?.op === 'cut' && clip.paths.includes(it.path)) || undefined,
+      'data-drop-on': dropOn === it.path || undefined,
       draggable: cfg.writable && !it.locked,
       'aria-selected': sel.has(it.path),
       tabIndex: -1,
@@ -829,61 +842,86 @@ function Files({ t, onSettings }: { t: Translate; onSettings: () => void }) {
       onContextMenu: (e: RMouseEvent) => rowMenu(e, it),
       onTouchStart: (e: React.TouchEvent) => {
         const tt = e.touches[0];
+        const row = e.currentTarget as HTMLElement;
         if (!tt) return;
         touchTimer.current = window.setTimeout(() => {
           longPressed.current = true;
           if (!sel.has(it.path)) setSel(new Set([it.path]));
           navigator.vibrate?.(10);
-          showMenu(ctxItems(sel.has(it.path) ? selItems() : [it]), tt.clientX, tt.clientY);
+          showMenu(ctxItems(sel.has(it.path) ? selItems() : [it]), tt.clientX, tt.clientY, row);
         }, 500);
       },
       onTouchMove: () => window.clearTimeout(touchTimer.current),
       onTouchEnd: () => window.clearTimeout(touchTimer.current),
     };
-    const menuBtn = (
-      <button type="button" className="flxfm-rowmenu" data-rowmenu aria-label={t('actions')}>
-        <Ic n="more" />
-      </button>
-    );
+    const menuBtn = <IconBtn icon="more" size="icon-sm" className="flxfm-rowmenu" data-rowmenu="" aria-haspopup="menu" label={t('actions')} />;
     const meta = it.isDir ? (it.itemCount == null ? '' : t('items_n', it.itemCount)) : size(it.size);
     if (grid) {
       return (
-        <div key={it.path} className={'flxfm-tile' + cls} role="option" {...common}>
+        <div key={it.path} className="flxfm-tile" role="option" {...common}>
           <FileIcon it={it} big cfg={cfg} />
-          <span className="flxfm-tname" title={it.name}>{it.name}{flags}</span>
-          <span className="flxfm-tmeta">{meta}</span>
+          <span className="flxfm-tile-name" title={it.name}>
+            <span className="flxfm-cut">{it.name}</span>
+            {flag}
+          </span>
+          <small>{meta}</small>
           {menuBtn}
         </div>
       );
     }
     const matches: Match[] | undefined = it.matches;
     return (
-      <div key={it.path} className={'flxfm-row' + cls} role="row" {...common}>
-        <span className="flxfm-c-name">
+      <div key={it.path} className="flxfm-row" role="row" {...common}>
+        <span className="flxfm-name" role="gridcell">
           <FileIcon it={it} />
-          <span className="flxfm-nm">
-            <span className="flxfm-nm-t" title={it.name}>{it.name}</span>
-            {flags}
+          <span className="flxfm-title">
+            <span className="flxfm-cut" title={it.name}>
+              {it.name}
+            </span>
+            {flag}
             {matches?.length ? (
               <span className="flxfm-match">
-                {matches.map((m, i) => <span key={i}><code>{m.line}</code> {m.text}<br /></span>)}
+                {matches.map((m, i) => (
+                  <span key={i}>
+                    <code>{m.line}</code> {m.text}
+                  </span>
+                ))}
               </span>
             ) : null}
           </span>
         </span>
-        {search ? <span className="flxfm-c-where" title={dir(it.path) || '/'}>{dir(it.path) || '/'}</span> : null}
-        <span className="flxfm-c-mod" title={it.modified.label}>{it.modified.relative}</span>
-        <span className="flxfm-c-size">{meta || '—'}</span>
-        <span className="flxfm-c-perm"><code>{it.permissions}</code></span>
-        <span className="flxfm-c-menu">{menuBtn}</span>
+        {search ? (
+          <span className="flxfm-cell" data-col="where" role="gridcell" title={dir(it.path) || '/'}>
+            {dir(it.path) || '/'}
+          </span>
+        ) : null}
+        <span className="flxfm-cell" data-col="time" role="gridcell" title={it.modified.label}>
+          {it.modified.relative}
+        </span>
+        <span className="flxfm-cell" data-col="size" role="gridcell">
+          {meta || '—'}
+        </span>
+        <span className="flxfm-cell" data-col="perms" role="gridcell">
+          <code>{it.permissions}</code>
+        </span>
+        <span role="gridcell">{menuBtn}</span>
       </div>
     );
   };
-  const th = (k: SortKey, label: string, cls: string) => (
-    <button type="button" className={'flxfm-th flxfm-c-' + cls + (sort.key === k ? ' is-on' : '')} onClick={() => setSort({ key: k, dir: sort.key === k ? (sort.dir === 1 ? -1 : 1) : k === 'name' ? 1 : -1 })}>
-      {label}
-      {sort.key === k ? <Ic n={sort.dir > 0 ? 'up' : 'down'} cls="flxfm-i-sm" /> : null}
-    </button>
+  const th = (k: SortKey, label: string, col: string) => (
+    <span role="columnheader" className="flxfm-cell" data-col={col} aria-sort={sort.key === k ? (sort.dir > 0 ? 'ascending' : 'descending') : undefined}>
+      <Button type="button" variant="ghost" size={null} onClick={() => setSort({ key: k, dir: sort.key === k ? (sort.dir === 1 ? -1 : 1) : k === 'name' ? 1 : -1 })}>
+        {label}
+        {sort.key === k ? <Ic n={sort.dir > 0 ? 'up' : 'down'} size={14} /> : null}
+      </Button>
+    </span>
+  );
+
+  const selBtn = (a: 'cut' | 'copy' | 'zipdl' | 'trash', icon: IconName, label: string) => (
+    <Button type="button" variant={a === 'trash' ? 'destructive' : 'ghost'} aria-label={label} onClick={() => void act(a, selItems())}>
+      <Ic n={icon} />
+      <span className="flxfm-wide">{label}</span>
+    </Button>
   );
 
   const dk = disk.data;
@@ -891,16 +929,19 @@ function Files({ t, onSettings }: { t: Translate; onSettings: () => void }) {
   const pct = dk && dk.usedBytes != null && quota ? Math.min(100, Math.max(1, Math.round((dk.usedBytes / quota) * 100))) : 0;
 
   return (
-    <div ref={root} className={'flxfm' + (treeOff ? ' flxfm-tree-off' : '')} data-mode={mode}>
+    <div ref={root} className="flxfm" data-mode={mode} data-tree={treeOff ? 'off' : 'on'}>
       <header className="flxfm-top">
-        <nav className="flxfm-trail" aria-label={t('location')}>
-          <button type="button" className="flxfm-tr" aria-label={t('root')} onClick={() => go('')}><Ic n="home" /></button>
-          {sep('s0')}
-          {trailBtn(cfg.host, '', false, true)}
+        <nav className="flxfm-crumbs flxfm-trail" aria-label={t('location')}>
+          <IconBtn icon="home" size="icon-sm" label={t('root')} onClick={() => go('')} />
+          <Sep />
+          <Crumb onClick={() => go('')}>
+            <Ic n="globe" />
+            {cfg.host}
+          </Crumb>
           {mode === 'trash' || mode === 'log' ? (
             <>
-              {sep('s1')}
-              <span className="flxfm-tr is-cur">{t(mode === 'trash' ? 'trash' : 'activity')}</span>
+              <Sep />
+              <strong className="flxfm-here">{t(mode === 'trash' ? 'trash' : 'activity')}</strong>
             </>
           ) : (
             parts.map((p, i) => {
@@ -908,167 +949,278 @@ function Files({ t, onSettings }: { t: Translate; onSettings: () => void }) {
               const last = i === parts.length - 1;
               const to = mode === 'editor' && last ? dir(acc) : acc;
               return (
-                <span key={acc} style={{ display: 'contents' }}>
-                  {sep('s' + acc)}
-                  {trailBtn(p, to, last)}
+                <span key={acc} className="flxfm-part">
+                  <Sep />
+                  <Crumb current={last} onClick={() => go(to)}>
+                    {p}
+                  </Crumb>
                 </span>
               );
             })
           )}
         </nav>
-        <div className="flxfm-top-actions">
-          <div className="flxfm-seg" role="tablist">
-            <button type="button" role="tab" className={mode === 'editor' ? '' : 'is-on'} aria-selected={mode !== 'editor'} onClick={() => changeMode('browse')}><Ic n="browser" /><span>{t('browser')}</span></button>
-            <button type="button" role="tab" className={mode === 'editor' ? 'is-on' : ''} aria-selected={mode === 'editor'} onClick={() => changeMode('editor')}><Ic n="code" /><span>{t('editor')}</span></button>
-          </div>
+        <div className="flxfm-tools">
+          <Segmented<'browse' | 'editor'>
+            aria-label={t('browser') + ' / ' + t('editor')}
+            value={mode === 'editor' ? 'editor' : 'browse'}
+            onValueChange={changeMode}
+            options={[
+              { value: 'browse', label: t('browser'), icon: <Ic n="browser" size={16} /> },
+              { value: 'editor', label: t('editor'), icon: <Ic n="code" size={16} /> },
+            ]}
+          />
           {cfg.writable ? (
             <>
-              <button type="button" className="flxfm-btn" onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); showMenu([{ icon: 'upload', label: t('upload_files'), run: () => fileIn.current?.click() }, { icon: 'folder', label: t('upload_folder'), run: () => dirIn.current?.click() }], r.right, r.bottom + 6, true); }}>
-                <Ic n="upload" /><span>{t('upload')}</span><Ic n="down" cls="flxfm-i-sm" />
-              </button>
-              <button type="button" className="flxfm-btn" onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); showMenu(newItems(mode === 'editor' && editorPath ? dir(editorPath) : cwd), r.right, r.bottom + 6, true); }}>
-                <Ic n="plus" /><span>{t('new')}</span><Ic n="down" cls="flxfm-i-sm" />
-              </button>
+              <Button
+                type="button"
+                variant="outline"
+                aria-haspopup="menu"
+                aria-label={t('upload')}
+                onClick={(e) =>
+                  dropMenu(
+                    [
+                      { icon: 'upload', label: t('upload_files'), run: () => fileIn.current?.click() },
+                      { icon: 'folder', label: t('upload_folder'), run: () => dirIn.current?.click() },
+                    ],
+                    e.currentTarget,
+                  )
+                }
+              >
+                <Ic n="upload" />
+                <span className="flxfm-wide">{t('upload')}</span>
+                <Ic n="down" />
+              </Button>
+              <Button type="button" variant="outline" aria-haspopup="menu" aria-label={t('new')} onClick={(e) => dropMenu(newItems(mode === 'editor' && editorPath ? dir(editorPath) : cwd), e.currentTarget)}>
+                <Ic n="plus" />
+                <span className="flxfm-wide">{t('new')}</span>
+                <Ic n="down" />
+              </Button>
             </>
           ) : null}
-          <button type="button" className="flxfm-btn flxfm-btn--ic" aria-label={t('more')} onClick={(e) => {
-            const r = e.currentTarget.getBoundingClientRect();
-            showMenu([
-              { icon: 'trash', label: t('trash'), run: () => changeMode('trash') },
-              { icon: 'activity', label: t('activity'), run: () => changeMode('log') },
-              '-',
-              { icon: 'settings', label: t('settings'), run: () => setModal({ k: 'settings' }) },
-            ], r.right, r.bottom + 6, true);
-          }}>
-            <Ic n="more" />
-          </button>
+          <IconBtn
+            icon="more"
+            variant="outline"
+            label={t('more')}
+            aria-haspopup="menu"
+            onClick={(e) =>
+              dropMenu(
+                [
+                  { icon: 'trash', label: t('trash'), run: () => changeMode('trash') },
+                  { icon: 'activity', label: t('activity'), run: () => changeMode('log') },
+                  '-',
+                  { icon: 'settings', label: t('settings'), run: () => setModal({ k: 'settings' }) },
+                ],
+                e.currentTarget,
+              )
+            }
+          />
         </div>
       </header>
-      {!cfg.writable ? <div className="flxfm-banner"><Ic n="lock" />{t('readonly_mode')}</div> : null}
+      {!cfg.writable ? (
+        <Note kind="warn" role="note">
+          {t('readonly_mode')}
+        </Note>
+      ) : null}
 
-      <section className={'flxfm-card flxfm-browse' + (dragging ? ' is-dragging' : '')} hidden={mode === 'editor'} {...card}>
+      <section className="flxfm-card" hidden={mode === 'editor'} {...card}>
         <div className="flxfm-bar">
-          <div className="flxfm-nav" hidden={mode === 'trash' || mode === 'log'}>
-            <button type="button" className="flxfm-ib" disabled={!back.length} onClick={goBack} aria-label={t('back')}><Ic n="left" /></button>
-            <button type="button" className="flxfm-ib" disabled={!fwd.length} onClick={goFwd} aria-label={t('forward')}><Ic n="right" /></button>
-            <button type="button" className="flxfm-ib" disabled={!cwd} onClick={() => go(dir(cwd))} aria-label={t('up_level')}><Ic n="up" /></button>
-          </div>
-          <nav className="flxfm-crumbs" aria-label={t('folder')}>
-            {mode === 'trash' || mode === 'log' ? (
-              <span className="flxfm-crumb is-cur"><Ic n={mode === 'trash' ? 'trash' : 'activity'} />{t(mode === 'trash' ? 'trash' : 'activity')}</span>
-            ) : (
-              <>
-                <button type="button" className={'flxfm-crumb' + (crumbParts.length ? '' : ' is-cur') + (dropOn === '' ? ' is-dropt' : '')} data-drop="" onClick={() => go('')}>{cfg.rootName}</button>
-                {startAt ? <><span className="flxfm-csep"><Ic n="right" /></span><button type="button" className="flxfm-crumb" onClick={() => go(crumbParts.slice(0, startAt).join('/'))}>…</button></> : null}
+          {mode === 'trash' || mode === 'log' ? (
+            <strong className="flxfm-here">
+              <Ic n={mode === 'trash' ? 'trash' : 'activity'} />
+              {t(mode === 'trash' ? 'trash' : 'activity')}
+            </strong>
+          ) : (
+            <>
+              <div className="flxfm-nav">
+                <IconBtn icon="left" disabled={!back.length} onClick={goBack} label={t('back')} />
+                <IconBtn icon="right" disabled={!fwd.length} onClick={goFwd} label={t('forward')} />
+                <IconBtn icon="up" disabled={!cwd} onClick={() => go(dir(cwd))} label={t('up_level')} />
+              </div>
+              <nav className="flxfm-crumbs" aria-label={t('folder')}>
+                <Crumb current={!crumbParts.length} dropOn={dropOn === ''} data-drop="" onClick={() => go('')}>
+                  {cfg.rootName}
+                </Crumb>
+                {startAt ? (
+                  <>
+                    <Sep />
+                    <Crumb onClick={() => go(crumbParts.slice(0, startAt).join('/'))}>…</Crumb>
+                  </>
+                ) : null}
                 {crumbParts.map((p, i) => {
                   const to = crumbParts.slice(0, i + 1).join('/');
                   return i < startAt ? null : (
-                    <span key={to} style={{ display: 'contents' }}>
-                      <span className="flxfm-csep"><Ic n="right" /></span>
-                      <button type="button" className={'flxfm-crumb' + (i === crumbParts.length - 1 ? ' is-cur' : '') + (dropOn === to ? ' is-dropt' : '')} data-drop={to} onClick={() => go(to)}>{p}</button>
+                    <span key={to} className="flxfm-part">
+                      <Sep />
+                      <Crumb current={i === crumbParts.length - 1} dropOn={dropOn === to} data-drop={to} onClick={() => go(to)}>
+                        {p}
+                      </Crumb>
                     </span>
                   );
                 })}
-                {search ? <><span className="flxfm-csep"><Ic n="right" /></span><span className="flxfm-crumb is-cur">{t('search_results', search.q)}</span></> : null}
-              </>
-            )}
-          </nav>
-          <div className="flxfm-tools" hidden={mode === 'trash' || mode === 'log'}>
-            <button type="button" className="flxfm-sortbtn" onClick={(e) => {
-              const r = e.currentTarget.getBoundingClientRect();
-              showMenu(SORTS.map((s) => ({ label: t(s[2]), check: sort.key === s[0] && sort.dir === s[1], run: () => setSort({ key: s[0], dir: s[1] }) })), r.right, r.bottom + 6, true);
-            }}>
-              <Ic n="sort" /><span>{sortLabel}</span><Ic n="down" cls="flxfm-i-sm" />
-            </button>
-            <div className={'flxfm-searchbox' + (qOpen || qText ? ' is-open' : '')}>
-              <button type="button" className="flxfm-ib" aria-label={t('search')} onClick={() => { setQOpen(true); setTimeout(() => document.querySelector<HTMLInputElement>('.flxfm-q')?.focus(), 0); }}><Ic n="search" /></button>
-              <input
-                type="search"
-                className="flxfm-q"
-                placeholder={t('search_here')}
-                aria-label={t('search')}
-                value={qText}
-                onChange={(e) => { setQText(e.target.value); if (!e.target.value) setSearch(null); }}
-                onBlur={() => !qText && setQOpen(false)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') { e.preventDefault(); void runSearch(); }
-                  if (e.key === 'Escape') { e.preventDefault(); clearSearch(); (e.target as HTMLElement).blur(); }
-                }}
-              />
-              <label className="flxfm-chip" title={t('search_content_hint')}>
-                <input type="checkbox" className="flxfm-qc" checked={qContent} onChange={(e) => { setQContent(e.target.checked); if (qText.trim().length >= 2) void runSearch(qText, e.target.checked); }} /> {t('in_content')}
-              </label>
-            </div>
-            <button type="button" className="flxfm-ib" aria-label={t('toggle_view')} onClick={() => { const v = view === 'grid' ? 'list' : 'grid'; setViewState(v); ls.set('view', v); }}>
-              <Ic n={view === 'grid' ? 'list' : 'grid'} />
-            </button>
-            <button type="button" className="flxfm-ib" aria-label={t('refresh')} onClick={() => { setDiskTick((n) => n + 1); refresh(); }}><Ic n="refresh" /></button>
-          </div>
+                {search ? (
+                  <>
+                    <Sep />
+                    <strong className="flxfm-here">{t('search_results', search.q)}</strong>
+                  </>
+                ) : null}
+              </nav>
+              <div className="flxfm-tools">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  aria-haspopup="menu"
+                  title={sortLabel}
+                  aria-label={sortLabel}
+                  onClick={(e) => dropMenu(SORTS.map((o) => ({ label: t(o[2]), check: sort.key === o[0] && sort.dir === o[1], run: () => setSort({ key: o[0], dir: o[1] }) })), e.currentTarget)}
+                >
+                  <Ic n="sort" />
+                  <span className="flxfm-wide">{sortLabel}</span>
+                  <Ic n="down" />
+                </Button>
+                {qOpen || qText ? (
+                  <div className="flxfm-search" role="search">
+                    <Input
+                      ref={searchIn}
+                      type="search"
+                      placeholder={t('search_here')}
+                      aria-label={t('search')}
+                      value={qText}
+                      onChange={(e) => {
+                        setQText(e.target.value);
+                        if (!e.target.value) setSearch(null);
+                      }}
+                      onBlur={(e) => !qText && !e.relatedTarget && setQOpen(false)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault();
+                          void runSearch();
+                        }
+                        if (e.key === 'Escape') {
+                          e.preventDefault();
+                          e.nativeEvent.stopImmediatePropagation();
+                          clearSearch();
+                          bodyRef.current?.focus();
+                        }
+                      }}
+                    />
+                    <span title={t('search_content_hint')}>
+                      <Check
+                        checked={qContent}
+                        onChange={(on) => {
+                          setQContent(on);
+                          if (qText.trim().length >= 2) void runSearch(qText, on);
+                        }}
+                      >
+                        {t('in_content')}
+                      </Check>
+                    </span>
+                  </div>
+                ) : (
+                  <IconBtn icon="search" label={t('search')} onClick={openSearch} />
+                )}
+                <IconBtn
+                  icon={view === 'grid' ? 'list' : 'grid'}
+                  label={t('toggle_view')}
+                  onClick={() => {
+                    const v = view === 'grid' ? 'list' : 'grid';
+                    setViewState(v);
+                    ls.set('view', v);
+                  }}
+                />
+                <IconBtn
+                  icon="refresh"
+                  label={t('refresh')}
+                  onClick={() => {
+                    setDiskTick((n) => n + 1);
+                    refresh();
+                  }}
+                />
+              </div>
+            </>
+          )}
         </div>
         <div
           ref={bodyRef}
-          className={'flxfm-body' + (folder.isFetching && !folder.isPlaceholderData ? '' : folder.isFetching ? ' is-loading' : '')}
+          className="flxfm-body"
+          aria-busy={folder.isFetching && folder.isPlaceholderData}
           tabIndex={0}
           onClick={(e) => {
             const el = e.target as HTMLElement;
-            if (mode === 'browse' && (el === e.currentTarget || el.closest('.flxfm-empty') || el.classList.contains('flxfm-grid') || el.classList.contains('flxfm-table'))) setSel(new Set());
+            if (mode === 'browse' && !el.closest('[data-path], button')) setSel(new Set());
           }}
           onContextMenu={(e) => {
             if (mode !== 'browse' || search) return;
             e.preventDefault();
             setSel(new Set());
-            showMenu(bgItems(), e.clientX, e.clientY);
+            showMenu(bgItems(), e.clientX, e.clientY, e.currentTarget);
           }}
         >
           {mode === 'trash' ? <TrashView t={t} onChanged={refresh} onCount={setCount} /> : null}
           {mode === 'log' ? <LogView t={t} path={logPath} onClearPath={() => setLogPath('')} onCount={setCount} onGo={(p) => { go(dir(p)); setSel(new Set([p])); }} /> : null}
-          {mode === 'browse' && folder.isPending ? <p className="flxfm-muted" style={{ padding: 16 }}>{t('loading')}</p> : null}
+          {mode === 'browse' && folder.isPending ? <Loading /> : null}
           {mode === 'browse' && folder.data && !visible.length ? (
-            <div className="flxfm-empty">
-              <Ic n={search ? 'search' : 'folder'} />
-              <p>{search ? t('no_results') : t('empty_folder')}</p>
-              {!search && cfg.writable ? <p className="flxfm-muted">{t('empty_hint')}</p> : null}
-            </div>
+            <Blank icon={search ? 'search' : 'folder'} title={search ? t('no_results') : t('empty_folder')} {...(!search && cfg.writable ? { text: t('empty_hint') } : {})} />
           ) : null}
           {mode === 'browse' && visible.length ? (
             view === 'grid' ? (
-              <div className="flxfm-grid" role="listbox" aria-multiselectable="true">{visible.map((it) => rowFor(it, true))}</div>
+              <div className="flxfm-grid" role="listbox" aria-label={t('folder')} aria-multiselectable="true">
+                {visible.map((it) => rowFor(it, true))}
+              </div>
             ) : (
-              <div className="flxfm-table" role="grid" aria-multiselectable="true">
-                <div className="flxfm-thead" role="row">
+              <div className="flxfm-list" role="grid" aria-label={t('folder')} aria-multiselectable="true" data-where={search ? '' : undefined}>
+                <div className="flxfm-head" role="row">
                   {th('name', t('col_name'), 'name')}
-                  {search ? <span className="flxfm-c-where">{t('col_where')}</span> : null}
-                  {th('mtime', t('col_modified'), 'mod')}
+                  {search ? (
+                    <span role="columnheader" className="flxfm-cell" data-col="where">
+                      {t('col_where')}
+                    </span>
+                  ) : null}
+                  {th('mtime', t('col_modified'), 'time')}
                   {th('size', t('col_size'), 'size')}
-                  <span className="flxfm-c-perm">{t('col_perms')}</span>
-                  <span className="flxfm-c-menu" />
+                  <span role="columnheader" className="flxfm-cell" data-col="perms">
+                    {t('col_perms')}
+                  </span>
+                  <span role="columnheader" aria-label={t('actions')} />
                 </div>
                 {visible.map((it) => rowFor(it, false))}
               </div>
             )
           ) : null}
-          {mode === 'browse' && search?.partial ? <p className="flxfm-note">{t('search_partial')}</p> : null}
+          {mode === 'browse' && search?.partial ? <p className="flxfm-muted flxfm-pad">{t('search_partial')}</p> : null}
         </div>
         <footer className="flxfm-foot">
-          <div className="flxfm-count">
+          <div className="flxfm-tags">
             {footCount != null ? <span>{mode === 'log' ? t('events_n', footCount) : t('items_n', footCount)}</span> : null}
             {mode === 'browse' && nSel ? <span>{t('selected_n', nSel)}</span> : null}
-            {mode === 'browse' && clip ? <span className="flxfm-clipinfo"><Ic n={clip.op === 'cut' ? 'cut' : 'copy'} />{t('clip_n', clip.paths.length)}</span> : null}
-          </div>
-          <div className="flxfm-disk">
-            {dk ? (
-              <>
-                <span>{t('storage')}</span>
-                {pct ? <span className={'flxfm-meter' + (pct >= 90 ? ' is-full' : '')}><i style={{ width: pct + '%' }} /></span> : null}
-                <b title={dk.usedBytes == null ? '' : t('storage_tip', dk.fileCount == null ? '' : dk.fileCount.toLocaleString(), dk.measured)}>
-                  {dk.usedBytes == null ? t('storage_measuring') : dk.totalBytes ? size(dk.usedBytes) + ' / ' + size(dk.totalBytes) : t('storage_used', size(dk.usedBytes))}
-                </b>
-                {dk.scanning ? <span className="flxfm-disk-spin" title={t('storage_measuring')}><Ic n="refresh" cls="flxfm-i-sm" /></span> : null}
-              </>
+            {mode === 'browse' && clip ? (
+              <span className="flxfm-tags">
+                <Ic n={clip.op === 'cut' ? 'cut' : 'copy'} size={14} />
+                {t('clip_n', clip.paths.length)}
+              </span>
             ) : null}
           </div>
+          {dk ? (
+            <div className="flxfm-tags">
+              <span>{t('storage')}</span>
+              {pct ? <Progress className="flxfm-meter" value={pct} tone={pct >= 90 ? 'danger' : 'default'} aria-label={t('storage')} /> : null}
+              <strong title={dk.usedBytes == null ? '' : t('storage_tip', dk.fileCount == null ? '' : dk.fileCount.toLocaleString(), dk.measured)}>
+                {dk.usedBytes == null ? t('storage_measuring') : dk.totalBytes ? size(dk.usedBytes) + ' / ' + size(dk.totalBytes) : t('storage_used', size(dk.usedBytes))}
+              </strong>
+              {dk.scanning ? (
+                <span title={t('storage_measuring')}>
+                  <Ic n="refresh" size={14} cls="flxfm-spin" />
+                </span>
+              ) : null}
+            </div>
+          ) : null}
         </footer>
-        <div className="flxfm-drop"><div><Ic n="upload" /><b>{t('drop_here')}</b><span className="flxfm-drop-to">/{cwd}</span></div></div>
+        {dragging ? (
+          <div className="flxfm-drop">
+            <Ic n="upload" size={40} />
+            <strong>{t('drop_here')}</strong>
+            <span className="flxfm-muted">/{cwd}</span>
+          </div>
+        ) : null}
       </section>
 
       <FilesEditor
@@ -1086,20 +1238,20 @@ function Files({ t, onSettings }: { t: Translate; onSettings: () => void }) {
       />
 
       {showSelbar ? (
-        <div className="flxfm-selbar">
-          <b>{t('selected_n', nSel)}</b>
-          {cfg.writable ? <button type="button" onClick={() => void act('cut', selItems())}><Ic n="cut" /><span>{t('cut')}</span></button> : null}
-          <button type="button" onClick={() => void act('copy', selItems())}><Ic n="copy" /><span>{t('copy')}</span></button>
-          <button type="button" onClick={() => void act('zipdl', selItems())}><Ic n="download" /><span>{t('download')}</span></button>
-          {cfg.writable ? <button type="button" className="is-danger" onClick={() => void act('trash', selItems())}><Ic n="trash" /><span>{t('delete')}</span></button> : null}
-          <button type="button" aria-label={t('clear_selection')} onClick={() => setSel(new Set())}><Ic n="x" /></button>
+        <div className="flxfm-float flxfm-selbar" role="toolbar" aria-label={t('selected_n', nSel)}>
+          <strong>{t('selected_n', nSel)}</strong>
+          {cfg.writable ? selBtn('cut', 'cut', t('cut')) : null}
+          {selBtn('copy', 'copy', t('copy'))}
+          {selBtn('zipdl', 'download', t('download'))}
+          {cfg.writable ? selBtn('trash', 'trash', t('delete')) : null}
+          <IconBtn icon="x" label={t('clear_selection')} onClick={() => setSel(new Set())} />
         </div>
       ) : null}
       <UploadPanel jobs={jobs} onClose={() => setJobs([])} t={t} />
       <input ref={fileIn} type="file" multiple hidden onChange={(e) => { enqueue(Array.from(e.target.files ?? []).map((f) => ({ file: f, name: f.name })), cwd); e.target.value = ''; }} />
       <input ref={dirIn} type="file" multiple hidden {...({ webkitdirectory: '' } as object)} onChange={(e) => { enqueue(Array.from(e.target.files ?? []).map((f) => ({ file: f, name: (f as File & { webkitRelativePath?: string }).webkitRelativePath || f.name })), cwd); e.target.value = ''; }} />
 
-      {menu ? <Menu at={menu} onClose={() => setMenu(null)} /> : null}
+      {menu ? <Menu key={menu.x + ':' + menu.y} at={menu} label={t('actions')} onClose={() => setMenu((m) => (m === menu ? null : m))} /> : null}
       {modal?.k === 'info' ? <InfoDialog it={modal.it} t={t} onClose={() => setModal(null)} /> : null}
       {modal?.k === 'perms' ? <PermsDialog it={modal.it} t={t} onClose={() => setModal(null)} onDone={refresh} /> : null}
       {modal?.k === 'pick' ? <PickFolder title={modal.title} start={cwd} t={t} onClose={() => setModal(null)} onPick={modal.run} /> : null}
@@ -1109,7 +1261,3 @@ function Files({ t, onSettings }: { t: Translate; onSettings: () => void }) {
     </div>
   );
 }
-
-void extOf;
-void lower;
-void errCode;

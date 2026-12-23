@@ -1,5 +1,9 @@
 # Değişiklikler
 
+## 1.11.1
+
+- Ekranlar, panelin ortak ReUI bileşenlerinin son haliyle yeniden derlendi; düğme, alan ve pencereler diğer FluxWP ekranlarıyla aynı görünür.
+
 ## 1.11.0
 
 - **Ön ayarlar var olan siteye de uygulanır.** Sayfa sayfa siz seçersiniz: yeni sayfa aç, sayfamın altına ekle, sayfamın içeriğini değiştir ya da kendi sayfam kalsın. Ana sayfa, hakkımızda, iletişim ve bağış gibi aynı işi gören sayfanız kendiliğinden bulunur ve siz seçmedikçe değişmez.

@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.25.0
+
+- Takvim: soldaki hızlı seçim bölümü bej yerine panelin kendi yüzey renginde.
+- Koyu tema: FluxWP ekranlarındaki kod kutuları ve kod düzenleyicisi kendi renklerini korur.
+- **Panel teması, Kullanıcılar ve Roller ekranları yenilendi:** ortak tablo, alan ve pencereler. Kullanıcı listesinde arama, rol ve durum süzgeçleri, sütun seçimi ve toplu işlemler tek çubukta; telefonda satırlar kart olarak görünür.
+- Kullanıcı formunda hata, ilgili alanın altında yazar.
+- Roller tablosunda izinler gruplar halinde açılıp kapanır, bir grubun bütün izinleri tek kutuyla açılıp kapatılır; arama yazarken takılmaz.
+- Menü düzenleyicide satır okla taşınınca odak satırda kalır.
+
 ## 1.24.0
 
 - **Panelin bütün renkleri tek elden:** sol menü, üst çubuk, düğmeler, bağlantılar, sekmeler, tablo satırları ve alanlar üzerine gelince, basınca, seçilince ve klavye odağında her yerde aynı davranır. Düğmeler üzerine gelince siyaha dönmez. WordPress renk şemaları menüyü değiştirmez; alt menüde beyaz üstüne beyaz yazı kalmadı.

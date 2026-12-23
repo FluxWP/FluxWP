@@ -70,10 +70,14 @@
   max-width: min(calc(100vw - 16px), max(24rem, var(--radix-select-trigger-width, 0px)));
 }
 .flx-reui .cn-select-viewport { padding: 4px; }
-.flx-reui :is(.cn-select-item,.cn-dropdown-menu-item) {
+.flx-reui :is(.cn-select-item,.cn-dropdown-menu-item,.cn-dropdown-menu-sub-trigger) {
   min-height: 32px; cursor: pointer; white-space: normal; overflow-wrap: anywhere;
 }
 .flx-reui :is(.cn-select-item,.cn-dropdown-menu-item)[data-disabled] { cursor: not-allowed; }
+.flx-reui .cn-dropdown-menu-sub-icon { margin-inline-start: auto; }
+.flx-reui .cn-dropdown-menu-sub-icon:dir(rtl) { transform: scaleX(-1); }
+.flx-reui .cn-dropdown-menu-sub-trigger[aria-expanded="true"]:not([aria-haspopup]) > .cn-dropdown-menu-sub-icon { transform: rotate(90deg); }
+.flx-reui .cn-dropdown-menu-sub-group { margin-inline-start: 14px; border-inline-start: 1px solid var(--border); padding-inline-start: 4px; }
 /* A link in a menu is a menu item like the others, not accent text. */
 .flx-reui a.cn-dropdown-menu-item:not([data-variant="destructive"],:focus) { color: inherit; text-decoration: none; }
 .flx-reui .cn-select-item { padding-inline: 8px 32px; }
@@ -119,6 +123,10 @@
   font-family: var(--flux-font-family, inherit); border-style: solid; cursor: pointer;
 }
 .flx-reui .cn-tabs-trigger[data-state="inactive"] { background-color: transparent; }
+/* The generated 60 % foreground is too faint for some accents. */
+.flx-reui .cn-tabs-trigger[data-state="inactive"]:not(:hover) { color: var(--muted-foreground); }
+/* A lone close button stays beside the message on a phone too. */
+.flx-reui [data-slot="alert-action"]:has(> [class*="cn-button-size-icon"]:only-child) { grid-area: 1 / 3; margin: 0; }
 .flx-reui :is(.cn-tabs-trigger,.cn-tabs-content):focus-visible {
   outline: 2px solid var(--ring); outline-offset: -2px;
 }
@@ -142,7 +150,7 @@
 .flx-reui .cn-sheet-content[data-side="right"][data-state] { --flxru-duration: .21s; }
 .flx-reui .cn-sheet-content[data-side="right"][data-state="closed"] { --flxru-duration: .15s; }
 @media (max-width: 640px) {
-  .flx-reui :is(.cn-select-item,.cn-dropdown-menu-item) { min-height: 40px; }
+  .flx-reui :is(.cn-select-item,.cn-dropdown-menu-item,.cn-dropdown-menu-sub-trigger) { min-height: 40px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .flx-reui :is(.cn-input,.cn-native-select,.cn-textarea,.cn-select-trigger) { transition: none !important; }

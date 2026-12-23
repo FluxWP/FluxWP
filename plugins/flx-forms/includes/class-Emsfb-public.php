@@ -579,6 +579,9 @@ public function check_nonce_permission_efb($request) {
 	 */
 	public function render_form_shortcode_efb( $atts = array(), $content = null, $tag = '' ) {
 		$markup = emsfb_autop_safe_markup_efb( $this->EFB_Form_Builder( $atts ) );
+		if ( is_string( $markup ) ) {
+			$markup = \FLXF_Form_Copies::names( $markup );
+		}
 
 		if ( ! is_string( $markup ) || '' === $markup || ! $this->content_filter_is_running_efb() ) {
 			return $markup;
@@ -722,6 +725,8 @@ public function check_nonce_permission_efb($request) {
 		if ( ! is_string( $html ) || '' === $this->head_slot_efb ) {
 			return $html;
 		}
+
+		$html = \FLXF_Form_Copies::settle( $html );
 
 		$payload = implode( '', $this->head_chunks_efb );
 
@@ -891,7 +896,7 @@ public function check_nonce_permission_efb($request) {
 					$page_builder = 'Editor';
 				}
 
-				$form_id = is_array($id) ? end($id) : $id;
+				$form_id = is_array($id) ? ( $id['id'] ?? end($id) ) : $id;
 				$form_info = '';
 				if (!empty($form_id)) {
 					$form_info = '<div style="margin-top: 15px; padding: 10px 20px; background: rgba(255,255,255,0.2); border-radius: 6px; display: inline-block; font-size: 13px;">
@@ -1064,11 +1069,24 @@ public function check_nonce_permission_efb($request) {
 				$this->db = $wpdb;
 			}
 
-			$this->id = end($id);
-			$this->id = intval($this->id);
+			/* [EMS_Form_Builder id=7 heading=2]: the number is "id", whatever comes after it. */
+			$form_atts = is_array( $id ) ? $id : array( $id );
+			$heading   = isset( $form_atts['heading'] ) ? (int) $form_atts['heading'] : 0;
+			$heading   = $heading >= 1 && $heading <= 6 ? $heading : 0;
+			$real_id   = intval( $form_atts['id'] ?? end( $form_atts ) );
+			$this->id  = $real_id;
 			$sid = $this->efbFunction->efb_code_validate_create( $this->id , 0, 'visit' , 0);
 			$value_form_data = $this->get_form_data_efb($this->id, array('form_structer', 'form_type'));
+			$copy_mark = '';
 			if($value_form_data != null){
+				/* The same form a second time: ids of its own (FLXF_Form_Copies). */
+				$copy = \FLXF_Form_Copies::next( $real_id );
+				if ( $copy > 1 ) {
+					$copy_mark                       = \FLXF_Form_Copies::mark( $real_id, $copy );
+					$value_form_data                 = clone $value_form_data;
+					$value_form_data->form_structer  = \FLXF_Form_Copies::structure( $value_form_data->form_structer, $copy_mark );
+					$this->id                        = \FLXF_Form_Copies::number( $real_id, $copy );
+				}
 				$typeOfForm = $value_form_data->form_type;
 				if($state_form!='not' && strlen($state_form)>7
 				&& ($typeOfForm!="register" || $typeOfForm!="login")){
@@ -1712,7 +1730,7 @@ public function check_nonce_permission_efb($request) {
 			$row_form_info= ['id' => $this->id, 'type' => $typeOfForm, 'form_structer' => $fs, 'sid' => $sid];
 			if($is_file_element_exist){
 
-				$code = 'efb'.$this->id;
+				$code = 'efb'.$real_id;
 				$row_form_info['nonce_msg'] = wp_create_nonce($code);
 			}
 			$this->value_forms[] = $row_form_info;
@@ -1759,11 +1777,11 @@ public function check_nonce_permission_efb($request) {
                         $content_new = $this->hoist_to_head_efb($head_payload_efb).$console_script_efb.$iconst_html_preload.'
 				<!-- start body_efb-->
 
-				<div id="body_efb_'.$form_id.'" class="efb row pb-3 efb px-2 pre-efb body_efb efb-waiting-'.$this->id.' '.$dShow.'" data-currentstep="1" data-steps="'.$valj_efb[0]->steps.'" data-formid="'.$this->id.'"'.$direction_attr.'>
+				<div id="body_efb_'.$form_id.'" class="efb row pb-3 efb px-2 pre-efb body_efb efb-waiting-'.$this->id.' '.$dShow.'" data-currentstep="1" data-steps="'.$valj_efb[0]->steps.'" data-formid="'.$this->id.'"'.$direction_attr.( $heading ? ' data-heading="' . $heading . '"' : '' ).( '' !== $copy_mark ? ' data-copy="' . $copy_mark . '"' : '' ).'>
 					<form id="efbform" class="mx-0 px-0 efb" data-formid="'.$this->id.'"'.$direction_attr.'>
 						<div class="efb px-0 pt-2 pb-0 my-1 col-12 mb-2 view-efb" id="view-efb" data-formid="'.$this->id.'">
 						' . (intval($valj_efb[0]->show_icon) != 1
-							? '<h4 id="title_efb" class="efb fs-3 ' . $valj_efb[1]->label_text_color . ' text-center mt-3 mb-0 title_efb" data-formid="'.$this->id.'">' . $valj_efb[1]->name . '</h4>
+							? '<h' . ( $heading ? $heading : 4 ) . ' id="title_efb" class="efb fs-3 ' . $valj_efb[1]->label_text_color . ' text-center mt-3 mb-0 title_efb" data-formid="'.$this->id.'">' . $valj_efb[1]->name . '</h' . ( $heading ? $heading : 4 ) . '>
 							<p id="desc_efb" class="efb ' . $valj_efb[1]->message_text_color . ' text-center fs-6 mb-2 desc_efb" data-formid="'.$this->id.'">' . $valj_efb[1]->message . '</p>'
 							: '') . '
 							' . $head . '

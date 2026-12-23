@@ -1,5 +1,6 @@
 // Shared pieces of the Transfers screen.
 import type { FlxMigrateLogFieldsFragment, FlxMigrateRunFieldsFragment } from '@fluxwp/graphql/types';
+import { Alert, AlertDescription, Badge } from '@fluxwp/ui/reui';
 import type { Translate } from './i18n';
 
 export type RunFields = FlxMigrateRunFieldsFragment;
@@ -31,23 +32,31 @@ export function phaseLabel(run: Pick<RunFields, 'phase' | 'dry' | 'rolledBack'>,
   }
 }
 
-export function Badge({ label, tone }: { label: string; tone?: 'ok' | 'warn' | 'bad' | 'info' }) {
-  return <span className={'flxm-badge' + (tone ? ' is-' + tone : '')}>{label}</span>;
+/** The result of a run in its tone. */
+export function PhaseBadge({ run, t }: { run: Pick<RunFields, 'phase' | 'dry' | 'rolledBack'>; t: Translate }) {
+  const tone = run.phase === 'FAILED' ? 'destructive-light' : run.phase === 'CANCELLED' || run.rolledBack ? 'warning-light' : run.phase === 'DONE' ? 'success-light' : 'info-light';
+  return <Badge variant={tone}>{phaseLabel(run, t)}</Badge>;
 }
 
-export function phaseTone(run: Pick<RunFields, 'phase' | 'rolledBack'>): 'ok' | 'warn' | 'bad' | 'info' {
-  if (run.phase === 'FAILED') return 'bad';
-  if (run.phase === 'CANCELLED' || run.rolledBack) return 'warn';
-  if (run.phase === 'DONE') return 'ok';
-  return 'info';
-}
-
-export function Progress({ run, t }: { run: RunFields; t: Translate }) {
-  const known = run.percent > 0;
+/** Log lines, oldest first; a warning or an error is marked with its tone. */
+export function LogLines({ lines, times }: { lines: FlxMigrateLogFieldsFragment['log']; times?: boolean }) {
   return (
-    <div className="flxm-progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={known ? run.percent : undefined} aria-label={phaseLabel(run, t)}>
-      <span className={known ? '' : 'is-busy'} style={known ? { width: run.percent + '%' } : undefined} />
-    </div>
+    <ul className="flxmg-log">
+      {lines.map((l, i) => (
+        <li key={i} data-level={l.level}>
+          {times && <time>{l.at?.label}</time>} {l.text}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** What went wrong, in the danger tone. */
+export function Failure({ text }: { text: string }) {
+  return (
+    <Alert variant="destructive">
+      <AlertDescription>{text}</AlertDescription>
+    </Alert>
   );
 }
 

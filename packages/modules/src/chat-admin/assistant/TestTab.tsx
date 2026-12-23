@@ -4,9 +4,10 @@ import { useEffect, useRef, useState } from 'react';
 import { useFlxMutation, useGraphQL } from '@fluxwp/graphql/react';
 import { FlxChatTestSeed, FlxChatTestTurn } from '@fluxwp/graphql/operations';
 import { Check } from '@fluxwp/ui';
-import { Badge, Button, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger, Input, SelectField, SelectOption, Textarea } from '@fluxwp/ui/reui';
+import { Badge, Button, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger, Field, Input, SelectField, SelectOption, Textarea } from '@fluxwp/ui/reui';
 import { Contact as ContactIcon, Download, Paperclip, Plus, UserRound, UsersRound, Wrench, X } from 'lucide-react';
-import { Block, ChatDialog, Choice, Field, payloadError, useTexts } from '../common';
+import { FormDialog, Section } from '../../parts';
+import { Choice, payloadError, useTexts } from '../common';
 import { MAX_FILES, maxSize, prepare } from './attachments';
 import { BackgroundBox, CacheSelect, StateText, toState, UsageLine, UsagePanel } from './parts';
 import { addLine, deliver, newPerson, newRoom, nextId, patchPerson, resetRoom, setDonation, tail10, takeShared, turnState, withUsage, type Attachment, type Call, type Contact, type Line, type Person, type Room } from './people';
@@ -183,10 +184,9 @@ export function TestTab() {
   const placeholder = me.userId ? t('Write as the staff member…') : me.role !== 'donor' ? t('Write as {r}…', { r: roleName(me.role) }) : t('Write like a donor…');
   return (
     <div className="flxca-cols">
-      <Block
+      <Section
         title={t('Test chat')}
-        className={'flxca-chatbox flxca-drop' + (drop ? ' is-drop' : '')}
-        actions={<Button type="button" variant="outline" size="sm" disabled={pending > 0} onClick={() => setRoom(resetRoom)}>{t('Reset')}</Button>}
+               actions={<Button type="button" variant="outline" size="sm" disabled={pending > 0} onClick={() => setRoom(resetRoom)}>{t('Reset')}</Button>}
       >
         <UsagePanel usage={me.usage} model={model} onModel={setModel} fallback={data.model} extra={data.hasClaude && <CacheSelect value={cache} onChange={setCache} />} />
         <div className="flxca-people-tabs" role="group" aria-label={t('Who are you writing as?')}>
@@ -218,6 +218,7 @@ export function TestTab() {
           </Button>
         </div>
         <div
+          className="flxca-dropzone"
           onDragOver={(e) => {
             if (![...e.dataTransfer.types].includes('Files')) return;
             e.preventDefault();
@@ -233,7 +234,7 @@ export function TestTab() {
             addFiles(e.dataTransfer.files);
           }}
         >
-          <div className="flxca-log is-chat" ref={log} role="log" aria-label={t('Test chat')} tabIndex={0}>
+          <div className="flxca-log" ref={log} role="log" aria-label={t('Test chat')} tabIndex={0}>
             {!me.lines.length && <p className="flxca-hint">{t('Nothing you write here goes to WhatsApp and no records are created. The assistant replies with the real model and the selected instructions.')}</p>}
             {me.lines.map((x) => (
               <TestLine key={x.id} line={x} onCall={setCall} />
@@ -252,7 +253,7 @@ export function TestTab() {
             </ul>
           )}
           {actions.length > 0 && (
-            <div className="flxca-chips">
+            <div className="flxpt-row">
               {actions.map((a, i) => (
                 <Button key={i} type="button" variant="outline" size="xs" disabled={pending > 0} onClick={() => void send(a.text)}>{(a.icon ? a.icon + ' ' : '') + a.label}</Button>
               ))}
@@ -296,15 +297,15 @@ export function TestTab() {
             <Button type="submit" disabled={pending > 0 || (!text.trim() && !files.length)} aria-busy={pending > 0}>{t('Send')}</Button>
           </form>
         </div>
-      </Block>
+      </Section>
 
-      <Block title={t('Who are you writing as?')}>
+      <Section title={t('Who are you writing as?')}>
         <Who me={me} roleName={roleName} onChange={patch} onRestart={restart} />
-        <p className="flxca-small">{t('Each tab is one person. Records are shared between tabs; a message sent to someone lands in their tab.')}</p>
+        <p className="flxpt-muted">{t('Each tab is one person. Records are shared between tabs; a message sent to someone lands in their tab.')}</p>
         {data.seeds.length > 0 && (
           <>
             <h3>{t('Test data')}</h3>
-            <div className="flxca-chips">
+            <div className="flxpt-row">
               {data.seeds.map((s) => (
                 <Button key={s.id} type="button" variant="outline" size="sm" title={s.desc} disabled={seed.isPending} onClick={() => void runSeed(s.id)}>{(s.icon ? s.icon + ' ' : '') + (s.label || s.id)}</Button>
               ))}
@@ -327,12 +328,12 @@ export function TestTab() {
             <SelectOption key={v.id} value={'v:' + v.id}>{versionLabel(v, t)}</SelectOption>
           ))}
         </SelectField>
-        <Button type="button" variant="link" size="sm" disabled={full.busy} onClick={() => void instructions().then((x) => full.show(x || null, turnState(me, room.shared, data.sharedKeys)), fail)}>{t('Show full text')}</Button>
+        <Button type="button" variant="link" size={null} disabled={full.busy} onClick={() => void instructions().then((x) => full.show(x || null, turnState(me, room.shared, data.sharedKeys)), fail)}>{t('Show full text')}</Button>
         <h3>{t('What the assistant knows')}</h3>
         <StateText state={me.state} />
         <BackgroundBox value={me.background} onDonation={(i, status) => setRoom((r) => setDonation(r, i, status))} />
         <Calls calls={me.calls} onOpen={setCall} />
-      </Block>
+      </Section>
       {call && <CallDialog call={call} onClose={() => setCall(null)} />}
       {full.dialog}
     </div>
@@ -362,12 +363,12 @@ function Who({ me, roleName, onChange, onRestart }: { me: Person; roleName: (rol
       )}
       <Choice label={t('Role')} value={me.role} disabled={fixed} options={roles} onChange={(role) => onRestart({ role, label: me.name || roleName(role), name: me.name, phone: me.phone })} />
       <Field label={t('Name')}>
-        {(id) => <Input id={id} value={me.name} disabled={fixed} placeholder={t('E.g. Ahmet Yılmaz')} onChange={(e) => onChange({ name: e.currentTarget.value, label: e.currentTarget.value.trim() || roleName(me.role) })} />}
+        <Input value={me.name} disabled={fixed} placeholder={t('E.g. Ahmet Yılmaz')} onChange={(e) => onChange({ name: e.currentTarget.value, label: e.currentTarget.value.trim() || roleName(me.role) })} />
       </Field>
       <Field label={t('Phone')}>
-        {(id) => <Input id={id} type="tel" value={me.phone} disabled={fixed} placeholder={t('E.g. +90 532 123 45 67')} onChange={(e) => onChange({ phone: e.currentTarget.value, tail: tail10(e.currentTarget.value) })} />}
+        <Input type="tel" value={me.phone} disabled={fixed} placeholder={t('E.g. +90 532 123 45 67')} onChange={(e) => onChange({ phone: e.currentTarget.value, tail: tail10(e.currentTarget.value) })} />
       </Field>
-      {data.staff.length > 0 && <p className="flxca-small is-wide">{t('If you pick a person, their role, name and phone are used. Otherwise choose any role and enter any name and phone.')}</p>}
+      {data.staff.length > 0 && <p className="flxpt-muted is-wide">{t('If you pick a person, their role, name and phone are used. Otherwise choose any role and enter any name and phone.')}</p>}
     </div>
   );
 }
@@ -421,10 +422,10 @@ function Calls({ calls, onOpen }: { calls: Call[]; onOpen: (c: Call) => void }) 
     <>
       <h3>{t('Tool calls')}{calls.length > 0 && ' (' + calls.length + ')'}</h3>
       {!calls.length ? (
-        <p className="flxca-small">{t('No tools called yet. Calls are listed here; click one to see what was sent and what came back.')}</p>
+        <p className="flxpt-muted">{t('No tools called yet. Calls are listed here; click one to see what was sent and what came back.')}</p>
       ) : (
         <>
-          <p className="flxca-badges">{[...count].map(([tool, n]) => <Badge key={tool} variant="secondary">{toolName(tool)} ×{n}</Badge>)}</p>
+          <p className="flxpt-row">{[...count].map(([tool, n]) => <Badge key={tool} variant="secondary">{toolName(tool)} ×{n}</Badge>)}</p>
           <ul className="flxca-calls">
             {[...calls].reverse().map((c, i) => (
               <li key={i}>
@@ -449,11 +450,11 @@ function CallDialog({ call: c, onClose }: { call: Call; onClose: () => void }) {
   const toolName = useToolName();
   const receipt = c.tool === 'receipt_ai';
   return (
-    <ChatDialog title={t('Turn {n} · {t}', { n: c.turn, t: toolName(c.tool) })} className="is-wide" onClose={onClose}>
+    <FormDialog title={t('Turn {n} · {t}', { n: c.turn, t: toolName(c.tool) })} size="lg" onClose={onClose}>
       <h3>{receipt ? t('File read') : t('Sent by the AI (arguments)')}</h3>
       <pre className="flxca-pre">{pretty(c.args)}</pre>
       <h3>{receipt ? t('Pre-check result') : t('Returned by the system (result)')}</h3>
       <pre className="flxca-pre">{pretty(c.result)}</pre>
-    </ChatDialog>
+    </FormDialog>
   );
 }

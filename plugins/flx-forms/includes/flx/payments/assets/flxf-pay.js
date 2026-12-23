@@ -90,7 +90,7 @@ function flxf_pay_status_el_efb(bdy) {
 
 function flxf_pay_btn_sync_efb() {
   const bdy = flxf_pay_body_efb();
-  const btn = bdy.querySelector('#btnStripeEfb');
+  const btn = bdy.querySelector(':is(#btnStripeEfb,[data-efb-id="btnStripeEfb"])');
   if (!btn || flxfPayQuote.busy || flxfPayQuote.paid) return;
   if (flxfPayQuote.unavailable) { btn.classList.add('disabled'); btn.setAttribute('aria-disabled', 'true'); return; }
   const ok = flxfPayQuote.cardComplete && flxfPayQuote.state === 'ok' && flxfPayQuote.amount > 0;
@@ -103,7 +103,7 @@ function flxf_pay_btn_sync_efb() {
 function flxf_pay_unavailable_efb(form_id) {
   flxfPayQuote.unavailable = true;
   const bdy = document.getElementById('body_efb_' + (form_id || flxfPayQuote.formId)) || document;
-  const btn = bdy.querySelector('#btnStripeEfb');
+  const btn = bdy.querySelector(':is(#btnStripeEfb,[data-efb-id="btnStripeEfb"])');
   if (btn) {
     btn.classList.add('disabled');
     btn.setAttribute('aria-disabled', 'true');
@@ -111,7 +111,7 @@ function flxf_pay_unavailable_efb(form_id) {
   }
   const c = (typeof window.flxfPayCfg === 'object' && window.flxfPayCfg) ? window.flxfPayCfg : {};
   const msg = c.unavailable || flxf_pay_t_efb('unavailable', 'Online payment is not available at the moment.');
-  const section = bdy.querySelector('#stripeCardSectionEfb');
+  const section = bdy.querySelector(':is(#stripeCardSectionEfb,[data-efb-id="stripeCardSectionEfb"])');
   let box = bdy.querySelector('.flxf-pay-unavailable');
   if (!box) {
     box = document.createElement('div');
@@ -309,7 +309,7 @@ fun_pay_valid_price = () => {
       }
       const bdy = document.getElementById('body_efb_' + form_id);
       if (!bdy) return;
-      const btn = bdy.querySelector('#btnStripeEfb');
+      const btn = bdy.querySelector(':is(#btnStripeEfb,[data-efb-id="btnStripeEfb"])');
       if (!btn) return;
 
       flxf_pay_install_quote_efb(form_id);
@@ -325,9 +325,9 @@ fun_pay_valid_price = () => {
         provider: id,
         body: bdy,
         btn: btn,
-        status: bdy.querySelector('#statusStripEfb'),
+        status: bdy.querySelector(':is(#statusStripEfb,[data-efb-id="statusStripEfb"])'),
         /* Where the provider puts its own fields (EFB's card section). */
-        section: bdy.querySelector('#stripeCardSectionEfb'),
+        section: bdy.querySelector(':is(#stripeCardSectionEfb,[data-efb-id="stripeCardSectionEfb"])'),
         poweredBy: bdy.querySelector('#powerby_label_' + form_id) || bdy.querySelector('[id^="powerby_label_"]'),
         /* The provider's fields are complete (or it has none). */
         setReady: function (ready) {

@@ -1,9 +1,11 @@
 // Full-screen viewer (prev / next, side panel with prompt, meta and actions), before / after slider and
 // the area-edit (mask) editor.
 import { useEffect, useRef, useState, type PointerEvent as RPointerEvent } from 'react';
+import { Brush, ChevronLeft, ChevronRight, Copy, Download, Eraser, FlipHorizontal2, Images, Layers, Move, Repeat, Send, Sparkles, Square, Star, Trash2, TriangleAlert, Undo2, X } from 'lucide-react';
+import { Alert, AlertDescription, Button, Field, Input, Segmented, Textarea } from '@fluxwp/ui/reui';
 import { useGraphQL } from '@fluxwp/graphql/react';
 import { FlxStudioEnhance } from '@fluxwp/graphql/operations';
-import { Btn, Ic, IconBtn, Modal, useT, useUi } from './ui';
+import { ActionMenu, Busy, FullWindow, IconBtn, Modal, useT, useUi, type MenuItem } from './ui';
 import { ago, call, money, providerLabel, roleLabel, modelById, type Item, type Workspace } from './lib';
 
 export interface ViewerProps {
@@ -16,7 +18,8 @@ export interface ViewerProps {
   onReuse: (it: Item) => void;
   onAsRef: (it: Item) => void;
   onEditArea: (it: Item) => void;
-  onMove: (anchor: HTMLElement, ids: number[]) => void;
+  /** The folders these items can go to. */
+  moveTo: (ids: number[]) => MenuItem[];
   onDelete: (ids: number[]) => Promise<boolean>;
   onTitle: (it: Item, title: string) => void;
   onLibrary: (it: Item) => Promise<void>;
@@ -39,17 +42,6 @@ export function Viewer(p: ViewerProps) {
     const n = items[j];
     if (n) setId(n.databaseId);
   };
-  const stepRef = useRef(step);
-  stepRef.current = step;
-  useEffect(() => {
-    const key = (e: KeyboardEvent) => {
-      if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName ?? '') || document.querySelector('.flxst-me-modal, .flxst-pop')) return;
-      if (e.key === 'ArrowRight') stepRef.current(1);
-      else if (e.key === 'ArrowLeft') stepRef.current(-1);
-    };
-    document.addEventListener('keydown', key);
-    return () => document.removeEventListener('keydown', key);
-  }, []);
   useEffect(() => {
     if (!it) p.onClose();
   }, [it, p]);
@@ -64,141 +56,160 @@ export function Viewer(p: ViewerProps) {
     it.kind === 'VIDEO' ? <video key={it.databaseId} src={url} controls autoPlay loop playsInline /> : compare && parent ? <Compare before={parent.url ?? ''} after={url} w={it.width} h={it.height} /> : <img src={url} alt={it.title} />;
 
   return (
-    <Modal full noFocus cls="flxst-view-modal" onClose={p.onClose}>
-      <div className="flxst-view">
-        <div className="flxst-view-stage">
-          {stage}
-          <IconBtn icon="chevL" title={t('Previous')} cls="flxst-view-prev" onClick={() => step(-1)} />
-          <IconBtn icon="chevR" title={t('Next')} cls="flxst-view-next" onClick={() => step(1)} />
-          <IconBtn icon="x" title={t('Close')} cls="flxst-view-close" onClick={p.onClose} />
-        </div>
-        <aside className="flxst-view-side">
-          <input
-            key={'t' + it.databaseId}
-            className="flxst-view-title"
-            type="text"
-            defaultValue={it.title}
-            placeholder={t('Add title')}
-            aria-label={t('Title')}
-            onBlur={(e) => e.target.value !== it.title && p.onTitle(it, e.target.value)}
-            onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
-          />
-          <div className="flxst-view-prompt">
-            <p>{it.prompt}</p>
-            <IconBtn
-              icon="copy"
-              title={t('Copy prompt')}
-              cls="is-xs"
-              onClick={() => {
-                void navigator.clipboard?.writeText(it.prompt).then(() => ui.toast(t('Copied')), () => undefined);
-              }}
-            />
-          </div>
-          {pr.draft && (
-            <details className="flxst-draft">
-              <summary>{t('Original draft')}</summary>
-              <p>{pr.draft}</p>
-            </details>
-          )}
-          {pr.refs.length > 0 && (
-            <div className="flxst-view-refs">
-              {pr.refs.map((r, i) => (
-                <span key={i} className="flxst-ref is-sm" title={r.type === 'PERSON' ? '@' + (r.name ?? '') : roleLabel(t, r.role ?? '')}>
-                  {r.thumb ? <img src={r.thumb} alt="" /> : <span className="flxst-av">{(r.name || '?').charAt(0)}</span>}
-                </span>
-              ))}
-            </div>
-          )}
-          <dl className="flxst-meta">
-            <dt>{t('Model')}</dt>
-            <dd>{mod?.label ?? it.model}</dd>
-            {it.provider && (
-              <>
-                <dt>{t('Provider')}</dt>
-                <dd>{providerLabel(ws, it.provider)}</dd>
-              </>
-            )}
-            {it.width > 0 && (
-              <>
-                <dt>{t('Size')}</dt>
-                <dd>
-                  {it.width}×{it.height}
-                  {pr.resolution ? ' · ' + pr.resolution : ''}
-                </dd>
-              </>
-            )}
-            {!!pr.duration && (
-              <>
-                <dt>{t('Duration')}</dt>
-                <dd>{pr.duration} s</dd>
-              </>
-            )}
-            {it.cost > 0 && (
-              <>
-                <dt>{t('Cost')}</dt>
-                <dd>{money(it.cost, locale)}</dd>
-              </>
-            )}
-            <dt>{t('Date')}</dt>
-            <dd>{ago(t, it.createdAt?.timestamp ?? 0, locale)}</dd>
-            {it.ownerId !== ws.userId && (
-              <>
-                <dt>{t('Created by')}</dt>
-                <dd>{it.ownerName}</dd>
-              </>
-            )}
-          </dl>
-          {it.error && (
-            <p className="flxst-warn">
-              <Ic n="alert" size={14} />
-              {it.error}
-            </p>
-          )}
-          <div className="flxst-view-acts">
-            <Btn icon="star" label={it.favorite ? t('Favorited') : t('Favorite')} cls={'is-ghost' + (it.favorite ? ' is-on' : '')} onClick={() => p.onFav(it)} />
-            <Btn
-              icon="download"
-              label={t('Download')}
-              cls="is-ghost"
-              onClick={() => {
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = (it.title || 'flx-studio-' + it.databaseId) + (it.kind === 'VIDEO' ? '.mp4' : '');
-                document.body.appendChild(a);
-                a.click();
-                a.remove();
-              }}
-            />
-            <Btn
-              icon="repeat"
-              label={t('Reuse settings')}
-              cls="is-ghost"
-              onClick={() => {
-                p.onClose();
-                p.onReuse(it);
-              }}
-            />
-            {it.kind === 'IMAGE' && <Btn icon="layers" label={t('Use as reference')} cls="is-ghost" onClick={() => p.onAsRef(it)} />}
-            {it.kind === 'IMAGE' && <Btn icon="brush" label={t('Edit area')} cls="is-ghost" title={mod?.mask ? '' : t('This model does not support area editing')} onClick={() => p.onEditArea(it)} />}
-            {parent && it.kind === 'IMAGE' && <Btn icon="compare" label={compare ? t('Close comparison') : t('Compare with original')} cls="is-ghost" onClick={() => setCmp(!cmp)} />}
-            {ws.canLibrary && (
-              <Btn
-                icon="library"
-                label={it.attachmentId ? t('In library') : t('Add to Media Library')}
-                cls="is-ghost"
-                disabled={busy}
-                onClick={() => {
-                  setBusy(true);
-                  void p.onLibrary(it).finally(() => setBusy(false));
-                }}
-              />
-            )}
-            <Btn icon="move" label={t('Move')} cls="is-ghost" onClick={(e) => p.onMove(e.currentTarget, [it.databaseId])} />
-            <Btn icon="trash" label={t('Delete')} cls="is-ghost is-danger" onClick={() => void p.onDelete([it.databaseId])} />
-          </div>
-        </aside>
+    <FullWindow
+      title={it.title || it.prompt.slice(0, 80)}
+      onClose={p.onClose}
+      onKey={(e) => {
+        if (e.key === 'ArrowRight') step(1);
+        else if (e.key === 'ArrowLeft') step(-1);
+      }}
+    >
+      <div className="flxst-stage">
+        {stage}
+        <IconBtn icon={ChevronLeft} size="icon-lg" title={t('Previous')} className="is-prev" onClick={() => step(-1)} />
+        <IconBtn icon={ChevronRight} size="icon-lg" title={t('Next')} className="is-next" onClick={() => step(1)} />
+        <IconBtn icon={X} size="icon-lg" title={t('Close')} className="is-close" onClick={p.onClose} />
       </div>
-    </Modal>
+      <aside className="flxst-info">
+        <Input
+          key={'t' + it.databaseId}
+          className="flxst-info-title"
+          type="text"
+          defaultValue={it.title}
+          placeholder={t('Add title')}
+          aria-label={t('Title')}
+          onBlur={(e) => e.target.value !== it.title && p.onTitle(it, e.target.value)}
+          onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+        />
+        <div className="flxst-info-prompt">
+          <p>{it.prompt}</p>
+          <IconBtn
+            icon={Copy}
+            size="icon-xs"
+            title={t('Copy prompt')}
+            onClick={() => {
+              void navigator.clipboard?.writeText(it.prompt).then(() => ui.toast(t('Copied')), () => undefined);
+            }}
+          />
+        </div>
+        {pr.draft && (
+          <details className="flxst-draft">
+            <summary>{t('Original draft')}</summary>
+            <p>{pr.draft}</p>
+          </details>
+        )}
+        {pr.refs.length > 0 && (
+          <div className="flxst-row">
+            {pr.refs.map((r, i) => (
+              <span key={i} className="flxst-ref is-sm" title={r.type === 'PERSON' ? '@' + (r.name ?? '') : roleLabel(t, r.role ?? '')}>
+                {r.thumb ? <img src={r.thumb} alt="" /> : <span className="flxst-av">{(r.name || '?').charAt(0)}</span>}
+              </span>
+            ))}
+          </div>
+        )}
+        <dl className="flxst-meta">
+          <dt>{t('Model')}</dt>
+          <dd>{mod?.label ?? it.model}</dd>
+          {it.provider && (
+            <>
+              <dt>{t('Provider')}</dt>
+              <dd>{providerLabel(ws, it.provider)}</dd>
+            </>
+          )}
+          {it.width > 0 && (
+            <>
+              <dt>{t('Size')}</dt>
+              <dd>
+                {it.width}×{it.height}
+                {pr.resolution ? ' · ' + pr.resolution : ''}
+              </dd>
+            </>
+          )}
+          {!!pr.duration && (
+            <>
+              <dt>{t('Duration')}</dt>
+              <dd>{pr.duration} s</dd>
+            </>
+          )}
+          {it.cost > 0 && (
+            <>
+              <dt>{t('Cost')}</dt>
+              <dd>{money(it.cost, locale)}</dd>
+            </>
+          )}
+          <dt>{t('Date')}</dt>
+          <dd>{ago(t, it.createdAt?.timestamp ?? 0, locale)}</dd>
+          {it.ownerId !== ws.userId && (
+            <>
+              <dt>{t('Created by')}</dt>
+              <dd>{it.ownerName}</dd>
+            </>
+          )}
+        </dl>
+        {it.error && (
+          <Alert variant="warning">
+            <TriangleAlert aria-hidden="true" />
+            <AlertDescription>{it.error}</AlertDescription>
+          </Alert>
+        )}
+        <div className="flxst-info-acts">
+          <Button type="button" variant="ghost" className="flxst-fav" aria-pressed={it.favorite} onClick={() => p.onFav(it)}>
+            <Star /> {it.favorite ? t('Favorited') : t('Favorite')}
+          </Button>
+          <Button asChild variant="ghost">
+            <a href={url} download={(it.title || 'flx-studio-' + it.databaseId) + (it.kind === 'VIDEO' ? '.mp4' : '')}>
+              <Download /> {t('Download')}
+            </a>
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={() => {
+              p.onClose();
+              p.onReuse(it);
+            }}
+          >
+            <Repeat /> {t('Reuse settings')}
+          </Button>
+          {it.kind === 'IMAGE' && (
+            <Button type="button" variant="ghost" onClick={() => p.onAsRef(it)}>
+              <Layers /> {t('Use as reference')}
+            </Button>
+          )}
+          {it.kind === 'IMAGE' && (
+            <Button type="button" variant="ghost" title={mod?.mask ? undefined : t('This model does not support area editing')} onClick={() => p.onEditArea(it)}>
+              <Brush /> {t('Edit area')}
+            </Button>
+          )}
+          {parent && it.kind === 'IMAGE' && (
+            <Button type="button" variant="ghost" onClick={() => setCmp(!cmp)}>
+              <FlipHorizontal2 /> {compare ? t('Close comparison') : t('Compare with original')}
+            </Button>
+          )}
+          {ws.canLibrary && (
+            <Button
+              type="button"
+              variant="ghost"
+              disabled={busy}
+              onClick={() => {
+                setBusy(true);
+                void p.onLibrary(it).finally(() => setBusy(false));
+              }}
+            >
+              <Busy on={busy} icon={Images} /> {it.attachmentId ? t('In library') : t('Add to Media Library')}
+            </Button>
+          )}
+          <ActionMenu items={() => p.moveTo([it.databaseId])}>
+            <Button type="button" variant="ghost">
+              <Move /> {t('Move')}
+            </Button>
+          </ActionMenu>
+          <Button type="button" variant="ghost" className="is-danger" onClick={() => void p.onDelete([it.databaseId])}>
+            <Trash2 /> {t('Delete')}
+          </Button>
+        </div>
+      </aside>
+    </FullWindow>
   );
 }
 
@@ -231,8 +242,8 @@ export function Compare({ before, after, w, h }: { before: string; after: string
       </div>
       <div className="flxst-cmp-bar" style={{ left: pct + '%' }}>
         <span>
-          <Ic n="chevL" size={14} />
-          <Ic n="chevR" size={14} />
+          <ChevronLeft size={14} aria-hidden="true" />
+          <ChevronRight size={14} aria-hidden="true" />
         </span>
       </div>
       <span className="flxst-cmp-l">{t('Before')}</span>
@@ -265,6 +276,8 @@ export function MaskEditor({ item, onSubmit, onClose }: { item: Item; onSubmit: 
   const cw = Math.round(nw * sc);
   const ch = Math.round(nh * sc);
   const cv = useRef<HTMLCanvasElement>(null);
+  /** The colour of the painted area, from the stylesheet. */
+  const paint = useRef('');
   const cursor = useRef<HTMLDivElement>(null);
   const ops = useRef<Op[]>([]);
   const cur = useRef<Op | null>(null);
@@ -277,11 +290,12 @@ export function MaskEditor({ item, onSubmit, onClose }: { item: Item; onSubmit: 
 
   const redraw = () => {
     const ctx = cv.current?.getContext('2d');
-    if (!ctx) return;
+    if (!ctx || !cv.current) return;
+    paint.current ||= getComputedStyle(cv.current).getPropertyValue('--flxst-paint').trim();
     ctx.clearRect(0, 0, cw, ch);
     for (const o of cur.current ? [...ops.current, cur.current] : ops.current) {
       ctx.globalCompositeOperation = o.tool === 'eraser' ? 'destination-out' : 'source-over';
-      ctx.fillStyle = ctx.strokeStyle = 'rgba(92,201,139,0.55)';
+      ctx.fillStyle = ctx.strokeStyle = paint.current;
       if (o.tool === 'rect') ctx.fillRect(Math.min(o.x, o.x2), Math.min(o.y, o.y2), Math.abs(o.x2 - o.x), Math.abs(o.y2 - o.y));
       else {
         ctx.lineWidth = o.size;
@@ -313,7 +327,7 @@ export function MaskEditor({ item, onSubmit, onClose }: { item: Item; onSubmit: 
     out.height = nh;
     const c = out.getContext('2d');
     if (!c || !cv.current) return '';
-    c.fillStyle = '#000';
+    c.fillStyle = 'black';
     c.fillRect(0, 0, nw, nh);
     c.globalCompositeOperation = 'destination-out';
     c.drawImage(cv.current, 0, 0, nw, nh);
@@ -343,13 +357,8 @@ export function MaskEditor({ item, onSubmit, onClose }: { item: Item; onSubmit: 
       setEnh(false);
     }
   };
-  const tools: Array<[Tool, 'brush' | 'square' | 'eraser', string]> = [
-    ['brush', 'brush', t('Brush')],
-    ['rect', 'square', t('Rectangle')],
-    ['eraser', 'eraser', t('Eraser')],
-  ];
   return (
-    <Modal title={t('Edit area')} wide sticky noFocus cls="flxst-me-modal" onClose={onClose}>
+    <Modal title={t('Edit area')} size="edit" sticky noFocus onClose={onClose}>
       <div className="flxst-me">
         <div className="flxst-me-wrap">
           <div className="flxst-me-stage" style={{ aspectRatio: `${nw} / ${nh}` }}>
@@ -391,54 +400,58 @@ export function MaskEditor({ item, onSubmit, onClose }: { item: Item; onSubmit: 
           </div>
         </div>
         <div className="flxst-me-side">
-          <div className="flxst-field">
-            <label>{t('Tool')}</label>
-            <div className="flxst-seg">
-              {tools.map(([id, icon, label]) => (
-                <button key={id} type="button" className={'flxst-seg-b' + (tool === id ? ' is-on' : '')} title={label} onClick={() => setTool(id)}>
-                  <Ic n={icon} size={16} />
-                  <span>{label}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-          <div className="flxst-field">
-            <label>{t('Brush size')}</label>
-            <input type="range" min={4} max={Math.round(Math.max(cw, ch) / 4)} value={size} aria-label={t('Brush size')} onChange={(e) => setSize(+e.target.value)} />
-          </div>
+          <Field label={t('Tool')} group>
+            <Segmented
+              full
+              size="sm"
+              aria-label={t('Tool')}
+              value={tool}
+              onValueChange={setTool}
+              options={[
+                { value: 'brush', label: t('Brush'), icon: <Brush /> },
+                { value: 'rect', label: t('Rectangle'), icon: <Square /> },
+                { value: 'eraser', label: t('Eraser'), icon: <Eraser /> },
+              ]}
+            />
+          </Field>
+          <Field label={t('Brush size')}>
+            <input type="range" min={4} max={Math.round(Math.max(cw, ch) / 4)} value={size} onChange={(e) => setSize(+e.target.value)} />
+          </Field>
           <div className="flxst-row">
-            <button
-              type="button"
-              className="flxst-ib"
+            <IconBtn
+              icon={Undo2}
+              variant="outline"
               title={t('Undo')}
-              aria-label={t('Undo')}
               disabled={!count}
               onClick={() => {
                 ops.current.pop();
                 redraw();
               }}
-            >
-              <Ic n="undo" size={18} />
-            </button>
-            <Btn
-              label={t('Clear')}
-              cls="is-ghost"
+            />
+            <Button
+              type="button"
+              variant="outline"
               disabled={!count}
               onClick={() => {
                 ops.current = [];
                 redraw();
               }}
-            />
+            >
+              {t('Clear')}
+            </Button>
           </div>
           <p className="flxst-muted">{t('Paint the area to change. Unpainted areas are kept.')}</p>
-          <div className="flxst-field">
-            <label>{t('Change')}</label>
-            <textarea className="flxst-input" rows={3} value={prompt} placeholder={t('What should change in the selected area? E.g. make the T-shirt green, change the text to "Plant a Tree"')} onChange={(e) => setPrompt(e.target.value)} />
-          </div>
+          <Field label={t('Change')}>
+            <Textarea rows={3} value={prompt} placeholder={t('What should change in the selected area? E.g. make the T-shirt green, change the text to "Plant a Tree"')} onChange={(e) => setPrompt(e.target.value)} />
+          </Field>
           <div className="flxst-row">
-            <Btn icon="sparkle" label={t('Enhance')} cls="is-ghost" disabled={enh} onClick={() => void enhance()} />
+            <Button type="button" variant="outline" disabled={enh} aria-busy={enh} onClick={() => void enhance()}>
+              <Busy on={enh} icon={Sparkles} /> {t('Enhance')}
+            </Button>
             <span className="flxst-grow" />
-            <Btn icon="send" label={t('Edit')} cls="is-primary" disabled={busy || !count} onClick={() => void send()} />
+            <Button type="button" disabled={busy || !count} aria-busy={busy} onClick={() => void send()}>
+              <Busy on={busy} icon={Send} /> {t('Edit')}
+            </Button>
           </div>
         </div>
       </div>

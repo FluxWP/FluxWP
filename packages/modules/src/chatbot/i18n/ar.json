@@ -209,7 +209,6 @@
   "The text the visitor's WhatsApp chat opens with. Optional.": "النص الذي يفتحه للزائر رقم WhatsApp",
   "The visitor's IP address is not stored; the chat is matched by a random key in the browser.": "لا يتم تخزين عنوان IP الخاص بالزائر؛ تتم مطابقة الدردشة بواسطة مفتاح عشوائي في المتصفح.",
   "The welcome screen shown when the window opens. Empty texts use the default for the visitor's language (TR/EN).": "تظهر شاشة الترحيب عند فتح النافذة. تستخدم النصوص الفارغة اللغة الافتراضية للزائر (TR/EN).",
-  "Theme color": "لون الموضوع",
   "This chat is also in the Flux Chat inbox; replies from either place reach the visitor.": "هذه الدردشة موجودة أيضًا في صندوق الوارد الخاص بـ Flux Chat؛ الردود من أي مكان تصل إلى الزائر.",
   "To": "ل",
   "Try on site": "جرب في الموقع",

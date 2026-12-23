@@ -416,6 +416,8 @@
     "The uploaded file was not found. Upload it again.": "Загруженное досье не было найдено, и оно снова загрузилось.",
     "The file could not be saved on the server.": "Дело не может быть сохранено на сервере.",
     "Choose auto, light or dark.": "Выбери авто, свет или темноту.",
-    "You do not have permission to do this.": "У вас нет разрешения на это."
+    "You do not have permission to do this.": "У вас нет разрешения на это.",
+    "Role": "Роль",
+    "Add group": "Добавить группу"
   }
 }

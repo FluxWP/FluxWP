@@ -41,7 +41,7 @@ Paket sürümü: 0.9.0 · Önek: `flxg_` · Sahip: pilot (#300) · Durum: uygula
 
 ## Ortak kaynaklar
 
-- Stil: `assets/css/app.css` tek kaynak; React stili `tools/gen-react-css.py` ile üretilir.
+- Stil: bileşenler `@fluxwp/ui/reui`; ekranın yerleşimi `packages/modules/src/tasks/tasks.css` (tek kaynak, elle yazılır). Doküman editörünün öğeleri ReUI sınıflarını `packages/modules/src/tasks/doc-dom.ts` ile alır.
 - Metin: klasik Türkçe kaynak + `includes/js-strings.php`; React sözlükleri `tools/gen-react-i18n.py` ile `languages/messages.*.json`'dan üretilir.
 
 ## Açık sorular

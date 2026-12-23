@@ -194,6 +194,10 @@ FLXF_Iletisim::init();
 /* 2.2.0: Gutenberg blocks that build and edit Flux Forms forms. */
 require_once __DIR__ . '/blocks/blocks.php';
 
+/* Several forms on a page: no id twice */
+require_once __DIR__ . '/class-flxf-form-copies.php';
+FLXF_Form_Copies::init();
+
 /**
  * Translations ship with the plugin (languages/flx-forms-tr_TR.l10n.php/.mo). English is the source.
  */

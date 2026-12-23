@@ -577,7 +577,7 @@
 	 * Sayfa erişimi
 	 * ================================================================== */
 	function accessModal(p) {
-		var body = h('.flxg-form.flxg-doc-acc', Y.skeleton ? Y.skeleton('list', { rows: 3 }) : null);
+		var body = h('.flxg-form.flxg-doc-acc', Y.skeleton(3));
 		var st = null;
 		var m = Y.modal(t('Sayfa erişimi'), body, { actions: [
 			{ label: t('Vazgeç') },

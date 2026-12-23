@@ -5,7 +5,8 @@ import { FlxChatBenchScenarioDelete, FlxChatBenchScenariosReset } from '@fluxwp/
 import { confirmDialog } from '@fluxwp/ui';
 import { Badge, Button } from '@fluxwp/ui/reui';
 import { Plus, Sparkles } from 'lucide-react';
-import { Block, payloadError, useTexts, type T } from '../../common';
+import { Section } from '../../../parts';
+import { payloadError, useTexts, type T } from '../../common';
 import { useStudio } from '../studio';
 import { AiScenarioDialog, ScenarioDialog } from './ScenarioForm';
 import { byGroup, useBench, type Bench, type Scenario } from './shared';
@@ -65,18 +66,18 @@ export function Scenarios({ running }: { running: boolean }) {
   };
   return (
     <>
-      <div className="flxca-actions">
+      <div className="flxpt-row">
         <Button type="button" onClick={() => setOpen({ kind: 'form', scenario: null })}><Plus size={16} aria-hidden="true" />{t('New scenario')}</Button>
         <Button type="button" variant="outline" onClick={() => setOpen({ kind: 'ai', scenario: null })}><Sparkles size={16} aria-hidden="true" />{t('Write a scenario with AI')}</Button>
         <Button type="button" variant="ghost" disabled={reset.isPending} onClick={() => void onReset()}>{t('Restore built-in scenarios')}</Button>
       </div>
-      <p className="flxca-small">{t('In messages {tur} = "{a}", {birim} = "{b}", {brand} = "{c}".', { a: bench.fillType, b: bench.fillUnit, c: bench.fillBrand })}</p>
+      <p className="flxpt-muted">{t('In messages {tur} = "{a}", {birim} = "{b}", {brand} = "{c}".', { a: bench.fillType, b: bench.fillUnit, c: bench.fillBrand })}</p>
       {byGroup(bench.scenarios).map(([g, list]) => (
-        <Block key={g} title={groupName(g) + ' (' + list.length + ')'}>
-          <ul className="flxca-scenarios">
+        <Section key={g} title={groupName(g) + ' (' + list.length + ')'}>
+          <ul className="flxca-rows flxca-scenarios">
             {list.map((s) => (
               <li key={s.id}>
-                <p className="flxca-badges">
+                <p className="flxpt-row">
                   <strong>{s.title}</strong>
                   {s.builtin && <Badge variant="secondary">{t('Built-in')}</Badge>}
                   {s.turns.some((m) => m.role === 'assistant') && <Badge variant="secondary" title={t("The assistant's reply after the scripted history is measured.")}>{t('Continuation')}</Badge>}
@@ -90,18 +91,18 @@ export function Scenarios({ running }: { running: boolean }) {
                     <li key={i}><b>{turnAuthor(m.role, m.who, t)}</b> {m.role === 'wait' && '⏩ '}{m.text}</li>
                   ))}
                 </ol>
-                <p className="flxca-badges">{expectations(s, bench, t).map((x, i) => <Badge key={i} variant="outline">{x}</Badge>)}</p>
-                {s.expect.judge && <p className="flxca-small">{s.expect.judge}</p>}
-                <div className="flxca-links">
-                  <Button type="button" variant="link" size="xs" aria-label={t('Edit') + ': ' + s.title} onClick={() => setOpen({ kind: 'form', scenario: s })}>{t('Edit')}</Button>
-                  <Button type="button" variant="link" size="xs" aria-label={t('Edit with AI') + ': ' + s.title} onClick={() => setOpen({ kind: 'ai', scenario: s })}>{t('Edit with AI')}</Button>
-                  <Button type="button" variant="link" size="xs" aria-label={t('Run only this') + ': ' + s.title} disabled={busy || running} onClick={() => void start([s.id])}>{t('Run only this')}</Button>
-                  <Button type="button" variant="link" size="xs" className="is-danger" aria-label={t('Delete') + ': ' + s.title} disabled={del.isPending} onClick={() => void onDelete(s)}>{t('Delete')}</Button>
+                <p className="flxpt-row">{expectations(s, bench, t).map((x, i) => <Badge key={i} variant="outline">{x}</Badge>)}</p>
+                {s.expect.judge && <p className="flxpt-muted">{s.expect.judge}</p>}
+                <div className="flxpt-row">
+                  <Button type="button" variant="link" size={null} aria-label={t('Edit') + ': ' + s.title} onClick={() => setOpen({ kind: 'form', scenario: s })}>{t('Edit')}</Button>
+                  <Button type="button" variant="link" size={null} aria-label={t('Edit with AI') + ': ' + s.title} onClick={() => setOpen({ kind: 'ai', scenario: s })}>{t('Edit with AI')}</Button>
+                  <Button type="button" variant="link" size={null} aria-label={t('Run only this') + ': ' + s.title} disabled={busy || running} onClick={() => void start([s.id])}>{t('Run only this')}</Button>
+                  <Button type="button" variant="link" size={null} className="is-danger" aria-label={t('Delete') + ': ' + s.title} disabled={del.isPending} onClick={() => void onDelete(s)}>{t('Delete')}</Button>
                 </div>
               </li>
             ))}
           </ul>
-        </Block>
+        </Section>
       ))}
       {open?.kind === 'form' && <ScenarioDialog scenario={open.scenario} onClose={() => setOpen(null)} />}
       {open?.kind === 'ai' && <AiScenarioDialog scenario={open.scenario} onClose={() => setOpen(null)} />}

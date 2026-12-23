@@ -1,6 +1,8 @@
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { resolveTarget, useResolveEnv } from '@fluxwp/runtime';
+import { Empty } from '@fluxwp/ui';
+import { Button, Card, CardContent } from '@fluxwp/ui/reui';
 import { useNotes } from '../shell/bridges';
 import { useRoute } from '../state/route';
 
@@ -24,20 +26,23 @@ export function Notifications() {
   return (
     <div className="page narrow">
       <header className="page-head"><h1>{t('desktop.notifications')}</h1></header>
-      {items.length === 0 && <p className="muted">{t('desktop.notificationsEmpty')}</p>}
-      <div className="stack">
+      {items.length === 0 && <Card><CardContent><Empty title={t('desktop.notificationsEmpty')} /></CardContent></Card>}
+      <div className="notes">
         {items.map((ev, i) => (
-          <button
+          <Button
+            type="button"
+            variant="outline"
+            size={null}
             key={`${ev.event}-${ev.at ?? i}`}
-            className="card clickable"
+            className="note"
             onClick={() => {
               const route = resolveTarget(ev.target ?? 'notifications', env, ev.params);
               if (route.kind !== 'none' && route.kind !== 'url') go(route);
             }}
           >
             <strong>{ev.title}</strong>
-            {ev.body && <span className="muted">{ev.body}</span>}
-          </button>
+            {ev.body && <span>{ev.body}</span>}
+          </Button>
         ))}
       </div>
     </div>

@@ -209,7 +209,6 @@
   "The text the visitor's WhatsApp chat opens with. Optional.": "Der Text, mit dem der Besucher WhatsApp chat öffnet. Optional.",
   "The visitor's IP address is not stored; the chat is matched by a random key in the browser.": "Die IP-Adresse des Besuchers wird nicht gespeichert; Dem Chat wird ein zufälliger Schlüssel im Browser zugeordnet.",
   "The welcome screen shown when the window opens. Empty texts use the default for the visitor's language (TR/EN).": "Der Begrüßungsbildschirm wird angezeigt, wenn das Fenster geöffnet wird. Leere Texte verwenden die Standardeinstellung für die Sprache des Besuchers (TR/EN).",
-  "Theme color": "Themenfarbe",
   "This chat is also in the Flux Chat inbox; replies from either place reach the visitor.": "Dieser Chat befindet sich auch im Flux Chat-Posteingang. Antworten von beiden Orten erreichen den Besucher.",
   "To": "Zu",
   "Try on site": "Probieren Sie es vor Ort aus",

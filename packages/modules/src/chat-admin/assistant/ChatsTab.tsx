@@ -3,10 +3,11 @@ import { useState } from 'react';
 import { useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
 import { FlxChatAssistantChats, FlxChatAssistantStats } from '@fluxwp/graphql/operations';
 import type { FlxChatAssistantChatsQuery, FlxChatAssistantStatsQuery, FlxChatStatsRange } from '@fluxwp/graphql/types';
-import { Empty, Loading, Tabs } from '@fluxwp/ui';
-import { Badge, Button } from '@fluxwp/ui/reui';
-import { Block, DataRows, errorText, Note, useTexts, useVisible, type T } from '../common';
-import { money, Stat, Stats, type BadgeKind } from './parts';
+import { Empty, Loading } from '@fluxwp/ui';
+import { Badge, Button, Segmented, Stat, StatGroup } from '@fluxwp/ui/reui';
+import { Note, Section } from '../../parts';
+import { DataRows, errorText, useTexts, useVisible, type T } from '../common';
+import { money, type BadgeKind } from './parts';
 import { useStudio } from './studio';
 
 type Chat = FlxChatAssistantChatsQuery['flxChatAssistantChats']['nodes'][number];
@@ -36,17 +37,17 @@ export function ChatsTab() {
     <>
       <WorkSummary />
       {!page ? (
-        first.isError ? <Note kind="destructive">{errorText(first.error, t)}</Note> : <Loading />
+        first.isError ? <Note kind="bad">{errorText(first.error, t)}</Note> : <Loading />
       ) : !chats.length ? (
         <Empty title={t('The assistant has not replied to any chat yet.')} />
       ) : (
         <>
-          <Stats>
+          <StatGroup>
             <Stat value={num(chats.length)} label={t('Chats the assistant wrote in')} />
             <Stat value={num(chats.filter((c) => c.status === 'on').length)} label={t('Assistant on')} />
             <Stat value={num(chats.filter((c) => c.status === 'off' || c.status === 'paused').length)} label={t('With the team / paused')} />
             <Stat value={num(chats.filter((c) => c.donationId > 0).length)} label={t('Donation record created')} />
-          </Stats>
+          </StatGroup>
           <ul className="flxca-chats">
             {chats.map((c) => (
               <ChatCard key={c.databaseId} chat={c} />
@@ -69,7 +70,7 @@ function ChatCard({ chat: c }: { chat: Chat }) {
   const [text, kind] = statusOf(c.status, t);
   return (
     <li>
-      <a href={c.url} className="flxca-chat">
+      <Button asChild variant="outline" size={null} className="flxca-chat"><a href={c.url}>
         <span className="flxca-chat__top">
           <strong>{c.title}</strong>
           <Badge variant={kind}>{text}</Badge>
@@ -79,7 +80,7 @@ function ChatCard({ chat: c }: { chat: Chat }) {
         <span>{[c.phone, c.calledAs && t('Address: {h}', { h: c.calledAs }), c.fullName].filter(Boolean).join(' · ')}</span>
         {c.order && <span className="flxca-chat__order">{c.order.replace(/\*/g, '')}</span>}
         <span>{[t('{n} assistant messages', { n: num(c.messageCount) }), c.donationId > 0 && t('Donation #{id}', { id: c.donationId }), c.note].filter(Boolean).join(' · ')}</span>
-      </a>
+      </a></Button>
     </li>
   );
 }
@@ -92,29 +93,29 @@ function WorkSummary() {
   const [detail, setDetail] = useState(false);
   const q = useFlxQuery(FlxChatAssistantStats, { range }, { refetchInterval: tab === 'chats' && visible ? 30_000 : false });
   const r = q.data?.flxChatAssistantStats;
-  const ranges: { id: FlxChatStatsRange; label: string }[] = [
-    { id: 'TODAY', label: t('Today') },
-    { id: 'DAYS7', label: t('7 days') },
-    { id: 'DAYS30', label: t('30 days') },
-    { id: 'MONTH', label: t('This month') },
-    { id: 'ALL', label: t('All') },
+  const ranges: { value: FlxChatStatsRange; label: string }[] = [
+    { value: 'TODAY', label: t('Today') },
+    { value: 'DAYS7', label: t('7 days') },
+    { value: 'DAYS30', label: t('30 days') },
+    { value: 'MONTH', label: t('This month') },
+    { value: 'ALL', label: t('All') },
   ];
   return (
-    <Block
+    <Section
       title={t('Assistant activity summary')}
       actions={
         <>
-          <Tabs size="seg" items={ranges} current={range} onChange={setRange} label={t('Period')} />
+          <Segmented size="sm" options={ranges} value={range} onValueChange={setRange} aria-label={t('Period')} />
           <Button type="button" variant="ghost" size="sm" aria-expanded={detail} onClick={() => setDetail(!detail)}>{detail ? t('Hide details') : t('Details')}</Button>
         </>
       }
     >
       {!r ? (
-        q.isError ? <Note kind="destructive">{errorText(q.error, t)}</Note> : <Loading />
+        q.isError ? <Note kind="bad">{errorText(q.error, t)}</Note> : <Loading />
       ) : (
         <>
           <WorkCounters r={r} />
-          <p className="flxca-small">
+          <p className="flxpt-muted">
             {[
               t('Tokens: {i} input / {o} output · {c} requests · {m} messages sent', { i: num(r.tokensIn), o: num(r.tokensOut), c: num(r.calls), m: num(r.messages) }),
               r.pending > 0 && t('{n} donations awaiting payment', { n: num(r.pending) }),
@@ -127,7 +128,7 @@ function WorkSummary() {
           {detail && <WorkDetails r={r} />}
         </>
       )}
-    </Block>
+    </Section>
   );
 }
 
@@ -136,7 +137,7 @@ function WorkCounters({ r }: { r: Work }) {
   const codes = r.codesEmail + r.codesWhatsapp + r.codesSms;
   const problems = r.codesWrong + r.codesExpired + r.codesFailed;
   return (
-    <Stats>
+    <StatGroup>
       <Stat value={money(r.cost)} label={t('Spend (USD)')} />
       <Stat value={num(r.turns || r.messages)} label={t('Questions answered')} />
       <Stat value={num(r.people)} label={t('People answered')} />
@@ -155,7 +156,7 @@ function WorkCounters({ r }: { r: Work }) {
       {r.certResent > 0 && <Stat value={num(r.certResent)} label={t('Certificates resent')} />}
       {r.canceled > 0 && <Stat value={num(r.canceled)} label={t('Donations cancelled by the assistant')} />}
       {r.paylinks > 0 && <Stat value={num(r.paylinks)} label={t('Payment links resent')} />}
-    </Stats>
+    </StatGroup>
   );
 }
 
@@ -193,7 +194,7 @@ function WorkDetails({ r }: { r: Work }) {
       ) : (
         <Empty title={t('No records in this range.')} />
       )}
-      <p className="flxca-small">{t('Only real chats are counted; test chat and benchmark are excluded. "Confirmed" means donations created by the assistant and marked paid.')}</p>
+      <p className="flxpt-muted">{t('Only real chats are counted; test chat and benchmark are excluded. "Confirmed" means donations created by the assistant and marked paid.')}</p>
     </>
   );
 }

@@ -284,6 +284,7 @@
     "Delete page": "ページの削除",
     "\"{p}\" and its {n} subpages will be deleted.": "「{p}」とその{n}サブページは削除されます。",
     "\"{p}\" will be deleted.": "「{p}」は削除されます。",
+    "Last edited": "最終編集",
     "Last edited by {n}, {t}": "最終編集者:{n}、{t}",
     "typing": "タイピング",
     "Edit": "編集",

@@ -1,10 +1,13 @@
 // Dashboard: totals, daily activity, per-network numbers, followers, best posts, upcoming posts, errors.
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { createPortal } from 'react-dom';
+import { CircleX, Clock, Eye, Heart, Plus, RefreshCw, Send, Users } from 'lucide-react';
 import { useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
 import { FlxSocialStats, FlxSocialStatsRefresh } from '@fluxwp/graphql/operations';
-import { Icon, Loading } from '@fluxwp/ui';
-import { Avatar, NetDot, StatusBadge, STATUS_KEYS, errorText, excerpt, num, useSocial, type Post } from './common';
+import { Loading } from '@fluxwp/ui';
+import { Button, Segmented, Stat, StatGroup, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, type StatProps } from '@fluxwp/ui/reui';
+import { Avatar, NetDot, StatusBadge, STATUS_KEYS, errorText, excerpt, netStyle, num, useSocial, type Post } from './common';
+import { Box, Note } from './parts';
 import { useQueryClient } from '@tanstack/react-query';
 
 const DAYS = [7, 30, 90];
@@ -27,17 +30,11 @@ export function Dashboard() {
   const top = s.topSlot
     ? createPortal(
         <>
-          <div className="flxsm-seg is-small" role="group">
-            {DAYS.map((d) => (
-              <button key={d} type="button" className={d === days ? 'is-on' : ''} onClick={() => setDays(d)}>
-                {t('{n} days', { n: d })}
-              </button>
-            ))}
-          </div>
+          <Segmented size="sm" aria-label={t('Daily posts')} value={String(days)} onValueChange={(v) => setDays(Number(v))} options={DAYS.map((d) => ({ value: String(d), label: t('{n} days', { n: d }) }))} />
           {boot.flxSocialConfig.canManage && (
-            <button type="button" className="flxsm-iconbtn" title={t('Update metrics now')} aria-label={t('Update metrics now')} disabled={refresh.isPending} onClick={() => refresh.mutate({ input: {} })}>
-              <Icon name="update" size={16} />
-            </button>
+            <Button type="button" variant="ghost" size="icon-sm" title={t('Update metrics now')} aria-label={t('Update metrics now')} disabled={refresh.isPending} onClick={() => refresh.mutate({ input: {} })}>
+              <RefreshCw className={refresh.isPending ? 'spin' : undefined} />
+            </Button>
           )}
         </>,
         s.topSlot,
@@ -50,37 +47,28 @@ export function Dashboard() {
         <Loading />
       </>
     );
-  if (q.isError || !q.data) return <div className="flxsm-notice is-error">{errorText(q.error, t('Something went wrong.'))}</div>;
+  if (q.isError || !q.data) return <Note kind="error">{errorText(q.error, t('Something went wrong.'))}</Note>;
   const st = q.data.flxSocialStats;
   const tot = st.totals;
   const nets = boot.flxSocialConfig.networks;
   const accs = s.accounts;
 
-  const color = (p: string) => nets.find((x) => x.id === p)?.color ?? '#888';
+  const color = (p: string) => nets.find((x) => x.id === p)?.color;
   const netLabel = (p: string) => nets.find((x) => x.id === p)?.label ?? p;
-  const tiles: { icon: string; label: string; value: string; sub: string; cls?: string }[] = [
-    { icon: 'airplane', label: t('Published'), value: num(tot.published, locale), sub: tot.successRate !== null ? t('Success {n}%', { n: tot.successRate }) : t('last {n} days', { n: st.days }) },
-    { icon: 'heart', label: t('Engagement'), value: num(tot.engagement, locale), sub: t('likes + comments + shares') },
-    { icon: 'visibility', label: t('Views'), value: num(tot.views, locale), sub: t('reach / impressions') },
+  const tiles: { icon: StatProps['icon']; label: string; value: string; sub: string; tone?: StatProps['tone'] }[] = [
+    { icon: <Send />, label: t('Published'), value: num(tot.published, locale), sub: tot.successRate !== null ? t('Success {n}%', { n: tot.successRate }) : t('last {n} days', { n: st.days }) },
+    { icon: <Heart />, label: t('Engagement'), value: num(tot.engagement, locale), sub: t('likes + comments + shares') },
+    { icon: <Eye />, label: t('Views'), value: num(tot.views, locale), sub: t('reach / impressions') },
     {
-      icon: 'users',
+      icon: <Users />,
       label: t('Followers'),
       value: num(tot.followers, locale),
       sub: tot.followersDelta ? (tot.followersDelta > 0 ? '+' : '') + num(tot.followersDelta, locale) + ' ' + t('this period') : t('no change'),
-      cls: tot.followersDelta > 0 ? 'is-up' : '',
+      tone: tot.followersDelta > 0 ? 'success' : 'default',
     },
-    { icon: 'clock', label: t('Scheduled'), value: num(tot.scheduled, locale), sub: tot.pending ? t('{n} awaiting approval', { n: tot.pending }) : tot.drafts ? t('{n} drafts', { n: tot.drafts }) : '' },
-    { icon: 'warning', label: t('Failed'), value: num(tot.failed, locale), sub: tot.failed ? t('details below') : t('no issues'), cls: tot.failed ? 'is-bad' : '' },
+    { icon: <Clock />, label: t('Scheduled'), value: num(tot.scheduled, locale), sub: tot.pending ? t('{n} awaiting approval', { n: tot.pending }) : tot.drafts ? t('{n} drafts', { n: tot.drafts }) : '' },
+    { icon: <CircleX />, label: t('Failed'), value: num(tot.failed, locale), sub: tot.failed ? t('details below') : t('no issues'), tone: tot.failed ? 'danger' : 'default' },
   ];
-  const card = (title: string, body: ReactNode, extra?: ReactNode) => (
-    <section className="flxsm-card">
-      <div className="flxsm-card-h">
-        <h3>{title}</h3>
-        {extra}
-      </div>
-      {body}
-    </section>
-  );
   const empty = (text: string) => <p className="flxsm-muted flxsm-dempty">{text}</p>;
   const seen = [...new Set(st.byDay.flatMap((d) => d.networks.filter((n) => n.count).map((n) => n.provider)))];
   const byNet = [...st.byNetwork].sort((a, b) => b.published - a.published);
@@ -90,82 +78,78 @@ export function Dashboard() {
     <div className="flxsm-dash">
       {top}
       {!accs.length && (
-        <div className="flxsm-banner">
-          <Icon name="users" size={16} />
-          <span>{t('No accounts connected yet. Enter the app keys first, then connect accounts.')}</span>
-          <button type="button" className="flxsm-btn is-ghost" onClick={() => s.go('accounts')}>
-            {t('Accounts')}
-          </button>
-        </div>
+        <Note
+          action={
+            <Button type="button" variant="outline" size="sm" onClick={() => s.go('accounts')}>
+              {t('Accounts')}
+            </Button>
+          }
+        >
+          {t('No accounts connected yet. Enter the app keys first, then connect accounts.')}
+        </Note>
       )}
-      <div className="flxsm-tiles">
+      <StatGroup className="flxsm-tiles">
         {tiles.map((x) => (
-          <div key={x.label} className={'flxsm-tile' + (x.cls ? ' ' + x.cls : '')}>
-            <div className="flxsm-tile-h">
-              <Icon name={x.icon} size={15} />
-              <span>{x.label}</span>
-            </div>
-            <div className="flxsm-tile-v">{x.value}</div>
-            {x.sub && <div className="flxsm-tile-s">{x.sub}</div>}
-          </div>
+          <Stat key={x.label} label={x.label} value={x.value} note={x.sub} icon={x.icon} tone={x.tone} />
         ))}
-      </div>
+      </StatGroup>
 
-      {card(
-        t('Daily posts'),
-        <DayChart byDay={st.byDay} color={color} label={t('Daily posts')} />,
-        <div className="flxsm-legend">
-          {seen.map((p) => (
-            <span key={p}>
-              <i style={{ background: color(p) }} />
-              {netLabel(p)}
-            </span>
-          ))}
-        </div>,
-      )}
+      <Box
+        title={t('Daily posts')}
+        extra={
+          <div className="flxsm-legend">
+            {seen.map((p) => (
+              <span key={p}>
+                <i style={netStyle(color(p))} />
+                {netLabel(p)}
+              </span>
+            ))}
+          </div>
+        }
+      >
+        <DayChart byDay={st.byDay} color={color} label={t('Daily posts')} />
+      </Box>
 
       <div className="flxsm-dgrid">
-        {card(
-          t('By network'),
-          byNet.length ? (
-            <table className="flxsm-dtable">
-              <thead>
-                <tr>
-                  <th>{t('Network')}</th>
-                  <th className="is-num">{t('Posts')}</th>
-                  <th className="is-num">{t('Errors')}</th>
-                  <th className="is-num">{t('Engagement')}</th>
-                  <th className="is-num">{t('Views')}</th>
-                </tr>
-              </thead>
-              <tbody>
+        <Box title={t('By network')}>
+          {byNet.length ? (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>{t('Network')}</TableHead>
+                  <TableHead className="flxsm-n">{t('Posts')}</TableHead>
+                  <TableHead className="flxsm-n">{t('Errors')}</TableHead>
+                  <TableHead className="flxsm-n">{t('Engagement')}</TableHead>
+                  <TableHead className="flxsm-n">{t('Views')}</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {byNet.map((n) => (
-                  <tr key={n.provider}>
-                    <td>
+                  <TableRow key={n.provider}>
+                    <TableCell>
                       <div className="flxsm-dcell">
                         <span>
-                          <NetDot provider={n.provider} size={16} /> {netLabel(n.provider)}
+                          <NetDot provider={n.provider} size={16} plain /> {netLabel(n.provider)}
                         </span>
                         <div className="flxsm-dbar">
-                          <i style={{ width: (n.engagement / maxE) * 100 + '%', background: color(n.provider) }} />
+                          <i style={{ ...netStyle(color(n.provider)), width: (n.engagement / maxE) * 100 + '%' }} />
                         </div>
                       </div>
-                    </td>
-                    <td className="is-num">{num(n.published, locale)}</td>
-                    <td className={'is-num' + (n.failed ? ' flxsm-bad' : '')}>{num(n.failed, locale)}</td>
-                    <td className="is-num">{num(n.engagement, locale)}</td>
-                    <td className="is-num">{num(n.views, locale)}</td>
-                  </tr>
+                    </TableCell>
+                    <TableCell className="flxsm-n">{num(n.published, locale)}</TableCell>
+                    <TableCell className={'flxsm-n' + (n.failed ? ' flxsm-bad' : '')}>{num(n.failed, locale)}</TableCell>
+                    <TableCell className="flxsm-n">{num(n.engagement, locale)}</TableCell>
+                    <TableCell className="flxsm-n">{num(n.views, locale)}</TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           ) : (
             empty(t('No posts in this period.'))
-          ),
-        )}
-        {card(
-          t('Followers'),
-          st.followers.length ? (
+          )}
+        </Box>
+        <Box title={t('Followers')}>
+          {st.followers.length ? (
             <div className="flxsm-flist">
               {[...st.followers]
                 .sort((a, b) => b.now - a.now)
@@ -173,7 +157,7 @@ export function Dashboard() {
                   <div key={f.accountId} className="flxsm-frow">
                     <Avatar src={f.avatar} name={f.name} size={28} />
                     <span className="flxsm-frow-n">{f.name}</span>
-                    <span className="flxsm-spark-w" style={{ color: color(f.provider) }}>
+                    <span className="flxsm-spark-w" style={netStyle(color(f.provider))}>
                       <Spark points={f.series.map((p) => p.count)} />
                     </span>
                     <strong>{num(f.now, locale)}</strong>
@@ -183,14 +167,13 @@ export function Dashboard() {
             </div>
           ) : (
             empty(t('Follower counts are collected once a day; first data appears tomorrow.'))
-          ),
-        )}
+          )}
+        </Box>
       </div>
 
       <div className="flxsm-dgrid">
-        {card(
-          t('Top engaging posts'),
-          st.top.length ? (
+        <Box title={t('Top engaging posts')}>
+          {st.top.length ? (
             <ol className="flxsm-best">
               {st.top.map((p) => (
                 <li key={p.targetId}>
@@ -212,12 +195,12 @@ export function Dashboard() {
                   </div>
                   <div className="flxsm-best-m">
                     <span>
-                      <Icon name="heart" size={12} />
+                      <Heart size={12} aria-label={t('Engagement')} />
                       {num(p.engagement, locale)}
                     </span>
                     {p.views > 0 && (
                       <span>
-                        <Icon name="visibility" size={12} />
+                        <Eye size={12} aria-label={t('Views')} />
                         {num(p.views, locale)}
                       </span>
                     )}
@@ -227,37 +210,46 @@ export function Dashboard() {
             </ol>
           ) : (
             empty(t('Metrics are collected twice a day after a post is published.'))
-          ),
-        )}
-        {card(
-          t('Upcoming posts'),
-          st.upcoming.length ? (
+          )}
+        </Box>
+        <Box
+          title={t('Upcoming posts')}
+          extra={
+            <Button type="button" variant="link" size={null} onClick={() => s.go('calendar')}>
+              {t('Calendar')}
+            </Button>
+          }
+        >
+          {st.upcoming.length ? (
             <div className="flxsm-uplist">
               {st.upcoming.map((p: Post) => (
-                <button key={p.databaseId} type="button" className="flxsm-uprow" onClick={() => s.detail(p)}>
+                <Button key={p.databaseId} type="button" variant="ghost" size={null} className="flxsm-uprow" onClick={() => s.detail(p)}>
                   <span className="flxsm-up-t">{p.scheduledAt ? s.fmt(p.scheduledAt.timestamp) : ''}</span>
                   <span className="flxsm-up-x">{excerpt(p, t)}</span>
                   <StatusBadge status={p.status} label={t(STATUS_KEYS[p.status])} />
-                </button>
+                </Button>
               ))}
             </div>
           ) : (
             <div className="flxsm-dempty">
               <p className="flxsm-muted">{t('No scheduled posts.')}</p>
-              <button type="button" className="flxsm-btn is-primary" onClick={() => s.edit(null)}>
-                <Icon name="plus-alt" size={15} /> {t('New post')}
-              </button>
+              <Button type="button" onClick={() => s.edit(null)}>
+                <Plus /> {t('New post')}
+              </Button>
             </div>
-          ),
-          <button type="button" className="flxsm-link" onClick={() => s.go('calendar')}>
-            {t('Calendar')}
-          </button>,
-        )}
+          )}
+        </Box>
       </div>
 
-      {st.errors.length > 0 &&
-        card(
-          t('Recent errors'),
+      {st.errors.length > 0 && (
+        <Box
+          title={t('Recent errors')}
+          extra={
+            <Button type="button" variant="link" size={null} onClick={() => s.go('posts', { status: 'FAILED,PARTIAL' })}>
+              {t('All')}
+            </Button>
+          }
+        >
           <ul className="flxsm-derr">
             {st.errors.map((e) => (
               <li key={e.targetId}>
@@ -269,18 +261,16 @@ export function Dashboard() {
                 <p>{e.error}</p>
               </li>
             ))}
-          </ul>,
-          <button type="button" className="flxsm-link" onClick={() => s.go('posts', { status: 'FAILED,PARTIAL' })}>
-            {t('All')}
-          </button>,
-        )}
+          </ul>
+        </Box>
+      )}
       <p className="flxsm-muted flxsm-small flxsm-dfoot">{st.lastMetrics ? t('Metrics last updated: {t}', { t: s.fmt(st.lastMetrics.timestamp) }) : t('Metrics not collected yet (once a day, at night).')}</p>
     </div>
   );
 }
 
 /** Daily posts: stacked columns per network on a gridded axis (classic SVG chart). */
-function DayChart({ byDay, color, label }: { byDay: { day: string; networks: { provider: string; count: number }[] }[]; color: (p: string) => string; label: string }) {
+function DayChart({ byDay, color, label }: { byDay: { day: string; networks: { provider: string; count: number }[] }[]; color: (p: string) => string | undefined; label: string }) {
   const W = 720,
     H = 200,
     P = { l: 28, r: 8, t: 10, b: 22 };
@@ -321,7 +311,7 @@ function DayChart({ byDay, color, label }: { byDay: { day: string; networks: { p
               .map((k) => {
                 const hh = (k.count / max) * ih;
                 yb -= hh;
-                return <rect key={k.provider} x={x + gap / 2} y={yb} width={Math.max(1, bw - gap)} height={hh} rx={2} fill={color(k.provider)} />;
+                return <rect key={k.provider} x={x + gap / 2} y={yb} width={Math.max(1, bw - gap)} height={hh} rx={2} className="flxsm-col" style={netStyle(color(k.provider))} />;
               })}
             {tick && (
               <text x={x + bw / 2} y={H - 6} textAnchor="middle" className="flxsm-axis">

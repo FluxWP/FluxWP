@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.7.1
+
+- **Sertifika listesi, kişiler, gönderim kuyruğu ve kayıtlar yeni tabloda**: Sütunlar gizlenebilir, sıralama ve genişlik tarayıcıda hatırlanır. Süzgeçler tek düğmenin altında. Seçilen kayıtların işlemleri tablonun üstünde çıkar. Telefonda her kayıt bir kart olur.
+- Formlar, pencereler, menüler ve bildirimler FluxWP'nin ortak bileşenleriyle çizilir. Ayarlarda ve şablon, etkinlik formlarında kaydedilmemiş değişiklik varsa kaydet çubuğu bunu söyler.
+- "Başkasına gönder" penceresinde hata, pencerenin içinde görünür. Yazdıklarınız kaybolmaz.
+- Liste ve kişi sayfasında uzun ay adlı tarihlerin sonu kesilmez ("Dec 23, 20" yerine "Dec 23, 2026").
+- Telefonda pano grafiğinin başlığı ve şablon düzenleyici ekrana sığar.
+- Sitede etkinlik kartları ve etkinlik paneli koyu sayfada okunur: tarih, etiket, sayı ve bağlantılar koyu temanın bağlantı rengini kullanır.
+- Eklentinin eski yönetim stil dosyası kaldırıldı. Flux CRM etkinlik ekranına eklenen iki kutu kendi küçük dosyasını kullanır, görünümleri aynı.
+
 ## 2.7.0
 
 - **Bütün Sertifika sayfaları tek ekranda açılır**: Pano, Etkinlikler, Gönderim kuyruğu, Toplu gönderim, Şablonlar, Kayıtlar, Ayarlar ve Sistem kontrolü de yeni arayüzde. Menüden ya da sekmeden geçerken sayfa yeniden yüklenmez. Adresler, menü, yetkiler ve eski bağlantılar aynı kaldı.

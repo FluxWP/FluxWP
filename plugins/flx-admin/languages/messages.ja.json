@@ -416,6 +416,8 @@
     "The uploaded file was not found. Upload it again.": "アップロードしたファイルが見つからなかったので、再度アップロードします。",
     "The file could not be saved on the server.": "ファイルがサーバーに保存できませんでした。",
     "Choose auto, light or dark.": "オート、ライト、ダークを選択します。",
-    "You do not have permission to do this.": "これを行う権限がありません。"
+    "You do not have permission to do this.": "これを行う権限がありません。",
+    "Role": "役割",
+    "Add group": "グループを追加"
   }
 }

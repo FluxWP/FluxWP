@@ -1,7 +1,8 @@
 // Model choice for a chat (managers only): search, provider chips, recent models, price and context size.
 import { useEffect, useMemo, useState } from 'react';
-import { Loading, Modal } from '@fluxwp/ui';
-import { useAi } from '../common';
+import { Loading } from '@fluxwp/ui';
+import { Alert, AlertDescription, Badge, Button, Input } from '@fluxwp/ui/reui';
+import { AiDialog, useAi } from '../common';
 import type { ChatApi } from './api';
 import type { ModelInfo } from './types';
 
@@ -52,55 +53,59 @@ export function ModelPicker({ api, current, defaultLabel, onPick, onClose }: { a
     onPick(id);
   };
   const row = (m: ModelInfo) => (
-    <button
+    <Button
       key={m.id}
       type="button"
-      className={'flxai-mrow' + (m.id === current ? ' is-cur' : '') + (m.locked ? ' is-locked' : '')}
+      variant={m.id === current ? 'secondary' : 'ghost'}
+      size={null}
+      className="flxai-mrow"
+      aria-pressed={m.id === current}
       disabled={m.locked && m.id !== current}
       title={m.locked ? t('Your Flux Cloud plan does not include this model. Upgrade the plan or enter your own key.') : undefined}
       onClick={() => pick(m.id)}
     >
       <b>
-        {m.name}
-        {m.locked && <span className="flxai-pro">{t('Pro')}</span>}
+        {m.name} {m.locked && <Badge variant="info-light">{t('Pro')}</Badge>}
       </b>
       <small>{[m.id, fmtCtx(m.ctx), `$${Number(m.in).toFixed(2)} / $${Number(m.out).toFixed(2)}`].filter(Boolean).join(' · ')}</small>
-    </button>
+    </Button>
   );
   return (
-    <Modal title={t('Choose a model')} onClose={onClose} wide>
-      <input className="flxai-input" autoFocus type="search" value={q} placeholder={t('Search models')} aria-label={t('Search models')} onChange={(e) => setQ(e.target.value)} />
+    <AiDialog title={t('Choose a model')} className="flxai-dialog" onClose={onClose}>
+      <Input autoFocus type="search" value={q} placeholder={t('Search models')} aria-label={t('Search models')} onChange={(e) => setQ(e.target.value)} />
       {fams.length > 0 && (
-        <div className="flxai-mfams">
+        <div className="flxai-chips" role="group" aria-label={t('Search models')}>
           {['', ...fams].map((f) => (
-            <button key={f} type="button" className={'flxai-pill-btn' + (fam === f ? ' is-on' : '')} onClick={() => setFam(f)}>
+            <Button key={f} type="button" variant={fam === f ? 'default' : 'outline'} size="xs" aria-pressed={fam === f} onClick={() => setFam(f)}>
               {f || t('All')}
-            </button>
+            </Button>
           ))}
         </div>
       )}
-      <div className="flxai-mlist">
-        {!models && !err && <Loading />}
-        {err && <div className="flxai-notice is-error">{err}</div>}
-        {models && (
-          <>
-            <button type="button" className={'flxai-mrow' + (!current ? ' is-cur' : '')} onClick={() => pick('')}>
-              <b>{t('Default')}</b>
-              <small>{defaultLabel}</small>
-            </button>
-            {!words.length && !fam && recent.length > 0 && (
-              <>
-                <div className="flxai-msec">{t('Recently used')}</div>
-                {recent.map(row)}
-                <div className="flxai-msec">{t('All models')}</div>
-              </>
-            )}
-            {list.slice(0, 150).map(row)}
-            {!list.length && <p className="flxai-hint">{t('No results.')}</p>}
-            {list.length > 150 && <p className="flxai-hint">{t('%s more models: narrow the search.', list.length - 150)}</p>}
-          </>
-        )}
-      </div>
-    </Modal>
+      {!models && !err && <Loading />}
+      {err && (
+        <Alert variant="destructive">
+          <AlertDescription>{err}</AlertDescription>
+        </Alert>
+      )}
+      {models && (
+        <div className="flxai-mlist">
+          <Button type="button" variant={!current ? 'secondary' : 'ghost'} size={null} className="flxai-mrow" aria-pressed={!current} onClick={() => pick('')}>
+            <b>{t('Default')}</b>
+            <small>{defaultLabel}</small>
+          </Button>
+          {!words.length && !fam && recent.length > 0 && (
+            <>
+              <h3 className="flxai-msec">{t('Recently used')}</h3>
+              {recent.map(row)}
+              <h3 className="flxai-msec">{t('All models')}</h3>
+            </>
+          )}
+          {list.slice(0, 150).map(row)}
+          {!list.length && <p className="flxai-empty">{t('No results.')}</p>}
+          {list.length > 150 && <p className="flxai-note">{t('%s more models: narrow the search.', list.length - 150)}</p>}
+        </div>
+      )}
+    </AiDialog>
   );
 }

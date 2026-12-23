@@ -43,7 +43,7 @@ Form plugins usually lock the useful parts (payments, conditional logic, file up
 - Ready templates: Contact, Support, Survey, Payment, **Sapling donation**, multi-step contact, customer feedback, login and registration.
 
 ### Responses
-- Panel with every form and its shortcode `[EMS_Form_Builder id=3]`; Elementor and WPBakery widgets.
+- Panel with every form and its shortcode `[EMS_Form_Builder id=3]`; Elementor and WPBakery widgets. `heading=2` sets the level of the form's title; the same form can appear more than once on a page.
 - Response list with unread markers, a detail view with payment info and totals, tracking codes, replies and CSV export.
 - E-mails go through Flux Contact's shared design when it is active (editable templates under **Contact › E-mails**).
 

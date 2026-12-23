@@ -82,6 +82,8 @@ type GChat = {
   botBusy: boolean; ai: boolean; staffUser?: number | null; lastMessage: GLast | null;
 };
 type GMsg = {
+  wa: string; linkPreviewSkipped: boolean; revokeUntil: { timestamp: number } | null; rcheck: { verdict: string; summary: string } | null;
+  deletion: { scope: string; by: string; empty: boolean; at: { label: string; relative: string } | null } | null;
   databaseId: number; chatId: number; dir: string; type: string; body: string; status: string | null; error: string;
   author: string; authorId: number; source: string; sender: string; ts: string; rev: string; edited: boolean; deleted: boolean;
   media: { ptt: boolean; ready: boolean; secs: number; file: { url: string | null; name: string; mime: string; size: number } } | null;
@@ -110,9 +112,13 @@ function msgOf(m: GMsg): FlxcMessage {
   const react: Record<string, string> = {};
   for (const r of m.reactions) react[r.side] = r.emoji;
   return {
-    id: m.databaseId, chat: m.chatId, wa: '', dir: low(m.dir) as FlxcDir, type: m.type as FlxcMsgType, body: m.body,
+    id: m.databaseId, chat: m.chatId, wa: m.wa, dir: low(m.dir) as FlxcDir, type: m.type as FlxcMsgType, body: m.body,
     status: (m.status ? low(m.status) : '') as FlxcStatus, error: m.error, user: m.author, userId: m.authorId, source: m.source,
     ts: num(m.ts), rev: num(m.rev), react, edited: m.edited, sender: m.sender, deleted: m.deleted || undefined,
+    del: m.deletion ? { scope: m.deletion.scope, by: m.deletion.by, at: 0, atText: m.deletion.at?.label ?? '', ago: m.deletion.at?.relative ?? '', empty: m.deletion.empty } : undefined,
+    revokeUntil: m.revokeUntil ? m.revokeUntil.timestamp * 1000 : undefined,
+    lp: m.linkPreviewSkipped ? false : undefined,
+    rcheck: m.rcheck ? { v: m.rcheck.verdict, s: m.rcheck.summary } : undefined,
     vcardPhone: m.vcardPhone || undefined,
     vcards: m.vcards && m.vcards.length ? m.vcards : undefined,
     media: m.media ? { url: m.media.file.url ?? '', mime: m.media.file.mime, name: m.media.file.name, size: m.media.file.size, ready: m.media.ready, ptt: m.media.ptt, secs: m.media.secs, w: 0, h: 0, thumb: '' } : undefined,

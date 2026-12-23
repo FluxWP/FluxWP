@@ -6,12 +6,13 @@ import { useQueryClient } from '@tanstack/react-query';
 import { flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
 import { FlxDonateDonor, FlxDonateDonors, FlxDonorSave } from '@fluxwp/graphql/operations';
 import type { FlxDonateDonorQuery } from '@fluxwp/graphql/types';
-import { Check, Loading, Screen } from '@fluxwp/ui';
-import { Button, Card, CardHeader, CardTitle, Label, Textarea } from '@fluxwp/ui/reui';
+import { Avatar, Check, Loading, Screen } from '@fluxwp/ui';
+import { Button, Field, SaveBar, Stat, StatGroup, Textarea } from '@fluxwp/ui/reui';
 import { useHost } from '../host';
+import { Section, useLeaveGuard } from '../parts';
 import { GiftTable } from './Donations';
-import { Go, Ico, useDonate } from './shared';
-import { Failed, SubsTable } from './Subscriptions';
+import { Failed, Go, Ico, useBackButton, useDonate } from './shared';
+import { SubsTable } from './Subscriptions';
 
 type D = NonNullable<FlxDonateDonorQuery['flxDonor']>;
 
@@ -20,22 +21,18 @@ export function Donor({ id, notice }: { id: number; notice: ReactNode }) {
   const { t } = useDonate();
   const q = useFlxQuery(FlxDonateDonor, { id });
   const d = q.data?.flxDonor;
-  const back = (
-    <Go className="flxdn-back" href={d?.listUrl ?? 'admin.php?page=flxb-donors'}>
-      <span aria-hidden="true">‹</span> {d?.ownOnly ? t('My donors') : t('Donors')}
-    </Go>
-  );
+  const back = useBackButton(d?.listUrl ?? 'admin.php?page=flxb-donors', d?.ownOnly ? t('My donors') : t('Donors'));
   if (!q.data) {
     return (
-      <Screen className="flxdn" width="wide" icon={host.appIcon} title={t('Donor card')} notice={notice}>
+      <Screen className="flxdn" width="wide" icon={host.appIcon} backButton={back} title={t('Donor card')} notice={notice}>
         {q.isError ? <Failed retry={() => void q.refetch()} /> : <Loading />}
       </Screen>
     );
   }
   if (!d) {
     return (
-      <Screen className="flxdn" width="wide" icon={host.appIcon} title={t('Donor not found')} notice={notice}>
-        {back}
+      <Screen className="flxdn" width="wide" icon={host.appIcon} backButton={back} title={t('Donor not found')} notice={notice}>
+        {null}
       </Screen>
     );
   }
@@ -48,67 +45,55 @@ export function Donor({ id, notice }: { id: number; notice: ReactNode }) {
     </Button>
   ) : null;
   return (
-    <Screen className="flxdn" width="wide" icon={host.appIcon} title={t('Donor card')} actions={actions} notice={notice}>
-      {back}
-      <Card className="flxdn-card">
+    <Screen className="flxdn" width="wide" icon={host.appIcon} backButton={back} title={t('Donor card')} actions={actions} notice={notice}>
+      <Section>
         <div className="flxdn-person">
-          <span className="flxdn-avatar" aria-hidden="true">
-            {d.initial}
-          </span>
-          <div>
-            <h2 className="flxdn-person__name">{d.name}</h2>
-            <div className="flxdn-person__contact flxdn-muted">
-              {d.email ? (
-                <span>
-                  <a href={'mailto:' + d.email}>{d.email}</a>
-                </span>
-              ) : null}
-              {d.phone ? (
-                <span>
-                  <a href={'tel:' + d.phone}>{d.phoneLabel}</a>
-                </span>
-              ) : null}
+          <Avatar name={d.name} size={56} />
+          <div className="flxpt-cell">
+            <h2>{d.name}</h2>
+            <div className="flxpt-row flxpt-muted">
+              {d.email ? <a href={'mailto:' + d.email}>{d.email}</a> : null}
+              {d.phone ? <a href={'tel:' + d.phone}>{d.phoneLabel}</a> : null}
               {d.sinceLabel ? <span>{t('Donor since %s', d.sinceLabel)}</span> : null}
             </div>
           </div>
         </div>
-      </Card>
-      <div className="flxdn-kpis">
-        <Kpi label={t('Total given')} value={d.totalLabel} />
-        <Kpi label={t('Gifts')} value={d.giftCount.toLocaleString()} accent="#2F6FA3" />
-        <Kpi label={t('Average gift')} value={d.averageLabel} accent="#E0A526" />
-        <Kpi label={t('Latest gift')} value={d.lastGiftLabel || '—'} accent="#7A8C96" />
-      </div>
-      <div className={d.ownOnly ? 'flxdn-stack' : 'flxdn-grid flxdn-grid--2-1'}>
-        <div className="flxdn-stack">
-          <Card className="flxdn-card">
-            <CardHeader className="flxdn-card__head">
-              <CardTitle role="heading" aria-level={2} className="flxdn-card__title">{t('All gifts')}</CardTitle>
-            </CardHeader>
-            {d.gifts.length ? (
-              <>
-                <GiftTable compact rows={d.gifts} showRef={false} bulk={false} picked={new Set()} setPicked={() => undefined} />
-                {d.giftsTotal > d.gifts.length ? (
-                  <p className="flxdn-tablefoot">
-                    <Go href={d.giftsUrl}>{t('See all %s gifts', d.giftsTotal.toLocaleString())}</Go>
-                  </p>
-                ) : null}
-              </>
-            ) : (
-              <p className="flxdn-empty">{t('No gifts yet.')}</p>
-            )}
-          </Card>
-          {!d.ownOnly ? (
-            <Card className="flxdn-card">
-              <CardHeader className="flxdn-card__head">
-                <CardTitle role="heading" aria-level={2} className="flxdn-card__title">{t('Recurring donations')}</CardTitle>
-              </CardHeader>
-              {d.subscriptions.length ? <SubsTable rows={d.subscriptions} showDonor={false} /> : <p className="flxdn-empty">{t('No recurring donation.')}</p>}
-            </Card>
-          ) : null}
+      </Section>
+      <StatGroup>
+        <Stat label={t('Total given')} value={d.totalLabel} />
+        <Stat label={t('Gifts')} value={d.giftCount.toLocaleString()} />
+        <Stat label={t('Average gift')} value={d.averageLabel} />
+        <Stat label={t('Latest gift')} value={d.lastGiftLabel || '—'} />
+      </StatGroup>
+      <div className={d.ownOnly ? 'flxpt-stack' : 'flxdn-grid is-wide'}>
+        <div className="flxpt-stack">
+          {d.gifts.length ? (
+            <GiftTable
+              compact
+              id="flxb-donor-gifts"
+              rows={d.gifts}
+              header={
+                <>
+                  <h2 className="flxpt-head">{t('All gifts')}</h2>
+                  {d.giftsTotal > d.gifts.length ? <Go href={d.giftsUrl}>{t('See all %s gifts', d.giftsTotal.toLocaleString())}</Go> : null}
+                </>
+              }
+            />
+          ) : (
+            <Section title={t('All gifts')}>
+              <p className="flxpt-muted">{t('No gifts yet.')}</p>
+            </Section>
+          )}
+          {d.ownOnly ? null : d.subscriptions.length ? (
+            <SubsTable rows={d.subscriptions} showDonor={false} header={<h2 className="flxpt-head">{t('Recurring donations')}</h2>} />
+          ) : (
+            <Section title={t('Recurring donations')}>
+              <p className="flxpt-muted">{t('No recurring donation.')}</p>
+            </Section>
+          )}
         </div>
         {!d.ownOnly ? (
-          <div className="flxdn-stack">
+          <div className="flxpt-stack">
             {d.certificatesOn ? <Certs d={d} /> : null}
             <Consent d={d} />
           </div>
@@ -118,31 +103,17 @@ export function Donor({ id, notice }: { id: number; notice: ReactNode }) {
   );
 }
 
-function Kpi({ label, value, accent }: { label: string; value: string; accent?: string }) {
-  return (
-    <Card className="flxdn-kpi" style={accent ? ({ '--accent': accent } as React.CSSProperties) : undefined}>
-      <div className="flxdn-kpi__label">{label}</div>
-      <div className="flxdn-kpi__value" title={value}>
-        {value}
-      </div>
-    </Card>
-  );
-}
-
 function Certs({ d }: { d: D }) {
   const { t, tn } = useDonate();
   return (
-    <Card className="flxdn-card">
-      <CardHeader className="flxdn-card__head">
-        <CardTitle role="heading" aria-level={2} className="flxdn-card__title">{t('Certificates')}</CardTitle>
-      </CardHeader>
+    <Section title={t('Certificates')}>
       {d.certificates.length ? (
         <>
-          <ul className="flxdn-certs">
+          <ul className="flxdn-lines">
             {d.certificates.map((c, i) => (
               <li key={c.number + i}>
                 <span>
-                  <strong>{c.number}</strong> <span className="flxdn-muted">{c.dateLabel}</span>
+                  <strong>{c.number}</strong> <small>{c.dateLabel}</small>
                 </span>
                 {c.url ? (
                   <a href={c.url} target="_blank" rel="noopener noreferrer">
@@ -152,12 +123,12 @@ function Certs({ d }: { d: D }) {
               </li>
             ))}
           </ul>
-          {d.moreCertificates > 0 ? <p className="flxdn-muted">{tn('and %s more', 'and %s more', d.moreCertificates, d.moreCertificates.toLocaleString())}</p> : null}
+          {d.moreCertificates > 0 ? <p className="flxpt-muted">{tn('and %s more', 'and %s more', d.moreCertificates, d.moreCertificates.toLocaleString())}</p> : null}
         </>
       ) : (
-        <p className="flxdn-muted">{t('No certificate yet.')}</p>
+        <p className="flxpt-muted">{t('No certificate yet.')}</p>
       )}
-    </Card>
+    </Section>
   );
 }
 
@@ -191,27 +162,20 @@ function Consent({ d }: { d: D }) {
       {label}
     </Check>
   );
+  const was = from();
+  const dirty = d.canEdit && (Object.keys(was) as (keyof typeof was)[]).some((k) => v[k] !== was[k]);
+  useLeaveGuard(dirty);
   return (
-    <Card className="flxdn-card">
-      <CardHeader className="flxdn-card__head">
-        <CardTitle role="heading" aria-level={2} className="flxdn-card__title">{t('Consent and notes')}</CardTitle>
-      </CardHeader>
-      <form className="flxdn-form" onSubmit={submit}>
+    <Section title={t('Consent and notes')}>
+      <form className="flxpt-stack" onSubmit={submit}>
         {sw('consentKvkk', t('Privacy notice (KVKK) accepted'))}
         {sw('consentEmail', t('May be contacted by e-mail'))}
         {sw('consentSms', t('May be contacted by SMS'))}
-        <div className="flxdn-field">
-          <Label htmlFor="flxdn-donor-notes">{t('Notes')}</Label>
-          <Textarea id="flxdn-donor-notes" className="flxdn-input" rows={4} value={v.note} disabled={!d.canEdit} onChange={(e) => setV({ ...v, note: e.target.value })} />
-        </div>
-        {d.canEdit ? (
-          <div className="flxdn-formactions">
-            <Button type="submit" disabled={save.isPending}>
-              {t('Save')}
-            </Button>
-          </div>
-        ) : null}
+        <Field label={t('Notes')}>
+          <Textarea rows={4} value={v.note} disabled={!d.canEdit} onChange={(e) => setV({ ...v, note: e.target.value })} />
+        </Field>
+        {d.canEdit ? <SaveBar label={t('Save')} busy={save.isPending} dirty={dirty} /> : null}
       </form>
-    </Card>
+    </Section>
   );
 }

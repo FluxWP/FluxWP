@@ -1,6 +1,6 @@
 // Yeni sohbet penceresi, sekmeli emoji seçici, ses kaydı çubuğu (klasik Flux Chat işaretlemesi).
 import { useEffect, useId, useRef, useState } from 'react';
-import { Button, Input, Label, SelectField, SelectOption } from '@fluxwp/ui/reui';
+import { Button, Field, Input, SelectField, SelectOption } from '@fluxwp/ui/reui';
 import type { WaEngine } from './engine';
 import { I } from './icons';
 import { Ib, Modal, fmtSecs, store, useL } from './ui';
@@ -62,59 +62,55 @@ export function NewChat({ engine, prefill, prefName, onClose, onOpen, toast }: {
   const enter = (e: React.KeyboardEvent) => e.key === 'Enter' && !e.nativeEvent.isComposing && void go();
 
   return (
-    <Modal title={L('Yeni sohbet')} cls="flxc-nc" onClose={onClose}>
-      <div className="flxc-nc-art"><I n="newchat" /></div>
-      <div className="flxc-lbl">
-        <Label htmlFor={id + '-phone'}>{L('Telefon numarası')}</Label>
-        <Input
-          id={id + '-phone'}
-          ref={ref}
-          type="tel"
-          className="flxc-field flxc-field-lg"
-          placeholder={L('+90 5xx xxx xx xx')}
-          autoComplete="tel"
-          inputMode="tel"
-          value={phone}
-          aria-invalid={invalid}
-          aria-describedby={id + '-status ' + id + '-help'}
-          onChange={(e) => setPhone(e.target.value)}
-          onKeyDown={enter}
-        />
-      </div>
-      <div className="flxc-nc-status" role="status" id={id + '-status'}>
+    <Modal
+      title={L('Yeni sohbet')}
+      onClose={onClose}
+      foot={
+        <Button type="button" disabled={disabled} aria-busy={busy} onClick={() => void go()}>
+          {busy ? <span className="flxc-spin" /> : <I n="newchat" />}
+          {chk?.chat ? L('Sohbete git') : L('Sohbeti başlat')}
+        </Button>
+      }
+    >
+      <Field
+        label={L('Telefon numarası')}
+        id={id + '-phone'}
+        help={L('Numarayı 0 ile, +90 ile ya da ülke koduyla yazabilirsiniz.')}
+        error={
+          !checking && chk && !chk.valid ? (
+            L('Geçersiz numara')
+          ) : !checking && chk?.exists === false ? (
+            L('{p} numarasında WhatsApp yok', { p: chk.phoneFmt ?? '' })
+          ) : undefined
+        }
+      >
+        <Input ref={ref} type="tel" placeholder={L('+90 5xx xxx xx xx')} autoComplete="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} onKeyDown={enter} />
+      </Field>
+      <div className="flxc-nc-status" role="status">
         {checking && (
-          <span className="flxc-muted">
-            <span className="flxc-spin flxc-spin-sm" />
+          <span>
+            <span className="flxc-spin" />
             {L('Kontrol ediliyor…')}
           </span>
         )}
-        {chk && !checking && !chk.valid && <span className="is-err"><I n="warn" />{L('Geçersiz numara')}</span>}
         {chk && !checking && chk.valid && chk.exists === true && <span className="is-ok"><I n="check" />{L('{p} WhatsApp kullanıyor', { p: chk.phoneFmt ?? '' })}</span>}
-        {chk && !checking && chk.valid && chk.exists === false && <span className="is-err"><I n="warn" />{L('{p} numarasında WhatsApp yok', { p: chk.phoneFmt ?? '' })}</span>}
-        {chk && !checking && chk.valid && chk.exists == null && <span className="flxc-muted">{L('{p} — WhatsApp kontrol edilemedi, yine de deneyebilirsiniz.', { p: chk.phoneFmt ?? '' })}</span>}
-        {chk && !checking && chk.chat && <span className="flxc-muted">{L('Bu kişiyle sohbet zaten var: {n}', { n: chk.name ?? '' })}</span>}
+        {chk && !checking && chk.valid && chk.exists == null && <span>{L('{p} — WhatsApp kontrol edilemedi, yine de deneyebilirsiniz.', { p: chk.phoneFmt ?? '' })}</span>}
+        {chk && !checking && chk.chat && <span>{L('Bu kişiyle sohbet zaten var: {n}', { n: chk.name ?? '' })}</span>}
       </div>
-      <div className="flxc-lbl">
-        <Label htmlFor={id + '-name'}>{L('Kişi adı')}</Label>
-        <Input id={id + '-name'} type="text" className="flxc-field" placeholder={chk?.name || L('İsteğe bağlı')} value={name} onChange={(e) => setName(e.target.value)} onKeyDown={enter} />
-      </div>
+      <Field label={L('Kişi adı')} id={id + '-name'}>
+        <Input type="text" placeholder={chk?.name || L('İsteğe bağlı')} value={name} onChange={(e) => setName(e.target.value)} onKeyDown={enter} />
+      </Field>
       {conns.length > 1 && (
-        <div className="flxc-lbl">
-          <Label htmlFor={id + '-account'}>{L('Hangi hattan?')}</Label>
-          <SelectField id={id + '-account'} className="flxc-select" value={conn} onValueChange={setConn}>
+        <Field label={L('Hangi hattan?')} id={id + '-account'}>
+          <SelectField value={conn} onValueChange={setConn}>
             {conns.map((c) => (
               <SelectOption key={c.id} value={c.id}>
                 {c.label}
               </SelectOption>
             ))}
           </SelectField>
-        </div>
+        </Field>
       )}
-      <Button type="button" className="flxc-btn flxc-btn-block" disabled={disabled} aria-busy={busy} onClick={() => void go()}>
-        {busy ? <span className="flxc-spin flxc-spin-sm" /> : <I n="newchat" />}
-        {chk?.chat ? L('Sohbete git') : L('Sohbeti başlat')}
-      </Button>
-      <p className="flxc-help" id={id + '-help'}>{L('Numarayı 0 ile, +90 ile ya da ülke koduyla yazabilirsiniz.')}</p>
     </Modal>
   );
 }
@@ -151,7 +147,6 @@ export function EmojiPicker({ onPick }: { onPick: (e: string) => void }) {
             variant="ghost"
             size="icon"
             aria-pressed={k === cat}
-            className={k === cat ? 'is-on' : ''}
             title={k === '🕒' ? L('Son kullanılanlar') : ''}
             onClick={(ev) => {
               ev.stopPropagation();

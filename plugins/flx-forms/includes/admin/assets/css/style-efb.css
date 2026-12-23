@@ -447,7 +447,7 @@ input[type=radio].efb:checked+label:before {	color: #ffc700 !important;
 
 .maps-efb {	height: 200px;
 }
-#uploadFilePreEfb label {	width: 100%;
+:is(#uploadFilePreEfb,[data-efb-id="uploadFilePreEfb"]) label {	width: 100%;
 }
 .dadFile-efb {	background-color: #fbfdff45 !important;
    border: 3px dashed #c8ddff !important;
@@ -803,7 +803,7 @@ input[type=range].efb {	border: transparent !important;
    that predates it - a cached page, or an add-on with its own copy. Left
    unscoped they outrank the styles below: the mobile :before is !important,
    which no amount of specificity in a later rule can beat. */
-#steps-efb:not(.efb-sp__steps) {	overflow: hidden;
+:is(#steps-efb,[data-efb-id="steps-efb"]):not(.efb-sp__steps) {	overflow: hidden;
    color: lightgrey;
    text-align: center !important;
    display: flex !important;
@@ -816,7 +816,7 @@ input[type=range].efb {	border: transparent !important;
    min-width: 50px!important;
 }
 
-#steps-efb:not(.efb-sp__steps) li:before {
+:is(#steps-efb,[data-efb-id="steps-efb"]):not(.efb-sp__steps) li:before {
   width: 25px!important;
   height: 25px!important;
   line-height: 25px!important;
@@ -832,8 +832,8 @@ input[type=range].efb {	border: transparent !important;
 .efb.fs-8{font-size: 11px!important;}
 .efb.fs-9{font-size: 9px!important;}
 }
-#steps-efb:not(.efb-sp__steps) .active {	color: #202a8d}
-#steps-efb:not(.efb-sp__steps) li {	list-style-type: none;
+:is(#steps-efb,[data-efb-id="steps-efb"]):not(.efb-sp__steps) .active {	color: #202a8d}
+:is(#steps-efb,[data-efb-id="steps-efb"]):not(.efb-sp__steps) li {	list-style-type: none;
    float: left;
    position: relative;
 }
@@ -852,7 +852,7 @@ input[type=range].efb {	border: transparent !important;
 .efb.step-w-13 {width: 7.7%;}
 .efb.step-w-14 {width: 7.1%;}
 .efb.step-w-15 {width: 6.6%;}
-#steps-efb:not(.efb-sp__steps) li:before {	width: 50px;
+:is(#steps-efb,[data-efb-id="steps-efb"]):not(.efb-sp__steps) li:before {	width: 50px;
    height: 50px;
    line-height: 45px;
    display: block;
@@ -861,7 +861,7 @@ input[type=range].efb {	border: transparent !important;
    border-radius: 50%;
    margin: 0 auto 10px auto;
    padding: 2px}
-#steps-efb:not(.efb-sp__steps) li:after {	content: '';
+:is(#steps-efb,[data-efb-id="steps-efb"]):not(.efb-sp__steps) li:after {	content: '';
    width: 100%;
    height: 2px;
    background: lightgray;
@@ -869,7 +869,7 @@ input[type=range].efb {	border: transparent !important;
    left: 0;
    top: 25px;
    z-index: -1}
-#steps-efb:not(.efb-sp__steps) li.active:before,#steps-efb:not(.efb-sp__steps) li.active:after {	background: #202a8d;
+:is(#steps-efb,[data-efb-id="steps-efb"]):not(.efb-sp__steps) li.active:before,:is(#steps-efb,[data-efb-id="steps-efb"]):not(.efb-sp__steps) li.active:after {	background: #202a8d;
 }
 .progress.efb {	height: 16px;
 }
@@ -880,7 +880,7 @@ input[type=range].efb {	border: transparent !important;
    8px top margin of the block after it, and a 2rem margin collapses to the same
    32px. Written with the id so a theme's own div rules cannot outweigh it -
    style-efb.css is enqueued before bootstrap.min-efb.css. */
-#f-progress-efb.efb.efb-progress-gap {	margin-bottom: 2rem;
+:is(#f-progress-efb,[data-efb-id="f-progress-efb"]).efb.efb-progress-gap {	margin-bottom: 2rem;
 }
 /* A wrapper that exists for wpautop and for nothing else. wpautop keeps a
    paragraph around any piece of content that does not open with a block tag,
@@ -944,7 +944,7 @@ input[type=range].efb {	border: transparent !important;
 
 button.btn-close {	background-color: #f0f8ff00 !important;
 }
-#btn_send_efb,#next_efb,#prev_efb {	height: auto;
+:is(#btn_send_efb,[data-efb-id="btn_send_efb"]),:is(#next_efb,[data-efb-id="next_efb"]),:is(#prev_efb,[data-efb-id="prev_efb"]) {	height: auto;
 }
 .efb.pointer-efb,.efb.pointer-efb:hover {	cursor: pointer;
 }
@@ -963,7 +963,7 @@ fieldset.efb {	background: transparent;
    font-size: 1.25rem;
    border-radius: .3rem;
 }
-#btn_send_efb.h-l-efb,#btn_send_efb.h-xl-efb,#btn_send_efb.h-xxl-efb,#btn_send_efb.h-xxxl-efb {	width: 100% !important;
+:is(#btn_send_efb,[data-efb-id="btn_send_efb"]).h-l-efb,:is(#btn_send_efb,[data-efb-id="btn_send_efb"]).h-xl-efb,:is(#btn_send_efb,[data-efb-id="btn_send_efb"]).h-xxl-efb,:is(#btn_send_efb,[data-efb-id="btn_send_efb"]).h-xxxl-efb {	width: 100% !important;
   margin:0px 5px 10px 5px
 }
 
@@ -1240,7 +1240,7 @@ thead.efb.efblist,.efb.searchSection {	position: sticky;
 }
 .efb.w-100 {	max-width: 100% !important;
 }
-#payPriceEfb {	background: #ded7ec9c;
+:is(#payPriceEfb,[data-efb-id="payPriceEfb"]) {	background: #ded7ec9c;
    padding: 6px 6px;
    color: #5f31bc;
    border-radius: 10px !important;
@@ -1248,13 +1248,13 @@ thead.efb.efblist,.efb.searchSection {	position: sticky;
    max-height: 2.7rem;
    margin: 2%;
 }
-#btnStripeEfb {
+:is(#btnStripeEfb,[data-efb-id="btnStripeEfb"]) {
    color: #fff;
 }
-#btnStripeEfb:hover {
+:is(#btnStripeEfb,[data-efb-id="btnStripeEfb"]):hover {
    color: #fff;
 }
-#btnStripeEfb:disabled {	color: rgb(218, 218, 218);
+:is(#btnStripeEfb,[data-efb-id="btnStripeEfb"]):disabled {	color: rgb(218, 218, 218);
    background-color: #748bad;
 }
 .mobile h3.efb.fs-8 {	font-size: 17px !important;
@@ -1262,12 +1262,12 @@ thead.efb.efblist,.efb.searchSection {	position: sticky;
 .pre-efb {	flex-direction: unset !important;
 }
 
-span#chargeEfb {	width: auto;
+span:is(#chargeEfb,[data-efb-id="chargeEfb"]) {	width: auto;
    font-size: 12px;
    margin: 3px 5px;
 }
 
-span#chargeEfb.one {	width: fit-content!important;
+span:is(#chargeEfb,[data-efb-id="chargeEfb"]).one {	width: fit-content!important;
    margin: 1px 5px !important;
 }
 .efb.btn-primary:before,.efb.btn:before {	background: inherit !important;
@@ -1739,7 +1739,7 @@ a.efb.btn {	text-decoration: none;
 }
 
 
-div#gRecaptcha {
+div:is(#gRecaptcha,[data-efb-id="gRecaptcha"]) {
   margin: 7px 7px!important;
 }
 
@@ -1820,7 +1820,7 @@ div#gRecaptcha {
     }
 
     @media screen and (max-width: 782px) {
-    #button_group_Previous_icon ,  #button_group_Next_icon
+    :is(#button_group_Previous_icon,[data-efb-id="button_group_Previous_icon"]) ,  :is(#button_group_Next_icon,[data-efb-id="button_group_Next_icon"])
     {
       display: none!important;
     }
@@ -1945,7 +1945,7 @@ div#gRecaptcha {
 }
 
 
-#copyrightEfb {
+:is(#copyrightEfb,[data-efb-id="copyrightEfb"]) {
    opacity: 0.27!important;
 }
 
@@ -1978,7 +1978,7 @@ div#gRecaptcha {
 .efb.alert_efb { transition: opacity 0.3s ease, transform 0.3s ease; }
 
 
-#efb-final-step h2,p {
+:is(#efb-final-step,[data-efb-id="efb-final-step"]) h2,p {
    border: 0;
 }
 

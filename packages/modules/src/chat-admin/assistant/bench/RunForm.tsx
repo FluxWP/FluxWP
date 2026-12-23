@@ -1,7 +1,8 @@
 // New benchmark run: models, instructions, groups and what it will cost.
 import { Check } from '@fluxwp/ui';
-import { Button, Input } from '@fluxwp/ui/reui';
-import { Block, Choice, Field, useTexts } from '../../common';
+import { Button, Field, Input } from '@fluxwp/ui/reui';
+import { Section } from '../../../parts';
+import { Choice, useTexts } from '../../common';
 import { ModelPicker, useModels } from '../../ModelPicker';
 import { CacheSelect } from '../parts';
 import { useStudio, versionLabel } from '../studio';
@@ -45,24 +46,23 @@ export function RunForm({ running }: { running: boolean }) {
   const cost = total.bot + total.judge;
   const past = bench.estimate;
   return (
-    <Block
+    <Section
       title={t('New run')}
-      lead={t('Scenarios are played like in the test chat: no WhatsApp message is sent and no record is created. The model is really called; the cost is charged to your AI account (OpenRouter or Anthropic) and the run stops when the limit is reached.')}
+      description={t('Scenarios are played like in the test chat: no WhatsApp message is sent and no record is created. The model is really called; the cost is charged to your AI account (OpenRouter or Anthropic) and the run stops when the limit is reached.')}
     >
       <div className="flxca-grid is-3">
-        <Field label={t('Assistant model')}>{(id) => <ModelPicker id={id} value={config.model} onChange={(model) => setConfig({ model })} empty={t('Main model')} fallback={data.model} tools label={t('Assistant model')} />}</Field>
+        <Field label={t('Assistant model')}><ModelPicker value={config.model} onChange={(model) => setConfig({ model })} empty={t('Main model')} fallback={data.model} tools label={t('Assistant model')} /></Field>
         <Choice
           label={t('Instructions')}
           value={config.prompt}
           options={[['live', t('Live instructions')], ['builtin', t('Built-in text')], ...data.prompt.versions.map((v): [string, string] => [v.id, versionLabel(v, t)])]}
           onChange={(prompt) => setConfig({ prompt })}
         />
-        <Field label={t('Judge model')}>{(id) => <ModelPicker id={id} value={config.judge} onChange={(judge) => setConfig({ judge })} empty={t('Main model')} fallback={data.modelEdit} tools label={t('Judge model')} />}</Field>
-        <Field label={t('Cost limit (USD)')} className="is-short">{(id) => <Input id={id} type="number" min="0.01" step="0.05" value={config.limit} onChange={(x) => setConfig({ limit: x.currentTarget.value })} />}</Field>
-        {data.hasClaude && <Field label={t('Claude cache')}>{(id) => <CacheSelect id={id} value={config.cache} onChange={(cache) => setConfig({ cache })} />}</Field>}
+        <Field label={t('Judge model')}><ModelPicker value={config.judge} onChange={(judge) => setConfig({ judge })} empty={t('Main model')} fallback={data.modelEdit} tools label={t('Judge model')} /></Field>
+        <Field label={t('Cost limit (USD)')} className="is-short"><Input type="number" min="0.01" step="0.05" value={config.limit} onChange={(x) => setConfig({ limit: x.currentTarget.value })} /></Field>
+        {data.hasClaude && <Field label={t('Claude cache')}><CacheSelect value={config.cache} onChange={(cache) => setConfig({ cache })} /></Field>}
       </div>
-      <fieldset className="flxca-ticks">
-        <legend>{t('Groups')}</legend>
+      <Field group label={t('Groups')}>
         <div className="flxca-people">
           {groups.map(([id, list]) => {
             const s = sum(list);
@@ -73,8 +73,8 @@ export function RunForm({ running }: { running: boolean }) {
             );
           })}
         </div>
-      </fieldset>
-      <p className="flxca-small" aria-live="polite">
+      </Field>
+      <p className="flxpt-muted" aria-live="polite">
         {loading ? (
           t('Loading model prices for the cost estimate…')
         ) : !e.known ? (
@@ -90,6 +90,6 @@ export function RunForm({ running }: { running: boolean }) {
         )}
       </p>
       <Button type="button" disabled={busy || running || !chosen.length} aria-busy={busy} onClick={() => void start(chosen.map((s) => s.id))}>{t('Run {n} scenarios', { n: chosen.length })}</Button>
-    </Block>
+    </Section>
   );
 }

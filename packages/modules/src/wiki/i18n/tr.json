@@ -71,8 +71,6 @@
  "Move this page to the trash?": "Bu sayfa çöpe taşınsın mı?",
  "Move to trash": "Çöpe taşı",
  "Trash": "Çöp",
- "Previous": "Önceki",
- "Next": "Sonraki",
  "Section saved.": "Bölüm kaydedildi.",
  "Section deleted; its pages stay on the wiki.": "Bölüm silindi; sayfaları wiki'de kalır.",
  "Sections": "Bölümler",
@@ -116,5 +114,7 @@
  "Content": "İçerik",
  "Write Markdown. ## Heading, ```php code```, [[page-slug]] wiki link, > [!NOTE] callout.": "Markdown'ı yazın. ## Başlık, ```php code``` , [[page-slug]] wiki bağlantısı, > [!NOTE] belirtme çizgisi.",
  "Markdown: GitHub flavour (tables, code blocks). Wiki links [[slug]] or [[slug|label]]. Callouts: > [!NOTE], [!TIP], [!IMPORTANT], [!WARNING], [!CAUTION]. Do not repeat the title in the content.": "Markdown: GitHub biçimi (tablo, kod bloğu). Wiki bağlantısı [[kisa-ad]] ya da [[kisa-ad|etiket]]. Not kutuları: > [!NOTE], [!TIP], [!IMPORTANT], [!WARNING], [!CAUTION]. Başlığı içerikte tekrar yazmayın.",
- "WordPress editor": "WordPress editörü"
+ "WordPress editor": "WordPress editörü",
+ "Unsaved changes": "Kaydedilmemiş değişiklikler",
+ "Actions": "İşlemler"
 }

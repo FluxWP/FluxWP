@@ -191,6 +191,8 @@
     "You cannot manage sections.": "セクションは管理できません。",
     "A section name is required.": "セクション名が必要です。",
     "Section not found.": "セクションが見つからない。",
-    "The section could not be deleted.": "セクションを削除できませんでした。"
+    "The section could not be deleted.": "セクションを削除できませんでした。",
+    "Unsaved changes": "未保存の変更",
+    "Actions": "操作"
   }
 }

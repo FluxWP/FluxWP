@@ -1,13 +1,15 @@
 // System check (page-system.php): the plugin's own checks by heading, and the repair of missing certificate files.
 import { useState } from 'react';
+import { Loading } from '@fluxwp/ui';
 import { Button } from '@fluxwp/ui/reui';
 import { useFlxMutation, useFlxQuery } from '@fluxwp/graphql/react';
 import { FlxCertificateRenderMissing, FlxCertificateSystem } from '@fluxwp/graphql/operations';
 import type { FlxCertificateCheckStatus, FlxCertificateSystemQuery } from '@fluxwp/graphql/types';
 import { useHost } from '../host';
+import { Section } from '../parts';
 import { msg, type Translate } from './i18n';
 import { pathOf } from './routing';
-import { HeadActions, Link, LoadError, Section, Skeleton, State, errText, useHead, useShell, type Notice } from './shared';
+import { HeadActions, Link, LoadError, State, errText, useHead, useShell, type Notice } from './shared';
 
 type Check = FlxCertificateSystemQuery['flxCertificateSystem']['checks'][number];
 const ORDER: FlxCertificateCheckStatus[] = ['ERROR', 'WARNING', 'OK', 'INFO'];
@@ -35,7 +37,7 @@ export function System({ t, onNotice }: { t: Translate; onNotice: (n: Notice | n
       for (;;) {
         const r = (await render.mutateAsync({ input: {} })).flxCertificateRenderMissing;
         if (!r || r.errors.length) {
-          onNotice({ kind: 'err', text: errText(r?.errors) || t('Something went wrong.') });
+          onNotice({ kind: 'bad', text: errText(r?.errors) || t('Something went wrong.') });
           break;
         }
         created += r.created ?? 0;
@@ -45,13 +47,13 @@ export function System({ t, onNotice }: { t: Translate; onNotice: (n: Notice | n
           break;
         }
         if (!r.left || !r.created) {
-          onNotice({ kind: failed ? 'err' : 'ok', text: t('Files created for %1$d certificates, %2$d errors.', created, failed) });
+          onNotice({ kind: failed ? 'bad' : 'ok', text: t('Files created for %1$d certificates, %2$d errors.', created, failed) });
           break;
         }
         setBusy(t('Creating files… %d left', r.left));
       }
     } catch (e) {
-      onNotice({ kind: 'err', text: e instanceof Error ? e.message : t('Something went wrong.') });
+      onNotice({ kind: 'bad', text: e instanceof Error ? e.message : t('Something went wrong.') });
     }
     setBusy('');
     void q.refetch();
@@ -87,9 +89,9 @@ export function System({ t, onNotice }: { t: Translate; onNotice: (n: Notice | n
         </Button>
       </HeadActions>
       {q.isError ? <LoadError t={t} error={q.error} onRetry={() => void q.refetch()} /> : null}
-      {q.isLoading ? <Skeleton t={t} rows={6} /> : null}
+      {q.isLoading ? <Loading /> : null}
       {checks.length || shell?.connectionsUrl ? (
-        <div className="flxs-sys__bar">
+        <div className="flxpt-row">
           {ORDER.map((s) => {
             const n = checks.filter((c) => c.status === s).length;
             return n ? (
@@ -99,27 +101,25 @@ export function System({ t, onNotice }: { t: Translate; onNotice: (n: Notice | n
             ) : null;
           })}
           {shell?.connectionsUrl ? (
-            <span className="flxs-sys__test">
-              <Button asChild variant="outline">
-                <a href={shell.connectionsUrl}>{t('Test WhatsApp/SMS connections')}</a>
-              </Button>
-            </span>
+            <Button asChild variant="outline" className="is-last">
+              <a href={shell.connectionsUrl}>{t('Test WhatsApp/SMS connections')}</a>
+            </Button>
           ) : null}
         </div>
       ) : null}
       {groups.map((g) => (
-        <Section className="flxs-sys" key={g} title={g}>
-          <ul className="flxs-sys__list">
+        <Section key={g} title={g}>
+          <ul className="flxs-checklist">
             {checks
               .filter((c) => c.group === g)
               .map((c) => (
-                <li key={c.key} className={'flxs-sys__item is-' + c.status.toLowerCase()}>
-                  <State of={c.status.toLowerCase()} className="flxs-sys__ico" role="img" aria-label={t(NAME[c.status])}>
+                <li key={c.key}>
+                  <State of={c.status.toLowerCase()} role="img" aria-label={t(NAME[c.status])}>
                     {ICON[c.status]}
                   </State>
-                  <div className="flxs-sys__body">
+                  <div className="flxpt-cell">
                     <strong>{c.label}</strong>
-                    <p>{c.message}</p>
+                    <small>{c.message}</small>
                   </div>
                   {action(c)}
                 </li>

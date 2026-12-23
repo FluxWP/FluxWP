@@ -55,7 +55,7 @@ function Page() {
   const View = v.View;
   const head = useScreenHead();
   return (
-    <Screen className="flxai-app" width={v.wide ? 'wide' : 'md'} icon={host.appIcon} title={head.title ?? t(v.title)} subtitle={head.sub ?? (v.sub ? t(v.sub) : undefined)} actions={<div className="flxai-head-acts" ref={head.setSlot} />}>
+    <Screen className="flxai-app flx-reui" width={v.wide ? 'wide' : 'md'} icon={host.appIcon} title={head.title ?? t(v.title)} subtitle={head.sub ?? (v.sub ? t(v.sub) : undefined)} actions={<div className="flxai-head-acts" ref={head.setSlot} />}>
       <ScreenHeadProvider value={head.api}>
         <View />
       </ScreenHeadProvider>

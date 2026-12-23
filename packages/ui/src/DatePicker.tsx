@@ -1,10 +1,14 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent as RKeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
+import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight, Clock } from 'lucide-react';
+import { layerHost, PopupLayer } from './layer';
 import { useOverlay } from './overlay';
+import { Button } from './reui/button';
+import { Input } from './reui/input';
 import STR from './date-languages.json';
 
 /**
- * Ortak tarih seçici. Görünüm ve sınıflar flx-brand `date/` ile aynı (`.flx-dp`, `.flx-dt`); CSS'i styles.css içe aktarır.
+ * Ortak tarih seçici, ReUI parçalarıyla. Klasik sayfaların ve sitenin takvimi ayrıdır (flx-brand `date/`), davranışı aynıdır.
  * Değer biçimi `YYYY-MM-DD`, `time` ile `YYYY-MM-DDTHH:MM`; boş = `''`.
  * Dil: `locale` (yoksa `<html lang>`). Takvim etiketleri desteklenen tüm panel dillerini izler.
  */
@@ -145,22 +149,7 @@ function pattern(locale: string) {
   return { ph, toText, fromText };
 }
 
-function themeOf(el: Element | null): 'dark' | 'light' {
-  const a = el?.closest('[data-theme]');
-  const v = a?.getAttribute('data-theme');
-  if (v === 'dark' || v === 'light') return v;
-  const h = document.documentElement.classList;
-  return h.contains('flxa-dark') || h.contains('flxfw-dark') || h.contains('flxg-dark') || h.contains('dark') ? 'dark' : 'light';
-}
-
-const Ico = ({ d, s = 18 }: { d: string; s?: number }) => (
-  <svg viewBox="0 0 24 24" width={s} height={s} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" dangerouslySetInnerHTML={{ __html: d }} />
-);
-const I_L = '<path d="m15 6-6 6 6 6"/>';
-const I_R = '<path d="m9 6 6 6-6 6"/>';
-const I_DOWN = '<path d="m6 9 6 6 6-6"/>';
-const I_CLK = '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>';
-const I_CAL = '<rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/>';
+const focusDay = (el: HTMLElement | null) => el?.querySelector<HTMLElement>('.flx-cal__day[tabindex="0"], .flx-cal__cell[tabindex="0"]')?.focus({ preventScroll: true });
 
 type CalendarProps = Common & {
   value: string;
@@ -184,8 +173,8 @@ export function DateCalendar({ value, onPick, onCancel, time, quick = true, min,
   const s = strings(locale);
   const ws = weekStart ?? weekStartFor(locale);
   const rtl = /^ar(?:[-_]|$)/i.test(locale);
-  const previousIcon = rtl ? I_R : I_L;
-  const nextIcon = rtl ? I_L : I_R;
+  const Previous = rtl ? ChevronRight : ChevronLeft;
+  const Next = rtl ? ChevronLeft : ChevronRight;
   const F = useMemo(
     () => ({
       month: fmt(locale, { month: 'long' }),
@@ -215,14 +204,10 @@ export function DateCalendar({ value, onPick, onCancel, time, quick = true, min,
   const [mode, setMode] = useState<'days' | 'months' | 'years'>('days');
   const ref = useRef<HTMLDivElement>(null);
   const wantFocus = useRef(true);
-  const [th, setTh] = useState<'dark' | 'light'>(theme ?? 'light');
-  useLayoutEffect(() => {
-    if (!theme) setTh(themeOf(ref.current?.parentElement ?? null));
-  }, [theme]);
   useEffect(() => {
     if (!wantFocus.current) return;
     wantFocus.current = false;
-    ref.current?.querySelector<HTMLElement>('.flx-dp-day[tabindex="0"], .flx-dp-cell[tabindex="0"]')?.focus({ preventScroll: true });
+    focusDay(ref.current);
   });
   const q = !quick ? [] : Array.isArray(quick) ? quick : defaultQuick(s, locale, ws);
   const commit = (d: string) => {
@@ -255,14 +240,14 @@ export function DateCalendar({ value, onPick, onCancel, time, quick = true, min,
       else onCancel?.();
       return;
     }
-    if (e.key === 'Enter' && (tg.tagName === 'INPUT' || tg.classList.contains('flx-dp-day'))) {
+    if (e.key === 'Enter' && (tg.tagName === 'INPUT' || tg.classList.contains('flx-cal__day'))) {
       e.preventDefault();
-      if (tg.classList.contains('flx-dp-day')) commit(tg.dataset.day ?? '');
+      if (tg.classList.contains('flx-cal__day')) commit(tg.dataset.day ?? '');
       else apply();
       return;
     }
-    if (tg.classList.contains('flx-dp-cell')) {
-      const cells = Array.from(ref.current!.querySelectorAll<HTMLElement>('.flx-dp-cell'));
+    if (tg.classList.contains('flx-cal__cell')) {
+      const cells = Array.from(ref.current!.querySelectorAll<HTMLElement>('.flx-cal__cell'));
       const ix = cells.indexOf(tg);
       const mv = ({ ArrowLeft: rtl ? 1 : -1, ArrowRight: rtl ? -1 : 1, ArrowUp: -3, ArrowDown: 3 } as Record<string, number>)[e.key];
       if (mv && cells[ix + mv]) {
@@ -273,7 +258,7 @@ export function DateCalendar({ value, onPick, onCancel, time, quick = true, min,
       }
       return;
     }
-    if (!tg.classList.contains('flx-dp-day')) return;
+    if (!tg.classList.contains('flx-cal__day')) return;
     const step = ({ ArrowLeft: rtl ? 1 : -1, ArrowRight: rtl ? -1 : 1, ArrowUp: -7, ArrowDown: 7 } as Record<string, number>)[e.key];
     let nd: Date | null = null;
     if (step) nd = addDays(focus, step);
@@ -299,39 +284,41 @@ export function DateCalendar({ value, onPick, onCancel, time, quick = true, min,
     const mn = parseDate(minD), mx = parseDate(maxD);
     body = (
       <>
-        <div className="flx-dp-head">
-          <span className="flx-dp-sels">
-            <button type="button" className="flx-dp-sel" aria-label={s.pickMonth} onClick={() => go(() => setMode('months'))}>
+        <div className="flx-cal__head">
+          <span className="flx-cal__sels">
+            <Button type="button" variant="ghost" size="sm" className="flx-cal__sel" aria-label={s.pickMonth} onClick={() => go(() => setMode('months'))}>
               {cap(F.month.format(view), locale)}
-              <Ico d={I_DOWN} s={14} />
-            </button>
-            <button type="button" className="flx-dp-sel" aria-label={s.pickYear} onClick={() => go(() => setMode('years'))}>
+              <ChevronDown aria-hidden="true" />
+            </Button>
+            <Button type="button" variant="ghost" size="sm" className="flx-cal__sel" aria-label={s.pickYear} onClick={() => go(() => setMode('years'))}>
               {view.getFullYear()}
-              <Ico d={I_DOWN} s={14} />
-            </button>
+              <ChevronDown aria-hidden="true" />
+            </Button>
           </span>
-          <button type="button" className="flx-dp-nav" aria-label={s.prev} disabled={!!(mn && new Date(view.getFullYear(), view.getMonth(), 0, 12) < mn)} onClick={() => { const v = addMonths(view, -1); setView(v); setFocus(clampFocus(v)); }}>
-            <Ico d={previousIcon} />
-          </button>
-          <button type="button" className="flx-dp-nav" aria-label={s.next} disabled={!!(mx && new Date(view.getFullYear(), view.getMonth() + 1, 1, 12) > mx)} onClick={() => { const v = addMonths(view, 1); setView(v); setFocus(clampFocus(v)); }}>
-            <Ico d={nextIcon} />
-          </button>
+          <Button type="button" variant="ghost" size="icon-sm" aria-label={s.prev} disabled={!!(mn && new Date(view.getFullYear(), view.getMonth(), 0, 12) < mn)} onClick={() => { const v = addMonths(view, -1); setView(v); setFocus(clampFocus(v)); }}>
+            <Previous aria-hidden="true" />
+          </Button>
+          <Button type="button" variant="ghost" size="icon-sm" aria-label={s.next} disabled={!!(mx && new Date(view.getFullYear(), view.getMonth() + 1, 1, 12) > mx)} onClick={() => { const v = addMonths(view, 1); setView(v); setFocus(clampFocus(v)); }}>
+            <Next aria-hidden="true" />
+          </Button>
         </div>
-        <div className="flx-dp-week" aria-hidden="true">
+        <div className="flx-cal__row flx-cal__week" aria-hidden="true">
           {Array.from({ length: 7 }, (_, i) => (
             <span key={i}>{cap(F.wd.format(addDays(new Date(2024, 0, 1, 12), ((ws + 6) % 7) + i)), locale).replace('.', '')}</span>
           ))}
         </div>
-        <div className="flx-dp-grid" role="grid">
+        <div className="flx-cal__grid" role="grid">
           {Array.from({ length: 6 }, (_, r) => (
-            <div key={r} className="flx-dp-row" role="row">
+            <div key={r} className="flx-cal__row" role="row">
               {Array.from({ length: 7 }, (_, c) => {
                 const x = addDays(start, r * 7 + c);
                 const d = ymd(x);
-                const cls = ['flx-dp-day', x.getMonth() !== view.getMonth() ? 'is-out' : '', d === td ? 'is-today' : '', d === day ? 'is-sel' : ''].filter(Boolean).join(' ');
+                const cls = ['flx-cal__day', x.getMonth() !== view.getMonth() ? 'is-out' : '', d === td ? 'is-today' : ''].filter(Boolean).join(' ');
                 return (
-                  <button
+                  <Button
                     key={d}
+                    variant={d === day ? 'default' : 'ghost'}
+                    size={null}
                     type="button"
                     role="gridcell"
                     className={cls}
@@ -343,7 +330,7 @@ export function DateCalendar({ value, onPick, onCancel, time, quick = true, min,
                     onClick={(e) => (e.detail > 1 && d === day ? commit(d) : go(() => select(d)))}
                   >
                     {x.getDate()}
-                  </button>
+                  </Button>
                 );
               })}
             </div>
@@ -354,37 +341,39 @@ export function DateCalendar({ value, onPick, onCancel, time, quick = true, min,
   } else if (mode === 'months') {
     body = (
       <>
-        <div className="flx-dp-head">
-          <span className="flx-dp-sels">
-            <button type="button" className="flx-dp-sel is-on" onClick={() => go(() => setMode('days'))}>
+        <div className="flx-cal__head">
+          <span className="flx-cal__sels">
+            <Button type="button" variant="secondary" size="sm" className="flx-cal__sel" onClick={() => go(() => setMode('days'))}>
               {s.month}
-            </button>
-            <button type="button" className="flx-dp-sel" aria-label={s.pickYear} onClick={() => go(() => setMode('years'))}>
+            </Button>
+            <Button type="button" variant="ghost" size="sm" className="flx-cal__sel" aria-label={s.pickYear} onClick={() => go(() => setMode('years'))}>
               {view.getFullYear()}
-              <Ico d={I_DOWN} s={14} />
-            </button>
+              <ChevronDown aria-hidden="true" />
+            </Button>
           </span>
-          <button type="button" className="flx-dp-nav" aria-label={s.prevYear} onClick={() => setView(new Date(view.getFullYear() - 1, view.getMonth(), 1, 12))}>
-            <Ico d={previousIcon} />
-          </button>
-          <button type="button" className="flx-dp-nav" aria-label={s.nextYear} onClick={() => setView(new Date(view.getFullYear() + 1, view.getMonth(), 1, 12))}>
-            <Ico d={nextIcon} />
-          </button>
+          <Button type="button" variant="ghost" size="icon-sm" aria-label={s.prevYear} onClick={() => setView(new Date(view.getFullYear() - 1, view.getMonth(), 1, 12))}>
+            <Previous aria-hidden="true" />
+          </Button>
+          <Button type="button" variant="ghost" size="icon-sm" aria-label={s.nextYear} onClick={() => setView(new Date(view.getFullYear() + 1, view.getMonth(), 1, 12))}>
+            <Next aria-hidden="true" />
+          </Button>
         </div>
-        <div className="flx-dp-cells">
+        <div className="flx-cal__cells">
           {Array.from({ length: 12 }, (_, i) => {
             const mx = new Date(view.getFullYear(), i, 1, 12);
             const sel = !!day && day.slice(0, 7) === ymd(mx).slice(0, 7);
             return (
-              <button
+              <Button
                 key={i}
+                variant={sel ? 'default' : 'ghost'}
+                size={null}
                 type="button"
-                className={'flx-dp-cell' + (sel ? ' is-sel' : '') + (i === view.getMonth() ? ' is-focus' : '')}
+                className={'flx-cal__cell' + (i === view.getMonth() ? ' is-focus' : '')}
                 tabIndex={i === view.getMonth() ? 0 : -1}
                 onClick={() => go(() => { setView(mx); setFocus(clampFocus(mx)); setMode('days'); })}
               >
                 {cap(F.month.format(mx), locale)}
-              </button>
+              </Button>
             );
           })}
         </div>
@@ -394,32 +383,34 @@ export function DateCalendar({ value, onPick, onCancel, time, quick = true, min,
     const y0 = view.getFullYear() - (view.getFullYear() % 12);
     body = (
       <>
-        <div className="flx-dp-head">
-          <span className="flx-dp-sels">
-            <span className="flx-dp-range">
+        <div className="flx-cal__head">
+          <span className="flx-cal__sels">
+            <span className="flx-cal__range">
               {y0} – {y0 + 11}
             </span>
           </span>
-          <button type="button" className="flx-dp-nav" aria-label={s.prev} onClick={() => setView(new Date(view.getFullYear() - 12, view.getMonth(), 1, 12))}>
-            <Ico d={previousIcon} />
-          </button>
-          <button type="button" className="flx-dp-nav" aria-label={s.next} onClick={() => setView(new Date(view.getFullYear() + 12, view.getMonth(), 1, 12))}>
-            <Ico d={nextIcon} />
-          </button>
+          <Button type="button" variant="ghost" size="icon-sm" aria-label={s.prev} onClick={() => setView(new Date(view.getFullYear() - 12, view.getMonth(), 1, 12))}>
+            <Previous aria-hidden="true" />
+          </Button>
+          <Button type="button" variant="ghost" size="icon-sm" aria-label={s.next} onClick={() => setView(new Date(view.getFullYear() + 12, view.getMonth(), 1, 12))}>
+            <Next aria-hidden="true" />
+          </Button>
         </div>
-        <div className="flx-dp-cells">
+        <div className="flx-cal__cells">
           {Array.from({ length: 12 }, (_, i) => {
             const yy = y0 + i;
             return (
-              <button
+              <Button
                 key={yy}
+                variant={day && +day.slice(0, 4) === yy ? 'default' : 'ghost'}
+                size={null}
                 type="button"
-                className={'flx-dp-cell' + (day && +day.slice(0, 4) === yy ? ' is-sel' : '') + (yy === view.getFullYear() ? ' is-focus' : '')}
+                className={'flx-cal__cell' + (yy === view.getFullYear() ? ' is-focus' : '')}
                 tabIndex={yy === view.getFullYear() ? 0 : -1}
                 onClick={() => go(() => { setView(new Date(yy, view.getMonth(), 1, 12)); setMode('months'); })}
               >
                 {yy}
-              </button>
+              </Button>
             );
           })}
         </div>
@@ -430,38 +421,38 @@ export function DateCalendar({ value, onPick, onCancel, time, quick = true, min,
   return (
     <div
       ref={ref}
-      className={'flx-dp' + (bare ? ' is-bare' : '') + (sheet ? ' is-sheet' : '') + (q.length ? ' has-side' : '')}
+      className={'flx-cal' + (bare ? ' is-bare' : '') + (sheet ? ' is-sheet' : '') + (q.length ? ' has-side' : '')}
       role="dialog"
       dir={rtl ? 'rtl' : undefined}
       aria-label={label ?? s.pick}
-      data-theme={theme ?? th}
+      data-theme={theme}
       style={style}
       onKeyDown={onKey}
     >
       {q.length > 0 && (
-        <div className="flx-dp-side">
+        <div className="flx-cal__side">
           {quickShown.map((o) => (
-            <button key={o.label} type="button" className={'flx-dp-q' + (o.value === day ? ' is-on' : '')} onClick={() => commit(o.value)}>
+            <Button key={o.label} type="button" variant={o.value === day ? 'secondary' : 'ghost'} size="sm" className="flx-cal__quick" onClick={() => commit(o.value)}>
               <span>{o.label}</span>
               {o.hint && <small>{o.hint}</small>}
-            </button>
+            </Button>
           ))}
           {!required && (
             <>
               <hr />
-              <button type="button" className="flx-dp-q is-none" onClick={() => commit('')}>
+              <Button type="button" variant="ghost" size="sm" className="flx-cal__quick is-none" onClick={() => commit('')}>
                 <span>{s.noDate}</span>
-              </button>
+              </Button>
             </>
           )}
         </div>
       )}
-      <div className="flx-dp-main">
+      <div className="flx-cal__main">
         {body}
-        <div className="flx-dp-foot">
-          <label className="flx-dp-in flx-dp-in--date">
-            <Ico d={I_CAL} s={16} />
-            <input
+        <div className="flx-cal__foot">
+          <label className="flx-cal__in">
+            <CalendarDays aria-hidden="true" />
+            <Input
               type="text"
               inputMode="numeric"
               autoComplete="off"
@@ -480,9 +471,9 @@ export function DateCalendar({ value, onPick, onCancel, time, quick = true, min,
             />
           </label>
           {time && (
-            <label className="flx-dp-in flx-dp-in--time">
-              <Ico d={I_CLK} s={16} />
-              <input
+            <label className="flx-cal__in is-time">
+              <Clock aria-hidden="true" />
+              <Input
                 type="text"
                 inputMode="numeric"
                 autoComplete="off"
@@ -502,19 +493,19 @@ export function DateCalendar({ value, onPick, onCancel, time, quick = true, min,
             </label>
           )}
         </div>
-        <div className="flx-dp-acts">
+        <div className="flx-cal__acts">
           {!q.length && !required && (!!value || !!day) && (
-            <button type="button" className="flx-dp-act" onClick={() => commit('')}>
+            <Button type="button" variant="ghost" onClick={() => commit('')}>
               {s.clear}
-            </button>
+            </Button>
           )}
-          <span className="flx-dp-sp" />
-          <button type="button" className="flx-dp-act" onClick={() => onCancel?.()}>
+          <span className="is-space" />
+          <Button type="button" variant="ghost" onClick={() => onCancel?.()}>
             {s.cancel}
-          </button>
-          <button type="button" className="flx-dp-act is-main" onClick={apply}>
+          </Button>
+          <Button type="button" onClick={apply}>
             {s.apply}
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -556,7 +547,7 @@ export function DatePicker({ value, onChange, placeholder, disabled, id, name, c
   useEffect(() => (open ? useOverlay.getState().pushOverlay() : undefined), [open]);
   const place = useCallback(() => {
     const b = btn.current;
-    const p = pop.current?.querySelector<HTMLElement>('.flx-dp');
+    const p = pop.current?.querySelector<HTMLElement>('.flx-cal');
     if (!b || !p) return;
     const isSheet = window.innerWidth <= 600;
     setSheet(isSheet);
@@ -588,11 +579,9 @@ export function DatePicker({ value, onChange, placeholder, disabled, id, name, c
     };
   }, [open, close, place]);
   const text = value ? formatDate(value, locale) : placeholder ?? s.pick;
-  // Flux Admin (body.flxa) içinde klasik ekrandaki tarih düğmesiyle aynı görünüm: .flxa-date (beyaz zemin, ok).
-  const flxa = typeof document !== 'undefined' && document.body.classList.contains('flxa');
   const popup = open ? (
-    <div ref={pop}>
-      {sheet && <div className="flx-dp-shade" data-theme={themeOf(btn.current)} onMouseDown={() => close(false)} />}
+    <PopupLayer ref={pop} onFocus={() => focusDay(pop.current)} onClose={() => close(true)}>
+      {sheet && <div className="flx-cal-shade" onMouseDown={() => close(false)} />}
       <DateCalendar
         {...rest}
         locale={locale}
@@ -606,16 +595,17 @@ export function DatePicker({ value, onChange, placeholder, disabled, id, name, c
         }}
         onCancel={() => close(true)}
       />
-    </div>
+    </PopupLayer>
   ) : null;
   return (
     <span ref={wrap} className="flx-dt-wrap">
-      <button
+      <Button
         ref={btn}
+        variant="outline"
         type="button"
         id={id}
         name={name}
-        className={['flx-dt', flxa ? 'flxa-date' : '', !value ? 'is-empty' : '', open ? 'is-open' : '', className ?? ''].filter(Boolean).join(' ')}
+        className={['flx-dt', !value ? 'is-empty' : '', open ? 'is-open' : '', className ?? ''].filter(Boolean).join(' ')}
         disabled={disabled}
         aria-haspopup="dialog"
         aria-expanded={open}
@@ -631,14 +621,11 @@ export function DatePicker({ value, onChange, placeholder, disabled, id, name, c
           }
         }}
       >
-        {icon && (
-          <span className="flx-dt__ico flxa-date-ico">
-            <Ico d={I_CAL} />
-          </span>
-        )}
-        <span className="flx-dt__val flxa-date-val">{text}</span>
-      </button>
-      {popup && typeof document !== 'undefined' ? createPortal(popup, document.body) : popup}
+        {icon && <CalendarDays aria-hidden="true" />}
+        <span className="flx-dt__val">{text}</span>
+        <ChevronDown aria-hidden="true" />
+      </Button>
+      {popup && typeof document !== 'undefined' ? createPortal(popup, layerHost(btn.current)) : popup}
     </span>
   );
 }

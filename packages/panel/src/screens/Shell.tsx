@@ -1,11 +1,13 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { clientFor, platform, type Account } from '@fluxwp/core';
 import { ModuleHostProvider, type ModuleHost } from '@fluxwp/modules';
 import { realtimeFeed, useAccount, useBootstrap, useMe, useShellModel, useSiteConfig } from '@fluxwp/runtime';
 import { Sidebar } from '../components/Sidebar';
 import { TitleBar } from '../components/TitleBar';
-import { useSidebar } from '../state/sidebar';
+import { useOpener, useOverlay } from '@fluxwp/ui';
+import { Alert, AlertDescription, Sheet, SheetContent, SheetTitle, Skeleton } from '@fluxwp/ui/reui';
+import { useMenuHidden, useSidebar } from '../state/sidebar';
 import { startUpdateChecks } from '../state/update';
 import { CommandPalette } from '../components/CommandPalette';
 import { useNav } from '../state/hooks';
@@ -30,7 +32,8 @@ export function Shell() {
   const legacy = useNav(account);
   const { route, go } = useRoute();
   const [palette, setPalette] = useState(false);
-  const collapsed = useSidebar((s) => s.collapsed);
+  const { narrow, drawer, setDrawer } = useSidebar();
+  const hidden = useMenuHidden();
   const booted = useRef(false);
   const host = useMemo<ModuleHost>(() => ({ mode: 'app', client: clientFor(account), scope: account.id, siteUrl: account.siteUrl, siteName: account.siteName, openUrl: (u) => void platform().openExternal(u), realtime: realtimeFeed(account.id) }), [account]);
 
@@ -96,6 +99,7 @@ export function Shell() {
   }, [connectRequest, connectHandled, go]);
 
   const open = (next: Route) => {
+    setDrawer(false);
     if (next.kind === 'shell' && next.name === 'search') {
       setPalette(true);
       return;
@@ -109,34 +113,53 @@ export function Shell() {
 
   if (route.kind === 'add-account') return <AddSite initialUrl={route.siteUrl} onCancel={() => go(homeRoute())} />;
 
+  const sidebar = (
+    <Sidebar
+      account={account}
+      site={siteBrand}
+      pins={menu.pins}
+      groups={menu.groups}
+      activeId={active.id}
+      childId={active.child}
+      onSearch={() => open({ kind: 'shell', name: 'search' })}
+      onOpen={open}
+      actions={shell.topbar.actionEntries.map((e) => fromEntry(e, t))}
+    />
+  );
+
   return (
-    <div className="shell">
+    <div className="shell flx-reui">
       <PrefsBridge />
       <SyncNotifier />
       <RealtimeBridge />
       <SiteSync />
       <Warmup account={account} ready={!me.isLoading && !(site.isLoading && !configShell)} failed={me.isError && !me.data} logo={siteBrand.icon} pins={menu.pins} groups={menu.groups} />
-      <Sidebar
-        account={account}
-        site={siteBrand}
-        pins={menu.pins}
-        groups={menu.groups}
-        activeId={active.id}
-        childId={active.child}
-        onSearch={() => setPalette(true)}
-        onOpen={open}
-        actions={shell.topbar.actionEntries.map((e) => fromEntry(e, t))}
-      />
-      <main className={'main' + (collapsed ? ' with-bar' : '')}>
-        {collapsed && <TitleBar className="main-bar" />}
+      {!narrow ? sidebar : drawer && <MenuDrawer title={t('nav.menu')} onClose={() => setDrawer(false)}>{sidebar}</MenuDrawer>}
+      <main className={'main' + (hidden || narrow ? ' with-bar' : '')}>
+        {(hidden || narrow) && <TitleBar className="main-bar" />}
         <div className="main-scroll">
           <ModuleHostProvider value={host}>
-            {me.isLoading ? <div className="page"><div className="card skeleton tall" /></div> : me.isError ? <div className="page"><p className="error">{t(account.needsLogin ? 'accounts.needsLogin' : 'errors.server')}</p></div> : <Stage route={route} groups={menu.groups} />}
+            {me.isLoading ? <div className="page"><Skeleton className="page-wait" /></div> : me.isError ? <div className="page"><Alert variant="destructive"><AlertDescription>{t(account.needsLogin ? 'accounts.needsLogin' : 'errors.server')}</AlertDescription></Alert></div> : <Stage route={route} groups={menu.groups} />}
           </ModuleHostProvider>
         </div>
       </main>
       {palette && <CommandPalette links={[...menu.pins, ...menu.groups.flatMap((g) => g.items)]} commands={commands} onClose={() => setPalette(false)} onOpen={open} />}
     </div>
+  );
+}
+
+/** The menu of a narrow window: over the page, closes with Esc, a press outside or a picked page. */
+function MenuDrawer({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+  const opener = useOpener();
+  // The embedded web view lies above the page: it steps aside while the drawer is open.
+  useEffect(() => useOverlay.getState().pushOverlay(), []);
+  return (
+    <Sheet open onOpenChange={(open) => !open && onClose()}>
+      <SheetContent ref={opener.ref} side={document.documentElement.dir === 'rtl' ? 'right' : 'left'} className="menu-drawer" showCloseButton={false} aria-describedby={undefined} onCloseAutoFocus={opener.restore}>
+        <SheetTitle className="sr-only">{title}</SheetTitle>
+        {children}
+      </SheetContent>
+    </Sheet>
   );
 }
 

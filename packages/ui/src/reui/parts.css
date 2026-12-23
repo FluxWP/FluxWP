@@ -42,7 +42,7 @@
 .flx-reui .cn-segmented-item > input:checked + span:where([data-theme="dark"] *) { background: color-mix(in srgb, var(--foreground) 15%, var(--background)); }
 .flx-reui .cn-segmented-item > input:focus-visible + span { box-shadow: 0 0 0 2px var(--ring); }
 .flx-reui .cn-segmented-item > input:disabled { cursor: not-allowed; }
-.flx-reui .cn-segmented-item > input:disabled + span { opacity: .55; }
+.flx-reui .cn-segmented-item > input:disabled + span { opacity: .72; }
 
 .flx-reui .cn-color-field { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; }
 .flx-reui .cn-color-field > input[type="color"] {

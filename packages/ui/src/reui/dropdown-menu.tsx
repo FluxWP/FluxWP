@@ -3,6 +3,7 @@
 
 import * as React from "react"
 import { clsx as cn } from "clsx"
+import { ChevronRightIcon } from "lucide-react"
 import { usePortalTarget } from "./portal"
 import * as DropdownMenuPrimitive from "@radix-ui/react-dropdown-menu"
 
@@ -142,6 +143,121 @@ function DropdownMenuSeparator({
   )
 }
 
+/**
+ * A menu inside a menu. Beside its parent where there is room; on a phone, where the menu is a bottom sheet, its items
+ * unfold inside the sheet under their title (a second sheet would hide the first one).
+ */
+const narrow = "(max-width: 782px)"
+const watch = (change: () => void) => {
+  const query = window.matchMedia?.(narrow)
+  query?.addEventListener("change", change)
+  return () => query?.removeEventListener("change", change)
+}
+const isNarrow = () => window.matchMedia?.(narrow).matches ?? false
+const Inline = React.createContext<{ open: boolean; toggle: () => void } | null>(null)
+
+function DropdownMenuSub({
+  open: controlled,
+  defaultOpen = false,
+  onOpenChange,
+  children,
+}: React.ComponentProps<typeof DropdownMenuPrimitive.Sub>) {
+  const inline = React.useSyncExternalStore(watch, isNarrow, () => false)
+  const [own, setOwn] = React.useState(defaultOpen)
+  const open = controlled ?? own
+  const change = (next: boolean) => {
+    setOwn(next)
+    onOpenChange?.(next)
+  }
+  if (inline) return <Inline value={{ open, toggle: () => change(!open) }}>{children}</Inline>
+  return (
+    <DropdownMenuPrimitive.Sub open={open} onOpenChange={change}>
+      {children}
+    </DropdownMenuPrimitive.Sub>
+  )
+}
+
+function DropdownMenuSubTrigger({
+  className,
+  inset,
+  children,
+  ...props
+}: React.ComponentProps<typeof DropdownMenuPrimitive.SubTrigger> & {
+  inset?: boolean
+}) {
+  const inline = React.useContext(Inline)
+  const shared = {
+    "data-slot": "dropdown-menu-sub-trigger",
+    "data-inset": inset,
+    className: cn(
+      "cn-dropdown-menu-sub-trigger relative flex cursor-default items-center outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+      className
+    ),
+  }
+  const content = (
+    <>
+      {children}
+      <ChevronRightIcon aria-hidden="true" className="cn-dropdown-menu-sub-icon" />
+    </>
+  )
+  if (inline) {
+    return (
+      <DropdownMenuPrimitive.Item
+        {...props}
+        {...shared}
+        aria-expanded={inline.open}
+        data-state={inline.open ? "open" : "closed"}
+        onSelect={(event) => {
+          event.preventDefault()
+          inline.toggle()
+        }}
+      >
+        {content}
+      </DropdownMenuPrimitive.Item>
+    )
+  }
+  return (
+    <DropdownMenuPrimitive.SubTrigger {...props} {...shared}>
+      {content}
+    </DropdownMenuPrimitive.SubTrigger>
+  )
+}
+
+function DropdownMenuSubContent({
+  className,
+  container,
+  children,
+  ...props
+}: React.ComponentProps<typeof DropdownMenuPrimitive.SubContent> & {
+  container?: HTMLElement | null
+}) {
+  const inline = React.useContext(Inline)
+  const { target, marker } = usePortalTarget(container)
+  if (inline) {
+    return inline.open ? (
+      <DropdownMenuPrimitive.Group data-slot="dropdown-menu-sub-group" className="cn-dropdown-menu-sub-group">
+        {children}
+      </DropdownMenuPrimitive.Group>
+    ) : null
+  }
+  if (!target) return marker
+  return (
+    <DropdownMenuPrimitive.Portal container={target}>
+      <DropdownMenuPrimitive.SubContent
+        data-slot="dropdown-menu-sub-content"
+        collisionPadding={8}
+        className={cn(
+          "cn-dropdown-menu-content z-50 w-max origin-(--radix-dropdown-menu-content-transform-origin) overflow-x-hidden overflow-y-auto",
+          className
+        )}
+        {...props}
+      >
+        {children}
+      </DropdownMenuPrimitive.SubContent>
+    </DropdownMenuPrimitive.Portal>
+  )
+}
+
 export {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -150,4 +266,7 @@ export {
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubTrigger,
+  DropdownMenuSubContent,
 }

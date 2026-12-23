@@ -9,6 +9,7 @@ import { flxQueryKey, useFlxMutation, useGraphQL } from '@fluxwp/graphql/react';
 import { FlxDonateTrack, FlxDonateTrackBoard, FlxDonateTrackItem, FlxDonationTrackFileSend } from '@fluxwp/graphql/operations';
 import { FilePreview, PhoneField, readPhone, confirmDialog } from '@fluxwp/ui';
 import { Button } from '@fluxwp/ui/reui';
+import { Note } from '../parts';
 import { Ico, useDonate } from './shared';
 
 export type MediaFile = { att: number; key: string; url: string; downloadUrl: string; kind: string; name: string; meta?: string; sent?: string[] };
@@ -70,7 +71,9 @@ export function SendButtons({ itemId, file, myPhone, canSend, send, pending, sma
       <Button size={small ? 'xs' : 'sm'} type="button" disabled={pending} onClick={() => void ask(doc ? t('Send this PDF to the partner again?') : t('Send this file to its owner again?'), 'owner')}>
         {doc ? t('Send to the partner again') : t('Send to the owner again')}
       </Button>
-      <Button variant="outline" size={small ? 'xs' : 'sm'}
+      <Button
+        variant="outline"
+        size={small ? 'xs' : 'sm'}
         type="button"
         disabled={pending || !myPhone}
         title={myPhone ? undefined : t('Add your WhatsApp number to your profile first.')}
@@ -82,9 +85,10 @@ export function SendButtons({ itemId, file, myPhone, canSend, send, pending, sma
         {t('Send to a number…')}
       </Button>
       {typing ? (
-        <span className="flxdn-sendnum">
+        <div className="flxpt-row flxdn-sendnum">
           <PhoneField ref={ph} label={t('Phone')} country={t('Country')} />
-          <Button size={small ? 'xs' : 'sm'}
+          <Button
+            size={small ? 'xs' : 'sm'}
             type="button"
             disabled={pending}
             onClick={() => {
@@ -96,8 +100,8 @@ export function SendButtons({ itemId, file, myPhone, canSend, send, pending, sma
           >
             {t('Send')}
           </Button>
-          {bad ? <span className="flxdn-sendnum__bad">{bad}</span> : null}
-        </span>
+          {bad ? <Note kind="bad">{bad}</Note> : null}
+        </div>
       ) : null}
     </>
   );
@@ -115,20 +119,22 @@ export function FileViewer({ itemId, file, canSend, myPhone, onClose }: { itemId
       onClose={onClose}
       actions={
         <>
-          {s.msg ? (
-            <p className={'flxdn-notice flxdn-fp-msg' + (s.msg.kind === 'error' ? ' flxdn-notice--warn' : '')} role="status">
-              {s.msg.text}
-            </p>
-          ) : null}
-          <div className="flxdn-fp-row">
+          {s.msg ? <Note kind={s.msg.kind === 'error' ? 'bad' : 'ok'}>{s.msg.text}</Note> : null}
+          <div className="flxpt-row">
             <Button variant="outline" size="sm" asChild>
-              <a href={file.downloadUrl} download={file.name}><Ico name="download" size={14} /> {t('Download')}</a>
+              <a href={file.downloadUrl} download={file.name}>
+                <Ico name="download" size={14} />
+                {t('Download')}
+              </a>
             </Button>
             <Button variant="outline" size="sm" asChild>
-              <a href={file.url} target="_blank" rel="noopener noreferrer"><Ico name="external" size={14} /> {t('Open in new page')}</a>
+              <a href={file.url} target="_blank" rel="noopener noreferrer">
+                <Ico name="external" size={14} />
+                {t('Open in new page')}
+              </a>
             </Button>
           </div>
-          <div className="flxdn-fp-row">
+          <div className="flxpt-row">
             <SendButtons itemId={itemId} file={file} myPhone={myPhone} canSend={canSend} send={s.send} pending={s.pending} small />
           </div>
         </>

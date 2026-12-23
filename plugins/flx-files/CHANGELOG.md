@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.0
+
+- Dosya yöneticisi ve düzenleyici panelin yeni ortak görünümünde: düğmeler, menüler, pencereler, çöp kutusu ve ayarlar diğer ekranlarla aynı. Çoklu seçim, sağ tık, sürükleyip bırakma ve kısayollar aynen durur.
+- Sağ tık menüsü klavyeyle de kullanılır: menü tuşuyla açılır, oklarla gezilir, sağ ok alt seçenekleri açar, Esc dosyaya geri döndürür. Telefonda menü alttan açılır.
+- Dosya türlerinin ve kodun renkleri açık ve koyu temada okunur. Telefonda çöp kutusu satırları taşmaz.
+- Düzeltme: çöp kutusu, hareketler ve ayarlara giden bağlantılar (`#trash`, `#activity`, `#settings`) yeniden doğru bölümü açar.
+
 ## 0.4.7
 
 - Ekranlar panelin renklerini birebir kullanıyor: düğme, menü, sekme ve satırların üzerinde, basılı, seçili ve odak halleri her yerde aynı. Koyu temada kart ve alanlar çevresiyle aynı tonda; telefonda açılır menüler alttan tam genişlikte açılır.

@@ -107,7 +107,7 @@
       /* A classic row carries no .efb-sp__item, but it is still a row and still
          knows how many stops there are, so it is counted for the total even
          though its states are left to the handler that owns it. */
-      var rowLen = items.length || root.querySelectorAll('#steps-efb li').length;
+      var rowLen = items.length || root.querySelectorAll(':is(#steps-efb,[data-efb-id="steps-efb"]) li').length;
       debugEfb('sync:root-resolved', {
          root_classes: root.className,
          root_formid: root.getAttribute ? root.getAttribute('data-formid') : null,

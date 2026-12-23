@@ -119,6 +119,8 @@
     "Search permissions…": "検索権限...",
     "Permissions before the first change are backed up (%s).": "最初の変更前のアクセス許可がバックアップされます (%s)。",
     "Restore backup": "バックアップを復元する",
-    "Restore all roles to the backup?": "すべての役割をバックアップに復元しますか?"
+    "Restore all roles to the backup?": "すべての役割をバックアップに復元しますか?",
+    "Permission": "権限",
+    "No permission matches.": "一致する権限がありません。"
   }
 }

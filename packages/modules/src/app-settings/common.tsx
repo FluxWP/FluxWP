@@ -1,16 +1,17 @@
 // Shared pieces of the Application settings and App access screens: translator, notices, confirm dialog,
-// switch, date formatting, and the "payload with errors" helper every mutation uses.
+// date formatting, and the "payload with errors" helper every mutation uses.
 import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Modal, Screen, type ScreenProps } from '@fluxwp/ui';
+import { DataTable, Screen, type DataTableProps, type SectionNavigation } from '@fluxwp/ui';
+import { Alert, AlertAction, AlertDescription, AlertTitle, Button, SaveBar, Textarea } from '@fluxwp/ui/reui';
+import { KeyRound, X } from 'lucide-react';
 import { useHost } from '../host';
+import { Callout, ConfirmDialog, NoticeBar, useLeaveGuard, type PanelConfirm, type PanelNotice } from '../panelParts';
 import { translator, type Translate } from './i18n';
 
-export type Notice = { kind: 'success' | 'error'; text: string };
-export type Confirm = { text: string; action: string; run: () => void };
 type Tn = (single: string, plural: string, n: number, ...args: (string | number)[]) => string;
 
-interface Screen {
+interface Ctx {
   t: Translate;
   tn: Tn;
   lang: string;
@@ -19,26 +20,26 @@ interface Screen {
   /** Show an error line; an unknown error becomes the generic text. */
   fail: (e: unknown) => void;
   /** Ask before a destructive action. */
-  ask: (c: Confirm) => void;
+  ask: (c: PanelConfirm) => void;
   /** Format a Unix time as date + time; 0 = em dash. */
   when: (ts: number) => string;
 }
 
-const Ctx = createContext<Screen | null>(null);
+const ScreenContext = createContext<Ctx | null>(null);
 
-export function useScreen(): Screen {
-  const c = useContext(Ctx);
+export function useScreen(): Ctx {
+  const c = useContext(ScreenContext);
   if (!c) throw new Error('ScreenProvider missing');
   return c;
 }
 
-export function ScreenProvider({ children, title, lead, sub, bare }: { children: ReactNode; title: string; lead?: string; /** Under the title instead of `lead` (classic "App settings" button). */ sub?: ReactNode; /** Inside another page (the profile's App access tab): no page title or frame. */ bare?: boolean }) {
+export function ScreenProvider<T extends string>({ children, title, actions, sections, bare }: { children: ReactNode; title: string; actions?: ReactNode; sections?: SectionNavigation<T>; /** Inside another page (the profile's App access tab): no page title or frame. */ bare?: boolean }) {
   const host = useHost();
   const { i18n } = useTranslation();
   const { t, tn } = useMemo(() => translator(i18n.language), [i18n.language]);
-  const [notice, setNotice] = useState<Notice | null>(null);
-  const [confirm, setConfirm] = useState<Confirm | null>(null);
-  const value = useMemo<Screen>(
+  const [notice, setNotice] = useState<PanelNotice | null>(null);
+  const [confirm, setConfirm] = useState<PanelConfirm | null>(null);
+  const value = useMemo<Ctx>(
     () => ({
       t,
       tn,
@@ -53,107 +54,89 @@ export function ScreenProvider({ children, title, lead, sub, bare }: { children:
     }),
     [t, tn, i18n.language],
   );
-  return (
-    <Ctx.Provider value={value}>
-      <Frame
-        bare={!!bare}
-        className="flxas-app"
-        icon={host.appIcon}
-        title={title}
-        subtitle={sub ?? (lead || undefined)}
-        notice={
-          notice && (
-            <div className={'flxas-notice is-' + notice.kind} role={notice.kind === 'error' ? 'alert' : 'status'}>
-              <span>{notice.text}</span>
-              <button type="button" className="flxas-x" aria-label={t('Close')} onClick={() => setNotice(null)}>
-                ×
-              </button>
-            </div>
-          )
-        }
-      >
-        {children}
-        {confirm && (
-          <Modal title={confirm.action} onClose={() => setConfirm(null)}>
-            <p className="flxas-confirm">{confirm.text}</p>
-            <div className="flxas-modal-actions">
-              <button type="button" className="flxas-btn" onClick={() => setConfirm(null)}>
-                {t('Cancel')}
-              </button>
-              <button
-                type="button"
-                className="flxas-btn is-danger"
-                onClick={() => {
-                  confirm.run();
-                  setConfirm(null);
-                }}
-              >
-                {confirm.action}
-              </button>
-            </div>
-          </Modal>
-        )}
-      </Frame>
-    </Ctx.Provider>
-  );
-}
-
-/** The shared Screen, or a plain block with the notice on top when the screen sits inside another page. */
-function Frame({ bare, children, ...p }: ScreenProps & { bare: boolean; children: ReactNode }) {
-  if (!bare) return <Screen {...p}>{children}</Screen>;
-  return (
-    <div className={p.className + ' flxas-bare'}>
-      {p.notice}
-      {p.subtitle && <div className="flxas-bare__sub">{p.subtitle}</div>}
+  const bar = <NoticeBar notice={notice} onClose={() => setNotice(null)} closeLabel={t('Close')} />;
+  const body = (
+    <>
       {children}
-    </div>
+      {confirm && (
+        <ConfirmDialog
+          confirm={{
+            ...confirm,
+            run: () => {
+              confirm.run();
+              setConfirm(null);
+            },
+          }}
+          onClose={() => setConfirm(null)}
+          cancelLabel={t('Cancel')}
+        />
+      )}
+    </>
+  );
+  return (
+    <ScreenContext.Provider value={value}>
+      {bare ? (
+        <div className="flxas-app flxpp-app flx-reui flxpp-stack">
+          {bar}
+          {actions && <div className="flxpp-row">{actions}</div>}
+          {body}
+        </div>
+      ) : (
+        <Screen<T> className="flxas-app flxpp-app flx-reui" icon={host.appIcon} title={title} actions={actions} notice={bar} {...(sections ? { sections } : {})}>
+          {body}
+        </Screen>
+      )}
+    </ScreenContext.Provider>
   );
 }
 
 /** Error messages of a mutation payload (empty = ok). */
 export const payloadError = (errors: { message: string }[] | null | undefined): string => (errors ?? []).map((e) => e.message).join(' ');
 
-export function Switch({ checked, onChange, label, disabled }: { checked: boolean; onChange: (on: boolean) => void; label: string; disabled?: boolean }) {
-  return (
-    <label className="flxas-switch">
-      <input type="checkbox" checked={checked} disabled={disabled} onChange={(e) => onChange(e.currentTarget.checked)} />
-      <span aria-hidden="true" />
-      <span className="flxas-sr">{label}</span>
-    </label>
-  );
-}
-
-/** Checkbox with its text. */
-export function Check({ checked, onChange, children, disabled }: { checked: boolean; onChange: (on: boolean) => void; children: ReactNode; disabled?: boolean }) {
-  return (
-    <label className="flxas-check">
-      <input type="checkbox" checked={checked} disabled={disabled} onChange={(e) => onChange(e.currentTarget.checked)} /> <span>{children}</span>
-    </label>
-  );
-}
-
-export function Field({ label, htmlFor, children, desc }: { label: string; htmlFor?: string; children: ReactNode; desc?: string }) {
-  return (
-    <div className="flxas-field">
-      <label htmlFor={htmlFor}>{label}</label>
-      <div>
-        {children}
-        {desc && <p className="flxas-desc">{desc}</p>}
-      </div>
-    </div>
-  );
-}
-
-export function SaveBar({ busy, dirty, onSave, children }: { busy: boolean; dirty: boolean; onSave?: () => void; children?: ReactNode }) {
+/** The section could not be read. */
+export function LoadError({ error }: { error: Error | null }) {
   const { t } = useScreen();
+  return <Callout kind="error">{error?.message || t('The action could not be completed.')}</Callout>;
+}
+
+export function Lead({ children }: { children: ReactNode }) {
+  return <p className="flxas-lead">{children}</p>;
+}
+
+/** Save at the end of a section's form; also asks before the page is left with unsaved changes. */
+export function FormSave({ busy, dirty, children }: { busy: boolean; dirty: boolean; children?: ReactNode }) {
+  const { t } = useScreen();
+  useLeaveGuard(dirty);
   return (
-    <div className="flxas-actions">
-      <button type="submit" className="flxas-btn is-primary" disabled={busy} onClick={onSave}>
-        {t('Save')}
-      </button>
-      {dirty && <span className="flxas-dirty">{t('Unsaved changes')}</span>}
+    <SaveBar label={t('Save')} busy={busy} dirty={dirty} dirtyLabel={t('Unsaved changes')}>
       {children}
-    </div>
+    </SaveBar>
+  );
+}
+
+/** One of the lists of this screen: all rows are here, so there is no search or paging. */
+export function List<Row>({ title, empty, ...table }: Omit<DataTableProps<Row>, 'label' | 'locale' | 'status' | 'header'> & { title: string; empty: string }) {
+  const { lang } = useScreen();
+  return <DataTable<Row> {...table} label={title} locale={lang} header={<h2 className="flxpp-sub">{title}</h2>} status={table.rows.length ? undefined : <p role="status">{empty}</p>} />;
+}
+
+/** Addresses and names to copy into another system. */
+export function Meta({ rows }: { rows: [label: string, codes: string[]][] }) {
+  return (
+    <dl className="flxas-meta">
+      {rows.map(([label, codes]) => (
+        <div key={label}>
+          <dt>{label}</dt>
+          <dd className="flxpp-row" dir="ltr">
+            {codes.map((c) => (
+              <span key={c} className="flxpp-code">
+                {c}
+              </span>
+            ))}
+          </dd>
+        </div>
+      ))}
+    </dl>
   );
 }
 
@@ -161,14 +144,17 @@ export function SaveBar({ busy, dirty, onSave, children }: { busy: boolean; dirt
 export function Secret({ title, value, onClose }: { title: string; value: string; onClose: () => void }) {
   const { t } = useScreen();
   return (
-    <div className="flxas-notice is-secret" role="status">
-      <div>
-        <strong>{title}</strong>
-        <textarea readOnly rows={Math.min(3, value.split('\n').length)} value={value} onFocus={(e) => e.currentTarget.select()} />
-      </div>
-      <button type="button" className="flxas-x" aria-label={t('Close')} onClick={onClose}>
-        ×
-      </button>
-    </div>
+    <Alert variant="info" role="status">
+      <KeyRound aria-hidden="true" />
+      <AlertTitle>{title}</AlertTitle>
+      <AlertDescription>
+        <Textarea readOnly className="flxpp-mono" aria-label={title} rows={Math.min(3, value.split('\n').length)} value={value} onFocus={(e) => e.currentTarget.select()} />
+      </AlertDescription>
+      <AlertAction>
+        <Button type="button" variant="ghost" size="icon-xs" aria-label={t('Close')} onClick={onClose}>
+          <X aria-hidden="true" />
+        </Button>
+      </AlertAction>
+    </Alert>
   );
 }

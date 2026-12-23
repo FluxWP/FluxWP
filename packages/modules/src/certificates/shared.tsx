@@ -1,38 +1,18 @@
-// Pieces the certificate pages share: the header slot (title, subtitle and buttons sit in the screen header, as the
-// classic flxs_admin_header printed them), the send-to-someone-else dialog and the small modal.
-import { createContext, useContext, useEffect, useRef, useState, type ComponentProps, type MouseEvent, type ReactNode } from 'react';
+// Pieces the certificate pages share: the header slot (title, subtitle and buttons sit in the screen header), links
+// that open a page of this screen in place, the state labels and the send-to-someone-else dialog.
+import { createContext, useContext, useEffect, useId, useRef, useState, type ComponentProps, type MouseEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { Mail, MessageCircle, MessageSquare, type LucideIcon } from 'lucide-react';
 import { useFlxMutation } from '@fluxwp/graphql/react';
 import { Check, confirmDialog } from '@fluxwp/ui';
-import {
-  Alert,
-  Badge,
-  Button,
-  Card,
-  CardAction,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-  Input,
-  SelectField,
-  SelectOption,
-  Table,
-  Textarea,
-} from '@fluxwp/ui/reui';
+import { Badge, Button, DropdownMenuItem, Field, Input, SelectField, SelectOption, Textarea } from '@fluxwp/ui/reui';
 import { FlxCertificateSendTo } from '@fluxwp/graphql/operations';
 import type { FlxCertificateChannel, FlxCertificateShellQuery } from '@fluxwp/graphql/types';
+import { FormDialog, Note, type NoticeText } from '../parts';
 import { msg, type Translate } from './i18n';
 import { href } from './routing';
 
-export type Notice = { kind: 'ok' | 'err'; text: string };
+export type Notice = NoticeText;
 export interface Head {
   title?: string;
   sub?: string;
@@ -74,23 +54,6 @@ export function Link({ to, children, label, variant, size, className, ...rest }:
   );
 }
 
-/** Card with a title row; `end` sits at the right of the title. */
-export function Section({ title, end, className, children, ...rest }: { title?: ReactNode; end?: ReactNode } & Omit<ComponentProps<typeof Card>, 'title'>) {
-  return (
-    <Card {...rest} className={'flxs-card' + (className ? ' ' + className : '')}>
-      {title ? (
-        <CardHeader>
-          <CardTitle>
-            <h2>{title}</h2>
-          </CardTitle>
-          {end ? <CardAction>{end}</CardAction> : null}
-        </CardHeader>
-      ) : null}
-      <CardContent>{children}</CardContent>
-    </Card>
-  );
-}
-
 const TONE: Record<string, ComponentProps<typeof Badge>['variant']> = {
   sent: 'success-light',
   active: 'success-light',
@@ -104,41 +67,9 @@ const TONE: Record<string, ComponentProps<typeof Badge>['variant']> = {
   info: 'info-light',
 };
 
-/** Table of a list page on a card of its own; on a phone its rows become cards (admin.css). */
-export function List({ className, ...rest }: ComponentProps<typeof Table>) {
-  return (
-    <Card className="flxs-list">
-      <Table {...rest} className={'flxs-table' + (className ? ' ' + className : '')} />
-    </Card>
-  );
-}
-
 /** State label (sent, queued, failed, valid, cancelled…). With `asChild` the label is a link. */
 export function State({ of, className, ...rest }: { of: string } & Omit<ComponentProps<typeof Badge>, 'variant'>) {
-  return <Badge radius="full" variant={TONE[of] ?? 'secondary'} className={'flxs-pill flxs-pill--' + of + (className ? ' ' + className : '')} {...rest} />;
-}
-
-/** Message box of the pages: a result, a warning or an error. */
-export function Note({ kind, children, className, ...rest }: { kind: 'ok' | 'err' | 'warn' | 'info' } & Omit<ComponentProps<typeof Alert>, 'variant'>) {
-  return (
-    <Alert
-      variant={({ ok: 'success', err: 'destructive', warn: 'warning', info: 'info' } as const)[kind]}
-      role={kind === 'err' ? 'alert' : 'status'}
-      className={'flxs-notice' + (kind === 'err' ? ' is-error' : '') + (className ? ' ' + className : '')}
-      {...rest}
-    >
-      {children}
-    </Alert>
-  );
-}
-
-/** What is wrong with one field, under it. */
-export function FieldError({ children }: { children: string }) {
-  return (
-    <small className="flxs-field__error" role="alert">
-      {children}
-    </small>
-  );
+  return <Badge variant={TONE[of] ?? 'secondary'} className={'flxpt-badge' + (className ? ' ' + className : '')} {...rest} />;
 }
 
 /** Messages of a payload's errors, joined; '' when there are none. */
@@ -147,13 +78,16 @@ export const errText = (errors: ReadonlyArray<{ message: string }> | null | unde
 /** Cursor of the row before an offset (flx_gql_cursor). */
 export const afterOf = (offset: number) => (offset > 0 ? btoa('flxo:' + (offset - 1)) : null);
 
+/** The day of a short date and time, in the site's own format: "Dec 23, 2026 01:27" => "Dec 23, 2026". */
+export const dayOf = (short: string | null | undefined) => (short ?? '').replace(/,?\s+\d{1,2}[:.]\d{2}.*$/, '');
+
 /** Rows per page of the lists: a GraphQL page is at most 50. */
 export const PER_PAGE = [10, 20, 50];
 
 export const SlotCtx = createContext<HTMLElement | null>(null);
 export const HeadCtx = createContext<(h: Head) => void>(() => undefined);
 
-/** Buttons in the screen header (classic .flxs-head__actions). */
+/** Buttons in the screen header. */
 export function HeadActions({ children }: { children: ReactNode }) {
   const el = useContext(SlotCtx);
   return el ? createPortal(children, el) : null;
@@ -198,33 +132,12 @@ export const validEmail = (v: string) => /^[^@\s]+@[^@\s]+\.[^@\s.]{2,}$/.test(S
 export const ask = confirmDialog;
 
 export const CHANNEL_NAME: Record<FlxCertificateChannel, string> = { EMAIL: msg('E-mail'), SMS: msg('SMS'), WHATSAPP: msg('WhatsApp') };
-export const CHANNEL_ICON: Record<string, string> = { email: 'dashicons-email-alt', sms: 'dashicons-smartphone', whatsapp: 'dashicons-whatsapp' };
+const CHANNEL_ICONS: Record<string, LucideIcon> = { email: Mail, sms: MessageSquare, whatsapp: MessageCircle };
 
-export function Modal({ title, wide, onClose, children }: { title: string; wide?: boolean; onClose: () => void; children: ReactNode }) {
-  return (
-    <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent aria-describedby={undefined} className={'flxs-modal' + (wide ? ' is-wide' : '')}>
-        <DialogHeader>
-          <DialogTitle>{title}</DialogTitle>
-        </DialogHeader>
-        {children}
-      </DialogContent>
-    </Dialog>
-  );
-}
-
-/** The "Actions" menu of a table row; the items are `MenuAction`s and `MenuLink`s. */
-export function Menu({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button variant="outline" size="sm" className="flxs-menu">
-          {label}
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">{children}</DropdownMenuContent>
-    </DropdownMenu>
-  );
+/** Sign of a channel; with `label` it stands for the name itself. */
+export function ChannelIcon({ of, label }: { of: string; label?: string }) {
+  const Icon = CHANNEL_ICONS[of.toLowerCase()] ?? MessageCircle;
+  return <Icon size={16} {...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true })} />;
 }
 
 export function MenuAction({ onClick, danger, children }: { onClick: () => void; danger?: boolean; children: string }) {
@@ -258,11 +171,25 @@ export function Forward({ t, id, providers, onClose, onNotice }: { t: Translate;
   const [channel, setChannel] = useState<FlxCertificateChannel>('WHATSAPP');
   const [provider, setProvider] = useState('0');
   const [save, setSave] = useState(true);
+  const [error, setError] = useState('');
+  const form = useId();
   return (
-    <Modal title={t('Send to someone else…')} onClose={onClose}>
+    <FormDialog
+      title={t('Send to someone else…')}
+      size="md"
+      onClose={onClose}
+      footer={
+        <Button type="submit" form={form} disabled={sendTo.isPending}>
+          {t('Send')}
+        </Button>
+      }
+    >
       <form
+        id={form}
+        className="flxpt-stack"
         onSubmit={(e) => {
           e.preventDefault();
+          setError('');
           const fd = new FormData(e.currentTarget);
           void sendTo
             .mutateAsync({
@@ -280,71 +207,75 @@ export function Forward({ t, id, providers, onClose, onNotice }: { t: Translate;
             .then((res) => {
               const errs = res.flxCertificateSendTo?.errors ?? [];
               const bad = res.flxCertificateSendTo?.results?.find((r) => !r.ok);
-              if (errs.length || bad) onNotice({ kind: 'err', text: errs.map((er) => er.message).join(' ') || bad?.message || '' });
+              if (errs.length || bad) setError(errText(errs) || bad?.message || t('Something went wrong.'));
               else {
                 onNotice({ kind: 'ok', text: t('Queued.') });
                 onClose();
               }
-            });
+            })
+            .catch((err: unknown) => setError(err instanceof Error ? err.message : t('Something went wrong.')));
         }}
       >
-        <SelectField
-          aria-label={t('Channel')}
-          value={channel}
-          onValueChange={(value) => {
-            setChannel(value as FlxCertificateChannel);
-            setProvider('0');
-          }}
-        >
-          <SelectOption value="WHATSAPP">WhatsApp</SelectOption>
-          <SelectOption value="SMS">SMS</SelectOption>
-          <SelectOption value="EMAIL">{t('E-mail')}</SelectOption>
-        </SelectField>
-        <label className="flxs-field">
-          {t('Recipient')}
+        <Field label={t('Channel')}>
+          <SelectField
+            value={channel}
+            onValueChange={(value) => {
+              setChannel(value as FlxCertificateChannel);
+              setProvider('0');
+            }}
+          >
+            <SelectOption value="WHATSAPP">WhatsApp</SelectOption>
+            <SelectOption value="SMS">SMS</SelectOption>
+            <SelectOption value="EMAIL">{t('E-mail')}</SelectOption>
+          </SelectField>
+        </Field>
+        <Field label={t('Recipient')} required>
           <Input name="to" required />
-        </label>
-        <label className="flxs-field">
-          {t('Full name')}
+        </Field>
+        <Field label={t('Full name')}>
           <Input name="name" />
-        </label>
+        </Field>
         {channel === 'EMAIL' && (
-          <label className="flxs-field">
-            {t('Email subject')}
+          <Field label={t('Email subject')}>
             <Input name="subject" />
-          </label>
+          </Field>
         )}
-        <label className="flxs-field">
-          {t('Note')}
+        <Field label={t('Note')}>
           <Textarea name="body" rows={3} />
-        </label>
-        <SelectField aria-label={t('Provider')} value={provider} onValueChange={setProvider}>
-          <SelectOption value="0">{t('Default')}</SelectOption>
-          {providers
-            .filter((p) => p.channel === channel && p.id)
-            .map((p) => (
-              <SelectOption key={p.channel + p.id} value={p.id}>
-                {p.name}
-              </SelectOption>
-            ))}
-        </SelectField>
+        </Field>
+        <Field label={t('Provider')}>
+          <SelectField value={provider} onValueChange={setProvider}>
+            <SelectOption value="0">{t('Default')}</SelectOption>
+            {providers
+              .filter((p) => p.channel === channel && p.id)
+              .map((p) => (
+                <SelectOption key={p.channel + p.id} value={p.id}>
+                  {p.name}
+                </SelectOption>
+              ))}
+          </SelectField>
+        </Field>
         <Check checked={save} onChange={setSave}>
           {t('Remember in the directory')}
         </Check>
-        <Button type="submit">{t('Send')}</Button>
+        {error ? <Note kind="bad">{error}</Note> : null}
       </form>
-    </Modal>
+    </FormDialog>
   );
 }
 
 /** The first load failed: what happened and a way to try again. */
 export function LoadError({ t, error, onRetry }: { t: Translate; error: Error; onRetry: () => void }) {
   return (
-    <Note kind="err">
-      <span>{error.message || t('Something went wrong.')}</span>
-      <Button variant="outline" size="sm" type="button" onClick={onRetry}>
-        {t('Try again')}
-      </Button>
+    <Note
+      kind="bad"
+      action={
+        <Button variant="outline" size="sm" type="button" onClick={onRetry}>
+          {t('Try again')}
+        </Button>
+      }
+    >
+      {error.message || t('Something went wrong.')}
     </Note>
   );
 }
@@ -367,19 +298,6 @@ export function useDebounced<T>(value: T, ms: number): T {
     return () => clearTimeout(id);
   }, [value, ms]);
   return v;
-}
-
-/** Placeholder lines while the first answer is on its way. */
-export function Skeleton({ t, rows = 5 }: { t: Translate; rows?: number }) {
-  return (
-    <Section>
-      <div className="flxs-skel" role="status" aria-label={t('Loading…')}>
-        {Array.from({ length: rows }, (_, i) => (
-          <span key={i} style={{ width: 90 - ((i * 17) % 45) + '%' }} />
-        ))}
-      </div>
-    </Section>
-  );
 }
 
 /** Help text with `code` and **strong** parts, so that a sentence stays one text to translate. */

@@ -38,4 +38,4 @@ PW_CHROMIUM=/path/to/chromium node tools/tests/sections/gates.mjs --url $URL [--
 | `nojs` | everything is there without scripts |
 | `attack` | no script runs, no `on…` attribute, no `javascript:` address, no foreign frame |
 
-A form is drawn by Flux Forms: its own headings and ids are left out, and its words must reach 3:1.
+A form is drawn by Flux Forms: the size of its controls and its transitions are its own, everything else counts. Its own tests are in `tools/tests/forms/`.

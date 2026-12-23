@@ -4,9 +4,10 @@ import { useQueryClient } from '@tanstack/react-query';
 import { FlxAiBilling, FlxAiCreditsRefresh } from '@fluxwp/graphql/operations';
 import { flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
 import { Loading } from '@fluxwp/ui';
+import { Badge, Button, Stat, StatGroup, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@fluxwp/ui/reui';
 import { Chart } from '../deferred';
 import { BreakdownTable } from './Overview';
-import { Card, dayLabel, Pill, errText, useAi, type Notice, NoticeBar, Kpi } from './common';
+import { Failed, NoticeBar, Section, dayLabel, errText, useAi, type Notice } from './common';
 import { Meters } from './Meters';
 
 export function Billing() {
@@ -26,7 +27,7 @@ export function Billing() {
     onError: (e) => setNotice({ kind: 'error', text: errText(e, t('The action could not be completed.')) }),
   });
   if (q.isLoading) return <Loading />;
-  if (q.isError || !q.data) return <div className="flxai-notice is-error">{q.error?.message || t('The action could not be completed.')}</div>;
+  if (q.isError || !q.data) return <Failed error={q.error} />;
   const b = q.data.flxAiBilling;
   const tt = b.report.totals;
   const cr = b.credits;
@@ -36,33 +37,31 @@ export function Billing() {
       <NoticeBar notice={notice} onClose={() => setNotice(null)} t={t} />
       <Meters budget={q.data.flxAiBudget} ai={ai} />
       <div className="flxai-grid flxai-bill">
-        <Card title={t('Months')}>
+        <Section title={t('Months')}>
           <ul className="flxai-months">
             {b.months.map((m) => (
               <li key={m.month}>
-                <button type="button" className={m.month === b.month ? 'is-on' : ''} onClick={() => setMonth(m.month)}>
+                <Button type="button" variant={m.month === b.month ? 'secondary' : 'ghost'} aria-pressed={m.month === b.month} onClick={() => setMonth(m.month)}>
                   <span>{m.label}</span>
                   <strong>{usd(m.cost, m.cost > 0 && m.cost < 1 ? 4 : 2)}</strong>
-                </button>
+                </Button>
               </li>
             ))}
           </ul>
-        </Card>
-        <Card
-          title={
-            <span className="flxai-bill-head">
-              {cur?.label ?? b.month}
-              <a className="flxai-btn" href={b.csvUrl}>
-                {t('Download CSV')}
-              </a>
-            </span>
+        </Section>
+        <Section
+          title={cur?.label ?? b.month}
+          actions={
+            <Button asChild variant="outline" size="sm">
+              <a href={b.csvUrl}>{t('Download CSV')}</a>
+            </Button>
           }
         >
-          <div className="flxai-kpis">
-            <Kpi label={t('Total')} value={usd(tt.cost)} sub={t('%s without cache', usd(tt.fullCost))} />
-            <Kpi label={t('Cache savings')} value={usd(tt.saved)} sub={tt.fullCost > 0 ? t('%s%% less', num((tt.saved / tt.fullCost) * 100, 1)) : ''} />
-            <Kpi label={t('Model requests')} value={num(tt.calls)} sub="" />
-          </div>
+          <StatGroup className="flxai-stats">
+            <Stat label={t('Total')} value={usd(tt.cost)} note={t('%s without cache', usd(tt.fullCost))} />
+            <Stat label={t('Cache savings')} value={usd(tt.saved)} note={tt.fullCost > 0 ? t('%s%% less', num((tt.saved / tt.fullCost) * 100, 1)) : ''} />
+            <Stat label={t('Model requests')} value={num(tt.calls)} />
+          </StatGroup>
           <Chart
             kind="area"
             labels={b.report.daily.map((r) => r.date)}
@@ -70,58 +69,54 @@ export function Billing() {
             series={[{ label: t('Cost'), data: b.report.daily.map((r) => r.cost), color: 'var(--flux-primary)' }]}
             format={(v) => usd(v)}
           />
-          <h3>{t('By provider')}</h3>
-          <div className="flxai-tscroll">
-            <table className="flxai-table">
-              <thead>
-                <tr>
-                  <th>{t('Provider')}</th>
-                  <th className="num">{t('Requests')}</th>
-                  <th className="num">{t('Input')}</th>
-                  <th className="num">{t('Output')}</th>
-                  <th className="num">{t('Without cache')}</th>
-                  <th className="num">{t('Cost')}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {b.report.byProvider.map((r) => (
-                  <tr key={r.key}>
-                    <td>
-                      {r.label} {r.partial && <Pill>{t('partly estimated')}</Pill>}
-                    </td>
-                    <td className="num">{num(r.calls)}</td>
-                    <td className="num">{num(r.inTokens)}</td>
-                    <td className="num">{num(r.outTokens)}</td>
-                    <td className="num">{usd(r.fullCost)}</td>
-                    <td className="num">
-                      <strong>{usd(r.cost)}</strong>
-                    </td>
-                  </tr>
-                ))}
-                {b.report.byProvider.length === 0 && (
-                  <tr>
-                    <td colSpan={6} className="flxai-empty">
-                      {t('No records this month.')}
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-        </Card>
+          <h3 className="flxai-subhead">{t('By provider')}</h3>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>{t('Provider')}</TableHead>
+                <TableHead className="flxai-num">{t('Requests')}</TableHead>
+                <TableHead className="flxai-num">{t('Input')}</TableHead>
+                <TableHead className="flxai-num">{t('Output')}</TableHead>
+                <TableHead className="flxai-num">{t('Without cache')}</TableHead>
+                <TableHead className="flxai-num">{t('Cost')}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {b.report.byProvider.map((r) => (
+                <TableRow key={r.key}>
+                  <TableCell>
+                    {r.label} {r.partial && <Badge variant="secondary">{t('partly estimated')}</Badge>}
+                  </TableCell>
+                  <TableCell className="flxai-num">{num(r.calls)}</TableCell>
+                  <TableCell className="flxai-num">{num(r.inTokens)}</TableCell>
+                  <TableCell className="flxai-num">{num(r.outTokens)}</TableCell>
+                  <TableCell className="flxai-num">{usd(r.fullCost)}</TableCell>
+                  <TableCell className="flxai-num">
+                    <strong>{usd(r.cost)}</strong>
+                  </TableCell>
+                </TableRow>
+              ))}
+              {b.report.byProvider.length === 0 && (
+                <TableRow>
+                  <TableCell colSpan={6} className="flxai-empty">
+                    {t('No records this month.')}
+                  </TableCell>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
+        </Section>
       </div>
       <div className="flxai-grid">
         <BreakdownTable ai={ai} title={t('By plugin')} rows={b.report.bySource} />
         <BreakdownTable ai={ai} title={t('By model')} rows={b.report.byModel} />
       </div>
-      <Card
-        title={
-          <span className="flxai-bill-head">
-            {t('OpenRouter account')}
-            <button type="button" className="flxai-btn" disabled={refresh.isPending} onClick={() => refresh.mutate({})}>
-              {t('Refresh')}
-            </button>
-          </span>
+      <Section
+        title={t('OpenRouter account')}
+        actions={
+          <Button type="button" variant="outline" size="sm" disabled={refresh.isPending} onClick={() => refresh.mutate({})}>
+            {t('Refresh')}
+          </Button>
         }
       >
         {cr ? (
@@ -150,7 +145,7 @@ export function Billing() {
         ) : (
           <p className="flxai-empty">{t('Press Refresh to see remaining credit. (Anthropic has no balance API; see console.anthropic.com › Billing.)')}</p>
         )}
-      </Card>
+      </Section>
     </>
   );
 }

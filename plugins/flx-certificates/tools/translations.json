@@ -3201,5 +3201,27 @@
   "zh": "全选",
   "ar": "تحديد الكل",
   "ru": "Выбрать все"
+ },
+ "Unsaved changes": {
+  "tr": "Kaydedilmemiş değişiklikler",
+  "de": "Nicht gespeicherte Änderungen",
+  "es": "Cambios no guardados",
+  "fr": "Modifications non enregistrées",
+  "pt-br": "Alterações não salvas",
+  "ja": "未保存の変更",
+  "zh": "未保存的更改",
+  "ar": "تغييرات غير محفوظة",
+  "ru": "Несохраненные изменения"
+ },
+ "Period": {
+  "tr": "Dönem",
+  "de": "Zeitraum",
+  "es": "Periodo",
+  "fr": "Période",
+  "pt-br": "Período",
+  "ja": "期間",
+  "zh": "时期",
+  "ar": "الفترة",
+  "ru": "Период"
  }
 }

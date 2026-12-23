@@ -1,35 +1,28 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
 import { FlxPosAccounts, FlxPosTxnRefund, FlxPosTxns } from '@fluxwp/graphql/operations';
 import type { FlxPosTxnStatus } from '@fluxwp/graphql/types';
-import { Loading } from '@fluxwp/ui';
-import { ChevronLeft, ChevronRight, Receipt, RotateCcw } from 'lucide-react';
-import { Badge, Dialog, EmptyState, Failed, InlineNotice, Panel, SearchField, msg } from './components';
+import { DataTable, ListFilters, Loading, usePageHead, type DataTableColumn } from '@fluxwp/ui';
+import { Button, Field, Input, SelectField, SelectOption } from '@fluxwp/ui/reui';
+import { Receipt, RotateCcw } from 'lucide-react';
+import { ConfirmDialog, CursorPages, EmptyBox, Note, StatusBadge, useTyped, type Tone } from '../parts';
+import { Amount, Failed, msg, payloadError } from './components';
 import type { Translate } from './i18n';
 import type { TabProps, Txn } from './types';
 
 const STATUSES: FlxPosTxnStatus[] = ['PAID', 'PENDING', 'FAILED', 'REFUNDED', 'PARTIAL', 'VOIDED', 'REVIEW'];
 
 export function TxnsTab({ t, say }: TabProps) {
+  usePageHead(undefined, t('Search card payments and manage refunds.'));
   const qc = useQueryClient();
   const { scope } = useGraphQL();
   const initial = typeof window !== 'undefined' ? (new URLSearchParams(window.location.search).get('s') ?? '') : '';
   const [status, setStatus] = useState<FlxPosTxnStatus | ''>('');
   const [account, setAccount] = useState('');
-  const [search, setSearch] = useState(initial);
-  const [typed, setTyped] = useState(initial);
   const [cursors, setCursors] = useState<(string | null)[]>([null]);
+  const [typed, setTyped, search, find] = useTyped(initial, () => setCursors([null]));
   const [refund, setRefund] = useState<Txn | null>(null);
-  useEffect(() => {
-    const next = typed.trim();
-    if (next === search) return;
-    const id = setTimeout(() => {
-      setSearch(next);
-      setCursors([null]);
-    }, 350);
-    return () => clearTimeout(id);
-  }, [typed, search]);
 
   const vars = {
     first: 25,
@@ -49,144 +42,159 @@ export function TxnsTab({ t, say }: TabProps) {
     VOIDED: t('Voided'),
     REVIEW: t('Check needed'),
   };
-  const tone: Record<FlxPosTxnStatus, string> = {
-    PAID: 'is-ok',
-    PENDING: '',
-    FAILED: 'is-bad',
-    REFUNDED: 'is-warn',
-    PARTIAL: 'is-warn',
-    VOIDED: '',
-    REVIEW: 'is-bad',
-  };
+  const tone: Partial<Record<FlxPosTxnStatus, Tone>> = { PAID: 'ok', FAILED: 'bad', REFUNDED: 'warn', PARTIAL: 'warn', REVIEW: 'bad' };
   const rows = q.data?.flxPosTxns.nodes ?? [];
   const info = q.data?.flxPosTxns.pageInfo;
+  const active = Number(status !== '') + Number(account !== '');
+  const columns: DataTableColumn<Txn>[] = [
+    { id: 'date', label: t('Date'), render: (x) => <span title={x.created.label}>{x.created.relative || x.created.label}</span> },
+    { id: 'order', label: t('Order'), minPreset: 'simple', render: (x) => (x.orderId ? <a href={x.orderUrl}>#{x.orderNumber}</a> : '—') },
+    {
+      id: 'pos',
+      label: t('POS'),
+      render: (x) => (
+        <span className="flxpt-row">
+          {x.accountName}
+          {x.test && <StatusBadge tone="warn">{t('test')}</StatusBadge>}
+        </span>
+      ),
+    },
+    {
+      id: 'card',
+      label: t('Card'),
+      render: (x) => (
+        <div className="flxpt-cell">
+          <code>{x.card || '—'}</code>
+          <small>{x.installment > 1 ? t('%d installments', x.installment) : t('single payment')}</small>
+        </div>
+      ),
+    },
+    {
+      id: 'amount',
+      label: t('Amount'),
+      minPreset: 'simple',
+      className: 'flxpt-num',
+      render: (x) => (
+        <div className="flxpt-cell">
+          <Amount>{x.amount.formatted}</Amount>
+          {x.refunded.amount > 0 && <small className="flxpt-tabular">{t('refunded %s', x.refunded.formatted)}</small>}
+        </div>
+      ),
+    },
+    {
+      id: 'result',
+      label: t('Result'),
+      minPreset: 'simple',
+      className: 'flxpt-block',
+      render: (x) => (
+        <div className="flxpt-cell">
+          <StatusBadge tone={tone[x.status]}>{labels[x.status]}</StatusBadge>
+          <small>
+            <code>{x.bankRef || x.ref}</code>
+          </small>
+          {x.message && <small>{x.message}</small>}
+        </div>
+      ),
+    },
+    {
+      id: 'actions',
+      label: t('Actions'),
+      locked: true,
+      className: 'flxpt-num',
+      render: (x) =>
+        x.refundable && (
+          <Button type="button" variant="outline" size="sm" onClick={() => setRefund(x)}>
+            <RotateCcw aria-hidden="true" />
+            {t('Refund')}
+          </Button>
+        ),
+    },
+  ];
   return (
-    <Panel
-      icon={Receipt}
-      title={t('Transactions')}
-      description={t('Search card payments and manage refunds.')}
-      className="flxpos-transactions"
-    >
-      <div className="flxpos-filters">
-        <SearchField
-          label={t('Reference, order number, card or message')}
-          value={typed}
-          onChange={(e) => setTyped(e.currentTarget.value)}
-        />
-        <select
-          value={status}
-          onChange={(e) => {
-            setStatus(e.currentTarget.value as FlxPosTxnStatus | '');
-            setCursors([null]);
-          }}
-          aria-label={t('Status')}
-        >
-          <option value="">{t('All results')}</option>
-          {STATUSES.map((s) => (
-            <option key={s} value={s}>
-              {labels[s]}
-            </option>
-          ))}
-        </select>
-        <select
-          value={account}
-          onChange={(e) => {
-            setAccount(e.currentTarget.value);
-            setCursors([null]);
-          }}
-          aria-label={t('POS account')}
-        >
-          <option value="">{t('All accounts')}</option>
-          {(accounts.data?.flxPosAccounts ?? []).map((a) => (
-            <option key={a.id} value={a.id}>
-              {a.name}
-            </option>
-          ))}
-        </select>
-      </div>
-      {q.isLoading ? (
-        <Loading />
-      ) : q.isError ? (
-        <Failed t={t} error={q.error} />
-      ) : rows.length === 0 ? (
-        <EmptyState icon={Receipt} title={t('No transactions.')} />
-      ) : (
-        <div className="flxpos-tablewrap">
-          <table className="flxpos-table">
-            <thead>
-              <tr>
-                <th scope="col">{t('Date')}</th>
-                <th scope="col">{t('Order')}</th>
-                <th scope="col">{t('POS')}</th>
-                <th scope="col">{t('Card')}</th>
-                <th scope="col">{t('Amount')}</th>
-                <th scope="col">{t('Result')}</th>
-                <th scope="col">
-                  <span className="flxpos-sr">{t('Actions')}</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((x) => (
-                <tr key={x.databaseId}>
-                  <td data-label={t('Date')} title={x.created.label}>
-                    {x.created.relative || x.created.label}
-                  </td>
-                  <td data-label={t('Order')}>{x.orderId ? <a href={x.orderUrl}>#{x.orderNumber}</a> : '—'}</td>
-                  <td data-label={t('POS')}>
-                    {x.accountName}
-                    {x.test && <Badge tone="is-warn">{t('test')}</Badge>}
-                  </td>
-                  <td data-label={t('Card')}>
-                    <code>{x.card || '—'}</code>
-                    <small className="flxpos-cell-sub">
-                      {x.installment > 1 ? t('%d installments', x.installment) : t('single payment')}
-                    </small>
-                  </td>
-                  <td data-label={t('Amount')}>
-                    <strong className="flxpos-amount">{x.amount.formatted}</strong>
-                    {x.refunded.amount > 0 && <small className="flxpos-cell-sub">{t('refunded %s', x.refunded.formatted)}</small>}
-                  </td>
-                  <td data-label={t('Result')}>
-                    <Badge tone={tone[x.status]}>{labels[x.status]}</Badge>
-                    <small className="flxpos-cell-sub">
-                      <code>{x.bankRef || x.ref}</code>
-                    </small>
-                    {x.message && <small className="flxpos-cell-sub">{x.message}</small>}
-                  </td>
-                  <td data-label={t('Actions')}>
-                    {x.refundable && (
-                      <button type="button" className="btn-ghost small" onClick={() => setRefund(x)}>
-                        <RotateCcw size={14} aria-hidden="true" />
-                        {t('Refund')}
-                      </button>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-      {(cursors.length > 1 || info?.hasNextPage) && (
-        <div className="flxpos-pager">
-          <button type="button" className="btn-ghost small" disabled={cursors.length < 2} onClick={() => setCursors(cursors.slice(0, -1))}>
-            <ChevronLeft size={16} aria-hidden="true" />
-            {t('Newer')}
-          </button>
-          <button
-            type="button"
-            className="btn-ghost small"
-            disabled={!info?.hasNextPage}
-            onClick={() => setCursors([...cursors, info?.endCursor ?? null])}
+    <>
+      <DataTable<Txn>
+        id="flxpos-txns"
+        label={t('Transactions')}
+        rows={rows}
+        rowId={(x) => String(x.databaseId)}
+        columns={columns}
+        features={['search', 'filters', 'resizing', 'reordering']}
+        busy={q.isFetching}
+        searchActive={search !== ''}
+        filtersActive={active > 0}
+        toolbar={(visible) => (
+          <ListFilters
+            id="flxpos-txns"
+            search={
+              visible.search && {
+                label: t('Reference, order number, card or message'),
+                value: typed,
+                onChange: setTyped,
+                onSubmit: () => find(),
+                ...(typed ? { onClear: () => find('') } : {}),
+              }
+            }
+            active={active}
+            {...(active
+              ? {
+                  onClear: () => {
+                    setStatus('');
+                    setAccount('');
+                    setCursors([null]);
+                  },
+                }
+              : {})}
           >
-            {t('Older')}
-            <ChevronRight size={16} aria-hidden="true" />
-          </button>
-        </div>
-      )}
+            {visible.filters && (
+              <>
+                <Field label={t('Status')}>
+                  <SelectField
+                    value={status}
+                    onValueChange={(v) => {
+                      setStatus(v as FlxPosTxnStatus | '');
+                      setCursors([null]);
+                    }}
+                  >
+                    <SelectOption value="">{t('All results')}</SelectOption>
+                    {STATUSES.map((s) => (
+                      <SelectOption key={s} value={s}>
+                        {labels[s]}
+                      </SelectOption>
+                    ))}
+                  </SelectField>
+                </Field>
+                <Field label={t('POS account')}>
+                  <SelectField
+                    value={account}
+                    onValueChange={(v) => {
+                      setAccount(v);
+                      setCursors([null]);
+                    }}
+                  >
+                    <SelectOption value="">{t('All accounts')}</SelectOption>
+                    {(accounts.data?.flxPosAccounts ?? []).map((a) => (
+                      <SelectOption key={a.id} value={a.id}>
+                        {a.name}
+                      </SelectOption>
+                    ))}
+                  </SelectField>
+                </Field>
+              </>
+            )}
+          </ListFilters>
+        )}
+        status={
+          q.isLoading ? <Loading /> : q.isError ? <Failed t={t} error={q.error} /> : rows.length === 0 ? <EmptyBox icon={Receipt} title={t('No transactions.')} /> : undefined
+        }
+      />
+      <CursorPages
+        prev={t('Newer')}
+        next={t('Older')}
+        onPrev={cursors.length > 1 ? () => setCursors(cursors.slice(0, -1)) : undefined}
+        onNext={info?.hasNextPage ? () => setCursors([...cursors, info.endCursor ?? null]) : undefined}
+      />
       {refund && (
-        <RefundModal
+        <RefundDialog
           t={t}
           txn={refund}
           onClose={() => setRefund(null)}
@@ -197,56 +205,45 @@ export function TxnsTab({ t, say }: TabProps) {
           }}
         />
       )}
-    </Panel>
+    </>
   );
 }
 
-function RefundModal({ t, txn, onClose, onDone }: { t: Translate; txn: Txn; onClose: () => void; onDone: () => void }) {
+function RefundDialog({ t, txn, onClose, onDone }: { t: Translate; txn: Txn; onClose: () => void; onDone: () => void }) {
   const left = Math.round((txn.amount.amount - txn.refunded.amount) * 100) / 100;
   const [amount, setAmount] = useState(String(left));
   const [err, setErr] = useState('');
   const m = useFlxMutation(FlxPosTxnRefund, {
     onSuccess: (r) => {
       const p = r.flxPosTxnRefund;
-      if (!p || p.errors.length) return setErr(p?.errors.map((e) => e.message).join(' ') || t('The action could not be completed.'));
+      const error = payloadError(p, t);
+      if (error) return setErr(error);
       onDone();
     },
     onError: (e) => setErr(msg(e, t)),
   });
   const n = Number(amount.replace(',', '.'));
   return (
-    <Dialog
-      t={t}
+    <ConfirmDialog
       title={t('Refund')}
-      onClose={() => !m.isPending && onClose()}
-      actions={
-        <>
-          <button type="button" className="btn-ghost" disabled={m.isPending} onClick={onClose}>
-            {t('Cancel')}
-          </button>
-          <button
-            type="button"
-            className="btn-primary danger-bg"
-            disabled={m.isPending || !(n > 0 && n <= left)}
-            onClick={() => {
-              setErr('');
-              m.mutate({ input: { id: txn.databaseId, amount: n } });
-            }}
-          >
-            <RotateCcw size={16} aria-hidden="true" />
-            {m.isPending ? t('Refunding…') : t('Refund')}
-          </button>
-        </>
-      }
+      cancel={t('Cancel')}
+      action={m.isPending ? t('Refunding…') : t('Refund')}
+      icon={RotateCcw}
+      busy={m.isPending}
+      disabled={!(n > 0 && n <= left)}
+      error={err}
+      onConfirm={() => {
+        setErr('');
+        m.mutate({ input: { id: txn.databaseId, amount: n } });
+      }}
+      onClose={onClose}
     >
-      <InlineNotice kind="warn">
+      <Note kind="warn">
         {t('Order #%1$s · paid %2$s. The money goes back to the card; it cannot be undone.', txn.orderNumber, txn.amount.formatted)}
-      </InlineNotice>
-      <label className="field flxpos-field">
-        <span>{t('Amount to refund (%s)', txn.amount.currency)}</span>
-        <input type="text" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.currentTarget.value)} />
-      </label>
-      {err && <InlineNotice kind="bad">{err}</InlineNotice>}
-    </Dialog>
+      </Note>
+      <Field label={t('Amount to refund (%s)', txn.amount.currency)}>
+        <Input inputMode="decimal" className="flxpos-money" value={amount} onChange={(e) => setAmount(e.currentTarget.value)} />
+      </Field>
+    </ConfirmDialog>
   );
 }

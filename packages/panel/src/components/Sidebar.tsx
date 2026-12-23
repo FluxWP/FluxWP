@@ -3,11 +3,12 @@ import { useTranslation } from 'react-i18next';
 import { Bell, ChevronDown, ChevronRight, Search } from 'lucide-react';
 import type { Account } from '@fluxwp/core';
 import { MenuIcon } from '@fluxwp/ui';
+import { Badge, Button } from '@fluxwp/ui/reui';
 import { AccountCard } from './AccountCard';
 import { SiteLogo, type SiteBrand } from './SiteLogo';
 import { TitleBar } from './TitleBar';
 import { UpdateBanner } from './UpdateBanner';
-import { useSidebar } from '../state/sidebar';
+import { useMenuHidden, useSidebar } from '../state/sidebar';
 import type { Route } from '../state/route';
 import type { SideGroup, SideLink } from '../shell/links';
 
@@ -25,7 +26,8 @@ export function Sidebar({ account, site, pins, groups, activeId, childId, onSear
   actions?: SideLink[];
 }) {
   const { t } = useTranslation();
-  const { width, collapsed, open, closedGroups, setWidth, toggleOpen, toggleGroup } = useSidebar();
+  const { narrow, width, open, closedGroups, setWidth, toggleOpen, toggleGroup } = useSidebar();
+  const hidden = useMenuHidden();
   const [resizing, setResizing] = useState(false);
 
   useEffect(() => {
@@ -43,25 +45,25 @@ export function Sidebar({ account, site, pins, groups, activeId, childId, onSear
     setResizing(true);
     document.documentElement.classList.add('flux-resizing');
   };
-  const onResizeMove = (e: React.PointerEvent) => resizing && setWidth(startW.current + e.clientX - startX.current);
+  const onResizeMove = (e: React.PointerEvent) => resizing && setWidth(startW.current + (e.clientX - startX.current) * (document.documentElement.dir === 'rtl' ? -1 : 1));
   const onResizeUp = () => (setResizing(false), document.documentElement.classList.remove('flux-resizing'));
   const bell = actions.find((a) => a.route.kind === 'shell' && a.route.name === 'notifications');
 
   return (
-    <aside className={'sidebar' + (resizing ? ' resizing' : '') + (collapsed ? ' collapsed' : '')} style={{ width: collapsed ? 0 : width }} aria-hidden={collapsed}>
-      <div className="sidebar-in" style={{ width }}>
+    <aside className={'sidebar' + (resizing ? ' resizing' : '') + (hidden ? ' collapsed' : '')} style={narrow ? undefined : { width: hidden ? 0 : width }} inert={hidden}>
+      <div className="sidebar-in" style={narrow ? undefined : { width }}>
         <div className="sidebar-top" data-tauri-drag-region>
           <TitleBar />
           <div className="brand-logo" data-tauri-drag-region><SiteLogo site={site} /></div>
-          <div className="fx-row">
-            <button className="search-btn" onClick={onSearch}>
+          <div className="sidebar-find">
+            <Button type="button" variant="outline" size={null} className="search-btn" onClick={onSearch}>
               <Search size={15} />
               <span className="grow">{t('nav.search')}</span>
               <kbd>{MOD_KEY}K</kbd>
-            </button>
-            <button className="icon-btn" aria-label={t('desktop.notifications')} onClick={() => onOpen(bell?.route ?? { kind: 'shell', name: 'notifications' })}>
+            </Button>
+            <Button type="button" variant="ghost" size="icon" aria-label={t('desktop.notifications')} onClick={() => onOpen(bell?.route ?? { kind: 'shell', name: 'notifications' })}>
               <Bell size={16} />
-            </button>
+            </Button>
           </div>
         </div>
         <nav className="nav" aria-label={t('nav.menu')}>
@@ -70,10 +72,10 @@ export function Sidebar({ account, site, pins, groups, activeId, childId, onSear
             const shut = g.collapsed ? !closedGroups.includes(g.id) : closedGroups.includes(g.id);
             return (
               <section key={g.id} className={'nav-group' + (shut ? ' shut' : '')}>
-                <button className="nav-group-head" onClick={() => toggleGroup(g.id)} aria-expanded={!shut}>
+                <Button type="button" variant="ghost" size={null} className="nav-group-head" onClick={() => toggleGroup(g.id)} aria-expanded={!shut}>
                   <span className="grow">{g.label || t(`nav.groups.${g.id}`, { defaultValue: g.id })}</span>
                   <ChevronDown size={15} />
-                </button>
+                </Button>
                 <div className="nav-group-body">
                   <div className="nav-group-inner">
                     {g.items.map((n) => {
@@ -82,7 +84,10 @@ export function Sidebar({ account, site, pins, groups, activeId, childId, onSear
                       const isOpen = hasSub && open.includes(n.id);
                       return (
                         <div key={n.id} className="nav-row">
-                          <button
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size={null}
                             className={'nav-item' + (active ? ' active' : '')}
                             tabIndex={shut ? -1 : 0}
                             onClick={() => {
@@ -93,20 +98,20 @@ export function Sidebar({ account, site, pins, groups, activeId, childId, onSear
                           >
                             <MenuIcon slug={n.slug} icon={n.icon} iconUrl={n.iconUrl} size={28} />
                             <span className="grow ellipsis-1">{n.title}</span>
-                            {n.badge ? <span className="badge">{n.badge}</span> : null}
-                          </button>
+                            {n.badge ? <Badge radius="full" className="nav-badge">{n.badge}</Badge> : null}
+                          </Button>
                           {hasSub && (
-                            <button className={'icon-btn nav-caret' + (isOpen ? ' open' : '')} tabIndex={shut ? -1 : 0} onClick={() => toggleOpen(n.id)} aria-expanded={isOpen} aria-label={t('nav.submenu')}>
+                            <Button type="button" variant="ghost" size="icon-sm" className={'nav-caret' + (isOpen ? ' open' : '')} tabIndex={shut ? -1 : 0} onClick={() => toggleOpen(n.id)} aria-expanded={isOpen} aria-label={t('nav.submenu')}>
                               <ChevronRight size={16} />
-                            </button>
+                            </Button>
                           )}
                           {hasSub && (
                             <div className={'nav-children' + (isOpen ? ' open' : '')} aria-hidden={!isOpen}>
                               <div className="nav-children-inner">
                                 {n.children.map((c) => (
-                                  <button key={c.id} tabIndex={isOpen ? 0 : -1} className={'nav-child' + (active && childId === c.id ? ' active' : '')} onClick={() => onOpen(c.route)}>
-                                    {c.title}
-                                  </button>
+                                  <Button key={c.id} type="button" variant="ghost" size={null} tabIndex={isOpen && !shut ? 0 : -1} className={'nav-child' + (active && childId === c.id ? ' active' : '')} aria-current={active && childId === c.id ? 'page' : undefined} onClick={() => onOpen(c.route)}>
+                                    <span className="grow ellipsis-1">{c.title}</span>
+                                  </Button>
                                 ))}
                               </div>
                             </div>
@@ -124,7 +129,7 @@ export function Sidebar({ account, site, pins, groups, activeId, childId, onSear
           <UpdateBanner />
           <AccountCard active={account} />
         </div>
-        <div
+        {!narrow && <div
           className="sidebar-resizer"
           role="separator"
           aria-orientation="vertical"
@@ -134,7 +139,7 @@ export function Sidebar({ account, site, pins, groups, activeId, childId, onSear
           onPointerUp={onResizeUp}
           onPointerCancel={onResizeUp}
           onDoubleClick={() => setWidth(260)}
-        />
+        />}
       </div>
     </aside>
   );
@@ -187,26 +192,26 @@ function Pins({ pins, activeId, childId, onOpen }: { pins: SideLink[]; activeId:
         const active = n.id === activeId;
         if (n.id !== wideId) {
           return (
-            <button key={n.id} ref={ref(n.id)} className={'nav-pin' + (active ? ' active' : '')} onClick={() => onOpen(n.route)} aria-current={active ? 'page' : undefined}>
+            <Button key={n.id} type="button" variant="outline" size={null} ref={ref(n.id)} className={'nav-pin' + (active ? ' active' : '')} onClick={() => onOpen(n.route)} aria-current={active ? 'page' : undefined}>
               <MenuIcon slug={n.slug} icon={n.icon} iconUrl={n.iconUrl} size={34} />
-              {n.badge ? <span className="badge">{n.badge}</span> : null}
+              {n.badge ? <Badge radius="full" className="nav-badge">{n.badge}</Badge> : null}
               <span className="ellipsis-1">{n.title}</span>
-            </button>
+            </Button>
           );
         }
         return (
           <div key={n.id} ref={ref(n.id)} className="nav-pin wide active">
-            <button className="nav-pin-head" onClick={() => onOpen(n.route)} aria-current="page">
+            <Button type="button" variant="ghost" size={null} className="nav-pin-head" onClick={() => onOpen(n.route)} aria-current="page">
               <MenuIcon slug={n.slug} icon={n.icon} iconUrl={n.iconUrl} size={34} />
               <span className="ellipsis-1">{n.title}</span>
-              {n.badge ? <span className="badge">{n.badge}</span> : null}
-            </button>
+              {n.badge ? <Badge radius="full" className="nav-badge">{n.badge}</Badge> : null}
+            </Button>
             <div className="nav-pin-sub" role="group" aria-label={t('nav.submenu')}>
               {n.children.map((c) => (
-                <button key={c.id} className={'nav-child' + (c.id === childId ? ' active' : '')} onClick={() => onOpen(c.route)} aria-current={c.id === childId ? 'page' : undefined}>
+                <Button key={c.id} type="button" variant="ghost" size={null} className={'nav-child' + (c.id === childId ? ' active' : '')} onClick={() => onOpen(c.route)} aria-current={c.id === childId ? 'page' : undefined}>
                   <span className="grow ellipsis-1">{c.title}</span>
                   {c.id === childId ? <ChevronRight size={15} /> : null}
-                </button>
+                </Button>
               ))}
             </div>
           </div>

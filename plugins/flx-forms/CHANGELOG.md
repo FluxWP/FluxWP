@@ -1,5 +1,16 @@
 # Değişiklikler
 
+## 2.15.0
+
+- Pano, formlar, yanıtlar, otomasyonlar, akış düzenleyicisi, eklentiler ve ayarlar panelin ortak ReUI bileşenleriyle yeniden kuruldu. Form oluşturucu aynen durur.
+- Panodaki grafikler panelin ortak grafiği oldu; koyu temada görünmüyorlardı.
+- **Sitedeki form, aynı sayfada birden çok kez:** ikinci ve sonraki kopyaların `id` değerleri artık kendine ait (`X--2`), etiketler ve hata yazıları doğru forma bağlanır, dosya yükleme ve gönderim her kopyada çalışır, reCAPTCHA kutusu her kopyada görünür. Sınıf adları ve `name` değerleri değişmedi. Sitenizde bir formu `#id` ile biçimlendiren CSS varsa ikinci kopyaya uygulanmaz; sınıf adını kullanın.
+- **Başlık seviyesi:** kısa koda isteğe bağlı `heading` özniteliği geldi: `[EMS_Form_Builder id=3 heading=2]` (1-6). Verilmezse bugünkü seviyeler kalır.
+- **Klavye:** Gönder, Sonraki, Önceki ve dosya seçme düğmelerine Tab ile gelinir, Enter ve boşluk tuşuyla basılır.
+- Yardım, hata ve yer tutucu yazılar ile düğmeler açık ve koyu temada okunur (en az 4,5:1). Telefonda hata rozeti sayfayı yana kaydırmaz.
+- **Düzeltme:** kısa koda `id` dışında bir öznitelik yazılınca yanlış form açılıyordu.
+- Ekrana artık bağlanmayan eski `includes/flx/assets/classic/` stil dosyaları kaldırıldı.
+
 ## 2.14.3
 
 - Telefon alanında başta seçili ülke `flxf_phone_country` filtresiyle verilebilir (`tr`, `lv` gibi); verilmezse bugünkü gibi ziyaretçi seçer.

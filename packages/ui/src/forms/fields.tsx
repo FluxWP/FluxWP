@@ -1,6 +1,10 @@
 'use client';
 // One component per Flux Forms element. FluxField picks the right one from the type; each can be used alone too.
 import { useEffect, useState, type ReactNode } from 'react';
+import { Button } from '../reui/button';
+import { Input } from '../reui/input';
+import { NativeSelect } from '../reui/native-select';
+import { Textarea } from '../reui/textarea';
 import { sanitizeHtml } from '../sanitize';
 import { fill } from './labels';
 import { accept, dateLimit, fieldKind, inputType, isMulti, setting } from './logic';
@@ -115,7 +119,7 @@ export function TextField(p: FluxFieldProps) {
   const auto = t === 'email' ? 'email' : t === 'tel' || t === 'mobile' ? 'tel' : t === 'url' ? 'url' : undefined;
   return (
     <FieldShell field={p.field} idPrefix={p.idPrefix} error={p.error}>
-      <input
+      <Input
         className="flxff-input"
         type={type}
         value={str(p.value)}
@@ -133,7 +137,7 @@ export function TextField(p: FluxFieldProps) {
 export function TextareaField(p: FluxFieldProps) {
   return (
     <FieldShell field={p.field} idPrefix={p.idPrefix} error={p.error}>
-      <textarea
+      <Textarea
         className="flxff-input flxff-textarea"
         rows={4}
         value={str(p.value)}
@@ -181,14 +185,14 @@ export function SelectField(p: FluxFieldProps) {
   if (!p.field.options.length) return <TextField {...p} />;
   return (
     <FieldShell field={p.field} idPrefix={p.idPrefix} error={p.error}>
-      <select className="flxff-input flxff-select" value={str(p.value)} onChange={(e) => p.onChange(e.target.value)} {...aria(p)}>
+      <NativeSelect className="flxff-input flxff-select" value={str(p.value)} onChange={(e) => p.onChange(e.target.value)} {...aria(p)}>
         <option value="">{p.field.placeholder || p.labels.choose}</option>
         {p.field.options.map((o) => (
           <option key={o.value} value={o.value}>
             {optionText(o, p.currency)}
           </option>
         ))}
-      </select>
+      </NativeSelect>
     </FieldShell>
   );
 }
@@ -270,9 +274,9 @@ export function YesNoField(p: FluxFieldProps) {
     <FieldShell field={p.field} idPrefix={p.idPrefix} error={p.error} group>
       <div className="flxff-yesno" role="radiogroup">
         {[yes, no].map((label) => (
-          <button key={label} type="button" role="radio" aria-checked={v === label} className={'flxff-yesno__btn' + (v === label ? ' is-on' : '')} disabled={p.disabled} onClick={() => p.onChange(label)}>
+          <Button key={label} type="button" variant="ghost" size={null} role="radio" aria-checked={v === label} className={'flxff-yesno__btn' + (v === label ? ' is-on' : '')} disabled={p.disabled} onClick={() => p.onChange(label)}>
             {label}
-          </button>
+          </Button>
         ))}
       </div>
     </FieldShell>
@@ -338,9 +342,9 @@ function Scale({ p, from, to, star }: { p: FluxFieldProps; from: number; to: num
         {items.map((n) => {
           const on = star ? str(p.value) !== '' && n <= v : str(p.value) === String(n);
           return (
-            <button key={n} type="button" role="radio" aria-checked={str(p.value) === String(n)} aria-label={String(n)} className={on ? 'is-on' : ''} disabled={p.disabled} onClick={() => p.onChange(String(n))}>
+            <Button key={n} type="button" variant="ghost" size={null} role="radio" aria-checked={str(p.value) === String(n)} aria-label={String(n)} className={on ? 'is-on' : ''} disabled={p.disabled} onClick={() => p.onChange(String(n))}>
               {star ? '★' : n}
-            </button>
+            </Button>
           );
         })}
       </div>

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.10.1
+
+- Ayarlar ekranı ve başka eklentilerin ekranlarının kullandığı ortak runtime, panelin ortak ReUI bileşenleriyle yeniden derlendi.
+
 ## 0.10.0
 
 - **Menüdeki ekranlar sayfa yenilenmeden açılır.** Tam sayfa düzenli ekranlar (Görevler, Studio, Sosyal Medya) ile medya kütüphanesi, düzenleyici, renk seçici ya da telefon alanı isteyen ekranlar da artık yerinde açılıyor. Gereken betik bir kez, kullanılacağı zaman gelir; ekran onu beklemez.

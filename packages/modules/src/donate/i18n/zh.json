@@ -187,7 +187,6 @@
   "Receipts awaiting approval": "待审核的凭证",
   "The donor sent a receipt. Open it, check the bank account, then approve or reject.": "捐赠者已发送转账凭证。请打开查看并核对银行账户，然后批准或拒绝。",
   "Show in the list": "在列表中显示",
-  "Select all": "选择全部",
   "Donation type / form": "捐赠类型/形式",
   "Confirmation code": "确认码",
   "Actions": "行动",
@@ -570,5 +569,6 @@
   "Raised": "已筹集",
   "No donation types in this view": "此视图中没有捐赠类型",
   "Every option uses this unless you choose another one in its details.": "除非在详情中另选，每个选项都使用此项。",
-  "As the type: %s": "与类型相同：%s"
+  "As the type: %s": "与类型相同：%s",
+  "Unsaved changes": "未保存的更改"
 }

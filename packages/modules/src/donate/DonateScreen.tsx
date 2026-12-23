@@ -23,8 +23,8 @@ import { Track, TrackItem } from './Track';
 import { Import } from './Import';
 import { Reports } from './Reports';
 import { Settings } from './Settings';
+import { NoticeBar } from '../parts';
 import './donate.css';
-import './reui-detail.css';
 
 const TypeForm = deferred(() => import('./TypeForm').then((m) => m.TypeForm));
 
@@ -33,7 +33,7 @@ export function DonateScreen() {
   const client = useMemo(() => createGraphQLClient({ api: host.client }), [host.client]);
   return (
     <FlxGraphQLProvider client={client} scope={host.scope}>
-      <div className="flx-reui flxb">
+      <div className="flxpt-app flx-reui">
         <Donate />
       </div>
     </FlxGraphQLProvider>
@@ -77,15 +77,10 @@ function Donate() {
       }
     }
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  const ctx = useMemo<Ctx>(() => ({ t, tn, lang: i18n.language, told, open: host.openUrl }), [t, tn, i18n.language, told, host.openUrl]);
-  const box = notice ? (
-    <div className={`flxdn-notice flxdn-notice--${notice.kind}`} role={notice.kind === 'ok' ? 'status' : 'alert'}>
-      <p>{notice.text}</p>
-      <button type="button" className="flxdn-notice__x" aria-label={t('Dismiss')} onClick={() => setNotice(null)}>
-        ×
-      </button>
-    </div>
-  ) : null;
+  // A whole address: with unsaved changes the host leaves a link to the browser, and takes a relative one for another site.
+  const open = useCallback((url: string) => host.openUrl(host.mode === 'wp' ? new URL(url, location.href).href : url), [host]);
+  const ctx = useMemo<Ctx>(() => ({ t, tn, lang: i18n.language, told, open }), [t, tn, i18n.language, told, open]);
+  const box = <NoticeBar notice={notice && { kind: notice.kind === 'ok' ? 'ok' : 'bad', text: notice.text }} close={t('Dismiss')} onClose={() => setNotice(null)} />;
   return (
     <DonateCtx.Provider value={ctx}>
       {start.page === 'detail' ? (

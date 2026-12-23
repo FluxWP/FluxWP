@@ -1,11 +1,12 @@
 // Performance › Summary, Records and one record. Reads flxSpeedLive / Hints / Summary / Records / Record.
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
 import { FlxSpeedLive, FlxSpeedProfile, FlxSpeedRecord, FlxSpeedRecords, FlxSpeedRecordsClear, FlxSpeedSummary } from '@fluxwp/graphql/operations';
 import type { FlxSpeedSummaryQuery } from '@fluxwp/graphql/types';
-import { Loading, Modal } from '@fluxwp/ui';
-import { Card, Cards, ErrorBox, Table, errorText, fmtKb, fmtMs, num, useSpeed, useT, type RecordFilter, type RecordRow } from './ui';
+import { DataTable, Empty, ListFilters, Loading, listPerPage, type DataTableColumn } from '@fluxwp/ui';
+import { Badge, Button, Field, Input, Label, Progress, Segmented, SelectField, SelectOption, Stat, StatGroup, type BadgeProps } from '@fluxwp/ui/reui';
+import { Ask, DataList, Failed, Note, Section, emptyFilter, errorText, fmtKb, fmtMs, num, statTone, useSpeed, useT, type RecordFilter, type RecordRow, type Tr } from './ui';
 
 const periods = (t: (s: string) => string): [number, string][] => [
   [1, t('Last hour')],
@@ -18,57 +19,55 @@ export function LiveCards({ note = true }: { note?: boolean }) {
   const { t } = useT();
   const q = useFlxQuery(FlxSpeedLive, {}, { refetchInterval: 15_000, refetchIntervalInBackground: false });
   if (q.isLoading) return <Loading />;
-  if (q.isError || !q.data) return <ErrorBox error={q.error} fallback={t('The action could not be completed.')} />;
+  if (q.isError || !q.data) return <Failed error={q.error} />;
   const l = q.data.flxSpeedLive;
   return (
     <>
-      <div className="flxpf-cards flxpf-live">
+      <StatGroup>
         {l.meters.map((m) => {
-          const pct = m.pct;
-          const cls = pct === null ? '' : pct >= 90 ? 'is-err' : pct >= 70 ? 'is-warn' : '';
+          const tone = m.pct === null ? 'default' : m.pct >= 90 ? 'danger' : m.pct >= 70 ? 'warning' : 'default';
           return (
-            <div key={m.key} className={'flxpf-card flxpf-meter ' + cls}>
-              <span>{m.label}</span>
-              <b>{m.text}</b>
-              {pct !== null && (
-                <i className="flxpf-bar">
-                  <em style={{ width: Math.min(100, Math.max(0, pct)) + '%' }} />
-                </i>
-              )}
-              <small>{m.sub}</small>
-            </div>
+            <Stat
+              key={m.key}
+              label={m.label}
+              value={m.text}
+              tone={tone}
+              note={
+                <>
+                  {m.pct !== null && <Progress value={m.pct} tone={tone} className="flxpf-meter" aria-label={m.label} />}
+                  {m.sub}
+                </>
+              }
+            />
           );
         })}
-      </div>
+      </StatGroup>
       {note && <p className="flxpf-desc">{l.note}</p>}
     </>
   );
 }
 
+const FLAG_TONE: Record<string, BadgeProps['variant']> = {
+  fatal: 'destructive-light',
+  error: 'destructive-light',
+  '5xx': 'destructive-light',
+  db_error: 'destructive-light',
+  log_error: 'destructive-light',
+  http_fail: 'destructive-light',
+  slow: 'warning-light',
+  slow_query: 'warning-light',
+  profile: 'primary-light',
+};
+
 function FlagBadges({ flags }: { flags: { key: string; label: string }[] }) {
   return (
-    <>
+    <span className="flxpf-flags">
       {flags.map((f) => (
-        <span key={f.key} className={'flxpf-flag flxpf-flag-' + f.key}>
+        <Badge key={f.key} variant={FLAG_TONE[f.key] ?? 'secondary'}>
           {f.label}
-        </span>
-      ))}{' '}
-    </>
-  );
-}
-
-function Period({ value, onChange }: { value: number; onChange: (h: number) => void }) {
-  const { t } = useT();
-  return (
-    <div className="flxpf-filters">
-      <select value={value} onChange={(e) => onChange(Number(e.currentTarget.value))} aria-label={t('Period')}>
-        {periods(t).map(([h, l]) => (
-          <option key={h} value={h}>
-            {l}
-          </option>
-        ))}
-      </select>
-    </div>
+        </Badge>
+      ))}
+    </span>
   );
 }
 
@@ -80,7 +79,7 @@ export function SummaryTab() {
     <>
       <LiveCards />
       {q.isLoading && <Loading />}
-      {q.isError && <ErrorBox error={q.error} fallback={t('The action could not be completed.')} />}
+      {q.isError && <Failed error={q.error} />}
       {q.data && <SummaryBody data={q.data} />}
     </>
   );
@@ -96,146 +95,191 @@ function SummaryBody({ data }: { data: FlxSpeedSummaryQuery }) {
   return (
     <>
       {hints.length > 0 && (
-        <div className="flxpf-hints">
-          <h2>{t('Suggestions')}</h2>
-          <ul>
+        <Section title={t('Suggestions')}>
+          <ul className="flxpf-hints">
             {hints.map((h, i) => (
-              <li key={i} className={'is-' + h.status.toLowerCase()}>
-                <strong>{h.label}:</strong> {h.message}
-                {h.actionUrl && (
-                  <>
-                    {' '}
-                    <a href={h.actionUrl}>{h.actionLabel}</a>
-                  </>
-                )}
+              <li key={i} data-status={h.status.toLowerCase()}>
+                <strong>{h.label}:</strong> {h.message} {h.actionUrl && <a href={h.actionUrl}>{h.actionLabel}</a>}
               </li>
             ))}
           </ul>
-        </div>
+        </Section>
       )}
-      <Period value={hours} onChange={setHours} />
-      <Cards>
-        <Card label={t('Recorded requests')} value={num(s.recorded, lg)} />
-        <Card label={t('Average time')} value={fmtMs(s.msAvg, lg)} />
-        <Card label="p95" value={fmtMs(s.msP95, lg)} />
-        <Card label={t('Longest')} value={fmtMs(s.msMax, lg)} />
+      <Segmented className="flxpf-period" aria-label={t('Period')} value={String(hours)} onValueChange={(v) => setHours(Number(v))} options={periods(t).map(([h, label]) => ({ value: String(h), label }))} />
+      <StatGroup>
+        <Stat label={t('Recorded requests')} value={num(s.recorded, lg)} />
+        <Stat label={t('Average time')} value={fmtMs(s.msAvg, lg)} />
+        <Stat label="p95" value={fmtMs(s.msP95, lg)} />
+        <Stat label={t('Longest')} value={fmtMs(s.msMax, lg)} />
         {flags.map((f) => (
-          <Card key={f.key} label={f.label} value={num(f.count, lg)} tone={f.tone} onClick={() => go('records', { filter: { flag: f.key, hours: String(hours) } })} />
+          <Stat key={f.key} label={f.label} value={num(f.count, lg)} tone={statTone(f.tone)} onClick={() => go('records', { filter: { flag: f.key, hours: String(hours) } })} />
         ))}
-      </Cards>
+      </StatGroup>
       <p className="flxpf-desc">{t('Times are calculated from recorded requests: sampled requests plus slow/failing ones, so the average may look higher than the real average.')}</p>
 
-      <h2>{t('By request type')}</h2>
-      <p className="flxpf-desc">
-        {t(
-          'The time visitors wait is the "Front end" row. Cron, Ajax and REST are mostly background work (backup step, scheduled task, Heartbeat); when they take long they do not slow pages directly, but they keep the server busy.',
-        )}
-      </p>
-      <Table
-        head={[t('Type'), t('Request'), t('Average'), 'p50', 'p95', t('Longest')]}
-        empty={t('No records.')}
-        rows={s.byType.map((r) => [r.label, num(r.count, lg), fmtMs(r.msAvg, lg), fmtMs(r.msP50, lg), fmtMs(r.msP95, lg), fmtMs(r.msMax, lg)])}
-      />
+      <Section title={t('By request type')}>
+        <p className="flxpf-desc">
+          {t(
+            'The time visitors wait is the "Front end" row. Cron, Ajax and REST are mostly background work (backup step, scheduled task, Heartbeat); when they take long they do not slow pages directly, but they keep the server busy.',
+          )}
+        </p>
+        <DataList
+          label={t('By request type')}
+          numeric={[1, 2, 3, 4, 5]}
+          head={[t('Type'), t('Request'), t('Average'), 'p50', 'p95', t('Longest')]}
+          empty={t('No records.')}
+          rows={s.byType.map((r) => [r.label, num(r.count, lg), fmtMs(r.msAvg, lg), fmtMs(r.msP50, lg), fmtMs(r.msP95, lg), fmtMs(r.msMax, lg)])}
+        />
+      </Section>
 
-      <h2>{t('Slowest URLs')}</h2>
-      <Table
-        head={[t('URL'), t('Request'), t('Average'), t('Longest'), t('Errors')]}
-        empty={t('No records.')}
-        rows={s.slowestUrls.map((u) => [
-          <button type="button" className="flxpf-linkbtn" onClick={() => go('records', { filter: { q: u.url, slow: true } })}>
-            {u.url}
-          </button>,
-          num(u.count, lg),
-          fmtMs(u.msAvg, lg),
-          fmtMs(u.msMax, lg),
-          num(u.errors, lg),
-        ])}
-      />
+      <Section title={t('Slowest URLs')}>
+        <DataList
+          label={t('Slowest URLs')}
+          numeric={[1, 2, 3, 4]}
+          head={[t('URL'), t('Request'), t('Average'), t('Longest'), t('Errors')]}
+          empty={t('No records.')}
+          rows={s.slowestUrls.map((u) => [
+            <Button type="button" variant="link" size={null} className="flxpf-url" onClick={() => go('records', { filter: { q: u.url, slow: true } })}>
+              {u.url}
+            </Button>,
+            num(u.count, lg),
+            fmtMs(u.msAvg, lg),
+            fmtMs(u.msMax, lg),
+            num(u.errors, lg),
+          ])}
+        />
+      </Section>
 
-      <h2>{t('Query time by component (per request)')}</h2>
-      <Table
-        head={[t('Component'), t('Request'), t('Queries'), t('Per request')]}
-        empty={t('No records.')}
-        rows={s.components.map((c) => [c.component, num(c.requests, lg), num(c.queries, lg), fmtMs(c.msPerRequest, lg)])}
-      />
+      <Section title={t('Query time by component (per request)')}>
+        <DataList
+          label={t('Query time by component (per request)')}
+          numeric={[1, 2, 3]}
+          head={[t('Component'), t('Request'), t('Queries'), t('Per request')]}
+          empty={t('No records.')}
+          rows={s.components.map((c) => [c.component, num(c.requests, lg), num(c.queries, lg), fmtMs(c.msPerRequest, lg)])}
+        />
+      </Section>
 
-      <h2>{t('Slow and failed queries')}</h2>
-      <Table
-        head={['SQL', t('Component'), t('Count'), t('Average'), t('Longest')]}
-        empty={t('No records.')}
-        rows={s.slowQueries.map((x) => [
-          <>
-            <code>{x.sql}</code>
-            {x.error && <div className="flxpf-errtext">{x.error}</div>}{' '}
-            <button type="button" className="flxpf-linkbtn" onClick={() => go('records', { id: x.lastId })}>
-              #{x.lastId}
-            </button>
-          </>,
-          x.component,
-          num(x.count, lg),
-          fmtMs(x.msAvg, lg),
-          fmtMs(x.msMax, lg),
-        ])}
-      />
+      <Section title={t('Slow and failed queries')}>
+        <DataList
+          label={t('Slow and failed queries')}
+          numeric={[2, 3, 4]}
+          head={['SQL', t('Component'), t('Count'), t('Average'), t('Longest')]}
+          empty={t('No records.')}
+          rows={s.slowQueries.map((x) => [
+            <>
+              <code>{x.sql}</code>
+              {x.error && <div className="flxpf-bad">{x.error}</div>} <RecordLink id={x.lastId} />
+            </>,
+            x.component,
+            num(x.count, lg),
+            fmtMs(x.msAvg, lg),
+            fmtMs(x.msMax, lg),
+          ])}
+        />
+      </Section>
 
-      <h2>{t('PHP errors')}</h2>
-      <Table
-        head={[t('Level'), t('Message'), t('Component'), t('Request')]}
-        empty={t('No records.')}
-        rows={s.phpErrors.map((e) => [
-          e.level,
-          <>
-            {e.message}
-            <br />
-            <code>{e.file}</code>{' '}
-            <button type="button" className="flxpf-linkbtn" onClick={() => go('records', { id: e.lastId })}>
-              #{e.lastId}
-            </button>
-          </>,
-          e.component,
-          num(e.requests, lg),
-        ])}
-      />
+      <Section title={t('PHP errors')}>
+        <DataList
+          label={t('PHP errors')}
+          numeric={[3]}
+          head={[t('Level'), t('Message'), t('Component'), t('Request')]}
+          empty={t('No records.')}
+          rows={s.phpErrors.map((e) => [
+            e.level,
+            <>
+              {e.message}
+              <br />
+              <code>{e.file}</code> <RecordLink id={e.lastId} />
+            </>,
+            e.component,
+            num(e.requests, lg),
+          ])}
+        />
+      </Section>
 
-      <h2>{t('HTTP API calls')}</h2>
-      <Table
-        head={[t('Endpoint'), t('Component'), t('Count'), t('Failed'), t('Average'), t('Last error')]}
-        empty={t('No records.')}
-        rows={s.httpCalls.map((h) => [<code>{h.endpoint}</code>, h.component, num(h.count, lg), num(h.failed, lg), fmtMs(h.msAvg, lg), h.lastError])}
-      />
+      <Section title={t('HTTP API calls')}>
+        <DataList
+          label={t('HTTP API calls')}
+          numeric={[2, 3, 4]}
+          head={[t('Endpoint'), t('Component'), t('Count'), t('Failed'), t('Average'), t('Last error')]}
+          empty={t('No records.')}
+          rows={s.httpCalls.map((h) => [<code>{h.endpoint}</code>, h.component, num(h.count, lg), num(h.failed, lg), fmtMs(h.msAvg, lg), h.lastError])}
+        />
+      </Section>
     </>
   );
 }
 
+/** "#12": opens the record a row was last seen in. */
+function RecordLink({ id }: { id: number }) {
+  const { go } = useSpeed();
+  return (
+    <Button type="button" variant="link" size={null} onClick={() => go('records', { id })}>
+      #{id}
+    </Button>
+  );
+}
+
+const TABLE_ID = 'flxpf-records';
 const PAGE = 30;
+
+function recordColumns(t: Tr, lang: string, open: (id: number) => void): DataTableColumn<RecordRow>[] {
+  return [
+    {
+      id: 'url',
+      label: t('URL'),
+      minPreset: 'simple',
+      className: 'flxpf-urlcell',
+      render: (r) => (
+        <div>
+          <Button type="button" variant="link" size={null} className="flxpf-url" onClick={() => open(r.databaseId)}>
+            <span>
+              <code>{r.method}</code> {r.url}
+            </span>
+          </Button>{' '}
+          <Badge variant="outline">{r.typeLabel || r.type}</Badge>
+        </div>
+      ),
+    },
+    { id: 'at', label: t('Time'), minPreset: 'simple', className: 'flxpf-nowrap', render: (r) => r.at.short },
+    { id: 'status', label: t('Status'), minPreset: 'simple', className: 'flxpf-num', render: (r) => r.status },
+    { id: 'ms', label: t('Time'), minPreset: 'simple', className: 'flxpf-num', render: (r) => fmtMs(r.ms, lang) },
+    { id: 'memory', label: t('Memory'), className: 'flxpf-num', render: (r) => fmtKb(r.memKb, lang) },
+    { id: 'queries', label: t('Queries'), className: 'flxpf-num', render: (r) => num(r.queries, lang) },
+    { id: 'http', label: 'HTTP', className: 'flxpf-num', render: (r) => num(r.http, lang) },
+    { id: 'errors', label: t('Errors'), className: 'flxpf-num', render: (r) => num(r.errors, lang) },
+    { id: 'flags', label: t('Flags'), minPreset: 'simple', render: (r) => <FlagBadges flags={r.flags} /> },
+  ];
+}
+const isBad = (r: RecordRow): boolean => r.flags.some((f) => ['fatal', 'error', '5xx'].includes(f.key));
 
 export function RecordsTab({ filter, setFilter }: { filter: RecordFilter; setFilter: (f: RecordFilter) => void }) {
   const { t, lang } = useT();
   const { config, go, notify } = useSpeed();
   const { scope } = useGraphQL();
   const qc = useQueryClient();
-  const [draft, setDraft] = useState<RecordFilter>(filter);
-  const [cursors, setCursors] = useState<(string | null)[]>([null]);
-  const [page, setPage] = useState(0);
+  const [term, setTerm] = useState(filter.q);
+  const [page, setPage] = useState(1);
+  const [per, setPer] = useState(() => listPerPage(TABLE_ID, PAGE));
   const [profileUrl, setProfileUrl] = useState('');
   const [confirm, setConfirm] = useState(false);
 
   useEffect(() => {
-    setDraft(filter);
-    setCursors([null]);
-    setPage(0);
+    setTerm(filter.q);
+    setPage(1);
   }, [filter]);
 
   const vars = {
-    first: PAGE,
-    after: cursors[page] ?? null,
+    first: per,
+    after: page > 1 ? btoa('flxo:' + ((page - 1) * per - 1)) : null,
     hours: filter.hours ? Number(filter.hours) : null,
     flag: filter.flag || null,
     type: filter.type || null,
     q: filter.q || null,
     slow: filter.slow,
   };
-  const q = useFlxQuery(FlxSpeedRecords, vars);
+  const q = useFlxQuery(FlxSpeedRecords, vars, { placeholderData: (old) => old });
   const clear = useFlxMutation(FlxSpeedRecordsClear, {
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: flxQueryKey(scope, FlxSpeedRecords) });
@@ -253,207 +297,125 @@ export function RecordsTab({ filter, setFilter }: { filter: RecordFilter; setFil
     },
     onError: (e) => notify('error', errorText(e, t('The action could not be completed.'))),
   });
+  const columns = useMemo(() => recordColumns(t, lang, (id) => go('records', { id })), [t, lang, go]);
 
-  const submit = (e: FormEvent) => {
-    e.preventDefault();
-    setFilter(draft);
-  };
   const submitProfile = (e: FormEvent) => {
     e.preventDefault();
     profile.mutate({ input: { url: profileUrl } });
   };
   const conn = q.data?.flxSpeedRecords;
   const total = conn?.totalCount ?? 0;
-  const pages = Math.max(1, Math.ceil(total / PAGE));
-  const typeLabel = (k: string) => config.types.find((x) => x.key === k)?.label ?? k;
-  const upd = (patch: Partial<RecordFilter>) => setDraft((d) => ({ ...d, ...patch }));
+  const set = (patch: Partial<RecordFilter>) => setFilter({ ...filter, ...patch });
+  const inPanel = [filter.flag, filter.type, filter.slow].filter(Boolean).length;
 
   return (
     <>
-      {!config.recording && <div className="flxpf-notice is-warn inline">{t('Recording is off: only the live panel works.')}</div>}
-      <div className="flxpf-toolbar">
-        <form className="flxpf-filters" onSubmit={submit}>
-          <select value={draft.hours} onChange={(e) => upd({ hours: e.currentTarget.value })} aria-label={t('Period')}>
-            <option value="">{t('All time')}</option>
-            {periods(t).map(([h, l]) => (
-              <option key={h} value={String(h)}>
-                {l}
-              </option>
-            ))}
-          </select>
-          <select value={draft.flag} onChange={(e) => upd({ flag: e.currentTarget.value })} aria-label={t('Flags')}>
-            <option value="">{t('All flags')}</option>
-            {config.flags.map((f) => (
-              <option key={f.key} value={f.key}>
-                {f.label}
-              </option>
-            ))}
-          </select>
-          <select value={draft.type} onChange={(e) => upd({ type: e.currentTarget.value })} aria-label={t('Type')}>
-            <option value="">{t('All types')}</option>
-            {config.types.map((f) => (
-              <option key={f.key} value={f.key}>
-                {f.label}
-              </option>
-            ))}
-          </select>
-          <select value={draft.slow ? 'slow' : 'new'} onChange={(e) => upd({ slow: e.currentTarget.value === 'slow' })} aria-label={t('Order')}>
-            <option value="new">{t('Newest')}</option>
-            <option value="slow">{t('Slowest')}</option>
-          </select>
-          <input type="search" value={draft.q} onChange={(e) => upd({ q: e.currentTarget.value })} placeholder={t('Search URL')} />
-          <button type="submit" className="flxpf-btn">
-            {t('Filter')}
-          </button>
-        </form>
-        <form className="flxpf-filters" onSubmit={submitProfile}>
-          <input type="text" value={profileUrl} onChange={(e) => setProfileUrl(e.currentTarget.value)} placeholder="/donate/" aria-label={t('URL to profile')} />
-          <button type="submit" className="flxpf-btn is-primary" disabled={profile.isPending}>
-            {t('Profile page')}
-          </button>
-        </form>
-      </div>
-      <p className="flxpf-desc">{t('"Profile page" opens the URL as a visitor (bypassing cache) and records it in full detail.')}</p>
-      {q.isLoading && <Loading />}
-      {q.isError && <ErrorBox error={q.error} fallback={t('The action could not be completed.')} />}
-      {conn && (
-        <>
-          <div className="flxpf-tablewrap">
-            <table className="widefat striped flxpf-list">
-              <thead>
-                <tr>
-                  <th>{t('Time')}</th>
-                  <th>{t('URL')}</th>
-                  <th className="n">{t('Status')}</th>
-                  <th className="n">{t('Time')}</th>
-                  <th className="n">{t('Memory')}</th>
-                  <th className="n">{t('Queries')}</th>
-                  <th className="n">HTTP</th>
-                  <th className="n">{t('Errors')}</th>
-                  <th>{t('Flags')}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {conn.nodes.length === 0 && (
-                  <tr>
-                    <td colSpan={9} className="flxpf-empty">
-                      {t('No records yet. Slow or failing requests and sampled requests appear here.')}
-                    </td>
-                  </tr>
-                )}
-                {conn.nodes.map((r) => (
-                  <RecordLine key={r.databaseId} r={r} lang={lang} typeLabel={typeLabel} open={() => go('records', { id: r.databaseId })} />
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <div className="flxpf-pager">
-            <span>{t('Records: %s', num(total, lang))}</span>
-            {pages > 1 && (
+      {!config.recording && <Note kind="warn">{t('Recording is off: only the live panel works.')}</Note>}
+      <form className="flxpf-profile" onSubmit={submitProfile}>
+        <Field label={t('URL to profile')} help={t('"Profile page" opens the URL as a visitor (bypassing cache) and records it in full detail.')}>
+          <Input type="text" value={profileUrl} onChange={(e) => setProfileUrl(e.currentTarget.value)} placeholder="/donate/" />
+        </Field>
+        <Button type="submit" disabled={profile.isPending}>
+          {t('Profile page')}
+        </Button>
+      </form>
+      <DataTable<RecordRow>
+        id={TABLE_ID}
+        label={t('Records')}
+        locale={lang}
+        rows={conn?.nodes ?? []}
+        rowId={(r) => String(r.databaseId)}
+        rowClassName={(r) => (isBad(r) ? 'flxpf-badrow' : '')}
+        columns={columns}
+        searchActive={filter.q !== ''}
+        filtersActive={inPanel > 0 || filter.hours !== ''}
+        busy={q.isFetching}
+        status={q.isLoading ? <Loading /> : q.isError ? <Failed error={q.error} /> : total === 0 ? <Empty title={t('No records yet. Slow or failing requests and sampled requests appear here.')} /> : undefined}
+        pagination={{
+          total,
+          page,
+          per,
+          onPage: setPage,
+          onPer: (n) => {
+            setPer(n);
+            setPage(1);
+          },
+        }}
+        toolbar={({ search, filters }) => (
+          <ListFilters
+            id={TABLE_ID}
+            locale={lang}
+            active={inPanel}
+            onClear={inPanel ? () => set({ flag: emptyFilter.flag, type: emptyFilter.type, slow: emptyFilter.slow }) : undefined}
+            search={
+              search && {
+                label: t('Search URL'),
+                value: term,
+                onChange: setTerm,
+                onSubmit: () => set({ q: term.trim() }),
+                ...(filter.q ? { onClear: () => set({ q: '' }) } : {}),
+              }
+            }
+            chips={
+              filters && (
+                <Segmented
+                  aria-label={t('Period')}
+                  value={filter.hours}
+                  onValueChange={(hours) => set({ hours })}
+                  options={[{ value: '', label: t('All time') }, ...periods(t).map(([h, label]) => ({ value: String(h), label }))]}
+                />
+              )
+            }
+          >
+            {filters && (
               <>
-                <button type="button" className="flxpf-btn is-small" disabled={page === 0} onClick={() => setPage(page - 1)}>
-                  ‹
-                </button>
-                <span>
-                  {page + 1} / {pages}
-                </span>
-                <button
-                  type="button"
-                  className="flxpf-btn is-small"
-                  disabled={!conn.pageInfo.hasNextPage}
-                  onClick={() => {
-                    setCursors((c) => {
-                      const n = c.slice(0, page + 1);
-                      n.push(conn.pageInfo.endCursor ?? null);
-                      return n;
-                    });
-                    setPage(page + 1);
-                  }}
-                >
-                  ›
-                </button>
+                <Label>
+                  {t('Flags')}
+                  <SelectField aria-label={t('Flags')} value={filter.flag} onValueChange={(flag) => set({ flag })}>
+                    <SelectOption value="">{t('All flags')}</SelectOption>
+                    {config.flags.map((f) => (
+                      <SelectOption key={f.key} value={f.key}>
+                        {f.label}
+                      </SelectOption>
+                    ))}
+                  </SelectField>
+                </Label>
+                <Label>
+                  {t('Type')}
+                  <SelectField aria-label={t('Type')} value={filter.type} onValueChange={(type) => set({ type })}>
+                    <SelectOption value="">{t('All types')}</SelectOption>
+                    {config.types.map((f) => (
+                      <SelectOption key={f.key} value={f.key}>
+                        {f.label}
+                      </SelectOption>
+                    ))}
+                  </SelectField>
+                </Label>
+                <Label>
+                  {t('Order')}
+                  <SelectField aria-label={t('Order')} value={filter.slow ? 'slow' : 'new'} onValueChange={(v) => set({ slow: v === 'slow' })}>
+                    <SelectOption value="new">{t('Newest')}</SelectOption>
+                    <SelectOption value="slow">{t('Slowest')}</SelectOption>
+                  </SelectField>
+                </Label>
               </>
             )}
-          </div>
-          {config.canManage && total > 0 && (
-            <button type="button" className="flxpf-linkbtn is-danger" onClick={() => setConfirm(true)}>
-              {t('Delete all records')}
-            </button>
-          )}
-        </>
+          </ListFilters>
+        )}
+      />
+      {config.canManage && total > 0 && (
+        <Button type="button" variant="destructive" size="sm" className="flxpf-clear" disabled={clear.isPending} onClick={() => setConfirm(true)}>
+          {t('Delete all records')}
+        </Button>
       )}
-      {confirm && (
-        <Modal title={t('Delete all records')} onClose={() => setConfirm(false)}>
-          <p className="flxpf-confirm">{t('Delete all records?')}</p>
-          <div className="flxpf-modal-actions">
-            <button type="button" className="flxpf-btn" onClick={() => setConfirm(false)}>
-              {t('Cancel')}
-            </button>
-            <button
-              type="button"
-              className="flxpf-btn is-danger"
-              onClick={() => {
-                setConfirm(false);
-                clear.mutate({});
-              }}
-            >
-              {t('Delete all records')}
-            </button>
-          </div>
-        </Modal>
-      )}
+      {confirm && <Ask danger title={t('Delete all records')} text={t('Delete all records?')} action={t('Delete all records')} onClose={() => setConfirm(false)} onYes={() => clear.mutate({})} />}
     </>
-  );
-}
-
-function RecordLine({ r, lang, typeLabel, open }: { r: RecordRow; lang: string; typeLabel: (k: string) => string; open: () => void }) {
-  const { t } = useT();
-  const bad = r.flags.some((f) => ['fatal', 'error', '5xx'].includes(f.key));
-  const link = (c: React.ReactNode) => (
-    <button type="button" className="flxpf-linkbtn" onClick={open}>
-      {c}
-    </button>
-  );
-  return (
-    <tr className={bad ? 'flxpf-row-err' : undefined}>
-      <td data-l={t('Time')}>{link(r.at.short)}</td>
-      <td data-l={t('URL')} className="flxpf-url">
-        {link(
-          <>
-            <span className="flxpf-m">{r.method}</span> {r.url}
-          </>,
-        )}{' '}
-        <span className="flxpf-type">{r.typeLabel || typeLabel(r.type)}</span>
-      </td>
-      <td data-l={t('Status')} className="n">
-        {r.status}
-      </td>
-      <td data-l={t('Time')} className="n">
-        {fmtMs(r.ms, lang)}
-      </td>
-      <td data-l={t('Memory')} className="n">
-        {fmtKb(r.memKb, lang)}
-      </td>
-      <td data-l={t('Queries')} className="n">
-        {num(r.queries, lang)}
-      </td>
-      <td data-l="HTTP" className="n">
-        {num(r.http, lang)}
-      </td>
-      <td data-l={t('Errors')} className="n">
-        {num(r.errors, lang)}
-      </td>
-      <td data-l={t('Flags')}>
-        <FlagBadges flags={r.flags} />
-      </td>
-    </tr>
   );
 }
 
 /** One record: the shared request panel (assets/panel.js) draws it, the same script the bottom panel uses. */
 export function RecordDetail({ id }: { id: number }) {
   const { t } = useT();
-  const { go } = useSpeed();
   const q = useFlxQuery(FlxSpeedRecord, { id });
   const rootRef = useRef<HTMLDivElement>(null);
   const d = q.data?.flxSpeedRecord ?? null;
@@ -497,17 +459,12 @@ export function RecordDetail({ id }: { id: number }) {
 
   return (
     <>
-      <p>
-        <button type="button" className="flxpf-linkbtn" onClick={() => go('records')}>
-          ← {t('Records')}
-        </button>
-      </p>
       {q.isLoading && <Loading />}
-      {q.isError && <ErrorBox error={q.error} fallback={t('The action could not be completed.')} />}
-      {q.data && !d && <div className="flxpf-notice is-error">{t('Record not found.')}</div>}
+      {q.isError && <Failed error={q.error} />}
+      {q.data && !d && <Note kind="bad">{t('Record not found.')}</Note>}
       {d && (
         <>
-          <p className="flxpf-detail-head">
+          <p className="flxpf-head">
             <strong>#{d.record.databaseId}</strong> · {d.record.at.date} {d.record.at.short.split(' ')[1]} · <FlagBadges flags={d.record.flags} />
           </p>
           <div ref={rootRef}>

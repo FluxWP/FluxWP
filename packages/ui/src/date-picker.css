@@ -1,0 +1,67 @@
+/* DatePicker and DateCalendar: layout only, the controls are Button and Input. The calendar of classic pages is flx-brand's. */
+.flx-dt-wrap { display: inline-flex; max-width: 100%; vertical-align: middle; }
+.flx-reui .flx-dt { min-height: 0; min-width: 0; max-width: 100%; gap: 8px; font-weight: 400; font-size: var(--flux-control-font); }
+.flx-reui .flx-dt > svg { width: 16px; height: 16px; color: var(--muted-foreground); }
+.flx-dt__val { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; text-align: start; }
+/* wp-admin also loads the classic pages' date.css, which fades the empty value. */
+.flx-reui .flx-dt.is-empty .flx-dt__val { color: var(--muted-foreground); opacity: 1; }
+.flx-reui .flx-dt.is-open { border-color: var(--ring); }
+
+.flx-cal {
+  position: fixed; z-index: 100250; display: flex; width: max-content; max-width: calc(100vw - 16px); overflow: hidden;
+  font: 400 14px/1.35 var(--flux-font-family, inherit); text-align: start; color: var(--foreground); background: var(--background);
+  border-radius: var(--radius-xl); box-shadow: 0 0 0 1px color-mix(in oklab, var(--foreground) 10%, transparent), 0 8px 24px rgb(0 0 0 / .14);
+  animation: flx-cal-in .1s ease-out;
+}
+@keyframes flx-cal-in { from { opacity: 0; transform: translateY(-4px); } }
+
+.flx-cal__side { display: flex; flex-direction: column; gap: 2px; flex: none; width: 176px; padding: 10px; background: var(--muted); border-inline-end: 1px solid var(--border); }
+.flx-cal__side hr { width: auto; margin: 6px 4px; border: 0; border-top: 1px solid var(--border); }
+.flx-reui .flx-cal__quick { justify-content: space-between; }
+.flx-cal__quick small { font-size: 12px; font-weight: 400; color: var(--muted-foreground); }
+.flx-reui .flx-cal__quick.is-none { color: var(--muted-foreground); }
+
+.flx-cal__main { width: 320px; max-width: 100%; padding: 12px; }
+.flx-cal__head { display: flex; align-items: center; gap: 2px; margin-bottom: 4px; }
+.flx-cal__sels { flex: 1; display: flex; gap: 2px; min-width: 0; }
+.flx-reui .flx-cal__sel { font-size: 15px; }
+.flx-cal__sel svg { color: var(--muted-foreground); }
+.flx-cal__range { padding-inline: 8px; font-size: 15px; font-weight: 600; }
+.flx-cal__row { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.flx-cal__week { padding-block: 6px; font-size: 12px; font-weight: 500; text-align: center; color: var(--muted-foreground); }
+.flx-cal__grid { display: grid; gap: 2px; }
+.flx-reui .flx-cal__day { position: relative; height: 38px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.flx-reui .flx-cal__day.is-out:not([aria-selected]) { color: var(--muted-foreground); font-weight: 400; }
+.flx-reui .flx-cal__day.is-today { font-weight: 700; }
+.flx-cal__day.is-today::after { content: ""; position: absolute; bottom: 4px; left: 50%; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: currentColor; }
+.flx-reui .flx-cal__day:disabled { text-decoration: line-through; opacity: .4; }
+.flx-cal__cells { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding-block: 4px 2px; }
+.flx-reui .flx-cal__cell { height: 52px; }
+.flx-reui .flx-cal__cell.is-focus { border-color: var(--border); }
+
+.flx-cal__foot { display: flex; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
+.flx-cal__in { position: relative; flex: 1; min-width: 0; margin: 0; }
+.flx-cal__in.is-time { flex: 0 0 104px; }
+.flx-cal__in > svg { position: absolute; top: 50%; inset-inline-start: 10px; width: 16px; height: 16px; translate: 0 -50%; color: var(--muted-foreground); pointer-events: none; }
+.flx-reui .flx-cal__in > .cn-input { padding-inline-start: 34px !important; /* over the wp-admin shell */ font-variant-numeric: tabular-nums; }
+.flx-cal__acts { display: flex; align-items: center; gap: 6px; margin-top: 10px; }
+.flx-cal__acts > .is-space { flex: 1; }
+
+/* Inside a popover of its own (Tasks): no frame. */
+.flx-cal.is-bare { position: static; max-width: 100%; border-radius: inherit; box-shadow: none; animation: none; }
+
+/* Phone: a sheet from the bottom, the quick picks are a row above the calendar. */
+.flx-cal-shade { position: fixed; inset: 0; z-index: 100249; background: var(--flux-overlay, rgb(6 7 14 / .45)); animation: flx-cal-fade .16s ease-out; }
+@keyframes flx-cal-fade { from { opacity: 0; } }
+.flx-cal.is-sheet { flex-direction: column; width: 100%; max-width: none; max-height: 92dvh; overflow-y: auto; }
+.flx-cal.is-sheet:not(.is-bare) {
+  inset: auto 0 0; padding: 20px 0 var(--flxa-sheet-bottom, env(safe-area-inset-bottom)); border-radius: 18px 18px 0 0; animation: flx-cal-up .2s cubic-bezier(.2, .8, .2, 1);
+}
+.flx-cal.is-sheet:not(.is-bare)::before { content: ""; position: absolute; top: 8px; left: 50%; width: 40px; height: 4px; margin-left: -20px; border-radius: 2px; background: var(--border); }
+@keyframes flx-cal-up { from { transform: translateY(100%); } }
+.flx-cal.is-sheet .flx-cal__side { flex-direction: row; gap: 6px; width: auto; padding: 2px 16px 8px; overflow-x: auto; background: none; border: 0; scrollbar-width: none; }
+.flx-reui .flx-cal.is-sheet .flx-cal__quick { border-color: var(--border); }
+.flx-cal.is-sheet :is(.flx-cal__quick small, .flx-cal__side hr) { display: none; }
+.flx-cal.is-sheet .flx-cal__main { width: 100%; padding: 4px 16px 16px; }
+.flx-reui .flx-cal.is-sheet .flx-cal__day { height: 44px; font-size: 16px; }
+@media (prefers-reduced-motion: reduce) { .flx-cal.flx-cal, .flx-cal-shade { animation: none; } }

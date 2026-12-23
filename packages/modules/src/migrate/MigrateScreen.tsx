@@ -7,7 +7,9 @@ import { useQueryClient } from '@tanstack/react-query';
 import { createGraphQLClient } from '@fluxwp/graphql';
 import { FlxGraphQLProvider, flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
 import { FlxMigrateCancel, FlxMigrateLeftovers, FlxMigrateOverview, FlxMigrateRollback, FlxMigrateRuns, FlxMigrateStart, FlxMigrateStep } from '@fluxwp/graphql/operations';
+import { X } from 'lucide-react';
 import { confirmDialog, Loading, Screen } from '@fluxwp/ui';
+import { Alert, AlertAction, AlertDescription, Button } from '@fluxwp/ui/reui';
 import { useHost } from '../host';
 import { translator } from './i18n';
 import { errText, isActive, type RunLive, type Tab } from './shared';
@@ -17,7 +19,7 @@ import { History } from './History';
 import { Leftovers } from './Leftovers';
 import './migrate.css';
 
-type Notice = { kind: 'success' | 'error' | 'warn'; text: string };
+type Notice = { kind: 'success' | 'error'; text: string };
 
 export function MigrateScreen() {
   const host = useHost();
@@ -127,16 +129,22 @@ function Migrate() {
   if (ov && (ov.leftovers > 0 || ov.legacyDone)) tabs.push({ id: 'leftovers', label: ov.leftovers > 0 ? t('Leftovers (%s)', ov.leftovers) : t('Leftovers') });
 
   return (
-    <Screen className="flxm-app" width="wide" icon={host.appIcon} title={t('Data transfers')} subtitle={t('Move data between plugins by hand, with a backup first and a way back')} tabs={tabs} tab={tab} onTab={setTab}>
+    <Screen className="flxmg-app flx-reui" width="wide" icon={host.appIcon} title={t('Data transfers')} subtitle={t('Move data between plugins by hand, with a backup first and a way back')} tabs={tabs} tab={tab} onTab={setTab}>
       {notice && (
-        <div className={'flxm-notice is-' + notice.kind} role={notice.kind === 'error' ? 'alert' : 'status'}>
-          <span>{notice.text}</span>
-          <button type="button" className="flxm-x" aria-label={t('Close')} onClick={() => setNotice(null)}>
-            ×
-          </button>
-        </div>
+        <Alert variant={notice.kind === 'error' ? 'destructive' : 'success'} role={notice.kind === 'error' ? 'alert' : 'status'}>
+          <AlertDescription>{notice.text}</AlertDescription>
+          <AlertAction>
+            <Button type="button" variant="ghost" size="icon-xs" aria-label={t('Close')} onClick={() => setNotice(null)}>
+              <X aria-hidden="true" />
+            </Button>
+          </AlertAction>
+        </Alert>
       )}
-      {ov?.backupProblem && <div className="flxm-notice is-warn">{ov.backupProblem}</div>}
+      {ov?.backupProblem && (
+        <Alert variant="warning" role="note">
+          <AlertDescription>{ov.backupProblem}</AlertDescription>
+        </Alert>
+      )}
       {run && (
         <ActiveRun
           run={run}

@@ -4,11 +4,13 @@ import { useEffect, useRef, useState } from 'react';
 import type { FlxgField, FlxgList, FlxgListMembers, FlxgMember, FlxgMoveCheck, FlxgRole, FlxgSpace, FlxgStatus } from '@fluxwp/core';
 import { between, norm, rank, store } from './engine';
 import { tt } from './i18n';
-import { Avatar, Ic, pickPeople, type Ctx } from './ui';
+import { Check } from '@fluxwp/ui';
+import { Button, ColorField, Field, Input, Segmented, SelectGroup, SelectLabel, SelectOption, Skeleton } from '@fluxwp/ui/reui';
+import { Choice, Swatch, Toggle } from './fields';
+import { Avatar, cls, Ic, pickPeople, type Ctx } from './ui';
 import { fieldTypeIcon } from './views';
 
 export const COLORS = ['#2e7d32', '#16a34a', '#0d9488', '#0284c7', '#2563eb', '#7c3aed', '#c026d3', '#db2777', '#dc2626', '#ea580c', '#ca8a04', '#64748b'];
-const cls = (...a: (string | false | null | undefined | 0)[]) => a.filter(Boolean).join(' ');
 const clone = <T,>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
 
 /* ---------------- Sol ağaç: açık projeler ve klasörler (cihazda saklanır) ---------------- */
@@ -36,9 +38,9 @@ export const tree = {
 
 export function Skel({ rows = 3 }: { rows?: number }) {
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 10, padding: '6px 0' }}>
+    <div className="flxg-skel">
       {Array.from({ length: rows }, (_, i) => (
-        <span key={i} className="flxg-sk" style={{ display: 'block', width: ['70%', '86%', '60%', '78%'][i % 4], height: 14 }} />
+        <Skeleton key={i} style={{ width: ['70%', '86%', '60%', '78%'][i % 4] }} />
       ))}
     </div>
   );
@@ -51,27 +53,16 @@ export function ColorPicker({ value, onPick }: { value: string; onPick: (c: stri
   return (
     <div className="flxg-colors">
       {COLORS.map((c) => (
-        <button key={c} type="button" className={cls('flxg-color', c === cur && 'is-on')} style={{ background: c }} aria-label={c} onClick={() => pick(c)} />
+        <Button key={c} type="button" variant="ghost" size={null} aria-pressed={c === cur} className="flxg-color" style={{ background: c }} aria-label={c} onClick={() => pick(c)} />
       ))}
-      <label className="flxg-color is-custom" title={tt("Custom color")}>
-        <input type="color" value={cur || '#1F2937'} onChange={(ev) => pick(ev.target.value)} />
-      </label>
+      <ColorField swatchOnly value={cur} aria-label={tt("Custom color")} onValueChange={pick} />
     </div>
   );
 }
 
-function RoleSelect({ c, value, onChange, allowNone }: { c: Ctx; value: string; onChange: (v: FlxgRole | '') => void; allowNone?: boolean }) {
+function RoleSelect({ c, value, onChange, ...rest }: { c: Ctx; value: string; onChange: (v: FlxgRole) => void; id?: string; 'aria-label'?: string }) {
   const roles = (c.e.S.config as { roles?: Record<string, string> }).roles ?? {};
-  return (
-    <select className="flxg-input is-sm" defaultValue={value} onChange={(ev) => onChange(ev.target.value as FlxgRole | '')}>
-      {allowNone && <option value="">{tt("No access")}</option>}
-      {Object.keys(roles).map((k) => (
-        <option key={k} value={k}>
-          {roles[k]}
-        </option>
-      ))}
-    </select>
-  );
+  return <Choice {...rest} initial={value} options={Object.entries(roles)} onPick={(v) => onChange(v as FlxgRole)} />;
 }
 
 function MembersEditor({ c, members, empty, defRole = 'edit' }: { c: Ctx; members: FlxgMember[]; empty?: string; defRole?: FlxgRole }) {
@@ -85,17 +76,18 @@ function MembersEditor({ c, members, empty, defRole = 'edit' }: { c: Ctx; member
           <div key={m.user} className="flxg-member">
             <Avatar u={u} size={28} />
             <span className="flxg-grow">{u ? u.name : '#' + m.user}</span>
-            <RoleSelect c={c} value={m.role} onChange={(v) => (m.role = v)} />
-            <button type="button" className="flxg-icon-btn is-sm" aria-label={tt("Remove")} onClick={() => (members.splice(i, 1), redraw())}>
+            <RoleSelect c={c} aria-label={tt("Permissions") + ': ' + (u ? u.name : '#' + m.user)} value={m.role} onChange={(v) => (m.role = v)} />
+            <Button type="button" variant="ghost" size="icon-sm" aria-label={tt("Remove")} onClick={() => (members.splice(i, 1), redraw())}>
               <Ic n="x" s={15} />
-            </button>
+            </Button>
           </div>
         );
       })}
       {!members.length && <div className="flxg-empty-sm">{empty ?? tt("No members added yet.")}</div>}
-      <button
+      <Button
         type="button"
-        className="flxg-btn is-sm"
+        variant="outline"
+        size="sm"
         onClick={(ev) =>
           pickPeople(
             c,
@@ -111,7 +103,7 @@ function MembersEditor({ c, members, empty, defRole = 'edit' }: { c: Ctx; member
       >
         <Ic n="plus" s={14} />
         {tt("Add person")}
-      </button>
+      </Button>
     </div>
   );
 }
@@ -120,13 +112,9 @@ function Radios<K extends string>({ name, value, opts, onChange }: { name: strin
   return (
     <>
       {opts.map(([k, label, help]) => (
-        <label key={k} className={cls('flxg-radio', value === k && 'is-on')}>
-          <input type="radio" name={name} checked={value === k} onChange={() => onChange(k)} />
-          <span>
-            <b>{label}</b>
-            <small>{help}</small>
-          </span>
-        </label>
+        <Check key={k} radio name={name} checked={value === k} onChange={() => onChange(k)} note={help}>
+          {label}
+        </Check>
       ))}
     </>
   );
@@ -148,16 +136,13 @@ function SpaceForm({ c, sp, d, st }: { c: Ctx; sp: FlxgSpace | null; d: SpaceDra
   }, []);
   return (
     <div className="flxg-form">
-      <label className="flxg-field">
-        <span>{tt("Name")}</span>
-        <input ref={(el) => void (st.name = el)} className="flxg-input" type="text" defaultValue={d.name} placeholder={tt("Project name")} autoFocus onChange={(ev) => (d.name = ev.target.value)} />
-      </label>
-      <div className="flxg-field">
-        <span>{tt("Color")}</span>
+      <Field label={tt("Name")}>
+        <Input ref={(el) => void (st.name = el)} type="text" defaultValue={d.name} placeholder={tt("Project name")} autoFocus onChange={(ev) => (d.name = ev.target.value)} />
+      </Field>
+      <Field group label={tt("Color")}>
         <ColorPicker value={d.color} onPick={(v) => (d.color = v)} />
-      </div>
-      <div className="flxg-field">
-        <span>{tt("Access")}</span>
+      </Field>
+      <Field group label={tt("Access")}>
         <div className="flxg-radios">
           <Radios
             name="flxg-acc"
@@ -168,28 +153,23 @@ function SpaceForm({ c, sp, d, st }: { c: Ctx; sp: FlxgSpace | null; d: SpaceDra
               ['members', tt("Members only"), tt("Only the people added below can see it.")],
             ]}
           />
-          {access === 'everyone' && (
-            <label className="flxg-field is-inline">
-              <span>{tt("Default role for everyone")}</span>
-              <RoleSelect c={c} value={d.default_role} onChange={(v) => (d.default_role = v)} />
-            </label>
-          )}
         </div>
-      </div>
-      <div className="flxg-field">
-        <span>{tt("Members and their roles")}</span>
-        <div>{loaded ? <MembersEditor c={c} members={st.members} empty={sp ? undefined : tt("You will be added as a manager.")} /> : <Skel />}</div>
-      </div>
-      <label className="flxg-field">
-        <span>{tt("Subtask nesting limit")}</span>
-        <input className="flxg-input is-num" type="number" min={1} max={10} step={1} defaultValue={d.subtask_depth} onChange={(ev) => (d.subtask_depth = Math.max(1, Math.min(10, parseInt(ev.target.value, 10) || 3)))} />
-        <small className="flxg-muted">{tt("How many levels of subtasks can be nested under a task (1–10). Default is 3.")}</small>
-      </label>
+      </Field>
+      {access === 'everyone' && (
+        <Field label={tt("Default role for everyone")}>
+          <RoleSelect c={c} value={d.default_role} onChange={(v) => (d.default_role = v)} />
+        </Field>
+      )}
+      <Field group label={tt("Members and their roles")}>
+        {loaded ? <MembersEditor c={c} members={st.members} empty={sp ? undefined : tt("You will be added as a manager.")} /> : <Skel />}
+      </Field>
+      <Field label={tt("Subtask nesting limit")} help={tt("How many levels of subtasks can be nested under a task (1–10). Default is 3.")}>
+        <Input type="number" min={1} max={10} step={1} defaultValue={d.subtask_depth} onChange={(ev) => (d.subtask_depth = Math.max(1, Math.min(10, parseInt(ev.target.value, 10) || 3)))} />
+      </Field>
       {!sp && (
-        <label className="flxg-field">
-          <span>{tt("First list")}</span>
-          <input className="flxg-input" type="text" defaultValue={d.list} onChange={(ev) => (d.list = ev.target.value)} />
-        </label>
+        <Field label={tt("First list")}>
+          <Input type="text" defaultValue={d.list} onChange={(ev) => (d.list = ev.target.value)} />
+        </Field>
       )}
     </div>
   );
@@ -243,8 +223,7 @@ function ListForm({ c, spaceId, d, st }: { c: Ctx; spaceId: number; d: ListDraft
   const folders = c.e.S.folders.filter((f) => f.space_id === spaceId);
   return (
     <div className="flxg-form">
-      <div className="flxg-field">
-        <span>{tt("Template")}</span>
+      <Field group label={tt("Template")}>
         <div className="flxg-tpl-pick">
           {(
             [
@@ -252,53 +231,36 @@ function ListForm({ c, spaceId, d, st }: { c: Ctx; spaceId: number; d: ListDraft
               ['meeting', 'meeting', tt("Meeting list"), tt("Meetings, agenda, decisions, PDF report")],
             ] as const
           ).map(([k, ic, label, help]) => (
-            <button key={k} type="button" className={cls('flxg-tpl', kind === k && 'is-on')} onClick={() => ((d.kind = k), setKind(k))}>
-              <span className="flxg-tpl-ic">
-                <Ic n={ic} s={18} />
-              </span>
+            <Button key={k} type="button" variant="outline" size={null} aria-pressed={kind === k} className="flxg-tpl" onClick={() => ((d.kind = k), setKind(k))}>
+              <Ic n={ic} s={18} />
               <span className="flxg-tpl-txt">
                 <b>{label}</b>
                 <small>{help}</small>
               </span>
-            </button>
+            </Button>
           ))}
         </div>
-      </div>
-      <label className="flxg-field">
-        <span>{tt("Name")}</span>
-        <input
+      </Field>
+      <Field label={tt("Name")}>
+        <Input
           ref={(el) => void (st.name = el)}
-          className="flxg-input"
           type="text"
           autoFocus
           placeholder={kind === 'meeting' ? tt("e.g. Board meetings") : tt("List name")}
           onChange={(ev) => (d.name = ev.target.value)}
         />
-      </label>
-      <div className="flxg-field">
-        <span>{tt("Color")}</span>
+      </Field>
+      <Field group label={tt("Color")}>
         <ColorPicker value={d.color} onPick={(v) => (d.color = v)} />
-      </div>
+      </Field>
       {folders.length > 0 && (
-        <label className="flxg-field">
-          <span>{tt("Folder")}</span>
-          <select className="flxg-input" defaultValue={d.folder} onChange={(ev) => (d.folder = +ev.target.value)}>
-            <option value={0}>{tt("No folder (under the project)")}</option>
-            {folders.map((f) => (
-              <option key={f.id} value={f.id}>
-                {f.name}
-              </option>
-            ))}
-          </select>
-        </label>
+        <Field label={tt("Folder")}>
+          <Choice initial={d.folder} options={[[0, tt("No folder (under the project)")], ...folders.map((f) => [f.id, f.name] as const)]} onPick={(v) => (d.folder = +v)} />
+        </Field>
       )}
-      <label className="flxg-switch-row">
-        <input type="checkbox" onChange={(ev) => (d.access = ev.target.checked ? 'members' : 'inherit')} />
-        <span>
-          <b>{tt("Private list")}</b>
-          <small>{tt("Only the people you add can see it. When off, project members can see it.")}</small>
-        </span>
-      </label>
+      <Toggle initial={false} onPick={(on) => (d.access = on ? 'members' : 'inherit')} note={tt("Only the people you add can see it. When off, project members can see it.")}>
+        {tt("Private list")}
+      </Toggle>
     </div>
   );
 }
@@ -347,20 +309,19 @@ function ListSettings({ c, listId, tab }: { c: Ctx; listId: number; tab: LTab })
   if (!l) return null;
   return (
     <div className="flxg-lset">
-      <div className="flxg-seg flxg-lset-tabs">
-        {(
-          [
-            ['general', tt("General")],
-            ['statuses', tt("Statuses")],
-            ['fields', tt("Custom fields")],
-            ['access', tt("Permissions")],
-          ] as [LTab, string][]
-        ).map(([k, label]) => (
-          <button key={k} type="button" className={cur === k ? 'is-on' : ''} onClick={() => setCur(k)}>
-            {label}
-          </button>
-        ))}
-      </div>
+      <Segmented
+        full
+        className="flxg-lset-tabs"
+        aria-label={tt("List settings")}
+        value={cur}
+        onValueChange={setCur}
+        options={[
+          { value: 'general', label: tt("General") },
+          { value: 'statuses', label: tt("Statuses") },
+          { value: 'fields', label: tt("Custom fields") },
+          { value: 'access', label: tt("Permissions") },
+        ]}
+      />
       <div className="flxg-lset-pane">
         {cur === 'general' && <ListGeneral c={c} l={l} />}
         {cur === 'statuses' && <ListStatuses c={c} l={l} />}
@@ -378,65 +339,48 @@ function ListGeneral({ c, l }: { c: Ctx; l: FlxgList }) {
   const folders = e.S.folders.filter((f) => f.space_id === space);
   return (
     <div className="flxg-form">
-      <label className="flxg-field">
-        <span>{tt("Name")}</span>
-        <input className="flxg-input" type="text" defaultValue={l.name} onChange={(ev) => (d.name = ev.target.value)} />
-      </label>
-      <label className="flxg-field">
-        <span>{tt("List type")}</span>
-        <select className="flxg-input" defaultValue={d.kind} onChange={(ev) => (d.kind = ev.target.value)}>
-          <option value="task">{tt("Task list")}</option>
-          <option value="meeting">{tt("Meeting list")}</option>
-        </select>
-      </label>
-      <div className="flxg-field">
-        <span>{tt("Color")}</span>
+      <Field label={tt("Name")}>
+        <Input type="text" defaultValue={l.name} onChange={(ev) => (d.name = ev.target.value)} />
+      </Field>
+      <Field label={tt("List type")}>
+        <Choice
+          initial={d.kind}
+          options={[
+            ['task', tt("Task list")],
+            ['meeting', tt("Meeting list")],
+          ]}
+          onPick={(v) => (d.kind = v)}
+        />
+      </Field>
+      <Field group label={tt("Color")}>
         <ColorPicker value={l.color} onPick={(v) => (d.color = v)} />
-      </div>
-      <label className="flxg-field">
-        <span>{tt("Folder")}</span>
-        <select key={space} className="flxg-input" defaultValue={space === l.space_id ? l.folder_id : 0} onChange={(ev) => (d.folder_id = +ev.target.value)}>
-          <option value={0}>{tt("No folder (under the project)")}</option>
-          {folders.map((f) => (
-            <option key={f.id} value={f.id}>
-              {f.name}
-            </option>
-          ))}
-        </select>
-      </label>
+      </Field>
+      <Field label={tt("Folder")}>
+        <Choice key={space} initial={space === l.space_id ? l.folder_id : 0} options={[[0, tt("No folder (under the project)")], ...folders.map((f) => [f.id, f.name] as const)]} onPick={(v) => (d.folder_id = +v)} />
+      </Field>
       {e.S.spaces.length > 1 && (
-        <label className="flxg-field">
-          <span>{tt("Project")}</span>
-          <select
-            className="flxg-input"
-            defaultValue={l.space_id}
-            onChange={(ev) => {
-              d.space_id = +ev.target.value;
+        <Field label={tt("Project")}>
+          <Choice
+            initial={l.space_id}
+            options={e.S.spaces.filter((sp) => rank(sp.role) >= 3).map((sp) => [sp.id, sp.name] as const)}
+            onPick={(v) => {
+              d.space_id = +v;
               d.folder_id = 0;
               setSpace(d.space_id);
             }}
-          >
-            {e.S.spaces
-              .filter((sp) => rank(sp.role) >= 3)
-              .map((sp) => (
-                <option key={sp.id} value={sp.id}>
-                  {sp.name}
-                </option>
-              ))}
-          </select>
-        </label>
+          />
+        </Field>
       )}
       <div className="flxg-row-btns">
-        <button
+        <Button
           type="button"
-          className="flxg-btn is-primary"
           onClick={() => {
             const body = { ...d, name: d.name.trim() || l.name };
             e.api.updateList(l.id, body).then((r) => (e.applyStructure(r), ui.toast(tt("Saved"))), ui.fail);
           }}
         >
           {tt("Save")}
-        </button>
+        </Button>
       </div>
     </div>
   );
@@ -458,27 +402,33 @@ function ListStatuses({ c, l }: { c: Ctx; l: FlxgList }) {
         {arr.map((s, i) => (
           <div key={(s.key || 'new') + i} className="flxg-status-edit">
             <div className="flxg-updown">
-              <button type="button" className="flxg-icon-btn is-xs" disabled={i === 0} onClick={() => move(i, i - 1)}>
-                <Ic n="chevD" s={12} cls="is-up" />
-              </button>
-              <button type="button" className="flxg-icon-btn is-xs" disabled={i === arr.length - 1} onClick={() => move(i, i + 1)}>
+              <Button type="button" variant="ghost" size="icon-xs" disabled={i === 0} aria-label={tt("Move up") + ': ' + s.label} onClick={() => move(i, i - 1)}>
+                <Ic n="chevU" s={12} />
+              </Button>
+              <Button type="button" variant="ghost" size="icon-xs" disabled={i === arr.length - 1} aria-label={tt("Move down") + ': ' + s.label} onClick={() => move(i, i + 1)}>
                 <Ic n="chevD" s={12} />
-              </button>
+              </Button>
             </div>
-            <input className="flxg-color-in" type="color" defaultValue={s.color} onChange={(ev) => (s.color = ev.target.value)} />
-            <input className="flxg-input is-sm" type="text" defaultValue={s.label} onChange={(ev) => (s.label = ev.target.value)} />
-            <select className="flxg-input is-sm" defaultValue={s.type} onChange={(ev) => (s.type = ev.target.value as FlxgStatus['type'])}>
-              <option value="open">{tt("Light")}</option>
-              <option value="done">{tt("Done")}</option>
-            </select>
-            <button type="button" className="flxg-icon-btn is-sm" disabled={arr.length < 2} aria-label={tt("Delete")} onClick={() => set(arr.filter((_, j) => j !== i))}>
+            <Swatch initial={s.color} label={tt("Color") + ': ' + s.label} onPick={(v) => (s.color = v)} />
+            <Input type="text" aria-label={tt("Status")} defaultValue={s.label} onChange={(ev) => (s.label = ev.target.value)} />
+            <Choice
+              initial={s.type}
+              aria-label={tt("Type") + ': ' + s.label}
+              options={[
+                ['open', tt("Not finished")],
+                ['done', tt("Done")],
+              ]}
+              onPick={(v) => (s.type = v as FlxgStatus['type'])}
+            />
+            <Button type="button" variant="ghost" size="icon-sm" disabled={arr.length < 2} aria-label={tt("Delete")} onClick={() => set(arr.filter((_, j) => j !== i))}>
               <Ic n="trash" s={15} />
-            </button>
+            </Button>
           </div>
         ))}
-        <button
+        <Button
           type="button"
-          className="flxg-btn is-sm"
+          variant="outline"
+          size="sm"
           onClick={() => {
             const a = [...arr];
             a.splice(Math.max(0, a.length - 1), 0, { key: '', label: tt("New status"), color: '#f59e0b', type: 'open' });
@@ -487,12 +437,11 @@ function ListStatuses({ c, l }: { c: Ctx; l: FlxgList }) {
         >
           <Ic n="plus" s={14} />
           {tt("Add status")}
-        </button>
+        </Button>
       </div>
       <div className="flxg-row-btns">
-        <button
+        <Button
           type="button"
-          className="flxg-btn is-primary"
           onClick={() =>
             e.api.updateList(l.id, { statuses: arr }).then((r) => {
               e.applyStructure(r);
@@ -504,7 +453,7 @@ function ListStatuses({ c, l }: { c: Ctx; l: FlxgList }) {
           }
         >
           {tt("Save")}
-        </button>
+        </Button>
       </div>
     </>
   );
@@ -534,12 +483,13 @@ function ListFields({ c, l, fields, setFields }: { c: Ctx; l: FlxgList; fields: 
               <b>{f.name}</b>
               <small className="flxg-muted">{' · ' + (types[f.type] ?? f.type)}</small>
             </span>
-            <button type="button" className="flxg-icon-btn is-sm" aria-label={tt("Edit")} onClick={() => setEdit(f)}>
+            <Button type="button" variant="ghost" size="icon-sm" aria-label={tt("Edit")} onClick={() => setEdit(f)}>
               <Ic n="edit" s={15} />
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
-              className="flxg-icon-btn is-sm"
+              variant="ghost"
+              size="icon-sm"
               aria-label={tt("Delete")}
               onClick={() =>
                 void ui.confirm(tt("Delete field"), tt("The field \"{n}\" and its values on all tasks will be deleted.", { n: f.name }), tt("Delete"), true).then((ok) => {
@@ -548,16 +498,16 @@ function ListFields({ c, l, fields, setFields }: { c: Ctx; l: FlxgList; fields: 
               }
             >
               <Ic n="trash" s={15} />
-            </button>
+            </Button>
           </div>
         ))}
         {!fields.length && <div className="flxg-empty-sm">{tt("This list has no custom fields. You can add fields such as text, number, date, dropdown, star rating or file.")}</div>}
       </div>
       <div className="flxg-row-btns is-left">
-        <button type="button" className="flxg-btn" onClick={() => setEdit('new')}>
+        <Button type="button" variant="outline" onClick={() => setEdit('new')}>
           <Ic n="plus" s={14} />
           {tt("Add field")}
-        </button>
+        </Button>
       </div>
     </>
   );
@@ -588,70 +538,56 @@ function FieldForm({ c, l, f, cancel, done }: { c: Ctx; l: FlxgList; f: FlxgFiel
   };
   return (
     <div className="flxg-form">
-      <label className="flxg-field">
-        <span>{tt("Name")}</span>
-        <input ref={nameRef} className="flxg-input" type="text" autoFocus defaultValue={d.name} placeholder={tt("Field name")} onChange={(ev) => (d.name = ev.target.value)} />
-      </label>
-      <label className="flxg-field">
-        <span>{tt("Type")}</span>
-        <select className="flxg-input" disabled={!!f} defaultValue={d.type} onChange={(ev) => ((d.type = ev.target.value), setType(ev.target.value))}>
-          {Object.keys(types).map((k) => (
-            <option key={k} value={k}>
-              {types[k]}
-            </option>
-          ))}
-        </select>
-        {f && <small className="flxg-help">{tt("The type cannot be changed later.")}</small>}
-      </label>
+      <Field label={tt("Name")}>
+        <Input ref={nameRef} type="text" autoFocus defaultValue={d.name} placeholder={tt("Field name")} onChange={(ev) => (d.name = ev.target.value)} />
+      </Field>
+      <Field label={tt("Type")} help={f ? tt("The type cannot be changed later.") : undefined}>
+        <Choice disabled={!!f} initial={d.type} options={Object.entries(types)} onPick={(v) => ((d.type = v), setType(v))} />
+      </Field>
       {hasChoices && (
-        <div className="flxg-field">
-          <span>{tt("Options")}</span>
+        <Field group label={tt("Options")}>
           <div className="flxg-choices">
             {choices.map((ch, i) => (
               <div key={i} className="flxg-choice-edit">
-                <input className="flxg-color-in" type="color" defaultValue={ch.color || '#94a3b8'} onChange={(ev) => (ch.color = ev.target.value)} />
-                <input className="flxg-input is-sm" type="text" defaultValue={ch.label} placeholder={tt("Option")} autoFocus={i > 0 && i === choices.length - 1 && !ch.label} onChange={(ev) => (ch.label = ev.target.value)} />
-                <button type="button" className="flxg-icon-btn is-sm" onClick={() => setChoices(choices.filter((_, j) => j !== i))}>
+                <Swatch initial={ch.color || '#94a3b8'} label={tt("Color") + ': ' + ch.label} onPick={(v) => (ch.color = v)} />
+                <Input type="text" defaultValue={ch.label} aria-label={tt("Option")} placeholder={tt("Option")} autoFocus={i > 0 && i === choices.length - 1 && !ch.label} onChange={(ev) => (ch.label = ev.target.value)} />
+                <Button type="button" variant="ghost" size="icon-sm" aria-label={tt("Remove") + ': ' + ch.label} onClick={() => setChoices(choices.filter((_, j) => j !== i))}>
                   <Ic n="x" s={14} />
-                </button>
+                </Button>
               </div>
             ))}
-            <button type="button" className="flxg-btn is-sm" onClick={() => setChoices([...choices, { id: '', label: '', color: COLORS[(choices.length * 3) % COLORS.length]! }])}>
+            <Button type="button" variant="outline" size="sm" onClick={() => setChoices([...choices, { id: '', label: '', color: COLORS[(choices.length * 3) % COLORS.length]! }])}>
               <Ic n="plus" s={14} />
               {tt("Add option")}
-            </button>
+            </Button>
           </div>
-        </div>
+        </Field>
       )}
       {type === 'rating' && (
-        <label className="flxg-field">
-          <span>{tt("Max stars")}</span>
-          <input className="flxg-input" type="number" min={3} max={10} defaultValue={d.options.max ?? 5} onChange={(ev) => (d.options.max = +ev.target.value)} />
-        </label>
+        <Field label={tt("Max stars")}>
+          <Input type="number" min={3} max={10} defaultValue={d.options.max ?? 5} onChange={(ev) => (d.options.max = +ev.target.value)} />
+        </Field>
       )}
       {type === 'money' && (
-        <label className="flxg-field">
-          <span>{tt("Currency")}</span>
-          <input className="flxg-input" type="text" maxLength={3} defaultValue={d.options.currency ?? 'TRY'} onChange={(ev) => (d.options.currency = ev.target.value.toUpperCase())} />
-        </label>
+        <Field label={tt("Currency")}>
+          <Input type="text" maxLength={3} defaultValue={d.options.currency ?? 'TRY'} onChange={(ev) => (d.options.currency = ev.target.value.toUpperCase())} />
+        </Field>
       )}
       {type === 'number' && (
-        <label className="flxg-field">
-          <span>{tt("Decimal places")}</span>
-          <input className="flxg-input" type="number" min={0} max={4} defaultValue={d.options.decimals ?? 0} onChange={(ev) => (d.options.decimals = +ev.target.value)} />
-        </label>
+        <Field label={tt("Decimal places")}>
+          <Input type="number" min={0} max={4} defaultValue={d.options.decimals ?? 0} onChange={(ev) => (d.options.decimals = +ev.target.value)} />
+        </Field>
       )}
-      <label className="flxg-field">
-        <span>{tt("Description (optional)")}</span>
-        <input className="flxg-input" type="text" defaultValue={d.options.hint ?? ''} onChange={(ev) => (d.options.hint = ev.target.value)} />
-      </label>
+      <Field label={tt("Description (optional)")}>
+        <Input type="text" defaultValue={d.options.hint ?? ''} onChange={(ev) => (d.options.hint = ev.target.value)} />
+      </Field>
       <div className="flxg-row-btns">
-        <button type="button" className="flxg-btn" onClick={cancel}>
+        <Button type="button" variant="outline" onClick={cancel}>
           {tt("Cancel")}
-        </button>
-        <button type="button" className="flxg-btn is-primary" onClick={save}>
+        </Button>
+        <Button type="button" onClick={save}>
           {f ? tt("Save") : tt("Add the field")}
-        </button>
+        </Button>
       </div>
     </div>
   );
@@ -664,8 +600,7 @@ function ListAccess({ c, l, m, reload }: { c: Ctx; l: FlxgList; m: FlxgListMembe
   const roles = (e.S.config as { roles?: Record<string, string> }).roles ?? {};
   return (
     <div className="flxg-form">
-      <div className="flxg-field">
-        <span>{tt("Who can see it")}</span>
+      <Field group label={tt("Who can see it")}>
         <div className="flxg-radios">
           <Radios
             name="flxg-lacc"
@@ -677,16 +612,13 @@ function ListAccess({ c, l, m, reload }: { c: Ctx; l: FlxgList; m: FlxgListMembe
             ]}
           />
         </div>
-      </div>
-      <div className="flxg-field">
-        <span>{tt("Per-person roles")}</span>
-        <small className="flxg-help">{tt("Can view: read only. Can comment: read and comment. Can edit: add and change tasks. Can manage: list settings, fields and permissions.")}</small>
+      </Field>
+      <Field group label={tt("Per-person roles")} help={tt("Can view: read only. Can comment: read and comment. Can edit: add and change tasks. Can manage: list settings, fields and permissions.")}>
         <MembersEditor c={c} members={members} />
-      </div>
+      </Field>
       <div className="flxg-row-btns">
-        <button
+        <Button
           type="button"
-          className="flxg-btn is-primary"
           onClick={() =>
             e.api.saveListMembers(l.id, { members, access: acc }).then((r) => {
               e.applyStructure(r);
@@ -696,7 +628,7 @@ function ListAccess({ c, l, m, reload }: { c: Ctx; l: FlxgList; m: FlxgListMembe
           }
         >
           {tt("Save")}
-        </button>
+        </Button>
       </div>
     </div>
   );
@@ -742,13 +674,11 @@ function MoveForm({ c, l, st }: { c: Ctx; l: FlxgList; st: MoveState }) {
   const tl = st.tmpl ? e.list(st.tmpl) : null;
   return (
     <div className="flxg-move">
-      <label className="flxg-field">
-        <span>{tt("Target project or folder")}</span>
-        <select
-          className="flxg-input"
-          defaultValue={st.space + ':' + st.folder}
-          onChange={(ev) => {
-            const [sp, f] = ev.target.value.split(':');
+      <Field label={tt("Target project or folder")}>
+        <Choice
+          initial={st.space + ':' + st.folder}
+          onPick={(v) => {
+            const [sp, f] = v.split(':');
             st.space = +sp!;
             st.folder = +f!;
             check();
@@ -757,47 +687,40 @@ function MoveForm({ c, l, st }: { c: Ctx; l: FlxgList; st: MoveState }) {
           {e.S.spaces
             .filter((sp) => rank(sp.role) >= 3)
             .map((sp) => (
-              <optgroup key={sp.id} label={sp.name}>
-                <option value={sp.id + ':0'}>{sp.name}</option>
+              <SelectGroup key={sp.id}>
+                <SelectLabel>{sp.name}</SelectLabel>
+                <SelectOption value={sp.id + ':0'}>{sp.name}</SelectOption>
                 {e.S.folders
                   .filter((f) => f.space_id === sp.id)
                   .map((f) => (
-                    <option key={f.id} value={sp.id + ':' + f.id}>
+                    <SelectOption key={f.id} value={sp.id + ':' + f.id}>
                       {sp.name + ' › ' + f.name}
-                    </option>
+                    </SelectOption>
                   ))}
-              </optgroup>
+              </SelectGroup>
             ))}
-        </select>
-      </label>
+        </Choice>
+      </Field>
       <div className="flxg-move-extra">
         {st.space === l.space_id ? (
           <p className="flxg-muted">{tt("Moves within the same project; statuses, fields and tags stay the same.")}</p>
         ) : !st.check ? (
-          <div className="flxg-skel-line">
-            <span className="flxg-sk" style={{ display: 'block', width: '70%', height: 12 }} />
-          </div>
+          <Skel rows={1} />
         ) : (
           <>
             <div className="flxg-move-sec">
               <h4>{tt("Statuses")}</h4>
-              <select
-                className="flxg-input"
-                value={String(st.tmpl)}
-                onChange={(ev) => {
-                  st.tmpl = +ev.target.value;
+              <Choice
+                aria-label={tt("Statuses")}
+                initial={st.tmpl}
+                options={[[0, tt("Keep the list's own statuses")], ...tls.map((x) => [x.id, tt("Use the statuses of \"{n}\"", { n: x.name })] as const)]}
+                onPick={(v) => {
+                  st.tmpl = +v;
                   const t2 = st.tmpl ? e.list(st.tmpl) : null;
                   if (t2) autoMap(t2);
                   redraw();
                 }}
-              >
-                <option value="0">{tt("Keep the list's own statuses")}</option>
-                {tls.map((x) => (
-                  <option key={x.id} value={x.id}>
-                    {tt("Use the statuses of \"{n}\"", { n: x.name })}
-                  </option>
-                ))}
-              </select>
+              />
               {tl ? (
                 <>
                   <p className="flxg-muted">{tt("Pick a match for each status; tasks move to that status.")}</p>
@@ -809,13 +732,7 @@ function MoveForm({ c, l, st }: { c: Ctx; l: FlxgList; st: MoveState }) {
                           {s.label}
                         </span>
                         <Ic n="chevR" s={14} />
-                        <select className="flxg-input" defaultValue={st.map[s.key]} onChange={(ev) => (st.map[s.key] = ev.target.value)}>
-                          {tl.statuses.map((x) => (
-                            <option key={x.key} value={x.key}>
-                              {x.label}
-                            </option>
-                          ))}
-                        </select>
+                        <Choice key={st.tmpl} aria-label={s.label} initial={st.map[s.key] ?? ''} options={tl.statuses.map((x) => [x.key, x.label] as const)} onPick={(v) => (st.map[s.key] = v)} />
                       </div>
                     ))}
                   </div>
@@ -848,11 +765,11 @@ function MoveForm({ c, l, st }: { c: Ctx; l: FlxgList; st: MoveState }) {
                 <h4>{tt("People who will lose access")}</h4>
                 <p className="flxg-muted">{tt("These people are not members of the target project; checked ones are added as members.")}</p>
                 {st.check.people.map((u) => (
-                  <label key={u.id} className="flxg-move-person">
-                    <input type="checkbox" defaultChecked={st.add[u.id] !== false} onChange={(ev) => (st.add[u.id] = ev.target.checked)} />
-                    <Avatar u={e.S.users[u.id] ?? { id: u.id, name: u.name, initials: u.name.slice(0, 2), avatar: '', color: '#94a3b8' }} size={20} />
+                  <div key={u.id} className="flxg-move-person">
+                    <Toggle initial={st.add[u.id] !== false} aria-label={u.name} onPick={(on) => (st.add[u.id] = on)} />
+                    <Avatar u={e.S.users[u.id] ?? { id: u.id, name: u.name, initials: u.name.slice(0, 2), avatar: '', color: 'var(--flux-text-muted)' }} size={20} />
                     <span>{u.name}</span>
-                  </label>
+                  </div>
                 ))}
               </div>
             )}

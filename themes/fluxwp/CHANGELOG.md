@@ -1,5 +1,9 @@
 # Değişiklikler
 
+## 0.11.1
+
+- Tema Ayarları ekranı panelin ortak ReUI bileşenleriyle yeniden derlendi; sitenin görünüşü değişmez.
+
 ## 0.11.0
 
 - **Sayfa yalnız kullandığı stili ve betiği yükler.** Tek 172 KB'lık stil dosyası 24 parçaya ayrıldı; her sayfada ortak parça (40 KB) ve o sayfada geçen parçalar gelir. Arama, giriş ve sepet pencerelerinin stili ilk dokunuşta ya da boş anda yüklenir. Kaydırıcı kitaplığı yalnız eski slayt bloğu olan sayfada kalır. Sayfaların görünüşü değişmez (`tools/tests/theme`: önce ve sonra karşılaştırması).

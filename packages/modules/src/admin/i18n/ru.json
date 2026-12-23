@@ -95,7 +95,6 @@
  "Default layout": "Макет по умолчанию",
  "You have unsaved changes.": "У вас есть несохраненные изменения.",
  "New group": "Новая группа",
- "+ Add group": "+ Добавить группу",
  "Copy from another role…": "Копировать из другой роли...",
  "Reset this role to default": "Восстановить эту роль по умолчанию",
  "Move up": "Вверх",
@@ -117,5 +116,18 @@
  "Preview": "Предварительный просмотр",
  "Mobile bottom bar": "Мобильная нижняя панель",
  "Up to 4 shortcuts; the fifth button \"More\" opens the side panel.": "До 4 ярлыков; пятая кнопка «Еще» открывает боковую панель.",
- "— empty —": "— пустой —"
+ "— empty —": "— пустой —",
+ "Add group": "Добавить группу",
+ "Role": "Роль",
+ "The action could not be completed.": "Не удалось завершить действие.",
+ "Unsaved changes": "Несохраненные изменения",
+ "Full width": "Во всю ширину",
+ "Screen width": "Ширина экрана",
+ "Narrow (1440 px)": "Узкая (1440 px)",
+ "Normal (1680 px)": "Обычная (1680 px)",
+ "Wide (1920 px)": "Широкая (1920 px)",
+ "Open the system check": "Открыть проверку системы",
+ "All permissions: Users › Roles": "Все права: Пользователи › Роли",
+ "Largest width of the main panel of all FluxWP screens. The panel stays centered; on smaller windows the side space shrinks first, then the panel.": "Наибольшая ширина основной панели всех экранов FluxWP. Панель остаётся по центру; в небольших окнах сначала уменьшаются поля, затем сама панель.",
+ "\"Block access\" really closes that menu for this role: it isn't shown, and opening it by URL shows a \"no permission\" page. Detailed permissions are on Users › Roles.": "«Блокировать доступ» действительно закрывает это меню для роли: оно не показывается, а при открытии по URL появляется страница «нет прав». Подробные права — в разделе «Пользователи › Роли»."
 }

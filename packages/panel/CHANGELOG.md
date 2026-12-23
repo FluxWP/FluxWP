@@ -1,5 +1,11 @@
 # @fluxwp/panel
 
+## 0.4.0
+- Side menu, account menu, command palette, add site, settings, notifications, dashboard and the update card are drawn with the shared ReUI parts (`@fluxwp/ui/reui`); `styles.css` holds layout only and uses logical properties, so the panel follows right-to-left languages (the menu resizes in the right direction there too).
+- Narrow windows and phones: the side menu is a drawer over the page that closes with Esc, a press outside or a picked page. Before, it stayed beside the page and left it about 130 px.
+- Settings: the language is a list instead of ten buttons that ran out of the card. Accounts no longer squeeze the site name on a phone.
+- Keyboard: arrows, Enter and Esc in the account menu, the palette keeps the chosen row in sight, both give the focus back to what opened them, dashboard cards and notifications are real buttons, a hidden menu is out of the Tab order.
+
 ## 0.3.12
 - Page icons and the active sub-page use the text-safe accent, readable with light brand colours.
 

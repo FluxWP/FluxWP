@@ -1,4 +1,4 @@
-// Charts of the dashboard: the classic SVG bars (assets/css/admin.css .flxs-chart, .flxs-hb) drawn by React.
+// Charts of the dashboard: the classic SVG bars (certificates.css .flxs-chart, .flxs-hb) drawn by React.
 import { useCallback, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 
 export type Tip = (content: ReactNode | null, e?: MouseEvent) => void;

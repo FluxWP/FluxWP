@@ -1,11 +1,13 @@
 // CRM › Segments: saved rule lists, the rule editor with a live count.
-import { Alert, Button, Card as ReCard, Input, Label, SelectField, SelectOption } from '@fluxwp/ui/reui';
 import { useEffect, useState, type FormEvent } from 'react';
+import { Layers, ListFilter, Plus, Users, X } from 'lucide-react';
 import { useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
 import { FlxCrmSegmentDelete, FlxCrmSegmentEditor, FlxCrmSegmentPreview, FlxCrmSegmentSave } from '@fluxwp/graphql/operations';
 import type { FlxCrmSegmentPreviewQuery, FlxSegmentMatch } from '@fluxwp/graphql/types';
 import { Loading } from '@fluxwp/ui';
-import { Modal, Card, Empty, Head, Ic, errText, href, useCrm, type Route } from './ui';
+import { Button, Field, Input, SelectField, SelectOption } from '@fluxwp/ui/reui';
+import { ConfirmDialog, Section } from '../parts';
+import { Blank, Failed, Head, ItemList, errText, href, useCrm, type Route } from './ui';
 
 interface Rule {
   field: string;
@@ -44,65 +46,53 @@ function SegmentList({ go }: { go: (to: string) => void }) {
         lead={t('Live lists defined by rules: a contact joins when they match and leaves when they no longer do. Use them as recipients for bulk sends in Flux Mail.')}
         actions={
           can && (
-            <Button asChild><a href={href('segments/new')}>
-              <Ic n="plus" /> {t('New segment')}
-            </a></Button>
+            <Button asChild>
+              <a href={href('segments/new')}>
+                <Plus aria-hidden="true" />
+                {t('New segment')}
+              </a>
+            </Button>
           )
         }
       />
       {list.length === 0 ? (
-        <Empty icon="layers" title={t('No segments yet.')} hint={t('Examples: "Gave a qurban donation last year but not this year", "Volunteers in Istanbul", "Customers with no purchase for 3 months".')} />
+        <Blank icon={Layers} title={t('No segments yet.')} hint={t('Examples: "Gave a qurban donation last year but not this year", "Volunteers in Istanbul", "Customers with no purchase for 3 months".')} />
       ) : (
-        <div className="flxcrm-seglist">
+        <div className="flxcrm-cards">
           {list.map((s) => (
-            <ReCard role="article" key={s.databaseId} className="flxcrm-card flxcrm-segcard">
-              <div className="flxcrm-segcard__head">
-                <div>
-                  <h2>
-                    <a href={href('contacts?sid=' + s.databaseId)}>{s.name}</a>
-                  </h2>
-                  {s.description && <p className="flxcrm-muted">{s.description}</p>}
-                </div>
-                <strong className="flxcrm-segcard__count">
-                  {num(s.count)}
+            <Section
+              key={s.databaseId}
+              title={<a href={href('contacts?sid=' + s.databaseId)}>{s.name}</a>}
+              description={s.description || undefined}
+              actions={
+                <span className="flxcrm-count">
+                  <strong>{num(s.count)}</strong>
                   <small>{t('contacts')}</small>
-                </strong>
-              </div>
-              <p className="flxcrm-rule-sum">
-                <Ic n="chart" size={14} />
-                {s.summary}
-              </p>
-              <div className="flxcrm-segcard__actions">
-                <Button asChild variant="outline" size="sm"><a href={href('contacts?sid=' + s.databaseId)}>
-                  {t('View contacts')}
-                </a></Button>
+                </span>
+              }
+            >
+              <p className="flxpt-muted">{s.summary}</p>
+              <div className="flxpt-row">
+                <Button asChild variant="outline" size="sm">
+                  <a href={href('contacts?sid=' + s.databaseId)}>{t('View contacts')}</a>
+                </Button>
                 {can && (
                   <>
                     <Button variant="outline" size="sm" type="button" onClick={() => go('segments/' + s.databaseId)}>
                       {t('Edit')}
                     </Button>
-                    <Button variant="outline" size="sm" type="button" onClick={() => setAsk({ id: s.databaseId, name: s.name })}>
+                    <Button variant="ghost" size="sm" type="button" className="flxcrm-danger" onClick={() => setAsk({ id: s.databaseId, name: s.name })}>
                       {t('Delete')}
                     </Button>
                   </>
                 )}
               </div>
-            </ReCard>
+            </Section>
           ))}
         </div>
       )}
       {ask && (
-        <Modal title={t('Delete segment')} onClose={() => setAsk(null)}>
-          <p>{t('"%s" segment will be deleted. Contacts stay.', ask.name)}</p>
-          <div className="flxcrm-modal-actions">
-            <Button variant="outline" type="button" onClick={() => setAsk(null)}>
-              {t('Cancel')}
-            </Button>
-            <Button variant="destructive" type="button" onClick={() => void remove()}>
-              {t('Delete')}
-            </Button>
-          </div>
-        </Modal>
+        <ConfirmDialog title={t('Delete segment')} text={t('"%s" segment will be deleted. Contacts stay.', ask.name)} cancel={t('Cancel')} action={t('Delete')} onConfirm={() => void remove()} onClose={() => setAsk(null)} />
       )}
     </>
   );
@@ -134,8 +124,8 @@ function SegmentEditor({ id, go }: { id: string; go: (to: string) => void }) {
   }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (ed.isLoading) return <Loading />;
-  if (!ed.data) return <Alert variant="destructive" className="flxcrm-notice is-bad">{ed.error?.message}</Alert>;
-  if (!isNew && !existing) return <Empty title={t('Segment not found.')} />;
+  if (!ed.data) return <Failed error={ed.error} />;
+  if (!isNew && !existing) return <Blank icon={Users} title={t('Segment not found.')} />;
   const e = ed.data.flxSegmentEditor;
   const field = (k: string) => e.fields.find((f) => f.key === k);
   const opLabel = (k: string) => e.ops.find((o) => o.key === k)?.label ?? k;
@@ -163,42 +153,34 @@ function SegmentEditor({ id, go }: { id: string; go: (to: string) => void }) {
   return (
     <>
       <Head title={isNew ? t('New segment') : t('Edit segment')} lead={t('Add rules; the number of matching contacts updates on the right as you go.')} back={{ to: 'segments', label: t('Segments') }} />
-      <form className="flxcrm-segedit" onSubmit={(ev) => void submit(ev)}>
-        <div className="flxcrm-segedit__main">
-          <ReCard className="flxcrm-card">
-            <div className="flxcrm-form">
-              <Label>
-                <span>{t('Name')}</span>
-                <Input type="text" value={name} required placeholder={t('E.g. Donors drifting away')} onChange={(x) => setName(x.currentTarget.value)} />
-              </Label>
-              <Label>
-                <span>{t('Description')}</span>
-                <Input type="text" value={description} onChange={(x) => setDescription(x.currentTarget.value)} />
-              </Label>
+      <form className="flxcrm-profile" onSubmit={(ev) => void submit(ev)}>
+        <div className="flxpt-stack">
+          <Section>
+            <Field label={t('Name')}>
+              <Input type="text" value={name} required placeholder={t('E.g. Donors drifting away')} onChange={(x) => setName(x.currentTarget.value)} />
+            </Field>
+            <Field label={t('Description')}>
+              <Input type="text" value={description} onChange={(x) => setDescription(x.currentTarget.value)} />
+            </Field>
+          </Section>
+          <Section title={t('Rules')} icon={ListFilter}>
+            <div className="flxpt-row">
+              {t('Contact')}
+              <SelectField className="flxcrm-pick" value={match} aria-label={t('Contact') + ' … ' + t('Contact matches')} onValueChange={(next) => setMatch(next as FlxSegmentMatch)}>
+                <SelectOption value="ALL">{t('all rules')}</SelectOption>
+                <SelectOption value="ANY">{t('at least one')}</SelectOption>
+              </SelectField>
+              {t('Contact matches')}
             </div>
-          </ReCard>
-          <Card
-            title={t('Rules')}
-            icon="filter"
-            aside={
-              <Label className="flxcrm-match">
-                {t('Contact')}{' '}
-                <SelectField value={match} onValueChange={(next) => setMatch(next as FlxSegmentMatch)}>
-                  <SelectOption value="ALL">{t('all rules')}</SelectOption>
-                  <SelectOption value="ANY">{t('at least one')}</SelectOption>
-                </SelectField>{' '}
-                {t('Contact matches')}
-              </Label>
-            }
-          >
             <ol className="flxcrm-rules">
               {rules.map((r, i) => {
                 const f = field(r.field);
                 const type = f?.type ?? 'text';
                 const choices = options(type);
+                const number = type === 'number' || type === 'days';
                 return (
                   <li key={i}>
-                    {i > 0 && <span className="flxcrm-rules__and">{match === 'ALL' ? t('and') : t('or')}</span>}
+                    {i > 0 && <small>{match === 'ALL' ? t('and') : t('or')}</small>}
                     <SelectField value={r.field} aria-label={t('Field')} onValueChange={(next) => onField(i, next)}>
                       {e.fields.map((x) => (
                         <SelectOption key={x.key} value={x.key}>
@@ -222,42 +204,37 @@ function SegmentEditor({ id, go }: { id: string; go: (to: string) => void }) {
                         ))}
                       </SelectField>
                     ) : (
-                      <Input type={type === 'number' || type === 'days' ? 'number' : 'text'} min={type === 'number' || type === 'days' ? 0 : undefined} value={r.value} aria-label={t('Value')} onChange={(x) => patch(i, { value: x.currentTarget.value })} />
+                      <Input type={number ? 'number' : 'text'} min={number ? 0 : undefined} value={r.value} aria-label={t('Value')} onChange={(x) => patch(i, { value: x.currentTarget.value })} />
                     )}
                     <Button variant="ghost" size="icon-sm" type="button" aria-label={t('Remove rule')} onClick={() => setRules((rs) => rs.filter((_, j) => j !== i))}>
-                      <Ic n="x" size={16} />
+                      <X aria-hidden="true" />
                     </Button>
                   </li>
                 );
               })}
             </ol>
-            <Button variant="outline" type="button" onClick={() => setRules((rs) => [...rs, { field: 'role', op: 'has', value: options('role')[0]?.value ?? '' }])}>
-              <Ic n="plus" size={14} /> {t('Add rule')}
-            </Button>
-          </Card>
-          <p className="flxcrm-actions">
+            <div>
+              <Button variant="outline" size="sm" type="button" onClick={() => setRules((rs) => [...rs, { field: 'role', op: 'has', value: options('role')[0]?.value ?? '' }])}>
+                <Plus aria-hidden="true" />
+                {t('Add rule')}
+              </Button>
+            </div>
+          </Section>
+          <div className="flxpt-row">
             <Button type="submit" disabled={save.isPending}>
               {t('Save segment')}
             </Button>
-            <Button asChild variant="outline"><a href={href('segments')}>
-              {t('Cancel')}
-            </a></Button>
-          </p>
+            <Button asChild variant="outline">
+              <a href={href('segments')}>{t('Cancel')}</a>
+            </Button>
+          </div>
         </div>
-        <ReCard role="complementary" className="flxcrm-card flxcrm-segedit__side" aria-live="polite">
-          <span className="flxcrm-kpi__label">{t('Matching contacts')}</span>
-          <strong className="flxcrm-preview__count">{preview ? num(preview.count) : '…'}</strong>
-          <p className="flxcrm-muted">{preview?.summary}</p>
-          {preview && preview.sample.length > 0 && (
-            <ul className="flxcrm-preview__list">
-              {preview.sample.map((s) => (
-                <li key={s.databaseId}>
-                  <a href={href('contact/' + s.databaseId)}>{s.name}</a>
-                </li>
-              ))}
-            </ul>
-          )}
-        </ReCard>
+        <aside className="flxcrm-side-card" aria-live="polite">
+          <Section title={t('Matching contacts')} icon={Users} description={preview?.summary}>
+            <strong className="flxcrm-big">{preview ? num(preview.count) : '…'}</strong>
+            {preview && preview.sample.length > 0 && <ItemList items={preview.sample.map((s) => ({ key: s.databaseId, href: href('contact/' + s.databaseId), title: s.name }))} />}
+          </Section>
+        </aside>
       </form>
     </>
   );

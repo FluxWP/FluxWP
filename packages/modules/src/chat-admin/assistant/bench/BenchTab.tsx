@@ -5,12 +5,12 @@ import { useQueryClient } from '@tanstack/react-query';
 import { flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
 import { FlxChatBench, FlxChatBenchReport, FlxChatBenchRunDelete, FlxChatBenchRuns, FlxChatBenchRunStart, FlxChatBenchRunState, FlxChatBenchRunStep } from '@fluxwp/graphql/operations';
 import type { FlxChatBenchQuery, FlxChatBenchRunsQuery } from '@fluxwp/graphql/types';
-import { confirmDialog, Empty, Loading, Tabs } from '@fluxwp/ui';
-import { Badge, Button } from '@fluxwp/ui/reui';
-import { Block, DataRows, errorText, Note, payloadError, useTexts, useVisible } from '../../common';
-import { AskDialog, money, Stat, Stats } from '../parts';
+import { confirmDialog, Empty, Loading } from '@fluxwp/ui';
+import { Badge, Button, Progress, Stat, StatGroup, Tabs, TabsList, TabsTrigger } from '@fluxwp/ui/reui';
+import { Note, Section } from '../../../parts';
+import { DataRows, errorText, payloadError, useTexts, useVisible } from '../../common';
+import { AskDialog, money } from '../parts';
 import { useStudio } from '../studio';
-import { Bar } from './Bar';
 import { RunForm } from './RunForm';
 import { RunView } from './RunView';
 import { Scenarios } from './Scenarios';
@@ -110,7 +110,7 @@ export function BenchTab() {
 
   if (!actions || !list) {
     const error = bench.error ?? runs.error;
-    return error ? <Note kind="destructive">{errorText(error, t)}</Note> : <Loading />;
+    return error ? <Note kind="bad">{errorText(error, t)}</Note> : <Loading />;
   }
   const live = list.runs.find((r) => r.status === 'running');
   const views = [{ id: 'runs' as const, label: t('Runs') }, { id: 'scenarios' as const, label: t('Scenarios') + ' (' + actions.bench.scenarios.length + ')' }];
@@ -118,7 +118,11 @@ export function BenchTab() {
   return (
     <BenchContext.Provider value={actions}>
       <TotalsCard totals={list.totals} />
-      <Tabs size="sm" items={views} current={view} label={t('Benchmark')} onChange={(v) => { setView(v); setOpened(0); }} />
+      <Tabs value={view} onValueChange={(v) => { setView(v === 'scenarios' ? v : 'runs'); setOpened(0); }}>
+        <TabsList aria-label={t('Benchmark')}>
+          {views.map((v) => <TabsTrigger key={v.id} value={v.id}>{v.label}</TabsTrigger>)}
+        </TabsList>
+      </Tabs>
       {view === 'scenarios' && <Scenarios running={!!live} />}
       {view === 'runs' && (
         <>
@@ -154,7 +158,7 @@ function TotalsCard({ totals: x }: { totals: RunsData['totals'] }) {
   const [detail, setDetail] = useState(false);
   const role = (r: string) => (r === 'bot' ? t('Assistant') : r === 'judge' ? t('Judge') : r === 'mixed' ? t('Assistant + judge') : r);
   return (
-    <Block
+    <Section
       title={t('All benchmarks')}
       actions={
         <>
@@ -163,14 +167,14 @@ function TotalsCard({ totals: x }: { totals: RunsData['totals'] }) {
         </>
       }
     >
-      <Stats>
+      <StatGroup>
         <Stat value={money(x.cost)} label={t('Total spend')} />
         <Stat value={num(x.tokensIn)} label={t('Input tokens')} />
         <Stat value={num(x.tokensOut)} label={t('Output tokens')} />
         <Stat value={num(x.runs)} label={t('Runs')} />
         <Stat value={percent(x.passed, x.scenarios)} label={t('{n} scenario results', { n: num(x.scenarios) })} />
         <Stat value={num(new Set(x.models.map((m) => m.model)).size)} label={t('Model')} />
-      </Stats>
+      </StatGroup>
       {detail &&
         (!x.models.length ? (
           <Empty title={t('No runs yet.')} />
@@ -194,10 +198,10 @@ function TotalsCard({ totals: x }: { totals: RunsData['totals'] }) {
                 ],
               }))}
             />
-            <p className="flxca-small">{t('Success is attributed to the assistant model. Runs before 1.6.3 did not separate assistant and judge, so they show as "Assistant + judge".')}</p>
+            <p className="flxpt-muted">{t('Success is attributed to the assistant model. Runs before 1.6.3 did not separate assistant and judge, so they show as "Assistant + judge".')}</p>
           </>
         ))}
-    </Block>
+    </Section>
   );
 }
 
@@ -206,12 +210,12 @@ function LiveBox({ run: r, watching }: { run: Run; watching: boolean }) {
   const { stop, open, busy } = useBench();
   const done = r.passed + r.failed;
   return (
-    <Block title={t('Running…')} actions={<Button type="button" variant="outline" disabled={busy} onClick={() => void stop(r)}>{t('Stop')}</Button>}>
-      <Bar value={r.total ? (100 * done) / r.total : 0} />
+    <Section title={t('Running…')} actions={<Button type="button" variant="outline" disabled={busy} onClick={() => void stop(r)}>{t('Stop')}</Button>}>
+      <Progress value={done} max={r.total || 1} aria-label={t('Running…')} />
       <p role="status">{r.model} · {done} / {r.total} · ✓{r.passed} ✕{r.failed} · {money(r.cost)} / {money(r.limit)}</p>
-      <p className="flxca-small">{t('Running in the background on the server; it continues even if you close the page.')}</p>
-      {!watching && <Button type="button" variant="link" size="sm" onClick={() => open(r.databaseId)}>{t('Watch results live')}</Button>}
-    </Block>
+      <p className="flxpt-muted">{t('Running in the background on the server; it continues even if you close the page.')}</p>
+      {!watching && <Button type="button" variant="link" size={null} onClick={() => open(r.databaseId)}>{t('Watch results live')}</Button>}
+    </Section>
   );
 }
 
@@ -233,7 +237,7 @@ function PastRuns({ runs, onDeleted }: { runs: Run[]; onDeleted: () => void }) {
     }
   };
   return (
-    <Block title={t('Past runs')}>
+    <Section title={t('Past runs')}>
       {!runs.length ? (
         <Empty title={t('No runs yet.')} />
       ) : (
@@ -246,27 +250,27 @@ function PastRuns({ runs, onDeleted }: { runs: Run[]; onDeleted: () => void }) {
             return {
               key: r.databaseId,
               cells: [
-                <Button key="d" type="button" variant="link" size="sm" onClick={() => open(r.databaseId)}>{date}</Button>,
+                <Button key="d" type="button" variant="link" size={null} onClick={() => open(r.databaseId)}>{date}</Button>,
                 <code key="m">{r.model + (r.cacheMode && r.cacheMode !== 'off' ? ' ⚡' : '')}</code>,
                 r.prompt,
                 <span key="s"><b>{percent(r.passed, r.passed + r.failed)}</b> ✓{num(r.passed)} ✕{num(r.failed)} / {num(r.total)}</span>,
                 ...groups.map((id) => {
                   const g = r.groups.find((x) => x.group === id);
-                  return g ? <span key={id} className="flxca-pct" data-kind={tone(g.passed, g.total)}>{percent(g.passed, g.total)}</span> : '–';
+                  return g ? <span key={id} className="flxca-pct" data-tone={tone(g.passed, g.total)}>{percent(g.passed, g.total)}</span> : '–';
                 }),
                 money(r.cost),
                 <Badge key="b" variant={kind}>{text}</Badge>,
-                <span key="a" className="flxca-links">
-                  {r.status === 'running' && <Button type="button" variant="link" size="xs" disabled={busy} onClick={() => void stop(r)}>{t('Stop')}</Button>}
-                  {r.status !== 'running' && r.status !== 'done' && <Button type="button" variant="link" size="xs" disabled={busy} onClick={() => resume(r)}>{t('Resume')}</Button>}
-                  <Button type="button" variant="link" size="xs" aria-label={t('Report') + ': ' + date} title={t('All chats, tool calls and judge log')} onClick={() => void report(r)}>{t('Report')}</Button>
-                  <Button type="button" variant="link" size="xs" className="is-danger" aria-label={t('Delete') + ': ' + date} disabled={del.isPending} onClick={() => void onDelete(r)}>{t('Delete')}</Button>
+                <span key="a" className="flxpt-row">
+                  {r.status === 'running' && <Button type="button" variant="link" size={null} disabled={busy} onClick={() => void stop(r)}>{t('Stop')}</Button>}
+                  {r.status !== 'running' && r.status !== 'done' && <Button type="button" variant="link" size={null} disabled={busy} onClick={() => resume(r)}>{t('Resume')}</Button>}
+                  <Button type="button" variant="link" size={null} aria-label={t('Report') + ': ' + date} title={t('All chats, tool calls and judge log')} onClick={() => void report(r)}>{t('Report')}</Button>
+                  <Button type="button" variant="link" size={null} className="is-danger" aria-label={t('Delete') + ': ' + date} disabled={del.isPending} onClick={() => void onDelete(r)}>{t('Delete')}</Button>
                 </span>,
               ],
             };
           })}
         />
       )}
-    </Block>
+    </Section>
   );
 }

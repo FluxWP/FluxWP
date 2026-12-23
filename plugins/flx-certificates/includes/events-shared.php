@@ -207,7 +207,7 @@ add_action(
 	'admin_enqueue_scripts',
 	static function () {
 		if ( isset( $_GET['page'] ) && 'flx-crm-events' === $_GET['page'] ) { // phpcs:ignore WordPress.Security.NonceVerification
-			wp_enqueue_style( 'flxs-admin', FLXS_URL . 'assets/css/admin.css', array(), FLXS_VERSION );
+			wp_enqueue_style( 'flxs-events-crm', FLXS_URL . 'assets/css/events-crm.css', array(), FLXS_VERSION );
 		}
 	}
 );

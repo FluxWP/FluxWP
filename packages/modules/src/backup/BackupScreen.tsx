@@ -10,16 +10,19 @@ import { createGraphQLClient } from '@fluxwp/graphql';
 import { FlxGraphQLProvider, flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
 import { FlxBackupCancel, FlxBackupDashboard, FlxBackupDelete, FlxBackupDetail, FlxBackupJobRead, FlxBackupList, FlxBackupRestoreStart, FlxBackupSettingsScreen, FlxBackupStart, FlxBackupStep } from '@fluxwp/graphql/operations';
 import type { FlxBackupStartType } from '@fluxwp/graphql/types';
-import { Loading, Modal, Screen } from '@fluxwp/ui';
+import { X } from 'lucide-react';
+import { Check, Loading, Screen } from '@fluxwp/ui';
+import { Button, DialogFooter, Field, Input, Progress } from '@fluxwp/ui/reui';
 import { useHost } from '../host';
+import { Window } from '../window';
 import { translator } from './i18n';
-import { BackupCtx, errText, type Ctx, type Health, type Job, type Page, type Row } from './shared';
+import { BackupCtx, bytes, errText, Note, type Ctx, type Health, type Job, type Page, type Row } from './shared';
 import { Dashboard } from './Dashboard';
 import { BackupDetail, BackupList } from './List';
 import { Settings } from './Settings';
 import './backup.css';
 
-type Notice = { kind: 'success' | 'error' | 'warn'; text: string };
+type Notice = { kind: 'success' | 'error'; text: string };
 
 export function BackupScreen() {
   const host = useHost();
@@ -155,18 +158,19 @@ function Backup() {
   return (
     <BackupCtx.Provider value={ctx}>
       <Screen
-        className="flxy-app"
+        className="flxy-app flx-reui"
         width="wide"
         icon={host.appIcon}
+        {...(page.startsWith('detail:') ? { backButton: { label: t('All backups'), onClick: () => ctx.go('list') } } : {})}
         title={t('Flux Backup')}
         subtitle={t('Automatic pre-update backups, scheduled backups and restore')}
         actions={
           current !== 'settings' && health ? (
             <>
               {current === 'list' && <Upload health={health} onDone={(id) => { refresh(); setPage(`detail:${id}`); }} onError={failed} t={t} lang={i18n.language} />}
-              <button type="button" className="flxy-btn is-primary is-hero" disabled={busy} onClick={() => setBackupOpen(true)}>
+              <Button type="button" size="lg" disabled={busy} onClick={() => setBackupOpen(true)}>
                 {t('Back up now')}
-              </button>
+              </Button>
             </>
           ) : null
         }
@@ -174,27 +178,22 @@ function Backup() {
         tab={current}
         onTab={(p) => ctx.go(p)}
       >
-        {health && !health.zipAvailable && <div className="flxy-notice is-error">{t('ZipArchive (PHP zip extension) is not available on the server.')}</div>}
-        {health && !health.writable && <div className="flxy-notice is-error">{t('The backup folder is not writable: %s', health.folder)}</div>}
-        {lastRestore && <div className="flxy-notice">{lastRestore}</div>}
+        {health && !health.zipAvailable && <Note kind="bad">{t('ZipArchive (PHP zip extension) is not available on the server.')}</Note>}
+        {health && !health.writable && <Note kind="bad">{t('The backup folder is not writable: %s', health.folder)}</Note>}
+        {lastRestore && <Note kind="ok">{lastRestore}</Note>}
         {notice && (
-          <div className={'flxy-notice is-' + notice.kind} role={notice.kind === 'error' ? 'alert' : 'status'}>
-            <span>{notice.text}</span>
-            <button type="button" className="flxy-x" aria-label={t('Close')} onClick={() => setNotice(null)}>
-              ×
-            </button>
-          </div>
+          <Note
+            kind={notice.kind === 'error' ? 'bad' : 'ok'}
+            action={
+              <Button type="button" variant="ghost" size="icon-xs" aria-label={t('Close')} onClick={() => setNotice(null)}>
+                <X aria-hidden="true" />
+              </Button>
+            }
+          >
+            {notice.text}
+          </Note>
         )}
-        {job && !jobOpen && (
-          <div className="flxy-notice is-warn">
-            <span>
-              {job.status === 'RUNNING' ? (job.kind === 'RESTORE' ? t('The restore has started in the background. Progress is shown in the toolbar indicator; do not change the site until it finishes.') : t('The backup is running in the background. Follow its progress in the toolbar indicator at the top; you can leave this page.')) : job.status === 'FAILED' ? t('Failed') + ': ' + job.error : job.kind === 'RESTORE' ? job.result : t('Completed')}{' '}
-              <button type="button" className="flxy-link" onClick={() => (job.status === 'RUNNING' ? setJobOpen(true) : setJob(null))}>
-                {job.status === 'RUNNING' ? t('Details') : t('Dismiss this notice.')}
-              </button>
-            </span>
-          </div>
-        )}
+        {job && !jobOpen && <JobNote t={t} job={job} lang={i18n.language} onOpen={() => setJobOpen(true)} onDismiss={() => setJob(null)} />}
 
         {page === 'dashboard' && <Dashboard />}
         {page === 'list' && <BackupList />}
@@ -204,19 +203,18 @@ function Backup() {
         {backupOpen && health && <BackupDialog t={t} core={health.includeCoreDefault} busy={start.isPending} onClose={() => setBackupOpen(false)} onStart={(input) => start.mutate({ input })} />}
         {restoreRow && health && <RestoreDialog t={t} row={restoreRow} safety={health.safetyDefault} busy={restore.isPending} onClose={() => setRestoreRow(null)} onStart={(input) => restore.mutate({ input })} />}
         {del && (
-          <Modal title={t('Delete')} onClose={() => setDel(null)}>
-            <p>{del.ids.length > 1 ? t('Permanently delete the selected backups?') : t('Permanently delete this backup?')}</p>
-            <div className="flxy-modal-actions">
-              <button type="button" className="flxy-btn" onClick={() => setDel(null)}>
+          <Window title={t('Delete')} text={del.ids.length > 1 ? t('Permanently delete the selected backups?') : t('Permanently delete this backup?')} onClose={() => setDel(null)}>
+            <DialogFooter>
+              <Button type="button" variant="outline" onClick={() => setDel(null)}>
                 {t('Cancel')}
-              </button>
-              <button type="button" className="flxy-btn is-danger" disabled={remove.isPending} onClick={() => remove.mutate({ input: { ids: del.ids } })}>
+              </Button>
+              <Button type="button" variant="destructive" disabled={remove.isPending} onClick={() => remove.mutate({ input: { ids: del.ids } })}>
                 {t('Delete')}
-              </button>
-            </div>
-          </Modal>
+              </Button>
+            </DialogFooter>
+          </Window>
         )}
-        {job && jobOpen && <JobDialog t={t} job={job} onClose={() => setJobOpen(false)} onJob={setJob} onFail={failed} />}
+        {job && jobOpen && <JobDialog t={t} job={job} lang={i18n.language} onClose={() => setJobOpen(false)} onJob={setJob} onFail={failed} />}
         {!health && info.isLoading && <Loading />}
       </Screen>
     </BackupCtx.Provider>
@@ -271,43 +269,38 @@ function BackupDialog({ t, core, busy, onClose, onStart }: { t: Ctx['t']; core: 
     onStart({ type, includeCore: type === 'FULL' && inc, label, lock });
   };
   return (
-    <Modal title={t('Back up now')} onClose={onClose}>
-      <form onSubmit={submit}>
-        <fieldset className="flxy-choices">
-          <legend className="flxy-sr">{t('Backup type')}</legend>
-          {opts.map(([v, title, sub]) => (
-            <label key={v} className="flxy-choice">
-              <input type="radio" name="type" checked={type === v} onChange={() => setType(v)} />
-              <span>
+    <Window title={t('Back up now')} onClose={onClose}>
+      <form className="flx-stack" onSubmit={submit}>
+        <Field group label={t('Backup type')}>
+          <div className="flxy-choices">
+            {opts.map(([v, title, sub]) => (
+              <Check key={v} radio name="type" className="flxy-choice" checked={type === v} note={sub} onChange={() => setType(v)}>
                 <strong>{title}</strong>
-                <small>{sub}</small>
-              </span>
-            </label>
-          ))}
-        </fieldset>
+              </Check>
+            ))}
+          </div>
+        </Field>
         {type === 'FULL' && (
-          <label className="flxy-check">
-            <input type="checkbox" checked={inc} onChange={(e) => setInc(e.target.checked)} /> {t('Also include WordPress core files (wp-admin, wp-includes)')}
-          </label>
+          <Check checked={inc} onChange={setInc}>
+            {t('Also include WordPress core files (wp-admin, wp-includes)')}
+          </Check>
         )}
-        <p>
-          <label htmlFor="flxy-label">{t('Description (optional)')}</label>
-          <br />
-          <input type="text" id="flxy-label" maxLength={120} style={{ width: '100%' }} value={label} placeholder={t('e.g. Before the theme change')} onChange={(e) => setLabel(e.target.value)} />
-        </p>
-        <label className="flxy-check">
-          <input type="checkbox" checked={lock} onChange={(e) => setLock(e.target.checked)} /> {t('Lock: never delete automatically, even when the quota is full')}
-        </label>
-        <div className="flxy-modal-actions">
-          <button type="button" className="flxy-btn" onClick={onClose}>
+        <Field label={t('Description (optional)')}>
+          <Input maxLength={120} value={label} placeholder={t('e.g. Before the theme change')} onChange={(e) => setLabel(e.target.value)} />
+        </Field>
+        <Check checked={lock} onChange={setLock}>
+          {t('Lock: never delete automatically, even when the quota is full')}
+        </Check>
+        <DialogFooter>
+          <Button type="button" variant="outline" onClick={onClose}>
             {t('Cancel')}
-          </button>
-          <button type="submit" className="flxy-btn is-primary" disabled={busy}>
+          </Button>
+          <Button type="submit" disabled={busy}>
             {t('Start backup')}
-          </button>
-        </div>
+          </Button>
+        </DialogFooter>
       </form>
-    </Modal>
+    </Window>
   );
 }
 
@@ -334,65 +327,91 @@ function RestoreDialog({ t, row, safety, busy, onClose, onStart }: { t: Ctx['t']
     setConfirm(true);
   };
   return (
-    <Modal title={t('Restore')} onClose={onClose} wide>
-      <p>
-        <strong>{r.title}</strong>
-      </p>
-      {r.foreignSite && <div className="flxy-warn">{t("This backup was taken on another site: %s. If you restore the database, the content comes from that site; this site's address (siteurl/home) is kept, but links to the old address inside the content are not changed automatically.", r.foreignSite)}</div>}
-      {mismatch && <div className="flxy-warn">{t("The table prefix in the backup (%1$s) differs from this site's prefix (%2$s); the database cannot be restored to this site, only files can be selected.", r.prefixInBackup ?? '', r.prefixOnSite ?? '')}</div>}
+    <Window title={t('Restore')} text={<strong>{r.title}</strong>} size="lg" onClose={onClose}>
+      {r.foreignSite && <Note kind="warn" role="note">{t("This backup was taken on another site: %s. If you restore the database, the content comes from that site; this site's address (siteurl/home) is kept, but links to the old address inside the content are not changed automatically.", r.foreignSite)}</Note>}
+      {mismatch && <Note kind="warn" role="note">{t("The table prefix in the backup (%1$s) differs from this site's prefix (%2$s); the database cannot be restored to this site, only files can be selected.", r.prefixInBackup ?? '', r.prefixOnSite ?? '')}</Note>}
       {confirm ? (
         <>
-          <div className="flxy-warn">{t('The selected parts will be returned to their state in the backup and their current state will be overwritten. Continue?')}</div>
-          <div className="flxy-modal-actions">
-            <button type="button" className="flxy-btn" onClick={() => setConfirm(false)}>
+          <Note kind="warn" role="alert">{t('The selected parts will be returned to their state in the backup and their current state will be overwritten. Continue?')}</Note>
+          <DialogFooter>
+            <Button type="button" variant="outline" autoFocus onClick={() => setConfirm(false)}>
               {t('Cancel')}
-            </button>
-            <button type="button" className="flxy-btn is-danger" disabled={busy} onClick={() => onStart({ id: row.id, database: db, paths: [...paths], safety: db && safe })}>
+            </Button>
+            <Button type="button" variant="destructive" disabled={busy} onClick={() => onStart({ id: row.id, database: db, paths: [...paths], safety: db && safe })}>
               {t('Start restore')}
-            </button>
-          </div>
+            </Button>
+          </DialogFooter>
         </>
       ) : (
-        <form onSubmit={next}>
+        <form className="flx-stack" onSubmit={next}>
           <div className="flxy-parts">
             {r.database && !mismatch && (
-              <label className="flxy-check">
-                <input type="checkbox" checked={db} onChange={(e) => setDb(e.target.checked)} /> {t('Database (all tables)')}
-              </label>
+              <Check checked={db} onChange={setDb}>
+                {t('Database (all tables)')}
+              </Check>
             )}
             {r.groups.map((g) => (
-              <fieldset key={g.key} style={{ border: 0, padding: 0, margin: 0 }}>
-                <h3>{g.label}</h3>
+              <Field key={g.key} group label={g.label}>
                 {g.items.map((i) => (
-                  <label key={i.path} className="flxy-check">
-                    <input type="checkbox" checked={paths.has(i.path)} onChange={(e) => toggle(i.path, e.target.checked)} /> {i.label}
-                  </label>
+                  <Check key={i.path} checked={paths.has(i.path)} onChange={(on) => toggle(i.path, on)}>
+                    {i.label}
+                  </Check>
                 ))}
-              </fieldset>
+              </Field>
             ))}
           </div>
           {db && (
-            <label className="flxy-check">
-              <input type="checkbox" checked={safe} onChange={(e) => setSafe(e.target.checked)} /> {t('First take a safety backup of the current database (recommended)')}
-            </label>
+            <Check checked={safe} onChange={setSafe}>
+              {t('First take a safety backup of the current database (recommended)')}
+            </Check>
           )}
-          <p className="flxy-desc">{t("The site address (siteurl/home), Flux Backup settings and the backup list are kept. Plugin and theme folders are replaced with their backed-up version; in other folders files are overwritten.")}</p>
-          {err && <p className="flxy-failed">{err}</p>}
-          <div className="flxy-modal-actions">
-            <button type="button" className="flxy-btn" onClick={onClose}>
+          <p className="flxy-sub">{t("The site address (siteurl/home), Flux Backup settings and the backup list are kept. Plugin and theme folders are replaced with their backed-up version; in other folders files are overwritten.")}</p>
+          {err && <Note kind="bad">{err}</Note>}
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={onClose}>
               {t('Cancel')}
-            </button>
-            <button type="submit" className="flxy-btn is-primary">
-              {t('Start restore')}
-            </button>
-          </div>
+            </Button>
+            <Button type="submit">{t('Start restore')}</Button>
+          </DialogFooter>
         </form>
       )}
-    </Modal>
+    </Window>
   );
 }
 
-function JobDialog({ t, job, onClose, onJob, onFail }: { t: Ctx['t']; job: Job; onClose: () => void; onJob: (j: Job) => void; onFail: (e: unknown) => void }) {
+/** How far a job is: the bar, the share and the time. */
+function JobProgress({ job, lang, title }: { job: Job; lang: string; title: string }) {
+  const share = Math.max(0, Math.min(100, Math.round(job.percent)));
+  return (
+    <>
+      <Progress value={share} tone={job.status === 'FAILED' ? 'danger' : job.status === 'DONE' ? 'success' : 'default'} aria-label={title} />
+      <p className="flxy-sub">
+        {[new Intl.NumberFormat(lang, { style: 'percent' }).format(share / 100), job.elapsedLabel, job.etaLabel, job.status === 'DONE' ? job.sizeLabel : ''].filter(Boolean).join(' · ')}
+      </p>
+    </>
+  );
+}
+
+/** The job in the page while its window is closed: also after a reload, from where it is. */
+function JobNote({ t, job, lang, onOpen, onDismiss }: { t: Ctx['t']; job: Job; lang: string; onOpen: () => void; onDismiss: () => void }) {
+  const running = job.status === 'RUNNING';
+  const restore = job.kind === 'RESTORE';
+  return (
+    <Note
+      kind={job.status === 'FAILED' ? 'bad' : running ? 'warn' : 'ok'}
+      action={
+        <Button type="button" variant="outline" size="sm" onClick={running ? onOpen : onDismiss}>
+          {running ? t('Details') : t('Dismiss this notice.')}
+        </Button>
+      }
+    >
+      <span>{running ? (restore ? t('The restore has started in the background. Progress is shown in the toolbar indicator; do not change the site until it finishes.') : t('The backup is running in the background. Follow its progress in the toolbar indicator at the top; you can leave this page.')) : job.status === 'FAILED' ? t('Failed') + ': ' + job.error : restore ? job.result : t('Completed')}</span>
+      {running && <JobProgress job={job} lang={lang} title={restore ? t('Restoring') : t('Backing up')} />}
+    </Note>
+  );
+}
+
+function JobDialog({ t, job, lang, onClose, onJob, onFail }: { t: Ctx['t']; job: Job; lang: string; onClose: () => void; onJob: (j: Job) => void; onFail: (e: unknown) => void }) {
   const cancel = useFlxMutation(FlxBackupCancel, {
     onSuccess: (r) => {
       if (r.flxBackupCancel?.job) onJob(r.flxBackupCancel.job);
@@ -403,42 +422,33 @@ function JobDialog({ t, job, onClose, onJob, onFail }: { t: Ctx['t']; job: Job; 
   const restore = job.kind === 'RESTORE';
   const title = restore ? t('Restoring') : t('Backing up');
   return (
-    <Modal title={running ? title : job.status === 'FAILED' ? t('Failed') : t('Completed')} onClose={onClose}>
-      <p>
-        <strong>{job.title}</strong>
-      </p>
-      <p className="flxy-muted">{job.status === 'FAILED' ? job.error : job.status === 'DONE' && restore ? job.result : job.text || t('Starting…')}</p>
-      <div className="flxy-progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(job.percent)}>
-        <span style={{ width: Math.max(0, Math.min(100, job.percent)) + '%' }} />
-      </div>
-      <p className="flxy-sub">
-        {Math.round(job.percent)}% · {job.elapsedLabel}
-        {job.etaLabel ? ' · ' + job.etaLabel : ''}
-        {job.status === 'DONE' && job.sizeLabel ? ' · ' + job.sizeLabel : ''}
-      </p>
+    <Window title={running ? title : job.status === 'FAILED' ? t('Failed') : t('Completed')} text={<strong>{job.title}</strong>} onClose={onClose}>
+      <p role="status">{job.status === 'FAILED' ? job.error : job.status === 'DONE' && restore ? job.result : job.text || t('Starting…')}</p>
+      <JobProgress job={job} lang={lang} title={title} />
       {running && <p className="flxy-sub">{restore ? t('Do not close this page until the restore finishes.') : t('You can keep this page open; if you close it, the job continues in the background.')}</p>}
-      <div className="flxy-modal-actions">
+      <DialogFooter>
         {running && (
-          <button type="button" className="flxy-btn" disabled={cancel.isPending} onClick={() => cancel.mutate({})}>
+          <Button type="button" variant="outline" disabled={cancel.isPending} onClick={() => cancel.mutate({})}>
             {t('Cancel')}
-          </button>
+          </Button>
         )}
-        {!running && restore && job.status === 'DONE' && (
-          <button type="button" className="flxy-btn is-primary" onClick={() => window.location.reload()}>
-            {t('Reload page')}
-          </button>
-        )}
-        <button type="button" className="flxy-btn" onClick={onClose}>
+        <Button type="button" variant="outline" onClick={onClose}>
           {t('Close')}
-        </button>
-      </div>
-    </Modal>
+        </Button>
+        {!running && restore && job.status === 'DONE' && (
+          <Button type="button" onClick={() => window.location.reload()}>
+            {t('Reload page')}
+          </Button>
+        )}
+      </DialogFooter>
+    </Window>
   );
 }
 
 /** Chunked upload (admin-ajax flxy_upload_*; a file stream does not go through GraphQL). */
 function Upload({ health, onDone, onError, t, lang }: { health: Health; onDone: (id: string) => void; onError: (e: unknown) => void; t: Ctx['t']; lang: string }) {
   const [state, setState] = useState<{ name: string; pct: number; text: string } | null>(null);
+  const file = useRef<HTMLInputElement>(null);
   const cancelled = useRef(false);
   const uid = useRef('');
   const post = async (action: string, data: Record<string, string>) => {
@@ -448,13 +458,7 @@ function Upload({ health, onDone, onError, t, lang }: { health: Health; onDone: 
     for (const [k, v] of Object.entries(data)) body.append(k, v);
     return (await (await fetch(health.ajaxUrl, { method: 'POST', credentials: 'same-origin', body })).json()) as { success: boolean; data: { message?: string; uid?: string; chunk?: number; received?: number; id?: string } };
   };
-  const nf = (b: number) => {
-    const u = ['B', 'KB', 'MB', 'GB'];
-    let i = 0;
-    let v = b;
-    while (v >= 1024 && i < u.length - 1) (v /= 1024), i++;
-    return new Intl.NumberFormat(lang, { maximumFractionDigits: i ? 1 : 0 }).format(v) + ' ' + u[i];
-  };
+  const nf = (b: number) => bytes(b, lang);
   const fail = (msg?: string) => {
     if (uid.current) void post('flxy_upload_abort', { uid: uid.current });
     uid.current = '';
@@ -512,20 +516,18 @@ function Upload({ health, onDone, onError, t, lang }: { health: Health; onDone: 
   }, [state]);
   return (
     <>
-      <label className="flxy-btn is-hero flxy-file" aria-disabled={!!state}>
+      <Button type="button" variant="outline" size="lg" disabled={!!state} onClick={() => file.current?.click()}>
         {t('Upload backup')}
-        <input type="file" accept=".zip,application/zip" disabled={!!state} onChange={(e) => { void pick(e.target.files?.[0]); e.target.value = ''; }} />
-      </label>
+      </Button>
+      <input ref={file} type="file" hidden accept=".zip,application/zip" onChange={(e) => { void pick(e.target.files?.[0]); e.target.value = ''; }} />
       {state && (
-        <Modal title={t('Uploading %1$s…', state.name)} onClose={() => undefined}>
-          <div className="flxy-progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(state.pct)}>
-            <span style={{ width: state.pct + '%' }} />
-          </div>
-          <p className="flxy-sub">{state.text}</p>
-          <div className="flxy-modal-actions">
-            <button
+        <Window title={t('Uploading %1$s…', state.name)} locked onClose={() => undefined}>
+          <Progress value={Math.round(state.pct)} aria-label={t('Uploading %1$s…', state.name)} />
+          <p className="flxy-sub" role="status">{state.text}</p>
+          <DialogFooter>
+            <Button
               type="button"
-              className="flxy-btn"
+              variant="outline"
               onClick={() => {
                 cancelled.current = true;
                 if (uid.current) void post('flxy_upload_abort', { uid: uid.current });
@@ -534,9 +536,9 @@ function Upload({ health, onDone, onError, t, lang }: { health: Health; onDone: 
               }}
             >
               {t('Cancel')}
-            </button>
-          </div>
-        </Modal>
+            </Button>
+          </DialogFooter>
+        </Window>
       )}
     </>
   );

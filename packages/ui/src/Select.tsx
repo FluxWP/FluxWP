@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent as RKeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
+import { Check, ChevronDown, Search } from 'lucide-react';
+import { layerHost, PopupLayer } from './layer';
 import { useOverlay } from './overlay';
+import { Input } from './reui/input';
 
 export type SelectOption = {
   value: string;
@@ -24,10 +27,14 @@ export type SelectProps = {
   name?: string;
   disabled?: boolean;
   required?: boolean;
+  /** On the box around the field (its width and place). */
   className?: string;
   style?: CSSProperties;
   'aria-label'?: string;
   'aria-labelledby'?: string;
+  'aria-describedby'?: string;
+  'aria-invalid'?: boolean;
+  'aria-required'?: boolean;
   /** Arayüz dili (varsayılan sayfanın dili). */
   locale?: string;
 };
@@ -92,21 +99,14 @@ export function selectRows(options: readonly SelectOption[], query: string): Row
   return rows;
 }
 
-function themeOf(el: Element | null): 'dark' | 'light' | undefined {
-  const v = el?.closest('[data-theme]')?.getAttribute('data-theme');
-  if (v === 'dark' || v === 'light') return v;
-  const h = document.documentElement.classList;
-  return h.contains('flxa-dark') || h.contains('flxfw-dark') || h.contains('flxg-dark') || h.contains('dark') ? 'dark' : undefined;
-}
-
 const NAV_KEYS = new Set(['ArrowDown', 'ArrowUp', 'Enter', ' ', 'Home', 'End', 'PageDown', 'PageUp', 'F4']);
 
 /**
  * Ortak açılır liste: arama kutusu, gruplu seçenekler, ekrana göre önce aşağı, yer yoksa yukarı açılır.
  * Tarayıcının `<select>`'i yerine; uzun listeler ekran boyu açılmaz.
  *
- * Tetikleyici sarmalayıcısız gerçek bir `<select>` (tek seçenek: seçili değer); bulunduğu ekranın select stilini
- * (yükseklik, kenarlık, ok, genişlik, `label > select`, form `name`/`required`, fieldset disabled) aynen alır.
+ * Tetikleyici gerçek bir `<select>`tir (tek seçenek: seçili değer) ve `NativeSelect` ile aynı görünür; form
+ * `name`/`required` ve fieldset disabled çalışır.
  *
  *   <Select value={v} onChange={setV} options={[{ value: '1|', label: 'Tüm seçenekler', group: 'Küçükbaş Kurban' }, …]} />
  */
@@ -210,13 +210,15 @@ export function Select({ value, onChange, options, search = 'auto', placeholder,
     };
   }, [open, close, place, hasSearch]);
 
+  const focusPop = useCallback(() => {
+    if (hasSearch && window.matchMedia?.('(pointer: fine)').matches) input.current?.focus({ preventScroll: true });
+    else pop.current?.focus({ preventScroll: true });
+  }, [hasSearch]);
   // Liste yerine oturunca (görünür olunca) odak: masaüstünde arama kutusu, dokunmatikte klavye açılmasın diye liste.
   const placed = pos !== null;
   useEffect(() => {
-    if (!open || !placed) return;
-    if (hasSearch && window.matchMedia?.('(pointer: fine)').matches) input.current?.focus({ preventScroll: true });
-    else pop.current?.focus({ preventScroll: true });
-  }, [open, placed, hasSearch]);
+    if (open && placed) focusPop();
+  }, [open, placed, focusPop]);
 
   useEffect(() => {
     if (!open || active < 0) return;
@@ -279,23 +281,21 @@ export function Select({ value, onChange, options, search = 'auto', placeholder,
     }
   };
 
-  const theme = open && typeof document !== 'undefined' ? themeOf(sel.current) : undefined;
   // Pencere başlığı: aria-label ya da select'in <label>'ı ("Bağış türü ve seçeneği").
   const sheetTitle = pos?.sheet ? aria['aria-label'] || labelText(sel.current?.labels?.[0]) : '';
-  const host = open && typeof document !== 'undefined' ? (sel.current?.closest('.flux-root') as HTMLElement | null) ?? document.body : null;
+  const host = open && typeof document !== 'undefined' ? layerHost(sel.current) : null;
   const activeId = active >= 0 && opts[active] ? `${uid}-o${active}` : undefined;
   const popup =
     open && host
       ? createPortal(
-          <>
-          {pos?.sheet ? <div className="flx-sel-shade" data-theme={theme} onClick={() => close(true)} /> : null}
+          <PopupLayer ref={null} onFocus={focusPop} onClose={() => close(true)}>
+          {pos?.sheet ? <div className="flx-sel-shade" onClick={() => close(true)} /> : null}
           <div
             ref={pop}
             className={'flx-sel-pop' + (pos?.up ? ' is-up' : '') + (pos?.sheet ? ' is-sheet' : '') + (hasSearch ? ' has-search' : '')}
             role={pos?.sheet ? 'dialog' : undefined}
             aria-modal={pos?.sheet ? true : undefined}
             aria-label={pos?.sheet ? aria['aria-label'] : undefined}
-            data-theme={theme}
             tabIndex={-1}
             onKeyDown={popKey}
             onMouseDown={(e) => e.target !== input.current && e.preventDefault()}
@@ -309,11 +309,8 @@ export function Select({ value, onChange, options, search = 'auto', placeholder,
             ) : null}
             {hasSearch ? (
               <div className="flx-sel-search">
-                <svg viewBox="0 0 24 24" width={16} height={16} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" aria-hidden="true">
-                  <circle cx="11" cy="11" r="7" />
-                  <path d="m20 20-3.5-3.5" />
-                </svg>
-                <input
+                <Search aria-hidden="true" />
+                <Input
                   ref={input}
                   type="search"
                   value={query}
@@ -349,9 +346,7 @@ export function Select({ value, onChange, options, search = 'auto', placeholder,
                       <span className="flx-sel-opt__label">{r.o.label}</span>
                       {r.o.hint ? <span className="flx-sel-opt__hint">{r.o.hint}</span> : null}
                       {r.o.value === value ? (
-                        <svg className="flx-sel-opt__tick" viewBox="0 0 24 24" width={16} height={16} fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                          <path d="m5 12 5 5L20 7" />
-                        </svg>
+                        <Check className="flx-sel-opt__tick" aria-hidden="true" />
                       ) : null}
                     </div>
                   ),
@@ -361,13 +356,13 @@ export function Select({ value, onChange, options, search = 'auto', placeholder,
               )}
             </div>
           </div>
-          </>,
+          </PopupLayer>,
           host,
         )
       : null;
 
   return (
-    <>
+    <span className={['flx-sel-box cn-native-select-wrapper', className ?? ''].filter(Boolean).join(' ')} style={style} data-slot="native-select-wrapper">
       <select
         ref={sel}
         id={id}
@@ -375,10 +370,9 @@ export function Select({ value, onChange, options, search = 'auto', placeholder,
         value={value}
         required={required}
         disabled={disabled}
-        className={['flx-sel', open ? 'is-open' : '', className ?? ''].filter(Boolean).join(' ')}
-        style={style}
-        aria-label={aria['aria-label']}
-        aria-labelledby={aria['aria-labelledby']}
+        data-slot="native-select"
+        className={'flx-sel cn-native-select' + (open ? ' is-open' : '')}
+        {...aria}
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-controls={open ? listId : undefined}
@@ -406,8 +400,9 @@ export function Select({ value, onChange, options, search = 'auto', placeholder,
       >
         <option value={value}>{shown}</option>
       </select>
+      <ChevronDown aria-hidden="true" className="cn-native-select-icon" data-slot="native-select-icon" />
       {popup}
-    </>
+    </span>
   );
 }
 

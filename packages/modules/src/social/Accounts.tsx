@@ -13,10 +13,13 @@ import {
   FlxSocialWhatsAppAdd,
   FlxSocialWhatsAppTargets,
 } from '@fluxwp/graphql/operations';
-import { Icon, Loading, Modal } from '@fluxwp/ui';
+import { ArrowDown, ArrowUp, ExternalLink, KeyRound, Pencil, PlugZap, Plus, RefreshCw, Trash2, Users, X } from 'lucide-react';
+import { Check, Loading } from '@fluxwp/ui';
+import { Button, Card, Field, Input } from '@fluxwp/ui/reui';
 import { createPortal } from 'react-dom';
 import { useHost } from '../host';
 import { Avatar, NetDot, errorText, payloadError, useSocial, type Account, type Query } from './common';
+import { Blank, Note, Win } from './parts';
 
 interface PickItem {
   id: string;
@@ -112,9 +115,9 @@ export function AccountsPage({ query }: { query: Query }) {
   const head =
     cfg.canManage && s.topSlot
       ? createPortal(
-          <button type="button" className="flxsm-btn is-primary" onClick={() => setConnOpen(true)}>
-            <Icon name="plus-alt" size={15} /> {t('Connect account')}
-          </button>,
+          <Button type="button" onClick={() => setConnOpen(true)}>
+            <Plus /> {t('Connect account')}
+          </Button>,
           s.topSlot,
         )
       : null;
@@ -122,16 +125,20 @@ export function AccountsPage({ query }: { query: Query }) {
   return (
     <div className="flxsm-accounts">
       {notice && (
-        <div className={'flxsm-notice is-' + notice.kind}>
-          <span>{notice.text}</span>
-          <button type="button" className="flxsm-x" aria-label={t('Close')} onClick={() => setNotice(null)}>
-            ×
-          </button>
-        </div>
+        <Note
+          kind={notice.kind}
+          action={
+            <Button type="button" variant="ghost" size="icon-sm" aria-label={t('Close')} onClick={() => setNotice(null)}>
+              <X />
+            </Button>
+          }
+        >
+          {notice.text}
+        </Note>
       )}
       {head}
       {connOpen && (
-        <Modal title={t('Connect account')} onClose={() => setConnOpen(false)}>
+        <Win title={t('Connect account')} onClose={() => setConnOpen(false)} size="md">
           <p className="flxsm-muted">{t('The network sign-in page opens; after you allow access you come back here. If there are several pages or channels you choose which to add.')}</p>
           {apps.isLoading ? (
             <Loading />
@@ -139,9 +146,11 @@ export function AccountsPage({ query }: { query: Query }) {
             <div className="flxsm-connect">
               {(apps.data?.flxSocialApps ?? []).flatMap((app) =>
                 app.connect.map((c) => (
-                  <button
+                  <Button
                     key={app.id + c.for}
                     type="button"
+                    variant="outline"
+                    size={null}
                     className={'flxsm-conn' + (app.ready ? '' : ' is-off')}
                     onClick={() => {
                       setConnOpen(false);
@@ -149,101 +158,117 @@ export function AccountsPage({ query }: { query: Query }) {
                       else void connect(c.for, c.provider, c.local);
                     }}
                   >
-                    <NetDot provider={c.provider} size={30} />
+                    <NetDot provider={c.provider} size={30} plain />
                     <span className="flxsm-conn-l">
                       <strong>{c.label}</strong>
                       <small>{app.ready ? app.label : t('Enter the keys first: {app}', { app: app.label })}</small>
                     </span>
-                    <Icon name={app.ready ? 'external' : 'key'} size={16} />
-                  </button>
+                    {app.ready ? <ExternalLink /> : <KeyRound />}
+                  </Button>
                 )),
               )}
             </div>
           )}
-        </Modal>
+        </Win>
       )}
 
       {!accounts.length ? (
-        <div className="flxsm-empty">
-          <Icon name="users" size={30} />
-          <h3>{t('No accounts yet')}</h3>
-          <p>{cfg.canManage ? t('First enter the network keys in Settings › Apps, then connect the account here.') : t('Accounts are connected by an administrator.')}</p>
+        <Blank
+          icon={<Users size={30} aria-hidden="true" />}
+          title={t('No accounts yet')}
+          text={cfg.canManage ? t('First enter the network keys in Settings › Apps, then connect the account here.') : t('Accounts are connected by an administrator.')}
+        >
           {cfg.canManage && (
-            <div className="flxsm-row">
-              <button type="button" className="flxsm-btn is-primary" onClick={() => setConnOpen(true)}>
-                <Icon name="plus-alt" size={15} /> {t('Connect account')}
-              </button>
-              <button type="button" className="flxsm-btn" onClick={() => s.go('settings', { tab: 'apps' })}>
-                <Icon name="key" size={15} /> {t('App keys')}
-              </button>
-            </div>
+            <>
+              <Button type="button" onClick={() => setConnOpen(true)}>
+                <Plus /> {t('Connect account')}
+              </Button>
+              <Button type="button" variant="outline" onClick={() => s.go('settings', { tab: 'apps' })}>
+                <KeyRound /> {t('App keys')}
+              </Button>
+            </>
           )}
-        </div>
+        </Blank>
       ) : (
         <ul className="flxsm-acc-list">
           {accounts.map((a, i) => (
-            <li key={a.id} className={'flxsm-card flxsm-acc is-' + a.status.toLowerCase()}>
-              <div className="flxsm-acc-main">
-                <Avatar src={a.avatar} name={a.name} size={40} />
-                <div className="flxsm-acc-t">
-                  <strong>{a.name}</strong>
-                  <small className="flxsm-muted">
-                    {a.network}
-                    {a.username ? ' · @' + a.username.replace(/^@/, '') : ''}
-                    {a.kind ? ' · ' + a.kind : ''}
-                    {a.via && a.via !== a.provider ? ' · ' + a.via : ''}
-                  </small>
-                  {a.status === 'EXPIRED' && <small className="flxsm-bad">{t('The connection expired; connect again.')}</small>}
-                  {a.status === 'DISABLED' && <small className="flxsm-muted">{t('Switched off')}</small>}
-                  {a.lastError && a.status !== 'EXPIRED' && <small className="flxsm-bad">{a.lastError}</small>}
-                  {a.expires?.timestamp ? <small className="flxsm-muted">{t('Connection valid until {date}', { date: s.fmt(a.expires.timestamp, 'date') })}</small> : null}
+            <li key={a.id}>
+              <Card size="sm" className={'flxsm-acc is-' + a.status.toLowerCase()}>
+                <div className="flxsm-acc-main">
+                  <span className="flxsm-acc-av">
+                    <Avatar src={a.avatar} name={a.name} size={40} />
+                    <NetDot provider={a.provider} size={16} plain />
+                  </span>
+                  <div className="flxsm-acc-t">
+                    <strong>{a.name}</strong>
+                    <small className="flxsm-muted">
+                      {a.network}
+                      {a.username ? ' · @' + a.username.replace(/^@/, '') : ''}
+                      {a.kind ? ' · ' + a.kind : ''}
+                      {a.via && a.via !== a.provider ? ' · ' + a.via : ''}
+                    </small>
+                    {a.status === 'EXPIRED' && <small className="flxsm-bad">{t('The connection expired; connect again.')}</small>}
+                    {a.status === 'DISABLED' && <small className="flxsm-muted">{t('Switched off')}</small>}
+                    {a.lastError && a.status !== 'EXPIRED' && <small className="flxsm-bad">{a.lastError}</small>}
+                    {a.expires?.timestamp ? <small className="flxsm-muted">{t('Connection valid until {date}', { date: s.fmt(a.expires.timestamp, 'date') })}</small> : null}
+                  </div>
                 </div>
-              </div>
-              <div className="flxsm-acc-act">
-                <button type="button" className="flxsm-btn is-ghost" aria-label={t('Move up')} disabled={i === 0 || order.isPending} onClick={() => move(i, -1)}>
-                  ↑
-                </button>
-                <button type="button" className="flxsm-btn is-ghost" aria-label={t('Move down')} disabled={i === accounts.length - 1 || order.isPending} onClick={() => move(i, 1)}>
-                  ↓
-                </button>
-                <button type="button" className="flxsm-btn" onClick={() => setRename(a)}>
-                  {t('Rename')}
-                </button>
-                <button
-                  type="button"
-                  className="flxsm-btn"
-                  disabled={busy === a.id}
-                  onClick={() => {
-                    setBusy(a.id);
-                    refresh.mutate({ input: { id: a.id } });
-                  }}
-                >
-                  {busy === a.id ? t('Checking…') : t('Test connection')}
-                </button>
-                {cfg.canManage && a.status === 'EXPIRED' && (
-                  <button type="button" className="flxsm-btn is-primary" onClick={() => void connect(a.via || a.provider, a.provider, a.provider === 'whatsapp')}>
-                    {t('Reconnect')}
-                  </button>
-                )}
-                <button type="button" className="flxsm-btn" onClick={() => upd.mutate({ input: { id: a.id, disabled: a.status !== 'DISABLED' } })}>
-                  {a.status === 'DISABLED' ? t('Switch on') : t('Switch off')}
-                </button>
-                <button
-                  type="button"
-                  className="flxsm-btn is-danger"
-                  onClick={() =>
-                    s.confirm({
-                      title: t('Remove account'),
-                      text: t('{name} is removed from the panel. Posts already shared stay on the network.', { name: a.name }),
-                      action: t('Remove'),
-                      danger: true,
-                      run: () => del.mutate({ input: { id: a.id } }),
-                    })
-                  }
-                >
-                  {t('Remove')}
-                </button>
-              </div>
+                <div className="flxsm-acc-act">
+                  <Button type="button" variant="ghost" size="icon-sm" aria-label={t('Move up') + ': ' + a.name} title={t('Move up')} disabled={i === 0 || order.isPending} onClick={() => move(i, -1)}>
+                    <ArrowUp />
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon-sm"
+                    aria-label={t('Move down') + ': ' + a.name}
+                    title={t('Move down')}
+                    disabled={i === accounts.length - 1 || order.isPending}
+                    onClick={() => move(i, 1)}
+                  >
+                    <ArrowDown />
+                  </Button>
+                  <Button type="button" variant="outline" size="sm" onClick={() => setRename(a)}>
+                    <Pencil /> {t('Rename')}
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={busy === a.id}
+                    onClick={() => {
+                      setBusy(a.id);
+                      refresh.mutate({ input: { id: a.id } });
+                    }}
+                  >
+                    <PlugZap /> {busy === a.id ? t('Checking…') : t('Test connection')}
+                  </Button>
+                  {cfg.canManage && a.status === 'EXPIRED' && (
+                    <Button type="button" size="sm" onClick={() => void connect(a.via || a.provider, a.provider, a.provider === 'whatsapp')}>
+                      <RefreshCw /> {t('Reconnect')}
+                    </Button>
+                  )}
+                  <Button type="button" variant="outline" size="sm" onClick={() => upd.mutate({ input: { id: a.id, disabled: a.status !== 'DISABLED' } })}>
+                    {a.status === 'DISABLED' ? t('Switch on') : t('Switch off')}
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="destructive"
+                    size="sm"
+                    onClick={() =>
+                      s.confirm({
+                        title: t('Remove account'),
+                        text: t('{name} is removed from the panel. Posts already shared stay on the network.', { name: a.name }),
+                        action: t('Remove'),
+                        danger: true,
+                        run: () => del.mutate({ input: { id: a.id } }),
+                      })
+                    }
+                  >
+                    <Trash2 /> {t('Remove')}
+                  </Button>
+                </div>
+              </Card>
             </li>
           ))}
         </ul>
@@ -286,20 +311,24 @@ function RenameModal({ account, onClose, onSave }: { account: Account; onClose: 
   const { t } = useSocial();
   const [name, setName] = useState(account.name);
   return (
-    <Modal title={t('Rename account')} onClose={onClose}>
-      <label className="flxsm-field">
-        <span>{t('Name')}</span>
-        <input type="text" value={name} autoFocus onChange={(e) => setName(e.target.value)} />
-      </label>
-      <div className="flxsm-actions">
-        <button type="button" className="flxsm-btn" onClick={onClose}>
-          {t('Cancel')}
-        </button>
-        <button type="button" className="flxsm-btn is-primary" disabled={!name.trim()} onClick={() => onSave(name.trim())}>
-          {t('Save')}
-        </button>
-      </div>
-    </Modal>
+    <Win
+      title={t('Rename account')}
+      onClose={onClose}
+      footer={
+        <>
+          <Button type="button" variant="outline" onClick={onClose}>
+            {t('Cancel')}
+          </Button>
+          <Button type="button" disabled={!name.trim()} onClick={() => onSave(name.trim())}>
+            {t('Save')}
+          </Button>
+        </>
+      }
+    >
+      <Field label={t('Name')}>
+        <Input type="text" value={name} autoFocus onChange={(e) => setName(e.target.value)} />
+      </Field>
+    </Win>
   );
 }
 
@@ -321,41 +350,46 @@ function WhatsAppModal({ onClose, onAdded }: { onClose: () => void; onAdded: () 
   });
   const items = q.data?.flxSocialWhatsAppTargets ?? [];
   return (
-    <Modal title={t('Add WhatsApp groups or Status')} onClose={onClose}>
+    <Win
+      title={t('Add WhatsApp groups or Status')}
+      onClose={onClose}
+      size="md"
+      footer={
+        <>
+          <Button type="button" variant="outline" onClick={onClose}>
+            {t('Cancel')}
+          </Button>
+          <Button
+            type="button"
+            disabled={!sel.length || add.isPending}
+            onClick={() => add.mutate({ input: { items: items.filter((i) => sel.includes(i.extId)).map((i) => ({ extId: i.extId, name: i.name, kind: i.kind, avatar: i.avatar })) } })}
+          >
+            {t('Add')}
+          </Button>
+        </>
+      }
+    >
       {q.isLoading ? (
         <Loading />
       ) : q.isError ? (
-        <div className="flxsm-notice is-error">{errorText(q.error, t('Something went wrong.'))}</div>
+        <Note kind="error">{errorText(q.error, t('Something went wrong.'))}</Note>
       ) : !items.length ? (
         <p className="flxsm-muted">{t('No WhatsApp groups found. Check the WhatsApp connection in Settings.')}</p>
       ) : (
         <ul className="flxsm-pick">
           {items.map((i) => (
             <li key={i.extId}>
-              <label className="flxsm-chk">
-                <input type="checkbox" disabled={i.exists} checked={i.exists || sel.includes(i.extId)} onChange={(e) => setSel(e.target.checked ? [...sel, i.extId] : sel.filter((x) => x !== i.extId))} />
-                <Avatar src={i.avatar} name={i.name} size={28} />
-                <span>{i.name}</span>
-                {i.exists && <small className="flxsm-muted">{t('Added')}</small>}
-              </label>
+              <Check disabled={i.exists} checked={i.exists || sel.includes(i.extId)} onChange={(on) => setSel(on ? [...sel, i.extId] : sel.filter((x) => x !== i.extId))} note={i.exists ? t('Added') : undefined}>
+                <span className="flxsm-pick-i">
+                  <Avatar src={i.avatar} name={i.name} size={28} />
+                  {i.name}
+                </span>
+              </Check>
             </li>
           ))}
         </ul>
       )}
-      <div className="flxsm-actions">
-        <button type="button" className="flxsm-btn" onClick={onClose}>
-          {t('Cancel')}
-        </button>
-        <button
-          type="button"
-          className="flxsm-btn is-primary"
-          disabled={!sel.length || add.isPending}
-          onClick={() => add.mutate({ input: { items: items.filter((i) => sel.includes(i.extId)).map((i) => ({ extId: i.extId, name: i.name, kind: i.kind, avatar: i.avatar })) } })}
-        >
-          {t('Add')}
-        </button>
-      </div>
-    </Modal>
+    </Win>
   );
 }
 
@@ -388,40 +422,43 @@ function PickModal({ keyId, onClose, onDone }: { keyId: string; onClose: () => v
       });
   };
   return (
-    <Modal title={t('Choose accounts to add')} onClose={onClose}>
+    <Win
+      title={t('Choose accounts to add')}
+      onClose={onClose}
+      size="md"
+      footer={
+        <>
+          <Button type="button" variant="outline" onClick={onClose}>
+            {t('Cancel')}
+          </Button>
+          <Button type="button" disabled={!sel.length || busy} onClick={save}>
+            {t('Add')}
+          </Button>
+        </>
+      }
+    >
       {err ? (
-        <div className="flxsm-notice is-error">{err}</div>
+        <Note kind="error">{err}</Note>
       ) : !items ? (
         <Loading />
       ) : (
         <ul className="flxsm-pick">
           {items.map((i) => (
             <li key={i.id}>
-              <label className="flxsm-chk">
-                <input type="checkbox" checked={sel.includes(i.id)} onChange={(e) => setSel(e.target.checked ? [...sel, i.id] : sel.filter((x) => x !== i.id))} />
-                <Avatar src={i.avatar} name={i.name} size={28} />
-                <span>
+              <Check
+                checked={sel.includes(i.id)}
+                onChange={(on) => setSel(on ? [...sel, i.id] : sel.filter((x) => x !== i.id))}
+                note={[i.network, i.username ? '@' + i.username.replace(/^@/, '') : '', i.kind].filter(Boolean).join(' · ')}
+              >
+                <span className="flxsm-pick-i">
+                  <Avatar src={i.avatar} name={i.name} size={28} />
                   {i.name}
-                  <small className="flxsm-muted">
-                    {' '}
-                    {i.network}
-                    {i.username ? ' · @' + i.username.replace(/^@/, '') : ''}
-                    {i.kind ? ' · ' + i.kind : ''}
-                  </small>
                 </span>
-              </label>
+              </Check>
             </li>
           ))}
         </ul>
       )}
-      <div className="flxsm-actions">
-        <button type="button" className="flxsm-btn" onClick={onClose}>
-          {t('Cancel')}
-        </button>
-        <button type="button" className="flxsm-btn is-primary" disabled={!sel.length || busy} onClick={save}>
-          {t('Add')}
-        </button>
-      </div>
-    </Modal>
+    </Win>
   );
 }

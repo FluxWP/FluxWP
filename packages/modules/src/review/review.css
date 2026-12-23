@@ -1,0 +1,17 @@
+/* Layout of the receipt review screen; looks come from @fluxwp/ui/reui. */
+.flxrv-split{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
+.flxrv-split>*{min-width:0}
+.flx-reui .cn-card.flxrv-list{gap:2px;padding:8px}
+.flx-reui .cn-button.flxrv-row{display:flex;justify-content:flex-start;gap:12px;width:100%;padding:10px;text-align:start;white-space:normal}
+.flxrv-row>.avatar{flex:none}
+.flxrv-row__text{display:grid;flex:1;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:3px 8px;min-width:0;overflow-wrap:anywhere}
+.flxrv-row__text>:nth-child(even){justify-self:end;text-align:end}
+.flxrv-facts{display:grid;gap:6px;padding:0;list-style:none}
+.flxrv-facts>li{display:flex;align-items:center;gap:8px;min-width:0;margin:0;overflow-wrap:anywhere}
+.flxrv-facts svg{flex:none;width:15px;height:15px;color:var(--flux-text-muted)}
+.flxrv-num{text-align:end}
+.flx-reui .cn-button.flxrv-receipt{justify-self:start;max-width:100%;overflow:hidden}
+.flxrv-receipt>img{display:block;max-width:min(320px,100%);max-height:380px}
+.flxrv-start{justify-self:start}
+.flxrv-detail{scroll-margin-top:60px}
+@media (min-width:1000px){.flxrv-split{grid-template-columns:minmax(300px,360px) minmax(0,1fr)}}

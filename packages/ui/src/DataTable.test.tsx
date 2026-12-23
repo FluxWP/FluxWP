@@ -248,3 +248,37 @@ it('enables the appropriate page actions at both ends of a list', async () => {
   await click(find('.flxa-pages .prev'));
   expect(pagination.onPage).toHaveBeenLastCalledWith(6);
 });
+
+it('opens the record from anywhere in the row, but not from its own controls', async () => {
+  const open = vi.fn();
+  await render({
+    onRowClick: open,
+    selection: { selected: new Set(), onChange: vi.fn(), label: (row) => row.name },
+    columns: [...defaults.columns, { id: 'actions', label: 'İşlem', render: () => <button type="button">Sil</button> }],
+  } as Partial<Props>);
+  const row = find('tbody tr');
+  expect(row.dataset.link).toBe('true');
+  await click(row.querySelectorAll('td')[1]!);
+  expect(open).toHaveBeenCalledTimes(1);
+  expect(open.mock.calls[0]![0]).toEqual(defaults.rows[0]);
+  await click(row.querySelector('button')!);
+  await click(row.querySelector('input')!);
+  expect(open).toHaveBeenCalledTimes(1);
+});
+
+it('puts the view button on the title line when there is no search or filter', async () => {
+  const columnFilters = { count: 0, clear: vi.fn() };
+  await render({ header: <h2>Son yanıtlar</h2>, columnFilters });
+  const header = find('.flx-data__header');
+  expect(header.querySelector('.flx-data__view')).toBeTruthy();
+  expect(header.querySelector('.flx-data__rowtoggle')).toBeTruthy();
+  expect(find('.flx-data__tools')).toBeNull();
+  // Sorting on a phone keeps its own line.
+  await render({ header: <h2>Son yanıtlar</h2>, sort: { key: 'NAME', direction: 'ASC', onChange: vi.fn() } });
+  expect(find('.flx-data__tools .flx-data__mobile-sort')).toBeTruthy();
+  expect(find('.flx-data__tools .flx-data__view')).toBeNull();
+  // A search keeps the button beside it.
+  await render({ header: <h2>Son yanıtlar</h2>, toolbar: () => <input type="search" /> });
+  expect(find('.flx-data__header .flx-data__view')).toBeNull();
+  expect(find('.flx-data__tools .flx-data__view')).toBeTruthy();
+});

@@ -1,8 +1,9 @@
 // Parts used by more than one tab of the assistant page: counters, usage, diff, test state, small dialogs.
 import { useState, type ReactNode } from 'react';
 import type { FlxChatTestBackgroundFieldsFragment, FlxChatAiUsageFieldsFragment } from '@fluxwp/graphql/types';
-import { Badge, Button, Input, SelectField, SelectOption } from '@fluxwp/ui/reui';
-import { ChatDialog, Note, useAdminUrl, useTexts, type T } from '../common';
+import { Badge, Button, Input, SelectField, SelectOption, Stat, StatGroup } from '@fluxwp/ui/reui';
+import { FormDialog, Note } from '../../parts';
+import { useAdminUrl, useTexts, type T } from '../common';
 import { ModelPicker } from '../ModelPicker';
 import { lineDiff } from './diff';
 import { useStudio, type Month } from './studio';
@@ -13,18 +14,6 @@ export type BadgeKind = 'success-light' | 'warning-light' | 'destructive-light' 
 
 export const money = (c: number, estimated = false): string => (estimated ? '≈ ' : '') + '$' + (c === 0 ? '0' : c < 0.01 ? c.toFixed(5) : c.toFixed(4));
 export const seconds = (ms: number, t: T): string => (ms < 1000 ? ms + ' ms' : t('{n} sec', { n: (ms / 1000).toFixed(1) }));
-
-export function Stats({ children }: { children: ReactNode }) {
-  return <dl className="flxca-stats">{children}</dl>;
-}
-export function Stat({ value, label }: { value: ReactNode; label: string }) {
-  return (
-    <div>
-      <dt>{label}</dt>
-      <dd>{value}</dd>
-    </div>
-  );
-}
 
 /* ---------- usage ---------- */
 
@@ -93,7 +82,7 @@ export function UsageLine({ usage }: { usage: Usage }) {
     <div className="flxca-usage">
       <span>{text(usage)}</span>
       {c && c.parts.length > 0 && (
-        <Button type="button" variant="link" size="xs" aria-expanded={open} title={t('What the model input for this reply is made of')} onClick={() => setOpen(!open)}>
+        <Button type="button" variant="link" size={null} aria-expanded={open} title={t('What the model input for this reply is made of')} onClick={() => setOpen(!open)}>
           {t('Context')}
         </Button>
       )}
@@ -129,18 +118,18 @@ export function UsagePanel({ usage, model, onModel, fallback, extra }: { usage: 
   const u = { ...noUsage, ...usage };
   return (
     <div className="flxca-use">
-      <Stats>
+      <StatGroup>
         <Stat value={num(u.tokensIn)} label={t('Input tokens')} />
         <Stat value={num(u.tokensOut)} label={t('Output tokens')} />
         <Stat value={money(u.cost, u.estimated)} label={t('Cost')} />
         <Stat value={num(u.calls)} label={t('Requests')} />
         {(u.cacheRead > 0 || u.cacheWrite > 0) && <Stat value={money(u.fullCost - u.cost)} label={t('Cache savings')} />}
-      </Stats>
+      </StatGroup>
       <div className="flxca-use__model">
         <ModelPicker value={model} onChange={onModel} empty={t('Main model')} fallback={fallback} tools label={t('Model')} />
         {extra}
       </div>
-      <p className="flxca-small">
+      <p className="flxpt-muted">
         {t('This month total (all AI)')}: ↑ {num(month.tokensIn)} · ↓ {num(month.tokensOut)} · {money(month.cost)} · {t('{n} requests', { n: num(month.calls) })}
         <br />
         {t('Prices are input / output per 1M tokens (USD). The selected model is used only here.')}
@@ -173,7 +162,7 @@ export function DiffView({ before, after }: { before: string; after: string }) {
   const d = lineDiff(before, after);
   return (
     <div className="flxca-diff">
-      <p className="flxca-small">{t('{a} lines added, {d} lines removed', { a: d.added, d: d.removed })}</p>
+      <p className="flxpt-muted">{t('{a} lines added, {d} lines removed', { a: d.added, d: d.removed })}</p>
       <div>
         {d.lines.map((l, i) => (
           <div key={i} className={'is-' + l.kind}>
@@ -197,7 +186,7 @@ export function AskDialog({ title, value, type = 'text', onSave, onClose }: { ti
   const { t } = useTexts();
   const [text, setText] = useState(value);
   return (
-    <ChatDialog title={title} onClose={onClose}>
+    <FormDialog title={title} onClose={onClose}>
       <form
         className="flxca-ask"
         onSubmit={(e) => {
@@ -208,15 +197,15 @@ export function AskDialog({ title, value, type = 'text', onSave, onClose }: { ti
         <Input autoFocus type={type} step={type === 'number' ? '0.01' : undefined} min={type === 'number' ? '0.01' : undefined} value={text} aria-label={title} onChange={(e) => setText(e.currentTarget.value)} />
         <Button type="submit" disabled={!text.trim()}>{t('Save')}</Button>
       </form>
-    </ChatDialog>
+    </FormDialog>
   );
 }
 
 export function TextDialog({ title, text, onClose }: { title: string; text: string; onClose: () => void }) {
   return (
-    <ChatDialog title={title} className="is-wide" onClose={onClose}>
+    <FormDialog title={title} size="lg" onClose={onClose}>
       <pre className="flxca-pre">{text}</pre>
-    </ChatDialog>
+    </FormDialog>
   );
 }
 
@@ -262,11 +251,11 @@ export function BackgroundBox({ value: b, onDonation }: { value: Background | nu
   const part = (title: string, empty: string, items: ReactNode[]) => (
     <>
       <h3>{title}</h3>
-      {items.length ? <ul className="flxca-bg">{items}</ul> : <p className="flxca-small">{empty}</p>}
+      {items.length ? <ul className="flxca-bg">{items}</ul> : <p className="flxpt-muted">{empty}</p>}
     </>
   );
   return (
-    <div>
+    <div className="flxca-facts">
       {b?.code && (
         <div className="flxca-code">
           <span>{t('Verification code (not sent, shown only here)')}</span>
@@ -288,10 +277,10 @@ export function BackgroundBox({ value: b, onDonation }: { value: Background | nu
               </div>
               <small>{(d.sample ? t('Sample past donation') + ' · ' : '') + [d.title, d.method, d.date].join(' · ')}</small>
               {onDonation && (
-                <div className="flxca-links">
-                  {d.status !== 'completed' && <Button type="button" variant="link" size="xs" onClick={() => onDonation(d.index, 'completed')}>{t('Mark as paid')}</Button>}
-                  {d.status !== 'pending' && <Button type="button" variant="link" size="xs" onClick={() => onDonation(d.index, 'pending')}>{t('Set to pending')}</Button>}
-                  {d.status !== 'canceled' && <Button type="button" variant="link" size="xs" className="is-danger" onClick={() => onDonation(d.index, 'canceled')}>{t('Cancel')}</Button>}
+                <div className="flxpt-row">
+                  {d.status !== 'completed' && <Button type="button" variant="link" size={null} onClick={() => onDonation(d.index, 'completed')}>{t('Mark as paid')}</Button>}
+                  {d.status !== 'pending' && <Button type="button" variant="link" size={null} onClick={() => onDonation(d.index, 'pending')}>{t('Set to pending')}</Button>}
+                  {d.status !== 'canceled' && <Button type="button" variant="link" size={null} className="is-danger" onClick={() => onDonation(d.index, 'canceled')}>{t('Cancel')}</Button>}
                 </div>
               )}
             </li>
@@ -320,15 +309,15 @@ export function AssistantBanner({ cloud }: { cloud: { state: string; message: st
   const settings = <a href={useAdminUrl()('flx-chat-ayarlar&tab=ai')}>{t('Settings')}</a>;
   if (cloud?.message && (cloud.state === 'empty' || (!data.ready && ['off', 'unreachable', 'lost'].includes(cloud.state)))) {
     return (
-      <Note kind="warning">
+      <Note kind="warn">
         {cloud.message}{' '}
         {cloud.state === 'empty' && cloud.buyUrl && <a href={cloud.buyUrl} target="_blank" rel="noopener noreferrer">{t('Buy credits')}</a>}
         {cloud.state === 'lost' && cloud.reconnectUrl && <a href={cloud.reconnectUrl}>{t('Sign in again')}</a>}
       </Note>
     );
   }
-  if (!data.ready) return <Note kind="warning">{t('No AI key or model has been entered.')} {settings}</Note>;
-  if (!data.enabled) return <Note kind="warning">{t('The assistant is off and does not reply to incoming messages.')}{data.problem && ' ' + data.problem} {settings}</Note>;
+  if (!data.ready) return <Note kind="warn">{t('No AI key or model has been entered.')} {settings}</Note>;
+  if (!data.enabled) return <Note kind="warn">{t('The assistant is off and does not reply to incoming messages.')}{data.problem && ' ' + data.problem} {settings}</Note>;
   if (data.testOnly) return <Note>{t('Test mode is on: the assistant only replies to test numbers.')} {settings}</Note>;
   return null;
 }

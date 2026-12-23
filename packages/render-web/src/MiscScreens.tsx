@@ -4,7 +4,9 @@ import { useQuery } from '@tanstack/react-query';
 import { ApiError } from '@fluxwp/core';
 import { getPath, type ContentScreen, type Manifest, type SettingsScreen, type TabsScreen } from '@fluxwp/manifest';
 import { runRequest, sourceRequest, useApi, useBaseContext, useRenderer, useText } from '@fluxwp/runtime';
-import { openSanitizedLink, sanitizeHtml } from '@fluxwp/ui';
+import { Check, openSanitizedLink, sanitizeHtml } from '@fluxwp/ui';
+import { Alert, AlertDescription, Button, Card, CardContent, Field, Input, Tabs, TabsContent, TabsList, TabsTrigger } from '@fluxwp/ui/reui';
+import { Waiting } from './blank';
 import { ManifestScreen } from './ManifestScreen';
 
 export function SettingsScreenView({ manifest, screen }: { manifest: Manifest; screen: SettingsScreen }) {
@@ -34,25 +36,25 @@ export function SettingsScreenView({ manifest, screen }: { manifest: Manifest; s
     }
   };
   return (
-    <div className="fx-screen">
+    <div className="fx-screen flx-reui">
       <header className="fx-head">
         <h1>{screen.title || manifest.title}</h1>
-        <button type="button" className="fx-btn primary" disabled={busy || !Object.keys(values).length} onClick={() => void save()}>{t('form.submit')}</button>
+        <Button type="button" disabled={busy || !Object.keys(values).length} onClick={() => void save()}>{t('form.submit')}</Button>
       </header>
       <div className="fx-fields">
-        {screen.fields.filter((f) => f.type !== 'hidden').map((f) => (
-          <label key={f.name} className="fx-field">
-            <span>{f.label}</span>
-            {f.type === 'switch' ? (
-              <input type="checkbox" checked={!!getPath(data, f.name)} onChange={(e) => setValues((v) => ({ ...v, [f.name]: e.target.checked }))} />
-            ) : f.type === 'secret' ? (
-              <input type="password" placeholder="••••" onChange={(e) => setValues((v) => ({ ...v, [f.name]: e.target.value }))} />
-            ) : (
-              <input value={String(getPath(data, f.name) ?? '')} onChange={(e) => setValues((v) => ({ ...v, [f.name]: e.target.value }))} />
-            )}
-            {f.help && <small className="fx-muted">{f.help}</small>}
-          </label>
-        ))}
+        {screen.fields.filter((f) => f.type !== 'hidden').map((f) => {
+          const set = (value: unknown) => setValues((v) => ({ ...v, [f.name]: value }));
+          if (f.type === 'switch') return <Check key={f.name} switch checked={!!getPath(data, f.name)} onChange={set} note={f.help}>{f.label}</Check>;
+          return (
+            <Field key={f.name} label={f.label} help={f.help}>
+              {f.type === 'secret' ? (
+                <Input type="password" placeholder="••••" onChange={(e) => set(e.target.value)} />
+              ) : (
+                <Input value={String(getPath(data, f.name) ?? '')} onChange={(e) => set(e.target.value)} />
+              )}
+            </Field>
+          );
+        })}
       </div>
     </div>
   );
@@ -73,28 +75,33 @@ export function ContentScreenView({ manifest, screen, params }: { manifest: Mani
   const raw = q.data ? (screen.path ? getPath(q.data, screen.path) : q.data) : '';
   const html = typeof raw === 'string' ? raw : '';
   return (
-    <div className="fx-screen">
+    <div className="fx-screen flx-reui">
       <header className="fx-head"><h1>{text(screen.title ?? manifest.title, base)}</h1></header>
       <div className="fx-body">
-        {q.isPending && <div className="fx-skel" />}
-        {q.error && <p className="fx-error">{t('states.errorTitle')}</p>}
-        {screen.format === 'html' ? <div onClick={openSanitizedLink} dangerouslySetInnerHTML={{ __html: sanitizeHtml(html) }} /> : <p className="fx-pre">{html}</p>}
+        {q.isPending && <Waiting />}
+        {q.error && <Alert variant="destructive"><AlertDescription>{t('states.errorTitle')}</AlertDescription></Alert>}
+        {html && (
+          <Card>
+            <CardContent>
+              {screen.format === 'html' ? <div className="fx-html" onClick={openSanitizedLink} dangerouslySetInnerHTML={{ __html: sanitizeHtml(html) }} /> : <p className="fx-pre">{html}</p>}
+            </CardContent>
+          </Card>
+        )}
       </div>
     </div>
   );
 }
 
 export function TabsScreenView({ manifest, screen, params }: { manifest: Manifest; screen: TabsScreen; params: Record<string, string> }) {
-  const [i, setI] = useState(0);
-  const tab = screen.tabs[i] ?? screen.tabs[0];
+  const [open, setOpen] = useState(screen.tabs[0]?.screen ?? '');
   return (
-    <div className="fx-screen">
-      <div className="fx-tabs" role="tablist">
-        {screen.tabs.map((item, n) => (
-          <button key={item.screen} type="button" role="tab" aria-selected={n === i} className={n === i ? 'on' : ''} onClick={() => setI(n)}>{item.title}</button>
-        ))}
-      </div>
-      {tab && <ManifestScreen key={tab.screen} module={manifest.id} screen={tab.screen} params={params} />}
-    </div>
+    <Tabs className="fx-screen fx-tabs flx-reui" value={open} onValueChange={setOpen}>
+      <TabsList variant="line">
+        {screen.tabs.map((item) => <TabsTrigger key={item.screen} value={item.screen}>{item.title}</TabsTrigger>)}
+      </TabsList>
+      {screen.tabs.map((item) => (
+        <TabsContent key={item.screen} value={item.screen}><ManifestScreen module={manifest.id} screen={item.screen} params={params} /></TabsContent>
+      ))}
+    </Tabs>
   );
 }

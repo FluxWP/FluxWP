@@ -191,6 +191,8 @@
     "You cannot manage sections.": "لا يمكنك إدارة الأقسام.",
     "A section name is required.": "هناك حاجة إلى اسم القسم.",
     "Section not found.": "القسم لم يعثر عليه",
-    "The section could not be deleted.": "ولا يمكن حذف هذا الفرع."
+    "The section could not be deleted.": "ولا يمكن حذف هذا الفرع.",
+    "Unsaved changes": "التغييرات غير المحفوظة",
+    "Actions": "الإجراءات"
   }
 }

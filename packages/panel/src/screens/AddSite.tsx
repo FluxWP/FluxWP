@@ -8,6 +8,7 @@ import {
 import type { Bootstrap } from '@fluxwp/manifest';
 import { brandGate, loadBootstrap, siteMark, SiteNotAllowedError } from '@fluxwp/runtime';
 import { Avatar } from '@fluxwp/ui';
+import { Alert, AlertDescription, Button, Card, Field, Input } from '@fluxwp/ui/reui';
 import { BrandLogo } from '../components/BrandLogo';
 import { hideSplash } from '../boot/splash';
 
@@ -73,32 +74,31 @@ export function AddSite({ onCancel, initialUrl }: { onCancel?: () => void; initi
   const canBrowser = platform().kind !== 'web';
 
   return (
-    <div className="auth">
-      <div className="auth-card">
+    <div className="auth flx-reui">
+      <Card className="auth-card">
         {onCancel && (
-          <button className="btn-ghost auth-back" onClick={onCancel}>
-            <ArrowLeft size={16} /> {t('common.back')}
-          </button>
+          <Button type="button" variant="ghost" size="sm" className="auth-back" onClick={onCancel}>
+            <ArrowLeft /> {t('common.back')}
+          </Button>
         )}
-        <BrandLogo className="auth-logo" />
+        <div className="auth-brand"><BrandLogo className="auth-logo" /></div>
         {!site ? (
           <>
             <h1>{brand.lockSite ? t('auth.welcome', { name: brand.name }) : t('auth.addSiteTitle')}</h1>
             <p className="muted">{brand.lockSite ? t('auth.connecting') : t('auth.addSiteHint')}</p>
             {!brand.lockSite && (
-              <form onSubmit={discover} className="stack">
-                <label className="field">
-                  <span>{t('auth.siteUrl')}</span>
-                  <input autoFocus value={url} onChange={(e) => setUrl(e.target.value)} placeholder={t('auth.siteUrlPlaceholder')} inputMode="url" autoCapitalize="off" spellCheck={false} />
-                </label>
-                <button className="btn-primary" disabled={!url.trim() || busy !== null}>
-                  {busy === 'discover' ? <Loader2 className="spin" size={16} /> : null}
+              <form onSubmit={discover} className="auth-form">
+                <Field label={t('auth.siteUrl')}>
+                  <Input autoFocus value={url} onChange={(e) => setUrl(e.target.value)} placeholder={t('auth.siteUrlPlaceholder')} inputMode="url" autoCapitalize="off" spellCheck={false} />
+                </Field>
+                <Button type="submit" size="lg" disabled={!url.trim() || busy !== null}>
+                  {busy === 'discover' ? <Loader2 className="spin" /> : null}
                   {t('auth.continue')}
-                </button>
+                </Button>
               </form>
             )}
             {brand.lockSite && busy === 'discover' && <Loader2 className="spin center" size={22} />}
-            {brand.lockSite && error && <button className="btn-primary" onClick={() => discover()}>{t('common.retry')}</button>}
+            {brand.lockSite && error && <Button type="button" size="lg" onClick={() => discover()}>{t('common.retry')}</Button>}
           </>
         ) : (
           <>
@@ -108,64 +108,60 @@ export function AddSite({ onCancel, initialUrl }: { onCancel?: () => void; initi
                 <strong>{site.name}</strong>
                 <span className="muted">{site.url.replace(/^https?:\/\//, '')}</span>
               </div>
-              {!brand.lockSite && <button className="btn-link" onClick={() => (setSite(null), setBoot(null), setError(null), setOtpSent(false))}>{t('auth.change')}</button>}
+              {!brand.lockSite && <Button type="button" variant="link" size={null} onClick={() => (setSite(null), setBoot(null), setError(null), setOtpSent(false))}>{t('auth.change')}</Button>}
             </div>
-            {!flux && <p className="notice">{t('auth.noYtApp')}</p>}
+            {!flux && <Alert><AlertDescription>{t('auth.noYtApp')}</AlertDescription></Alert>}
             {allowOAuth && !keyMode && !otpSent && (
-              <div className="stack">
-                <button className="btn-primary" disabled={!canBrowser || busy !== null} onClick={() => run('oauth', () => loginOAuth(site, sameHost(site.url) ? { prompt: 'login' } : undefined))}>
-                  {busy === 'oauth' ? <Loader2 className="spin" size={16} /> : <LogIn size={16} />}
+              <div className="auth-form">
+                <Button type="button" size="lg" disabled={!canBrowser || busy !== null} onClick={() => run('oauth', () => loginOAuth(site, sameHost(site.url) ? { prompt: 'login' } : undefined))}>
+                  {busy === 'oauth' ? <Loader2 className="spin" /> : <LogIn />}
                   {busy === 'oauth' ? t('auth.waitingBrowser') : t('auth.loginBrowser')}
-                </button>
+                </Button>
                 {allowOAuth && !canBrowser && <p className="muted small">{t('errors.oauth_unsupported')}</p>}
-                {allowKey && <button className="btn-ghost" onClick={() => setKeyMode(true)}><KeyRound size={16} /> {t('auth.useApiKey')}</button>}
-                {allowOtp && <button type="button" className="btn-ghost" onClick={() => { setKeyMode(false); setOtpSent(true); }}><Shield size={16} /> {t('auth.otpLogin')}</button>}
+                {allowKey && <Button type="button" variant="outline" size="lg" onClick={() => setKeyMode(true)}><KeyRound /> {t('auth.useApiKey')}</Button>}
+                {allowOtp && <Button type="button" variant="outline" size="lg" onClick={() => { setKeyMode(false); setOtpSent(true); }}><Shield /> {t('auth.otpLogin')}</Button>}
               </div>
             )}
             {allowOtp && otpSent && (
-              <form className="stack" onSubmit={(e) => { e.preventDefault(); void run('otp', async () => { if (!otpCode) { await otpStart(site.url, otpLogin); setOtpCode(''); return; } await loginOtp(site, otpLogin, otpCode); }); }}>
+              <form className="auth-form" onSubmit={(e) => { e.preventDefault(); void run('otp', async () => { if (!otpCode) { await otpStart(site.url, otpLogin); setOtpCode(''); return; } await loginOtp(site, otpLogin, otpCode); }); }}>
                 <p className="muted small">{otpCode ? t('auth.codeSent') : t('auth.otpHint')}</p>
-                <label className="field">
-                  <span>{t('auth.otpLogin')}</span>
-                  <input value={otpLogin} onChange={(e) => setOtpLogin(e.target.value)} autoComplete="username" />
-                </label>
-                <label className="field">
-                  <span>{t('auth.otpCode')}</span>
-                  <input value={otpCode} onChange={(e) => setOtpCode(e.target.value)} inputMode="numeric" autoComplete="one-time-code" />
-                </label>
-                <button className="btn-primary" disabled={!otpLogin.trim() || busy !== null}>
-                  {busy === 'otp' ? <Loader2 className="spin" size={16} /> : null}
+                <Field label={t('auth.otpLogin')}>
+                  <Input value={otpLogin} onChange={(e) => setOtpLogin(e.target.value)} autoComplete="username" />
+                </Field>
+                <Field label={t('auth.otpCode')}>
+                  <Input value={otpCode} onChange={(e) => setOtpCode(e.target.value)} inputMode="numeric" autoComplete="one-time-code" />
+                </Field>
+                <Button type="submit" size="lg" disabled={!otpLogin.trim() || busy !== null}>
+                  {busy === 'otp' ? <Loader2 className="spin" /> : null}
                   {otpCode.trim() ? t('auth.verify') : t('auth.sendCode')}
-                </button>
-                <button type="button" className="btn-ghost" onClick={() => setOtpSent(false)}>{t('common.back')}</button>
+                </Button>
+                <Button type="button" variant="outline" size="lg" onClick={() => setOtpSent(false)}>{t('common.back')}</Button>
               </form>
             )}
             {flux && keyMode && (
-              <form className="stack" onSubmit={(e) => (e.preventDefault(), void run('key', () => loginApiKey(site, key)))}>
-                <label className="field">
-                  <span>{t('auth.apiKey')}</span>
-                  <input autoFocus value={key} onChange={(e) => setKey(e.target.value)} placeholder="flxak_…" spellCheck={false} autoCapitalize="off" />
-                  <small className="muted">{t('auth.apiKeyHint')}</small>
-                </label>
-                <button className="btn-primary" disabled={!key.trim() || busy !== null}>{busy === 'key' ? <Loader2 className="spin" size={16} /> : null}{t('auth.login')}</button>
-                {allowOAuth && <button type="button" className="btn-ghost" onClick={() => setKeyMode(false)}>{t('auth.loginBrowser')}</button>}
+              <form className="auth-form" onSubmit={(e) => (e.preventDefault(), void run('key', () => loginApiKey(site, key)))}>
+                <Field label={t('auth.apiKey')} help={t('auth.apiKeyHint')}>
+                  <Input autoFocus value={key} onChange={(e) => setKey(e.target.value)} placeholder="flxak_…" spellCheck={false} autoCapitalize="off" />
+                </Field>
+                <Button type="submit" size="lg" disabled={!key.trim() || busy !== null}>{busy === 'key' ? <Loader2 className="spin" /> : null}{t('auth.login')}</Button>
+                {allowOAuth && <Button type="button" variant="outline" size="lg" onClick={() => setKeyMode(false)}>{t('auth.loginBrowser')}</Button>}
               </form>
             )}
             {allowPass && !keyMode && !otpSent && (
-              <button className="btn-ghost" disabled={!canBrowser || busy !== null} onClick={() => run('apppass', () => loginAppPassword(site, brand.name))}>
-                {busy === 'apppass' ? <Loader2 className="spin" size={16} /> : <KeyRound size={16} />} {t('auth.appPassword')}
-              </button>
+              <Button type="button" variant="outline" size="lg" disabled={!canBrowser || busy !== null} onClick={() => run('apppass', () => loginAppPassword(site, brand.name))}>
+                {busy === 'apppass' ? <Loader2 className="spin" /> : <KeyRound />} {t('auth.appPassword')}
+              </Button>
             )}
           </>
         )}
-        {error && <p className="error" role="alert">{t(error)}</p>}
+        {error && <Alert variant="destructive"><AlertDescription>{t(error)}</AlertDescription></Alert>}
         {!brand.lockSite && !site && (
-          <button className="btn-link demo-link" disabled={busy !== null} onClick={() => run('demo', loginDemo)}>
-            {busy === 'demo' ? <Loader2 className="spin" size={14} /> : null}
+          <Button type="button" variant="link" size={null} className="demo-link" disabled={busy !== null} onClick={() => run('demo', loginDemo)}>
+            {busy === 'demo' ? <Loader2 className="spin" /> : null}
             {t('auth.tryDemo')}
-          </button>
+          </Button>
         )}
-      </div>
+      </Card>
       <p className="auth-foot muted small">{t('auth.footer', { name: brand.name })}</p>
       <LegalLinks />
     </div>

@@ -1,0 +1,18 @@
+/* The two boxes this plugin prints into the event screen of Flux CRM (includes/events-crm.php): the site settings form
+   and the location QR. The plugin's own pages are styled by packages/modules/src/certificates/certificates.css. */
+.flxs-wrap .flxs-card{margin:0;padding:16px 18px;border:1px solid var(--flux-border);border-radius:14px;background:var(--flux-surface)}
+.flxs-wrap .flxs-card__title{margin:0 0 12px;font-size:15px}
+.flxs-wrap .flxs-form p{margin:0 0 10px}
+.flxs-wrap .flxs-check{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 12px;font-size:13px}
+.flxs-wrap .flxs-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px 12px}
+.flxs-wrap .flxs-field{display:flex;flex-direction:column;gap:4px;margin:0 0 10px;min-width:0}
+.flxs-wrap .flxs-field>span:first-child{font-size:12px;font-weight:600;color:var(--flux-text-muted)}
+.flxs-wrap .flxs-field input{width:100%;max-width:none}
+:is(.flxs-wrap,.flxs-locqr) .flxs-muted{font-size:12px;color:var(--flux-text-muted)}
+.flxs-locqr{display:flex;gap:16px;align-items:flex-start;margin-top:12px;padding:12px;border:1px dashed var(--flux-border);border-radius:10px}
+/* A gradient, not a colour: the dark theme repaints white backgrounds, and a QR code on a dark ground cannot be scanned. */
+.flxs-locqr__img{flex:none;display:block;width:132px;height:132px;background:linear-gradient(#fff,#fff);padding:6px;border-radius:8px;box-sizing:border-box}
+.flxs-locqr__img svg{display:block;width:100%;height:100%}
+.flxs-locqr code{word-break:break-all;user-select:all}
+.flxs-locqr p{margin:6px 0}
+@media (max-width:600px){.flxs-locqr{flex-direction:column}}

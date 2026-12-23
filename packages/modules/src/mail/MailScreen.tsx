@@ -6,8 +6,10 @@ import { createGraphQLClient } from '@fluxwp/graphql';
 import { FlxGraphQLProvider, useFlxQuery, useFlxViewer } from '@fluxwp/graphql/react';
 import { FlxMailTemplate } from '@fluxwp/graphql/operations';
 import { Loading, Screen } from '@fluxwp/ui';
+import { useToasts } from '@fluxwp/ui/reui';
 import { useHost } from '../host';
 import { guardNavigation } from '../leaveGuard';
+import { Note } from '../parts';
 import { translator } from './i18n';
 import { adminHref, MailContext, type MailCtx, type Page } from './common';
 import { useSections } from './useSections';
@@ -20,9 +22,6 @@ import { draftDirty, newDraft, SendPage, type SendDraft } from './Send';
 import { SystemPage } from './System';
 import { ConnectionsPage } from './Connections';
 import './mail.css';
-import './flxi.css';
-import './reui.css';
-import './delivery.css';
 
 interface Route {
   page: Page;
@@ -30,11 +29,6 @@ interface Route {
   section: string;
   /** The arguments of the route (log filters, queue campaign, connection flows …). */
   q: URLSearchParams;
-}
-interface Toast {
-  id: number;
-  text: string;
-  kind: 'ok' | 'error';
 }
 
 /** wp-admin page of each tab. */
@@ -91,9 +85,7 @@ export function MailScreen() {
   const client = useMemo(() => createGraphQLClient({ api: host.client }), [host.client]);
   return (
     <FlxGraphQLProvider client={client} scope={host.scope}>
-      <div className="flx-reui flxmail">
-        <Mail />
-      </div>
+      <Mail />
     </FlxGraphQLProvider>
   );
 }
@@ -105,7 +97,7 @@ function Mail() {
   const viewer = useFlxViewer();
   const root = useRef<HTMLDivElement>(null);
   const [route, setRoute] = useState<Route>(() => parseRoute(window.location.hash, host.startPage));
-  const [toasts, setToasts] = useState<Toast[]>([]);
+  const { toast, toasts } = useToasts();
   const wp = host.mode === 'wp';
   // An unfinished send survives a look at another tab of this screen; leaving the screen asks first.
   const [draft, setDraftState] = useState<SendDraft>(newDraft);
@@ -158,12 +150,6 @@ function Mail() {
     },
     [open],
   );
-
-  const toast = useCallback((text: string, kind: 'ok' | 'error' = 'ok') => {
-    const id = Date.now() + Math.random();
-    setToasts((l) => [...l, { id, text, kind }]);
-    window.setTimeout(() => setToasts((l) => l.filter((x) => x.id !== id)), kind === 'error' ? 7000 : 3500);
-  }, []);
 
   const ctx = useMemo<MailCtx>(() => ({ t, page: route.page, go, toast, adminUrl: host.adminUrl, lang: i18n.language.replaceAll('_', '-') }), [t, route.page, go, toast, host.adminUrl, i18n.language]);
   const caps = viewer.data?.flxViewer.capabilities;
@@ -220,9 +206,9 @@ function Mail() {
   }
   return (
     <MailContext.Provider value={ctx}>
-      <Screen<Page> className="flxmail-app flxi-wrap" width="wide" icon={host.appIcon} title={head[0]} subtitle={head[1]} tabs={nav.map((n) => ({ id: n.page, label: n.label }))} tab={route.page} onTab={(p) => go(p)}>
+      <Screen<Page> className="flxmail-app flxpt-app flx-reui" width="wide" icon={host.appIcon} title={head[0]} subtitle={head[1]} tabs={nav.map((n) => ({ id: n.page, label: n.label }))} tab={route.page} onTab={(p) => go(p)}>
         {allowed === undefined ? <Loading /> : null}
-        {allowed === false ? <p className="flxmail-empty">{t('You cannot open this screen.')}</p> : null}
+        {allowed === false ? <Note kind="warn">{t('You cannot open this screen.')}</Note> : null}
         {allowed ? (
           <>
             {route.page === 'templates' ? <TemplatesPage editKey={route.key} onEdit={(key) => go('templates', key ? { key } : undefined)} /> : null}
@@ -235,14 +221,8 @@ function Mail() {
             {route.page === 'system' ? <SystemPage /> : null}
           </>
         ) : null}
+        <div ref={root}>{toasts}</div>
       </Screen>
-      <div ref={root} className="flxmail-toasts">
-        {toasts.map((x) => (
-          <div key={x.id} role={x.kind === 'error' ? 'alert' : 'status'} className={'flxmail-toast' + (x.kind === 'error' ? ' is-error' : '')}>
-            {x.text}
-          </div>
-        ))}
-      </div>
     </MailContext.Provider>
   );
 }

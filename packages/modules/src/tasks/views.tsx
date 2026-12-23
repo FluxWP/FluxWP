@@ -4,9 +4,11 @@ import type { FlxgTask } from '@fluxwp/core';
 import { addDays, between, dayKey, parseDay, rank, today, type Group, type FlxgEngine } from './engine';
 import { tt, flxgLocale } from './i18n';
 import {
-  ago, Avatar, Avatars, cv, debounce, DueChip, fmtDue, FileImg, fullTime, Ic, pickDate, pickList, pickPeople, pickPriority, pickStatus, pickTags, PrioFlag,
+  ago, Avatar, Avatars, cls, cv, debounce, DueChip, fmtDue, FileImg, fullTime, Ic, pickDate, pickList, pickPeople, pickPriority, pickStatus, pickTags, PickItem, PrioFlag,
   StatusPill, TagChips, useYtg, type Ctx, type MenuItem,
 } from './ui';
+import { Check, Empty } from '@fluxwp/ui';
+import { Button, Input, Segmented, Textarea } from '@fluxwp/ui/reui';
 import { DndArea, useDragItem, useDropZone, type DropInfo } from './dnd';
 import { GanttPop } from './gantt';
 
@@ -128,12 +130,12 @@ export function editFieldPop(c: Ctx, anchor: HTMLElement, task: FlxgTask, f: { i
     ui.openPop(
       anchor,
       <div className="flxg-pick">
-        <div className="flxg-menu-head">{f.name}</div>
+        <div className="flxg-pop-head">{f.name}</div>
         <div className="flxg-stars is-big">
           {Array.from({ length: o.max ?? 5 }, (_, i) => i + 1).map((n) => (
-            <button key={n} type="button" aria-label={String(n)} onClick={() => (save(n === cur ? null : n), ui.closePop())}>
+            <Button key={n} type="button" variant="ghost" size="icon" aria-label={String(n)} onClick={() => (save(n === cur ? null : n), ui.closePop())}>
               <Ic n={n <= Number(cur || 0) ? 'star-fill' : 'star'} s={22} cls={n <= Number(cur || 0) ? 'is-on' : ''} />
-            </button>
+            </Button>
           ))}
         </div>
       </div>,
@@ -147,15 +149,14 @@ function LabelsPick({ name, choices, cur, onChange }: { name: string; choices: {
   const [sel, setSel] = useState(cur);
   return (
     <div className="flxg-pick">
-      <div className="flxg-menu-head">{name}</div>
+      <div className="flxg-pop-head">{name}</div>
       <div className="flxg-pick-list">
         {choices.map((ch) => {
           const on = sel.includes(ch.id);
           return (
-            <button key={ch.id} type="button" className={'flxg-pick-item' + (on ? ' is-on' : '')} onClick={() => { const n = on ? sel.filter((x) => x !== ch.id) : [...sel, ch.id]; setSel(n); onChange(n); }}>
+            <PickItem key={ch.id} on={on} onClick={() => { const n = on ? sel.filter((x) => x !== ch.id) : [...sel, ch.id]; setSel(n); onChange(n); }}>
               <span className="flxg-tag" style={cv(ch.color)}>{ch.label}</span>
-              {on && <Ic n="check" s={14} cls="flxg-menu-check" />}
-            </button>
+            </PickItem>
           );
         })}
       </div>
@@ -169,14 +170,14 @@ function TextFieldPop({ f, cur, onSave }: { f: { name: string; type: string }; c
   const type = f.type === 'number' || f.type === 'money' ? 'number' : f.type === 'email' ? 'email' : f.type === 'url' ? 'url' : f.type === 'phone' ? 'tel' : 'text';
   return (
     <div className="flxg-pick is-form">
-      <div className="flxg-menu-head">{f.name}</div>
+      <div className="flxg-pop-head">{f.name}</div>
       {area ? (
-        <textarea className="flxg-input" rows={5} value={v} onChange={(ev) => setV(ev.target.value)} onKeyDown={(ev) => ev.key === 'Enter' && (ev.ctrlKey || ev.metaKey) && (ev.preventDefault(), go())} />
+        <Textarea rows={5} aria-label={f.name} value={v} onChange={(ev) => setV(ev.target.value)} onKeyDown={(ev) => ev.key === 'Enter' && (ev.ctrlKey || ev.metaKey) && (ev.preventDefault(), go())} />
       ) : (
-        <input className="flxg-input" type={type} step="any" value={v} onChange={(ev) => setV(ev.target.value)} onKeyDown={(ev) => ev.key === 'Enter' && (ev.preventDefault(), go())} />
+        <Input type={type} step="any" aria-label={f.name} value={v} onChange={(ev) => setV(ev.target.value)} onKeyDown={(ev) => ev.key === 'Enter' && (ev.preventDefault(), go())} />
       )}
       <div className="flxg-row-btns">
-        <button type="button" className="flxg-btn is-primary is-sm" onClick={go}>{tt("Save")}</button>
+        <Button type="button" size="sm" onClick={go}>{tt("Save")}</Button>
       </div>
     </div>
   );
@@ -197,7 +198,7 @@ export function Cell({ task, col, patch, after }: { task: FlxgTask; col: Col; pa
       break;
     case 'list': {
       const l = e.list(task.list);
-      body = <span className="flxg-listname"><span className="flxg-dot" style={{ background: l?.color ?? '#999' }} />{l?.name ?? ''}</span>;
+      body = <span className="flxg-listname"><span className="flxg-dot" style={{ background: l?.color ?? 'var(--flux-text-muted)' }} />{l?.name ?? ''}</span>;
       break;
     }
     case 'assignees':
@@ -233,15 +234,28 @@ export function Cell({ task, col, patch, after }: { task: FlxgTask; col: Col; pa
       }
   }
   const canEdit = editable && !!onEdit;
+  if (!canEdit)
+    return (
+      <div className="flxg-cell" data-col={col.key}>
+        {body}
+      </div>
+    );
+  const edit = { type: 'button', variant: 'ghost', title: col.name, onClick: (ev: React.MouseEvent<HTMLButtonElement>) => (ev.stopPropagation(), onEdit!(ev.currentTarget)), onPointerDown: (ev: React.PointerEvent) => ev.stopPropagation() } as const;
+  // Bağlantı gösteren hücre: bağlantı kendi başına tıklanır, düzenleme yanındaki düğmededir.
+  const link = !!col.field && ['url', 'email', 'phone'].includes(col.field.type) && !!e.fieldValue(task, col.field)?.v;
+  if (link)
+    return (
+      <div className="flxg-cell is-linked" data-col={col.key}>
+        {body}
+        <Button {...edit} size="icon-xs" aria-label={tt("Edit") + ': ' + col.name}>
+          <Ic n="edit" s={13} />
+        </Button>
+      </div>
+    );
   return (
-    <div
-      className={'flxg-cell' + (canEdit ? ' is-edit' : '')}
-      data-col={col.key}
-      onClick={canEdit ? (ev) => (ev.stopPropagation(), onEdit!(ev.currentTarget)) : undefined}
-      onPointerDown={canEdit ? (ev) => ev.stopPropagation() : undefined}
-    >
+    <Button {...edit} size={null} className="flxg-cell is-edit" data-col={col.key}>
       {body}
-    </div>
+    </Button>
   );
 }
 
@@ -319,55 +333,55 @@ export function Toolbar({ onQuick }: { onQuick: () => void }) {
       <div className="flxg-tb-left">
         <label className="flxg-search-wrap">
           <Ic n="search" s={15} />
-          <input className="flxg-input flxg-search" type="search" placeholder={tt("Search tasks…")} value={q} onChange={(ev) => (setQ(ev.target.value), deb(ev.target.value))} />
+          <Input className="flxg-search" type="search" aria-label={tt("Search tasks…")} placeholder={tt("Search tasks…")} value={q} onChange={(ev) => (setQ(ev.target.value), deb(ev.target.value))} />
         </label>
       </div>
       <div className="flxg-tb-right">
-        <button type="button" className={'flxg-tb-btn' + (fcount ? ' is-active' : '')} onClick={(ev) => ui.openPop(ev.currentTarget, <FilterPop />, { cls: 'is-wide', alignRight: true, inline: true })}>
+        <Button type="button" variant="outline" aria-label={tt("Filter") + (fcount ? ' (' + fcount + ')' : '')} data-on={fcount > 0 || undefined} onClick={(ev) => ui.openPop(ev.currentTarget, <FilterPop />, { cls: 'is-wide', alignRight: true, inline: true })}>
           <Ic n="filter" s={15} />
           <span className="flxg-tb-label">{tt("Filter")}</span>
-          {fcount > 0 && <span className="flxg-badge">{fcount}</span>}
-        </button>
+          {fcount > 0 && <span className="flxg-count">{fcount}</span>}
+        </Button>
         {v && v.type !== 'calendar' && (
           <>
-            <button type="button" className="flxg-tb-btn" onClick={(ev) => ui.menu(ev.currentTarget, [{ head: tt("Group") }, ...e.groupOptions().map((o) => ({ label: o.label, checked: (cfg.group || 'status') === o.id, onClick: () => ((cfg.group = o.id), e.touchDraft()) }))])}>
+            <Button type="button" variant="outline" aria-label={tt("Group: {n}", { n: gl })} onClick={(ev) => ui.menu(ev.currentTarget, [{ head: tt("Group") }, ...e.groupOptions().map((o) => ({ label: o.label, checked: (cfg.group || 'status') === o.id, onClick: () => ((cfg.group = o.id), e.touchDraft()) }))])}>
               <Ic n="group" s={15} />
               <span className="flxg-tb-label">{tt("Group: {n}", { n: gl })}</span>
-            </button>
-            <button type="button" className={'flxg-tb-btn' + (cfg.sort && cfg.sort.by !== 'position' ? ' is-active' : '')} onClick={(ev) => sortMenu(ev.currentTarget)}>
+            </Button>
+            <Button type="button" variant="outline" aria-label={tt("Sort")} data-on={(cfg.sort && cfg.sort.by !== 'position') || undefined} onClick={(ev) => sortMenu(ev.currentTarget)}>
               <Ic n="sort" s={15} />
               <span className="flxg-tb-label">{tt("Sort")}</span>
-            </button>
+            </Button>
           </>
         )}
         {v?.type === 'list' && (
-          <button type="button" className={'flxg-tb-btn' + ((cfg.subtasks ?? 'open') !== 'open' ? ' is-active' : '')} onClick={(ev) => subMenu(ev.currentTarget)}>
+          <Button type="button" variant="outline" aria-label={tt("Subtasks")} data-on={(cfg.subtasks ?? 'open') !== 'open' || undefined} onClick={(ev) => subMenu(ev.currentTarget)}>
             <Ic n="subtask" s={15} />
             <span className="flxg-tb-label">{tt("Subtasks")}</span>
-          </button>
+          </Button>
         )}
         {v?.type === 'gantt' ? (
-          <button type="button" className="flxg-tb-btn" onClick={(ev) => ui.openPop(ev.currentTarget, <GanttPop />, { alignRight: true, inline: true })}>
+          <Button type="button" variant="outline" aria-label={tt("Customize")} onClick={(ev) => ui.openPop(ev.currentTarget, <GanttPop />, { alignRight: true, inline: true })}>
             <Ic n="settings" s={15} />
             <span className="flxg-tb-label">{tt("Customize")}</span>
-          </button>
+          </Button>
         ) : (
-          <button type="button" className="flxg-tb-btn" onClick={(ev) => ui.openPop(ev.currentTarget, <FieldsPop />, { alignRight: true, inline: true })}>
+          <Button type="button" variant="outline" aria-label={tt("Fields")} onClick={(ev) => ui.openPop(ev.currentTarget, <FieldsPop />, { alignRight: true, inline: true })}>
             <Ic n="columns" s={15} />
             <span className="flxg-tb-label">{tt("Fields")}</span>
-          </button>
+          </Button>
         )}
         {S.dirty && v && (
-          <button type="button" className="flxg-tb-btn is-save" onClick={(ev) => saveMenu(ev.currentTarget)}>
+          <Button type="button" variant="outline" aria-label={tt("Save view")} onClick={(ev) => saveMenu(ev.currentTarget)}>
             <Ic n="check" s={15} />
             <span className="flxg-tb-label">{tt("Save view")}</span>
-          </button>
+          </Button>
         )}
         {canAdd && (
-          <button type="button" className="flxg-btn is-primary flxg-add-task" onClick={onQuick}>
+          <Button type="button" className="flxg-add-task" onClick={onQuick}>
             <Ic n="plus" s={16} />
             <span>{e.meetingScope() ? tt("Meeting") : tt("Task")}</span>
-          </button>
+          </Button>
         )}
       </div>
     </div>
@@ -423,10 +437,10 @@ function FilterPop() {
     e.touchDraft();
   };
   const chip = (k: string, val: string, label: string, color?: string, extra?: ReactNode) => (
-    <button key={k + val} type="button" className={'flxg-fchip' + (list(k).includes(val) ? ' is-on' : '')} style={color ? cv(color) : undefined} onClick={() => toggle(k, val)}>
+    <Button key={k + val} type="button" variant="outline" size="sm" aria-pressed={list(k).includes(val)} className="flxg-fchip" style={color ? cv(color) : undefined} onClick={() => toggle(k, val)}>
       {extra ?? (color ? <span className="flxg-dot" style={{ background: color }} /> : null)}
       {label}
-    </button>
+    </Button>
   );
   const sec = (title: string, nodes: ReactNode) => (
     <div className="flxg-fsec">
@@ -445,28 +459,27 @@ function FilterPop() {
       {sec(
         tt("Due date"),
         dues.map((d) => (
-          <button key={d[0]} type="button" className={'flxg-fchip' + (f.due === d[0] ? ' is-on' : '')} onClick={() => ((f.due === d[0] ? delete f.due : (f.due = d[0])), e.touchDraft())}>
+          <Button key={d[0]} type="button" variant="outline" size="sm" aria-pressed={f.due === d[0]} className="flxg-fchip" onClick={() => ((f.due === d[0] ? delete f.due : (f.due = d[0])), e.touchDraft())}>
             {d[1]}
-          </button>
+          </Button>
         )),
       )}
-      <label className="flxg-switch-row">
-        <input type="checkbox" checked={cfg.showDone !== false} onChange={(ev) => ((cfg.showDone = ev.target.checked), e.touchDraft())} />
-        <span>{tt("Show completed tasks")}</span>
-      </label>
+      <Check checked={cfg.showDone !== false} onChange={(on) => ((cfg.showDone = on), e.touchDraft())}>
+        {tt("Show completed tasks")}
+      </Check>
       {S.view?.type === 'list' && (
-        <label className="flxg-switch-row">
-          <input type="checkbox" checked={!!cfg.subFilter} onChange={(ev) => ((cfg.subFilter = ev.target.checked), e.touchDraft())} />
-          <span>
-            <b>{tt("Apply filters to subtasks too")}</b>
-            <small>{tt("When off, all subtasks of matching tasks are shown. When on, only matching subtasks are shown; their parent appears dimmed even if it doesn't match.")}</small>
-          </span>
-        </label>
+        <Check
+          checked={!!cfg.subFilter}
+          onChange={(on) => ((cfg.subFilter = on), e.touchDraft())}
+          note={tt("When off, all subtasks of matching tasks are shown. When on, only matching subtasks are shown; their parent appears dimmed even if it doesn't match.")}
+        >
+          {tt("Apply filters to subtasks too")}
+        </Check>
       )}
       <div className="flxg-row-btns">
-        <button type="button" className="flxg-btn is-ghost is-sm" onClick={() => ((cfg.filters = {}), (cfg.showDone = true), e.touchDraft())}>
+        <Button type="button" variant="ghost" size="sm" onClick={() => ((cfg.filters = {}), (cfg.showDone = true), e.touchDraft())}>
           {tt("Clear filters")}
-        </button>
+        </Button>
       </div>
     </div>
   );
@@ -480,42 +493,33 @@ function FieldsPop() {
   return (
     <div className="flxg-fieldspop">
       {type !== 'list' && (
-        <label className="flxg-switch-row is-strong">
-          <input type="checkbox" checked={!!cfg.cover} onChange={(ev) => ((cfg.cover = ev.target.checked), e.touchDraft())} />
-          <Ic n="image" s={15} />
-          <span>{tt("Show cover image")}</span>
-        </label>
+        <Check checked={!!cfg.cover} onChange={(on) => ((cfg.cover = on), e.touchDraft())}>
+          {tt("Show cover image")}
+        </Check>
       )}
       {type === 'list' && (
-        <label className="flxg-switch-row is-strong">
-          <input type="checkbox" checked={!!cfg.wrap} onChange={(ev) => ((cfg.wrap = ev.target.checked), saveViewPart(e, ['wrap']), e.bump())} />
-          <Ic n="list" s={15} />
-          <span>
-            <b>{tt("Wrap text")}</b>
-            <small>{tt("Long text shows up to 3 lines, the rest is cut with …")}</small>
-          </span>
-        </label>
+        <Check checked={!!cfg.wrap} onChange={(on) => ((cfg.wrap = on), saveViewPart(e, ['wrap']), e.bump())} note={tt("Long text shows up to 3 lines, the rest is cut with …")}>
+          {tt("Wrap text")}
+        </Check>
       )}
       {type === 'calendar' && (
         <>
-          <div className="flxg-menu-head">{tt("Date to use in the calendar")}</div>
+          <div className="flxg-pop-head">{tt("Date to use in the calendar")}</div>
           {(['due', 'start'] as const).map((k) => (
-            <label key={k} className="flxg-switch-row">
-              <input type="radio" name="flxg-df" checked={(cfg.dateField || 'due') === k} onChange={() => ((cfg.dateField = k), e.touchDraft())} />
-              <span>{k === 'due' ? tt("Due date") : tt("Start date")}</span>
-            </label>
+            <Check key={k} radio name="flxg-df" checked={(cfg.dateField || 'due') === k} onChange={() => ((cfg.dateField = k), e.touchDraft())}>
+              {k === 'due' ? tt("Due date") : tt("Start date")}
+            </Check>
           ))}
         </>
       )}
-      <div className="flxg-menu-head">{type === 'list' ? tt("Columns") : tt("Fields shown on the card")}</div>
+      <div className="flxg-pop-head">{type === 'list' ? tt("Columns") : tt("Fields shown on the card")}</div>
       {columnDefs(e).map((d) => {
         const on = vis.includes(d.key);
         return (
-          <label key={d.key} className="flxg-switch-row">
-            <input type="checkbox" checked={on} onChange={() => ((cfg.fields = on ? vis.filter((k) => k !== d.key) : [...vis, d.key]), e.touchDraft())} />
+          <Check key={d.key} checked={on} onChange={() => ((cfg.fields = on ? vis.filter((k) => k !== d.key) : [...vis, d.key]), e.touchDraft())}>
             {d.field && <span className="flxg-ftype">{fieldTypeIcon(d.field.type)}</span>}
-            <span>{d.name}</span>
-          </label>
+            {d.name}
+          </Check>
         );
       })}
     </div>
@@ -786,29 +790,28 @@ function GroupSection({ g, isCol, onToggle, onAdd, canAdd, children }: { g: Grou
   return (
     <section className={'flxg-group' + (isCol ? ' is-collapsed' : '')}>
       <div className="flxg-group-head">
-        <label className="flxg-check flxg-gcheck" onClick={(ev) => ev.stopPropagation()}>
-          <input
-            type="checkbox"
-            checked={allSel}
-            aria-label={tt("Select all")}
-            onChange={(ev) => {
-              own.forEach((x) => (ev.target.checked ? (S.selected[x.id] = 1) : delete S.selected[x.id]));
-              e.bump();
-            }}
-          />
-        </label>
-        <button type="button" className="flxg-caret" aria-label={tt("Collapse")} onClick={onToggle}>
+        <Check
+          className="flxg-gcheck"
+          checked={allSel}
+          aria-label={tt("Select all")}
+          onChange={(on) => {
+            own.forEach((x) => (on ? (S.selected[x.id] = 1) : delete S.selected[x.id]));
+            e.bump();
+          }}
+        />
+        <Button type="button" variant="ghost" size="icon-xs" aria-label={isCol ? tt("Expand") : tt("Collapse")} aria-expanded={!isCol} onClick={onToggle}>
           <Ic n={isCol ? 'chevR' : 'chevD'} s={14} />
-        </button>
+        </Button>
         <span className="flxg-gpill" style={cv(g.color)}>
           {g.user ? <Avatar u={e.S.users[g.user]} size={16} /> : null}
           {g.label}
         </span>
         <span className="flxg-gcount">{own.length}</span>
         <span className="flxg-gtools">
-          <button
+          <Button
             type="button"
-            className="flxg-gtool"
+            variant="ghost"
+            size="icon-xs"
             title={tt("More")}
             aria-label={tt("More")}
             onClick={(ev) =>
@@ -819,11 +822,11 @@ function GroupSection({ g, isCol, onToggle, onAdd, canAdd, children }: { g: Grou
             }
           >
             <Ic n="dots" s={15} />
-          </button>
+          </Button>
           {canAdd && (
-            <button type="button" className="flxg-gtool" title={e.meetingScope() ? tt("Add meeting") : tt("Add task")} aria-label={tt("Add task")} onClick={onAdd}>
+            <Button type="button" variant="ghost" size="icon-xs" title={e.meetingScope() ? tt("Add meeting") : tt("Add task")} aria-label={tt("Add task")} onClick={onAdd}>
               <Ic n="plus" s={15} />
-            </button>
+            </Button>
           )}
         </span>
       </div>
@@ -858,52 +861,55 @@ function ListRow(o: { task: T; cols: Col[]; depth: number; parent: number; kids:
     setRenaming(false);
     if (t && t !== task.title) void e.patchTask(task.id, { title: t }).catch(() => {});
   };
-  const cls =
+  const rowCls =
     'flxg-row' + (sel ? ' is-selected' : '') + (S.openTask === task.id ? ' is-open' : '') + (task._outside ? ' is-outside' : '') + (depth ? ' is-sub' : '') +
     (task._ctx || o.ctx ? ' is-ctx' : '') + (S.saving[task.id] ? ' is-pending' : '') + (dr.dragging ? ' is-dragging' : '') + (o.hidden ? ' is-drag-hidden' : '');
   return (
     <div
       ref={dr.ref}
       {...dr.props}
-      className={cls}
+      className={rowCls}
       data-id={task.id}
       data-depth={depth}
       data-parent={o.parent}
       style={{ '--depth': depth } as CSSProperties}
       title={task._ctx || o.ctx ? tt("Shown because it has a subtask that matches the filter") : undefined}
+      // Fare için kısayol: satırın boş yeri de görevi açar. Klavyede ad düğmesi açar.
       onClick={() => e.openTask(task.id)}
-      onKeyDown={(ev) => ev.key === 'Enter' && e.openTask(task.id)}
     >
-      <label className="flxg-check flxg-nodrag" onClick={(ev) => ev.stopPropagation()} onPointerDown={(ev) => ev.stopPropagation()}>
+      <span className="flxg-check flxg-nodrag" onClick={(ev) => ev.stopPropagation()} onPointerDown={(ev) => ev.stopPropagation()}>
         {canEdit && (
-          <span className="flxg-grip" aria-hidden="true" title={tt("Drag to move")} onClick={(ev) => ev.preventDefault()}>
+          <span className="flxg-grip" aria-hidden="true" title={tt("Drag to move")}>
             <Ic n="grip" s={14} />
           </span>
         )}
-        <input
-          type="checkbox"
+        <Check
           checked={sel}
-          onChange={(ev) => {
-            if (ev.target.checked) S.selected[task.id] = 1;
+          aria-label={task.title}
+          onChange={(on) => {
+            if (on) S.selected[task.id] = 1;
             else delete S.selected[task.id];
             e.bump();
           }}
         />
-      </label>
+      </span>
       <div className="flxg-cell flxg-title-cell">
         <span className="flxg-subindent" />
         {o.kids > 0 ? (
-          <button type="button" className={'flxg-subcaret' + (o.open ? ' is-open' : '')} aria-expanded={o.open} title={o.open ? tt("Hide subtasks") : tt("Show subtasks")} onPointerDown={(ev) => ev.stopPropagation()} onClick={(ev) => (ev.stopPropagation(), o.toggle())}>
+          <Button type="button" variant="ghost" size="icon-xs" className={cls('flxg-subcaret', o.open && 'is-open')} aria-expanded={o.open} aria-label={o.open ? tt("Hide subtasks") : tt("Show subtasks")} title={o.open ? tt("Hide subtasks") : tt("Show subtasks")} onPointerDown={(ev) => ev.stopPropagation()} onClick={(ev) => (ev.stopPropagation(), o.toggle())}>
             <Ic n="chevR" s={14} />
-          </button>
+          </Button>
         ) : o.kids === 0 || depth > 0 ? (
           <span className="flxg-subcaret is-empty" />
         ) : null}
-        <button
+        <Button
           type="button"
-          className={'flxg-sdot' + (st.type === 'done' ? ' is-done' : '')}
+          variant="ghost"
+          size={null}
+          className={cls('flxg-sdot', st.type === 'done' && 'is-done')}
           style={cv(st.color)}
           title={st.label}
+          aria-label={tt("Status") + ': ' + st.label}
           onPointerDown={(ev) => ev.stopPropagation()}
           onClick={(ev) => {
             ev.stopPropagation();
@@ -911,10 +917,11 @@ function ListRow(o: { task: T; cols: Col[]; depth: number; parent: number; kids:
           }}
         >
           {st.type === 'done' ? <Ic n="check" s={11} /> : null}
-        </button>
+        </Button>
         {renaming ? (
-          <input
-            className="flxg-input is-sm flxg-title-edit flxg-nodrag"
+          <Input
+            className="flxg-title-edit flxg-nodrag"
+            aria-label={tt("Task name")}
             autoFocus
             value={name}
             onClick={(ev) => ev.stopPropagation()}
@@ -928,12 +935,19 @@ function ListRow(o: { task: T; cols: Col[]; depth: number; parent: number; kids:
             }}
           />
         ) : (
-          <span className={'flxg-title' + (st.type === 'done' ? ' is-done' : '')}>{task.title}</span>
+          <Button type="button" variant="ghost" size={null} className={cls('flxg-title', st.type === 'done' && 'is-done')} onClick={(ev) => (ev.stopPropagation(), e.openTask(task.id))}>
+            {task.title}
+          </Button>
         )}
         {!tagsCol && task.tags.length > 0 && <TagChips ids={task.tags} max={3} />}
         <span className="flxg-badges">
-          {subCount ? (
-            <span className={'flxg-meta' + (o.kids > 0 ? ' is-btn' : '')} title={tt("Subtask")} onClick={o.kids > 0 ? (ev) => (ev.stopPropagation(), o.toggle()) : undefined}>
+          {o.kids > 0 ? (
+            <Button type="button" variant="ghost" size={null} className="flxg-meta" title={tt("Subtask")} aria-expanded={o.open} onPointerDown={(ev) => ev.stopPropagation()} onClick={(ev) => (ev.stopPropagation(), o.toggle())}>
+              <Ic n="subtask" s={13} />
+              {subCount}
+            </Button>
+          ) : subCount ? (
+            <span className="flxg-meta" title={tt("Subtask")}>
               <Ic n="subtask" s={13} />
               {subCount}
             </span>
@@ -946,16 +960,16 @@ function ListRow(o: { task: T; cols: Col[]; depth: number; parent: number; kids:
         {canEdit && !renaming && (
           <span className="flxg-row-actions flxg-nodrag" onPointerDown={(ev) => ev.stopPropagation()} onClick={(ev) => ev.stopPropagation()}>
             {o.canSub && (
-              <button type="button" className="flxg-row-act" title={tt("Add subtask")} aria-label={tt("Add subtask")} onClick={() => o.addSub()}>
+              <Button type="button" variant="ghost" size="icon-xs" title={tt("Add subtask")} aria-label={tt("Add subtask")} onClick={() => o.addSub()}>
                 <Ic n="plus" s={14} />
-              </button>
+              </Button>
             )}
-            <button type="button" className="flxg-row-act" title={tt("Tags")} aria-label={tt("Tags")} onClick={(ev) => pickTags(c, ev.currentTarget, e.list(task.list)?.space_id ?? 0, task.tags, debounce((ids) => void e.patchTask(task.id, { tags: ids }).catch(() => {}), 400))}>
+            <Button type="button" variant="ghost" size="icon-xs" title={tt("Tags")} aria-label={tt("Tags")} onClick={(ev) => pickTags(c, ev.currentTarget, e.list(task.list)?.space_id ?? 0, task.tags, debounce((ids) => void e.patchTask(task.id, { tags: ids }).catch(() => {}), 400))}>
               <Ic n="tag" s={14} />
-            </button>
-            <button type="button" className="flxg-row-act" title={tt("Rename")} aria-label={tt("Rename")} onClick={() => (setName(task.title), setRenaming(true))}>
+            </Button>
+            <Button type="button" variant="ghost" size="icon-xs" title={tt("Rename")} aria-label={tt("Rename")} onClick={() => (setName(task.title), setRenaming(true))}>
               <Ic n="edit" s={14} />
-            </button>
+            </Button>
           </span>
         )}
       </div>
@@ -981,10 +995,10 @@ function SubAddRow({ parent, depth }: { parent: FlxgTask; depth: number }) {
       <div className="flxg-cell flxg-title-cell flxg-subadd-cell">
         <span className="flxg-subindent" />
         <Ic n="subtask" s={14} />
-        <input
-          className="flxg-input is-sm"
+        <Input
           type="text"
           autoFocus
+          aria-label={tt("Type a subtask name and press Enter")}
           placeholder={tt("Type a subtask name and press Enter")}
           value={v}
           onChange={(ev) => setV(ev.target.value)}
@@ -1025,10 +1039,10 @@ function InlineAdd({ g, autoOpen }: { g: Group; autoOpen?: boolean }) {
   if (!open)
     return (
       <div className="flxg-inline-add">
-        <button type="button" className="flxg-add-btn" onClick={() => setOpen(true)}>
+        <Button type="button" variant="ghost" size="sm" className="flxg-add-btn" onClick={() => setOpen(true)}>
           <Ic n="plus" s={15} />
           {e.meetingScope() ? tt("Add meeting") : tt("Add task")}
-        </button>
+        </Button>
       </div>
     );
   const reset = () => (setV(''), setWho([]), setDue(''), setPrio(0), setTagIds([]));
@@ -1049,19 +1063,19 @@ function InlineAdd({ g, autoOpen }: { g: Group; autoOpen?: boolean }) {
   };
   const space = e.list(list)?.space_id ?? 0;
   const btn = (title: string, on: boolean, onClick: (ev: React.MouseEvent<HTMLButtonElement>) => void, body: ReactNode) => (
-    <button type="button" className={'flxg-qa-btn' + (on ? ' is-on' : '')} title={title} aria-label={title} onMouseDown={(ev) => ev.preventDefault()} onClick={onClick}>
+    <Button type="button" variant="ghost" size={on ? 'sm' : 'icon-sm'} aria-pressed={on} title={title} aria-label={title} onMouseDown={(ev) => ev.preventDefault()} onClick={onClick}>
       {body}
-    </button>
+    </Button>
   );
   return (
     <div className="flxg-inline-add">
       <div className="flxg-qa">
-        <span className="flxg-qa-circle" />
-        <input
+        <Input
           ref={inp}
           className="flxg-qa-input"
           type="text"
           autoFocus
+          aria-label={tt("Task name")}
           placeholder={tt("Task name")}
           value={v}
           onChange={(ev) => setV(ev.target.value)}
@@ -1073,16 +1087,16 @@ function InlineAdd({ g, autoOpen }: { g: Group; autoOpen?: boolean }) {
         <div className="flxg-qa-right">
           <div className="flxg-qa-tools">
             {btn(tt("Assignee"), who.length > 0, (ev) => pickPeople(c, ev.currentTarget, who, setWho), who.length ? <Avatars ids={who} size={18} max={2} /> : <Ic n="user" s={16} />)}
-            {btn(tt("Due date"), !!due, (ev) => pickDate(c, ev.currentTarget, due, setDue), due ? <span className="flxg-qa-val">{fmtDue(due)}</span> : <Ic n="calendar" s={16} />)}
+            {btn(tt("Due date"), !!due, (ev) => pickDate(c, ev.currentTarget, due, setDue), due ? fmtDue(due) : <Ic n="calendar" s={16} />)}
             {btn(tt("Priority"), prio > 0, (ev) => pickPriority(c, ev.currentTarget, prio, setPrio), prio ? <PrioFlag n={prio} /> : <Ic n="flag" s={16} />)}
-            {btn(tt("Tags"), tagIds.length > 0, (ev) => pickTags(c, ev.currentTarget, space, tagIds, setTagIds), tagIds.length ? <span className="flxg-qa-val">{tagIds.length}</span> : <Ic n="tag" s={16} />)}
+            {btn(tt("Tags"), tagIds.length > 0, (ev) => pickTags(c, ev.currentTarget, space, tagIds, setTagIds), tagIds.length ? <><Ic n="tag" s={14} />{tagIds.length}</> : <Ic n="tag" s={16} />)}
           </div>
-          <button type="button" className="flxg-btn is-sm" onMouseDown={(ev) => ev.preventDefault()} onClick={() => setOpen(false)}>
+          <Button type="button" variant="outline" size="sm" onMouseDown={(ev) => ev.preventDefault()} onClick={() => setOpen(false)}>
             {tt("Cancel")}
-          </button>
-          <button type="button" className="flxg-btn is-primary is-sm" onMouseDown={(ev) => ev.preventDefault()} onClick={save}>
+          </Button>
+          <Button type="button" size="sm" onMouseDown={(ev) => ev.preventDefault()} onClick={save}>
             {tt("Save")} <span aria-hidden="true">↵</span>
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -1096,14 +1110,14 @@ export function EmptyState() {
   const filtered = !!S.q || Object.keys(cfg.filters ?? {}).length > 0 || cfg.showDone === false;
   return (
     <div className="flxg-empty">
-      <div className="flxg-empty-ic">
-        <Ic n={filtered ? 'filter' : 'checklist'} s={34} />
-      </div>
-      <p>{filtered ? tt("No tasks match the filter.") : S.scope?.type === 'home' ? tt("You have no open tasks assigned. 🎉") : tt("No tasks in this list yet.")}</p>
+      <Empty
+        icon={<Ic n={filtered ? 'filter' : 'checklist'} s={34} />}
+        title={filtered ? tt("No tasks match the filter.") : S.scope?.type === 'home' ? tt("You have no open tasks assigned. 🎉") : tt("No tasks in this list yet.")}
+      />
       {filtered && (
-        <button type="button" className="flxg-btn" onClick={() => ((S.q = ''), (cfg.filters = {}), (cfg.showDone = true), e.touchDraft())}>
+        <Button type="button" variant="outline" onClick={() => ((S.q = ''), (cfg.filters = {}), (cfg.showDone = true), e.touchDraft())}>
           {tt("Clear filters")}
-        </button>
+        </Button>
       )}
     </div>
   );
@@ -1120,31 +1134,31 @@ export function BulkBar() {
     e.api.bulk({ ids, patch: patch ?? undefined, delete: del }).then(() => ((S.selected = {}), e.reloadTasks()), ui.fail);
   const first = S.tasks[ids[0]!]!;
   return (
-    <div className="flxg-bulk">
+    <div className="flxg-bulk" role="toolbar" aria-label={tt("{n} selected", { n: ids.length })}>
       <span className="flxg-bulk-n">{tt("{n} selected", { n: ids.length })}</span>
-      <button type="button" className="flxg-tb-btn" onClick={(ev) => pickStatus(c, ev.currentTarget, first.list, '', (k) => void run({ status: k }))}>
+      <Button type="button" variant="ghost" size="sm" aria-label={tt("Status")} onClick={(ev) => pickStatus(c, ev.currentTarget, first.list, '', (k) => void run({ status: k }))}>
         <Ic n="check" s={15} />
         <span className="flxg-tb-label">{tt("Status")}</span>
-      </button>
-      <button type="button" className="flxg-tb-btn" onClick={(ev) => pickPeople(c, ev.currentTarget, [], (ids2) => void run({ add_assignees: ids2 }), { single: true })}>
+      </Button>
+      <Button type="button" variant="ghost" size="sm" aria-label={tt("Assign")} onClick={(ev) => pickPeople(c, ev.currentTarget, [], (ids2) => void run({ add_assignees: ids2 }), { single: true })}>
         <Ic n="user" s={15} />
         <span className="flxg-tb-label">{tt("Assign")}</span>
-      </button>
-      <button type="button" className="flxg-tb-btn" onClick={(ev) => pickDate(c, ev.currentTarget, '', (v) => void run({ due: v }))}>
+      </Button>
+      <Button type="button" variant="ghost" size="sm" aria-label={tt("Due")} onClick={(ev) => pickDate(c, ev.currentTarget, '', (v) => void run({ due: v }))}>
         <Ic n="calendar" s={15} />
         <span className="flxg-tb-label">{tt("Due")}</span>
-      </button>
-      <button type="button" className="flxg-tb-btn" onClick={(ev) => pickPriority(c, ev.currentTarget, 0, (n) => void run({ priority: n }))}>
+      </Button>
+      <Button type="button" variant="ghost" size="sm" aria-label={tt("Priority")} onClick={(ev) => pickPriority(c, ev.currentTarget, 0, (n) => void run({ priority: n }))}>
         <Ic n="flag" s={15} />
         <span className="flxg-tb-label">{tt("Priority")}</span>
-      </button>
-      <button type="button" className="flxg-tb-btn is-danger" onClick={() => void ui.confirm(tt("Delete tasks"), tt("{n} tasks will be permanently deleted.", { n: ids.length }), tt("Delete"), true).then((ok) => void (ok && run(null, true)))}>
+      </Button>
+      <Button type="button" variant="destructive" size="sm" aria-label={tt("Delete")} onClick={() => void ui.confirm(tt("Delete tasks"), tt("{n} tasks will be permanently deleted.", { n: ids.length }), tt("Delete"), true).then((ok) => void (ok && run(null, true)))}>
         <Ic n="trash" s={15} />
         <span className="flxg-tb-label">{tt("Delete")}</span>
-      </button>
-      <button type="button" className="flxg-icon-btn is-sm" aria-label={tt("Close")} onClick={() => ((S.selected = {}), e.bump())}>
+      </Button>
+      <Button type="button" variant="ghost" size="icon-sm" aria-label={tt("Close")} onClick={() => ((S.selected = {}), e.bump())}>
         <Ic n="x" s={16} />
-      </button>
+      </Button>
     </div>
   );
 }
@@ -1167,7 +1181,6 @@ export function Card({ task }: { task: T }) {
       data-id={task.id}
       style={cv(st.color)}
       onClick={() => e.openTask(task.id)}
-      onKeyDown={(ev) => ev.key === 'Enter' && e.openTask(task.id)}
     >
       {cfg.cover && task.cover ? (
         <div className="flxg-card-cover">
@@ -1179,7 +1192,9 @@ export function Card({ task }: { task: T }) {
         {l && <div className="flxg-card-list"><span className="flxg-dot" style={{ background: l.color }} />{l.name}</div>}
         <div className="flxg-card-title">
           {vis.includes('status') && (cfg.group || 'status') !== 'status' ? <StatusPill task={task} small /> : null}
-          {task.title}
+          <Button type="button" variant="ghost" size={null} className="flxg-title" onClick={(ev) => (ev.stopPropagation(), e.openTask(task.id))}>
+            {task.title}
+          </Button>
         </div>
         {fieldCols.some((col) => e.fieldValue(task, col.field!)) && (
           <div className="flxg-card-fields">
@@ -1222,9 +1237,9 @@ function BoardCol({ g, canAdd }: { g: Group; canAdd: boolean }) {
         <span className="flxg-gcount">{g.tasks.length}</span>
         <span className="flxg-grow" />
         {canAdd && g.patch && (
-          <button type="button" className="flxg-icon-btn is-sm" aria-label={tt("Add task")} onClick={() => setTop(true)}>
+          <Button type="button" variant="ghost" size="icon-sm" aria-label={tt("Add task")} onClick={() => setTop(true)}>
             <Ic n="plus" s={15} />
-          </button>
+          </Button>
         )}
       </div>
       <div ref={d.ref} {...d.props} className="flxg-cards">
@@ -1272,11 +1287,13 @@ function CalChip({ x, k }: { x: FlxgTask; k: 'due' | 'start' }) {
   const showCover = cfg.cover && x.cover;
   const time = x[k] && x[k].length > 10 ? x[k].slice(11, 16) : '';
   return (
-    <button
+    <Button
       ref={dr.ref}
       {...dr.props}
       type="button"
-      className={'flxg-cal-chip' + (st.type === 'done' ? ' is-done' : '') + (showCover ? ' has-cover' : '') + (dr.dragging ? ' is-dragging' : '')}
+      variant="ghost"
+      size={null}
+      className={cls('flxg-cal-chip', st.type === 'done' && 'is-done', !!showCover && 'has-cover', dr.dragging && 'is-dragging')}
       data-id={x.id}
       style={cv(st.color)}
       title={x.title}
@@ -1288,30 +1305,38 @@ function CalChip({ x, k }: { x: FlxgTask; k: 'due' | 'start' }) {
         {x.title}
       </span>
       {(cfg.fields ?? []).includes('assignees') && x.assignees.length > 0 && !showCover ? <Avatars ids={x.assignees} size={16} max={2} /> : null}
-    </button>
+    </Button>
   );
 }
-function CalCell({ d, items, cls, label, max, onAdd, k }: { d: string; items: FlxgTask[]; cls: string; label: ReactNode; max: number; onAdd: () => void; k: 'due' | 'start' }) {
+function CalCell({ d, items, mark, label, max, onAdd, k }: { d: string; items: FlxgTask[]; mark: string; label: ReactNode; max: number; onAdd?: () => void; k: 'due' | 'start' }) {
   const { ui } = useYtg();
   const z = useDropZone(d);
   const dd = parseDay(d)!;
   return (
-    <div ref={z.ref} {...z.props} className={'flxg-cal-cell' + cls + (z.over ? ' is-drop-over' : '')} onClick={(ev) => ((ev.target as HTMLElement) === ev.currentTarget || (ev.target as HTMLElement).classList.contains('flxg-cal-day')) && onAdd()}>
-      <span className="flxg-cal-day">{label}</span>
+    <div ref={z.ref} {...z.props} className={'flxg-cal-cell' + mark + (z.over ? ' is-drop-over' : '')} onClick={(ev) => ev.target === ev.currentTarget && onAdd?.()}>
+      {onAdd ? (
+        <Button type="button" variant="ghost" size={null} className="flxg-cal-day" title={tt("Add task")} aria-label={dd.toLocaleDateString(flxgLocale(), { dateStyle: 'long' }) + ': ' + tt("Add task")} onClick={onAdd}>
+          {label}
+        </Button>
+      ) : (
+        <span className="flxg-cal-day">{label}</span>
+      )}
       <div className="flxg-cal-items">
         {items.slice(0, max).map((x) => (
           <CalChip key={x.id} x={x} k={k} />
         ))}
         {items.length > max && (
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="xs"
             className="flxg-cal-more"
             onClick={(ev) => {
               ev.stopPropagation();
               ui.openPop(
                 ev.currentTarget,
                 <div className="flxg-pick">
-                  <div className="flxg-menu-head">{dd.toLocaleDateString(flxgLocale(), { dateStyle: 'full' })}</div>
+                  <div className="flxg-pop-head">{dd.toLocaleDateString(flxgLocale(), { dateStyle: 'full' })}</div>
                   <div className="flxg-cal-poplist">
                     {items.map((x) => (
                       <CalChip key={x.id} x={x} k={k} />
@@ -1322,7 +1347,7 @@ function CalCell({ d, items, cls, label, max, onAdd, k }: { d: string; items: Fl
             }}
           >
             {tt("+{n} more", { n: items.length - max })}
-          </button>
+          </Button>
         )}
       </div>
     </div>
@@ -1368,47 +1393,47 @@ export function CalendarView({ onQuick }: { onQuick: (extra: Record<string, stri
     }
     e.bump();
   };
-  const quickAdd = (day: string) => {
-    if (!e.scopeLists().some((l) => rank(l.role) >= 3)) return;
-    onQuick({ [key]: day });
-  };
+  const canAdd = e.scopeLists().some((l) => rank(l.role) >= 3);
   const head = (
     <div className="flxg-cal-head">
       <div className="flxg-cal-nav">
-        <button type="button" className="flxg-icon-btn" aria-label={tt("Previous")} onClick={() => shift(-1)}>
+        <Button type="button" variant="ghost" size="icon-sm" aria-label={tt("Previous")} onClick={() => shift(-1)}>
           <Ic n="chevL" s={18} />
-        </button>
-        <button type="button" className="flxg-btn is-sm" onClick={() => { const n = new Date(); S.cal.y = n.getFullYear(); S.cal.m = n.getMonth(); S.cal.week = null; e.bump(); }}>
+        </Button>
+        <Button type="button" variant="outline" size="sm" onClick={() => { const n = new Date(); S.cal.y = n.getFullYear(); S.cal.m = n.getMonth(); S.cal.week = null; e.bump(); }}>
           {tt("Today")}
-        </button>
-        <button type="button" className="flxg-icon-btn" aria-label={tt("Next")} onClick={() => shift(1)}>
+        </Button>
+        <Button type="button" variant="ghost" size="icon-sm" aria-label={tt("Next")} onClick={() => shift(1)}>
           <Ic n="chevR" s={18} />
-        </button>
+        </Button>
         <h3 className="flxg-cal-title">{mode === 'week' ? weekTitle() : new Date(S.cal.y, S.cal.m, 1).toLocaleDateString(loc, { month: 'long', year: 'numeric' })}</h3>
       </div>
-      <div className="flxg-seg">
-        {(
-          [
-            ['month', tt("Month")],
-            ['week', tt("Week")],
-            ['agenda', tt("Agenda")],
-          ] as const
-        ).map((o) => (
-          <button key={o[0]} type="button" className={mode === o[0] ? 'is-on' : ''} onClick={() => { S.cal.mode = o[0]; if (o[0] === 'week' && !S.cal.week) S.cal.week = startOfWeek(td); e.bump(); }}>
-            {o[1]}
-          </button>
-        ))}
-      </div>
+      <Segmented
+        size="sm"
+        aria-label={tt("Calendar")}
+        value={mode}
+        onValueChange={(m) => {
+          S.cal.mode = m;
+          if (m === 'week' && !S.cal.week) S.cal.week = startOfWeek(td);
+          e.bump();
+        }}
+        options={[
+          { value: 'month', label: tt("Month") },
+          { value: 'week', label: tt("Week") },
+          { value: 'agenda', label: tt("Agenda") },
+        ]}
+      />
       {undated.length > 0 && (
-        <button
+        <Button
           type="button"
-          className="flxg-btn is-sm is-ghost"
+          variant="ghost"
+          size="sm"
           onClick={(ev) =>
             ui.menu(ev.currentTarget, [{ head: tt("Tasks without a date") }, ...undated.slice(0, 100).map((x): MenuItem => ({ label: x.title, swatch: e.status(x).color, onClick: () => e.openTask(x.id) }))], { alignRight: true })
           }
         >
           {tt("No date: {n}", { n: undated.length })}
-        </button>
+        </Button>
       )}
     </div>
   );
@@ -1431,9 +1456,9 @@ export function CalendarView({ onQuick }: { onQuick: (extra: Record<string, stri
                 </div>
                 <div className="flxg-agenda-items">
                   {byDay[d]!.map((x) => (
-                    <button key={x.id} type="button" className="flxg-cal-chip" style={cv(e.status(x).color)} onClick={() => e.openTask(x.id)}>
+                    <Button key={x.id} type="button" variant="ghost" size={null} className="flxg-cal-chip" style={cv(e.status(x).color)} onClick={() => e.openTask(x.id)}>
                       <span className="flxg-cal-chip-t">{x.title}</span>
-                    </button>
+                    </Button>
                   ))}
                 </div>
               </div>
@@ -1467,7 +1492,7 @@ export function CalendarView({ onQuick }: { onQuick: (extra: Record<string, stri
           void e.patchTask(task.id, { [key]: info.zone + (old.length > 10 ? old.slice(10) : '') }).catch(() => {});
         }}
         canStart={(id) => e.canList(S.tasks[id]?.list ?? 0, 'edit')}
-        overlay={(id) => <span className="flxg-cal-chip" style={cv(S.tasks[id] ? e.status(S.tasks[id]).color : '#999')}><span className="flxg-cal-chip-t">{S.tasks[id]?.title}</span></span>}
+        overlay={(id) => <span className="flxg-cal-chip" style={cv(S.tasks[id] ? e.status(S.tasks[id]).color : 'var(--flux-text-muted)')}><span className="flxg-cal-chip-t">{S.tasks[id]?.title}</span></span>}
       >
         <div className={'flxg-cal' + (mode === 'week' ? ' is-week' : '')}>
           <div className="flxg-cal-wd">
@@ -1480,9 +1505,9 @@ export function CalendarView({ onQuick }: { onQuick: (extra: Record<string, stri
               const d = addDays(first, i);
               const dd = parseDay(d)!;
               const other = mode === 'month' && dd.getMonth() !== S.cal.m;
-              const cls = (d === td ? ' is-today' : '') + (other ? ' is-other' : '') + (dd.getDay() === 0 || dd.getDay() === 6 ? ' is-weekend' : '');
+              const mark = (d === td ? ' is-today' : '') + (other ? ' is-other' : '') + (dd.getDay() === 0 || dd.getDay() === 6 ? ' is-weekend' : '');
               const label = dd.getDate() === 1 && mode === 'month' ? dd.toLocaleDateString(loc, { day: 'numeric', month: 'short' }) : dd.getDate();
-              return <CalCell key={d} d={d} items={byDay[d] ?? []} cls={cls} label={label} max={mode === 'week' ? 50 : cfg.cover ? 2 : 4} onAdd={() => quickAdd(d)} k={key} />;
+              return <CalCell key={d} d={d} items={byDay[d] ?? []} mark={mark} label={label} max={mode === 'week' ? 50 : cfg.cover ? 2 : 4} onAdd={canAdd ? () => onQuick({ [key]: d }) : undefined} k={key} />;
             })}
           </div>
         </div>
@@ -1535,28 +1560,28 @@ function QuickForm({ c, data, lists, onEnter }: { c: Ctx; data: { list: number; 
   const mt = l.kind === 'meeting';
   return (
     <div className="flxg-qc">
-      <input className="flxg-input is-lg" type="text" autoFocus placeholder={mt ? tt("Meeting name") : tt("Task name")} onChange={(ev) => (data.title = ev.target.value)} onKeyDown={(ev) => ev.key === 'Enter' && (ev.preventDefault(), onEnter())} />
-      <textarea className="flxg-input" rows={3} placeholder={tt("Description (optional)")} onChange={(ev) => (data.description = ev.target.value)} />
+      <Input type="text" autoFocus aria-label={mt ? tt("Meeting name") : tt("Task name")} placeholder={mt ? tt("Meeting name") : tt("Task name")} onChange={(ev) => (data.title = ev.target.value)} onKeyDown={(ev) => ev.key === 'Enter' && (ev.preventDefault(), onEnter())} />
+      <Textarea rows={3} aria-label={tt("Description (optional)")} placeholder={tt("Description (optional)")} onChange={(ev) => (data.description = ev.target.value)} />
       <div className="flxg-qc-row">
         {lists.length > 1 && (
-          <button type="button" className="flxg-chip-btn" onClick={(ev) => pickList(c, ev.currentTarget, (id) => ((data.list = id), re()), { current: data.list })}>
+          <Button type="button" variant="outline" size="sm" onClick={(ev) => pickList(c, ev.currentTarget, (id) => ((data.list = id), re()), { current: data.list })}>
             <span className="flxg-dot" style={{ background: l.color }} />
             {l.name}
-          </button>
+          </Button>
         )}
-        <button type="button" className="flxg-chip-btn" onClick={(ev) => pickPeople(c, ev.currentTarget, data.assignees, (ids) => ((data.assignees = ids), re()))}>
+        <Button type="button" variant="outline" size="sm" onClick={(ev) => pickPeople(c, ev.currentTarget, data.assignees, (ids) => ((data.assignees = ids), re()))}>
           {data.assignees.length ? <Avatars ids={data.assignees} size={18} /> : <Ic n="user" s={14} />}
           {data.assignees.length ? null : mt ? tt("Participants") : tt("Assign")}
-        </button>
-        <button type="button" className="flxg-chip-btn" onClick={(ev) => pickDate(c, ev.currentTarget, data.due, (v) => ((data.due = v), re()))}>
+        </Button>
+        <Button type="button" variant="outline" size="sm" onClick={(ev) => pickDate(c, ev.currentTarget, data.due, (v) => ((data.due = v), re()))}>
           <Ic n="calendar" s={14} />
           {data.due ? fmtDue(data.due) : mt ? tt("Date") : tt("Due")}
-        </button>
+        </Button>
         {!mt && (
-          <button type="button" className="flxg-chip-btn" onClick={(ev) => pickPriority(c, ev.currentTarget, data.priority, (n) => ((data.priority = n), re()))}>
+          <Button type="button" variant="outline" size="sm" onClick={(ev) => pickPriority(c, ev.currentTarget, data.priority, (n) => ((data.priority = n), re()))}>
             {data.priority ? <PrioFlag n={data.priority} /> : <Ic n="flag" s={14} />}
             {data.priority ? e.priority(data.priority)?.label : tt("Priority")}
-          </button>
+          </Button>
         )}
       </div>
     </div>

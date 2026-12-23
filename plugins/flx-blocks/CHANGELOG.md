@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.1
+
+- **Blok ayarları ekranı yenilendi:** blok kartları, tasarım kütüphanesi ve ayarlar panelin ortak parçalarında. Tasarım önizlemesi klavyeyle kapanır, odak karta geri döner.
+
 ## 0.6.0
 
 - **Sayfa bölümleri (`flx/section`):** sayfa artık bölümlerden kurulabilir. Bir bölüm türünden, görünümünden, renk tonundan ve içeriğinden ibarettir; sayfada HTML durmaz. Tasarım eklentide (ya da temada) olduğu için iyileştirme bütün sayfalara güncellemeyle gelir. Mevcut sayfalar ve bloklar değişmez, hiçbir sayfaya kendiliğinden bölüm eklenmez.

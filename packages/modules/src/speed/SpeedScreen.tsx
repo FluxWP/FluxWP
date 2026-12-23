@@ -6,12 +6,14 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { createGraphQLClient } from '@fluxwp/graphql';
 import { FlxGraphQLProvider, useFlxQuery } from '@fluxwp/graphql/react';
 import { FlxSpeedConfig } from '@fluxwp/graphql/operations';
+import { X } from 'lucide-react';
 import { Loading, Screen } from '@fluxwp/ui';
+import { Button } from '@fluxwp/ui/reui';
 import { useHost } from '../host';
 import { AutoloadTab, CronTab, DatabaseTab, ServerTab, SystemTab } from './tabs-system';
 import { CacheTab, PageSpeedTab, SettingsTab } from './tabs-settings';
 import { RecordDetail, RecordsTab, SummaryTab } from './tabs-monitor';
-import { ErrorBox, SpeedProvider, emptyFilter, useT, type RecordFilter, type SpeedCtx } from './ui';
+import { Failed, Note, SpeedProvider, emptyFilter, useT, type RecordFilter, type SpeedCtx } from './ui';
 import './speed.css';
 
 interface View {
@@ -88,8 +90,8 @@ function Speed() {
   if (q.isLoading) return <Loading />;
   if (q.isError || !q.data || !ctx)
     return (
-      <div className="flxpf-app">
-        <ErrorBox error={q.error} fallback={t('The action could not be completed.')} />
+      <div className="flxpf-app flx-reui">
+        <Failed error={q.error} />
       </div>
     );
   const cfg = q.data.flxSpeedConfig;
@@ -133,18 +135,23 @@ function Speed() {
   return (
     <SpeedProvider value={ctx}>
       <Screen
-        className="flxpf-app"
+        className="flxpf-app flx-reui"
         width="wide"
         icon={host.appIcon}
+        {...(view.id ? { backButton: { label: t('Records'), onClick: () => go('records') } } : {})}
         title={t('Flux Performance')}
         notice={
           notice && (
-            <div className={'flxpf-notice is-' + notice.kind} role={notice.kind === 'error' ? 'alert' : 'status'}>
-              <span>{notice.text}</span>
-              <button type="button" className="flxpf-x" aria-label={t('Close')} onClick={() => setNotice(null)}>
-                ×
-              </button>
-            </div>
+            <Note
+              kind={notice.kind === 'success' ? 'ok' : 'bad'}
+              action={
+                <Button type="button" variant="ghost" size="icon-xs" aria-label={t('Close')} onClick={() => setNotice(null)}>
+                  <X aria-hidden="true" />
+                </Button>
+              }
+            >
+              {notice.text}
+            </Note>
           )
         }
         tabs={cfg.tabs.map((x) => ({ id: x.key, label: x.label }))}

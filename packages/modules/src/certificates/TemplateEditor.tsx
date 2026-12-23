@@ -2,27 +2,29 @@
 // The picture on the stage is the real PDF of assets/js/renderer.js, the same drawing the certificates are made with.
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { Check, DatePicker } from '@fluxwp/ui';
-import { Button, Card, Input, SelectField, SelectOption, Textarea } from '@fluxwp/ui/reui';
+import { ArrowLeft, ArrowUp, Eye, EyeOff, X } from 'lucide-react';
+import { Check, DatePicker, Loading } from '@fluxwp/ui';
+import { Button, Card, ColorField, Field, Input, SelectField, SelectOption, Textarea } from '@fluxwp/ui/reui';
 import { useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
 import { FlxCertificateTemplate, FlxCertificateTemplateSave, FlxCertificateTemplateThumb } from '@fluxwp/graphql/operations';
 import type { FlxCertificateBackgroundType, FlxCertificateFieldAlign, FlxCertificateFieldType, FlxCertificateTemplateQuery, FlxCertificateTemplateStatus } from '@fluxwp/graphql/types';
 import { useHost } from '../host';
 import { guardNavigation } from '../leaveGuard';
+import { Note, Section } from '../parts';
 import { msg, type Translate } from './i18n';
 import { MediaPicker, type MediaFile } from './MediaPicker';
 import { ensureRenderer, type FlxsRenderApi } from './render';
-import { FieldError, HeadActions, Link, LoadError, Note, Section, Skeleton, ask, errText, useCurrent, useDebounced, useGo, useHead, type Notice } from './shared';
+import { HeadActions, Link, LoadError, ask, errText, useCurrent, useDebounced, useGo, useHead, type Notice } from './shared';
 import { uploadFile } from './upload';
 
 type Stored = NonNullable<FlxCertificateTemplateQuery['flxCertificateTemplate']>;
 type Meta = FlxCertificateTemplateQuery['flxCertificateTemplateMeta'];
-type Field = Stored['fields'][number];
-type Geometry = Pick<Field, 'x' | 'y' | 'w'>;
+type TplField = Stored['fields'][number];
+type Geometry = Pick<TplField, 'x' | 'y' | 'w'>;
 
 interface Form extends Omit<Stored, 'databaseId' | 'background' | 'fields'> {
   background: Stored['background'] & { mediaId?: number };
-  fields: Field[];
+  fields: TplField[];
 }
 
 const TYPES: Record<FlxCertificateFieldType, string> = {
@@ -85,7 +87,7 @@ function newForm(t: Translate): Form {
   };
 }
 
-function blankField(type: FlxCertificateFieldType, id: string, key: string, label: string): Field {
+function blankField(type: FlxCertificateFieldType, id: string, key: string, label: string): TplField {
   return {
     id,
     key,
@@ -130,7 +132,7 @@ function configOf(form: Form) {
 }
 
 /** Something to look at in every field. */
-function sampleOf(fields: Field[], today: string): Record<string, string> {
+function sampleOf(fields: TplField[], today: string): Record<string, string> {
   const out: Record<string, string> = {};
   for (const f of fields) {
     if (f.key === NAME_KEY) out[f.key] = f.placeholder || 'Ayşe Yılmaz';
@@ -142,7 +144,7 @@ function sampleOf(fields: Field[], today: string): Record<string, string> {
   return out;
 }
 
-const heightOf = (f: Field) => (f.type === 'QR' ? f.w : f.size * (f.lines > 1 ? (f.lineHeight || 1.25) * f.lines : 1.2));
+const heightOf = (f: TplField) => (f.type === 'QR' ? f.w : f.size * (f.lines > 1 ? (f.lineHeight || 1.25) * f.lines : 1.2));
 
 export function TemplateEditor({ t, id }: { t: Translate; id: number }) {
   const q = useFlxQuery(FlxCertificateTemplate, { id });
@@ -150,7 +152,8 @@ export function TemplateEditor({ t, id }: { t: Translate; id: number }) {
   const back = (
     <HeadActions>
       <Link variant="outline" to="templates">
-        ← {t('Templates')}
+        <ArrowLeft aria-hidden="true" className="flxpt-flip" />
+        {t('Templates')}
       </Link>
     </HeadActions>
   );
@@ -159,7 +162,7 @@ export function TemplateEditor({ t, id }: { t: Translate; id: number }) {
     return (
       <>
         {back}
-        <Skeleton t={t} rows={8} />
+        <Loading />
       </>
     );
   if (!current || !q.data || (id && !q.data.flxCertificateTemplate))
@@ -199,7 +202,7 @@ function Editor({ t, id, stored, meta }: { t: Translate; id: number; stored: Sto
   const load = useCallback(() => ensureRenderer(meta.rendererScripts, meta.rendererConfig), [meta.rendererScripts, meta.rendererConfig]);
 
   const set = (change: Partial<Form>) => setForm((cur) => ({ ...cur, ...change }));
-  const setField = useCallback((field: string, change: Partial<Field>) => setForm((cur) => ({ ...cur, fields: cur.fields.map((f) => (f.id === field ? { ...f, ...change } : f)) })), []);
+  const setField = useCallback((field: string, change: Partial<TplField>) => setForm((cur) => ({ ...cur, fields: cur.fields.map((f) => (f.id === field ? { ...f, ...change } : f)) })), []);
   const bg = form.background;
   const field = form.fields.find((f) => f.id === sel);
   const preset = PRESETS.find(([w, h]) => w === form.pageWidth && h === form.pageHeight);
@@ -220,7 +223,7 @@ function Editor({ t, id, stored, meta }: { t: Translate; id: number; stored: Sto
         size = { w: round(file.width * k), h: round(file.height * k) };
       }
     } catch (e) {
-      setNote({ kind: 'err', text: e instanceof Error ? e.message : t('Something went wrong.') });
+      setNote({ kind: 'bad', text: e instanceof Error ? e.message : t('Something went wrong.') });
       return;
     }
     setForm((cur) => {
@@ -246,7 +249,7 @@ function Editor({ t, id, stored, meta }: { t: Translate; id: number; stored: Sto
     set({ fields: [...form.fields, made] });
     setSel(made.id);
   };
-  const removeField = async (f: Field) => {
+  const removeField = async (f: TplField) => {
     if (!(await ask(t('Delete the field “%s”?', f.label), true))) return;
     setForm((cur) => ({ ...cur, fields: cur.fields.filter((x) => x.id !== f.id) }));
     if (sel === f.id) setSel('');
@@ -273,7 +276,7 @@ function Editor({ t, id, stored, meta }: { t: Translate; id: number; stored: Sto
     setNameError('');
     if (!form.name.trim()) {
       setNameError(t('The template needs a name.'));
-      setNote({ kind: 'err', text: t('The template needs a name.') });
+      setNote({ kind: 'bad', text: t('The template needs a name.') });
       nameInput.current?.focus();
       return;
     }
@@ -286,7 +289,7 @@ function Editor({ t, id, stored, meta }: { t: Translate; id: number; stored: Sto
       const made = res?.template?.databaseId;
       if (!made || res.errors.length) {
         setNameError(res?.errors.find((e) => e.field === 'name')?.message ?? '');
-        setNote({ kind: 'err', text: errText(res?.errors) || t('Something went wrong.') });
+        setNote({ kind: 'bad', text: errText(res?.errors) || t('Something went wrong.') });
         return;
       }
       setSaved(form);
@@ -294,7 +297,7 @@ function Editor({ t, id, stored, meta }: { t: Translate; id: number; stored: Sto
       try {
         await makeThumb(made);
       } catch (e) {
-        done = { kind: 'err', text: t('The template is saved, but its small picture could not be made: %s', e instanceof Error ? e.message : String(e)) };
+        done = { kind: 'bad', text: t('The template is saved, but its small picture could not be made: %s', e instanceof Error ? e.message : String(e)) };
       }
       void qc.invalidateQueries({ queryKey: [scope, 'gql'] });
       if (id) setNote(done);
@@ -303,7 +306,7 @@ function Editor({ t, id, stored, meta }: { t: Translate; id: number; stored: Sto
         go('templates/' + made, done);
       }
     } catch (e) {
-      setNote({ kind: 'err', text: e instanceof Error ? e.message : t('Something went wrong.') });
+      setNote({ kind: 'bad', text: e instanceof Error ? e.message : t('Something went wrong.') });
     } finally {
       setBusy(false);
     }
@@ -317,10 +320,9 @@ function Editor({ t, id, stored, meta }: { t: Translate; id: number; stored: Sto
 
   return (
     <div className="flxs-te">
-      <div className="flxs-te__side">
+      <div className="flxpt-stack">
         <Section>
-          <label className="flxs-field">
-            <span>{t('Template name (shown in the dashboard)')}</span>
+          <Field label={t('Template name (shown in the dashboard)')} error={nameError || undefined}>
             <Input
               ref={nameInput}
               type="text"
@@ -333,22 +335,18 @@ function Editor({ t, id, stored, meta }: { t: Translate; id: number; stored: Sto
                 setNote(null);
               }}
             />
-            {nameError ? <FieldError>{nameError}</FieldError> : null}
-          </label>
-          <label className="flxs-field">
-            <span>{t('Certificate title (on the page and in messages as {sertifika})')}</span>
+          </Field>
+          <Field label={t('Certificate title (on the page and in messages as {sertifika})')}>
             <Input type="text" value={form.title} onChange={(e) => set({ title: e.target.value })} />
-          </label>
-          <div className="flxs-grid">
-            <label className="flxs-field">
-              <span>{t('Status')}</span>
+          </Field>
+          <div className="flxpt-fields">
+            <Field label={t('Status')}>
               <SelectField value={form.status} onValueChange={(value) => set({ status: value as FlxCertificateTemplateStatus })}>
                 <SelectOption value="ACTIVE">{t('Active')}</SelectOption>
                 <SelectOption value="INACTIVE">{t('Inactive')}</SelectOption>
               </SelectField>
-            </label>
-            <label className="flxs-field">
-              <span>{t('Date format')}</span>
+            </Field>
+            <Field label={t('Date format')}>
               <SelectField value={form.dateFormat} onValueChange={(value) => set({ dateFormat: value })}>
                 {DATES.map(([format, example]) => (
                   <SelectOption key={format} value={format}>
@@ -357,38 +355,35 @@ function Editor({ t, id, stored, meta }: { t: Translate; id: number; stored: Sto
                 ))}
                 {DATES.some(([format]) => format === form.dateFormat) ? null : <SelectOption value={form.dateFormat}>{form.dateFormat}</SelectOption>}
               </SelectField>
-            </label>
+            </Field>
           </div>
         </Section>
 
         <Section title={t('Background')}>
-          <div className="flxs-grid">
-            <label className="flxs-field">
-              <span>{t('Type')}</span>
+          <div className="flxpt-fields">
+            <Field label={t('Type')}>
               <SelectField value={bg.type} onValueChange={(value) => set({ background: { ...bg, type: value as FlxCertificateBackgroundType } })}>
                 <SelectOption value="PDF">{t('PDF (recommended)')}</SelectOption>
                 <SelectOption value="IMAGE">{t('Image (JPG/PNG)')}</SelectOption>
                 <SelectOption value="NONE">{t('Solid color')}</SelectOption>
               </SelectField>
-            </label>
+            </Field>
             {bg.type === 'NONE' ? (
-              <label className="flxs-field">
-                <span>{t('Color')}</span>
-                <input type="color" value={bg.color} onChange={(e) => set({ background: { ...bg, color: e.target.value } })} />
-              </label>
+              <Field label={t('Color')}>
+                <ColorField value={bg.color} onValueChange={(color) => color && set({ background: { ...bg, color } })} />
+              </Field>
             ) : null}
           </div>
           {bg.type !== 'NONE' ? (
             <div className="flxs-bgfile">
-              <span className="flxs-muted">{fileFits(bg) ? bg.fileName : t('No file chosen')}</span>
+              <span className="flxpt-muted">{fileFits(bg) ? bg.fileName : t('No file chosen')}</span>
               <Button variant="outline" type="button" onClick={() => setPicking(true)}>
                 {t('Choose or upload a file')}
               </Button>
             </div>
           ) : null}
           <div className="flxs-te__size">
-            <label className="flxs-field">
-              <span>{t('Page size')}</span>
+            <Field label={t('Page size')}>
               <SelectField
                 value={preset ? preset[2] : ''}
                 onValueChange={(value) => {
@@ -403,16 +398,16 @@ function Editor({ t, id, stored, meta }: { t: Translate; id: number; stored: Sto
                   </SelectOption>
                 ))}
               </SelectField>
-            </label>
+            </Field>
             <NumberField label={t('Width (pt)')} value={form.pageWidth} min={10} onChange={(v) => set({ pageWidth: v })} />
             <NumberField label={t('Height (pt)')} value={form.pageHeight} min={10} onChange={(v) => set({ pageHeight: v })} />
           </div>
-          <p className="description">{t('The size is taken from the PDF or picture you choose. In Canva, download as “PDF Print” after deleting the texts that change (the name etc.), then upload it here.')}</p>
+          <p className="flxpt-muted">{t('The size is taken from the PDF or picture you choose. In Canva, download as “PDF Print” after deleting the texts that change (the name etc.), then upload it here.')}</p>
         </Section>
 
         <Section
           title={t('Fields')}
-          end={
+          actions={
             <SelectField className="flxs-add-field" value="" aria-label={t('Add a field')} onValueChange={(value) => value && addField(value as FlxCertificateFieldType)}>
               <SelectOption value="">+ {t('Add a field')}</SelectOption>
               {TYPE_LIST.map((type) => (
@@ -438,7 +433,7 @@ function Editor({ t, id, stored, meta }: { t: Translate; id: number; stored: Sto
                   </Button>
                   <span className="flxs-fields__acts">
                     <Button variant="ghost" size="icon-sm" type="button" title={t('Move up')} aria-label={t('Move up') + ': ' + f.label} disabled={i === 0} onClick={() => moveUp(i)}>
-                      ↑
+                      <ArrowUp aria-hidden="true" />
                     </Button>
                     <Button
                       variant="ghost"
@@ -449,17 +444,17 @@ function Editor({ t, id, stored, meta }: { t: Translate; id: number; stored: Sto
                       aria-pressed={f.draw}
                       onClick={() => setField(f.id, { draw: !f.draw })}
                     >
-                      {f.draw ? '●' : '◌'}
+                      {f.draw ? <Eye aria-hidden="true" /> : <EyeOff aria-hidden="true" />}
                     </Button>
                     <Button variant="ghost" size="icon-sm" type="button" title={t('Delete')} aria-label={t('Delete') + ': ' + f.label} onClick={() => void removeField(f)}>
-                      ✕
+                      <X aria-hidden="true" />
                     </Button>
                   </span>
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="flxs-muted">{t('No field yet. Add the name first.')}</p>
+            <p className="flxpt-muted">{t('No field yet. Add the name first.')}</p>
           )}
         </Section>
 
@@ -481,27 +476,24 @@ function Editor({ t, id, stored, meta }: { t: Translate; id: number; stored: Sto
             {t('Donors can choose this design on the donation page')}
           </Check>
           {form.donor.selectable ? (
-            <div className="flxs-grid">
-              <label className="flxs-field">
-                <span>{t('Heading (group)')}</span>
+            <div className="flxpt-fields">
+              <Field label={t('Heading (group)')}>
                 <Input type="text" value={form.donor.group} placeholder={t('Certificates')} onChange={(e) => set({ donor: { ...form.donor, group: e.target.value } })} />
-              </label>
+              </Field>
               <NumberField label={t('Order')} step={1} value={form.donor.order} onChange={(v) => set({ donor: { ...form.donor, order: Math.trunc(v) } })} />
             </div>
           ) : null}
-          <p className="description">{t("The donor picks the design and fills in the template's text, date and choice fields (e.g. recipient name, message). The price comes from the donation type.")}</p>
+          <p className="flxpt-muted">{t("The donor picks the design and fills in the template's text, date and choice fields (e.g. recipient name, message). The price comes from the donation type.")}</p>
         </Section>
 
         <Section title={t('Link sharing preview')}>
-          <label className="flxs-field">
-            <span>{t('Title (og:title)')}</span>
+          <Field label={t('Title (og:title)')}>
             <Input type="text" value={form.share.title} onChange={(e) => set({ share: { ...form.share, title: e.target.value } })} />
-          </label>
-          <label className="flxs-field">
-            <span>{t('Description')}</span>
+          </Field>
+          <Field label={t('Description')}>
             <Input type="text" value={form.share.description} onChange={(e) => set({ share: { ...form.share, description: e.target.value } })} />
-          </label>
-          <p className="description">{t('This title and the picture of the certificate are shown when the link is shared on WhatsApp, Telegram or Facebook. Placeholders: {ad_soyad} {ad} {sertifika} {tarih} {site} and the field keys.')}</p>
+          </Field>
+          <p className="flxpt-muted">{t('This title and the picture of the certificate are shown when the link is shared on WhatsApp, Telegram or Facebook. Placeholders: {ad_soyad} {ad} {sertifika} {tarih} {site} and the field keys.')}</p>
         </Section>
 
         <Section
@@ -511,36 +503,32 @@ function Editor({ t, id, stored, meta }: { t: Translate; id: number; stored: Sto
             </>
           }
         >
-          <label className="flxs-field">
-            <span>SMS</span>
+          <Field label="SMS">
             <Textarea rows={3} {...text('sms')} />
-          </label>
-          <label className="flxs-field">
-            <span>WhatsApp</span>
+          </Field>
+          <Field label="WhatsApp">
             <Textarea rows={4} {...text('whatsapp')} />
-          </label>
-          <label className="flxs-field">
-            <span>{t('Email subject')}</span>
+          </Field>
+          <Field label={t('Email subject')}>
             <Input type="text" {...text('emailSubject')} />
-          </label>
-          <label className="flxs-field">
-            <span>{t('Email body ({buton} = certificate button)')}</span>
+          </Field>
+          <Field label={t('Email body ({buton} = certificate button)')}>
             <Textarea rows={5} {...text('emailBody')} />
-          </label>
+          </Field>
         </Section>
       </div>
 
-      <Card className="flxs-te__main">
-        <div className="flxs-te__bar">
-          <span className="flxs-muted">{t('Drag the fields; the handle on the right edge sets the width. Arrow keys move by 1 pt, with Shift by 10 pt.')}</span>
-          <Check className="flxs-te__sample" checked={sample} onChange={setSample}>
+      <Card className="flxs-paper flxs-te__main">
+        <div className="flxs-topbar">
+          <span className="flxpt-muted">{t('Drag the fields; the handle on the right edge sets the width. Arrow keys move by 1 pt, with Shift by 10 pt.')}</span>
+          <Check checked={sample} onChange={setSample}>
             {t('With sample data')}
           </Check>
           <Button type="button" disabled={busy} onClick={() => void submit()}>
             {busy ? t('Saving…') : t('Save')}
           </Button>
           {note ? (
-            <Note kind={note.kind} className="flxs-te__note">
+            <Note kind={note.kind} className="flxs-topbar__note">
               {note.text}
             </Note>
           ) : null}
@@ -587,7 +575,7 @@ function Stage({
   sel: string;
   load: () => Promise<FlxsRenderApi>;
   onSelect: (id: string) => void;
-  onField: (id: string, change: Partial<Field>) => void;
+  onField: (id: string, change: Partial<TplField>) => void;
 }) {
   const stage = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -672,7 +660,7 @@ function Stage({
   }, [chosen, onField]);
 
   const scale = box.w / (form.pageWidth || 1);
-  const down = (e: ReactPointerEvent<HTMLElement>, f: Field, resize: boolean) => {
+  const down = (e: ReactPointerEvent<HTMLElement>, f: TplField, resize: boolean) => {
     if (e.button !== 0) return;
     e.stopPropagation();
     e.preventDefault();
@@ -681,7 +669,7 @@ function Stage({
     onSelect(f.id);
     setDrag({ id: f.id, resize, startX: e.clientX, startY: e.clientY, from: { x: f.x, y: f.y, w: f.w }, scale });
   };
-  const moved = (e: ReactPointerEvent<HTMLElement>, f: Field) => {
+  const moved = (e: ReactPointerEvent<HTMLElement>, f: TplField) => {
     if (!drag || drag.id !== f.id) return;
     const dx = (e.clientX - drag.startX) / drag.scale;
     const dy = (e.clientY - drag.startY) / drag.scale;
@@ -705,7 +693,7 @@ function Stage({
 
   return (
     <>
-      <div className="flxs-te__stage" ref={stage} aria-busy={spin}>
+      <div className="flxs-stage flxs-te__stage" ref={stage} aria-busy={spin}>
         <canvas ref={canvas} role="img" aria-label={t('Preview of the certificate')} />
         {drawn ? (
           <div className="flxs-te__overlay" style={{ width: box.w, height: box.h }} onPointerDown={() => onSelect('')}>
@@ -738,12 +726,12 @@ function Stage({
             {guide ? <div className="flxs-guide" style={{ left: box.w / 2 }} /> : null}
           </div>
         ) : null}
-        <div className={'flxs-preview__spin' + (spin ? ' is-on' : '')} />
+        <span className={'flxs-spin' + (spin ? ' is-on' : '')} />
       </div>
       {error ? (
-        <p className="flxs-preview__err" role="alert">
+        <Note kind="bad" className="flxs-stage__err">
           {error}
-        </p>
+        </Note>
       ) : null}
     </>
   );
@@ -751,7 +739,7 @@ function Stage({
 
 /* ---------- One field ---------- */
 
-function Properties({ t, f, fonts, keys, onChange, onCenter, onClose }: { t: Translate; f: Field; fonts: Meta['fonts']; keys: string[]; onChange: (change: Partial<Field>) => void; onCenter: () => void; onClose: () => void }) {
+function Properties({ t, f, fonts, keys, onChange, onCenter, onClose }: { t: Translate; f: TplField; fonts: Meta['fonts']; keys: string[]; onChange: (change: Partial<TplField>) => void; onCenter: () => void; onClose: () => void }) {
   const qr = f.type === 'QR';
   const input = INPUTS.includes(f.type);
   const number = (key: 'size' | 'lines' | 'lineHeight' | 'letter' | 'x' | 'y' | 'w' | 'page', label: string, min?: number, step?: number) => (
@@ -763,66 +751,57 @@ function Properties({ t, f, fonts, keys, onChange, onCenter, onClose }: { t: Tra
     </Check>
   );
   const color = (
-    <label className="flxs-field">
-      <span>{t('Color')}</span>
-      <input type="color" value={f.color} onChange={(e) => onChange({ color: e.target.value })} />
-    </label>
+    <Field label={t('Color')}>
+      <ColorField value={f.color} onValueChange={(value) => value && onChange({ color: value })} />
+    </Field>
   );
   return (
+    <div className="flxs-fprops" role="region" aria-label={f.label}>
     <Section
-      className="flxs-fprops"
-      role="region"
-      aria-label={f.label}
       title={
         <>
           {f.label} <small>{t(TYPES[f.type])}</small>
         </>
       }
-      end={
-        <Button variant="ghost" size="sm" type="button" onClick={onClose}>
-          {t('Close')}
+      actions={
+        <Button variant="ghost" size="icon-sm" type="button" aria-label={t('Close')} title={t('Close')} onClick={onClose}>
+          <X aria-hidden="true" />
         </Button>
       }
     >
-      <div className="flxs-grid">
-        <label className="flxs-field">
-          <span>{t('Label (in the form)')}</span>
+      <div className="flxpt-fields">
+        <Field label={t('Label (in the form)')}>
           <Input type="text" value={f.label} onChange={(e) => onChange({ label: e.target.value })} />
-        </label>
+        </Field>
         <KeyField t={t} value={f.key} taken={keys} locked={qr || f.type === 'NUMBER_AUTO'} onChange={(key) => onChange({ key })} />
       </div>
       {f.type === 'STATIC' ? (
-        <label className="flxs-field">
-          <span>{t('Text (placeholders allowed, Enter for a new line)')}</span>
+        <Field label={t('Text (placeholders allowed, Enter for a new line)')}>
           <Textarea rows={3} value={f.default} onChange={(e) => onChange({ default: e.target.value })} />
-        </label>
+        </Field>
       ) : null}
       {input ? (
         <>
-          <div className="flxs-grid">
+          <div className="flxpt-fields">
             {f.type === 'DATE' ? (
-              <div className="flxs-field">
-                <span>{t('Default value')}</span>
+              <Field label={t('Default value')}>
                 <DatePicker value={f.default} quick={false} aria-label={t('Default value')} onChange={(v) => onChange({ default: v })} />
-              </div>
+              </Field>
             ) : (
-              <label className="flxs-field">
-                <span>{t('Default value')}</span>
+              <Field label={t('Default value')}>
                 <Input type="text" value={f.default} onChange={(e) => onChange({ default: e.target.value })} />
-              </label>
+              </Field>
             )}
-            <label className="flxs-field">
-              <span>{t('Hint (placeholder)')}</span>
+            <Field label={t('Hint (placeholder)')}>
               <Input type="text" value={f.placeholder} onChange={(e) => onChange({ placeholder: e.target.value })} />
-            </label>
+            </Field>
           </div>
           {f.type === 'SELECT' ? (
-            <label className="flxs-field">
-              <span>{t('Choices (one per line)')}</span>
+            <Field label={t('Choices (one per line)')}>
               <Textarea rows={3} value={f.options} onChange={(e) => onChange({ options: e.target.value })} />
-            </label>
+            </Field>
           ) : null}
-          <div className="flxs-checks">
+          <div className="flxpt-row flxs-checks">
             {check('required', t('Required'))}
             {check('draw', t('Print on the page (otherwise only in the form; %s works in texts)', `{${f.key}}`))}
           </div>
@@ -830,14 +809,13 @@ function Properties({ t, f, fonts, keys, onChange, onCenter, onClose }: { t: Tra
       ) : null}
       {qr ? (
         <>
-          <div className="flxs-grid">{color}</div>
-          <div className="flxs-checks">{check('draw', t('Print on the page'))}</div>
+          <div className="flxpt-fields">{color}</div>
+          <div className="flxpt-row flxs-checks">{check('draw', t('Print on the page'))}</div>
         </>
       ) : (
         <>
-          <div className="flxs-grid">
-            <label className="flxs-field">
-              <span>{t('Font')}</span>
+          <div className="flxpt-fields">
+            <Field label={t('Font')}>
               <SelectField value={f.font} onValueChange={(value) => onChange({ font: value })}>
                 {fonts.map((font) => (
                   <SelectOption key={font.id} value={font.id}>
@@ -845,41 +823,41 @@ function Properties({ t, f, fonts, keys, onChange, onCenter, onClose }: { t: Tra
                   </SelectOption>
                 ))}
               </SelectField>
-            </label>
+            </Field>
             {number('size', t('Size (pt)'), 4)}
             {color}
           </div>
-          <div className="flxs-grid">
-            <label className="flxs-field">
-              <span>{t('Alignment')}</span>
+          <div className="flxpt-fields">
+            <Field label={t('Alignment')}>
               <SelectField value={f.align} onValueChange={(value) => onChange({ align: value as FlxCertificateFieldAlign })}>
                 <SelectOption value="LEFT">{t('Left')}</SelectOption>
                 <SelectOption value="CENTER">{t('Center')}</SelectOption>
                 <SelectOption value="RIGHT">{t('Right')}</SelectOption>
               </SelectField>
-            </label>
+            </Field>
             {number('lines', t('Most lines'), 1, 1)}
             {number('lineHeight', t('Line height'), 0.8)}
             {number('letter', t('Letter spacing'))}
           </div>
-          <div className="flxs-checks">
+          <div className="flxpt-row flxs-checks">
             {check('upper', t('CAPITAL LETTERS'))}
             {check('fit', t('Smaller letters when it does not fit'))}
           </div>
         </>
       )}
-      <div className="flxs-grid flxs-grid--4">
+      <div className="flxpt-fields flxs-num4">
         {number('x', 'X (pt)')}
         {number('y', 'Y (pt)')}
         {number('w', qr ? t('Size (pt)') : t('Width (pt)'), 10)}
         {number('page', t('Page (0 = first)'), 0, 1)}
       </div>
-      <p>
+      <div>
         <Button variant="outline" size="sm" type="button" onClick={onCenter}>
           {t('Center horizontally')}
         </Button>
-      </p>
+      </div>
     </Section>
+    </div>
   );
 }
 
@@ -887,8 +865,7 @@ function Properties({ t, f, fonts, keys, onChange, onCenter, onClose }: { t: Tra
 function NumberField({ label, value, min, step, onChange }: { label: string; value: number; min?: number; step?: number; onChange: (v: number) => void }) {
   const [text, setText] = useState<string | null>(null);
   return (
-    <label className="flxs-field">
-      <span>{label}</span>
+    <Field label={label}>
       <Input
         type="number"
         step={step ?? 'any'}
@@ -901,7 +878,7 @@ function NumberField({ label, value, min, step, onChange }: { label: string; val
         }}
         onBlur={() => setText(null)}
       />
-    </label>
+    </Field>
   );
 }
 
@@ -911,10 +888,7 @@ function KeyField({ t, value, taken, locked, onChange }: { t: Translate; value: 
   const shown = text ?? value;
   const problem = !shown ? t('A field needs a key.') : RESERVED.includes(shown) ? t('“%s” is a placeholder of the system. Choose another key.', shown) : taken.includes(shown) ? t('Another field has the key “%s”.', shown) : '';
   return (
-    <label className="flxs-field">
-      <span>
-        {t('Key')} {'{…}'}
-      </span>
+    <Field label={<>{t('Key')} {'{…}'}</>} error={text !== null && problem ? problem : undefined}>
       <Input
         type="text"
         value={shown}
@@ -927,7 +901,6 @@ function KeyField({ t, value, taken, locked, onChange }: { t: Translate; value: 
         }}
         onBlur={() => setText(null)}
       />
-      {text !== null && problem ? <FieldError>{problem}</FieldError> : null}
-    </label>
+    </Field>
   );
 }

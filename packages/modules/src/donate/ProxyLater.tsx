@@ -4,7 +4,7 @@
 import { useState } from 'react';
 import { useFlxMutation } from '@fluxwp/graphql/react';
 import { FlxDonationTrackConsent } from '@fluxwp/graphql/operations';
-import { Button, Input } from '@fluxwp/ui/reui';
+import { Button, Input, Segmented } from '@fluxwp/ui/reui';
 import { useDonate } from './shared';
 
 export function ProxyLater({ ids, donationId, onSaved, onCancel }: { ids?: number[]; donationId?: number; onSaved: () => void; onCancel?: () => void }) {
@@ -26,23 +26,18 @@ export function ProxyLater({ ids, donationId, onSaved, onCancel }: { ids?: numbe
     onError: (e) => told({ kind: 'error', text: e.message || t('The action could not be completed.') }),
   });
   return (
-    <div className="flxdn-plater">
-      <p className="flxdn-plater__q">{t('The donor gave the proxy (vekâlet) after the record was opened? Say how you took it.')}</p>
-      <div className="flxdn-seg flxdn-plater__how" role="radiogroup" aria-label={t('How')}>
-        {hows.map((h) => (
-          <Button variant="ghost" size="sm" key={h} type="button" role="radio" aria-checked={how === h} className={how === h ? 'is-on' : ''} onClick={() => setHow(h)}>
-            {h}
-          </Button>
-        ))}
-      </div>
-      <Input type="text" className="flxdn-input flxdn-plater__note" maxLength={150} value={note} placeholder={t('Note (optional)')} onChange={(e) => setNote(e.target.value)} />
-      <div className="flxdn-formactions">
+    <div className="flxpt-stack flxdn-proxy">
+      <p>{t('The donor gave the proxy (vekâlet) after the record was opened? Say how you took it.')}</p>
+      <Segmented value={how} onValueChange={setHow} options={hows.map((h) => ({ value: h, label: h }))} aria-label={t('How')} />
+      <Input type="text" maxLength={150} value={note} placeholder={t('Note (optional)')} aria-label={t('Note (optional)')} onChange={(e) => setNote(e.target.value)} />
+      <div className="flxpt-row is-end">
         {onCancel ? (
           <Button variant="outline" size="sm" type="button" onClick={onCancel}>
             {t('Cancel')}
           </Button>
         ) : null}
-        <Button size="sm"
+        <Button
+          size="sm"
           type="button"
           disabled={m.isPending}
           onClick={() => m.mutate({ ids: ids?.length ? ids : undefined, donationId, how: [how, note.trim()].filter(Boolean).join(' · ') })}

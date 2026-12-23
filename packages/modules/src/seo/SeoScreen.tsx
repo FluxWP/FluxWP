@@ -11,7 +11,7 @@ import { createGraphQLClient } from '@fluxwp/graphql';
 import { FlxGraphQLProvider, flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
 import { FlxSeoAuditRun, FlxSeoAuditScreen, FlxSeoContentCheck, FlxSeoFixApply, FlxSeoGuide, FlxSeoIndexNowSubmit, FlxSeoPsiKeySave, FlxSeoSettingsSave, FlxSeoSettingsScreen } from '@fluxwp/graphql/operations';
 import type { FlxSeoAuditScreenQuery, FlxSeoGuideLang, FlxSeoPriority, FlxSeoSettingsFieldsFragment, FlxSeoSettingsScreenQuery, FlxSeoStrategy, FlxSettingsFlxseoInput } from '@fluxwp/graphql/types';
-import { Loading, Screen } from '@fluxwp/ui';
+import { Check, Loading, Screen } from '@fluxwp/ui';
 import {
   Alert, AlertDescription, Badge, Button, Card, CardContent, CardFooter, Input, Label, SelectField, SelectOption,
   Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle,
@@ -96,14 +96,8 @@ function Seo() {
  * Shared bits
  * ------------------------------------------------------------------------------------------------------- */
 
-function Check({ checked, onChange, label }: { checked: boolean; onChange: (on: boolean) => void; label: ReactNode }) {
-  return (
-    <Label className="flxseo-check">
-      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.currentTarget.checked)} />
-      <span>{label}</span>
-    </Label>
-  );
-}
+/** Badge of an audit priority; its bar and edge take the same tone in seo.css. */
+const PRIORITY = { CRITICAL: 'destructive-light', HIGH: 'warning-light', MEDIUM: 'info-light', LOW: 'secondary' } as const satisfies Record<FlxSeoPriority, string>;
 
 const errText = (e: unknown, t: Translate) => (e instanceof Error && e.message ? e.message : t('The action could not be completed.'));
 
@@ -228,7 +222,9 @@ function SettingsTabs({ tab, t, onNotice, dirty, setDirty }: { tab: Tab; t: Tran
             <div className="flxseo-row">
               <div className="flxseo-caption">{t('SEO output')}</div>
               <div className="flxseo-field">
-                <Check checked={on('enabled')} onChange={(v) => set('enabled', v)} label={t('Add meta tags, Open Graph and schema')} />
+                <Check checked={on('enabled')} onChange={(v) => set('enabled', v)}>
+                  {t('Add meta tags, Open Graph and schema')}
+                </Check>
               </div>
             </div>
             <div className="flxseo-row">
@@ -329,7 +325,9 @@ function SettingsTabs({ tab, t, onNotice, dirty, setDirty }: { tab: Tab; t: Tran
               <div className="flxseo-caption">IndexNow</div>
               <div className="flxseo-field">
                 <p>
-                  <Check checked={on('indexnow')} onChange={(v) => set('indexnow', v)} label={t('Instantly notify Bing, Yandex, DuckDuckGo (via Bing), Seznam and Naver about published and updated pages')} />
+                  <Check checked={on('indexnow')} onChange={(v) => set('indexnow', v)}>
+                    {t('Instantly notify Bing, Yandex, DuckDuckGo (via Bing), Seznam and Naver about published and updated pages')}
+                  </Check>
                 </p>
                 <p className="flxseo-help">
                   {t('Key file:')}{' '}
@@ -361,16 +359,24 @@ function SettingsTabs({ tab, t, onNotice, dirty, setDirty }: { tab: Tab; t: Tran
               <div className="flxseo-caption">{t('Indexing')}</div>
               <div className="flxseo-field">
                 <p>
-                  <Check checked={on('noindexShop')} onChange={(v) => set('noindexShop', v)} label={t('Keep cart, checkout and My Account pages out of the index')} />
+                  <Check checked={on('noindexShop')} onChange={(v) => set('noindexShop', v)}>
+                    {t('Keep cart, checkout and My Account pages out of the index')}
+                  </Check>
                 </p>
                 <p>
-                  <Check checked={on('noindexSearch')} onChange={(v) => set('noindexSearch', v)} label={t('Keep on-site search results out of the index')} />
+                  <Check checked={on('noindexSearch')} onChange={(v) => set('noindexSearch', v)}>
+                    {t('Keep on-site search results out of the index')}
+                  </Check>
                 </p>
                 <p>
-                  <Check checked={on('noindexAuthor')} onChange={(v) => set('noindexAuthor', v)} label={t('Turn off author pages (redirect to the home page, remove from the sitemap)')} />
+                  <Check checked={on('noindexAuthor')} onChange={(v) => set('noindexAuthor', v)}>
+                    {t('Turn off author pages (redirect to the home page, remove from the sitemap)')}
+                  </Check>
                 </p>
                 <p>
-                  <Check checked={on('noindexTags')} onChange={(v) => set('noindexTags', v)} label={t('Keep tag pages out of the index (also removed from the sitemap; categories stay open)')} />
+                  <Check checked={on('noindexTags')} onChange={(v) => set('noindexTags', v)}>
+                    {t('Keep tag pages out of the index (also removed from the sitemap; categories stay open)')}
+                  </Check>
                 </p>
                 <p className="flxseo-help">{t('RSS feeds are always served with a "noindex" header; they should not show up as pages in Google.')}</p>
               </div>
@@ -378,7 +384,9 @@ function SettingsTabs({ tab, t, onNotice, dirty, setDirty }: { tab: Tab; t: Tran
             <div className="flxseo-row">
               <div className="flxseo-caption">{t('Images')}</div>
               <div className="flxseo-field">
-                <Check checked={on('autoAlt')} onChange={(v) => set('autoAlt', v)} label={t('Give images with empty alt text the media library alt text, or else the file name')} />
+                <Check checked={on('autoAlt')} onChange={(v) => set('autoAlt', v)}>
+                  {t('Give images with empty alt text the media library alt text, or else the file name')}
+                </Check>
               </div>
             </div>
           </CardContent>
@@ -528,8 +536,9 @@ function SettingsTabs({ tab, t, onNotice, dirty, setDirty }: { tab: Tab; t: Tran
                       setPsiClear(v);
                       setDirty(true);
                     }}
-                    label={t('Delete key')}
-                  />
+                  >
+                    {t('Delete key')}
+                  </Check>
                 ) : null}
                 <span className="flxseo-help">
                   {t('Optional but recommended: the keyless quota is shared and runs out quickly. In Google Cloud Console › APIs, enable "PageSpeed Insights API" and create a free key.')}
@@ -539,7 +548,9 @@ function SettingsTabs({ tab, t, onNotice, dirty, setDirty }: { tab: Tab; t: Tran
                 <legend>
                   <strong>{t('Agentic browsing')}</strong>
                 </legend>
-                <Check checked={on('llms')} onChange={(v) => set('llms', v)} label={t('Generate /llms.txt (site name, description, menu pages, recent content)')} />
+                <Check checked={on('llms')} onChange={(v) => set('llms', v)}>
+                  {t('Generate /llms.txt (site name, description, menu pages, recent content)')}
+                </Check>
                 <Label htmlFor="au-intro" className="au-sub">
                   {t('llms.txt intro text (optional)')}
                 </Label>
@@ -554,10 +565,15 @@ function SettingsTabs({ tab, t, onNotice, dirty, setDirty }: { tab: Tab; t: Tran
                 <Check
                   checked={on('webmcp')}
                   onChange={(v) => set('webmcp', v)}
-                  label={t('WebMCP: register site tools for browser agents (search, read page as Markdown, site overview) and mark the search form as a tool')}
-                />
-                <Check checked={on('markdown')} onChange={(v) => set('markdown', v)} label={t('Serve Markdown when an agent asks for it (Accept: text/markdown)')} />
-                <Check checked={on('contentSignal')} onChange={(v) => set('contentSignal', v)} label={t('Declare Content-Signal in robots.txt')} />
+                >
+                  {t('WebMCP: register site tools for browser agents (search, read page as Markdown, site overview) and mark the search form as a tool')}
+                </Check>
+                <Check checked={on('markdown')} onChange={(v) => set('markdown', v)}>
+                  {t('Serve Markdown when an agent asks for it (Accept: text/markdown)')}
+                </Check>
+                <Check checked={on('contentSignal')} onChange={(v) => set('contentSignal', v)}>
+                  {t('Declare Content-Signal in robots.txt')}
+                </Check>
                 <div className="au-cs">
                   {(
                     [
@@ -586,20 +602,38 @@ function SettingsTabs({ tab, t, onNotice, dirty, setDirty }: { tab: Tab; t: Tran
                 <legend>
                   <strong>{t('Security headers')}</strong>
                 </legend>
-                <Check checked={on('hdrFrame')} onChange={(v) => set('hdrFrame', v)} label={t("Clickjacking protection (X-Frame-Options: SAMEORIGIN, frame-ancestors 'self')")} />
-                <Check checked={on('hdrCoop')} onChange={(v) => set('hdrCoop', v)} label={t('Origin isolation (Cross-Origin-Opener-Policy: same-origin-allow-popups)')} />
-                <Check checked={on('hdrCsp')} onChange={(v) => set('hdrCsp', v)} label={t("Basic CSP (object-src 'none'; base-uri 'self'; upgrade-insecure-requests)")} />
-                <Check checked={on('hstsSub')} onChange={(v) => set('hstsSub', v)} label={t('HSTS covers subdomains (includeSubDomains)')} />
-                <Check checked={on('hstsPreload')} onChange={(v) => set('hstsPreload', v)} label={t('HSTS preload (takes months to undo; every subdomain must be HTTPS)')} />
-                <Check checked={on('hdrPerm')} onChange={(v) => set('hdrPerm', v)} label={t('Permissions-Policy: camera, microphone and location off')} />
+                <Check checked={on('hdrFrame')} onChange={(v) => set('hdrFrame', v)}>
+                  {t("Clickjacking protection (X-Frame-Options: SAMEORIGIN, frame-ancestors 'self')")}
+                </Check>
+                <Check checked={on('hdrCoop')} onChange={(v) => set('hdrCoop', v)}>
+                  {t('Origin isolation (Cross-Origin-Opener-Policy: same-origin-allow-popups)')}
+                </Check>
+                <Check checked={on('hdrCsp')} onChange={(v) => set('hdrCsp', v)}>
+                  {t("Basic CSP (object-src 'none'; base-uri 'self'; upgrade-insecure-requests)")}
+                </Check>
+                <Check checked={on('hstsSub')} onChange={(v) => set('hstsSub', v)}>
+                  {t('HSTS covers subdomains (includeSubDomains)')}
+                </Check>
+                <Check checked={on('hstsPreload')} onChange={(v) => set('hstsPreload', v)}>
+                  {t('HSTS preload (takes months to undo; every subdomain must be HTTPS)')}
+                </Check>
+                <Check checked={on('hdrPerm')} onChange={(v) => set('hdrPerm', v)}>
+                  {t('Permissions-Policy: camera, microphone and location off')}
+                </Check>
               </fieldset>
               <fieldset>
                 <legend>
                   <strong>{t('Hardening')}</strong>
                 </legend>
-                <Check checked={on('hideUsers')} onChange={(v) => set('hideUsers', v)} label={t('Hide user names from visitors (REST user list, ?author=N, user sitemap)')} />
-                <Check checked={on('hideVersions')} onChange={(v) => set('hideVersions', v)} label={t('Hide version traces (X-Powered-By, generator tag, readme.html)')} />
-                <Check checked={on('noXmlrpc')} onChange={(v) => set('noXmlrpc', v)} label={t('Turn off XML-RPC (keep on if you use Jetpack or an old mobile app)')} />
+                <Check checked={on('hideUsers')} onChange={(v) => set('hideUsers', v)}>
+                  {t('Hide user names from visitors (REST user list, ?author=N, user sitemap)')}
+                </Check>
+                <Check checked={on('hideVersions')} onChange={(v) => set('hideVersions', v)}>
+                  {t('Hide version traces (X-Powered-By, generator tag, readme.html)')}
+                </Check>
+                <Check checked={on('noXmlrpc')} onChange={(v) => set('noXmlrpc', v)}>
+                  {t('Turn off XML-RPC (keep on if you use Jetpack or an old mobile app)')}
+                </Check>
               </fieldset>
               <fieldset>
                 <legend>
@@ -638,9 +672,15 @@ function SettingsTabs({ tab, t, onNotice, dirty, setDirty }: { tab: Tab; t: Tran
                 <span className="flxseo-help">
                   {t('Runs in the background and saves the result to Report history. The time uses the site time zone; if the site gets no visit at that time, it starts on the next request.')}
                 </span>
-                <Check checked={on('auditPsi')} onChange={(v) => set('auditPsi', v)} label={t('Also run PageSpeed Insights (mobile + desktop; needs the API key)')} />
-                <Check checked={on('auditLive')} onChange={(v) => set('auditLive', v)} label={t('Also run the live security check (the site checks itself from outside)')} />
-                <Check checked={on('auditMail')} onChange={(v) => set('auditMail', v)} label={t('Send an email when a new critical or high priority recommendation appears')} />
+                <Check checked={on('auditPsi')} onChange={(v) => set('auditPsi', v)}>
+                  {t('Also run PageSpeed Insights (mobile + desktop; needs the API key)')}
+                </Check>
+                <Check checked={on('auditLive')} onChange={(v) => set('auditLive', v)}>
+                  {t('Also run the live security check (the site checks itself from outside)')}
+                </Check>
+                <Check checked={on('auditMail')} onChange={(v) => set('auditMail', v)}>
+                  {t('Send an email when a new critical or high priority recommendation appears')}
+                </Check>
                 <Label htmlFor="au-mail" className="au-sub">
                   {t('Email address (empty: site admin)')}
                 </Label>
@@ -1093,7 +1133,7 @@ function Audit({ t, onNotice }: { t: Translate; onNotice: (n: Notice | null) => 
           {list.map((f) => (
             <details key={f.id} className={'au-f au-p-' + f.priority.toLowerCase()}>
               <summary>
-                <Badge variant="secondary" className={'au-badge au-p-' + f.priority.toLowerCase()}>{f.priorityLabel}</Badge>
+                <Badge variant={PRIORITY[f.priority]} className="au-badge">{f.priorityLabel}</Badge>
                 <span className="au-f__title">
                   {f.title}
                   {f.detail ? <span className="au-f__detail"> {f.detail}</span> : null}
@@ -1354,7 +1394,7 @@ function History({ history, t }: { history: AuditData['flxSeoAuditHistory'] | nu
                   <TableCell className="au-td-trig">{e.triggerLabel}</TableCell>
                   <TableCell className="au-counts">
                     {prioCls.map(([k, l]) => (
-                      <Badge variant="secondary" key={k} className={'au-badge au-p-' + k} title={l}>
+                      <Badge variant={PRIORITY[k.toUpperCase() as FlxSeoPriority]} key={k} className="au-badge" title={l}>
                         {e.counts[k]}
                       </Badge>
                     ))}

@@ -1,0 +1,5 @@
+/* Sizes of a window (window.tsx). Everything else is the shared dialog. */
+.flx-reui .flx-window{grid-template-columns:minmax(0,1fr);font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+.flx-reui .flx-window.is-lg{width:min(760px,calc(100vw - 32px));max-width:none}
+.flx-reui .flx-window.is-full{width:min(1200px,calc(100vw - 32px));max-width:none}
+.flx-window :where(p){margin:0}

@@ -1,5 +1,15 @@
 # Flux AI — Değişiklikler
 
+## 0.39.0
+
+- Bütün Flux AI ekranları panelin ortak bileşenlerine geçti: düğme, alan, seçim, anahtar, sekme, pencere ve bildirimler diğer FluxWP ekranlarıyla aynı görünür ve klavyeyle aynı çalışır.
+- Kayıtlar, Araçlar, Bağlı sistemler, Onay bekleyenler, Zamanlanmış görevler, Bağlantılar ve Sohbet geçmişi ortak listeyi kullanır: sütunların seçimi, sırası, genişliği ve satır aralığı hatırlanır; telefonda satırlar kart olur. Yeniden adlandır, düzenle, sil gibi işlemler satır sonundaki "…" menüsündedir.
+- Ayarlar ve formlarda kaydedilmemiş değişiklik varsa Kaydet düğmesi ekranda kalır; sayfadan çıkmadan önce sorulur.
+- Sohbet: model listesi alınamadığında pencerede açık bir hata iletisi görünür. Cevaptaki madde işaretleri geri geldi; Arapça gibi sağdan sola yazılan paragraflar kendi yönünde dizilir.
+- Düzeltme: API anahtarı alanlarına yazarken imleç artık her harften sonra alandan çıkmaz.
+- Düzeltme: Bağlı sistemler ekranındaki "Kayıtlar" ve "Araçları yönet" bağlantıları, listeyi o sistemle süzülmüş açar.
+- Düzeltme: Sohbetin çalışma alanındaki kod düzenleyicisi koyu temada okunur; satırlar ve çerçeve temanın renklerini kullanır.
+
 ## 0.38.9
 
 - Ekranlar panelin renklerini birebir kullanıyor: düğme, menü, sekme ve satırların üzerinde, basılı, seçili ve odak halleri her yerde aynı. Koyu temada kart ve alanlar çevresiyle aynı tonda; telefonda açılır menüler alttan tam genişlikte açılır.

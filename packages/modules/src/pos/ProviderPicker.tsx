@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import type { FlxPosProviderGroup } from '@fluxwp/graphql/types';
+import { Button, Input } from '@fluxwp/ui/reui';
 import { ChevronRight, CreditCard, Gift, Landmark, Search, Wallet } from 'lucide-react';
-import { Badge, Dialog, EmptyState, SearchField, Tile } from './components';
+import { EmptyBox, FieldGroup, FormDialog, StatusBadge } from '../parts';
 import type { Translate } from './i18n';
 import type { Provider } from './types';
 
@@ -30,31 +31,37 @@ export function ProviderPicker({
   const norm = (x: string) => x.toLocaleLowerCase('tr').normalize('NFD').replace(/[̀-ͯ]/g, '');
   const hit = providers.filter((p) => norm(p.name + ' ' + p.id).includes(norm(s.trim())));
   return (
-    <Dialog t={t} title={t('Pick a provider')} onClose={onClose} wide>
-      <SearchField autoFocus label={t('Search: bank or company name')} value={s} onChange={(e) => setS(e.currentTarget.value)} />
+    <FormDialog title={t('Pick a provider')} size="lg" onClose={onClose}>
+      <Input
+        type="search"
+        autoFocus
+        value={s}
+        aria-label={t('Search: bank or company name')}
+        placeholder={t('Search: bank or company name')}
+        onChange={(e) => setS(e.currentTarget.value)}
+      />
       {groupsInOrder.map((g) => {
         const rows = hit.filter((p) => p.group === g);
         if (!rows.length) return null;
+        const Icon = providerIcon(g);
         return (
-          <section className="flxpos-provider-group" key={g}>
-            <h3 className="flxpos-sub">{groups[g]}</h3>
+          <FieldGroup key={g} icon={Icon} title={groups[g]}>
             <div className="flxpos-providers">
               {rows.map((p) => (
-                <button key={p.id} type="button" className="flxpos-provider" onClick={() => onPick(p)}>
-                  <Tile icon={providerIcon(g)} />
-                  <span className="flxpos-provider__main">
+                <Button key={p.id} type="button" variant="outline" size={null} className="flxpos-provider" onClick={() => onPick(p)}>
+                  <span className="flxpt-cell">
                     <strong>{p.name}</strong>
                     <small>{p.currencies.slice(0, 4).join(' · ')}</small>
-                    {!p.ready && <Badge tone="is-warn">{t('needs a live test')}</Badge>}
+                    {!p.ready && <StatusBadge tone="warn">{t('needs a live test')}</StatusBadge>}
                   </span>
-                  <ChevronRight size={16} aria-hidden="true" />
-                </button>
+                  <ChevronRight size={16} aria-hidden="true" className="flxpt-flip" />
+                </Button>
               ))}
             </div>
-          </section>
+          </FieldGroup>
         );
       })}
-      {hit.length === 0 && <EmptyState icon={Search} title={t('Nothing found.')} />}
-    </Dialog>
+      {hit.length === 0 && <EmptyBox icon={Search} title={t('Nothing found.')} />}
+    </FormDialog>
   );
 }

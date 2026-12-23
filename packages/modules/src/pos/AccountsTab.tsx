@@ -2,14 +2,17 @@ import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
 import { FlxPosAccountDelete, FlxPosAccountTest, FlxPosAccounts, FlxPosMethods } from '@fluxwp/graphql/operations';
-import { Loading } from '@fluxwp/ui';
+import { DataTable, Loading, PageActions, usePageHead, type DataTableColumn } from '@fluxwp/ui';
+import { Button, DropdownMenuItem } from '@fluxwp/ui/reui';
 import { FlaskConical, Landmark, LockKeyhole, Pencil, Plus, Trash2 } from 'lucide-react';
+import { ConfirmDialog, EmptyBox, Note, RowMenu, StatusBadge } from '../parts';
 import { AccountEditor } from './AccountEditor';
 import { ProviderPicker, providerIcon } from './ProviderPicker';
-import { Badge, Dialog, EmptyState, Failed, InlineNotice, Panel, Tile, msg } from './components';
+import { Failed, msg, payloadError } from './components';
 import type { Account, AccountsData, Provider, TabProps } from './types';
 
 export function AccountsTab({ t, say }: TabProps) {
+  usePageHead(undefined, t('Manage bank and payment provider connections.'));
   const { scope } = useGraphQL();
   const qc = useQueryClient();
   const q = useFlxQuery(FlxPosAccounts, {});
@@ -26,8 +29,8 @@ export function AccountsTab({ t, say }: TabProps) {
   const remove = useFlxMutation(FlxPosAccountDelete, {
     onSuccess: (r) => {
       const p = r.flxPosAccountDelete;
-      if (!p || p.errors.length)
-        return setDeleteError(p?.errors.map((e) => e.message).join(' ') || t('The action could not be completed.'));
+      const error = payloadError(p, t);
+      if (!p || error) return setDeleteError(error);
       put(p.accounts);
       setDel(null);
       say({ kind: 'ok', text: t('The POS account was deleted.') });
@@ -55,84 +58,108 @@ export function AccountsTab({ t, say }: TabProps) {
   const d = q.data;
   const prov = new Map(d.flxPosProviders.map((p) => [p.id, p]));
 
+  const columns: DataTableColumn<Account>[] = [
+    {
+      id: 'account',
+      label: t('POS account'),
+      className: 'flxpt-block',
+      render: (a) => {
+        const Icon = providerIcon(prov.get(a.provider)?.group);
+        const r = tests[a.id];
+        return (
+          <div className="flxpos-account">
+            <Icon size={18} aria-hidden="true" />
+            <div className="flxpt-cell">
+              <strong>{a.name}</strong>
+              <small>{a.providerName}</small>
+              {r && r !== 'busy' && <Note kind={r.ok ? 'ok' : 'bad'}>{r.text}</Note>}
+            </div>
+          </div>
+        );
+      },
+    },
+    {
+      id: 'status',
+      label: t('Status'),
+      minPreset: 'simple',
+      render: (a) => {
+        const p = prov.get(a.provider);
+        const missing = a.creds.filter((c) => p?.fields.some((f) => f.key === c.key && f.secret) && !c.isSet).length;
+        return (
+          <span className="flxpt-row">
+            <StatusBadge tone={a.enabled ? 'ok' : undefined}>{a.enabled ? t('on') : t('off')}</StatusBadge>
+            <StatusBadge tone={a.test ? 'warn' : undefined}>{a.test ? t('test mode') : t('live')}</StatusBadge>
+            {a.takesCard && <StatusBadge>{t('card form')}</StatusBadge>}
+            {missing > 0 && <StatusBadge tone="bad">{t('%d keys missing', missing)}</StatusBadge>}
+          </span>
+        );
+      },
+    },
+    {
+      id: 'actions',
+      label: t('Actions'),
+      locked: true,
+      className: 'flxpt-num',
+      render: (a) => {
+        const p = prov.get(a.provider);
+        const r = tests[a.id];
+        return (
+          <div className="flxpt-row is-end">
+            <Button type="button" variant="outline" size="sm" disabled={r === 'busy'} onClick={() => void runTest(a)}>
+              <FlaskConical aria-hidden="true" />
+              {r === 'busy' ? t('Testing…') : t('Test connection')}
+            </Button>
+            <Button type="button" variant="outline" size="sm" disabled={!p} onClick={() => p && setEdit({ account: a, provider: p })}>
+              <Pencil aria-hidden="true" />
+              {t('Edit')}
+            </Button>
+            <RowMenu label={t('Actions')} name={a.name}>
+              <DropdownMenuItem
+                variant="destructive"
+                onSelect={() => {
+                  setDeleteError('');
+                  setDel(a);
+                }}
+              >
+                <Trash2 aria-hidden="true" />
+                {t('Delete')}
+              </DropdownMenuItem>
+            </RowMenu>
+          </div>
+        );
+      },
+    },
+  ];
+
   return (
     <>
-      <Panel
-        icon={Landmark}
-        title={t('POS accounts')}
-        description={t('Manage bank and payment provider connections.')}
-        action={
-          <button type="button" className="btn-primary" onClick={() => setPicking(true)}>
-            <Plus size={17} aria-hidden="true" />
-            {t('Add POS')}
-          </button>
+      <PageActions>
+        <Button type="button" onClick={() => setPicking(true)}>
+          <Plus aria-hidden="true" />
+          {t('Add POS')}
+        </Button>
+      </PageActions>
+      <DataTable<Account>
+        id="flxpos-accounts"
+        label={t('POS accounts')}
+        rows={d.flxPosAccounts}
+        rowId={(a) => a.id}
+        columns={columns}
+        features={['resizing', 'reordering']}
+        status={
+          d.flxPosAccounts.length === 0 ? (
+            <EmptyBox
+              icon={Landmark}
+              title={t('No POS accounts')}
+              body={t('No POS account yet. Pick your bank or payment institution and enter the keys it gave you.')}
+            />
+          ) : undefined
         }
-      >
-        {d.flxPosAccounts.length === 0 ? (
-          <EmptyState
-            icon={Landmark}
-            title={t('No POS accounts')}
-            body={t('No POS account yet. Pick your bank or payment institution and enter the keys it gave you.')}
-          />
-        ) : (
-          <ul className="flxpos-accounts">
-            {d.flxPosAccounts.map((a) => {
-              const p = prov.get(a.provider);
-              const r = tests[a.id];
-              const missing = a.creds.filter((c) => p?.fields.some((f) => f.key === c.key && f.secret) && !c.isSet).length;
-              return (
-                <li key={a.id} className="flxpos-account">
-                  <Tile icon={providerIcon(p?.group)} />
-                  <div className="flxpos-account__main">
-                    <strong>{a.name}</strong>
-                    <span className="flxpos-muted">{a.providerName}</span>
-                    <div className="flxpos-badges">
-                      <Badge tone={a.enabled ? 'is-ok' : ''}>{a.enabled ? t('on') : t('off')}</Badge>
-                      <Badge tone={a.test ? 'is-warn' : ''}>{a.test ? t('test mode') : t('live')}</Badge>
-                      {a.takesCard && <Badge>{t('card form')}</Badge>}
-                      {missing > 0 && <Badge tone="is-bad">{t('%d keys missing', missing)}</Badge>}
-                    </div>
-                    {r && r !== 'busy' && <InlineNotice kind={r.ok ? 'ok' : 'bad'}>{r.text}</InlineNotice>}
-                  </div>
-                  <div className="flxpos-account__tools">
-                    <button type="button" className="btn-ghost small" disabled={r === 'busy'} onClick={() => void runTest(a)}>
-                      <FlaskConical size={15} aria-hidden="true" />
-                      {r === 'busy' ? t('Testing…') : t('Test connection')}
-                    </button>
-                    <button
-                      type="button"
-                      className="btn-ghost small"
-                      disabled={!p}
-                      onClick={() => p && setEdit({ account: a, provider: p })}
-                    >
-                      <Pencil size={14} aria-hidden="true" />
-                      {t('Edit')}
-                    </button>
-                    <button
-                      type="button"
-                      className="icon-btn flxpos-danger"
-                      aria-label={t('Delete')}
-                      title={t('Delete')}
-                      onClick={() => {
-                        setDeleteError('');
-                        setDel(a);
-                      }}
-                    >
-                      <Trash2 size={16} aria-hidden="true" />
-                    </button>
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-        <p className="flxpos-muted flxpos-note">
-          <LockKeyhole size={16} aria-hidden="true" />
-          {t(
-            'Keys are stored encrypted and never shown again; leave a key empty to keep the saved one. Try every account in test mode before going live.',
-          )}
-        </p>
-      </Panel>
+      />
+      <p className="flxpt-muted flxpos-keynote">
+        <LockKeyhole size={16} aria-hidden="true" />
+        {t('Keys are stored encrypted and never shown again; leave a key empty to keep the saved one. Try every account in test mode before going live.')}
+      </p>
       {picking && (
         <ProviderPicker
           t={t}
@@ -159,30 +186,17 @@ export function AccountsTab({ t, say }: TabProps) {
         />
       )}
       {del && (
-        <Dialog
-          t={t}
+        <ConfirmDialog
           title={t('Delete the POS account?')}
-          onClose={() => !remove.isPending && setDel(null)}
-          actions={
-            <>
-              <button type="button" className="btn-ghost" disabled={remove.isPending} onClick={() => setDel(null)}>
-                {t('Cancel')}
-              </button>
-              <button
-                type="button"
-                className="btn-primary danger-bg"
-                disabled={remove.isPending}
-                onClick={() => remove.mutate({ input: { id: del.id } })}
-              >
-                <Trash2 size={16} aria-hidden="true" />
-                {t('Delete')}
-              </button>
-            </>
-          }
-        >
-          <p>{t('%s will be deleted with its keys. Its transactions stay in the list.', del.name)}</p>
-          {deleteError && <InlineNotice kind="bad">{deleteError}</InlineNotice>}
-        </Dialog>
+          text={t('%s will be deleted with its keys. Its transactions stay in the list.', del.name)}
+          cancel={t('Cancel')}
+          action={t('Delete')}
+          icon={Trash2}
+          busy={remove.isPending}
+          error={deleteError}
+          onConfirm={() => remove.mutate({ input: { id: del.id } })}
+          onClose={() => setDel(null)}
+        />
       )}
     </>
   );

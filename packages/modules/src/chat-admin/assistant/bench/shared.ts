@@ -42,7 +42,7 @@ export function useBench(): BenchActions {
 }
 
 export const percent = (part: number, all: number): string => (all ? Math.round((100 * part) / all) + '%' : '–');
-export const tone = (part: number, all: number): 'good' | 'mid' | 'bad' => (all && part / all >= 0.8 ? 'good' : all && part / all >= 0.5 ? 'mid' : 'bad');
+export const tone = (part: number, all: number): 'success' | 'warning' | 'danger' => (all && part / all >= 0.8 ? 'success' : all && part / all >= 0.5 ? 'warning' : 'danger');
 
 export function runStatus(status: string, t: T): [string, BadgeKind] {
   switch (status) {

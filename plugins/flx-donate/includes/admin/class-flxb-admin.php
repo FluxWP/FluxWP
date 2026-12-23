@@ -637,10 +637,10 @@ final class FLXB_Admin {
 			}
 			return $opts;
 		}
-		// 2.44.0: Tracking: ?item= opens the item, the list keeps its filter arguments.
+		// 2.44.0: Tracking: ?item= opens the item, the list and the board keep their arguments (2.71.0: also view, year and late).
 		if ( 'flxb-track' === $page && 'flxb-track' === self::q( 'page' ) ) {
 			$item = absint( self::q( 'item', '0' ) );
-			$q    = $item ? array( 'id' => $item ) : self::page_args( array( 'status', 'place', 'type', 'paid', 'due', 's', 'paged' ) );
+			$q    = $item ? array( 'id' => $item ) : self::page_args( array( 'view', 'status', 'place', 'type', 'paid', 'due', 's', 'paged', 'year', 'late' ) );
 			$n    = self::redirect_notice();
 			if ( $n && '' !== $n[1] ) {
 				$q['notice'] = ( 'ok' === $n[0] ? 'ok:' : 'error:' ) . $n[1];

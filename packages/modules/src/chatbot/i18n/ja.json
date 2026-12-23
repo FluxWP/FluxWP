@@ -209,7 +209,6 @@
   "The text the visitor's WhatsApp chat opens with. Optional.": "訪問者のテキスト WhatsApp チャットが開く オプションで",
   "The visitor's IP address is not stored; the chat is matched by a random key in the browser.": "訪問者の IP アドレスは保存されません。チャットはブラウザ内のランダムなキーと照合されます。",
   "The welcome screen shown when the window opens. Empty texts use the default for the visitor's language (TR/EN).": "ウィンドウが開いたときに表示されるようこそ画面。空のテキストでは、訪問者の言語 (TR/EN) のデフォルトが使用されます。",
-  "Theme color": "テーマカラー",
   "This chat is also in the Flux Chat inbox; replies from either place reach the visitor.": "このチャットは Flux Chat の受信箱にもあります。どちらの場所からの返信も訪問者に届きます。",
   "To": "に",
   "Try on site": "現場で試してみる",
