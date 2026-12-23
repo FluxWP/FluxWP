@@ -1,5 +1,9 @@
 # Değişiklikler
 
+## 0.10.1
+
+- Eklentinin dosyaları her istekte değil, yalnız gerektiğinde yüklenir; panel ve site daha az bellek kullanır.
+
 ## 0.10.0
 
 - Mağaza ekranları panelin ortak ReUI bileşenleriyle yeniden kuruldu. Müşteriler, abonelikler ve rapordaki ürünler aynı tabloyu kullanır: sütunlar gizlenir, sıralanır ve genişletilir, telefonda satırlar karta dönüşür. Abonelik işlemleri satırın "…" menüsünde; "Şimdi bitir" hangi aboneliğin biteceğini de yazarak sorar.

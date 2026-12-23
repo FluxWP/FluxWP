@@ -20,7 +20,7 @@ msgid "Unregistered block: %s"
 msgstr "未登録ブロック:%s"
 
 msgid "The sign-in link expired. Start again with \"Sign in with FluxWP\"."
-msgstr "サインインリンクが切れました。 FluxWP\"."
+msgstr "ログインリンクの有効期限が切れました。「FluxWP でログイン」からもう一度始めてください。"
 
 msgid "FluxWP did not return a key. Try again."
 msgstr "FluxWP 鍵は返せません。もう一度お試しください。"
@@ -98,7 +98,7 @@ msgid "Disconnect"
 msgstr "断線"
 
 msgid "Sign in with FluxWP"
-msgstr "サインインします。 FluxWP"
+msgstr "FluxWP でログイン"
 
 msgid "Choose one of the listed periods."
 msgstr "リストの期間の1つを選択します。"
@@ -110,7 +110,7 @@ msgid "Connected, plan %s."
 msgstr "接続、%s を計画します。"
 
 msgid "Not connected. Sign in with FluxWP to get the packages of your plan."
-msgstr "接続されていない。 FluxWP プランのパッケージを手に入れるためだ"
+msgstr "接続されていません。FluxWP でログインすると、プランのパッケージを利用できます。"
 
 msgid "Sign in again"
 msgstr "もう一度ログイン"

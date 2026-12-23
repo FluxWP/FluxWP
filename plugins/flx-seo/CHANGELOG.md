@@ -1,5 +1,9 @@
 # Değişiklikler
 
+## 1.19.1
+
+- Eklentinin dosyaları her istekte değil, yalnız gerektiğinde yüklenir; panel ve site daha az bellek kullanır.
+
 ## 1.19.0
 
 - Kalan alanlar da panelin ortak ReUI bileşenlerine geçti.

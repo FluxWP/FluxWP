@@ -1,5 +1,9 @@
 # Değişiklikler
 
+## 0.14.0
+
+- OPcache açık ama doluysa Sistem Kontrolü uyarır ve barındırma desteğinden ne isteneceğini söyler; eklentinin dosyaları da yalnız gerektiğinde yüklenir.
+
 ## 0.13.1
 
 - Site Kit'in "giriş sayfanız beklenen konumda erişilebilir değil" uyarısı, siteyi bir CDN (Hostinger CDN gibi) üzerinden yayımlayanlarda da çıkmaz. CDN, Site Kit'in yoklamasını başka türde bir isteğe çeviriyor, 0.12.3'teki istisna bu yüzden işlemiyordu. Artık yoklama doğrudan özel giriş adresine yapılır; `wp-login.php` herkese kapalı kalır.

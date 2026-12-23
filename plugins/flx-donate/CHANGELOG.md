@@ -1,5 +1,9 @@
 # Değişiklikler
 
+## 2.71.1
+
+- Eklentinin dosyaları her istekte değil, yalnız gerektiğinde yüklenir; panel ve site daha az bellek kullanır.
+
 ## 2.71.0
 
 - Bağış ekranlarının tamamı panelin ortak görünümüne geçti: liste, bağış kartı, bağışçılar, bağış ekleme, içe aktarma, bağış türleri, takip panosu, iş ortakları, raporlar ve ayarlar aynı düğme, alan, tablo, sekme ve pencereleri kullanır. Koyu temada ve telefonda da aynı düzen geçerlidir.

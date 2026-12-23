@@ -20,7 +20,7 @@ msgid "Unregistered block: %s"
 msgstr "Bloque no registrado: %s"
 
 msgid "The sign-in link expired. Start again with \"Sign in with FluxWP\"."
-msgstr "El enlace de inicio de sesión expirado. Comience de nuevo con \"Iniciar sesión con FluxWP\"."
+msgstr "El enlace de inicio de sesión ha caducado. Empiece de nuevo con «Iniciar sesión con FluxWP»."
 
 msgid "FluxWP did not return a key. Try again."
 msgstr "FluxWP no devolvió una llave. Inténtalo de nuevo."
@@ -110,7 +110,7 @@ msgid "Connected, plan %s."
 msgstr "Conectado, plan %s ."
 
 msgid "Not connected. Sign in with FluxWP to get the packages of your plan."
-msgstr "Inicie sesión con FluxWP para obtener los paquetes de su plan."
+msgstr "No conectado. Inicie sesión con FluxWP para obtener los paquetes de su plan."
 
 msgid "Sign in again"
 msgstr "Iniciar sesión de nuevo"

@@ -1,5 +1,9 @@
 # Flux Headless
 
+## 0.4.1
+
+- Eklentinin dosyaları her istekte değil, yalnız gerektiğinde yüklenir; panel ve site daha az bellek kullanır.
+
 ## 0.4.0
 
 - **Headless ekranı yenilendi:** ön yüz listesi, bağlantı bilgileri ve webhook kayıtları panelin ortak kart ve tablolarında. Ön yüz ekleme ve düzenleme penceresi telefonda da rahat kullanılır, klavyeyle kapanır.

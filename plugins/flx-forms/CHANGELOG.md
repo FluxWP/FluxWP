@@ -1,5 +1,9 @@
 # Değişiklikler
 
+## 2.15.1
+
+- Eklentinin dosyaları her istekte değil, yalnız gerektiğinde yüklenir; panel ve site daha az bellek kullanır.
+
 ## 2.15.0
 
 - Pano, formlar, yanıtlar, otomasyonlar, akış düzenleyicisi, eklentiler ve ayarlar panelin ortak ReUI bileşenleriyle yeniden kuruldu. Form oluşturucu aynen durur.

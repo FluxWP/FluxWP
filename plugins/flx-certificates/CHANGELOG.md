@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.7.2
+
+- Eklentinin dosyaları her istekte değil, yalnız gerektiğinde yüklenir; panel ve site daha az bellek kullanır.
+
 ## 2.7.1
 
 - **Sertifika listesi, kişiler, gönderim kuyruğu ve kayıtlar yeni tabloda**: Sütunlar gizlenebilir, sıralama ve genişlik tarayıcıda hatırlanır. Süzgeçler tek düğmenin altında. Seçilen kayıtların işlemleri tablonun üstünde çıkar. Telefonda her kayıt bir kart olur.

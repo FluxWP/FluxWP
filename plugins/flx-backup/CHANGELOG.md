@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.9.1
+
+- Eklentinin dosyaları her istekte değil, yalnız gerektiğinde yüklenir; panel ve site daha az bellek kullanır.
+
 ## 1.9.0
 
 - Pano, liste, ayrıntı ve ayarlar panelin yeni ortak görünümünde. Listede sütunlar seçilir ve genişliği ayarlanır; telefonda her yedek ayrı kart olur.

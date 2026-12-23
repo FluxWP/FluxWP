@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.11.1
+
+- GraphQL dosyaları yalnız gerektiğinde yüklenir; öteki istekler hafifler.
+
 ## 0.11.0
 
 - **Ekranlar dolu gelir, "yükleniyor" görünmez.** Menüde bir ekrana basınca eski ekran, yenisinin verisi gelene kadar yerinde kalır; menü ve üstteki çubuk hemen yanıt verir.

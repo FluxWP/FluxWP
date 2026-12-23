@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.94.1
+
+- Eklentinin dosyaları her istekte değil, yalnız gerektiğinde yüklenir; panel ve site daha az bellek kullanır.
+
 ## 1.94.0
 
 - **Sohbet, Yapay zekâ asistanı, Ayarlar ve Raporlar yeni görünümde.** Düğmeler, alanlar, sekmeler, pencereler ve menüler diğer Flux ekranlarıyla aynı; açık ve koyu temada, telefonda da düzgün durur. Baloncuklar, sohbet zemini ve yeşil tonlar aynı kaldı.

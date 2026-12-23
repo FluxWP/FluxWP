@@ -1,5 +1,9 @@
 # Flux reCAPTCHA
 
+## 0.6.1
+
+- Eklentinin dosyaları her istekte değil, yalnız gerektiğinde yüklenir; panel ve site daha az bellek kullanır.
+
 ## 0.6.0
 
 - **reCAPTCHA ekranı yenilendi:** anahtarlar, korunan formlar ve ayarlar panelin ortak kart ve alanlarında. Kaydet çubuğu değişiklik olunca görünür kalır, kaydedilmemiş değişiklik varken sayfadan çıkmadan önce sorulur.

@@ -1,5 +1,9 @@
 # Flux Wiki
 
+## 0.6.1
+
+- Eklentinin dosyaları her istekte değil, yalnız gerektiğinde yüklenir; panel ve site daha az bellek kullanır.
+
 ## 0.6.0
 
 - **Wiki ekranı yenilendi:** sayfa listesi panelin ortak tablosunda; sütunlar seçilebilir, arama ve süzgeçler tek satırda, telefonda satırlar kart olarak görünür. Düzenleyicideki araçlar simgeli.

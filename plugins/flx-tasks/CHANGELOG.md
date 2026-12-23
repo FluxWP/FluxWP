@@ -1,5 +1,9 @@
 # Flux Tasks — Değişiklikler
 
+## 0.21.1
+
+- Eklentinin dosyaları her istekte değil, yalnız gerektiğinde yüklenir; panel ve site daha az bellek kullanır.
+
 ## 0.21.0
 
 - Bütün ekranlar panelin yeni ortak parçalarına geçti: düğmeler, alanlar, onay kutuları, menüler, pencereler, sekmeler, kartlar ve bildirimler öteki Flux ekranlarıyla aynı görünür ve aynı davranır. İşleyiş, veriler ve yetkiler değişmedi.

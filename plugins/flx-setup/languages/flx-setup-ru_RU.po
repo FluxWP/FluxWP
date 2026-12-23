@@ -20,7 +20,7 @@ msgid "Unregistered block: %s"
 msgstr "Незарегистрированный блок: %s."
 
 msgid "The sign-in link expired. Start again with \"Sign in with FluxWP\"."
-msgstr "Связь с подписью истекла, начни с \"Синь с FluxWP\"."
+msgstr "Ссылка для входа устарела. Начните заново с кнопки «Войти через FluxWP»."
 
 msgid "FluxWP did not return a key. Try again."
 msgstr "FluxWP не вернул ключ."
@@ -98,7 +98,7 @@ msgid "Disconnect"
 msgstr "Отключение"
 
 msgid "Sign in with FluxWP"
-msgstr "Знакомьтесь с FluxWP"
+msgstr "Войти через FluxWP"
 
 msgid "Choose one of the listed periods."
 msgstr "Выбери один из перечисленных периодов."
@@ -110,7 +110,7 @@ msgid "Connected, plan %s."
 msgstr "Соединено, план %s."
 
 msgid "Not connected. Sign in with FluxWP to get the packages of your plan."
-msgstr "Подпишите с FluxWP чтобы получить пакеты вашего плана."
+msgstr "Не подключено. Войдите через FluxWP, чтобы получить пакеты вашего тарифа."
 
 msgid "Sign in again"
 msgstr "Войти снова"

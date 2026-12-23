@@ -1,5 +1,9 @@
 # Değişiklikler
 
+## 0.17.1
+
+- Eklentinin dosyaları her istekte değil, yalnız gerektiğinde yüklenir; panel ve site daha az bellek kullanır.
+
 ## 0.17.0
 
 - Genel bakış, Kişiler, Segmentler, Etkinlikler, Yolculuklar ve Ayarlar panelin ortak ReUI bileşenleriyle yeniden kuruldu: kartlar, tablolar, onay kutuları, yan panel ve pencereler diğer modüllerle aynı. İşleyiş, veriler ve yetkiler değişmedi.

@@ -1,5 +1,9 @@
 # Değişiklikler
 
+## 0.12.1
+
+- Eklentinin dosyaları her istekte değil, yalnız gerektiğinde yüklenir; panel ve site daha az bellek kullanır.
+
 ## 0.12.0
 
 - **Uygulama ayarları ve “Uygulama erişimi” sayfası yenilendi:** bütün sekmeler panelin ortak alanlarını, tablolarını ve pencerelerini kullanır. Cihaz, oturum, anahtar ve istemci tablolarında sütunlar seçilebilir; telefonda satırlar kart olarak görünür.

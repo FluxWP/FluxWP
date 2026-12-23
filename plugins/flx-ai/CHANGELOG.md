@@ -1,5 +1,9 @@
 # Flux AI — Değişiklikler
 
+## 0.39.1
+
+- Eklentinin dosyaları her istekte değil, yalnız gerektiğinde yüklenir; panel ve site daha az bellek kullanır.
+
 ## 0.39.0
 
 - Bütün Flux AI ekranları panelin ortak bileşenlerine geçti: düğme, alan, seçim, anahtar, sekme, pencere ve bildirimler diğer FluxWP ekranlarıyla aynı görünür ve klavyeyle aynı çalışır.

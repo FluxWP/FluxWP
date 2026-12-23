@@ -1,5 +1,9 @@
 # Flux Studio — Değişiklikler
 
+## 0.9.1
+
+- Eklentinin dosyaları her istekte değil, yalnız gerektiğinde yüklenir; panel ve site daha az bellek kullanır.
+
 ## 0.9.0
 
 - Bütün ekranlar panelin yeni ortak parçalarına geçti: galeri, klasörler, üretim çubuğu, görüntüleyici, alan düzenleyici, fikir üretme, kişiler, pano ve ayarlar öteki Flux ekranlarıyla aynı görünür ve aynı davranır. İşleyiş, veriler, kısayollar ve yetkiler değişmedi.

@@ -1,5 +1,9 @@
 # Değişiklik günlüğü
 
+## 0.7.1
+
+- Eklentinin dosyaları her istekte değil, yalnız gerektiğinde yüklenir; panel ve site daha az bellek kullanır.
+
 ## 0.7.0
 
 - Bütün ekranlar panelin yeni ortak parçalarına geçti: pano, paylaşımlar, onaylar, takvim, hesaplar, ayarlar, oluşturucu, gönderi ayrıntısı ve ortam seçici öteki Flux ekranlarıyla aynı görünür ve aynı davranır. İşleyiş, veriler ve yetkiler değişmedi.

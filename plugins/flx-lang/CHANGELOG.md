@@ -1,5 +1,9 @@
 # Flux Lang
 
+## 0.7.1
+
+- Eklentinin dosyaları her istekte değil, yalnız gerektiğinde yüklenir; panel ve site daha az bellek kullanır.
+
 ## 0.7.0
 
 - Diller ekranı panelin yeni ortak görünümünde: dil tablosu, içerik ayarları, dil önerisi ve dile göre metinler ayrı kartlarda, kaydet çubuğu altta.
