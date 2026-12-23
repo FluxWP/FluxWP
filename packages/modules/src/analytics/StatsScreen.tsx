@@ -2,7 +2,7 @@
 // goes through the Flux Analytics GraphQL operations. It is the only admin page (no classic page): range and
 // visitor filters, sticky headline cards, chart, live panel (5 s), world map, funnel, referral links,
 // channels, roles, pages, referrers, device/browser/os/language, campaigns, events, 404s, lists and page details.
-import { Clock, Download, Eye, Layers, LogIn, Pencil, Plus, Trash2, Undo2, Users, X } from 'lucide-react';
+import { Clock, Download, Eye, Layers, Link2, LogIn, Pencil, Plus, Trash2, Undo2, Users, X } from 'lucide-react';
 import { DataTable, type DataTableColumn } from '@fluxwp/ui';
 import { Button, Field, Input, Segmented, SelectField, SelectOption, Skeleton, Stat, StatGroup, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@fluxwp/ui/reui';
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
@@ -679,59 +679,70 @@ function RefsPanel({ refs, onRc }: { refs: RefRow[]; onRc: (rc: string) => void 
     },
   ];
   return (
-    <Section
-      id="flxan-p-codes"
-      className="is-wide"
-      title={t('Referral links')}
-      {...(cfg.canManageRefs
-        ? {
-            actions: (
-              <Button size="sm" type="button" aria-expanded={form} onClick={() => setForm(!form)}>
-                <Plus aria-hidden="true" />
-                {t('New link')}
-              </Button>
-            ),
-          }
-        : {})}
-    >
-      {form && (
-        <form className="flxan-newref" onSubmit={submit}>
-          <Field label={t('Name')}>
-            <Input
-              type="text"
-              maxLength={80}
-              placeholder={t('Name (e.g. Ayşe\'s Instagram)')}
-              value={name}
-              onChange={(e) => {
-                setName(e.target.value);
-                if (!touched) setCode(slug(e.target.value));
-              }}
-              autoFocus
+    <div id="flxan-p-codes" className="is-wide flxan-refs">
+      <DataTable<RefRow>
+        id="flxan-refs"
+        label={t('Referral links')}
+        locale={locale}
+        header={
+          <>
+            <div className="flxpt-row">
+              <h2 className="flxpt-head">{t('Referral links')}</h2>
+              {cfg.canManageRefs && (
+                <Button size="sm" type="button" className="is-last" aria-expanded={form} onClick={() => setForm(!form)}>
+                  <Plus aria-hidden="true" />
+                  {t('New link')}
+                </Button>
+              )}
+            </div>
+            {form && (
+              <form className="flxan-newref" onSubmit={submit}>
+                <Field label={t('Name')}>
+                  <Input
+                    type="text"
+                    maxLength={80}
+                    placeholder={t('Name (e.g. Ayşe\'s Instagram)')}
+                    value={name}
+                    onChange={(e) => {
+                      setName(e.target.value);
+                      if (!touched) setCode(slug(e.target.value));
+                    }}
+                    autoFocus
+                  />
+                </Field>
+                <Field label={t('Code')}>
+                  <Input type="text" maxLength={32} placeholder={t('Code (e.g. ayse-ig)')} value={code} onChange={(e) => (setTouched(true), setCode(e.target.value))} />
+                </Field>
+                <Button type="submit" disabled={save.isPending}>
+                  {t('Save')}
+                </Button>
+                {out.error && <Note kind="bad">{out.error}</Note>}
+                {out.url && (
+                  <Note kind="ok" action={<CopyButton text={out.url} />}>
+                    <code>{out.url}</code>
+                  </Note>
+                )}
+              </form>
+            )}
+          </>
+        }
+        rows={refs}
+        rowId={(x) => x.code}
+        columns={columns}
+        features={['resizing', 'reordering']}
+        status={
+          refs.length ? undefined : (
+            <EmptyBox
+              icon={Link2}
+              title={t('No referral links yet. Add ?r=code to the end of the address wherever you share the site (e.g. %s); give it a name here and reports show that name.', cfg.homeUrl.replace(/\/$/, '') + '/?r=ayse-ig')}
             />
-          </Field>
-          <Field label={t('Code')}>
-            <Input type="text" maxLength={32} placeholder={t('Code (e.g. ayse-ig)')} value={code} onChange={(e) => (setTouched(true), setCode(e.target.value))} />
-          </Field>
-          <Button type="submit" disabled={save.isPending}>
-            {t('Save')}
-          </Button>
-          {out.error && <Note kind="bad">{out.error}</Note>}
-          {out.url && (
-            <Note kind="ok" action={<CopyButton text={out.url} />}>
-              <code>{out.url}</code>
-            </Note>
-          )}
-        </form>
-      )}
-      {!refs.length ? (
-        <p className="flxpt-muted">{t('No referral links yet. Add ?r=code to the end of the address wherever you share the site (e.g. %s); give it a name here and reports show that name.', cfg.homeUrl.replace(/\/$/, '') + '/?r=ayse-ig')}</p>
-      ) : (
-        <DataTable<RefRow> id="flxan-refs" label={t('Referral links')} locale={locale} rows={refs} rowId={(x) => x.code} columns={columns} features={['resizing', 'reordering']} />
-      )}
+          )
+        }
+      />
       <p className="flxpt-muted">{t('A person who arrives through the link gets a 30-day cookie; their later pages, later days and donation count for that code. Click a row to filter the whole screen to people who came through that link.')}</p>
       {rename && <PromptDialog title={t('Name for "%s"', rename.code)} value={rename.name} onDone={(v) => save.mutate({ input: { code: rename.code, name: v.trim() } })} onClose={() => setRename(null)} />}
       {del && <ConfirmDialog text={t('Remove the name? Statistics stay and show the code.')} action={t('Remove name')} onYes={() => save.mutate({ input: { code: del.code, delete: true } })} onClose={() => setDel(null)} />}
-    </Section>
+    </div>
   );
 }
 

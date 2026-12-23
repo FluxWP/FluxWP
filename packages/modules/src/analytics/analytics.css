@@ -80,7 +80,9 @@
 .flxan-funnel strong{font-size:18px;font-variant-numeric:tabular-nums;line-height:1.3}
 .flxan-app .flxan-groups .cn-table-head.flxpt-num{max-width:120px;overflow:hidden;text-overflow:ellipsis}
 .flxan-heat{display:inline-block;min-width:44px;padding:2px 6px;border-radius:var(--flux-radius-sm,6px);background:color-mix(in srgb,var(--chart-visitors) var(--share),var(--flux-surface));text-align:center}
-.flxan-newref{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) auto;align-items:end;gap:12px;padding:12px;border-radius:var(--flux-radius-md);background:var(--flux-surface2)}
+.flxan-refs{min-width:0}
+.flxan-app .flxan-refs>.flx-data{margin-block:0 10px}
+.flxan-newref{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) auto;align-items:end;gap:12px;margin-top:12px}
 .flxan-newref>.cn-alert{grid-column:1/-1}
 /* Journeys: options, flow chart, paths */
 .flxan-app .flxan-options{gap:12px 24px}
@@ -94,7 +96,7 @@
 .flxan-sankey.is-hot .flxan-link{stroke-opacity:.08}
 .flxan-sankey .flxan-link:is(.is-on,:hover){stroke-opacity:.6}
 .flxan-sankey__col{position:absolute;top:4px;font-size:12.5px;white-space:nowrap}
-.flxan-app .cn-button.flxan-node{position:absolute;z-index:1;display:grid;align-content:center;justify-items:start;gap:1px;padding:4px 12px;overflow:hidden;border:1px solid color-mix(in srgb,var(--c) 35%,var(--flux-border));border-inline-start:4px solid var(--c);background:color-mix(in srgb,var(--c) 8%,var(--flux-surface));color:var(--flux-text);line-height:1.4}
+.flxan-app .cn-button.flxan-node{position:absolute;z-index:1;display:grid;grid-template-columns:minmax(0,1fr);align-content:center;justify-items:start;gap:1px;padding:4px 12px;overflow:hidden;border:1px solid color-mix(in srgb,var(--c) 35%,var(--flux-border));border-inline-start:4px solid var(--c);background:color-mix(in srgb,var(--c) 8%,var(--flux-surface));color:var(--flux-text);line-height:1.4}
 .flxan-app .cn-button.flxan-node:hover{background:color-mix(in srgb,var(--c) 16%,var(--flux-surface))}
 .flxan-app .cn-button.flxan-node:is(.is-other,.is-event){border-style:dashed;border-inline-start-style:solid}
 .flxan-app .cn-button.flxan-node.is-other{cursor:default}
@@ -111,11 +113,11 @@
 .flxan-path>span{display:inline-flex;align-items:center;gap:4px;max-width:100%}
 .flxan-path>span>svg{flex:none;color:var(--flux-text-muted)}
 .flxan-app .flxan-path .flxpt-badge{height:auto;white-space:normal}
-.flxan-part{display:flex;align-items:center;gap:8px;min-width:110px}
+.flxan-part{display:flex;align-items:center;gap:8px;min-width:110px;white-space:nowrap}
 /* Settings and the funnel editor. A flex column: the save bar can stick to the end of the window. */
 .flxan-settings{display:flex;flex-direction:column;gap:16px;min-width:0}
 .flxan-checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(170px,100%),1fr));gap:8px 16px}
-.flxan-app .flxan-small{width:100px}
+.flxan-app .cn-field-body>.cn-input.flxan-small{width:100px}
 .flxan-app .cn-card.flxan-funneled{gap:12px;padding:12px;background:var(--flux-surface2)}
 .flxan-funneled>ol{display:grid;gap:8px;padding:0;list-style:none}
 .flxan-no{display:grid;flex:none;place-items:center;width:28px;height:28px;border-radius:50%;background:color-mix(in srgb,var(--no,var(--flux-primary-text)) 15%,var(--flux-surface));color:var(--no,var(--flux-text));font-size:13px;font-weight:700}
@@ -128,6 +130,7 @@
 .flxan-step__body{display:grid;gap:8px;min-width:0}
 .flxan-step__what{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:4px 8px}
 .flxan-step__what>small:nth-child(3){grid-column:2}
+.flxan-app .flxan-step__what>.cn-select-trigger{width:100%}
 /* PHP errors of the telemetry hub */
 .flxan-error :is(p,summary){font-family:var(--flux-font-mono,ui-monospace,monospace);font-size:12px;overflow-wrap:anywhere;white-space:pre-wrap}
 .flxan-error summary{cursor:pointer}
