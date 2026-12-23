@@ -84,7 +84,11 @@ final class FLXBK_Section_Sources {
 				return '<a href="' . esc_url( self::whatsapp_url( $v ) ) . '" target="_blank" rel="noopener"><bdi dir="ltr">' . esc_html( $v ) . '</bdi></a>';
 			case 'email':
 				$mail = sanitize_email( $v );
-				return '' === $mail ? '' : '<a href="' . esc_url( 'mailto:' . $mail, array( 'mailto' ) ) . '"><bdi dir="ltr">' . antispambot( $mail ) . '</bdi></a>';
+				if ( '' === $mail ) {
+					return '';
+				}
+				$at = (int) strpos( $mail, '@' ); // In a narrow column the address breaks before the "@", not in a word.
+				return '<a href="' . esc_url( 'mailto:' . $mail, array( 'mailto' ) ) . '"><bdi dir="ltr">' . antispambot( substr( $mail, 0, $at ) ) . '<wbr>' . antispambot( substr( $mail, $at ) ) . '</bdi></a>';
 			case 'map_url':
 				return '<a href="' . esc_url( $v ) . '" target="_blank" rel="noopener">' . esc_html__( 'Open the map', 'flx-blocks' ) . '</a>';
 			case 'iban':
