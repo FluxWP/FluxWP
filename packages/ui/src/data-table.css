@@ -28,6 +28,9 @@
 }
 .flx-data .flx-data__sort svg { width: 14px; height: 14px; }
 .flx-data__table [aria-sort] .flx-data__sort svg { color: var(--flux-primary-text, var(--primary)); }
+.flx-data .flx-data__table > tbody > tr[data-link] { cursor: pointer; }
+/* The first column starts on the same line as the header and the footer of the card. */
+.flx-data .flx-data__table > :is(thead, tbody) > tr > :first-child { padding-inline-start: 14px; }
 .flx-data__check label { display: flex; align-items: center; gap: 8px; }
 .flx-data__check label span { display: none; }
 .flx-data .flx-data__check input, .flx-reui .flx-data__dialog input[type=checkbox] {

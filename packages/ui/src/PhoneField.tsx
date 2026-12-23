@@ -1,22 +1,24 @@
 import type { Ref } from 'react';
+import { Button } from './reui/button';
+import { Input } from './reui/input';
 
 /**
  * The shared flx-brand phone widget (flx_phone_field): country picker with flags and dial code, live validation,
  * E.164 in the hidden input. phone.js (enqueued by PHP: flx_phone_enqueue()) turns it on; without it the visible
  * input is a plain phone field. Read the number with readPhone().
  */
-export function PhoneField({ ref, value = '', label, country, id }: { ref?: Ref<HTMLDivElement>; value?: string; label: string; country: string; id?: string }) {
+export function PhoneField({ ref, value = '', label, country, id, placeholder }: { ref?: Ref<HTMLDivElement>; value?: string | undefined; label: string; country: string; id?: string | undefined; placeholder?: string | undefined }) {
   return (
-    <div ref={ref} className="flx-ph" data-flx-phone="">
-      <button type="button" className="flx-ph__cc" aria-haspopup="listbox" aria-expanded="false" aria-label={country}>
+    <div ref={ref} className="flx-ph" data-flx-phone="" data-placeholder={placeholder ? '' : undefined}>
+      <Button type="button" variant="ghost" size={null} className="flx-ph__cc" aria-haspopup="listbox" aria-expanded="false" aria-label={country}>
         <span className="flx-ph__flag" aria-hidden="true" />
         <span className="flx-ph__dial" />
         <svg className="flx-ph__chev" viewBox="0 0 12 12" aria-hidden="true">
           <path d="M3 4.5l3 3 3-3" />
         </svg>
-      </button>
+      </Button>
       <span className="flx-ph__box">
-        <input type="tel" className="flx-ph__num" id={id} defaultValue={value} inputMode="tel" autoComplete="tel-national" aria-label={label} maxLength={32} />
+        <Input type="tel" className="flx-ph__num" id={id} placeholder={placeholder} defaultValue={value} inputMode="tel" autoComplete="tel-national" aria-label={label} maxLength={32} />
         <span className="flx-ph__state" aria-hidden="true" />
       </span>
       <input type="hidden" className="flx-ph__val" defaultValue={value} />

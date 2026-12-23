@@ -5,7 +5,8 @@
 - ReUI parçaları: koyu panelin içinde kendi açık görünümünü kullanan ekran (Tasks, Studio) düğme, alan ve menülerin koyu hallerini almaz. Seçili olmayan sekmenin yazısı her vurgu renginde okunur. `Alert` içindeki kapatma düğmesi telefonda da yazının yanında durur.
 - Takvimin hızlı seçim bölümü ekranın renklerini kullanır.
 - Aranabilir `Select` alanının klavye odağı halkası açık vurgu renklerinde de görünür.
-- `DataTable`: telefonda satır karta dönüştüğünde sütun adı uzun değerin yanında ezilmez.
+- `DataTable`: telefonda satır karta dönüştüğünde sütun adı uzun değerin yanında ezilmez. Yeni `onRowClick`: satırın boş yerine basınca kayıt açılır (satırdaki bağlantı, düğme ve kutular kendi işini yapar). İlk sütun kartın başlığıyla aynı hizada başlar.
+- `PhoneField`: ReUI düğmesi ve alanı; yeni `placeholder`.
 
 ## 0.12.0
 - ReUI görünümünde ortak parçalar (`@fluxwp/ui/reui`): `Field` (etiket, alan, yardım, hata; erişilebilirlik bağları kendiliğinden), `Segmented`, `ColorField`, `SaveBar`, `Stat` / `StatGroup`, `Progress`, `Skeleton`, `useToasts`. Kullanım: `src/reui/README.md`.

@@ -248,3 +248,20 @@ it('enables the appropriate page actions at both ends of a list', async () => {
   await click(find('.flxa-pages .prev'));
   expect(pagination.onPage).toHaveBeenLastCalledWith(6);
 });
+
+it('opens the record from anywhere in the row, but not from its own controls', async () => {
+  const open = vi.fn();
+  await render({
+    onRowClick: open,
+    selection: { selected: new Set(), onChange: vi.fn(), label: (row) => row.name },
+    columns: [...defaults.columns, { id: 'actions', label: 'İşlem', render: () => <button type="button">Sil</button> }],
+  } as Partial<Props>);
+  const row = find('tbody tr');
+  expect(row.dataset.link).toBe('true');
+  await click(row.querySelectorAll('td')[1]!);
+  expect(open).toHaveBeenCalledTimes(1);
+  expect(open.mock.calls[0]![0]).toEqual(defaults.rows[0]);
+  await click(row.querySelector('button')!);
+  await click(row.querySelector('input')!);
+  expect(open).toHaveBeenCalledTimes(1);
+});

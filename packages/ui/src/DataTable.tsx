@@ -1,6 +1,6 @@
 import { tableText } from './table-text';
 import { textKey } from './table-rules';
-import { Fragment, useState, type CSSProperties, type ReactNode } from 'react';
+import { Fragment, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react';
 import { clampWidth, ColumnMenu, ColumnResize, moveColumn } from './column-controls';
 import { ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight, Columns3, ListFilter, SlidersHorizontal } from 'lucide-react';
 import { ListPages, type ListPagesProps } from './List';
@@ -54,6 +54,8 @@ export interface DataTableProps<Row, Key extends string = string> {
   header?: ReactNode;
   summary?: readonly { label: string; value: ReactNode; note?: ReactNode; onClick?: () => void; active?: boolean }[];
   rowClassName?: (row: Row) => string;
+  /** The whole row opens its record. The row still needs a link or a button: this is only the larger target for a mouse. */
+  onRowClick?: (row: Row, event: MouseEvent<HTMLTableRowElement>) => void;
   expand?: { label: (row: Row) => string; available?: (row: Row) => boolean; render: (row: Row) => ReactNode };
   columnFilters?: { count: number; clear: () => void };
   status?: ReactNode;
@@ -61,6 +63,11 @@ export interface DataTableProps<Row, Key extends string = string> {
   cardClassName?: string;
   tableClassName?: string;
 }
+
+/** Clicks that belong to something inside the row (its links and controls, a window opened from it). */
+const ROW_CONTROLS = 'a, button, input, label, select, textarea, [role="menuitem"], .flx-data__check';
+const isRowClick = (e: MouseEvent<HTMLTableRowElement>) =>
+  e.button === 0 && !e.defaultPrevented && e.target instanceof Element && e.currentTarget.contains(e.target) && !e.target.closest(ROW_CONTROLS);
 
 type View = {
   preset: DataTablePreset;
@@ -338,7 +345,9 @@ function TableView<Row, Key extends string>(props: DataTableProps<Row, Key>) {
                   const open = expandable && expanded === key;
                   return (
                     <Fragment key={key}>
-                    <TableRow className={props.rowClassName?.(row)} data-state={checked ? 'selected' : undefined}>
+                    <TableRow className={props.rowClassName?.(row)} data-state={checked ? 'selected' : undefined}
+                      data-link={props.onRowClick ? true : undefined}
+                      onClick={props.onRowClick && ((e) => isRowClick(e) && props.onRowClick!(row, e))}>
                       {selection && (
                         <TableCell className={'flx-data__check ' + (selection.className ?? '')}>
                           {(!selection.allowed || selection.allowed(row)) && <input type="checkbox" aria-label={selection.label(row)} checked={checked} disabled={busy} onChange={(e) => toggle([row], e.currentTarget.checked)} />}
