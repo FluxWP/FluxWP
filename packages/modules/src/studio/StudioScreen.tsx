@@ -21,7 +21,8 @@ import { Composer } from './Composer';
 import { Dashboard } from './Dashboard';
 import { MaskEditor, Viewer } from './Viewer';
 import { useGallery } from './useGallery';
-import { ActionMenu, AppTheme, Blank, IconBtn, Spinner, TProvider, UiProvider, useStudioTheme, useT, useUi, type MenuItem } from './ui';
+import { AppTheme } from '../screenTheme';
+import { ActionMenu, Blank, IconBtn, Spinner, TProvider, UiProvider, useStudioTheme, useT, useUi, type MenuItem } from './ui';
 import { call, dataUrlToBlob, DEFAULT_CFG, isPending, loadPref, modelById, modelsOf, normalizeCfg, providerLabel, ratioOf, refPayload, savePref, storedCfg, toKind, uploadFile, type Cfg, type CRef, type Filter, type Folder, type Item, type Template, type Workspace } from './lib';
 import './studio.css';
 

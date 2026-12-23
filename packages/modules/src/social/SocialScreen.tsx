@@ -130,8 +130,11 @@ function Social() {
       locale: loc,
       fmt,
       inputToTs: (v) => {
-        const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(v);
-        return m ? Math.floor(Date.UTC(+m[1]!, +m[2]! - 1, +m[3]!, +m[4]!, +m[5]!) / 1000) - tz : 0;
+        const m = /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?/.exec(v);
+        if (!m) return 0;
+        const ts = Math.floor(Date.UTC(+m[1]!, +m[2]! - 1, +m[3]!, +(m[4] ?? 10), +(m[5] ?? 0)) / 1000) - tz;
+        // Only a day was chosen: ten in the morning, or in an hour when that has passed.
+        return m[4] ? ts : Math.max(ts, Math.floor(Date.now() / 1000) + 3600);
       },
       tsToInput: (ts) => {
         if (!ts) return '';

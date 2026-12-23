@@ -121,6 +121,8 @@
 .flx-reui .cn-tabs-trigger[data-state="inactive"] { background-color: transparent; }
 /* The generated 60 % foreground is too faint for some accents. */
 .flx-reui .cn-tabs-trigger[data-state="inactive"]:not(:hover) { color: var(--muted-foreground); }
+/* A lone close button stays beside the message on a phone too. */
+.flx-reui [data-slot="alert-action"]:has(> [class*="cn-button-size-icon"]:only-child) { grid-area: 1 / 3; margin: 0; }
 .flx-reui :is(.cn-tabs-trigger,.cn-tabs-content):focus-visible {
   outline: 2px solid var(--ring); outline-offset: -2px;
 }

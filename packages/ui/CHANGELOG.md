@@ -1,5 +1,10 @@
 # @fluxwp/ui
 
+## 0.13.0
+- `DatePicker` ve `Select`, `Dialog` ya da `Sheet` içinde de çalışır: takvim ve liste tıklamayı, odağı ve kaydırmayı alır, Esc yalnız onları kapatır.
+- ReUI parçaları: koyu panelin içinde kendi açık görünümünü kullanan ekran (Tasks, Studio) düğme, alan ve menülerin koyu hallerini almaz. Seçili olmayan sekmenin yazısı her vurgu renginde okunur. `Alert` içindeki kapatma düğmesi telefonda da yazının yanında durur.
+- Takvimin hızlı seçim bölümü ekranın renklerini kullanır.
+
 ## 0.12.0
 - ReUI görünümünde ortak parçalar (`@fluxwp/ui/reui`): `Field` (etiket, alan, yardım, hata; erişilebilirlik bağları kendiliğinden), `Segmented`, `ColorField`, `SaveBar`, `Stat` / `StatGroup`, `Progress`, `Skeleton`, `useToasts`. Kullanım: `src/reui/README.md`.
 - `useWpGlobal( 'wp.media' )`: ekran açıldıktan sonra gelen WordPress betiğini bekler. `WpEditor` düzenleyici gelene kadar düz metin kutusu gösterir.

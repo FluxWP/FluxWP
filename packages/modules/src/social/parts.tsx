@@ -1,11 +1,10 @@
-// Building blocks of the Social Media screen on the shared ReUI parts: window, card, message, empty state, date field.
-import { useState, type ReactNode } from 'react';
-import { CalendarDays, CircleAlert, CircleCheck, Info } from 'lucide-react';
+// Building blocks of the Social Media screen on the shared ReUI parts: window, card, message, empty state.
+import type { ReactNode } from 'react';
+import { CircleAlert, CircleCheck, Info } from 'lucide-react';
 import {
   Alert,
   AlertAction,
   AlertDescription,
-  Button,
   Card,
   CardAction,
   CardContent,
@@ -16,13 +15,8 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
 } from '@fluxwp/ui/reui';
-import { DateCalendar, formatDate } from '@fluxwp/ui';
 import { useOpener } from '../opener';
-import { useSocial } from './common';
 
 interface WinProps {
   title: string;
@@ -93,47 +87,5 @@ export function Blank({ icon, title, text, children }: { icon?: ReactNode; title
       {text && <p>{text}</p>}
       {children && <div className="flxsm-row">{children}</div>}
     </div>
-  );
-}
-
-interface DateFieldProps {
-  value: string;
-  onChange: (v: string) => void;
-  label: string;
-  time?: boolean;
-  min?: string;
-  id?: string;
-}
-
-/** Date field for a window: the shared calendar in a Popover, which belongs to the window it is opened from. */
-export function DateField({ value, onChange, label, time, min, id }: DateFieldProps) {
-  const { t, locale } = useSocial();
-  const [open, setOpen] = useState(false);
-  const text = value ? formatDate(value, locale) : t('Pick a date');
-  return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <Button id={id} type="button" variant="outline" className="flxsm-date" aria-label={label + ': ' + text}>
-          <CalendarDays />
-          {text}
-        </Button>
-      </PopoverTrigger>
-      <PopoverContent className="flxsm-datepop" align="start" aria-label={label} data-flxa-modal="" data-flxa-nodim="">
-        <DateCalendar
-          bare
-          sheet={window.innerWidth <= 600}
-          time={time}
-          min={min}
-          locale={locale}
-          label={label}
-          value={value}
-          onPick={(v) => {
-            setOpen(false);
-            if (v !== value) onChange(v);
-          }}
-          onCancel={() => setOpen(false)}
-        />
-      </PopoverContent>
-    </Popover>
   );
 }

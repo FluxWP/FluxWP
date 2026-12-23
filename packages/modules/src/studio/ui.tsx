@@ -1,8 +1,7 @@
 // Building blocks of the Studio screen on the shared ReUI parts: icon button, menu, window, confirm / prompt, select,
 // empty state. The screen keeps its own light / dark choice, see useStudioTheme.
-import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type ReactElement, type ReactNode, type RefObject } from 'react';
-import { brand } from '@fluxwp/core';
-import { useSiteTheme } from '@fluxwp/runtime';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ComponentProps, type ReactElement, type ReactNode, type RefObject } from 'react';
+import { useScreenTheme, type ScreenThemePref } from '../screenTheme';
 import { Check, Loader2, X, type LucideIcon } from 'lucide-react';
 import {
   Button,
@@ -302,61 +301,16 @@ function Ask({ q, onDone }: { q: Question; onDone: () => void }) {
 export const RemoveBtn = ({ title, onClick }: { title: string; onClick: () => void }) => <IconBtn icon={X} title={title} variant="default" size={null} className="flxst-x" onClick={onClick} />;
 
 /* ---------------- Light / dark ---------------- */
-type ThemePref = 'auto' | 'light' | 'dark';
-type Mode = 'light' | 'dark';
-const systemMode = (): Mode => (window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-
-/**
- * The screen's own light / dark switch. In wp-admin the choice goes to the host element: the embed sets the `--flux-*`
- * values of that mode there, so the windows and menus follow too. FluxApp has no such host, see `AppTheme`.
- */
+/** The screen's own light / dark switch: System, light, dark. */
 export function useStudioTheme(root: RefObject<HTMLElement | null>) {
-  const [pref, setPref] = useState<ThemePref>(() => loadPref<ThemePref>('theme') ?? 'auto');
-  const [hostMode, setHostMode] = useState<Mode>('light');
-  const chosen = useRef(false);
-  useLayoutEffect(() => {
-    const above = root.current?.parentElement;
-    const el = above?.closest<HTMLElement>('[data-theme]');
-    const host = above?.closest<HTMLElement>('.flux-root');
-    const sync = () => {
-      // The embed puts the panel's mode here when it starts and when the panel changes: the own choice wins again.
-      if (host && pref !== 'auto' && host.dataset.theme !== pref) host.dataset.theme = pref;
-      const mode = (host ?? el)?.dataset.theme;
-      if (mode) setHostMode(mode === 'dark' ? 'dark' : 'light');
-    };
-    if (pref !== 'auto') chosen.current = true;
-    else if (host && chosen.current) {
-      // Back to "System": the panel's mode, without the panel theme the device's.
-      chosen.current = false;
-      const page = document.documentElement.classList;
-      host.dataset.theme = page.contains('flxa-html') ? (page.contains('flxa-dark') ? 'dark' : 'light') : systemMode();
-    }
-    sync();
-    const from = host ?? el;
-    if (!from) return;
-    const mo = new MutationObserver(sync);
-    mo.observe(from, { attributes: true, attributeFilter: ['data-theme'] });
-    return () => mo.disconnect();
-  }, [pref, root]);
+  const [pref, setPref] = useState<ScreenThemePref>(() => loadPref<ScreenThemePref>('theme') ?? 'auto');
+  const theme = useScreenTheme(root, pref);
   const cycle = useCallback(() => {
     setPref((p) => {
-      const next: ThemePref = p === 'auto' ? 'light' : p === 'light' ? 'dark' : 'auto';
+      const next: ScreenThemePref = p === 'auto' ? 'light' : p === 'light' ? 'dark' : 'auto';
       savePref('theme', next);
       return next;
     });
   }, []);
-  return { pref, theme: pref === 'auto' ? hostMode : pref, cycle };
-}
-
-/** FluxApp: puts the site theme of the screen's mode on the screen, which may differ from the app's. */
-export function AppTheme({ root, theme }: { root: RefObject<HTMLElement | null>; theme: Mode }) {
-  const { colors } = useSiteTheme(theme, brand.colors);
-  useLayoutEffect(() => {
-    const el = root.current;
-    if (!el) return;
-    const vars = Object.entries({ ...colors, primaryContrast: colors.onPrimary }).map(([k, v]) => ['--flux-' + k.replace(/[A-Z]/g, (m) => '-' + m.toLowerCase()), v] as const);
-    vars.forEach(([k, v]) => el.style.setProperty(k, v));
-    return () => vars.forEach(([k]) => el.style.removeProperty(k));
-  }, [root, theme, colors]);
-  return null;
+  return { pref, theme, cycle };
 }

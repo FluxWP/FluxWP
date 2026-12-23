@@ -1,10 +1,9 @@
 // Flux Tasks ana ekranı (WP assets/js/pages.js karşılığı): sol menü (Benim görevlerim, Bildirimler, proje ağacı),
 // görünüm sekmeleri, araç çubuğu, liste/pano/takvim, bildirim kutusu, görev penceresi. Görünüm ReUI parçalarından, düzen tasks.css'ten gelir.
 import { takeReplace } from './nav';
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { brand, type FlxgList, type FlxgNotif, type FlxgView } from '@fluxwp/core';
-import { useSiteTheme } from '@fluxwp/runtime';
+import { type FlxgList, type FlxgNotif, type FlxgView } from '@fluxwp/core';
 import { flxgGraphQL } from '@fluxwp/graphql/flx-tasks';
 import { useHost } from '../host';
 import { addDays, dayKey, rank, store, FlxgEngine, type FlxgDocRef, type FlxgPreload, type Route } from './engine';
@@ -14,6 +13,7 @@ import { DocPage, docMenu, newDoc, useDocBridge } from './docs';
 import { loadYtgLang, setYtgLang, tt, flxgLocale, ytgLangReady } from './i18n';
 import { ago, Avatar, cls, cv, fullTime, Ic, Ui, FlxgCtx, useYtg, type Ctx } from './ui';
 import { Button, Segmented, Sheet, SheetContent, SheetTitle, Skeleton } from '@fluxwp/ui/reui';
+import { AppTheme, useScreenTheme } from '../screenTheme';
 import { Layer } from './layer';
 import { BoardView, BulkBar, CalendarView, EmptyState, ListView, quickCreate, Toolbar } from './views';
 import { GanttView } from './gantt';
@@ -74,68 +74,12 @@ function takePreload(): FlxgPreload | null {
  */
 let kept: { e: FlxgEngine; scope: string; screens: number } | null = null;
 
-/**
- * The screen's own light / dark switch. In wp-admin the choice goes to the host element: the embed sets the `--flux-*`
- * values of that mode there, so the windows and menus follow too. FluxApp has no such host, see `AppTheme`.
- */
-function useTheme(ref: React.RefObject<HTMLElement | null>) {
-  const mode = useThemeMode();
-  const system = () => (window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-  const read = () => {
-    const el = ref.current?.parentElement?.closest<HTMLElement>('[data-theme]') ?? document.documentElement;
-    const v = el.dataset.theme;
-    return v === 'dark' || v === 'light' ? v : system();
-  };
-  const [theme, setTheme] = useState<'light' | 'dark'>('light');
-  useEffect(() => {
-    setTheme(read());
-    const mo = new MutationObserver(() => setTheme(read()));
-    mo.observe(document.documentElement, { attributes: true, subtree: true, attributeFilter: ['data-theme'] });
-    const mq = window.matchMedia?.('(prefers-color-scheme: dark)');
-    const f = () => setTheme(read());
-    mq?.addEventListener('change', f);
-    return () => {
-      mo.disconnect();
-      mq?.removeEventListener('change', f);
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-  const chosen = useRef(false);
-  useLayoutEffect(() => {
-    const host = ref.current?.parentElement?.closest<HTMLElement>('.flux-root');
-    if (!host) return;
-    if (mode !== 'auto') {
-      chosen.current = true;
-      host.dataset.theme = mode;
-    } else if (chosen.current) {
-      // Back to "System": the panel's mode, without the panel theme the device's.
-      chosen.current = false;
-      const page = document.documentElement.classList;
-      host.dataset.theme = page.contains('flxa-html') ? (page.contains('flxa-dark') ? 'dark' : 'light') : system();
-    }
-  }, [mode, ref]);
-  return mode === 'auto' ? theme : mode;
-}
-
-/** FluxApp: puts the site theme of the screen's mode on the screen, which may differ from the app's. */
-function AppTheme({ root, theme }: { root: React.RefObject<HTMLElement | null>; theme: 'light' | 'dark' }) {
-  const { colors } = useSiteTheme(theme, brand.colors);
-  useLayoutEffect(() => {
-    const el = root.current;
-    if (!el) return;
-    const vars = Object.entries({ ...colors, primaryContrast: colors.onPrimary }).map(([k, v]) => ['--flux-' + k.replace(/[A-Z]/g, (m) => '-' + m.toLowerCase()), v] as const);
-    vars.forEach(([k, v]) => el.style.setProperty(k, v));
-    return () => vars.forEach(([k]) => el.style.removeProperty(k));
-  }, [root, theme, colors]);
-  return null;
-}
-
 export function TasksScreen() {
   const host = useHost();
   const { i18n } = useTranslation();
   setYtgLang(i18n.language);
   const rootRef = useRef<HTMLDivElement>(null);
-  const theme = useTheme(rootRef);
+  const theme = useScreenTheme(rootRef, useThemeMode());
   const c = useMemo<Ctx & { open?: Partial<Route> }>(() => {
     const fromWp = () => {
       if (location.hash.length > 2) return parseHash(location.hash);
