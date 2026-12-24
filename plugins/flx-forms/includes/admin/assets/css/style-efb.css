@@ -1746,7 +1746,7 @@ div:is(#gRecaptcha,[data-efb-id="gRecaptcha"]) {
 .efb.rating.btn-darkb {
   color: white;
 }
-.iti {
+.iti:not(.iti--container) {
   width: 100%!important;
 }
 

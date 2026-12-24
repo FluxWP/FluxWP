@@ -1,5 +1,5 @@
 // What a visitor gets from Flux Forms, measured in a browser on the pages pages.php makes. See README.md.
-// node tools/tests/forms/gates.mjs --url http://127.0.0.1:8927 [--only overflow,ids,headings,contrast,keyboard,badge] [--shots DIR]
+// node tools/tests/forms/gates.mjs --url http://127.0.0.1:8927 [--only overflow,ids,headings,contrast,keyboard,fields,badge] [--shots DIR]
 import { createRequire } from 'node:module';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
@@ -160,6 +160,47 @@ if (on('keyboard')) {
       if (other) out.push('the other form changed');
     }
     report(`keyboard: ${slug}, form ${n + 1}, with a file`, [...out, ...p.errors]);
+    await p.context().close();
+  }
+}
+
+/* Phone and file: what is sent is what the visitor last wrote, and nothing wrong is dropped without a word. */
+if (on('fields')) {
+  for (const [slug, n] of [['one', 0], ['one-twice', 1], ['both', 0]]) {
+    const p = await open(slug, { w: 390 }), body = nth(p, n), out = [];
+    const phone = body.locator('.intlPhone:not(.d-none)'), file = body.locator('input[type=file]'), name = body.locator('input[type=text]').first();
+    const send = async () => { await body.locator(':is(#btn_send_efb,[data-efb-id="btn_send_efb"])').click(); await p.waitForTimeout(1500); };
+    const write = async (v) => { await phone.fill(v); await name.focus(); await p.waitForTimeout(200); };
+    const lists = await body.locator('.iti__selected-country').count();
+    if (lists !== 1) out.push(`${lists} country lists on one phone field`);
+    await body.locator('.iti__selected-country').first().click();
+    await p.waitForTimeout(300);
+    out.push(...(await p.evaluate(() => {
+      const box = [...document.querySelectorAll('.iti__dropdown-content')].find((e) => !e.classList.contains('iti__hide')), r = box.getBoundingClientRect(), bad = [];
+      if (r.left < 0 || r.right > innerWidth) bad.push(`the country list is ${Math.round(r.left)} to ${Math.round(r.right)} px on a ${innerWidth} px screen`);
+      const want = new Intl.DisplayNames([document.documentElement.lang], { type: 'region' }).of('DE'), got = box.querySelector('[data-country-code=de] .iti__country-name').textContent;
+      if (want !== got) bad.push(`Germany is called ${got}, not ${want}`);
+      return bad;
+    })));
+    await p.keyboard.press('Escape');
+    await name.fill('Ada'); await body.locator('input[type=email]').fill('ada@example.com');
+    await write('+49 1');
+    await send();
+    if (p.sent.length) out.push('sent without the wrong number');
+    await write('+90 532 123 45 67'); await write('+49 1512 3456789');
+    await file.setInputFiles({ name: 'gate.png', mimeType: 'image/png', buffer: Buffer.from('x') });
+    await p.waitForTimeout(500);
+    const said = await body.locator('[id^="glist0001"][id$="_-message"]').innerText();
+    if (!/PDF.*DOCX/.test(said)) out.push(`a wrong file says “${said}”`);
+    await send();
+    if (p.sent.length) out.push('sent without the wrong file');
+    await file.setInputFiles({ name: 'GATE.PDF', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4 gate') });
+    await p.waitForTimeout(2500);
+    if (p.files.length !== 1) out.push(`${p.files.length} uploads`);
+    await send(); await p.waitForTimeout(1500);
+    if (p.sent.length !== 1) out.push(`${p.sent.length} requests`);
+    else if (!p.sent[0].value.includes('+4915123456789') || p.sent[0].value.includes('+905321234567')) out.push('the first number was sent, not the last');
+    report(`fields: ${slug}, form ${n + 1}`, [...out, ...p.errors]);
     await p.context().close();
   }
 }

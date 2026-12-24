@@ -16,6 +16,8 @@ $forms  = array(
 		$field( 'gname0001', 'text', 'Name', 1, 2, array( 'required' => 1 ) ),
 		$field( 'gmail0001', 'email', 'E-mail', 1, 3, array( 'required' => 1 ) ),
 		$field( 'gtext0001', 'textarea', 'Message', 1, 4 ),
+		$field( 'gphone001', 'mobile', 'Mobile', 1, 5 ),
+		$field( 'glist0001', 'file', 'Letter', 1, 6, array( 'file' => 'customize', 'value' => 'customize', 'file_ctype' => 'pdf, docx', 'max_fsize' => 8 ) ),
 	),
 	'Gate: two steps' => array(
 		$head( 'Gate: two steps', 2 ), $step( 1, 'About you', 1 ),

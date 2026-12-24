@@ -311,7 +311,7 @@ function viewfileEfb(id, indx ,filed,form_id) {
           <span class="efb  text-muted">${efb_esc_html_efb(filename)}</span>
           </div>
     </div>`;
-    if (validExtensions_efb_fun(valj_efb[indx].file, fileType ,indx)) {
+    if (validExtensions_efb_fun(valj_efb[indx].file, fileType ,indx, valj_efb[indx])) {
       fun_addProgessiveEl_efb(id ,0);
       let fileReader = new FileReader();
       fileReader.onload = () => {
@@ -334,9 +334,7 @@ function viewfileEfb(id, indx ,filed,form_id) {
       document.getElementById(`${id}_-message`).style.display='none'
 
     } else {
-      let t_m = valj_efb[indx].file!='customize'? valj_efb[indx].file : valj_efb[indx].file_ctype;
-      t_m = t_m.replaceAll(',',` ${efb_var.text.or} `);
-      const m  = efb_var.text.pleaseUploadA.replace('NN', t_m);
+      const m  = efb_var.text.pleaseUploadA.replace('NN', file_kind_text_efb(valj_efb[indx]));
       document.getElementById(`${id}_-message`).innerHTML = m;
       document.getElementById(`${id}_-message`).style.display='block';
       alert_message_efb('', m, 4, 'danger')
@@ -705,9 +703,27 @@ function create_intlTelInput_efb(rndm,iVJ,previewSate,corner){
  `;
 }
 
+/* The library knows its countries only in English: names in the page's language come from the browser. */
+function phone_words_efb(el) {
+  let words = {};
+  try { words = JSON.parse(el.dataset.words || '{}'); } catch (e) { words = {}; }
+  const lang = document.documentElement.lang || 'en';
+  if (/^en\b/i.test(lang) || typeof Intl.DisplayNames !== 'function') return words;
+  try {
+    const names = new Intl.DisplayNames([lang], { type: 'region', fallback: 'none' });
+    window.intlTelInput.getCountryData().forEach((c) => {
+      const name = names.of(c.iso2.toUpperCase());
+      if (name) words[c.iso2] = name;
+    });
+  } catch (e) { /* an unknown language: the names stay English */ }
+  return words;
+}
+
 load_intlTelInput_efb = (rndm, iVJ) => {
+  /* Kept now: with several forms on a page valj_efb is another form's by the time the field starts. */
+  const row = valj_efb[iVJ];
   setTimeout(() => {
-    const onlyCountries = valj_efb[iVJ].hasOwnProperty("c_c") && valj_efb[iVJ].c_c.length > 0 ? valj_efb[iVJ].c_c : "";
+    const onlyCountries = row.hasOwnProperty("c_c") && row.c_c.length > 0 ? row.c_c : "";
     const forceIntlContainerRtlEfb = (inputEl) => {
       if (!inputEl) return;
 
@@ -732,14 +748,17 @@ load_intlTelInput_efb = (rndm, iVJ) => {
     };
     let iti;
     const el_mobile = document.getElementById(rndm + "_");
-    if (!el_mobile) {
+    if (!el_mobile || el_mobile.dataset.started) {
       return;
     }
+    el_mobile.dataset.started = '1';
     if(efb_var.length<1) efb_var = ajax_object_efm
     const ulitisJs = efb_var.images.hasOwnProperty('utilsJs') ? efb_var.images.utilsJs  : el_mobile.dataset.utilsjs;
 
-      iti = window.intlTelInput(el_mobile, {
+      iti = window.intlTelInput.getInstance(el_mobile) || window.intlTelInput(el_mobile, {
           onlyCountries: onlyCountries,
+          initialCountry: el_mobile.dataset.country || "",
+          i18n: phone_words_efb(el_mobile),
           nationalMode: true,
           autoPlaceholder: "polite",
           placeholderNumberType: "MOBILE",
@@ -759,29 +778,22 @@ load_intlTelInput_efb = (rndm, iVJ) => {
           el_mobile.classList.remove("border-danger", "border-success");
           const messageEl = document.getElementById(rndm + "_-message");
           messageEl.innerHTML = "";
-          messageEl.classList.remove("d-block");
-          messageEl.classList.add("d-none");
+          messageEl.style.display = "none";
 
           if (el_mobile.value.trim()) {
               const form_id = el_mobile.dataset.formid ?? 0;
-              if (iti.isValidNumber()) {
+              /* null: the checker (utils) has not arrived yet; the number is taken as it was typed. */
+              if (iti.isValidNumber() !== false) {
                   el_mobile.classList.add("border-success");
 
-                  const countryData = iti.getSelectedCountryData();
-                  const countryCode = countryData.dialCode;
-                  const iso2 = countryData.iso2;
-                  const countryName = countryData.name;
+                  const value = iti.getNumber() || el_mobile.value.trim();
 
-                  const value = iti.getNumber();
-                  const nationalNumber = iti.getNumber(window.intlTelInput?.utils?.numberFormat?.NATIONAL || 1);
-
-                  iVJ = valj_efb.findIndex(x => x.id_ == rndm);
                   fun_sendBack_emsFormBuilder({
-                      id_: valj_efb[iVJ].id_,
-                      name: valj_efb[iVJ].name,
-                      id_ob: valj_efb[iVJ].id_,
-                      amount: valj_efb[iVJ].amount,
-                      type: valj_efb[iVJ].type,
+                      id_: row.id_,
+                      name: row.name,
+                      id_ob: row.id_,
+                      amount: row.amount,
+                      type: row.type,
                       value: value,
                       session: sessionPub_emsFormBuilder,
                       form_id: form_id
@@ -793,8 +805,7 @@ load_intlTelInput_efb = (rndm, iVJ) => {
                   errorCode = errorMap[errorCode] ? errorMap[errorCode] : errorMap[0];
 
                   messageEl.innerHTML = errorCode;
-                  messageEl.classList.remove("d-none");
-                  messageEl.classList.add("d-block");
+                  messageEl.style.display = "block";
 
                   let inx = get_row_sendback_by_id_efb(rndm);
                   if (inx !== -1) {

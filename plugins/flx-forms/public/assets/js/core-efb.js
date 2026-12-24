@@ -862,7 +862,7 @@ async function fun_sendBack_emsFormBuilder(ob) {
       indx = sendBack_emsFormBuilder_pub.findIndex( x => x!=null && x.hasOwnProperty('id_ob') && x.id_ob === ob.id_ob);
       indx == -1 ? sendBack_emsFormBuilder_pub.push(ob) : sendBack_emsFormBuilder_pub[indx]=ob;
     }else if(indx != -1 && ob.type == "mobile" ){
-      ob.value= ob.value.replace(/^(\+\d+)\1/, '$1');
+      sendBack_emsFormBuilder_pub[indx].value = ob.value.replace(/^(\+\d+)\1/, '$1');
     } else {
       if (indx == -1) {
         sendBack_emsFormBuilder_pub.push(ob)
@@ -1396,17 +1396,14 @@ function valid_file_emsFormBuilder(id,tp,filed,form_id) {
   const recorderTypes_efb = ["audio_recorder", "video_recorder", "screen_recorder"];
   const i = recorderTypes_efb.indexOf(valj_efb.find(x => x.id_ === id)?.type) !== -1 ? `${id}_file` : `${id}_`;
   let message = "";
-  let file_size = 8*1024*1024;
   const indx = valj_efb.findIndex(x => x.id_ === id);
   let val_in = valj_efb[indx];
-    if(val_in.hasOwnProperty('max_fsize') && val_in.max_fsize.length>0){
-      file_size = Number(val_in.max_fsize) * 1024 * 1024;
-    }
+    const file_size = file_max_mb_efb(val_in) * 1024 * 1024;
     const el = document.getElementById(i);
     if(filed==''){
       if (el.files[0] && el.files[0].size <= file_size) {
         const filetype = el.files[0].type.length > 1 && file!='customize'  ? el.files[0].type : el.files[0].name.slice(el.files[0].name.lastIndexOf(".") + 1)
-        const r = validExtensions_efb_fun(file, filetype,indx)
+        const r = validExtensions_efb_fun(file, filetype,indx,val_in)
         if (r == true) {
           check = +1;
         }
@@ -1415,7 +1412,7 @@ function valid_file_emsFormBuilder(id,tp,filed,form_id) {
     }else{
       if (filed && filed.size <= file_size) {
         const filetype = filed.type.length > 1 && file!='customize'  ? filed.type : filed.name.slice(filed.name.lastIndexOf(".") + 1)
-        const r = validExtensions_efb_fun(file, filetype,indx)
+        const r = validExtensions_efb_fun(file, filetype,indx,val_in)
         if (r == true) {
           check = +1;
         }
@@ -1429,9 +1426,8 @@ function valid_file_emsFormBuilder(id,tp,filed,form_id) {
       fun_upload_file_api_emsFormBuilder(id, filed[0].type,tp,filed[0]);
       rtrn = true;
     } else {
-      const f_s_l = val_in.hasOwnProperty('max_fsize') && val_in.max_fsize.length>0 ? val_in.max_fsize : 20;
-      const m =ajax_object_efm.text.pleaseUploadA.replace('NN', efb_var.text[val_in.file]);
-      const size_m = ajax_object_efm.text.fileSizeIsTooLarge.replace('NN', f_s_l);
+      const m =ajax_object_efm.text.pleaseUploadA.replace('NN', file_kind_text_efb(val_in));
+      const size_m = ajax_object_efm.text.fileSizeIsTooLarge.replace('NN', file_max_mb_efb(val_in));
       if (filed[0] && message.length < 2){ message = filed[0].size <= file_size ? m : size_m;}
       else if(filed.length==0){ message =size_m;}
       const newClass = colorTextChangerEfb(msgEl.className, "text-danger");
@@ -4062,6 +4058,16 @@ async function fun_validation_efb_v4(form_id) {
           }
           if (state == true) { state = false; idi = valj_efb[row].id_ }
         }
+      }
+    }else if (row > 1 && s == -1 && current_s_efb == valj_efb[row].step && ['email', 'tel', 'mobile', 'file'].indexOf(valj_efb[row].type) !== -1) {
+      /* An optional field with something wrong in it is not among the answers: sending now would drop what the visitor
+         typed without a word. Its message is already under the field; it can be corrected or emptied. */
+      const wrongEl = efb_get_by_id_in_form_efb(form_id, `${valj_efb[row].id_}_`);
+      const wrongMsg = efb_get_by_id_in_form_efb(form_id, `${valj_efb[row].id_}_-message`);
+      if (state == true && wrongEl && wrongEl.value.trim() !== '' && wrongMsg && wrongMsg.style.display === 'block') {
+        state = false;
+        idi = valj_efb[row].id_;
+        name_field = valj_efb[row].name;
       }
     }else if (row > 1 && valj_efb[row].type == "chlCheckBox" && current_s_efb == valj_efb[row].step && !(_wrapper_v && (_wrapper_v.classList.contains('d-none') || _wrapper_v.classList.contains('efb-anim-hide')))){
       name_field = valj_efb[row].name;
