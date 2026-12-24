@@ -631,17 +631,14 @@ function valid_file_emsFormBuilder(id) {
   const isRecorderField_efb = f && recorderTypes_efb.indexOf(f.type) !== -1;
   const i = isRecorderField_efb ? `${id}_file` : `${id}_`;
   let message = "";
-  let file_size = 8*1024*1024;
   const indx = valj_efb.findIndex(x => x.id_ === id);
   let val_in = valj_efb[indx];
-  if(val_in.hasOwnProperty('max_fsize') && val_in.max_fsize.length>0){
-    file_size = Number(val_in.max_fsize) * 1024 * 1024;
-  }
+  const file_size = file_max_mb_efb(val_in) * 1024 * 1024;
   const el = document.getElementById(i);
   setTimeout(() => {
   if (el.files[0] && el.files[0].size < file_size) {
     const filetype = el.files[0].type.length > 1 && file!='customize'  ? el.files[0].type : el.files[0].name.slice(el.files[0].name.lastIndexOf(".") + 1)
-    const r = validExtensions_efb_fun(file, filetype,indx)
+    const r = validExtensions_efb_fun(file, filetype,indx,val_in)
     if (r == true) {
       check = +1;
     }
@@ -672,9 +669,8 @@ function valid_file_emsFormBuilder(id) {
   } else {
     const prA = document.getElementById(id+'-prA');
     if (prA) prA.classList.add('d-none');
-    const f_s_l = val_in.hasOwnProperty('max_fsize') && val_in.max_fsize.length>0 ? val_in.max_fsize : 8;
-    const m =efb_var.text.pleaseUploadA.replace('NN', efb_var.text[val_in.file]);
-    const size_m = efb_var.text.fileSizeIsTooLarge.replace('NN', f_s_l);
+    const m =efb_var.text.pleaseUploadA.replace('NN', file_kind_text_efb(val_in));
+    const size_m = efb_var.text.fileSizeIsTooLarge.replace('NN', file_max_mb_efb(val_in));
     if (el.files[0] && message.length < 2) message = el.files[0].size < file_size ? m : size_m;
     const newClass = colorTextChangerEfb(msgEl.className, "text-danger");
     newClass!=false ? msgEl.className=newClass:0;

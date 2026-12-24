@@ -462,15 +462,30 @@ function copyCodeEfb(id , tagid = '') {
   }
 
 }
-function validExtensions_efb_fun(type, fileType,indx) {
+/* The extensions of a field with its own list, the way the server reads them ("PDF, .docx" => pdf, docx). */
+function file_ctypes_efb(row) {
+  return String((row && row.file_ctype) || '').toLowerCase().split(',').map((x) => x.trim().replace(/^\./, '')).filter(Boolean);
+}
+/* What to upload, for "Please upload NN file". */
+function file_kind_text_efb(row) {
+  if (row.file !== 'customize') return efb_var.text[row.file] || efb_var.text.file;
+  const list = file_ctypes_efb(row).map((x) => efb_esc_html_efb(x.toUpperCase()));
+  const last = list.pop() || efb_var.text.file;
+  return list.length ? `${list.join(', ')} ${efb_var.text.or} ${last}` : last;
+}
+/* Largest file of a field in MB; without a limit of its own it is the server's default. */
+function file_max_mb_efb(row) {
+  return Number(row.max_fsize) > 0 ? Number(row.max_fsize) : 20;
+}
+/* row: the field, when it is not one of the form valj_efb holds at the moment. */
+function validExtensions_efb_fun(type, fileType,indx, row) {
   type= type.toLowerCase();
-  const tt = valj_efb.length>1 && valj_efb[indx].hasOwnProperty('file_ctype') ? valj_efb[indx].file_ctype.replaceAll(',',' , ') : '';
+  if (type === 'customize') return file_ctypes_efb(row || valj_efb[indx]).includes(String(fileType).toLowerCase());
   filetype_efb={'image':'image/png, image/jpeg, image/jpg, image/gif, image/heic',
   'media':'audio/mpeg, audio/wav, audio/ogg, audio/webm, audio/mp4, video/mp4, video/webm, video/x-matroska, video/avi, video/mpeg , video/mpg, audio/mpg, video/mov, video/quicktime',
   'document':'.xlsx,.xls,.doc,.docx,.ppt, pptx,.pptm,.txt,.pdf,.dotx,.rtf,.odt,.ods,.odp,application/pdf,  text/plain, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document, application/vnd.ms-excel, application/vnd.ms-powerpoint, application/vnd.openxmlformats-officedocument.presentationml.presentation, application/vnd.ms-powerpoint.presentation.macroEnabled.12, application/vnd.openxmlformats-officedocument.wordprocessingml.template,application/vnd.oasis.opendocument.spreadsheet, application/vnd.oasis.opendocument.presentation, application/vnd.oasis.opendocument.text',
   'zip':'.zip, application/zip, application/octet-stream, application/x-zip-compressed, multipart/x-zip, rar, application/x-rar-compressed, application/x-rar, application/rar, application/x-compressed, .rar, .zip, .7z, .tar, .gz, .gzip, .tgz, .tar.gz, .tar.gzip, .tar.z, .tar.Z, .tar.bz2, .tar.bz, .tar.bzip2, .tar.bzip, .tbz2, .tbz, .bz2, .bz, .bzip2, .bzip, .tz2, .tz, .z, .war, .jar, .ear, .sar, .rar, .zip, .7z, .tar, .gz, .gzip, .tgz, .tar.gz, .tar.gzip, .tar.z, .tar.Z, .tar.bz2, .tar.bz, .tar.bzip2, .tar.bzip, .tbz2, .tbz, .bz2, .bz, .bzip2, .bzip, .tz2, .tz, .z, .war, .jar, .ear, .sar',
   'allformat':'image/png, image/jpeg, image/jpg, image/gif, image/heic, audio/mpeg, audio/wav, audio/ogg, video/mp4, video/webm, video/x-matroska, video/avi, video/mpeg, video/mpg, audio/mpg, video/mov, video/quicktime, .xlsx,.xls,.doc,.docx,.ppt, pptx,.pptm,.txt,.pdf,.dotx,.rtf,.odt,.ods,.odp,application/pdf, text/plain, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document, application/vnd.ms-excel, application/vnd.ms-powerpoint, application/vnd.openxmlformats-officedocument.presentationml.presentation, application/vnd.ms-powerpoint.presentation.macroEnabled.12, application/vnd.openxmlformats-officedocument.wordprocessingml.template,application/vnd.oasis.opendocument.spreadsheet, application/vnd.oasis.opendocument.presentation, application/vnd.oasis.opendocument.text, .zip, application/zip, application/octet-stream, application/x-zip-compressed, multipart/x-zip, .heic, video/mov, .mov, video/quicktime',
-  'customize':tt
   }
   var allowed = filetype_efb[type];
   if (!allowed) return false;
@@ -827,8 +842,8 @@ async function fun_offline_Efb() {
         if(v.length==3){
           storedPhoneNumber ='+'+ v[2];
         }
-        const country =efb_var.wp_lan.split('_')[1].toUpperCase();
-        const iti = window.intlTelInput(el, {
+        const country =(efb_var.wp_lan.split('_')[1] || '').toUpperCase();
+        const iti = window.intlTelInput.getInstance(el) || window.intlTelInput(el, {
             initialCountry: country,
             loadUtils: () => import(efb_var.images.utilsJs)
         });

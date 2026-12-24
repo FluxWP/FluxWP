@@ -1190,116 +1190,32 @@
 		$value = !empty($vj->value) ? 'value="' . esc_attr($vj->value) . '"' : '';
 		$readonly = $previewSate != true ? 'readonly' : '';
 		$classes =  str_replace(',', ' ', $vj->classes) ?? '';
-		$onlyCountries = isset($vj->c_c) && count($vj->c_c) > 0 ? $vj->c_c : '';
-
-		$efbFunction = get_efbFunction();
-		$tt =[ 'cpnnc', 'icc', 'cpnts', 'cpntl'];
-		$texts = $efbFunction->text_efb($tt);
-		if(gettype($onlyCountries) == 'array') {
-			$onlyCountries = json_encode($onlyCountries);
-		} else {
-			$onlyCountries = '[]';
-		}
-
-		$js =sprintf(
-			'
-			let el_emsfb_%1$s = document.getElementById("%1$s_");
-			const forceIntlContainerRtlEfb_%1$s = function(inputEl) {
-				if (!inputEl) {
-					return;
-				}
-				const rtlScope = inputEl.closest("[dir=\"rtl\"]") || document.documentElement.getAttribute("dir") === "rtl";
-				if (!rtlScope) {
-					return;
-				}
-				const itiContainer = inputEl.closest(".iti");
-				if (!itiContainer) {
-					return;
-				}
-				const countryContainer = itiContainer.querySelector(".iti__country-container");
-				if (countryContainer) {
-					countryContainer.style.setProperty("left", "auto", "important");
-					countryContainer.style.setProperty("right", "0", "important");
-					countryContainer.style.setProperty("inset-inline-start", "auto", "important");
-					countryContainer.style.setProperty("inset-inline-end", "0", "important");
-				}
-				inputEl.setAttribute("dir", "ltr");
-				inputEl.style.setProperty("direction", "ltr", "important");
-				inputEl.style.setProperty("text-align", "left", "important");
-				inputEl.style.setProperty("unicode-bidi", "plaintext", "important");
-			};
-			setTimeout(function() {
-				const iti = window.intlTelInput(el_emsfb_%1$s, {
-					onlyCountries: %11$s,
-					initialCountry: "%13$s",
-					nationalMode: true,
-					autoPlaceholder: "polite",
-					placeholderNumberType: "MOBILE",
-					loadUtils: () => import("%10$s"),
-				});
-				forceIntlContainerRtlEfb_%1$s(el_emsfb_%1$s);
-				el_emsfb_%1$s.addEventListener("blur", function() {
-					const errorMap = [`%6$s`, `%7$s`,`%8$s`,`%9$s`, `%6$s`];
-					const elem = el_emsfb_%1$s;
-					const messageElem = document.getElementById("%1$s_-message");
-					elem.classList.remove("border-danger");
-					elem.classList.remove("border-success");
-					messageElem.innerHTML = "";
-					messageElem.style.display = "none";
-					if (elem.value.trim()) {
-						if (iti.isValidNumber()) {
-							elem.classList.add("border-success");
-
-							const countryData = iti.getSelectedCountryData();
-							const countryCode = countryData.dialCode;
-							const iso2 = countryData.iso2;
-							const countryName = countryData.name;
-
-							const value = iti.getNumber();
-
-							fun_sendBack_emsFormBuilder({
-								id_: "%2$s",
-								name: "%3$s",
-								id_ob: "%2$s",
-								amount: "%4$s",
-								type: "%5$s",
-								value: value,
-								session: sessionPub_emsFormBuilder,
-								form_id: "%12$s"
-							});
-						} else {
-							elem.classList.add("border-danger");
-							let errorCode = iti.getValidationError();
-							errorCode = errorMap[errorCode] ? errorMap[errorCode] : errorMap[0];
-							messageElem.style.display = "block";
-							messageElem.innerHTML = errorCode;
-							let inx = get_row_sendback_by_id_efb("%2$s");
-							if (inx !== -1) {
-								sendBack_emsFormBuilder_pub.splice(inx, 1);
-							}
-						}
-					}
-				});
-			}, 1000);',
-			$rndm,
-			$vj->id_,
-			$vj->name,
-			$vj->amount,
-			$vj->type,
-			$texts['cpnnc'],
-			$texts['icc'],
-			$texts['cpnts'],
-			$texts['cpntl'],
-			EMSFB_PLUGIN_URL . 'includes/admin/assets/js/utils-efb.js',
-			$onlyCountries,
-			$form_id,
+		/* The field is started by load_intlTelInput_efb() (pro_els-efb.js), which reads these two. Backslashes would not
+		 * survive the way to the page, so the words are written without any. */
+		$phoneAttrs = sprintf(
+			'data-country="%1$s" data-words="%2$s"',
 			// Flux: country chosen before a number is typed, as a two-letter code ('' = none); for a site in one country.
-			preg_replace( '/[^a-z]/', '', strtolower( (string) apply_filters( 'flxf_phone_country', '', $form_id ) ) )
-
-    	);
+			preg_replace( '/[^a-z]/', '', strtolower( (string) apply_filters( 'flxf_phone_country', '', $form_id ) ) ),
+			esc_attr(
+				(string) wp_json_encode(
+					array(
+						'selectedCountryAriaLabel' => '${countryName} (${dialCode})',
+						'noCountrySelected'        => __( 'Countries Drop-down', 'flx-forms' ),
+						'countryListAriaLabel'     => __( 'Countries Drop-down', 'flx-forms' ),
+						'searchPlaceholder'        => __( 'Search', 'flx-forms' ),
+						'clearSearchAriaLabel'     => __( 'Clear', 'flx-forms' ),
+						'zeroSearchResults'        => __( 'Not Found', 'flx-forms' ),
+						'oneSearchResult'          => __( 'Search Results', 'flx-forms' ) . ': 1',
+						'multipleSearchResults'    => __( 'Search Results', 'flx-forms' ) . ': ${count}',
+					),
+					JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
+				)
+			)
+		);
+		$js = '';
 
 		$inputPhone = sprintf(
-			'<input type="phone" class="efb input-efb intlPhone px-2 mb-0 emsFormBuilder_v form-control %1$s %2$s %3$s %4$s %5$s efbField efb1 %6$s" data-css="%7$s" data-id="%7$s-el" data-formid="%13$s" data-vid="%7$s" id="%7$s_" aria-required="%8$s" aria-label="%9$s" %10$s %11$s %12$s data-utilsjs="%14$s" %15$s>
+			'<input type="phone" class="efb input-efb intlPhone px-2 mb-0 emsFormBuilder_v form-control %1$s %2$s %3$s %4$s %5$s efbField efb1 %6$s" data-css="%7$s" data-id="%7$s-el" data-formid="%13$s" data-vid="%7$s" id="%7$s_" aria-required="%8$s" aria-label="%9$s" %10$s %11$s %12$s data-utilsjs="%14$s" %15$s %16$s>
 			<input type="phone" class="efb input-efb intlPhone px-2 mb-0 emsFormBuilder_v form-control %1$s %2$s %3$s %4$s %5$s efbField d-none efb1 %6$s" data-css="%7$s" data-id="%7$s-el" data-formid="%13$s" data-vid="%7$s" id="%7$s-code" placeholder="verify" %11$s %12$s %10$s data-utilsjs="%14$s"  %15$s>',
 			$vj->el_border_color,
 			$vj->el_height,
@@ -1316,6 +1232,7 @@
 			$form_id,
 			EMSFB_PLUGIN_URL . 'includes/admin/assets/js/utils-efb.js',
 			$value,
+			$phoneAttrs
 		);
 		if($value != '') {
 			$js .= sprintf(

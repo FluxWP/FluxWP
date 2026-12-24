@@ -3,6 +3,9 @@
 ## 3.0.1
 
 - **Düzeltme:** yeni kurulan sitelerde bir form gönderildiğinde site sahibine bildirim e-postası gitmiyordu. Ziyaretçi gönderdiği iletiye sonradan ek yazdığında da e-posta gitmiyordu. Ayarlarda bir şey değiştirmeniz gerekmez; güncellemeden sonraki gönderimlerde e-posta gider. Eski gönderimler Formlar › Yanıtlar ekranında duruyor.
+- **Cep telefonu alanı:** ülke listesi sayfanın dilinde açılır ve telefonda ekrana sığar; alanda iki ülke düğmesi üst üste binmez. Ziyaretçi numarayı değiştirince artık son yazdığı numara gönderilir, ilk yazdığı değil. Başta seçili ülke filtresi (`flxf_phone_country`) her sayfada geçerlidir.
+- **Dosya alanı:** izin verilen uzantıları siz yazdıysanız hata yazısı bunları sayar ("undefined" yazıyordu). `CV.PDF` gibi büyük harfli dosya adları kabul edilir. "Maksimum dosya boyutu (MB)" ayarına uyulur; ayar boşsa sınır her yerde 20 MB'tır.
+- **Hatalı bırakılan isteğe bağlı alan:** e-posta, telefon ya da dosya hatalıysa form gönderilmez ve o alana gidilir. Önceden form gidiyor, hatalı bilgi haber verilmeden atılıyordu. Ziyaretçi alanı düzeltebilir ya da boşaltabilir.
 
 ## 3.0.0
 
