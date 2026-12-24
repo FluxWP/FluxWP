@@ -2270,13 +2270,19 @@ public function check_nonce_permission_efb($request) {
 		$admin_email_list = [];
 
 		$settings_source = 'object-cache';
-		if (false === ($plugin_settings = wp_cache_get('emsfb_settings' , 'emsfb'))) {
+		$plugin_settings = wp_cache_get('emsfb_settings' , 'emsfb');
+		// Not an array: nothing cached, or a failed read kept by a version before 3.0.1.
+		if (!is_array($plugin_settings)) {
 			$settings_source = ($this->setting != NULL && !empty($this->setting)) ? 'instance' : 'storage';
 			$r = $this->setting != NULL && !empty($this->setting) ? $this->setting : get_setting_Emsfb('raw');
-			$plugin_settings = is_string($r) ? json_decode(str_replace("\\", "", $r), true) : $r;
+			$decoded_settings = is_string($r) ? $this->decode_settings_json_efb($r) : $r;
+			$plugin_settings = json_decode((string) wp_json_encode($decoded_settings), true);
 			// Same TTL as the settings:* keys - set_setting_Emsfb() invalidates this
 			// key too, and the expiry keeps a missed invalidation self-healing.
-			wp_cache_set('emsfb_settings', $plugin_settings , 'emsfb', 3600);
+			// A failed read is not kept: every form would stay silent until it expires.
+			if (is_array($plugin_settings)) {
+				wp_cache_set('emsfb_settings', $plugin_settings , 'emsfb', 3600);
+			}
 		} else {
 
 			$r = $this->setting != NULL && !empty($this->setting) ? $this->setting : get_setting_Emsfb('raw');
@@ -2292,8 +2298,7 @@ public function check_nonce_permission_efb($request) {
 		]);
 
 		if (is_string($r)) {
-			$r = str_replace('\\', '', $r);
-			$this->setting = json_decode($r);
+			$this->setting = $this->decode_settings_json_efb($r);
 		} else if (is_array($plugin_settings)) {
 			$this->setting = json_decode(json_encode($plugin_settings), false);
 		} else if (is_object($r)) {
@@ -4245,8 +4250,7 @@ public function check_nonce_permission_efb($request) {
 		$r= $this->setting!=NULL  && empty($this->setting)!=true ? $this->setting: get_setting_Emsfb('raw');
 
 		if(gettype($r)=="string"){
-			$r =str_replace('\\', '', $r);
-			$setting =json_decode($r);
+			$setting = $this->decode_settings_json_efb($r);
 			$this->setting = $setting;
 
 			if(emsfb_is_email_sending_enabled_efb($setting))  $email_actived = true;

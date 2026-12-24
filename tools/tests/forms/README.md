@@ -5,6 +5,7 @@ What a visitor gets from Flux Forms: the HTML around the fields, the keyboard, s
 ```bash
 wp eval-file tools/tests/forms/pages.php --path=$SITE         # two forms and the pages below
 wp eval-file tools/tests/forms/copies-test.php --path=$SITE   # ids of a copy, the finished page, requests
+wp eval-file tools/tests/forms/mail-test.php --path=$SITE     # e-mails of a new site: a submission, a visitor's reply
 PW_CHROMIUM=/path/to/chromium node tools/tests/forms/gates.mjs --url $URL [--only ids,keyboard] [--shots DIR]
 ```
 

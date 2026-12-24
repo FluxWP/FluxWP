@@ -1,5 +1,9 @@
 # Değişiklikler
 
+## 3.0.1
+
+- **Düzeltme:** yeni kurulan sitelerde bir form gönderildiğinde site sahibine bildirim e-postası gitmiyordu. Ziyaretçi gönderdiği iletiye sonradan ek yazdığında da e-posta gitmiyordu. Ayarlarda bir şey değiştirmeniz gerekmez; güncellemeden sonraki gönderimlerde e-posta gider. Eski gönderimler Formlar › Yanıtlar ekranında duruyor.
+
 ## 3.0.0
 
 - Sürüm numarası 3.0.0 oldu: bütün FluxWP eklentileri artık aynı numaradan devam ediyor. Ayarlar ve veriler aynen kalır.
