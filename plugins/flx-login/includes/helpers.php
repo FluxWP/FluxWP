@@ -131,10 +131,12 @@ function flxlg_lines( $text ) {
  * @return string
  */
 function flxlg_label( $provider ) {
+	if ( 'email' === $provider ) { // Marka adları init'ten önce de sorulur, çeviri yalnız burada yüklenir.
+		return __( 'E-posta', 'flx-login' );
+	}
 	$l = array(
 		'google' => 'Google',
 		'apple'  => 'Apple',
-		'email'  => __( 'E-posta', 'flx-login' ),
 	);
 	return $l[ $provider ] ?? (string) $provider;
 }
