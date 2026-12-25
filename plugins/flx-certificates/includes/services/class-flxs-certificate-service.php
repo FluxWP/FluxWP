@@ -408,18 +408,25 @@ final class FLXS_Certificate_Service {
 	/**
 	 * Removes a certificate and every trace of its holder: files, messages, log entries, and the person when nothing
 	 * else uses them. For packages that erase their member's data; the caller checks the right to do so.
-	 * delete() keeps a log entry instead, so that staff see what was removed.
+	 * delete() keeps a log entry instead, so that staff see what was removed; erase() also clears one that was deleted before.
 	 */
 	public static function erase( int $id ): bool {
 		global $wpdb;
 		/** @var wpdb $wpdb */
 		$cert = flxs_get_certificate( $id );
-		if ( ! $cert ) {
-			return false;
+		if ( $cert ) {
+			$person = FLXS_Val::int( $cert['person_id'] );
+		} else {
+			$entry = $wpdb->get_var( $wpdb->prepare( 'SELECT context FROM ' . flxs_table( 'logs' ) . " WHERE action = 'certificate_created' AND object_type = 'certificate' AND object_id = %d", $id ) ); // phpcs:ignore WordPress.DB.PreparedSQL
+			if ( null === $entry ) {
+				return false;
+			}
+			$person = FLXS_Val::int( flxs_decode( $entry )['person_id'] ?? 0 );
 		}
-		$person   = FLXS_Val::int( $cert['person_id'] );
 		$messages = array_map( static fn ( $v ): int => FLXS_Val::int( $v ), $wpdb->get_col( $wpdb->prepare( 'SELECT id FROM ' . flxs_table( 'messages' ) . ' WHERE certificate_id = %d', $id ) ) ); // phpcs:ignore WordPress.DB.PreparedSQL
-		flxs_delete_certificate( $id );
+		if ( $cert ) {
+			flxs_delete_certificate( $id );
+		}
 		wp_clear_scheduled_hook( 'flxs_render_files', array( $id ) );
 		$wpdb->delete( flxs_table( 'messages' ), array( 'certificate_id' => $id ) );
 		$traces = array( 'certificate' => array( $id ), 'message' => $messages );

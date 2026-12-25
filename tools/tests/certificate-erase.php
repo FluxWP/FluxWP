@@ -34,6 +34,9 @@ $ok( ! is_file( $file ) && null === flxs_get_certificate_by_code( $one['code'] )
 $ok( array( 1, 0 ) === array_slice( $left(), 0, 2 ) && flx_person_get( $pid ), 'the other certificate and the person stay' );
 $ok( FLXS_Certificate_Service::erase( (int) $two['id'] ) && array( 0, 0, 0, 0 ) === $left(), 'last one takes the person and every entry along: ' . implode( '/', $left() ) );
 $ok( false === FLXS_Certificate_Service::erase( (int) $two['id'] ), 'unknown certificate' );
+$old = $make();
+flxs_delete_certificate( $old['id'] );
+$ok( 0 < array_sum( $left() ) && FLXS_Certificate_Service::erase( (int) $old['id'] ) && array( 0, 0, 0, 0 ) === $left(), 'one deleted by staff before: entries and person go too' );
 flxs_delete_template( $tpl );
 echo $bad ? "$bad FAILED\n" : "certificate-erase: passed\n";
 exit( $bad ? 1 : 0 );

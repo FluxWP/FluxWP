@@ -38,13 +38,13 @@ Her bölüm yeni sayfada başlar ve PDF yer imlerine yazılır. HTML'de yalnız 
 ```php
 $who  = flxs_upsert_person( 'Ayşe Yılmaz', '', 'ayse@ornek.com' );                       // [ person, created, notes ] | WP_Error
 $cert = flxs_create_certificate( $template_id, $who['person']['id'], array( 'ad_soyad' => 'Ayşe Yılmaz', 'tarih' => '2026-12-25' ) );
-flxs_render_certificate_files( $cert, array( 'pdf' ) );                                   // isteğe bağlı: PDF ilk tıklamada hazır olsun
+flxs_render_certificate_files( $cert, array( 'pdf' ) );                                   // isteğe bağlı, aynı istekte: PDF ilk tıklamada hazır olsun
 flxs_certificate_url( $cert );  add_query_arg( 'indir', 1, flxs_certificate_pdf_url( $cert ) );
 FLXS_Certificate_Service::erase( $cert['id'] );                                           // 3.2.0
 ```
 
 - Aynı kişiye iki kez vermemek çağıranın işidir: kaydı kendi tablonuzda, kilit altında tutun.
-- `erase( $id )` (3.2.0): sertifikayı, dosyalarını, gönderilen mesajlarını ve bunların kayıtlarını (ad, adres, IP) siler; başka sertifikası ve başka pakette kaydı yoksa kişiyi de siler. Yetkiyi çağıran denetler. Paneldeki silme (`flxs_delete_certificate`) ise kayıtta iz bırakır.
+- `erase( $id )` (3.2.0): sertifikayı, dosyalarını, gönderilen mesajlarını ve bunların kayıtlarını (ad, adres, IP) siler; başka sertifikası ve başka pakette kaydı yoksa kişiyi de siler. Panelden önceden silinmiş bir sertifikanın kalan kayıtları için de çağrılabilir. Yetkiyi çağıran denetler. Paneldeki silme (`flxs_delete_certificate`) ise kayıtta iz bırakır.
 - `flxs_certificate_about` (3.2.0, filtre: `'', $cert, $template`): doğrulama sayfasında görünen düz metin cümle.
 - Hazır arka plan görseli: `flxs_bundled_dirs` ( klasör yolu => adresi ), şablonda `background: { type: 'image', source: 'bundled', file: 'ad.jpg' }`.
 
