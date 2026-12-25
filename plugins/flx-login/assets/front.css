@@ -1,0 +1,37 @@
+/* Flux Login: düğmeler, tamamlama ekranı, bağlı hesaplar. Renkler sitenin yazı rengini izler; marka düğmeleri markanın kurallarını. */
+.flxlg{display:grid;gap:10px;width:100%;box-sizing:border-box;margin:16px 0 0;clear:both}
+.flxlg .flxlg-btn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:44px;padding:9px 16px;border:1px solid transparent;border-radius:var(--flxa-r,8px);box-sizing:border-box;font-family:inherit;font-size:15px;font-weight:600;line-height:1.3;text-decoration:none;box-shadow:none;transition:filter .15s}
+.flxlg .flxlg-btn svg{flex:none}
+.flxlg .flxlg-btn:hover{filter:brightness(.96)}
+.flxlg .flxlg-btn:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.flxlg .flxlg-btn.is-google{background:#fff;border-color:#747775;color:#1f1f1f}
+.flxlg .flxlg-btn.is-apple{background:#000;border-color:#000;color:#fff}
+.flxlg .flxlg-btn.is-email{background:transparent;border-color:color-mix(in srgb,currentColor 35%,transparent);color:inherit}
+.flxlg-or{display:flex;align-items:center;gap:12px;font-size:12px;opacity:.7}
+.flxlg-or::before,.flxlg-or::after{content:"";flex:1;border-top:1px solid currentColor;opacity:.35}
+.flx-social-login .flxlg-or{display:none}
+.flxlg-error,.flxlg-ok{margin:0 0 10px;padding:10px 12px;border-radius:8px;font-size:14px;line-height:1.45}
+.flxlg-error{background:#fdecea;color:#7a1b12}
+.flxlg-ok{background:#e7f5ec;color:#12512b}
+
+.login .flxlg{padding-top:18px;margin-top:0}
+#login form.flxlg-form{display:grid;gap:16px}
+#login form.flxlg-form>*{margin:0;padding:0}
+.login .flxlg-title{font-size:20px;line-height:1.3;font-weight:600;text-align:center}
+.login .flxlg-text{margin-top:-8px!important;font-size:14px;line-height:1.5;text-align:center;overflow-wrap:anywhere}
+.login .flxlg-form .button-primary{float:none;width:100%;min-height:44px}
+.login .flxlg-form .input{margin-bottom:0}
+.login .flxlg-digits{letter-spacing:.35em;text-align:center;font-variant-numeric:tabular-nums}
+.login .flxlg-who{display:grid;gap:2px;font-size:14px;overflow-wrap:anywhere}
+.login .flxlg-check label{display:flex;gap:10px;align-items:flex-start;font-size:14px;font-weight:400;line-height:1.45}
+.login .flxlg-check input{flex:none;margin:2px 0 0}
+
+.flxlg-links{display:grid;gap:0;margin:0;padding:0;list-style:none;max-width:640px}
+.flxlg-links li{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin:0;padding:12px 0;border-top:1px solid color-mix(in srgb,currentColor 14%,transparent)}
+.flxlg-links li:first-child{border-top:0}
+.flxlg-links__ic{display:inline-flex;flex:none}
+.flxlg-links__txt{display:grid;flex:1 1 200px;gap:2px;min-width:0}
+.flxlg-links__txt small{font-size:13px;opacity:.75;overflow-wrap:anywhere}
+.flxlg-links__hint{flex:1 1 200px;font-size:13px;opacity:.75}
+.flxlg-wc{margin-top:32px}
+.login .flxlg-check a{color:inherit;text-decoration:underline}

@@ -1447,6 +1447,48 @@
         ]
       }
     },
+    "flx-login": {
+      "desc": {
+        "en": "Sign in with Google, Apple or a code sent by e-mail: on the WordPress sign-in page, WooCommerce forms, any page and in mobile apps.",
+        "tr": "Google, Apple ya da e-postaya gelen kodla giriş: WordPress giriş ekranında, WooCommerce formlarında, istediğiniz sayfada ve mobil uygulamada.",
+        "fr": "Connexion avec Google, Apple ou un code reçu par e-mail : sur la page de connexion WordPress, les formulaires WooCommerce, n'importe quelle page et dans les applications mobiles.",
+        "es": "Inicio de sesión con Google, Apple o un código enviado por correo: en la página de acceso de WordPress, los formularios de WooCommerce, cualquier página y las aplicaciones móviles.",
+        "pt-br": "Login com Google, Apple ou um código enviado por e-mail: na página de login do WordPress, nos formulários do WooCommerce, em qualquer página e em aplicativos móveis.",
+        "de": "Anmeldung mit Google, Apple oder einem Code per E-Mail: auf der WordPress-Anmeldeseite, in WooCommerce-Formularen, auf jeder Seite und in mobilen Apps.",
+        "ja": "Google、Apple、またはメールで届くコードでログイン。WordPress のログイン画面、WooCommerce のフォーム、任意のページ、モバイルアプリに対応。",
+        "zh": "使用 Google、Apple 或邮件验证码登录：适用于 WordPress 登录页、WooCommerce 表单、任意页面和移动应用。",
+        "ar": "تسجيل الدخول عبر Google أو Apple أو رمز يصل بالبريد الإلكتروني: في صفحة دخول WordPress ونماذج WooCommerce وأي صفحة وتطبيقات الجوال.",
+        "ru": "Вход через Google, Apple или код из письма: на странице входа WordPress, в формах WooCommerce, на любой странице и в мобильных приложениях."
+      },
+      "website": {
+        "en": "https://fluxwp.com/plugins/",
+        "tr": "https://fluxwp.com/tr/plugins/",
+        "de": "https://fluxwp.com/de/plugins/",
+        "es": "https://fluxwp.com/es/plugins/",
+        "fr": "https://fluxwp.com/fr/plugins/",
+        "pt-br": "https://fluxwp.com/pt-br/plugins/",
+        "ja": "https://fluxwp.com/ja/plugins/",
+        "zh": "https://fluxwp.com/zh/plugins/",
+        "ar": "https://fluxwp.com/ar/plugins/",
+        "ru": "https://fluxwp.com/ru/plugins/"
+      },
+      "icons": {
+        "svg": {
+          "path": "plugins/flx-login/assets/icon.svg",
+          "sha": "79a061dbafc2b9dc47e1ba1878c443db4834952d",
+          "size": 1199
+        },
+        "pastel": {
+          "path": "plugins/flx-login/assets/icon-pastel.svg",
+          "sha": "bd2a94659f399c902d870dbede1cd01c4b62745c",
+          "size": 885
+        }
+      },
+      "gallery": {
+        "en": [],
+        "tr": []
+      }
+    },
     "flx-mail": {
       "desc": {
         "en": "Every e-mail the site sends, its mailbox, and its WhatsApp and SMS lines in one place.",

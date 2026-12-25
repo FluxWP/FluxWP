@@ -1,0 +1,377 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: tr_TR\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Giriş"
+msgstr ""
+
+msgid "Bu sayfayı açma yetkiniz yok."
+msgstr ""
+
+msgid "E-posta koduyla giriş"
+msgstr ""
+
+msgid "Kod isteme formu"
+msgstr ""
+
+msgid "Ayarlar"
+msgstr ""
+
+msgid "Google, Apple ve e-posta koduyla giriş"
+msgstr ""
+
+msgid "Hesap bağlandı."
+msgstr ""
+
+msgid "Bağlantı kaldırıldı."
+msgstr ""
+
+msgid "%s tarihinde bağlandı"
+msgstr ""
+
+msgid "Bağlı değil"
+msgstr ""
+
+msgid "Tek giriş yolu. Kaldırmak için önce parola belirleyin."
+msgstr ""
+
+msgid "Bağlantıyı kaldır"
+msgstr ""
+
+msgid "Bağla"
+msgstr ""
+
+msgid "Bağlı hesaplar"
+msgstr ""
+
+msgid "%s doğrulanmış bir e-posta adresi paylaşmadı."
+msgstr ""
+
+msgid "Bu e-posta ile bir hesap yok ve bu site yeni hesap açmıyor."
+msgstr ""
+
+msgid "Bu üyeliğe başka bir %s hesabı bağlı."
+msgstr ""
+
+msgid "Bu hesaba %s ile girilemiyor. Mevcut giriş yönteminizi kullanın."
+msgstr ""
+
+msgid "Hesap açılamadı. Girişi yeniden başlatın."
+msgstr ""
+
+msgid "Bu hesapla şu an giriş yapılamıyor. Site yöneticisine başvurun."
+msgstr ""
+
+msgid "Bu hesapta iki adımlı doğrulama açık. Tarayıcıyla giriş yapın."
+msgstr ""
+
+msgid "Çok fazla deneme oldu. Biraz sonra yeniden deneyin."
+msgstr ""
+
+msgid "Kodla giriş kapalı."
+msgstr ""
+
+msgid "Geçerli bir e-posta adresi yazın."
+msgstr ""
+
+msgid "Kod yanlış ya da süresi doldu."
+msgstr ""
+
+msgid "Bu giriş yöntemi henüz ayarlanmadı."
+msgstr ""
+
+msgid "Giriş isteğinin süresi doldu ya da başka bir tarayıcıda açıldı. Yeniden deneyin."
+msgstr ""
+
+msgid "Giriş tamamlanmadı."
+msgstr ""
+
+msgid "Sayfanın süresi doldu. Yenileyip yeniden deneyin."
+msgstr ""
+
+msgid "Google ile devam et"
+msgstr ""
+
+msgid "Apple ile devam et"
+msgstr ""
+
+msgid "E-posta kodu ile devam et"
+msgstr ""
+
+msgid "veya"
+msgstr ""
+
+msgid "Giriş düğmeleri"
+msgstr ""
+
+msgid "Google, Apple ve e-posta koduyla giriş. Giriş yapmış ziyaretçiye görünmez."
+msgstr ""
+
+msgid "Yöntemler"
+msgstr ""
+
+msgid "Girişten sonra gidilecek adres"
+msgstr ""
+
+msgid "Henüz açık bir giriş yöntemi yok. Flux Login ayarlarından açın."
+msgstr ""
+
+msgid "Bu hesap bağlanamadı."
+msgstr ""
+
+msgid "Bu %s hesabı başka bir üyeliğe bağlı."
+msgstr ""
+
+msgid "Bu hesap zaten bağlı değil."
+msgstr ""
+
+msgid "%s bu hesaba girmenin tek yolu. Bağlantıyı kaldırmadan önce bir parola belirleyin."
+msgstr ""
+
+msgid "%s izni geri alınamadı."
+msgstr ""
+
+msgid "Kimlik doğrulanamadı. Yeniden deneyin."
+msgstr ""
+
+msgid "%s şu an yanıt vermiyor. Biraz sonra yeniden deneyin."
+msgstr ""
+
+msgid "Giriş isteğinin süresi doldu. Yeniden deneyin."
+msgstr ""
+
+msgid "Parola yanlış."
+msgstr ""
+
+msgid "Hesap açmak için şartları ve gizlilik ilkesini kabul edin."
+msgstr ""
+
+msgid "%1$s ve %2$s okudum, kabul ediyorum."
+msgstr ""
+
+msgid "Kullanım şartlarını"
+msgstr ""
+
+msgid "gizlilik ilkesini"
+msgstr ""
+
+msgid "%s hesabınızı bağlayın"
+msgstr ""
+
+msgid "%1$s adresiyle zaten bir üyelik var. Bir kez parolanızı yazın, sonra hep %2$s ile girin."
+msgstr ""
+
+msgid "Parola"
+msgstr ""
+
+msgid "Bağla ve gir"
+msgstr ""
+
+msgid "Parolamı unuttum"
+msgstr ""
+
+msgid "Hesabınızı oluşturun"
+msgstr ""
+
+msgid "Bu e-posta ile henüz bir üyelik yok. Onayladığınızda hesabınız açılır."
+msgstr ""
+
+msgid "Hesabı oluştur"
+msgstr ""
+
+msgid "Kodu yazın"
+msgstr ""
+
+msgid "%s ile giriş yapılabiliyorsa altı haneli bir kod gönderdik. Kod 10 dakika geçerli."
+msgstr ""
+
+msgid "E-posta koduyla gir"
+msgstr ""
+
+msgid "Adresinizi yazın, size tek kullanımlık bir kod gönderelim."
+msgstr ""
+
+msgid "Kod"
+msgstr ""
+
+msgid "E-posta"
+msgstr ""
+
+msgid "Giriş yap"
+msgstr ""
+
+msgid "Kod gönder"
+msgstr ""
+
+msgid "Başka adres ya da yeni kod"
+msgstr ""
+
+msgid "Diğer giriş yolları"
+msgstr ""
+
+msgid "Bu giriş yöntemi tanınmıyor."
+msgstr ""
+
+msgid "Giriş isteği eksik."
+msgstr ""
+
+msgid "%s girişi tamamlanamadı. Yeniden deneyin."
+msgstr ""
+
+msgid "İstemci kimliği doğru biçimde."
+msgstr ""
+
+msgid "İstemci kimliği eksik ya da biçimi yanlış."
+msgstr ""
+
+msgid "Dönüş adresi HTTPS."
+msgstr ""
+
+msgid "Dönüş adresi HTTPS değil; sağlayıcılar yalnız HTTPS kabul eder."
+msgstr ""
+
+msgid "Apple anahtarı için takım kimliği, anahtar kimliği ve .p8 dosyası birlikte gerekir."
+msgstr ""
+
+msgid ".p8 anahtarı okunuyor."
+msgstr ""
+
+msgid ".p8 anahtarı okunamadı. Apple'dan indirilen dosyanın içeriğini olduğu gibi yapıştırın."
+msgstr ""
+
+msgid "%s imza anahtarları alındı."
+msgstr ""
+
+msgid "%s istemci kimliğini ve gizli anahtarı kabul etti."
+msgstr ""
+
+msgid "%1$s bilgileri kabul etmedi (%2$s). İstemci kimliğini, gizli anahtarı ve dönüş adresini denetleyin."
+msgstr ""
+
+msgid "Bu adresten giriş yapılamaz."
+msgstr ""
+
+msgid "Giriş kodu"
+msgstr ""
+
+msgid "Kişi e-posta koduyla giriş istediğinde gider."
+msgstr ""
+
+msgid "Altı haneli kod"
+msgstr ""
+
+msgid "{kurum} giriş kodunuz: {kod}"
+msgstr ""
+
+msgid "Giriş kodunuz"
+msgstr ""
+
+msgid "Kod 10 dakika geçerli. Bu isteği siz yapmadıysanız e-postayı yok sayın ve kodu kimseyle paylaşmayın."
+msgstr ""
+
+msgid "Yeni giriş yöntemi bağlandı"
+msgstr ""
+
+msgid "Hesaba Google ya da Apple bağlanınca hesap sahibine gider."
+msgstr ""
+
+msgid "Ad"
+msgstr ""
+
+msgid "Giriş yöntemi"
+msgstr ""
+
+msgid "Parola belirleme bağlantısı"
+msgstr ""
+
+msgid "{yontem} hesabınız {kurum} üyeliğinize bağlandı"
+msgstr ""
+
+msgid "Yeni giriş yöntemi"
+msgstr ""
+
+msgid "Merhaba {ad},"
+msgstr ""
+
+msgid "Artık üyeliğinize {yontem} ile de girebilirsiniz. Bunu siz yapmadıysanız parolanızı hemen yenileyin."
+msgstr ""
+
+msgid "Parolayı yenile"
+msgstr ""
+
+msgid "Yeni giriş yöntemi bağlandı (doğrulanmamış adres)"
+msgstr ""
+
+msgid "E-postası hiç doğrulanmamış bir üyeliğe Google ya da Apple bağlanınca gider; açık oturumlar da kapatılır."
+msgstr ""
+
+msgid "Artık üyeliğinize {yontem} ile de girebilirsiniz. Bu adresle açılmış üyeliğin parolasını siz belirlemediyseniz yeni bir parola oluşturun; açık oturumları güvenlik için kapattık."
+msgstr ""
+
+msgid "%s ile giriş"
+msgstr ""
+
+msgid "%1$s: %2$s Ayarlardaki denemeyi çalıştırın."
+msgstr ""
+
+msgid "Açık."
+msgstr ""
+
+msgid "Google düğmesi"
+msgstr ""
+
+msgid "Site Kit de Google ile giriş sunuyor. İki düğme çıkmasın diye giriş formlarında Site Kit'in düğmesi kalır. Flux Login'i kullanmak için Site Kit'te \"Google ile oturum aç\" modülünü kapatın."
+msgstr ""
+
+msgid "Giriş yöntemleri"
+msgstr ""
+
+msgid "Henüz açık bir yöntem yok."
+msgstr ""
+
+msgid "%1$s imza anahtarlarına ulaşılamadı (%2$s)."
+msgstr ""
+
+msgid "%1$s giriş kodunu kabul etmedi (%2$s)."
+msgstr ""
+
+msgid "%s kimliği başka bir istemci için verilmişti."
+msgstr ""
+
+msgid "%s kimliği doğrulanamadı."
+msgstr ""
+
+msgid "Google istemci kimliği \"…apps.googleusercontent.com\" ile biter."
+msgstr ""
+
+msgid "Services ID yalnız harf, rakam, nokta ve tire içerir (ör. com.ornek.web)."
+msgstr ""
+
+msgid "Takım kimliği 10 karakterdir."
+msgstr ""
+
+msgid "Anahtar kimliği 10 karakterdir."
+msgstr ""
+
+msgid "Uygulama kimliği yalnız harf, rakam, nokta, tire ve alt çizgi içerir."
+msgstr ""
+
+msgid "Yeni hesap seçeneğini seçin."
+msgstr ""
+
+msgid "Google ile girişi açmak için istemci kimliği gerekir."
+msgstr ""
+
+msgid "Apple ile girişi açmak için Services ID gerekir."
+msgstr ""
+
+msgid ".p8 anahtarı okunamadı. Apple'dan indirilen dosyanın içeriğini \"BEGIN PRIVATE KEY\" satırlarıyla birlikte yapıştırın."
+msgstr ""
+
+msgid "Gizli anahtar geçersiz görünüyor. Google konsolundan olduğu gibi kopyalayın."
+msgstr ""
+
+msgid "Gizli değer şifrelenemedi; kaydedilmedi. Sunucuda PHP sodium eklentisini denetleyin."
+msgstr ""

@@ -1,0 +1,12 @@
+mutation FlxLoginSettingsUpdate($input: FlxLoginSettingsUpdateInput!) {
+  flxLoginSettingsUpdate(input: $input) {
+    settings {
+      ...FlxLoginSettingsFields
+    }
+    errors {
+      code
+      message
+      field
+    }
+  }
+}

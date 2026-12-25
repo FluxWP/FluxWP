@@ -1,0 +1,377 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: en_US\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Giriş"
+msgstr "Sign-in"
+
+msgid "Bu sayfayı açma yetkiniz yok."
+msgstr "You are not allowed to open this page."
+
+msgid "E-posta koduyla giriş"
+msgstr "Sign-in with an e-mailed code"
+
+msgid "Kod isteme formu"
+msgstr "The form that asks for a code"
+
+msgid "Ayarlar"
+msgstr "Settings"
+
+msgid "Google, Apple ve e-posta koduyla giriş"
+msgstr "Sign-in with Google, Apple and an e-mailed code"
+
+msgid "Hesap bağlandı."
+msgstr "Account linked."
+
+msgid "Bağlantı kaldırıldı."
+msgstr "Link removed."
+
+msgid "%s tarihinde bağlandı"
+msgstr "linked on %s"
+
+msgid "Bağlı değil"
+msgstr "Not linked"
+
+msgid "Tek giriş yolu. Kaldırmak için önce parola belirleyin."
+msgstr "Your only way to sign in. Set a password before you remove it."
+
+msgid "Bağlantıyı kaldır"
+msgstr "Remove link"
+
+msgid "Bağla"
+msgstr "Link"
+
+msgid "Bağlı hesaplar"
+msgstr "Linked accounts"
+
+msgid "%s doğrulanmış bir e-posta adresi paylaşmadı."
+msgstr "%s did not share a verified e-mail address."
+
+msgid "Bu e-posta ile bir hesap yok ve bu site yeni hesap açmıyor."
+msgstr "There is no account with this e-mail address, and this site does not open new accounts."
+
+msgid "Bu üyeliğe başka bir %s hesabı bağlı."
+msgstr "Another %s account is linked to this account."
+
+msgid "Bu hesaba %s ile girilemiyor. Mevcut giriş yönteminizi kullanın."
+msgstr "This account cannot sign in with %s. Use your existing sign-in method."
+
+msgid "Hesap açılamadı. Girişi yeniden başlatın."
+msgstr "The account could not be created. Start signing in again."
+
+msgid "Bu hesapla şu an giriş yapılamıyor. Site yöneticisine başvurun."
+msgstr "This account cannot sign in right now. Contact the site administrator."
+
+msgid "Bu hesapta iki adımlı doğrulama açık. Tarayıcıyla giriş yapın."
+msgstr "This account uses two-step verification. Sign in with the browser."
+
+msgid "Çok fazla deneme oldu. Biraz sonra yeniden deneyin."
+msgstr "Too many attempts. Try again in a little while."
+
+msgid "Kodla giriş kapalı."
+msgstr "Sign-in with a code is turned off."
+
+msgid "Geçerli bir e-posta adresi yazın."
+msgstr "Enter a valid e-mail address."
+
+msgid "Kod yanlış ya da süresi doldu."
+msgstr "The code is wrong or has expired."
+
+msgid "Bu giriş yöntemi henüz ayarlanmadı."
+msgstr "This sign-in method is not set up yet."
+
+msgid "Giriş isteğinin süresi doldu ya da başka bir tarayıcıda açıldı. Yeniden deneyin."
+msgstr "The sign-in request expired or was opened in another browser. Try again."
+
+msgid "Giriş tamamlanmadı."
+msgstr "Sign-in was not completed."
+
+msgid "Sayfanın süresi doldu. Yenileyip yeniden deneyin."
+msgstr "This page expired. Reload it and try again."
+
+msgid "Google ile devam et"
+msgstr "Continue with Google"
+
+msgid "Apple ile devam et"
+msgstr "Continue with Apple"
+
+msgid "E-posta kodu ile devam et"
+msgstr "Continue with an e-mail code"
+
+msgid "veya"
+msgstr "or"
+
+msgid "Giriş düğmeleri"
+msgstr "Sign-in buttons"
+
+msgid "Google, Apple ve e-posta koduyla giriş. Giriş yapmış ziyaretçiye görünmez."
+msgstr "Sign-in with Google, Apple and an e-mailed code. Hidden from visitors who are signed in."
+
+msgid "Yöntemler"
+msgstr "Methods"
+
+msgid "Girişten sonra gidilecek adres"
+msgstr "Address to open after signing in"
+
+msgid "Henüz açık bir giriş yöntemi yok. Flux Login ayarlarından açın."
+msgstr "No sign-in method is on yet. Turn one on in the Flux Login settings."
+
+msgid "Bu hesap bağlanamadı."
+msgstr "This account could not be linked."
+
+msgid "Bu %s hesabı başka bir üyeliğe bağlı."
+msgstr "This %s account is linked to another account on this site."
+
+msgid "Bu hesap zaten bağlı değil."
+msgstr "This account is not linked."
+
+msgid "%s bu hesaba girmenin tek yolu. Bağlantıyı kaldırmadan önce bir parola belirleyin."
+msgstr "%s is the only way to sign in to this account. Set a password before you remove the link."
+
+msgid "%s izni geri alınamadı."
+msgstr "The permission at %s could not be withdrawn."
+
+msgid "Kimlik doğrulanamadı. Yeniden deneyin."
+msgstr "Your identity could not be verified. Try again."
+
+msgid "%s şu an yanıt vermiyor. Biraz sonra yeniden deneyin."
+msgstr "%s is not responding right now. Try again in a little while."
+
+msgid "Giriş isteğinin süresi doldu. Yeniden deneyin."
+msgstr "The sign-in request expired. Try again."
+
+msgid "Parola yanlış."
+msgstr "Wrong password."
+
+msgid "Hesap açmak için şartları ve gizlilik ilkesini kabul edin."
+msgstr "Accept the terms and the privacy policy to create an account."
+
+msgid "%1$s ve %2$s okudum, kabul ediyorum."
+msgstr "I have read and accept the %1$s and the %2$s."
+
+msgid "Kullanım şartlarını"
+msgstr "terms of use"
+
+msgid "gizlilik ilkesini"
+msgstr "privacy policy"
+
+msgid "%s hesabınızı bağlayın"
+msgstr "Link your %s account"
+
+msgid "%1$s adresiyle zaten bir üyelik var. Bir kez parolanızı yazın, sonra hep %2$s ile girin."
+msgstr "There is already an account with %1$s. Enter your password once, then always sign in with %2$s."
+
+msgid "Parola"
+msgstr "Password"
+
+msgid "Bağla ve gir"
+msgstr "Link and sign in"
+
+msgid "Parolamı unuttum"
+msgstr "Lost your password?"
+
+msgid "Hesabınızı oluşturun"
+msgstr "Create your account"
+
+msgid "Bu e-posta ile henüz bir üyelik yok. Onayladığınızda hesabınız açılır."
+msgstr "There is no account with this e-mail address yet. It is created when you confirm."
+
+msgid "Hesabı oluştur"
+msgstr "Create account"
+
+msgid "Kodu yazın"
+msgstr "Enter the code"
+
+msgid "%s ile giriş yapılabiliyorsa altı haneli bir kod gönderdik. Kod 10 dakika geçerli."
+msgstr "If %s can sign in here, we sent it a six-digit code. The code is valid for 10 minutes."
+
+msgid "E-posta koduyla gir"
+msgstr "Sign in with an e-mail code"
+
+msgid "Adresinizi yazın, size tek kullanımlık bir kod gönderelim."
+msgstr "Enter your address and we will send you a one-time code."
+
+msgid "Kod"
+msgstr "Code"
+
+msgid "E-posta"
+msgstr "E-mail"
+
+msgid "Giriş yap"
+msgstr "Sign in"
+
+msgid "Kod gönder"
+msgstr "Send code"
+
+msgid "Başka adres ya da yeni kod"
+msgstr "Another address or a new code"
+
+msgid "Diğer giriş yolları"
+msgstr "Other ways to sign in"
+
+msgid "Bu giriş yöntemi tanınmıyor."
+msgstr "This sign-in method is not known."
+
+msgid "Giriş isteği eksik."
+msgstr "The sign-in request is incomplete."
+
+msgid "%s girişi tamamlanamadı. Yeniden deneyin."
+msgstr "Sign-in with %s could not be completed. Try again."
+
+msgid "İstemci kimliği doğru biçimde."
+msgstr "The client ID has the right format."
+
+msgid "İstemci kimliği eksik ya da biçimi yanlış."
+msgstr "The client ID is missing or has the wrong format."
+
+msgid "Dönüş adresi HTTPS."
+msgstr "The return address uses HTTPS."
+
+msgid "Dönüş adresi HTTPS değil; sağlayıcılar yalnız HTTPS kabul eder."
+msgstr "The return address does not use HTTPS; providers accept only HTTPS."
+
+msgid "Apple anahtarı için takım kimliği, anahtar kimliği ve .p8 dosyası birlikte gerekir."
+msgstr "The Apple key needs the team ID, the key ID and the .p8 file together."
+
+msgid ".p8 anahtarı okunuyor."
+msgstr "The .p8 key can be read."
+
+msgid ".p8 anahtarı okunamadı. Apple'dan indirilen dosyanın içeriğini olduğu gibi yapıştırın."
+msgstr "The .p8 key could not be read. Paste the content of the file from Apple as it is."
+
+msgid "%s imza anahtarları alındı."
+msgstr "Received the signing keys of %s."
+
+msgid "%s istemci kimliğini ve gizli anahtarı kabul etti."
+msgstr "%s accepted the client ID and the secret."
+
+msgid "%1$s bilgileri kabul etmedi (%2$s). İstemci kimliğini, gizli anahtarı ve dönüş adresini denetleyin."
+msgstr "%1$s did not accept the details (%2$s). Check the client ID, the secret and the return address."
+
+msgid "Bu adresten giriş yapılamaz."
+msgstr "Signing in is not allowed from this address."
+
+msgid "Giriş kodu"
+msgstr "Sign-in code"
+
+msgid "Kişi e-posta koduyla giriş istediğinde gider."
+msgstr "Sent when somebody asks to sign in with an e-mail code."
+
+msgid "Altı haneli kod"
+msgstr "Six-digit code"
+
+msgid "{kurum} giriş kodunuz: {kod}"
+msgstr "Your {kurum} sign-in code: {kod}"
+
+msgid "Giriş kodunuz"
+msgstr "Your sign-in code"
+
+msgid "Kod 10 dakika geçerli. Bu isteği siz yapmadıysanız e-postayı yok sayın ve kodu kimseyle paylaşmayın."
+msgstr "The code is valid for 10 minutes. If you did not ask for it, ignore this e-mail and do not share the code with anyone."
+
+msgid "Yeni giriş yöntemi bağlandı"
+msgstr "New sign-in method linked"
+
+msgid "Hesaba Google ya da Apple bağlanınca hesap sahibine gider."
+msgstr "Sent to the owner when Google or Apple is linked to the account."
+
+msgid "Ad"
+msgstr "First name"
+
+msgid "Giriş yöntemi"
+msgstr "Sign-in method"
+
+msgid "Parola belirleme bağlantısı"
+msgstr "Link for setting a password"
+
+msgid "{yontem} hesabınız {kurum} üyeliğinize bağlandı"
+msgstr "Your {yontem} account was linked to your {kurum} account"
+
+msgid "Yeni giriş yöntemi"
+msgstr "New sign-in method"
+
+msgid "Merhaba {ad},"
+msgstr "Hello {ad},"
+
+msgid "Artık üyeliğinize {yontem} ile de girebilirsiniz. Bunu siz yapmadıysanız parolanızı hemen yenileyin."
+msgstr "You can now sign in with {yontem} too. If this was not you, change your password right away."
+
+msgid "Parolayı yenile"
+msgstr "Change password"
+
+msgid "Yeni giriş yöntemi bağlandı (doğrulanmamış adres)"
+msgstr "New sign-in method linked (unverified address)"
+
+msgid "E-postası hiç doğrulanmamış bir üyeliğe Google ya da Apple bağlanınca gider; açık oturumlar da kapatılır."
+msgstr "Sent when Google or Apple is linked to an account whose e-mail address was never verified; open sessions are ended too."
+
+msgid "Artık üyeliğinize {yontem} ile de girebilirsiniz. Bu adresle açılmış üyeliğin parolasını siz belirlemediyseniz yeni bir parola oluşturun; açık oturumları güvenlik için kapattık."
+msgstr "You can now sign in with {yontem} too. If you did not set the password of the account with this address, create a new one; we ended its open sessions to be safe."
+
+msgid "%s ile giriş"
+msgstr "Sign in with %s"
+
+msgid "%1$s: %2$s Ayarlardaki denemeyi çalıştırın."
+msgstr "%1$s: %2$s Run the test in the settings."
+
+msgid "Açık."
+msgstr "On."
+
+msgid "Google düğmesi"
+msgstr "Google button"
+
+msgid "Site Kit de Google ile giriş sunuyor. İki düğme çıkmasın diye giriş formlarında Site Kit'in düğmesi kalır. Flux Login'i kullanmak için Site Kit'te \"Google ile oturum aç\" modülünü kapatın."
+msgstr "Site Kit offers Google sign-in too. To avoid two buttons, the forms keep the one of Site Kit. To use Flux Login, turn off \"Sign in with Google\" in Site Kit."
+
+msgid "Giriş yöntemleri"
+msgstr "Sign-in methods"
+
+msgid "Henüz açık bir yöntem yok."
+msgstr "No method is on yet."
+
+msgid "%1$s imza anahtarlarına ulaşılamadı (%2$s)."
+msgstr "The signing keys of %1$s could not be reached (%2$s)."
+
+msgid "%1$s giriş kodunu kabul etmedi (%2$s)."
+msgstr "%1$s did not accept the sign-in code (%2$s)."
+
+msgid "%s kimliği başka bir istemci için verilmişti."
+msgstr "The %s identity was issued for another client."
+
+msgid "%s kimliği doğrulanamadı."
+msgstr "The %s identity could not be verified."
+
+msgid "Google istemci kimliği \"…apps.googleusercontent.com\" ile biter."
+msgstr "A Google client ID ends with \"…apps.googleusercontent.com\"."
+
+msgid "Services ID yalnız harf, rakam, nokta ve tire içerir (ör. com.ornek.web)."
+msgstr "A Services ID has only letters, numbers, dots and hyphens (e.g. com.example.web)."
+
+msgid "Takım kimliği 10 karakterdir."
+msgstr "The team ID has 10 characters."
+
+msgid "Anahtar kimliği 10 karakterdir."
+msgstr "The key ID has 10 characters."
+
+msgid "Uygulama kimliği yalnız harf, rakam, nokta, tire ve alt çizgi içerir."
+msgstr "An app ID has only letters, numbers, dots, hyphens and underscores."
+
+msgid "Yeni hesap seçeneğini seçin."
+msgstr "Choose what happens with new accounts."
+
+msgid "Google ile girişi açmak için istemci kimliği gerekir."
+msgstr "A client ID is needed to turn on sign-in with Google."
+
+msgid "Apple ile girişi açmak için Services ID gerekir."
+msgstr "A Services ID is needed to turn on sign-in with Apple."
+
+msgid ".p8 anahtarı okunamadı. Apple'dan indirilen dosyanın içeriğini \"BEGIN PRIVATE KEY\" satırlarıyla birlikte yapıştırın."
+msgstr "The .p8 key could not be read. Paste the content of the file from Apple together with its \"BEGIN PRIVATE KEY\" lines."
+
+msgid "Gizli anahtar geçersiz görünüyor. Google konsolundan olduğu gibi kopyalayın."
+msgstr "The client secret looks wrong. Copy it from the Google console as it is."
+
+msgid "Gizli değer şifrelenemedi; kaydedilmedi. Sunucuda PHP sodium eklentisini denetleyin."
+msgstr "The secret could not be encrypted, so it was not saved. Check the PHP sodium extension on the server."

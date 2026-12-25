@@ -1,0 +1,50 @@
+fragment FlxLoginProviderFields on FlxLoginProvider {
+  id
+  on
+  clientId
+  audiences
+  redirectUri
+  flow
+  secretSet
+  secretLocked
+  links
+  problem {
+    time {
+      iso
+      label
+    }
+    message
+  }
+  lastTest {
+    time {
+      iso
+      label
+    }
+    ok
+    rows {
+      ok
+      message
+    }
+  }
+}
+
+fragment FlxLoginSettingsFields on FlxLoginSettings {
+  google {
+    ...FlxLoginProviderFields
+  }
+  apple {
+    ...FlxLoginProviderFields
+  }
+  appleTeamId
+  appleKeyId
+  codeOn
+  codeStaff
+  register
+  consent
+  onWpLogin
+  onWoocommerce
+  deleteData
+  siteRegisters
+  woocommerce
+  siteKitGoogle
+}

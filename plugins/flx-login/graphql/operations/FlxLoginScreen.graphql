@@ -1,0 +1,6 @@
+# Everything the sign-in settings screen shows.
+query FlxLoginScreen {
+  flxLoginSettings {
+    ...FlxLoginSettingsFields
+  }
+}

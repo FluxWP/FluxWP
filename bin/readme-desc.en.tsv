@@ -28,3 +28,4 @@ flx-graphql	Flux GraphQL	One typed GraphQL API for every FluxWP plugin, with WPG
 flx-ads	Flux Ads	Shows which ad brought which donation or order: server-side conversions for Meta, TikTok and Google Analytics 4, ad spend, ROAS and campaign suggestions.
 flx-headless	Flux Headless	Serves the site to Next.js, Nuxt, Astro or any other front end over GraphQL, with SEO data, menus and signed revalidate webhooks.
 flx-payment	Flux Payment	One virtual POS for WooCommerce (Turkish banks, Stripe, iyzico, PayTR and more), plus every bank, cash and gold account of the site in one place.
+flx-login	Flux Login	Sign in with Google, Apple or a code sent by e-mail: on the WordPress sign-in page, WooCommerce forms, any page and in mobile apps. People link their accounts on their profile.

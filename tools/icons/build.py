@@ -30,6 +30,7 @@ PKGS = [
   ('flx-setup', 'FluxWP Panel', 'platform', 'blocks'),
   ('flx-roles', 'Flux Roles', 'platform', 'user-round-cog'),
   ('flx-app', 'Flux App', 'platform', 'monitor-smartphone'),
+  ('flx-login', 'Flux Login', 'platform', 'fingerprint'),
   ('flx-ai', 'Flux AI', 'platform', 'sparkles'),
   ('flx-tasks', 'Flux Tasks', 'platform', 'list-checks'),
   ('flx-graphql', 'Flux GraphQL', 'platform', 'waypoints'),
