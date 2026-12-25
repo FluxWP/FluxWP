@@ -33,6 +33,7 @@
 .flxs-share .flxs-share__wa{background:#25d366;color:#fff}
 .flxs-share .flxs-share__li{background:#0a66c2;color:#fff}
 .flxs-small{font-size:.8rem;color:var(--tx);margin:0}
+.flxs-about{margin:0}
 .flxs-note{color:#a32020;font-weight:600}
 /* sorgulama formu */
 .flxs-lookup{background:var(--surface,#fff);border:1px solid var(--line,#E6E0D6);border-radius:18px;padding:22px;box-shadow:0 10px 40px rgba(10,40,30,.08)}

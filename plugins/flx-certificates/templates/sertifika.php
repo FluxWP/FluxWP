@@ -130,6 +130,13 @@ if ( ! $block ) {
 			<?php else : ?>
 				<p class="flxs-note"><?php esc_html_e( 'This certificate has been revoked by the issuing organization and is no longer valid.', 'flx-certificates' ); ?></p>
 			<?php endif; ?>
+			<?php
+			/** 3.2.0: a sentence of the issuing package about what this certificate is (plain text). */
+			$flxs_about = (string) apply_filters( 'flxs_certificate_about', '', $cert, $d['template'] );
+			if ( '' !== $flxs_about ) :
+				?>
+				<p class="flxs-about"><?php echo esc_html( $flxs_about ); ?></p>
+			<?php endif; ?>
 			<p class="flxs-small"><?php /* translators: %s: site adı */ echo esc_html( sprintf( __( 'This page confirms that the certificate is on record at %s.', 'flx-certificates' ), get_bloginfo( 'name' ) ) ); ?></p>
 		</aside>
 	</div>

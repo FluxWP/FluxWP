@@ -406,6 +406,35 @@ final class FLXS_Certificate_Service {
 	}
 
 	/**
+	 * Removes a certificate and every trace of its holder: files, messages, log entries, and the person when nothing
+	 * else uses them. For packages that erase their member's data; the caller checks the right to do so.
+	 * delete() keeps a log entry instead, so that staff see what was removed.
+	 */
+	public static function erase( int $id ): bool {
+		global $wpdb;
+		/** @var wpdb $wpdb */
+		$cert = flxs_get_certificate( $id );
+		if ( ! $cert ) {
+			return false;
+		}
+		$person   = FLXS_Val::int( $cert['person_id'] );
+		$messages = array_map( static fn ( $v ): int => FLXS_Val::int( $v ), $wpdb->get_col( $wpdb->prepare( 'SELECT id FROM ' . flxs_table( 'messages' ) . ' WHERE certificate_id = %d', $id ) ) ); // phpcs:ignore WordPress.DB.PreparedSQL
+		flxs_delete_certificate( $id );
+		wp_clear_scheduled_hook( 'flxs_render_files', array( $id ) );
+		$wpdb->delete( flxs_table( 'messages' ), array( 'certificate_id' => $id ) );
+		$traces = array( 'certificate' => array( $id ), 'message' => $messages );
+		if ( $person && ! $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM ' . flxs_table( 'certificates' ) . ' WHERE person_id = %d LIMIT 1', $person ) ) ) { // phpcs:ignore WordPress.DB.PreparedSQL
+			flxs_delete_person( $person );
+			$traces['person'] = array( $person );
+			FLXS_Records::purge( array( FLXS_Records::TAG_PEOPLE, 'flx-certificates:person:' . $person ) );
+		}
+		foreach ( array_filter( $traces ) as $type => $ids ) {
+			$wpdb->query( $wpdb->prepare( 'DELETE FROM ' . flxs_table( 'logs' ) . ' WHERE object_type = %s AND object_id IN (' . implode( ',', $ids ) . ')', $type ) ); // phpcs:ignore WordPress.DB.PreparedSQL
+		}
+		return true;
+	}
+
+	/**
 	 * GraphQL bulk. Send-to-queue for staff without flxs_bulk; managers get the classic bulk address.
 	 *
 	 * @param int[] $ids Ids.

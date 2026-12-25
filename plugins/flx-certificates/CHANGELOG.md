@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.2.0
+
+- Diğer paketler için `FLXS_Certificate_Service::erase()`: hesabını silen kişinin sertifikası dosyaları, mesajları ve kayıtlarıyla birlikte silinir; kişiyi başka bir şey kullanmıyorsa kişi de silinir.
+- `flxs_certificate_about` filtresi: sertifikayı veren paket, doğrulama sayfasında belgenin ne olduğunu bir cümleyle yazabilir.
+
 ## 3.1.0
 
 - **Metin belgesi PDF'i**: Diğer eklentiler ve ön ayarlar sözleşme, politika ya da rapor gibi metinleri sertifikaların PDF motoruyla A4 belgeye çevirebilir (`FLXS_Document::pdf()`): logo, başlıklar, listeler, bağlantılar, sayfa numarası.
