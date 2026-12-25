@@ -1,5 +1,12 @@
 # Flux AI — Değişiklikler
 
+## 3.1.0
+
+- Üyelerin ya da ziyaretçilerin yazdığını gönderen eklentiler için `private` seçeneği: istek ve cevap metni İçerik kaydına yazılmaz, kayıtta hatanın yalnız kodu durur, OpenRouter'da içeriği saklamayan sağlayıcı istenir, site adı ve adresi sağlayıcıya gönderilmez.
+- Yeni `flxai_transcribe_audio()`: bellekteki sesi başka bir eklenti adına yazıya çevirir. Bağlı sistemler anahtarı, harcama sınırı ve kullanım kaydı sohbetteki gibi uygulanır; ses diske yazılmaz.
+- Yeni `tool_choice` (`none`) ve `thinking_tokens` seçenekleri; ses için `flxai_stt_price` ve `flxai_gemini_base` filtreleri.
+- Düzeltme: kapalı sistem ve dolan sınır kayıtlarında çağıranın verdiği `user_id` kullanılır.
+
 ## 3.0.0
 
 - Sürüm numarası 3.0.0 oldu: bütün FluxWP eklentileri artık aynı numaradan devam ediyor. Ayarlar ve veriler aynen kalır.

@@ -179,6 +179,20 @@ function flxai_mask( $secret ) {
 	return sprintf( __( 'saved (…%s)', 'flx-ai' ), substr( $secret, -4 ) );
 }
 
+/** `private` isteklerde WordPress'in site adresini taşıyan tarayıcı kimliği (User-Agent) gönderilmez. */
+function flxai_private_args( array $opts ) {
+	return ! empty( $opts['private'] ) ? array( 'user-agent' => 'Flux AI' ) : array();
+}
+
+/** Kayda yazılacak hata. `private` istekte yalnız kod: sağlayıcının hata metni kullanıcının yazdığını taşıyabilir. */
+function flxai_log_error( WP_Error $e, array $opts ) {
+	if ( empty( $opts['private'] ) ) {
+		return $e->get_error_message();
+	}
+	$http = (int) ( ( (array) $e->get_error_data() )['http'] ?? 0 );
+	return $e->get_error_code() . ( $http ? ' ' . $http : '' );
+}
+
 /** Yönetim yetkisi (ayarlar, raporlar, faturalandırma). */
 function flxai_can_manage__lazy() {
 	return current_user_can( 'manage_options' );

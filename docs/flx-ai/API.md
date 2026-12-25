@@ -1,6 +1,6 @@
 # Flux AI — Geliştirici API'si
 
-**Sürüm 0.8.0.** Diğer FluxWP eklentileri yapay zekâyı kendi kodları yerine Flux AI üzerinden çağırır: anahtar, model, önbellek, harcama sınırı ve raporlar tek yerde. Flux AI yoksa eklenti eski koduna düşer.
+**Sürüm 3.1.0.** Diğer FluxWP eklentileri yapay zekâyı kendi kodları yerine Flux AI üzerinden çağırır: anahtar, model, önbellek, harcama sınırı ve raporlar tek yerde. Flux AI yoksa eklenti eski koduna düşer.
 
 ## Geçiş kalıbı (her paket)
 ```php
@@ -35,6 +35,9 @@ Sistem içeriği parça dizisi olabilir; `{type:'text', text:'…', cache:true}`
 | `thinking` | `true` → düşünme özeti `_thinking` alanında döner. |
 | `user_id` | Varsayılan geçerli kullanıcı. |
 | `ignore_limit` | Harcama sınırını yok say (yalnız yönetici testleri). |
+| `tool_choice` | `none`: araç tanımları gider ama model araç çağıramaz (araç turlarının sonuncusu için). (3.1.0) |
+| `thinking_tokens` | Düşünen Claude modellerinde `max_tokens`'a eklenen pay, varsayılan 6000. (3.1.0) |
+| `private` | `true`: içerik son kullanıcıya ait. İstek ve cevap metni İçerik kaydına yazılmaz, kayıtta hatanın yalnız kodu durur, OpenRouter'a `provider.data_collection = deny` gider, site adı ve adresi gönderilmez. `user_id` yalnız yerel kayıttadır; onu da istemiyorsanız `0` verin. Flux Cloud üzerinden giden isteklerde `data_collection` iletilmez. (3.1.0) |
 
 Dönen asistan mesajı: `content`, `tool_calls?`, `_thinking?`, `_finish` (`stop|tool_calls|length`), `_usage {provider, model, in, out, cr, cw, cost, full, est, ms}`, `_log_id`.
 Claude cevabında `_raw` ve `_raw_model` de vardır: araçlı turlarda mesajı geçmişe olduğu gibi geri eklerseniz düşünme blokları korunur.
@@ -43,6 +46,9 @@ Hatalar (`WP_Error`): `flxai_limit` (402, harcama sınırı), `flxai_key` (anaht
 
 ### `flxai_complete( string $prompt, array $opts = [] ) : string|WP_Error`
 Tek istem → metin. `$opts['system']` sistem talimatıdır; diğer seçenekler `flxai_chat` ile aynı.
+
+### `flxai_transcribe_audio( string $raw, string $mime, array $opts = [] ) : array|WP_Error` (3.1.0)
+Bellekteki sesi (wav, webm, m4a, ogg, mp3) yazıya çevirir; ses ve metin hiçbir yere yazılmaz. `$opts`: `source`, `purpose` (varsayılan `voice`), `user_id`, `timeout`, `private`, `seconds` (tutar tahmini için süre), `lang`, `provider` (`openai|gemini|openrouter`, anahtarı varsa önce bu), `max_tokens`. Dönen: `text`, `_usage {provider, model, seconds, cost, est, ms}`, `_log_id`. Bağlı sistemler anahtarı ve harcama sınırı uygulanır, kullanım kaydedilir. Hangi sağlayıcının kullanılacağı: `flxai_stt_provider( $prefer )`; modeli `flxai_stt_model( $prov )`, dakika fiyatı `flxai_stt_price( $prov, $model )` (aynı adlı filtrelerle değişir).
 
 ### `flxai_ready( string $source = '' ) : bool`
 Seçilen modelin sağlayıcısının anahtarı var mı. Flux AI kurulu olsa bile anahtar yoksa eski koda düşmek için kullanın.

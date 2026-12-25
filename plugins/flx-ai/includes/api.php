@@ -8,6 +8,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once __DIR__ . '/helpers.php';
+
 /**
  * Sohbet tamamlama isteği.
  *
@@ -27,6 +29,10 @@ defined( 'ABSPATH' ) || exit;
  *     user_id     int     Kullanıcı (varsayılan geçerli kullanıcı).
  *     chat_id     int     Flux AI sohbeti (iç kullanım).
  *     ignore_limit bool   Harcama sınırını yok say (yalnız yönetici testleri).
+ *     tool_choice string  none: araç tanımları gider ama model araç çağıramaz (araç turlarının sonuncusu).
+ *     thinking_tokens int Düşünen Claude modellerinde max_tokens'a eklenen pay (varsayılan 6000).
+ *     private     bool    Son kullanıcı içeriği: istek ve cevap metni İçerik kaydına yazılmaz, kayıttaki hata yalnız kodudur,
+ *                         OpenRouter'da veri saklamayan sağlayıcı istenir, site adı ve adresi gönderilmez.
  *     stream      callable Cevap parça parça gelir: fn( array( 't' => text|think|tool, 'd' => parça, 'id', 'name' ) ). Dönüş aynıdır.
  *     stop_check  callable Akışta ~1,5 sn'de bir sorulur; true dönerse istek kesilir (WP_Error flxai_stopped, data.partial).
  * }
@@ -44,6 +50,7 @@ function flxai_chat__lazy( array $messages, array $opts = array() ) {
 				'model'   => $model,
 				'ok'      => 0,
 				'error'   => 'off',
+				'user_id' => (int) ( $opts['user_id'] ?? get_current_user_id() ),
 				'chat_id' => (int) ( $opts['chat_id'] ?? 0 ),
 			)
 		);
@@ -62,6 +69,7 @@ function flxai_chat__lazy( array $messages, array $opts = array() ) {
 				'model'   => $model,
 				'ok'      => 0,
 				'error'   => 'limit',
+				'user_id' => (int) ( $opts['user_id'] ?? get_current_user_id() ),
 				'chat_id' => (int) ( $opts['chat_id'] ?? 0 ),
 			)
 		);
@@ -93,10 +101,12 @@ function flxai_chat__lazy( array $messages, array $opts = array() ) {
 			'est'         => ! empty( $u['est'] ) ? 1 : 0,
 			'ms'          => $ms,
 			'ok'          => is_wp_error( $res ) ? 0 : 1,
-			'error'       => is_wp_error( $res ) ? $res->get_error_message() : '',
+			'error'       => is_wp_error( $res ) ? flxai_log_error( $res, $opts ) : '',
 		)
 	);
-	flxai_log_body( $log_id, $messages, $res );
+	if ( empty( $opts['private'] ) ) {
+		flxai_log_body( $log_id, $messages, $res );
+	}
 	if ( is_wp_error( $res ) ) {
 		do_action( 'flxai_request_failed', $res, $opts );
 		return $res;

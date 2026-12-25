@@ -339,6 +339,10 @@ function flxai_agent_decide_call( array &$chat, array $c, $approve ) {
  *     user_id     int     Kullanıcı (varsayılan geçerli kullanıcı).
  *     chat_id     int     Flux AI sohbeti (iç kullanım).
  *     ignore_limit bool   Harcama sınırını yok say (yalnız yönetici testleri).
+ *     tool_choice string  none: araç tanımları gider ama model araç çağıramaz (araç turlarının sonuncusu).
+ *     thinking_tokens int Düşünen Claude modellerinde max_tokens'a eklenen pay (varsayılan 6000).
+ *     private     bool    Son kullanıcı içeriği: istek ve cevap metni İçerik kaydına yazılmaz, kayıttaki hata yalnız kodudur,
+ *                         OpenRouter'da veri saklamayan sağlayıcı istenir, site adı ve adresi gönderilmez.
  *     stream      callable Cevap parça parça gelir: fn( array( 't' => text|think|tool, 'd' => parça, 'id', 'name' ) ). Dönüş aynıdır.
  *     stop_check  callable Akışta ~1,5 sn'de bir sorulur; true dönerse istek kesilir (WP_Error flxai_stopped, data.partial).
  * }
@@ -1342,10 +1346,37 @@ function flxai_core_tools() {
 	return flxai_core_tools__lazy();
 }
 
-/** Kullanılabilir sağlayıcı: 'openai' | 'gemini' | 'openrouter' | ''. */
-function flxai_stt_provider() {
+/** Kullanılabilir sağlayıcı: 'openai' | 'gemini' | 'openrouter' | ''. $prefer: anahtarı varsa önce bu. */
+function flxai_stt_provider( $prefer = '' ) {
 	require_once dirname( __DIR__ ) . '/includes/transcribe.php';
-	return flxai_stt_provider__lazy();
+	return flxai_stt_provider__lazy( $prefer );
+}
+
+/** Sağlayıcının ses modeli. */
+function flxai_stt_model( $prov ) {
+	require_once dirname( __DIR__ ) . '/includes/transcribe.php';
+	return flxai_stt_model__lazy( $prov );
+}
+
+/** Dakika başına yaklaşık USD; sağlayıcı gerçek tutarı bildirmiyorsa kayda bu yazılır. */
+function flxai_stt_price( $prov, $model ) {
+	require_once dirname( __DIR__ ) . '/includes/transcribe.php';
+	return flxai_stt_price__lazy( $prov, $model );
+}
+
+/**
+ * Bellekteki sesi başka bir eklenti adına yazıya çevirir: Bağlı sistemler anahtarı, harcama sınırı ve kullanım kaydı
+ * flxai_chat() ile aynıdır. Ses ve metin hiçbir yere yazılmaz.
+ *
+ * @param string $raw  Ses verisi (wav, webm, m4a, ogg, mp3).
+ * @param string $mime MIME türü.
+ * @param array  $opts source, purpose, user_id, timeout (varsayılan 60), private (flxai_chat ile aynı),
+ *                     seconds (süre, tutar tahmini için), lang (tr-TR), provider (anahtarı varsa önce bu), max_tokens (varsayılan 2048).
+ * @return array|WP_Error text, _usage{provider, model, seconds, cost, est, ms}, _log_id
+ */
+function flxai_transcribe_audio( $raw, $mime, array $opts = array() ) {
+	require_once dirname( __DIR__ ) . '/includes/transcribe.php';
+	return flxai_transcribe_audio__lazy( $raw, $mime, $opts );
 }
 
 /** Servis adresi ayarlı mı? */
