@@ -1,5 +1,10 @@
 # Değişiklikler
 
+## 3.0.1
+
+- Başka bir FluxWP paketi (ör. Flux Login'in Google ve Apple girişi) kendi doğruladığı kişi için uygulamaya normal erişim belirtecini verdirebilir (`flxapp_token_grant`).
+- İki adımlı doğrulama açık hesaplara uygulama giriş kodu gönderilmez; bu kişiler uygulamaya tarayıcıyla girer (`flxapp_otp_second_step`).
+
 ## 3.0.0
 
 - Sürüm numarası 3.0.0 oldu: bütün FluxWP eklentileri artık aynı numaradan devam ediyor. Ayarlar ve veriler aynen kalır.

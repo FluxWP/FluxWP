@@ -371,6 +371,8 @@ Sekmeler: Genel, **Görünüm** (tema: mod, köşe, yoğunluk, yazı tipleri, a�
 | `flxapp_grant_revoked( $grant )`, `flxapp_user_revoked( $user_id )`, `flxapp_device_registered( $id, $user_id )` | aksiyon | Oturum ve cihaz olayları |
 | `flxapp_dashboard( $d, $user )`, `flxapp_counts`, `flxapp_user_menu`, `flxapp_menu_icon_url`, `flxapp_me_caps`, `flxapp_site_preset` | filtre | `/me`, başlangıç |
 | `flxapp_otp_*`, `flxapp_brand_logo`, `flxapp_oauth_metadata`, `flxapp_desktop_*` | filtre | Önceki sürümlerden |
+| `flxapp_token_grant( $user, $grant_type, $req, $client )` | filtre | 3.0.1: `/oauth/token`'a yeni bir `grant_type`. İzni kendiniz denetleyip `WP_User` (normal belirteç çifti) ya da `WP_Error` (`invalid_grant`) dönün; tanımıyorsanız gelen değeri. Örnek: Flux Login |
+| `flxapp_otp_second_step( $needed, $user )` | filtre | 3.0.1: `true` ise hesaba giriş kodu gitmez ve kodla girilmez (iki adımlı doğrulama) |
 | `flxapp_phone_self_verified( $user_id, $phone )` | aksiyon | Bağışçı kendi numarasını kanıtlayıp kaydetti |
 
 ## Plandan sapmalar (0.4.0)
