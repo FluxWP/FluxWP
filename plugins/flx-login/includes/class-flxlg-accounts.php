@@ -10,6 +10,9 @@ defined( 'ABSPATH' ) || exit;
 
 final class FLXLG_Accounts {
 
+	/** Kullanıcı bilgisi: bu sitede kanıtlanmış son e-posta adresi. */
+	const CONFIRMED = 'flxlg_confirmed_email';
+
 	/**
 	 * Bu kimlikle ne yapılacak.
 	 *
@@ -185,40 +188,62 @@ final class FLXLG_Accounts {
 		return $user instanceof WP_User ? $user : flxlg_error( 'register', __( 'Hesap açılamadı. Girişi yeniden başlatın.', 'flx-login' ), 500 );
 	}
 
-	/** Kanıtlanan adres hesabın adresiyse Flux Mail'e "doğrulandı" bilgisini ver. */
+	/** Kanıtlanan adres hesabın adresiyse not et; Flux Mail'e de bildir. */
 	public static function mark_verified( int $user_id, string $email ): void {
 		$u = get_userdata( $user_id );
-		if ( $u instanceof WP_User && strtolower( $u->user_email ) === $email && function_exists( 'flxi_mark_email_verified' ) && ! get_user_meta( $user_id, 'flxi_email_verified', true ) ) {
+		if ( ! $u instanceof WP_User || strtolower( $u->user_email ) !== strtolower( $email ) ) {
+			return;
+		}
+		update_user_meta( $user_id, self::CONFIRMED, strtolower( $email ) );
+		if ( function_exists( 'flxi_mark_email_verified' ) && ! get_user_meta( $user_id, 'flxi_email_verified', true ) ) {
 			flxi_mark_email_verified( $user_id );
 		}
 	}
 
-	/** Hesabın adresi bu sitede daha önce kanıtlanmış mı. */
-	private static function confirmed( WP_User $user ): bool {
-		return (bool) apply_filters( 'flxlg_email_confirmed', (bool) get_user_meta( $user->ID, 'flxi_email_verified', true ), $user );
+	/** Hesabın bugünkü adresi bu sitede daha önce kanıtlanmış mı. */
+	public static function confirmed( WP_User $user ): bool {
+		$own = strtolower( $user->user_email ) === (string) get_user_meta( $user->ID, self::CONFIRMED, true );
+		return (bool) apply_filters( 'flxlg_email_confirmed', $own || get_user_meta( $user->ID, 'flxi_email_verified', true ), $user );
 	}
 
 	/**
-	 * E-posta eşleşmesiyle kendiliğinden bağlar.
+	 * Adresin sahibi hesaba ilk kez geliyor ve hesabın adresi hiç doğrulanmamış: hesabı başkası bu adresle önceden açmış
+	 * olabilir. O kişinin bıraktığı bütün giriş yolları kapanır: parola, uygulama parolaları, bağlı kimlikler, açık
+	 * oturumlar ve uygulama belirteçleri. Sahibi yeni parolasını e-postadaki bağlantıyla belirler.
 	 *
-	 * Adresi hiç doğrulanmamış bir hesabı başkası bu adresle önceden açmış olabilir: açık oturumlar kapanır ve sahibine
-	 * parolasını yenilemesi yazılır.
+	 * @return bool Hesap devralındı mı (adres zaten doğrulanmışsa ya da yönetim hesabıysa hayır).
+	 */
+	public static function claim( WP_User $user ): bool {
+		if ( self::confirmed( $user ) || self::manages( $user ) ) {
+			return false;
+		}
+		FLXLG_Identities::forget( $user->ID );
+		wp_set_password( wp_generate_password( 40, true, true ), $user->ID );
+		update_user_meta( $user->ID, FLXLG_Identities::NO_PASSWORD, 1 );
+		WP_Application_Passwords::delete_all_application_passwords( $user->ID );
+		WP_Session_Tokens::get_instance( $user->ID )->destroy_all();
+		if ( function_exists( 'flxapp_revoke_user' ) ) {
+			flxapp_revoke_user( $user->ID );
+		}
+		return true;
+	}
+
+	/**
+	 * E-posta eşleşmesiyle kendiliğinden bağlar. Adresi hiç doğrulanmamış hesap önce devralınır (`claim()`).
 	 *
 	 * @param array<string,mixed> $claims Kimlik.
 	 * @return true|WP_Error
 	 */
 	public static function auto_link( WP_User $user, string $provider, array $claims ) {
-		$known = self::confirmed( $user );
-		$r     = FLXLG_Identities::link( $user->ID, $provider, (string) $claims['sub'], (string) $claims['email'] );
+		$row = FLXLG_Identities::row( $provider, (string) $claims['sub'] );
+		if ( $row && (int) $row['user_id'] !== $user->ID && get_userdata( (int) $row['user_id'] ) ) {
+			return FLXLG_Identities::link( $user->ID, $provider, (string) $claims['sub'] ); // Kimlik başkasında: hata döner, hesaba dokunulmaz.
+		}
+		$claimed = self::claim( $user );
+		$r       = FLXLG_Identities::link( $user->ID, $provider, (string) $claims['sub'], (string) $claims['email'] );
 		if ( true === $r ) {
-			if ( ! $known ) {
-				WP_Session_Tokens::get_instance( $user->ID )->destroy_all();
-				if ( function_exists( 'flxapp_revoke_user' ) ) {
-					flxapp_revoke_user( $user->ID );
-				}
-			}
 			self::mark_verified( $user->ID, (string) $claims['email'] );
-			FLXLG_Mail::linked( $user, $provider, ! $known );
+			FLXLG_Mail::linked( $user, $provider, $claimed );
 		}
 		return $r;
 	}

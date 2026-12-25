@@ -304,11 +304,11 @@ msgstr "Change password"
 msgid "Yeni giriş yöntemi bağlandı (doğrulanmamış adres)"
 msgstr "New sign-in method linked (unverified address)"
 
-msgid "E-postası hiç doğrulanmamış bir üyeliğe Google ya da Apple bağlanınca gider; açık oturumlar da kapatılır."
-msgstr "Sent when Google or Apple is linked to an account whose e-mail address was never verified; open sessions are ended too."
+msgid "E-postası hiç doğrulanmamış bir üyeliğe sahibi Google, Apple ya da e-posta koduyla ilk kez girince gider; eski parola ve açık oturumlar kapatılır."
+msgstr "Sent when the owner first signs in with Google, Apple or an e-mailed code to an account whose address was never confirmed; the old password and the open sessions are closed."
 
-msgid "Artık üyeliğinize {yontem} ile de girebilirsiniz. Bu adresle açılmış üyeliğin parolasını siz belirlemediyseniz yeni bir parola oluşturun; açık oturumları güvenlik için kapattık."
-msgstr "You can now sign in with {yontem} too. If you did not set the password of the account with this address, create a new one; we ended its open sessions to be safe."
+msgid "Üyeliğinize {yontem} ile girebilirsiniz. Bu e-posta adresi daha önce doğrulanmamıştı, bu yüzden güvenliğiniz için eski parolayı ve açık oturumları kapattık. Parolayla da girmek isterseniz yeni bir parola belirleyin."
+msgstr "You can sign in to your account with {yontem}. This e-mail address had not been confirmed before, so for your safety we have closed the old password and the open sessions. To sign in with a password as well, set a new one."
 
 msgid "%s ile giriş"
 msgstr "Sign in with %s"

@@ -125,7 +125,7 @@ add_filter( 'flxlg_app_session', fn( $f, WP_User $user, $ctx ) => array( 'token'
 ## Güvenlik kuralları
 
 - E-posta eşleşmesiyle kendiliğinden bağlama: adresin sahibi sağlayıcıysa (Google: `@gmail.com` ya da `hd`; Apple: doğrulanmış adres) **ve** hesap yönetim yetkisi taşımıyorsa. Yönetim yetkisi: yeni üyeye verilen rollerin (subscriber, customer, varsayılan rol) dışındaki her yetki. Filtre gevşetemez.
-- Adresi hiç doğrulanmamış bir hesap bağlanınca açık oturumları ve uygulama belirteçleri kapanır, sahibine parolasını yenilemesi yazılır. Parola silinmez: hesabı başkası önceden bu adresle açtıysa, sahibi parolayı yenileyene kadar o parola çalışır. Daha sıkısı için `flxlg_link_policy` → `password`.
+- Adresi hiç doğrulanmamış bir hesaba sahibi ilk kez Google, Apple ya da e-posta koduyla girince hesap **devralınır** (`FLXLG_Accounts::claim()`): parola, uygulama parolaları, önceden bağlanmış kimlikler, açık oturumlar ve uygulama belirteçleri kapanır, sahibine parola belirleme bağlantısı gider. Böylece hesabı başkası bu adresle önceden açtıysa dışarıda kalır. Doğrulanmış sayılanlar: bu paketle kanıtlanan ya da e-postayla parolası sıfırlanan adres (`flxlg_confirmed_email`), Flux Mail'in `flxi_email_verified` bilgisi. Üyelerini kendisi doğrulayan paket `flxlg_email_confirmed` filtresinde `true` döndürür. Yönetim hesaplarında uygulanmaz.
 - Gizli değerler ve Apple yenileme belirteçleri sodium ile şifreli, `flxlg_secrets` seçeneğinde ve tabloda durur; hiçbir çıktıda yoktur.
 - E-posta kodu: 6 hane, 10 dk, adrese bağlı 5 deneme, isteyen tarayıcıya bağlı; yanıt hesabın varlığını söylemez.
 

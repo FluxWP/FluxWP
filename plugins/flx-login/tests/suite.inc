@@ -232,6 +232,26 @@ $s1->create( time() + 999 );
 FLXLG_Accounts::auto_link( $old1, 'google', $claims( array( 'sub' => '4200', 'email' => 'eski@gmail.com' ) ) );
 t_ok( ! $s1->get_all() && 1 === count( $mails ), 'adresi hiç doğrulanmamış hesap bağlanınca açık oturumlar kapanır, sahibine yazılır', count( $mails ) );
 
+$made[] = $pre = t_user( 'onceden@gmail.com' ); // Hesabı başkası önceden açmış: kendi parolası, kendi Apple'ı, uygulama parolası.
+wp_set_password( 'Saldirgan-Parola-1', $pre->ID );
+flxlg_link( $pre->ID, 'apple', 'saldirgan.apple', 'baska@icloud.com' );
+WP_Application_Passwords::create_new_application_password( $pre->ID, array( 'name' => 'x' ) );
+t_ok( true === FLXLG_Accounts::auto_link( $pre, 'google', $claims( array( 'sub' => '4300', 'email' => 'onceden@gmail.com' ) ) ), 'gerçek sahibi Google ile bağlanır' );
+$now = get_userdata( $pre->ID );
+t_ok( ! wp_check_password( 'Saldirgan-Parola-1', $now->user_pass, $pre->ID ), 'önceden konan parola artık çalışmaz' );
+t_ok( array( 'google' ) === array_keys( flxlg_links( $pre->ID ) ) && ! flxlg_find_user( 'apple', 'saldirgan.apple' ), 'önceden bağlanan kimlik kalkar' );
+t_ok( ! WP_Application_Passwords::get_user_application_passwords( $pre->ID ), 'uygulama parolaları silinir' );
+t_err( 'last_method', flxlg_unlink( $pre->ID, 'google' ), 'devralınan hesabın parolası yok sayılır' );
+wp_set_password( 'Sahibinin-Parolasi-2', $pre->ID );
+t_ok( true === FLXLG_Accounts::auto_link( get_userdata( $pre->ID ), 'apple', $claims( array( 'sub' => 'sahibi.apple', 'email' => 'onceden@gmail.com' ) ) ) && wp_check_password( 'Sahibinin-Parolasi-2', get_userdata( $pre->ID )->user_pass, $pre->ID ), 'adresi kanıtlanmış hesabın parolası korunur' );
+$made[] = $kod = t_user( 'kod.yolu@example.test' );
+wp_set_password( 'Saldirgan-Parola-3', $kod->ID );
+t_ok( FLXLG_Accounts::claim( get_userdata( $kod->ID ) ) && ! wp_check_password( 'Saldirgan-Parola-3', get_userdata( $kod->ID )->user_pass, $kod->ID ), 'e-posta koduyla ilk girişte de devralınır' );
+$made[] = $rst = t_user( 'sifirlayan@example.test' );
+reset_password( $rst, 'Sifirlanan-Parola-4' );
+t_ok( ! FLXLG_Accounts::claim( get_userdata( $rst->ID ) ), 'parolasını e-postayla sıfırlayan kişinin adresi kanıtlanmıştır' );
+t_ok( ! FLXLG_Accounts::claim( get_userdata( 1 ) ), 'yönetim hesabına dokunulmaz' );
+
 echo "Oturum izni\n";
 t_ok( true === FLXLG_Accounts::allowed( $u, 'google', 'web' ), 'olağan üye' );
 add_filter( 'wp_authenticate_user', $f = static fn( $x ) => new WP_Error( 'kapali', 'Hesap duraklatıldı.' ) );

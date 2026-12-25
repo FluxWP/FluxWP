@@ -137,6 +137,16 @@ add_action(
 	2
 );
 
+/* E-postayla gelen sıfırlama bağlantısı adresi kanıtlar. */
+add_action(
+	'after_password_reset',
+	static function ( $user ) {
+		if ( $user instanceof WP_User ) {
+			FLXLG_Accounts::mark_verified( $user->ID, $user->user_email );
+		}
+	}
+);
+
 /* ---------- Uygulamalar ve diğer paketler ---------- */
 
 add_action( 'rest_api_init', array( 'FLXLG_Rest', 'routes' ) );

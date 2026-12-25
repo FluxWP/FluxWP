@@ -177,6 +177,9 @@ final class FLXLG_Pages {
 					FLXLG_Flow::fail( $r, $req );
 				}
 				if ( $r['user'] ) {
+					if ( FLXLG_Accounts::claim( $r['user'] ) ) {
+						FLXLG_Mail::linked( $r['user'], 'email', true );
+					}
 					FLXLG_Accounts::mark_verified( $r['user']->ID, (string) $c['email'] );
 				}
 				FLXLG_Flow::settle( 'email', $c, $r, $req );

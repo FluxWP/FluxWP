@@ -61,8 +61,8 @@ function flxlg_mail_types( $types ) {
 	$types['flx-login/linked']       = $linked;
 	$check                           = $linked;
 	$check['label']                  = __( 'Yeni giriş yöntemi bağlandı (doğrulanmamış adres)', 'flx-login' );
-	$check['description']            = __( 'E-postası hiç doğrulanmamış bir üyeliğe Google ya da Apple bağlanınca gider; açık oturumlar da kapatılır.', 'flx-login' );
-	$check['defaults']['body']       = '<p>' . __( 'Merhaba {ad},', 'flx-login' ) . '</p><p>' . __( 'Artık üyeliğinize {yontem} ile de girebilirsiniz. Bu adresle açılmış üyeliğin parolasını siz belirlemediyseniz yeni bir parola oluşturun; açık oturumları güvenlik için kapattık.', 'flx-login' ) . '</p>';
+	$check['description']            = __( 'E-postası hiç doğrulanmamış bir üyeliğe sahibi Google, Apple ya da e-posta koduyla ilk kez girince gider; eski parola ve açık oturumlar kapatılır.', 'flx-login' );
+	$check['defaults']['body']       = '<p>' . __( 'Merhaba {ad},', 'flx-login' ) . '</p><p>' . __( 'Üyeliğinize {yontem} ile girebilirsiniz. Bu e-posta adresi daha önce doğrulanmamıştı, bu yüzden güvenliğiniz için eski parolayı ve açık oturumları kapattık. Parolayla da girmek isterseniz yeni bir parola belirleyin.', 'flx-login' ) . '</p>';
 	$types['flx-login/linked-check'] = $check;
 	return $types;
 }
