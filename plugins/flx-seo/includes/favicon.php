@@ -103,16 +103,15 @@ add_action(
 );
 
 /**
- * /favicon.ico: WordPress site simgesi yoksa WP logosuna yönlendiriyor; bunun yerine bizim ikon.
+ * /favicon.ico: sitenin simgesi; yoksa WordPress kendi logosuna yönlendiriyor, bunun yerine bizim ikon.
  */
 add_action(
 	'do_faviconico',
 	function () {
-		if ( has_site_icon() ) {
-			return;
-		}
-		$custom = flxseo_custom_favicon();
+		// Yükleme klasörü dışarıya kapalı olabilir (flx-brand): yönlendirme herkese açık /assets adresine gider.
+		$custom = has_site_icon() ? (string) get_site_icon_url( 48 ) : flxseo_custom_favicon();
 		if ( '' !== $custom ) {
+			$custom = function_exists( 'flx_public_assets' ) ? (string) flx_public_assets( $custom ) : $custom;
 			wp_safe_redirect( $custom, 302, 'Flux SEO' );
 			exit;
 		}

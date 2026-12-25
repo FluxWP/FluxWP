@@ -1,5 +1,9 @@
 # Değişiklikler
 
+## 3.0.1
+
+- `/favicon.ico` artık 403 vermez: site simgesi, yükleme klasörü dışarıya kapalı olan sitelerde de herkese açık adresinden açılır.
+
 ## 3.0.0
 
 - Sürüm numarası 3.0.0 oldu: bütün FluxWP eklentileri artık aynı numaradan devam ediyor. Ayarlar ve veriler aynen kalır.
