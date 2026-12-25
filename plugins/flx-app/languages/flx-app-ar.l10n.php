@@ -921,5 +921,6 @@ return array(
   'Panel and app get changes at once.' => 'الفريق والتطبيق يحصلان على تغييرات في آن واحد.',
   'Not checked yet; shown after the next app sign-in.' => 'لم يتم فحصها بعد؛ موضحة بعد دخول التطبيق التالي.',
   'The realtime service is not answering; apps poll until it is back.' => 'الخدمة في الوقت الحقيقي لا تجيب، بل تتقدم بطلبات الاقتراع حتى يعود.',
+  'This account uses two-step verification. Sign in with the browser instead of a code.' => 'يستخدم هذا الحساب التحقق بخطوتين. سجّل الدخول من المتصفح بدلاً من استخدام رمز.',
  ),
 );

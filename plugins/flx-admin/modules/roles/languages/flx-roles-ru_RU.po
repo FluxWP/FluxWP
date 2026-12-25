@@ -339,3 +339,534 @@ msgstr "Можно исключить только ту или иную роль
 
 msgid "Not found."
 msgstr "Не найдено."
+
+msgid "Turned on a verification method"
+msgstr "Включен способ подтверждения"
+
+msgid "Turned off a verification method"
+msgstr "Отключен способ подтверждения"
+
+msgid "Created new backup codes"
+msgstr "Созданы новые резервные коды"
+
+msgid "Two-step verification was reset"
+msgstr "Двухэтапная аутентификация сброшена"
+
+msgid "Changed the two-step verification settings"
+msgstr "Изменены настройки двухэтапной аутентификации"
+
+msgid "Two-step verification"
+msgstr "Двухэтапная аутентификация"
+
+msgid "It is turned off: everyone signs in with only their password."
+msgstr "Она отключена: все входят только по паролю."
+
+msgid "Administrators who sign in with only their password: %s."
+msgstr "Администраторы, которые входят только по паролю: %s."
+
+msgid "Every administrator uses it."
+msgstr "Ее используют все администраторы."
+
+msgid "until %s"
+msgstr "до %s"
+
+msgid "Recommended"
+msgstr "Рекомендуется"
+
+msgid "Asked first"
+msgstr "Запрашивается первым"
+
+msgid "Ask this one first"
+msgstr "Запрашивать этот способ первым"
+
+msgid "Back"
+msgstr "Назад"
+
+msgid "Continue"
+msgstr "Продолжить"
+
+msgid "Done"
+msgstr "Готово"
+
+msgid "Something went wrong. Try again."
+msgstr "Что-то пошло не так. Повторите попытку."
+
+msgid "Verification code"
+msgstr "Код подтверждения"
+
+msgid "Verify"
+msgstr "Подтвердить"
+
+msgid "Turn on"
+msgstr "Включить"
+
+msgid "Turn off"
+msgstr "Отключить"
+
+msgid "Turn this method off?"
+msgstr "Отключить этот способ?"
+
+msgid "This is your only method. Without it your account is protected by your password alone."
+msgstr "Это ваш единственный способ. Без него аккаунт защищен только паролем."
+
+msgid "Set up again"
+msgstr "Настроить заново"
+
+msgid "New phone? Set the app up again; the old one stops working."
+msgstr "Новый телефон? Настройте приложение заново; старое перестанет работать."
+
+msgid "Change number"
+msgstr "Изменить номер"
+
+msgid "Your account is protected"
+msgstr "Ваш аккаунт защищен"
+
+msgid "We ask for a code when you sign in on a new device."
+msgstr "Мы запрашиваем код, когда вы входите с нового устройства."
+
+msgid "Your account is protected by your password only"
+msgstr "Ваш аккаунт защищен только паролем"
+
+msgid "Turn on a method: even if somebody learns your password, they cannot sign in."
+msgstr "Включите один из способов: даже если кто-то узнает ваш пароль, войти он не сможет."
+
+msgid "No method can be turned on right now. Contact the site administrator."
+msgstr "Сейчас нельзя включить ни один способ. Обратитесь к администратору сайта."
+
+msgid "Install an authenticator app"
+msgstr "Установите приложение для аутентификации"
+
+msgid "Google Authenticator, Microsoft Authenticator, 1Password, Apple Passwords or any other app works."
+msgstr "Подойдет Google Authenticator, Microsoft Authenticator, 1Password, «Пароли» от Apple или любое другое приложение."
+
+msgid "Scan the QR code"
+msgstr "Отсканируйте QR-код"
+
+msgid "In the app choose to add an account and point the camera at this code."
+msgstr "В приложении выберите добавление аккаунта и наведите камеру на этот код."
+
+msgid "Enter the 6-digit code from the app"
+msgstr "Введите 6-значный код из приложения"
+
+msgid "Cannot scan it? Add the key by hand"
+msgstr "Не удается отсканировать? Добавьте ключ вручную"
+
+msgid "Setup key"
+msgstr "Ключ настройки"
+
+msgid "Copy setup link"
+msgstr "Скопировать ссылку для настройки"
+
+msgid "Open in the app on this phone"
+msgstr "Открыть в приложении на этом телефоне"
+
+msgid "QR code for the authenticator app"
+msgstr "QR-код для приложения для аутентификации"
+
+msgid "Phone number"
+msgstr "Номер телефона"
+
+msgid "With the country code, for example +90 532 123 45 67."
+msgstr "С кодом страны, например +90 532 123 45 67."
+
+msgid "Send code"
+msgstr "Отправить код"
+
+msgid "Send a new code"
+msgstr "Отправить новый код"
+
+msgid "New code in %s s"
+msgstr "Новый код через %s с"
+
+msgid "Enter the 6-digit code we sent to %s."
+msgstr "Введите 6-значный код, отправленный на %s."
+
+msgid "Codes go to your account's address, %s."
+msgstr "Коды приходят на адрес вашего аккаунта: %s."
+
+msgid "Backup codes"
+msgstr "Резервные коды"
+
+msgid "For the day you do not have your phone with you."
+msgstr "На случай, если телефона нет под рукой."
+
+msgid "%s codes left"
+msgstr "Осталось кодов: %s"
+
+msgid "Save your backup codes"
+msgstr "Сохраните резервные коды"
+
+msgid "Each code signs you in once when you cannot use your method. Keep them somewhere safe; they are not shown again."
+msgstr "Каждый код позволяет войти один раз, если вы не можете использовать свой способ. Храните их в надежном месте; больше они не будут показаны."
+
+msgid "Create new codes"
+msgstr "Создать новые коды"
+
+msgid "You have codes that still work. If you lost the list, create new ones; the old ones stop working."
+msgstr "У вас есть действующие коды. Если вы потеряли список, создайте новые; старые перестанут работать."
+
+msgid "Download"
+msgstr "Скачать"
+
+msgid "I saved them"
+msgstr "Я сохранил(а) их"
+
+msgid "Trusted devices"
+msgstr "Доверенные устройства"
+
+msgid "We do not ask for a code on these devices."
+msgstr "На этих устройствах мы не запрашиваем код."
+
+msgid "No trusted devices. Tick \"Do not ask on this device\" when you sign in to add one."
+msgstr "Нет доверенных устройств. Чтобы добавить устройство, отметьте «Не спрашивать на этом устройстве» при входе."
+
+msgid "This device"
+msgstr "Это устройство"
+
+msgid "Forget all devices"
+msgstr "Забыть все устройства"
+
+msgid "Confirm that it is you"
+msgstr "Подтвердите, что это вы"
+
+msgid "Enter a code before changing your security settings."
+msgstr "Введите код, прежде чем менять настройки безопасности."
+
+msgid "Use a backup code"
+msgstr "Использовать резервный код"
+
+msgid "Turn on JavaScript to set up two-step verification."
+msgstr "Включите JavaScript, чтобы настроить двухэтапную аутентификацию."
+
+msgid "If they lost their phone, reset it: their methods, backup codes and trusted devices are removed and they are signed out."
+msgstr "Если человек потерял телефон, выполните сброс: его способы, резервные коды и доверенные устройства будут удалены, а сеансы завершены."
+
+msgid "This person signs in with only their password."
+msgstr "Этот человек входит только по паролю."
+
+msgid "Reset two-step verification of this person?"
+msgstr "Сбросить двухэтапную аутентификацию этого человека?"
+
+msgid "Reset"
+msgstr "Сбросить"
+
+msgid "Account security"
+msgstr "Безопасность аккаунта"
+
+msgid "Two-step verification is not available for your account."
+msgstr "Двухэтапная аутентификация недоступна для вашего аккаунта."
+
+msgid "Protect your account with a code at sign-in."
+msgstr "Защитите аккаунт кодом при входе."
+
+msgid "Your role requires it. Set it up by %s, or you will be asked to at your next sign-in."
+msgstr "Этого требует ваша роль. Настройте ее до %s, иначе это потребуется при следующем входе."
+
+msgid "Even if somebody learns your password, they cannot sign in without the code on your phone. It takes a minute."
+msgstr "Даже если кто-то узнает ваш пароль, он не сможет войти без кода на вашем телефоне. Это займет минуту."
+
+msgid "Turn on two-step verification"
+msgstr "Включить двухэтапную аутентификацию"
+
+msgid "Set up now"
+msgstr "Настроить сейчас"
+
+msgid "Remind me in a week"
+msgstr "Напомнить через неделю"
+
+msgid "Do not ask on this device for %s day"
+msgid_plural "Do not ask on this device for %s days"
+msgstr[0] "Не спрашивать на этом устройстве %s день"
+msgstr[1] "Не спрашивать на этом устройстве %s дня"
+msgstr[2] "Не спрашивать на этом устройстве %s дней"
+
+msgid "This account uses two-step verification. Use an application password here."
+msgstr "Этот аккаунт использует двухэтапную аутентификацию. Используйте здесь пароль приложения."
+
+msgid "You have signed in."
+msgstr "Вы вошли."
+
+msgid "Enter the 6-digit code shown in your authenticator app."
+msgstr "Введите 6-значный код из приложения для аутентификации."
+
+msgid "Enter one of the backup codes you saved. Each code works once."
+msgstr "Введите один из сохраненных резервных кодов. Каждый код действует один раз."
+
+msgid "Try another way"
+msgstr "Попробовать другой способ"
+
+msgid "Backup code"
+msgstr "Резервный код"
+
+msgid "Sign in with another account"
+msgstr "Войти в другой аккаунт"
+
+msgid "Set up two-step verification"
+msgstr "Настройка двухэтапной аутентификации"
+
+msgid "Protect your account"
+msgstr "Защитите свой аккаунт"
+
+msgid "Your role requires two-step verification. Choose a method to continue."
+msgstr "Ваша роль требует двухэтапной аутентификации. Выберите способ, чтобы продолжить."
+
+msgid "The page has expired. Reload it and try again."
+msgstr "Срок действия страницы истек. Обновите ее и повторите попытку."
+
+msgid "Confirm that it is you first."
+msgstr "Сначала подтвердите, что это вы."
+
+msgid "This method is not available."
+msgstr "Этот способ недоступен."
+
+msgid "Enter a valid phone number with its country code."
+msgstr "Введите действительный номер телефона с кодом страны."
+
+msgid "Too many wrong codes. Try again in %s minute."
+msgid_plural "Too many wrong codes. Try again in %s minutes."
+msgstr[0] "Слишком много неверных кодов. Повторите попытку через %s минуту."
+msgstr[1] "Слишком много неверных кодов. Повторите попытку через %s минуты."
+msgstr[2] "Слишком много неверных кодов. Повторите попытку через %s минут."
+
+msgid "Authenticator app"
+msgstr "Приложение для аутентификации"
+
+msgid "A code from an app on your phone. Works without internet or signal."
+msgstr "Код из приложения на телефоне. Работает без интернета и связи."
+
+msgid "We send a code to your e-mail address at each sign-in."
+msgstr "Мы отправляем код на вашу электронную почту при каждом входе."
+
+msgid "SMS"
+msgstr "СМС"
+
+msgid "We send a code to your phone by text message."
+msgstr "Мы отправляем код на ваш телефон в СМС."
+
+msgid "WhatsApp"
+msgstr "WhatsApp"
+
+msgid "We send a code to your WhatsApp."
+msgstr "Мы отправляем код в ваш WhatsApp."
+
+msgid "The code is wrong or has expired."
+msgstr "Код неверный или устарел."
+
+msgid "The code could not be sent."
+msgstr "Не удалось отправить код."
+
+msgid "Too many codes were sent. Try again in an hour or use another method."
+msgstr "Отправлено слишком много кодов. Повторите попытку через час или используйте другой способ."
+
+msgid "The code could not be sent. Try another method or contact the site administrator."
+msgstr "Не удалось отправить код. Попробуйте другой способ или обратитесь к администратору сайта."
+
+msgid "%1$s is your verification code for %2$s. It is valid for 10 minutes. Do not share it with anyone."
+msgstr "%1$s: ваш код подтверждения для %2$s. Он действует 10 минут. Никому его не сообщайте."
+
+msgid "Your verification code for %s"
+msgstr "Ваш код подтверждения для %s"
+
+msgid "Your verification code"
+msgstr "Ваш код подтверждения"
+
+msgid "The code is valid for 10 minutes. If you are not signing in right now, somebody knows your password: change it."
+msgstr "Код действует 10 минут. Если вы сейчас не входите в аккаунт, кто-то знает ваш пароль: смените его."
+
+msgid "The setup has expired. Start again."
+msgstr "Время настройки истекло. Начните заново."
+
+msgid "This method is not turned on."
+msgstr "Этот способ не включен."
+
+msgid "Your role requires two-step verification. Turn on another method first."
+msgstr "Ваша роль требует двухэтапной аутентификации. Сначала включите другой способ."
+
+msgid "Change your own methods on your profile."
+msgstr "Свои способы можно изменить в профиле."
+
+msgid "Unknown device"
+msgstr "Неизвестное устройство"
+
+msgid "Two-step verification is on"
+msgstr "Двухэтапная аутентификация включена"
+
+msgid "This method was turned on for your account: %s."
+msgstr "Для вашего аккаунта включен способ: %s."
+
+msgid "A verification method was turned off"
+msgstr "Способ подтверждения отключен"
+
+msgid "This method was turned off for your account: %s."
+msgstr "Для вашего аккаунта отключен способ: %s."
+
+msgid "An administrator removed the verification methods of your account. You now sign in with only your password; turn it on again on your profile."
+msgstr "Администратор удалил способы подтверждения вашего аккаунта. Теперь вы входите только по паролю; включите подтверждение снова в профиле."
+
+msgid "A backup code was used"
+msgstr "Использован резервный код"
+
+msgid "Somebody signed in to your account with a backup code. Codes left: %s."
+msgstr "Кто-то вошел в ваш аккаунт с резервным кодом. Осталось кодов: %s."
+
+msgid "Wrong verification codes"
+msgstr "Неверные коды подтверждения"
+
+msgid "Your password was entered correctly, but the verification code was wrong several times. If this was not you, somebody knows your password: change it now."
+msgstr "Ваш пароль был введен правильно, но код подтверждения несколько раз был неверным. Если это были не вы, кто-то знает ваш пароль: смените его сейчас."
+
+msgid "[%1$s] %2$s"
+msgstr "[%1$s] %2$s"
+
+msgid "If you did not expect this, contact the site administrator."
+msgstr "Если вы этого не ожидали, обратитесь к администратору сайта."
+
+msgid "A way to get the code."
+msgstr "Способ получения кода."
+
+msgid "Method key: totp, email, sms or whatsapp."
+msgstr "Ключ способа: totp, email, sms или whatsapp."
+
+msgid "Method name."
+msgstr "Название способа."
+
+msgid "How it works."
+msgstr "Как это работает."
+
+msgid "People may use it."
+msgstr "Людям разрешено его использовать."
+
+msgid "It can be used now; SMS and WhatsApp need a connection."
+msgstr "Его можно использовать сейчас; для СМС и WhatsApp нужно подключение."
+
+msgid "Why it cannot be used; empty when it can."
+msgstr "Почему его нельзя использовать; пусто, если можно."
+
+msgid "Where the connection is made; empty when nothing is missing."
+msgstr "Где настраивается подключение; пусто, если все настроено."
+
+msgid "A role and whether it requires two-step verification."
+msgstr "Роль и требует ли она двухэтапной аутентификации."
+
+msgid "Role name."
+msgstr "Название роли."
+
+msgid "People in the role must use it."
+msgstr "Люди с этой ролью обязаны ее использовать."
+
+msgid "People with the role."
+msgstr "Люди с этой ролью."
+
+msgid "People with the role who have it on."
+msgstr "Люди с этой ролью, у которых она включена."
+
+msgid "A person with panel access."
+msgstr "Человек с доступом к панели."
+
+msgid "Names of the methods that are on; empty when not protected."
+msgstr "Названия включенных способов; пусто, если защиты нет."
+
+msgid "The role of the person requires it."
+msgstr "Этого требует роль человека."
+
+msgid "When it must be set up (ISO 8601, UTC); empty when not required or already on."
+msgstr "Крайний срок настройки (ISO 8601, UTC); пусто, если не требуется или уже включена."
+
+msgid "You may reset the methods of this person."
+msgstr "Вы можете сбросить способы этого человека."
+
+msgid "Two-step verification: the settings and who is protected."
+msgstr "Двухэтапная аутентификация: настройки и кто защищен."
+
+msgid "Two-step verification is on."
+msgstr "Двухэтапная аутентификация включена."
+
+msgid "Customers may turn it on in My account."
+msgstr "Клиенты могут включить ее в разделе «Мой аккаунт»."
+
+msgid "Weekly reminder in the panel for people without it."
+msgstr "Еженедельное напоминание в панели для тех, у кого она не включена."
+
+msgid "Days a person in a required role has before setup is forced: 0, 1, 3, 7, 14 or 30."
+msgstr "Сколько дней есть у человека с обязательной ролью до принудительной настройки: 0, 1, 3, 7, 14 или 30."
+
+msgid "Days a trusted device is not asked again: 0 (off), 7, 30 or 90."
+msgstr "Сколько дней не спрашивать повторно на доверенном устройстве: 0 (отключено), 7, 30 или 90."
+
+msgid "Ways to get the code."
+msgstr "Способы получения кода."
+
+msgid "Roles with panel access."
+msgstr "Роли с доступом к панели."
+
+msgid "People with panel access (at most 200), unprotected first."
+msgstr "Люди с доступом к панели (не более 200), сначала незащищенные."
+
+msgid "People with panel access."
+msgstr "Люди с доступом к панели."
+
+msgid "People with panel access who have it on."
+msgstr "Люди с доступом к панели, у которых она включена."
+
+msgid "Customers who turned it on."
+msgstr "Клиенты, которые ее включили."
+
+msgid "The signed-in user has it on."
+msgstr "У текущего пользователя она включена."
+
+msgid "Where the signed-in user sets up their own."
+msgstr "Где текущий пользователь настраивает свою защиту."
+
+msgid "Two-step verification settings and who is protected."
+msgstr "Настройки двухэтапной аутентификации и кто защищен."
+
+msgid "Saves the two-step verification settings. Fields you leave out stay as they are."
+msgstr "Сохраняет настройки двухэтапной аутентификации. Пропущенные поля не меняются."
+
+msgid "Turn two-step verification on or off."
+msgstr "Включить или отключить двухэтапную аутентификацию."
+
+msgid "Days before setup is forced: 0, 1, 3, 7, 14 or 30."
+msgstr "Сколько дней до принудительной настройки: 0, 1, 3, 7, 14 или 30."
+
+msgid "Keys of the methods people may use."
+msgstr "Ключи способов, которые можно использовать."
+
+msgid "Keys of the roles that must use it."
+msgstr "Ключи ролей, которые обязаны ее использовать."
+
+msgid "The settings after the change."
+msgstr "Настройки после изменения."
+
+msgid "Removes the methods, backup codes and trusted devices of a person (lost phone)."
+msgstr "Удаляет способы, резервные коды и доверенные устройства человека (потерян телефон)."
+
+msgid "Needs an SMS connection in Flux Mail."
+msgstr "Нужно подключение СМС в Flux Mail."
+
+msgid "Needs a WhatsApp connection in Flux Mail."
+msgstr "Нужно подключение WhatsApp в Flux Mail."
+
+msgid "Choose one of the offered periods."
+msgstr "Выберите один из предложенных сроков."
+
+msgid "Unknown method."
+msgstr "Неизвестный способ."
+
+msgid "Keep at least one working method on."
+msgstr "Оставьте включенным хотя бы один рабочий способ."
+
+msgid "The password is wrong."
+msgstr "Неверный пароль."
+
+msgid "Enter your account password. If you do not have one, sign out and sign in again."
+msgstr "Введите пароль вашего аккаунта. Если пароля нет, выйдите и войдите снова."
+
+msgid "Password"
+msgstr "Пароль"
+
+msgid "Use the new address"
+msgstr "Использовать новый адрес"
+
+msgid "Your account now has another address (%s). Codes go to the old one until you confirm the new one."
+msgstr "У вашего аккаунта теперь другой адрес (%s). Коды приходят на старый, пока вы не подтвердите новый."

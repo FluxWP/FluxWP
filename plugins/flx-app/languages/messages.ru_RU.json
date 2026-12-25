@@ -489,6 +489,7 @@
     "Panel and app get changes at once.": "Группа и приложение сразу же меняются.",
     "Not checked yet; shown after the next app sign-in.": "Еще не проверено; показано после следующей записи приложения.",
     "The realtime service is not answering; apps poll until it is back.": "Служба в режиме реального времени не отвечает на вопросы; опрос антенсов до тех пор, пока он не вернется.",
-    "Actions": "Действия"
+    "Actions": "Действия",
+    "This account uses two-step verification. Sign in with the browser instead of a code.": "В этом аккаунте включена двухэтапная аутентификация. Войдите через браузер, а не по коду."
   }
 }

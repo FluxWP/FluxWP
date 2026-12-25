@@ -67,7 +67,7 @@
 		g.nodes[0].parentNode.insertBefore(card, g.nodes[0]);
 		g.nodes.forEach(function (n) { card.appendChild(n); });
 		g.head.classList.add('flxa-pf-card-title');
-		if (card.querySelector('#color-picker')) card.classList.add('is-wide');
+		if (card.querySelector('#color-picker, .flx2fa')) card.classList.add('is-wide');
 		g.card = card;
 		pickTab(g).groups.push(g);
 	});
@@ -228,7 +228,10 @@
 		var board = el('div', 'flxa-pf-cols');
 		for (var c = 0; c < 3; c++) { var col = el('div', 'flxa-pf-col'); col.setAttribute('data-col', c); cols.push(col); board.appendChild(col); }
 		panel.appendChild(board);
-		wide.forEach(function (g) { g.card.classList.add('flxa-pf-wide'); panel.appendChild(g.card); });
+		wide.forEach(function (g) {
+			g.card.classList.add('flxa-pf-wide');
+			panel.insertBefore(g.card, g.card.querySelector('.flx2fa') ? board : null); /* İki adımlı doğrulama sekmenin başında. */
+		});
 
 		order.forEach(function (id) {
 			var g = cards[id];

@@ -1,0 +1,6 @@
+# Users › Two-step verification: the policy (methods, required roles, settings) and who is protected.
+query FlxSecurityScreen {
+  flxTwoFactor {
+    ...FlxTwoFactorFields
+  }
+}

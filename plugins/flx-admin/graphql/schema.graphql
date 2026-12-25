@@ -1230,6 +1230,156 @@ input FlxRolesSaveRoleInput {
   key: String!
 }
 
+"""Two-step verification: the settings and who is protected."""
+type FlxTwoFactor {
+  """Customers may turn it on in My account."""
+  customers: Boolean!
+  """Customers who turned it on."""
+  customersProtected: Int!
+  """Two-step verification is on."""
+  enabled: Boolean!
+  """
+  Days a person in a required role has before setup is forced: 0, 1, 3, 7, 14 or 30.
+  """
+  graceDays: Int!
+  """Ways to get the code."""
+  methods: [FlxTwoFactorMethod!]!
+  """People with panel access (at most 200), unprotected first."""
+  people: [FlxTwoFactorPerson!]!
+  """People with panel access who have it on."""
+  peopleProtected: Int!
+  """People with panel access."""
+  peopleTotal: Int!
+  """Weekly reminder in the panel for people without it."""
+  remind: Boolean!
+  """Roles with panel access."""
+  roles: [FlxTwoFactorRole!]!
+  """The signed-in user has it on."""
+  selfProtected: Boolean!
+  """Where the signed-in user sets up their own."""
+  selfUrl: String!
+  """Days a trusted device is not asked again: 0 (off), 7, 30 or 90."""
+  trustedDays: Int!
+}
+
+"""A way to get the code."""
+type FlxTwoFactorMethod {
+  """It can be used now; SMS and WhatsApp need a connection."""
+  available: Boolean!
+  """How it works."""
+  description: String!
+  """People may use it."""
+  enabled: Boolean!
+  """Why it cannot be used; empty when it can."""
+  hint: String
+  """Method key: totp, email, sms or whatsapp."""
+  key: String!
+  """Method name."""
+  label: String!
+  """Where the connection is made; empty when nothing is missing."""
+  setupUrl: String
+}
+
+"""A person with panel access."""
+type FlxTwoFactorPerson {
+  """You may reset the methods of this person."""
+  canReset: Boolean!
+  """User ID."""
+  databaseId: Int!
+  """
+  When it must be set up (ISO 8601, UTC); empty when not required or already on.
+  """
+  dueAt: String
+  """Profile edit page."""
+  editUrl: String!
+  """E-mail address."""
+  email: String!
+  """The signed-in user."""
+  isSelf: Boolean!
+  """Names of the methods that are on; empty when not protected."""
+  methods: [String!]!
+  """Display name."""
+  name: String!
+  """The role of the person requires it."""
+  required: Boolean!
+  """Role name."""
+  roleLabel: String!
+}
+
+"""Input for the flxTwoFactorReset mutation."""
+input FlxTwoFactorResetInput {
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """User ID."""
+  userId: Int!
+}
+
+"""The payload for the flxTwoFactorReset mutation."""
+type FlxTwoFactorResetPayload {
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """The settings after the change."""
+  settings: FlxTwoFactor
+}
+
+"""A role and whether it requires two-step verification."""
+type FlxTwoFactorRole {
+  """Role key."""
+  key: String!
+  """Role name."""
+  label: String!
+  """People with the role."""
+  people: Int!
+  """People with the role who have it on."""
+  protected: Int!
+  """People in the role must use it."""
+  required: Boolean!
+}
+
+"""Input for the flxTwoFactorSave mutation."""
+input FlxTwoFactorSaveInput {
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Customers may turn it on in My account."""
+  customers: Boolean
+  """Turn two-step verification on or off."""
+  enabled: Boolean
+  """Days before setup is forced: 0, 1, 3, 7, 14 or 30."""
+  graceDays: Int
+  """Keys of the methods people may use."""
+  methods: [String!]
+  """Weekly reminder in the panel for people without it."""
+  remind: Boolean
+  """Keys of the roles that must use it."""
+  requiredRoles: [String!]
+  """Days a trusted device is not asked again: 0 (off), 7, 30 or 90."""
+  trustedDays: Int
+}
+
+"""The payload for the flxTwoFactorSave mutation."""
+type FlxTwoFactorSavePayload {
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """The settings after the change."""
+  settings: FlxTwoFactor
+}
+
 """
 Panel or app access of a user: what the role gives and the per-user setting.
 """
@@ -1532,6 +1682,20 @@ extend type RootMutation {
     input: FlxRolesSaveInput!
   ): FlxRolesSavePayload
   """
+  Removes the methods, backup codes and trusted devices of a person (lost phone).
+  """
+  flxTwoFactorReset(
+    """Input for the flxTwoFactorReset mutation"""
+    input: FlxTwoFactorResetInput!
+  ): FlxTwoFactorResetPayload
+  """
+  Saves the two-step verification settings. Fields you leave out stay as they are.
+  """
+  flxTwoFactorSave(
+    """Input for the flxTwoFactorSave mutation"""
+    input: FlxTwoFactorSaveInput!
+  ): FlxTwoFactorSavePayload
+  """
   Password help (Users screen): sets a temporary password the user must change at the next sign-in and/or sends the sign-in details by WhatsApp or e-mail (with the temporary password, or a link to choose one).
   """
   flxUsersPassword(
@@ -1608,6 +1772,8 @@ extend type RootQuery {
   flxRoles: [FlxRole!]!
   """Settings and links of the Roles and access page."""
   flxRolesConfig: FlxRolesConfig!
+  """Two-step verification settings and who is protected."""
+  flxTwoFactor: FlxTwoFactor
   """What a user did, newest first (Users screen › Activity)."""
   flxUserActivity(
     """Cursor to continue after (pageInfo.endCursor)."""

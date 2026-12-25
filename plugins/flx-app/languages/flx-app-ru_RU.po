@@ -1452,3 +1452,6 @@ msgstr "Еще не проверено; показано после следую
 
 msgid "The realtime service is not answering; apps poll until it is back."
 msgstr "Служба в режиме реального времени не отвечает на вопросы; опрос антенсов до тех пор, пока он не вернется."
+
+msgid "This account uses two-step verification. Sign in with the browser instead of a code."
+msgstr "В этом аккаунте включена двухэтапная аутентификация. Войдите через браузер, а не по коду."

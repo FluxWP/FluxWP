@@ -921,5 +921,6 @@ return array(
   'Panel and app get changes at once.' => '专家小组和附录一度变动。',
   'Not checked yet; shown after the next app sign-in.' => '尚未检查;下一份申请牌后显示。',
   'The realtime service is not answering; apps poll until it is back.' => '实时服务不回答; 应用程序民意调查直到它回来。',
+  'This account uses two-step verification. Sign in with the browser instead of a code.' => '此账户使用两步验证。请通过浏览器登录，而不是使用验证码。',
  ),
 );

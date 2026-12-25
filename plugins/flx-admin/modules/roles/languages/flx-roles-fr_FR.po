@@ -338,3 +338,532 @@ msgstr "Seuls les rôles ajoutés au tableau peuvent être supprimés."
 
 msgid "Not found."
 msgstr "Pas trouvé."
+
+msgid "Turned on a verification method"
+msgstr "A activé une méthode de vérification"
+
+msgid "Turned off a verification method"
+msgstr "A désactivé une méthode de vérification"
+
+msgid "Created new backup codes"
+msgstr "A créé de nouveaux codes de secours"
+
+msgid "Two-step verification was reset"
+msgstr "La vérification en deux étapes a été réinitialisée"
+
+msgid "Changed the two-step verification settings"
+msgstr "A modifié les réglages de la vérification en deux étapes"
+
+msgid "Two-step verification"
+msgstr "Vérification en deux étapes"
+
+msgid "It is turned off: everyone signs in with only their password."
+msgstr "Elle est désactivée : tout le monde se connecte avec son seul mot de passe."
+
+msgid "Administrators who sign in with only their password: %s."
+msgstr "Administrateurs qui se connectent avec leur seul mot de passe : %s."
+
+msgid "Every administrator uses it."
+msgstr "Tous les administrateurs l’utilisent."
+
+msgid "until %s"
+msgstr "jusqu’au %s"
+
+msgid "Recommended"
+msgstr "Recommandé"
+
+msgid "Asked first"
+msgstr "Demandée en premier"
+
+msgid "Ask this one first"
+msgstr "Demander celle-ci en premier"
+
+msgid "Back"
+msgstr "Retour"
+
+msgid "Continue"
+msgstr "Continuer"
+
+msgid "Done"
+msgstr "Terminé"
+
+msgid "Something went wrong. Try again."
+msgstr "Un problème est survenu. Réessayez."
+
+msgid "Verification code"
+msgstr "Code de vérification"
+
+msgid "Verify"
+msgstr "Vérifier"
+
+msgid "Turn on"
+msgstr "Activer"
+
+msgid "Turn off"
+msgstr "Désactiver"
+
+msgid "Turn this method off?"
+msgstr "Désactiver cette méthode ?"
+
+msgid "This is your only method. Without it your account is protected by your password alone."
+msgstr "C’est votre seule méthode. Sans elle, votre compte n’est protégé que par votre mot de passe."
+
+msgid "Set up again"
+msgstr "Configurer à nouveau"
+
+msgid "New phone? Set the app up again; the old one stops working."
+msgstr "Nouveau téléphone ? Configurez à nouveau l’application ; l’ancienne cessera de fonctionner."
+
+msgid "Change number"
+msgstr "Changer de numéro"
+
+msgid "Your account is protected"
+msgstr "Votre compte est protégé"
+
+msgid "We ask for a code when you sign in on a new device."
+msgstr "Nous demandons un code quand vous vous connectez sur un nouvel appareil."
+
+msgid "Your account is protected by your password only"
+msgstr "Votre compte n’est protégé que par votre mot de passe"
+
+msgid "Turn on a method: even if somebody learns your password, they cannot sign in."
+msgstr "Activez une méthode : même si quelqu’un découvre votre mot de passe, il ne pourra pas se connecter."
+
+msgid "No method can be turned on right now. Contact the site administrator."
+msgstr "Aucune méthode ne peut être activée pour le moment. Contactez l’administrateur du site."
+
+msgid "Install an authenticator app"
+msgstr "Installez une application d’authentification"
+
+msgid "Google Authenticator, Microsoft Authenticator, 1Password, Apple Passwords or any other app works."
+msgstr "Google Authenticator, Microsoft Authenticator, 1Password, Mots de passe d’Apple ou toute autre application convient."
+
+msgid "Scan the QR code"
+msgstr "Scannez le code QR"
+
+msgid "In the app choose to add an account and point the camera at this code."
+msgstr "Dans l’application, choisissez d’ajouter un compte et pointez l’appareil photo vers ce code."
+
+msgid "Enter the 6-digit code from the app"
+msgstr "Saisissez le code à 6 chiffres de l’application"
+
+msgid "Cannot scan it? Add the key by hand"
+msgstr "Impossible de le scanner ? Ajoutez la clé à la main"
+
+msgid "Setup key"
+msgstr "Clé de configuration"
+
+msgid "Copy setup link"
+msgstr "Copier le lien de configuration"
+
+msgid "Open in the app on this phone"
+msgstr "Ouvrir dans l’application sur ce téléphone"
+
+msgid "QR code for the authenticator app"
+msgstr "Code QR pour l’application d’authentification"
+
+msgid "Phone number"
+msgstr "Numéro de téléphone"
+
+msgid "With the country code, for example +90 532 123 45 67."
+msgstr "Avec l’indicatif du pays, par exemple +90 532 123 45 67."
+
+msgid "Send code"
+msgstr "Envoyer le code"
+
+msgid "Send a new code"
+msgstr "Envoyer un nouveau code"
+
+msgid "New code in %s s"
+msgstr "Nouveau code dans %s s"
+
+msgid "Enter the 6-digit code we sent to %s."
+msgstr "Saisissez le code à 6 chiffres envoyé à %s."
+
+msgid "Codes go to your account's address, %s."
+msgstr "Les codes sont envoyés à l’adresse de votre compte, %s."
+
+msgid "Backup codes"
+msgstr "Codes de secours"
+
+msgid "For the day you do not have your phone with you."
+msgstr "Pour le jour où vous n’avez pas votre téléphone avec vous."
+
+msgid "%s codes left"
+msgstr "%s codes restants"
+
+msgid "Save your backup codes"
+msgstr "Enregistrez vos codes de secours"
+
+msgid "Each code signs you in once when you cannot use your method. Keep them somewhere safe; they are not shown again."
+msgstr "Chaque code permet de vous connecter une fois quand vous ne pouvez pas utiliser votre méthode. Gardez-les en lieu sûr ; ils ne seront plus affichés."
+
+msgid "Create new codes"
+msgstr "Créer de nouveaux codes"
+
+msgid "You have codes that still work. If you lost the list, create new ones; the old ones stop working."
+msgstr "Certains de vos codes fonctionnent encore. Si vous avez perdu la liste, créez-en de nouveaux ; les anciens cesseront de fonctionner."
+
+msgid "Download"
+msgstr "Télécharger"
+
+msgid "I saved them"
+msgstr "Je les ai enregistrés"
+
+msgid "Trusted devices"
+msgstr "Appareils de confiance"
+
+msgid "We do not ask for a code on these devices."
+msgstr "Nous ne demandons pas de code sur ces appareils."
+
+msgid "No trusted devices. Tick \"Do not ask on this device\" when you sign in to add one."
+msgstr "Aucun appareil de confiance. Pour en ajouter un, cochez « Ne pas demander sur cet appareil » lors de la connexion."
+
+msgid "This device"
+msgstr "Cet appareil"
+
+msgid "Forget all devices"
+msgstr "Oublier tous les appareils"
+
+msgid "Confirm that it is you"
+msgstr "Confirmez que c’est bien vous"
+
+msgid "Enter a code before changing your security settings."
+msgstr "Saisissez un code avant de modifier vos réglages de sécurité."
+
+msgid "Use a backup code"
+msgstr "Utiliser un code de secours"
+
+msgid "Turn on JavaScript to set up two-step verification."
+msgstr "Activez JavaScript pour configurer la vérification en deux étapes."
+
+msgid "If they lost their phone, reset it: their methods, backup codes and trusted devices are removed and they are signed out."
+msgstr "Si la personne a perdu son téléphone, réinitialisez la vérification : ses méthodes, codes de secours et appareils de confiance sont supprimés et elle est déconnectée."
+
+msgid "This person signs in with only their password."
+msgstr "Cette personne se connecte avec son seul mot de passe."
+
+msgid "Reset two-step verification of this person?"
+msgstr "Réinitialiser la vérification en deux étapes de cette personne ?"
+
+msgid "Reset"
+msgstr "Réinitialiser"
+
+msgid "Account security"
+msgstr "Sécurité du compte"
+
+msgid "Two-step verification is not available for your account."
+msgstr "La vérification en deux étapes n’est pas disponible pour votre compte."
+
+msgid "Protect your account with a code at sign-in."
+msgstr "Protégez votre compte avec un code à la connexion."
+
+msgid "Your role requires it. Set it up by %s, or you will be asked to at your next sign-in."
+msgstr "Votre rôle l’exige. Configurez-la avant le %s, sinon cela vous sera demandé à votre prochaine connexion."
+
+msgid "Even if somebody learns your password, they cannot sign in without the code on your phone. It takes a minute."
+msgstr "Même si quelqu’un découvre votre mot de passe, il ne peut pas se connecter sans le code sur votre téléphone. Cela prend une minute."
+
+msgid "Turn on two-step verification"
+msgstr "Activer la vérification en deux étapes"
+
+msgid "Set up now"
+msgstr "Configurer maintenant"
+
+msgid "Remind me in a week"
+msgstr "Me le rappeler dans une semaine"
+
+msgid "Do not ask on this device for %s day"
+msgid_plural "Do not ask on this device for %s days"
+msgstr[0] "Ne pas demander sur cet appareil pendant %s jour"
+msgstr[1] "Ne pas demander sur cet appareil pendant %s jours"
+
+msgid "This account uses two-step verification. Use an application password here."
+msgstr "Ce compte utilise la vérification en deux étapes. Utilisez ici un mot de passe d’application."
+
+msgid "You have signed in."
+msgstr "Vous êtes connecté."
+
+msgid "Enter the 6-digit code shown in your authenticator app."
+msgstr "Saisissez le code à 6 chiffres affiché dans votre application d’authentification."
+
+msgid "Enter one of the backup codes you saved. Each code works once."
+msgstr "Saisissez l’un des codes de secours que vous avez enregistrés. Chaque code fonctionne une fois."
+
+msgid "Try another way"
+msgstr "Essayer une autre méthode"
+
+msgid "Backup code"
+msgstr "Code de secours"
+
+msgid "Sign in with another account"
+msgstr "Se connecter avec un autre compte"
+
+msgid "Set up two-step verification"
+msgstr "Configurer la vérification en deux étapes"
+
+msgid "Protect your account"
+msgstr "Protégez votre compte"
+
+msgid "Your role requires two-step verification. Choose a method to continue."
+msgstr "Votre rôle exige la vérification en deux étapes. Choisissez une méthode pour continuer."
+
+msgid "The page has expired. Reload it and try again."
+msgstr "La page a expiré. Rechargez-la et réessayez."
+
+msgid "Confirm that it is you first."
+msgstr "Confirmez d’abord que c’est bien vous."
+
+msgid "This method is not available."
+msgstr "Cette méthode n’est pas disponible."
+
+msgid "Enter a valid phone number with its country code."
+msgstr "Saisissez un numéro de téléphone valide avec l’indicatif du pays."
+
+msgid "Too many wrong codes. Try again in %s minute."
+msgid_plural "Too many wrong codes. Try again in %s minutes."
+msgstr[0] "Trop de codes incorrects. Réessayez dans %s minute."
+msgstr[1] "Trop de codes incorrects. Réessayez dans %s minutes."
+
+msgid "Authenticator app"
+msgstr "Application d’authentification"
+
+msgid "A code from an app on your phone. Works without internet or signal."
+msgstr "Un code fourni par une application sur votre téléphone. Fonctionne sans internet ni réseau."
+
+msgid "We send a code to your e-mail address at each sign-in."
+msgstr "Nous envoyons un code à votre adresse e-mail à chaque connexion."
+
+msgid "SMS"
+msgstr "SMS"
+
+msgid "We send a code to your phone by text message."
+msgstr "Nous envoyons un code par SMS sur votre téléphone."
+
+msgid "WhatsApp"
+msgstr "WhatsApp"
+
+msgid "We send a code to your WhatsApp."
+msgstr "Nous envoyons un code sur votre WhatsApp."
+
+msgid "The code is wrong or has expired."
+msgstr "Le code est incorrect ou a expiré."
+
+msgid "The code could not be sent."
+msgstr "Le code n’a pas pu être envoyé."
+
+msgid "Too many codes were sent. Try again in an hour or use another method."
+msgstr "Trop de codes ont été envoyés. Réessayez dans une heure ou utilisez une autre méthode."
+
+msgid "The code could not be sent. Try another method or contact the site administrator."
+msgstr "Le code n’a pas pu être envoyé. Essayez une autre méthode ou contactez l’administrateur du site."
+
+msgid "%1$s is your verification code for %2$s. It is valid for 10 minutes. Do not share it with anyone."
+msgstr "%1$s est votre code de vérification pour %2$s. Il est valable 10 minutes. Ne le communiquez à personne."
+
+msgid "Your verification code for %s"
+msgstr "Votre code de vérification pour %s"
+
+msgid "Your verification code"
+msgstr "Votre code de vérification"
+
+msgid "The code is valid for 10 minutes. If you are not signing in right now, somebody knows your password: change it."
+msgstr "Le code est valable 10 minutes. Si vous n’êtes pas en train de vous connecter, quelqu’un connaît votre mot de passe : changez-le."
+
+msgid "The setup has expired. Start again."
+msgstr "La configuration a expiré. Recommencez."
+
+msgid "This method is not turned on."
+msgstr "Cette méthode n’est pas activée."
+
+msgid "Your role requires two-step verification. Turn on another method first."
+msgstr "Votre rôle exige la vérification en deux étapes. Activez d’abord une autre méthode."
+
+msgid "Change your own methods on your profile."
+msgstr "Modifiez vos propres méthodes dans votre profil."
+
+msgid "Unknown device"
+msgstr "Appareil inconnu"
+
+msgid "Two-step verification is on"
+msgstr "La vérification en deux étapes est activée"
+
+msgid "This method was turned on for your account: %s."
+msgstr "Cette méthode a été activée pour votre compte : %s."
+
+msgid "A verification method was turned off"
+msgstr "Une méthode de vérification a été désactivée"
+
+msgid "This method was turned off for your account: %s."
+msgstr "Cette méthode a été désactivée pour votre compte : %s."
+
+msgid "An administrator removed the verification methods of your account. You now sign in with only your password; turn it on again on your profile."
+msgstr "Un administrateur a supprimé les méthodes de vérification de votre compte. Vous vous connectez désormais avec votre seul mot de passe ; réactivez la vérification dans votre profil."
+
+msgid "A backup code was used"
+msgstr "Un code de secours a été utilisé"
+
+msgid "Somebody signed in to your account with a backup code. Codes left: %s."
+msgstr "Quelqu’un s’est connecté à votre compte avec un code de secours. Codes restants : %s."
+
+msgid "Wrong verification codes"
+msgstr "Codes de vérification incorrects"
+
+msgid "Your password was entered correctly, but the verification code was wrong several times. If this was not you, somebody knows your password: change it now."
+msgstr "Votre mot de passe a été saisi correctement, mais le code de vérification était incorrect plusieurs fois. Si ce n’était pas vous, quelqu’un connaît votre mot de passe : changez-le maintenant."
+
+msgid "[%1$s] %2$s"
+msgstr "[%1$s] %2$s"
+
+msgid "If you did not expect this, contact the site administrator."
+msgstr "Si vous ne vous y attendiez pas, contactez l’administrateur du site."
+
+msgid "A way to get the code."
+msgstr "Un moyen d’obtenir le code."
+
+msgid "Method key: totp, email, sms or whatsapp."
+msgstr "Clé de la méthode : totp, email, sms ou whatsapp."
+
+msgid "Method name."
+msgstr "Nom de la méthode."
+
+msgid "How it works."
+msgstr "Son fonctionnement."
+
+msgid "People may use it."
+msgstr "Les personnes peuvent l’utiliser."
+
+msgid "It can be used now; SMS and WhatsApp need a connection."
+msgstr "Elle est utilisable maintenant ; SMS et WhatsApp nécessitent une connexion."
+
+msgid "Why it cannot be used; empty when it can."
+msgstr "Pourquoi elle n’est pas utilisable ; vide si elle l’est."
+
+msgid "Where the connection is made; empty when nothing is missing."
+msgstr "Où la connexion est établie ; vide si rien ne manque."
+
+msgid "A role and whether it requires two-step verification."
+msgstr "Un rôle et s’il exige la vérification en deux étapes."
+
+msgid "Role name."
+msgstr "Nom du rôle."
+
+msgid "People in the role must use it."
+msgstr "Les personnes ayant ce rôle doivent l’utiliser."
+
+msgid "People with the role."
+msgstr "Personnes ayant ce rôle."
+
+msgid "People with the role who have it on."
+msgstr "Personnes ayant ce rôle qui l’ont activée."
+
+msgid "A person with panel access."
+msgstr "Une personne ayant accès au panneau."
+
+msgid "Names of the methods that are on; empty when not protected."
+msgstr "Noms des méthodes activées ; vide si la personne n’est pas protégée."
+
+msgid "The role of the person requires it."
+msgstr "Le rôle de la personne l’exige."
+
+msgid "When it must be set up (ISO 8601, UTC); empty when not required or already on."
+msgstr "Date limite de configuration (ISO 8601, UTC) ; vide si elle n’est pas obligatoire ou est déjà activée."
+
+msgid "You may reset the methods of this person."
+msgstr "Vous pouvez réinitialiser les méthodes de cette personne."
+
+msgid "Two-step verification: the settings and who is protected."
+msgstr "Vérification en deux étapes : les réglages et qui est protégé."
+
+msgid "Two-step verification is on."
+msgstr "La vérification en deux étapes est activée."
+
+msgid "Customers may turn it on in My account."
+msgstr "Les clients peuvent l’activer dans Mon compte."
+
+msgid "Weekly reminder in the panel for people without it."
+msgstr "Rappel hebdomadaire dans le panneau pour les personnes qui ne l’ont pas."
+
+msgid "Days a person in a required role has before setup is forced: 0, 1, 3, 7, 14 or 30."
+msgstr "Nombre de jours accordés à une personne dont le rôle l’exige avant que la configuration soit imposée : 0, 1, 3, 7, 14 ou 30."
+
+msgid "Days a trusted device is not asked again: 0 (off), 7, 30 or 90."
+msgstr "Nombre de jours sans nouvelle demande sur un appareil de confiance : 0 (désactivé), 7, 30 ou 90."
+
+msgid "Ways to get the code."
+msgstr "Moyens d’obtenir le code."
+
+msgid "Roles with panel access."
+msgstr "Rôles ayant accès au panneau."
+
+msgid "People with panel access (at most 200), unprotected first."
+msgstr "Personnes ayant accès au panneau (200 au maximum), les non protégées d’abord."
+
+msgid "People with panel access."
+msgstr "Personnes ayant accès au panneau."
+
+msgid "People with panel access who have it on."
+msgstr "Personnes ayant accès au panneau qui l’ont activée."
+
+msgid "Customers who turned it on."
+msgstr "Clients qui l’ont activée."
+
+msgid "The signed-in user has it on."
+msgstr "L’utilisateur connecté l’a activée."
+
+msgid "Where the signed-in user sets up their own."
+msgstr "Où l’utilisateur connecté configure la sienne."
+
+msgid "Two-step verification settings and who is protected."
+msgstr "Réglages de la vérification en deux étapes et qui est protégé."
+
+msgid "Saves the two-step verification settings. Fields you leave out stay as they are."
+msgstr "Enregistre les réglages de la vérification en deux étapes. Les champs omis restent inchangés."
+
+msgid "Turn two-step verification on or off."
+msgstr "Activer ou désactiver la vérification en deux étapes."
+
+msgid "Days before setup is forced: 0, 1, 3, 7, 14 or 30."
+msgstr "Nombre de jours avant que la configuration soit imposée : 0, 1, 3, 7, 14 ou 30."
+
+msgid "Keys of the methods people may use."
+msgstr "Clés des méthodes utilisables."
+
+msgid "Keys of the roles that must use it."
+msgstr "Clés des rôles qui doivent l’utiliser."
+
+msgid "The settings after the change."
+msgstr "Les réglages après la modification."
+
+msgid "Removes the methods, backup codes and trusted devices of a person (lost phone)."
+msgstr "Supprime les méthodes, codes de secours et appareils de confiance d’une personne (téléphone perdu)."
+
+msgid "Needs an SMS connection in Flux Mail."
+msgstr "Nécessite une connexion SMS dans Flux Mail."
+
+msgid "Needs a WhatsApp connection in Flux Mail."
+msgstr "Nécessite une connexion WhatsApp dans Flux Mail."
+
+msgid "Choose one of the offered periods."
+msgstr "Choisissez l’une des durées proposées."
+
+msgid "Unknown method."
+msgstr "Méthode inconnue."
+
+msgid "Keep at least one working method on."
+msgstr "Gardez au moins une méthode fonctionnelle activée."
+
+msgid "The password is wrong."
+msgstr "Le mot de passe est incorrect."
+
+msgid "Enter your account password. If you do not have one, sign out and sign in again."
+msgstr "Saisissez le mot de passe de votre compte. Si vous n’en avez pas, déconnectez-vous puis reconnectez-vous."
+
+msgid "Password"
+msgstr "Mot de passe"
+
+msgid "Use the new address"
+msgstr "Utiliser la nouvelle adresse"
+
+msgid "Your account now has another address (%s). Codes go to the old one until you confirm the new one."
+msgstr "Votre compte a maintenant une autre adresse (%s). Les codes sont envoyés à l’ancienne tant que vous n’avez pas confirmé la nouvelle."

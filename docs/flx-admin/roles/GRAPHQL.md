@@ -34,6 +34,8 @@ mutation {
 | `flxRoleReset` | `key` | `role` |
 | `flxRoleMemberAdd` | `role`, `login` (kullanıcı adı ya da e-posta) | `member`, `roles` |
 | `flxRoleMemberRemove` | `role`, `userId` | `removedUserId`, `roles` |
+| `flxTwoFactorSave` | `enabled`, `customers`, `remind`, `graceDays`, `trustedDays`, `methods`, `requiredRoles` (hepsi isteğe bağlı) | `settings` |
+| `flxTwoFactorReset` | `userId` | `settings` |
 
 Hatalar payload `errors` içinde: `INVALID_INPUT` (`field`: `roles.N.key`, `roles.N.capabilities`, `roles.N.home`, `referralDays`, `key`, `login`), `NOT_FOUND`.
 `flxRolesSave` önce her şeyi doğrular; bir hata varsa hiçbir şey yazılmaz.

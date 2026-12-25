@@ -658,5 +658,6 @@ return array(
   'Note added' => 'Not eklendi',
   'Notes' => 'Notlar',
   'Call' => 'Ara',
+  'This account uses two-step verification. Sign in with the browser instead of a code.' => 'Bu hesap iki faktörlü doğrulama kullanıyor. Kod yerine tarayıcıyla giriş yapın.',
  ),
 );

@@ -1965,3 +1965,6 @@ msgstr ""
 
 msgid "Call"
 msgstr ""
+
+msgid "This account uses two-step verification. Sign in with the browser instead of a code."
+msgstr ""

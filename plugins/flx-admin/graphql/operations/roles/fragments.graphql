@@ -95,3 +95,44 @@ fragment FlxUserRow on FlxRoleMember {
   mustChangePassword
   accessBlock
 }
+
+fragment FlxTwoFactorFields on FlxTwoFactor {
+  enabled
+  customers
+  remind
+  graceDays
+  trustedDays
+  methods {
+    key
+    label
+    description
+    enabled
+    available
+    hint
+    setupUrl
+  }
+  roles {
+    key
+    label
+    required
+    people
+    protected
+  }
+  people {
+    databaseId
+    name
+    email
+    roleLabel
+    methods
+    required
+    dueAt
+    isSelf
+    canReset
+    editUrl
+  }
+  peopleTotal
+  peopleProtected
+  customersProtected
+  selfProtected
+  selfUrl
+}

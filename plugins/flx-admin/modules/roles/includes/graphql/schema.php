@@ -16,6 +16,8 @@ require_once dirname( __DIR__ ) . '/access.php';
 require_once dirname( __DIR__ ) . '/activity.php';
 require_once dirname( __DIR__ ) . '/people.php';
 require_once dirname( __DIR__ ) . '/referral.php';
+require_once dirname( __DIR__ ) . '/two-factor.php';
+require_once dirname( __DIR__ ) . '/two-factor-account.php';
 
 /**
  * Service result → value, or the WP_Error as a typed GraphQL error.
@@ -1295,6 +1297,319 @@ flx_gql_mutation(
 				throw flx_gql_error( 'INVALID_INPUT', __( 'Enter a temporary password or choose how to send the sign-in details.', 'flx-roles' ) );
 			}
 			return FLXR_Roles_Service::users_password( array_values( $ids ), $pass, $send );
+		},
+	)
+);
+
+/* ---------------------------------------------------------------- two-step verification */
+
+flx_gql_type(
+	'FlxTwoFactorMethod',
+	array(
+		'description' => __( 'A way to get the code.', 'flx-roles' ),
+		'fields'      => array(
+			'key' => array(
+				'type'        => 'String!',
+				'description' => __( 'Method key: totp, email, sms or whatsapp.', 'flx-roles' ),
+				'resolve'     => static fn( $r ): mixed => flx_gql_arr( $r )['key'] ?? null,
+			),
+			'label' => array(
+				'type'        => 'String!',
+				'description' => __( 'Method name.', 'flx-roles' ),
+				'resolve'     => static fn( $r ): mixed => flx_gql_arr( $r )['label'] ?? null,
+			),
+			'description' => array(
+				'type'        => 'String!',
+				'description' => __( 'How it works.', 'flx-roles' ),
+				'resolve'     => static fn( $r ): mixed => flx_gql_arr( $r )['description'] ?? null,
+			),
+			'enabled' => array(
+				'type'        => 'Boolean!',
+				'description' => __( 'People may use it.', 'flx-roles' ),
+				'resolve'     => static fn( $r ): mixed => flx_gql_arr( $r )['enabled'] ?? null,
+			),
+			'available' => array(
+				'type'        => 'Boolean!',
+				'description' => __( 'It can be used now; SMS and WhatsApp need a connection.', 'flx-roles' ),
+				'resolve'     => static fn( $r ): mixed => flx_gql_arr( $r )['available'] ?? null,
+			),
+			'hint' => array(
+				'type'        => 'String',
+				'description' => __( 'Why it cannot be used; empty when it can.', 'flx-roles' ),
+				'resolve'     => static fn( $r ): mixed => flx_gql_arr( $r )['hint'] ?? null,
+			),
+			'setupUrl' => array(
+				'type'        => 'String',
+				'description' => __( 'Where the connection is made; empty when nothing is missing.', 'flx-roles' ),
+				'resolve'     => static fn( $r ): mixed => flx_gql_arr( $r )['setupUrl'] ?? null,
+			),
+		),
+	)
+);
+
+flx_gql_type(
+	'FlxTwoFactorRole',
+	array(
+		'description' => __( 'A role and whether it requires two-step verification.', 'flx-roles' ),
+		'fields'      => array(
+			'key' => array(
+				'type'        => 'String!',
+				'description' => __( 'Role key.', 'flx-roles' ),
+				'resolve'     => static fn( $r ): mixed => flx_gql_arr( $r )['key'] ?? null,
+			),
+			'label' => array(
+				'type'        => 'String!',
+				'description' => __( 'Role name.', 'flx-roles' ),
+				'resolve'     => static fn( $r ): mixed => flx_gql_arr( $r )['label'] ?? null,
+			),
+			'required' => array(
+				'type'        => 'Boolean!',
+				'description' => __( 'People in the role must use it.', 'flx-roles' ),
+				'resolve'     => static fn( $r ): mixed => flx_gql_arr( $r )['required'] ?? null,
+			),
+			'people' => array(
+				'type'        => 'Int!',
+				'description' => __( 'People with the role.', 'flx-roles' ),
+				'resolve'     => static fn( $r ): mixed => flx_gql_arr( $r )['people'] ?? null,
+			),
+			'protected' => array(
+				'type'        => 'Int!',
+				'description' => __( 'People with the role who have it on.', 'flx-roles' ),
+				'resolve'     => static fn( $r ): mixed => flx_gql_arr( $r )['protected'] ?? null,
+			),
+		),
+	)
+);
+
+flx_gql_type(
+	'FlxTwoFactorPerson',
+	array(
+		'description' => __( 'A person with panel access.', 'flx-roles' ),
+		'fields'      => array(
+			'databaseId' => array(
+				'type'        => 'Int!',
+				'description' => __( 'User ID.', 'flx-roles' ),
+				'resolve'     => static fn( $r ): mixed => flx_gql_arr( $r )['databaseId'] ?? null,
+			),
+			'name' => array(
+				'type'        => 'String!',
+				'description' => __( 'Display name.', 'flx-roles' ),
+				'resolve'     => static fn( $r ): mixed => flx_gql_arr( $r )['name'] ?? null,
+			),
+			'email' => array(
+				'type'        => 'String!',
+				'description' => __( 'E-mail address.', 'flx-roles' ),
+				'resolve'     => static fn( $r ): mixed => flx_gql_arr( $r )['email'] ?? null,
+			),
+			'roleLabel' => array(
+				'type'        => 'String!',
+				'description' => __( 'Role name.', 'flx-roles' ),
+				'resolve'     => static fn( $r ): mixed => flx_gql_arr( $r )['roleLabel'] ?? null,
+			),
+			'methods' => array(
+				'type'        => '[String!]!',
+				'description' => __( 'Names of the methods that are on; empty when not protected.', 'flx-roles' ),
+				'resolve'     => static fn( $r ): mixed => flx_gql_arr( $r )['methods'] ?? null,
+			),
+			'required' => array(
+				'type'        => 'Boolean!',
+				'description' => __( 'The role of the person requires it.', 'flx-roles' ),
+				'resolve'     => static fn( $r ): mixed => flx_gql_arr( $r )['required'] ?? null,
+			),
+			'dueAt' => array(
+				'type'        => 'String',
+				'description' => __( 'When it must be set up (ISO 8601, UTC); empty when not required or already on.', 'flx-roles' ),
+				'resolve'     => static fn( $r ): mixed => flx_gql_arr( $r )['dueAt'] ?? null,
+			),
+			'isSelf' => array(
+				'type'        => 'Boolean!',
+				'description' => __( 'The signed-in user.', 'flx-roles' ),
+				'resolve'     => static fn( $r ): mixed => flx_gql_arr( $r )['isSelf'] ?? null,
+			),
+			'canReset' => array(
+				'type'        => 'Boolean!',
+				'description' => __( 'You may reset the methods of this person.', 'flx-roles' ),
+				'resolve'     => static fn( $r ): mixed => flx_gql_arr( $r )['canReset'] ?? null,
+			),
+			'editUrl' => array(
+				'type'        => 'String!',
+				'description' => __( 'Profile edit page.', 'flx-roles' ),
+				'resolve'     => static fn( $r ): mixed => flx_gql_arr( $r )['editUrl'] ?? null,
+			),
+		),
+	)
+);
+
+flx_gql_type(
+	'FlxTwoFactor',
+	array(
+		'description' => __( 'Two-step verification: the settings and who is protected.', 'flx-roles' ),
+		'fields'      => array(
+			'enabled' => array(
+				'type'        => 'Boolean!',
+				'description' => __( 'Two-step verification is on.', 'flx-roles' ),
+				'resolve'     => static fn(): mixed => flxr_2fa_settings()['enabled'],
+			),
+			'customers' => array(
+				'type'        => 'Boolean!',
+				'description' => __( 'Customers may turn it on in My account.', 'flx-roles' ),
+				'resolve'     => static fn(): mixed => flxr_2fa_settings()['customers'],
+			),
+			'remind' => array(
+				'type'        => 'Boolean!',
+				'description' => __( 'Weekly reminder in the panel for people without it.', 'flx-roles' ),
+				'resolve'     => static fn(): mixed => flxr_2fa_settings()['remind'],
+			),
+			'graceDays' => array(
+				'type'        => 'Int!',
+				'description' => __( 'Days a person in a required role has before setup is forced: 0, 1, 3, 7, 14 or 30.', 'flx-roles' ),
+				'resolve'     => static fn(): mixed => flxr_2fa_settings()['grace_days'],
+			),
+			'trustedDays' => array(
+				'type'        => 'Int!',
+				'description' => __( 'Days a trusted device is not asked again: 0 (off), 7, 30 or 90.', 'flx-roles' ),
+				'resolve'     => static fn(): mixed => flxr_2fa_settings()['trusted_days'],
+			),
+			'methods' => array(
+				'type'        => '[FlxTwoFactorMethod!]!',
+				'description' => __( 'Ways to get the code.', 'flx-roles' ),
+				'resolve'     => static fn(): mixed => FLXR_Two_Factor_Service::methods(),
+			),
+			'roles' => array(
+				'type'        => '[FlxTwoFactorRole!]!',
+				'description' => __( 'Roles with panel access.', 'flx-roles' ),
+				'resolve'     => static fn(): mixed => FLXR_Two_Factor_Service::roles(),
+			),
+			'people' => array(
+				'type'        => '[FlxTwoFactorPerson!]!',
+				'description' => __( 'People with panel access (at most 200), unprotected first.', 'flx-roles' ),
+				'resolve'     => static fn(): mixed => FLXR_Two_Factor_Service::people(),
+			),
+			'peopleTotal' => array(
+				'type'        => 'Int!',
+				'description' => __( 'People with panel access.', 'flx-roles' ),
+				'resolve'     => static fn(): mixed => FLXR_Two_Factor_Service::totals()['total'],
+			),
+			'peopleProtected' => array(
+				'type'        => 'Int!',
+				'description' => __( 'People with panel access who have it on.', 'flx-roles' ),
+				'resolve'     => static fn(): mixed => FLXR_Two_Factor_Service::totals()['protected'],
+			),
+			'customersProtected' => array(
+				'type'        => 'Int!',
+				'description' => __( 'Customers who turned it on.', 'flx-roles' ),
+				'resolve'     => static fn(): mixed => FLXR_Two_Factor_Service::customers_protected(),
+			),
+			'selfProtected' => array(
+				'type'        => 'Boolean!',
+				'description' => __( 'The signed-in user has it on.', 'flx-roles' ),
+				'resolve'     => static fn(): mixed => array() !== flxr_2fa_methods_of( get_current_user_id() ),
+			),
+			'selfUrl' => array(
+				'type'        => 'String!',
+				'description' => __( 'Where the signed-in user sets up their own.', 'flx-roles' ),
+				'resolve'     => static fn(): mixed => flxr_2fa_self_url( wp_get_current_user() ),
+			),
+		),
+	)
+);
+
+flx_gql_query(
+	'flxTwoFactor',
+	array(
+		'type'        => 'FlxTwoFactor',
+		'cap'         => 'manage_options',
+		'description' => __( 'Two-step verification settings and who is protected.', 'flx-roles' ),
+		'resolve'     => static fn(): array => array( 'site' => true ),
+	)
+);
+
+flx_gql_mutation(
+	'flxTwoFactorSave',
+	array(
+		'description' => __( 'Saves the two-step verification settings. Fields you leave out stay as they are.', 'flx-roles' ),
+		'cap'         => 'manage_options',
+		'input'       => array(
+			'enabled' => array(
+				'type'        => 'Boolean',
+				'description' => __( 'Turn two-step verification on or off.', 'flx-roles' ),
+			),
+			'customers' => array(
+				'type'        => 'Boolean',
+				'description' => __( 'Customers may turn it on in My account.', 'flx-roles' ),
+			),
+			'remind' => array(
+				'type'        => 'Boolean',
+				'description' => __( 'Weekly reminder in the panel for people without it.', 'flx-roles' ),
+			),
+			'graceDays' => array(
+				'type'        => 'Int',
+				'description' => __( 'Days before setup is forced: 0, 1, 3, 7, 14 or 30.', 'flx-roles' ),
+			),
+			'trustedDays' => array(
+				'type'        => 'Int',
+				'description' => __( 'Days a trusted device is not asked again: 0 (off), 7, 30 or 90.', 'flx-roles' ),
+			),
+			'methods' => array(
+				'type'        => '[String!]',
+				'description' => __( 'Keys of the methods people may use.', 'flx-roles' ),
+			),
+			'requiredRoles' => array(
+				'type'        => '[String!]',
+				'description' => __( 'Keys of the roles that must use it.', 'flx-roles' ),
+			),
+		),
+		'output'      => array(
+			'settings' => array(
+				'type'        => 'FlxTwoFactor',
+				'description' => __( 'The settings after the change.', 'flx-roles' ),
+				'resolve'     => static fn(): array => array( 'site' => true ),
+			),
+		),
+		'resolve'     => static function ( array $input ) {
+			$in = array();
+			foreach ( array( 'enabled', 'customers', 'remind' ) as $key ) {
+				if ( isset( $input[ $key ] ) ) {
+					$in[ $key ] = (bool) $input[ $key ];
+				}
+			}
+			foreach ( array( 'graceDays' => 'grace_days', 'trustedDays' => 'trusted_days' ) as $from => $key ) {
+				if ( isset( $input[ $from ] ) ) {
+					$in[ $key ] = flx_gql_int( $input[ $from ] );
+				}
+			}
+			foreach ( array( 'methods' => 'methods', 'requiredRoles' => 'required' ) as $from => $key ) {
+				if ( isset( $input[ $from ] ) ) {
+					$in[ $key ] = array_values( array_map( 'flx_gql_str', flx_gql_arr( $input[ $from ] ) ) );
+				}
+			}
+			$r = FLXR_Two_Factor_Service::save( $in );
+			return $r instanceof WP_Error ? $r : array();
+		},
+	)
+);
+
+flx_gql_mutation(
+	'flxTwoFactorReset',
+	array(
+		'description' => __( 'Removes the methods, backup codes and trusted devices of a person (lost phone).', 'flx-roles' ),
+		'cap'         => 'manage_options',
+		'input'       => array(
+			'userId' => array(
+				'type'        => 'Int!',
+				'description' => __( 'User ID.', 'flx-roles' ),
+			),
+		),
+		'output'      => array(
+			'settings' => array(
+				'type'        => 'FlxTwoFactor',
+				'description' => __( 'The settings after the change.', 'flx-roles' ),
+				'resolve'     => static fn(): array => array( 'site' => true ),
+			),
+		),
+		'resolve'     => static function ( array $input ) {
+			$r = flxr_2fa_reset( flx_gql_int( $input['userId'] ?? 0 ) );
+			return $r instanceof WP_Error ? $r : array();
 		},
 	)
 );

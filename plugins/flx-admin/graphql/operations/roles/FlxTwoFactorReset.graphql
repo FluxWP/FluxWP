@@ -1,0 +1,13 @@
+# Removes the methods, backup codes and trusted devices of one person (lost phone).
+mutation FlxTwoFactorReset($input: FlxTwoFactorResetInput!) {
+  flxTwoFactorReset(input: $input) {
+    settings {
+      ...FlxTwoFactorFields
+    }
+    errors {
+      code
+      message
+      field
+    }
+  }
+}
