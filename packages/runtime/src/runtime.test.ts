@@ -56,6 +56,7 @@ describe('resolveTarget (§6 order)', () => {
 
   it('picks the most specific route: Pages is not Posts', () => {
     expect(resolveTarget('menu:edit.php?post_type=page', env)).toMatchObject({ kind: 'manifest', module: 'core', screen: 'pages' });
+    expect(resolveTarget('menu:edit.php?post_type=event', env)).toEqual({ kind: 'web', path: 'edit.php?post_type=event' });
   });
 });
 

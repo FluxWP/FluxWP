@@ -6,6 +6,7 @@ import { useDashboard, useMe, useNavigate } from '@fluxwp/runtime';
 import { Badge, Card, EmptyState, Skeleton, Text } from '@/ui/primitives';
 import { Icon } from '@/ui/Icon';
 import { useScrollChrome } from '@/shell/chrome';
+import { usePull } from '@/ui/usePull';
 
 const toneColor = (t: string | undefined, c: ReturnType<typeof useUnistyles>['theme']['colors']) =>
   t === 'ok' ? c.success : t === 'warn' ? c.warning : t === 'danger' ? c.danger : t === 'accent' ? c.accent : c.primary;
@@ -16,6 +17,7 @@ export default function Dashboard() {
   const { theme } = useUnistyles();
   const me = useMe().data;
   const q = useDashboard();
+  const pull = usePull(q.refetch);
   const { go } = useNavigate();
   const h = new Date().getHours();
   const hello = t(h < 12 ? 'dashboard.morning' : h < 18 ? 'dashboard.afternoon' : 'dashboard.evening', { name: me?.user.name?.split(' ')[0] ?? '' });
@@ -26,7 +28,7 @@ export default function Dashboard() {
   const cards = [...q.data.cards].sort((a, b) => (a.order ?? 50) - (b.order ?? 50));
   const lists = [...q.data.lists].sort((a, b) => (a.order ?? 50) - (b.order ?? 50));
   return (
-    <ScrollView {...scrollChrome} contentContainerStyle={styles.wrap} refreshControl={<RefreshControl refreshing={q.isRefetching} onRefresh={() => void q.refetch()} tintColor={theme.colors.primary} />}>
+    <ScrollView {...scrollChrome} contentContainerStyle={styles.wrap} refreshControl={<RefreshControl {...pull} tintColor={theme.colors.primary} />}>
       <Text variant="title">{hello}</Text>
       {me ? <Text tone="muted">{me.site.name}</Text> : null}
       <View style={styles.grid}>

@@ -168,6 +168,9 @@ function parseArg(s: string): Arg {
 
 type Expr = (ctx: ExprContext) => unknown;
 
+/** WordPress and WooCommerce `*_gmt` fields carry no zone ("2026-12-25T22:38:45"); without one they read as phone time. */
+const utc = (v: unknown) => (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?$/.test(v) ? v.replace(' ', 'T') + 'Z' : v);
+
 function compileExpr(src: string): Expr {
   const [head, ...pipes] = src.split('|');
   const path = head!.trim();
@@ -177,7 +180,8 @@ function compileExpr(src: string): Expr {
     const parsed = args.map(parseArg);
     return f ? (v: unknown, ctx: ExprContext) => f(v, parsed, ctx) : (v: unknown) => v;
   });
-  return (ctx) => steps.reduce((v, step) => step(v, ctx), lookup(ctx, path));
+  const gmt = path.endsWith('_gmt') && pipes.some((p) => /^\s*(?:ago|date|datetime)\b/.test(p));
+  return (ctx) => steps.reduce((v, step) => step(v, ctx), gmt ? utc(lookup(ctx, path)) : lookup(ctx, path));
 }
 
 const TPL = /\{\{([^{}]+)\}\}/g;

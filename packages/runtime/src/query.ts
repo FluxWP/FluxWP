@@ -1,6 +1,6 @@
 // One QueryClient per account (caches never mix, plan §5) with a persister port: the platform gives a
 // key-value store per account (MMKV instance on mobile, Tauri store / localStorage on desktop).
-import { QueryClient } from '@tanstack/react-query';
+import { QueryClient, type Query } from '@tanstack/react-query';
 import { createAsyncStoragePersister } from '@tanstack/query-async-storage-persister';
 import { ApiError } from '@fluxwp/core';
 
@@ -41,6 +41,12 @@ export function createPersister(store: PersistStore) {
     },
   });
 }
+
+/**
+ * What the persister keeps: every query that has data. The library default keeps only queries whose last request
+ * succeeded, so one failed refresh (no connection) dropped the saved menu, theme and lists for the next start.
+ */
+export const keepsData = (query: Pick<Query, 'state'>): boolean => query.state.data !== undefined;
 
 /** Query keys. Each account has its own client, so keys do not repeat the account id. */
 export const qk = {

@@ -5,7 +5,7 @@ import { QueryClientProvider, type QueryClient } from '@tanstack/react-query';
 import type { Account, ApiClient } from '@fluxwp/core';
 import type { ConfigLayer } from '@fluxwp/manifest';
 import { apiFor } from './api';
-import { CACHE_BUSTER, CACHE_MAX_AGE, createPersister, createQueryClient, type PersistStore } from './query';
+import { CACHE_BUSTER, CACHE_MAX_AGE, createPersister, createQueryClient, keepsData, type PersistStore } from './query';
 import type { Renderer } from './renderer';
 
 export interface AppInfo {
@@ -48,7 +48,7 @@ export function AccountScope(props: { account: Account; renderer: Renderer; app:
   const body = <Ctx.Provider value={value}>{children}</Ctx.Provider>;
   if (!persister) return <QueryClientProvider client={client}>{body}</QueryClientProvider>;
   return (
-    <PersistQueryClientProvider client={client} persistOptions={{ persister, maxAge: CACHE_MAX_AGE, buster: CACHE_BUSTER }}>
+    <PersistQueryClientProvider client={client} persistOptions={{ persister, maxAge: CACHE_MAX_AGE, buster: CACHE_BUSTER, dehydrateOptions: { shouldDehydrateQuery: keepsData } }}>
       {body}
     </PersistQueryClientProvider>
   );

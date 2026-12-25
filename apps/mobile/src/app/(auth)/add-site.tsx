@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { LoginLogo } from '@/shell/entry/LoginLogo';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SafeAreaInsetsContext, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet } from 'react-native-unistyles';
 import { ApiError, AppPasswordError, DiscoveryError, OAuthError, loginApiKey, loginAppPassword, loginDemo, loginOAuth, loginOtp, otpStart, type Account, type SiteInfo } from '@fluxwp/core';
@@ -48,7 +48,14 @@ function errorKey(e: unknown): string {
   return 'errors.unknown';
 }
 
-export default function AddSite() {
+/** Over another screen iOS shows this as a sheet that already starts below the status bar: no top inset there. */
+export default function AddSiteScreen() {
+  const insets = useSafeAreaInsets();
+  const sheet = Platform.OS === 'ios' && router.canGoBack();
+  return <SafeAreaInsetsContext.Provider value={sheet ? { ...insets, top: 0 } : insets}><AddSite/></SafeAreaInsetsContext.Provider>;
+}
+
+function AddSite() {
   const { t } = useTranslation();
   const { giris, url: presetParam } = useLocalSearchParams<{ giris?: string; url?: string }>();
   const preset = typeof presetParam === 'string' ? presetParam : '';
@@ -92,7 +99,12 @@ export default function AddSite() {
       setBusy(null);
     }
   };
-  const done = (a: Account) => router.replace({ pathname: '/[account]', params: { account: accountKey(a.id) } });
+  const done = (a: Account) => {
+    // Opened over another account: close back to the root first, so the new account replaces it instead of stacking on
+    // top of it (a back arrow in place of the menu button).
+    if (router.canDismiss()) router.dismissAll();
+    router.replace({ pathname: '/[account]', params: { account: accountKey(a.id) } });
+  };
   const browserLogin = (target: SiteInfo, second = false) => run(second ? 'oauth2' : 'oauth', async () => {
     done(await loginOAuth(target, {
       scope: 'flx offline_access',

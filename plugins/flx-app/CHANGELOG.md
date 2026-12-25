@@ -1,5 +1,12 @@
 # Değişiklikler
 
+## 3.0.2
+
+- Uygulamada açılan panel ekranlarında sekmeler ve düğmeler yine içeriğin üstünde durur (Ödemeler, CRM, Uygulama gibi sekmeli ekranlarda içeriğin altına düşüyordu).
+- Çağrı Merkezi uygulamada ekranın sonuna kadar uzanır; kaydet çubukları ve yapay zekâ düğmesi gizli alt çubuk için boşluk bırakmaz.
+- Uygulamaya izin verme sayfasındaki düğmelerin dış köşeleri kesilmez.
+- Sipariş detayında durum kendi adıyla yazar ("processing" yerine "Hazırlanıyor"); sipariş listesinin başlığı "Siparişler" oldu.
+
 ## 3.0.1
 
 - İki faktörlü doğrulama kullanan hesaplar uygulamaya yalnız e-posta ya da WhatsApp koduyla giremez; tarayıcıyla giriş istenir (Flux Admin 3.1.0).

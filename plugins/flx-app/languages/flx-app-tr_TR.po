@@ -1850,7 +1850,7 @@ msgid "Store"
 msgstr "Mağaza"
 
 msgid "Orders"
-msgstr "Siparişleri"
+msgstr "Siparişler"
 
 msgid "Order"
 msgstr "Sipariş"

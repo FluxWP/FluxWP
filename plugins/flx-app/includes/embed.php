@@ -50,6 +50,9 @@ add_filter(
 	}
 );
 
+// Flux Admin'in alt çubuğu uygulamada gizli: ona yer ayıran kurallar (sohbet yüksekliği, kaydet çubukları) çalışmasın.
+add_filter( 'admin_body_class', fn( $c ) => flxapp_is_embed() ? str_replace( ' flxa-has-bottom', '', $c ) : $c, 999 );
+
 /**
  * Sayfanın altını kapatan uygulama çubuğunun yüksekliği (px). Mobil 1.0.4+ sayfayı sekme çubuğunun üstünde bitirir (0);
  * daha eski iOS sürümlerinde sayfa sekme çubuğunun altına uzanır: alttaki sabit parçalar (AI düğmesi, alttan açılan
@@ -85,6 +88,8 @@ function flxapp_embed_css() {
 		. "html body.flxapp-embed-mobile .flx-page__head>.flx-page__icon,html body.flxapp-embed-mobile .flx-page__head>.flx-page__title{display:none!important}"
 		. "html body.flxapp-embed-mobile .flx-page__head:not(:has(>.flx-page__backbtn,>.flx-page__actions)){display:none!important}"
 		. "html body.flxapp-embed-mobile .flx-page__head:has(>.flx-page__backbtn){justify-content:space-between}"
+		// Gizlenen başlık bölüm ızgarasının ilk satırını boşaltır; panel oraya, sekmelerin üstüne kaymasın.
+		. 'html body.flxapp-embed-mobile .flx-sections[data-heading]>.flx-sections__panel{grid-row:4}'
 		. "$b .notice,$b div.updated,$b div.error{margin:6px 0!important;padding:4px 10px!important}$b .notice p{margin:4px 0!important}"
 		. "$b .notice:nth-of-type(n+3){display:none!important}"
 		// Blok editörü: üst çubuk yok, tam ekran.

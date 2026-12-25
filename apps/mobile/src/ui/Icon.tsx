@@ -54,13 +54,15 @@ const map: Record<string, LucideIcon> = {
 
 /** WordPress / FluxWP menü slug'ları: ikonu "none" (CSS ile çizilen) menüler için. */
 const slugs: [RegExp, LucideIcon][] = [
-  [/^index\.php/, LayoutDashboard], [/^edit\.php\?post_type=page/, FileText], [/^edit\.php\?post_type=product/, Package],
+  [/^index\.php/, LayoutDashboard], [/^edit\.php\?post_type=page/, FileText], [/^edit\.php\?post_type=product/, Package], [/^edit\.php\?post_type=flx_wiki|^flx-wiki/, BookOpen],
   [/^edit\.php/, FileText], [/^upload\.php/, ImageIcon], [/^edit-comments/, MessageSquare], [/^themes\.php/, Palette],
   [/^plugins\.php/, Plug], [/^users\.php|^profile\.php/, Users], [/^tools\.php/, Wrench], [/^options-general/, Settings],
   [/^woocommerce$/, ShoppingBag], [/^wc-admin.*analytics/, BarChart3], [/^woocommerce-marketing/, Megaphone],
-  [/^flxb|flx-donate/, Heart], [/^flxs$|flx-certificates/, Award], [/^flx-chat/, MessageCircle], [/^flx-tasks/, ClipboardCheck],
+  [/^flxb|flx-donate/, Heart], [/^flxs$|flx-certificates/, Award], [/^flx-chatbot/, Bot], [/^flx-chat/, MessageCircle], [/^flx-tasks/, ClipboardCheck],
   [/^flxi-posta/, Inbox], [/^flxi$|flx-mail/, Send], [/^emsfb|flx-forms/i, FormInput], [/^flx-analytics/, TrendingUp],
   [/^flx-speed/, Gauge], [/^flx-social/, Share2], [/^flx-ai/, Sparkles], [/^flx-studio/, Clapperboard], [/^flxseo|flx-seo/, Search],
+  [/^flx-commerce/, Store], [/^flx-payment|^admin\.php\?page=wc-settings&tab=checkout/, CreditCard], [/^flx-crm/, Users], [/^flx-ads/, Megaphone],
+  [/^flx-files/, Folder], [/^flx-recaptcha/, ShieldCheck], [/^flx-blocks/, LayoutGrid], [/^flx-(graphql|headless)/, Code],
   [/^flx-qr/, QrCode], [/^flx-tv-remote/, Gamepad2], [/^flx-tv-board/, Tv], [/^flxapp|flx-app/, Smartphone],
   [/^flx-(setup|updater)/, RefreshCw], [/^flx-backup/, Archive], [/^flx-lang/, Languages], [/^flx-roles|^flxr/, UserCog], [/^flx-admin|^flxa/, Settings],
 ];
@@ -76,6 +78,6 @@ export function iconFor(name?: string, slug?: string): LucideIcon {
 
 export function Icon({ name, slug, size = 20, color, strokeWidth = 1.8 }: { name?: string; slug?: string; size?: number; color: string; strokeWidth?: number }) {
   const raw = (name ?? '').trim();
-  if (/^(https:|data:image\/)/.test(raw)) return <Image source={{ uri: raw }} style={{ width: size, height: size }} contentFit="contain" />;
+  if (/^(https?:|data:image\/)/.test(raw)) return <Image source={{ uri: raw }} style={{ width: size, height: size }} contentFit="contain" />;
   return createElement(iconFor(raw, slug), { size, color, strokeWidth });
 }

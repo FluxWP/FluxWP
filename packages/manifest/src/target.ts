@@ -77,7 +77,8 @@ export function formatTarget(t: Target): string {
 
 /**
  * Manifest `routes` matching for webview link capture: "admin.php?page=flx-crm-contacts&id={id}".
- * Query order does not matter; `{name}` captures a value.
+ * Query order does not matter; `{name}` captures a value. A page, post type or taxonomy the pattern does not name
+ * is another screen: `edit.php` is Posts, not `edit.php?post_type=event`; `users.php` is not `users.php?page=flx-roles`.
  */
 export function matchRoute(pattern: string, path: string): Record<string, string> | null {
   const [pp, pq = ''] = pattern.split('?', 2);
@@ -86,6 +87,7 @@ export function matchRoute(pattern: string, path: string): Record<string, string
   const want = new URLSearchParams(pq);
   const have = new URLSearchParams(aq);
   const out: Record<string, string> = {};
+  if (['page', 'post_type', 'taxonomy'].some((k) => have.has(k) && !want.has(k) && !(k === 'post_type' && have.get(k) === 'post'))) return null;
   for (const [k, v] of want) {
     const got = have.get(k);
     if (got === null) return null;

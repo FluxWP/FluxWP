@@ -4,6 +4,7 @@
 import { createContext, useContext, type ReactNode } from 'react';
 import { Platform, View, type ScrollViewProps, type StyleProp, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useShellModel } from '@fluxwp/runtime';
 
 /** Height of TopBar below the status bar: 4 top padding + 52 row + 6 bottom padding. */
 export const TOPBAR_HEIGHT = 62;
@@ -22,6 +23,13 @@ export function useChrome(): { top: number; bottom: number } {
   const overlaid = useContext(ChromeContext);
   const insets = useSafeAreaInsets();
   return overlaid ? { top: insets.top + TOPBAR_HEIGHT, bottom: insets.bottom } : { top: 0, bottom: 0 };
+}
+
+/** Distance of a floating button from the screen bottom: above the overlaid tab bar on iOS. */
+export function useFloatBottom(): number {
+  const { bottom } = useChrome();
+  const tabs = useShellModel().tabs.length > 0;
+  return bottom ? bottom + (tabs ? TABBAR_HEIGHT : 0) + 16 : 24;
 }
 
 /** Props for a full-screen ScrollView: native content insets, so pull-to-refresh and the scroll bar sit right. */
