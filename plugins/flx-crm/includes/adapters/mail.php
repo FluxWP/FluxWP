@@ -95,17 +95,17 @@ final class FLXCRM_Adapter_Mail {
 		}
 	}
 
-	/** SMS / WhatsApp: gönderim kaydı varsa ondan, yoksa (kayıt kapalı) iletinin kendisinden. */
+	/** SMS / WhatsApp: gönderim kaydı varsa ondan, yoksa (kayıt kapalı) iletinin kendisinden. Gizli gönderim (log = false) yazılmaz. */
 	public static function on_message( $channel, $to, $text, $r, $args ) {
+		if ( isset( $args['log'] ) && ! $args['log'] ) {
+			return; // Sent privately (verification code, temporary password): its text is kept nowhere.
+		}
 		if ( empty( $r['ok'] ) || 'email' === $channel || self::from_chat( $args['source'] ?? '' ) ) {
 			return;
 		}
 		try {
 			global $wpdb;
-			$row = null;
-			if ( ! isset( $args['log'] ) || $args['log'] ) {
-				$row = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . flxi_table( 'log' ) . ' WHERE channel = %s AND recipient = %s ORDER BY id DESC LIMIT 1', $channel, (string) $to ), ARRAY_A ); // phpcs:ignore WordPress.DB
-			}
+			$row = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . flxi_table( 'log' ) . ' WHERE channel = %s AND recipient = %s ORDER BY id DESC LIMIT 1', $channel, (string) $to ), ARRAY_A ); // phpcs:ignore WordPress.DB
 			if ( ! $row ) {
 				$cid = FLXCRM_Contacts::find( array( 'phone' => $to ) );
 				if ( $cid ) {

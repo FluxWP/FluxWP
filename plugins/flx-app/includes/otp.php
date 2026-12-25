@@ -116,14 +116,6 @@ function flxapp_otp_allowed( WP_User $user ) {
 	return (bool) apply_filters( 'flxapp_otp_allowed', $ok, $user );
 }
 
-/**
- * Hesap ikinci bir adım istiyor mu (iki adımlı doğrulama). Kodlu giriş tek adımdır: istiyorsa kod gönderilmez,
- * uygulama tarayıcıyla girişi kullanır.
- */
-function flxapp_otp_second_step( WP_User $user ) {
-	return (bool) apply_filters( 'flxapp_otp_second_step', false, $user );
-}
-
 function flxapp_otp_key( $login ) {
 	return 'flxapp_otp_' . flxapp_hash( 'otp|' . $login );
 }
@@ -273,7 +265,7 @@ function flxapp_rest_otp_start( WP_REST_Request $req ) {
 		return new WP_Error( 'flxapp_rate', __( 'Too many attempts. Try again in a little while.', 'flx-app' ), array( 'status' => 429 ) );
 	}
 	$pending = ! $user && 'email' === $type && flxapp_opt( 'otp_create' );
-	if ( ( $user && flxapp_otp_allowed( $user ) && ! flxapp_otp_second_step( $user ) ) || $pending ) {
+	if ( ( $user && flxapp_otp_allowed( $user ) ) || $pending ) {
 		$code = str_pad( (string) random_int( 0, 999999 ), 6, '0', STR_PAD_LEFT );
 		$sent = flxapp_otp_deliver( $user instanceof WP_User ? $user : null, $type, $value, $code );
 		if ( $sent ) {
@@ -342,12 +334,22 @@ function flxapp_rest_otp_verify( WP_REST_Request $req ) {
 		$uid     = $created instanceof WP_User ? (int) $created->ID : 0;
 	}
 	$user = $uid ? get_userdata( $uid ) : null;
-	$owns = $user instanceof WP_User && flxapp_otp_allowed( $user ) && ! flxapp_otp_second_step( $user )
+	$owns = $user instanceof WP_User && flxapp_otp_allowed( $user )
 		&& ( 'email' !== $type || strtolower( $user->user_email ) === $value )
 		&& ( 'phone' !== $type || flxapp_otp_phone_owner( $user, $value ) );
 	if ( ! $owns ) {
 		flxapp_otp_note_failure( $value, $uid, $key, $d, true );
 		return $bad;
+	}
+	/**
+	 * Does this account need a second step (two-step verification)? The code is one step only: they sign in with the browser.
+	 *
+	 * @param bool    $needed
+	 * @param WP_User $user
+	 */
+	if ( apply_filters( 'flxapp_otp_second_step', false, $user ) ) {
+		delete_transient( $key );
+		return new WP_Error( 'flxapp_otp_second_step', __( 'This account uses two-step verification. Sign in with the browser instead of a code.', 'flx-app' ), array( 'status' => 403 ) );
 	}
 	delete_transient( $key );
 	flxapp_otp_fail_clear( 'login|' . $value );

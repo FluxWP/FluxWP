@@ -106,7 +106,7 @@ Uygulama 43–128 karakterlik rastgele `verifier` üretir; `challenge` = base64u
 
 `session: "cookie"` WordPress çerezi verir (web görünümü); tarayıcıdan yalnız sitenin kendi kaynağından kabul edilir.
 
-### Flux App belirteci (Flux App 3.0.1+)
+### Flux App belirteci (Flux App 3.1.0+)
 
 `/exchange`'e `client_id` ekleyin, sonra:
 

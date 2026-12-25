@@ -396,9 +396,6 @@ if ( function_exists( 'flxapp_opt' ) ) {
 	list( , $r ) = $go( array( 'sub' => '6000' ), array( 'client_id' => $client ) );
 	add_filter( 'flxapp_otp_second_step', '__return_true' );
 	t_ok( 'invalid_grant' === $tok( array( 'client_id' => $client, 'grant_type' => FLXLG_Rest::GRANT_TYPE, 'grant' => $r['grant'] ) )['error'], 'izin alındıktan sonra iki adım açıldıysa belirteç yok' );
-	$mails = array();
-	t_rest( '/flxapp/v1/otp/start', array( 'login' => 'uye1@gmail.com', 'client_id' => $client ) );
-	t_ok( ! $mails, 'Flux App: iki adımlı hesaba giriş kodu gitmez' );
 	remove_filter( 'flxapp_otp_second_step', '__return_true' );
 	t_rest( '/flxapp/v1/otp/start', array( 'login' => 'uye1@gmail.com', 'client_id' => $client ) );
 	t_ok( 1 === count( $mails ), 'Flux App: olağan hesaba kod gider (değişmedi)', count( $mails ) );

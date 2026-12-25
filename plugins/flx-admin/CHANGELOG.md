@@ -1,5 +1,14 @@
 # Changelog
 
+## 3.1.0
+
+- **İki faktörlü doğrulama.** Şifreden sonra ikinci bir kod sorulur; şifreyi öğrenen biri hesaba giremez. Yöntemler: doğrulama uygulaması (QR kod, elle eklenecek anahtar ve kopyalanabilir bağlantı), e-posta, SMS ve WhatsApp. Varsayılan olarak yalnız doğrulama uygulaması açıktır, ötekiler Kullanıcılar › İki faktörlü doğrulama'dan açılır. SMS ve WhatsApp için Flux Mail'de bağlantı gerekir.
+- Herkes kendi hesabı için açar: panelde Profil › Güvenlik, müşteriler Hesabım › Hesap güvenliği. Kısa kod: `[flx_account_security]`.
+- Yönetici rol rol zorunlu tutabilir ve kurulum için süre verebilir. Süre dolunca kişi kurmadan devam edemez.
+- 10 yedek kod, isteğe bağlı "bu cihazda sorma", yönetici tarafından sıfırlama (telefon kaybolursa) ve sunucuda `wp flx-2fa reset <kullanıcı>`.
+- Hiçbir yöntemi açmamış kişilere panelde haftada bir hatırlatma. Sistem kontrolü, yalnız şifreyle giren yöneticileri gösterir.
+- Kontrol her giriş yolunda geçerlidir: WordPress, WooCommerce, Google, Flux App'in tarayıcı girişi. Bu hesaplar XML-RPC'ye hesap şifresiyle giremez, uygulama parolası gerekir.
+
 ## 3.0.0
 
 - Sürüm numarası 3.0.0 oldu: bütün FluxWP eklentileri artık aynı numaradan devam ediyor. Ayarlar ve veriler aynen kalır.

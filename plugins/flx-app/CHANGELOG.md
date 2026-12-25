@@ -1,9 +1,12 @@
 # Değişiklikler
 
-## 3.0.1
+## 3.1.0
 
 - Başka bir FluxWP paketi (ör. Flux Login'in Google ve Apple girişi) kendi doğruladığı kişi için uygulamaya normal erişim belirtecini verdirebilir (`flxapp_token_grant`).
-- İki adımlı doğrulama açık hesaplara uygulama giriş kodu gönderilmez; bu kişiler uygulamaya tarayıcıyla girer (`flxapp_otp_second_step`).
+
+## 3.0.1
+
+- İki faktörlü doğrulama kullanan hesaplar uygulamaya yalnız e-posta ya da WhatsApp koduyla giremez; tarayıcıyla giriş istenir (Flux Admin 3.1.0).
 
 ## 3.0.0
 

@@ -1450,3 +1450,6 @@ msgstr "チェックイン後、次のアプリにサインインします。"
 
 msgid "The realtime service is not answering; apps poll until it is back."
 msgstr "リアルタイムサービスは応答しない。"
+
+msgid "This account uses two-step verification. Sign in with the browser instead of a code."
+msgstr "このアカウントは2段階認証を使用しています。コードではなくブラウザーからログインしてください。"

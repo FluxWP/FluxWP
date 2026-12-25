@@ -1,12 +1,6 @@
 msgid ""
 msgstr "Content-Type: text/plain; charset=UTF-8\nLanguage: tr_TR\nPlural-Forms: nplurals=2; plural=(n != 1);\n"
 
-msgid "Flux Roles is now part of Flux Admin (Users › Roles). The old plugin was removed; roles, permissions, phones and referral links were kept."
-msgstr "Flux Roles artık Flux Admin'in parçası (Kullanıcılar › Roller). Eski eklenti kaldırıldı; roller, yetkiler, telefonlar ve referans linkleri korundu."
-
-msgid "Flux Roles is now part of Flux Admin (Users › Roles). The old plugin was deactivated; roles, permissions, phones and referral links were kept. You can delete it from the Plugins screen."
-msgstr "Flux Roles artık Flux Admin'in parçası (Kullanıcılar › Roller). Eski eklenti kapatıldı; roller, yetkiler, telefonlar ve referans linkleri korundu. Eklentiler ekranından silebilirsiniz."
-
 msgid "Automatic (first available: Tasks, Certificates, Donations)"
 msgstr "Otomatik (ilk erişebildiği: Görevler, Sertifikalar, Bağışlar)"
 
@@ -184,6 +178,21 @@ msgstr "Giriş bilgilerini gönderdi"
 msgid "Chose a new password"
 msgstr "Yeni şifresini belirledi"
 
+msgid "Turned on a verification method"
+msgstr "Bir doğrulama yöntemini açtı"
+
+msgid "Turned off a verification method"
+msgstr "Bir doğrulama yöntemini kapattı"
+
+msgid "Created new backup codes"
+msgstr "Yeni yedek kodlar oluşturdu"
+
+msgid "Two-step verification was reset"
+msgstr "İki faktörlü doğrulama sıfırlandı"
+
+msgid "Changed the two-step verification settings"
+msgstr "İki faktörlü doğrulama ayarlarını değiştirdi"
+
 msgid "Turned on a plugin"
 msgstr "Eklenti açtı"
 
@@ -301,8 +310,17 @@ msgstr "Kullanıcılar"
 msgid "All users"
 msgstr "Tüm kullanıcılar"
 
+msgid "Two-step verification"
+msgstr "İki faktörlü doğrulama"
+
 msgid "You are not allowed to do this."
 msgstr "Bu işlem için yetkiniz yok."
+
+msgid "Flux Roles is now part of Flux Admin (Users › Roles). The old plugin was removed; roles, permissions, phones and referral links were kept."
+msgstr "Flux Roles artık Flux Admin'in parçası (Kullanıcılar › Roller). Eski eklenti kaldırıldı; roller, yetkiler, telefonlar ve referans linkleri korundu."
+
+msgid "Flux Roles is now part of Flux Admin (Users › Roles). The old plugin was deactivated; roles, permissions, phones and referral links were kept. You can delete it from the Plugins screen."
+msgstr "Flux Roles artık Flux Admin'in parçası (Kullanıcılar › Roller). Eski eklenti kapatıldı; roller, yetkiler, telefonlar ve referans linkleri korundu. Eklentiler ekranından silebilirsiniz."
 
 msgid "Director"
 msgstr "Müdür"
@@ -682,59 +700,387 @@ msgstr "Açık ama henüz uygulanmayan yetkiler var; şu eklentilerin güncellem
 msgid "All enabled permissions are enforced."
 msgstr "Açık yetkilerin hepsi uygulanıyor."
 
-msgid "Change your own access and password on your profile."
-msgstr "Kendi erişiminizi ve şifrenizi profilinizden değiştirin."
+msgid "It is turned off: everyone signs in with only their password."
+msgstr "Kapalı: herkes yalnız şifresiyle giriş yapıyor."
 
-msgid "You can't change your own role."
-msgstr "Kendi rolünüzü değiştiremezsiniz."
+msgid "Administrators who sign in with only their password: %s."
+msgstr "Yalnız şifreyle giriş yapan yöneticiler: %s."
 
-msgid "You are not allowed to change this user's role."
-msgstr "Bu kullanıcının rolünü değiştirme yetkiniz yok."
+msgid "Every administrator uses it."
+msgstr "Bütün yöneticiler kullanıyor."
 
-msgid "This is the last administrator; make someone else an administrator first."
-msgstr "Bu son yönetici; önce başka birini yönetici yapın."
+msgid "until %s"
+msgstr "%s tarihine kadar"
 
-msgid "This user's administrator access comes from elsewhere and can't be removed here."
-msgstr "Bu kullanıcının yönetici erişimi başka yerden geliyor, buradan kaldırılamaz."
+msgid "Recommended"
+msgstr "Önerilen"
 
-msgid "Organizations are added in the package that keeps them."
-msgstr "Kurumlar, onları tutan pakette eklenir."
+msgid "Asked first"
+msgstr "Önce bu sorulur"
 
-msgid "The action could not be completed."
-msgstr "İşlem yapılamadı."
+msgid "Ask this one first"
+msgstr "Önce bunu sor"
 
-msgid "Another user has this e-mail address."
-msgstr "Bu e-posta adresi başka bir kullanıcıda."
+msgid "Back"
+msgstr "Geri"
 
-msgid "This username is taken."
-msgstr "Bu kullanıcı adı alınmış."
+msgid "Continue"
+msgstr "Devam et"
 
-msgid "This number already belongs to %s."
-msgstr "Bu numara zaten %s kişisine kayıtlı."
+msgid "Done"
+msgstr "Bitti"
 
-msgid "Unknown role."
-msgstr "Bilinmeyen rol."
+msgid "Cancel"
+msgstr "Vazgeç"
 
-msgid "Unknown permission: %s."
-msgstr "Bilinmeyen yetki: %s."
+msgid "Copy"
+msgstr "Kopyala"
 
-msgid "This screen is not available."
-msgstr "Bu ekran kullanılamıyor."
+msgid "Copied"
+msgstr "Kopyalandı"
 
-msgid "Enter 1 to 365 days."
-msgstr "1 ile 365 gün arası girin."
+msgid "Something went wrong. Try again."
+msgstr "Bir sorun oluştu. Yeniden deneyin."
 
-msgid "Only roles added from the panel can be deleted."
-msgstr "Yalnız panelden eklenen roller silinebilir."
+msgid "Verification code"
+msgstr "Doğrulama kodu"
 
-msgid "No user with this username or email. Create the user first."
-msgstr "Bu kullanıcı adı ya da e-posta ile kayıtlı kullanıcı yok. Önce kullanıcıyı oluşturun."
+msgid "Verify"
+msgstr "Doğrula"
 
-msgid "Administrators can't get this role; they already see everything."
-msgstr "Yöneticiye bu rol verilmez; yönetici zaten her şeyi görür."
+msgid "Turn on"
+msgstr "Aç"
 
-msgid "Not found."
-msgstr "Bulunamadı."
+msgid "Turn off"
+msgstr "Kapat"
+
+msgid "Turn this method off?"
+msgstr "Bu yöntem kapatılsın mı?"
+
+msgid "This is your only method. Without it your account is protected by your password alone."
+msgstr "Açık olan tek yönteminiz bu. Kapatırsanız hesabınızı yalnız şifreniz korur."
+
+msgid "Set up again"
+msgstr "Yeniden kur"
+
+msgid "New phone? Set the app up again; the old one stops working."
+msgstr "Telefonunuz mu değişti? Uygulamayı yeniden kurun; eskisi çalışmaz olur."
+
+msgid "Change number"
+msgstr "Numarayı değiştir"
+
+msgid "Your account is protected"
+msgstr "Hesabınız korunuyor"
+
+msgid "We ask for a code when you sign in on a new device."
+msgstr "Yeni bir cihazdan girerken kod sorarız."
+
+msgid "Your account is protected by your password only"
+msgstr "Hesabınızı yalnız şifreniz koruyor"
+
+msgid "Turn on a method: even if somebody learns your password, they cannot sign in."
+msgstr "Bir yöntem açın: şifrenizi öğrenen biri bile hesabınıza giremez."
+
+msgid "No method can be turned on right now. Contact the site administrator."
+msgstr "Şu anda açılabilecek bir yöntem yok. Site yöneticisine başvurun."
+
+msgid "Install an authenticator app"
+msgstr "Doğrulama uygulaması yükleyin"
+
+msgid "Google Authenticator, Microsoft Authenticator, 1Password, Apple Passwords or any other app works."
+msgstr "Google Authenticator, Microsoft Authenticator, 1Password, Apple Parolalar ya da başka bir uygulama olur."
+
+msgid "Scan the QR code"
+msgstr "QR kodu okutun"
+
+msgid "In the app choose to add an account and point the camera at this code."
+msgstr "Uygulamada hesap eklemeyi seçip kamerayı bu koda tutun."
+
+msgid "Enter the 6-digit code from the app"
+msgstr "Uygulamadaki 6 haneli kodu girin"
+
+msgid "Cannot scan it? Add the key by hand"
+msgstr "Okutamıyor musunuz? Anahtarı elle ekleyin"
+
+msgid "Setup key"
+msgstr "Kurulum anahtarı"
+
+msgid "Copy setup link"
+msgstr "Kurulum bağlantısını kopyala"
+
+msgid "Open in the app on this phone"
+msgstr "Bu telefondaki uygulamada aç"
+
+msgid "QR code for the authenticator app"
+msgstr "Doğrulama uygulaması için QR kod"
+
+msgid "Phone number"
+msgstr "Telefon numarası"
+
+msgid "With the country code, for example +90 532 123 45 67."
+msgstr "Ülke koduyla yazın, örneğin +90 532 123 45 67."
+
+msgid "Send code"
+msgstr "Kod gönder"
+
+msgid "Send a new code"
+msgstr "Yeni kod gönder"
+
+msgid "New code in %s s"
+msgstr "%s sn sonra yeni kod"
+
+msgid "Enter the 6-digit code we sent to %s."
+msgstr "Gönderdiğimiz 6 haneli kodu girin: %s"
+
+msgid "Codes go to your account's address, %s."
+msgstr "Kodlar hesabınızın e-posta adresine gider: %s."
+
+msgid "Backup codes"
+msgstr "Yedek kodlar"
+
+msgid "For the day you do not have your phone with you."
+msgstr "Telefonunuzun yanınızda olmadığı günler için."
+
+msgid "%s codes left"
+msgstr "%s kod kaldı"
+
+msgid "Save your backup codes"
+msgstr "Yedek kodlarınızı saklayın"
+
+msgid "Each code signs you in once when you cannot use your method. Keep them somewhere safe; they are not shown again."
+msgstr "Yönteminizi kullanamadığınızda her kod bir kez giriş yaptırır. Güvenli bir yerde saklayın; bir daha gösterilmez."
+
+msgid "Create new codes"
+msgstr "Yeni kod oluştur"
+
+msgid "You have codes that still work. If you lost the list, create new ones; the old ones stop working."
+msgstr "Hâlâ çalışan kodlarınız var. Listeyi kaybettiyseniz yenilerini oluşturun; eskiler geçersiz olur."
+
+msgid "Download"
+msgstr "İndir"
+
+msgid "I saved them"
+msgstr "Kaydettim"
+
+msgid "Trusted devices"
+msgstr "Güvenilen cihazlar"
+
+msgid "We do not ask for a code on these devices."
+msgstr "Bu cihazlarda kod sormayız."
+
+msgid "No trusted devices. Tick \"Do not ask on this device\" when you sign in to add one."
+msgstr "Güvenilen cihaz yok. Eklemek için giriş yaparken \"Bu cihazda sorma\" kutusunu işaretleyin."
+
+msgid "This device"
+msgstr "Bu cihaz"
+
+msgid "Forget all devices"
+msgstr "Bütün cihazları unut"
+
+msgid "Confirm that it is you"
+msgstr "Siz olduğunuzu doğrulayın"
+
+msgid "Enter your account password. If you do not have one, sign out and sign in again."
+msgstr "Hesap şifrenizi girin. Şifreniz yoksa çıkış yapıp yeniden giriş yapın."
+
+msgid "Use the new address"
+msgstr "Yeni adresi kullan"
+
+msgid "Your account now has another address (%s). Codes go to the old one until you confirm the new one."
+msgstr "Hesabınızın adresi değişti (%s). Yenisini onaylayana kadar kodlar eskisine gider."
+
+msgid "Enter a code before changing your security settings."
+msgstr "Güvenlik ayarlarını değiştirmeden önce bir kod girin."
+
+msgid "Use a backup code"
+msgstr "Yedek kod kullan"
+
+msgid "Turn on JavaScript to set up two-step verification."
+msgstr "İki faktörlü doğrulamayı kurmak için JavaScript'i açın."
+
+msgid "If they lost their phone, reset it: their methods, backup codes and trusted devices are removed and they are signed out."
+msgstr "Telefonunu kaybettiyse sıfırlayın: yöntemleri, yedek kodları ve güvenilen cihazları silinir, oturumları kapanır."
+
+msgid "This person signs in with only their password."
+msgstr "Bu kişi yalnız şifresiyle giriş yapıyor."
+
+msgid "Reset two-step verification of this person?"
+msgstr "Bu kişinin iki faktörlü doğrulaması sıfırlansın mı?"
+
+msgid "Reset"
+msgstr "Sıfırla"
+
+msgid "Account security"
+msgstr "Hesap güvenliği"
+
+msgid "Two-step verification is not available for your account."
+msgstr "İki faktörlü doğrulama hesabınız için kullanılamıyor."
+
+msgid "Protect your account with a code at sign-in."
+msgstr "Hesabınızı girişte sorulan bir kodla koruyun."
+
+msgid "Your role requires it. Set it up by %s, or you will be asked to at your next sign-in."
+msgstr "Rolünüz için zorunlu. %s tarihine kadar kurun, yoksa sonraki girişinizde kurmanız istenir."
+
+msgid "Even if somebody learns your password, they cannot sign in without the code on your phone. It takes a minute."
+msgstr "Şifrenizi öğrenen biri bile telefonunuzdaki kod olmadan giremez. Kurulumu bir dakika sürer."
+
+msgid "Turn on two-step verification"
+msgstr "İki faktörlü doğrulamayı etkinleştirin"
+
+msgid "Set up now"
+msgstr "Şimdi kur"
+
+msgid "Remind me in a week"
+msgstr "Bir hafta sonra hatırlat"
+
+msgid "Do not ask on this device for %s day"
+msgid_plural "Do not ask on this device for %s days"
+msgstr[0] "Bu cihazda %s gün sorma"
+msgstr[1] "Bu cihazda %s gün sorma"
+
+msgid "This account uses two-step verification. Use an application password here."
+msgstr "Bu hesap iki faktörlü doğrulama kullanıyor. Burada bir uygulama parolası kullanın."
+
+msgid "You have signed in."
+msgstr "Giriş yaptınız."
+
+msgid "Enter the 6-digit code shown in your authenticator app."
+msgstr "Doğrulama uygulamanızda görünen 6 haneli kodu girin."
+
+msgid "Enter one of the backup codes you saved. Each code works once."
+msgstr "Sakladığınız yedek kodlardan birini girin. Her kod bir kez çalışır."
+
+msgid "Try another way"
+msgstr "Başka bir yol deneyin"
+
+msgid "Backup code"
+msgstr "Yedek kod"
+
+msgid "Sign in with another account"
+msgstr "Başka hesapla giriş yap"
+
+msgid "Set up two-step verification"
+msgstr "İki faktörlü doğrulamayı kurun"
+
+msgid "Protect your account"
+msgstr "Hesabınızı koruyun"
+
+msgid "Your role requires two-step verification. Choose a method to continue."
+msgstr "Rolünüz için iki faktörlü doğrulama zorunlu. Devam etmek için bir yöntem seçin."
+
+msgid "The page has expired. Reload it and try again."
+msgstr "Sayfanın süresi doldu. Yenileyip tekrar deneyin."
+
+msgid "Confirm that it is you first."
+msgstr "Önce siz olduğunuzu doğrulayın."
+
+msgid "This method is not available."
+msgstr "Bu yöntem kullanılamıyor."
+
+msgid "Enter a valid phone number with its country code."
+msgstr "Ülke koduyla geçerli bir telefon numarası girin."
+
+msgid "Too many wrong codes. Try again in %s minute."
+msgid_plural "Too many wrong codes. Try again in %s minutes."
+msgstr[0] "Çok fazla yanlış kod girildi. %s dakika sonra yeniden deneyin."
+msgstr[1] "Çok fazla yanlış kod girildi. %s dakika sonra yeniden deneyin."
+
+msgid "Authenticator app"
+msgstr "Doğrulama uygulaması"
+
+msgid "A code from an app on your phone. Works without internet or signal."
+msgstr "Kodu telefonunuzdaki uygulama verir. İnternet ya da şebeke olmadan da çalışır."
+
+msgid "We send a code to your e-mail address at each sign-in."
+msgstr "Her girişte e-posta adresinize kod göndeririz."
+
+msgid "SMS"
+msgstr "SMS"
+
+msgid "We send a code to your phone by text message."
+msgstr "Telefonunuza SMS ile kod göndeririz."
+
+msgid "WhatsApp"
+msgstr "WhatsApp"
+
+msgid "We send a code to your WhatsApp."
+msgstr "WhatsApp'ınıza kod göndeririz."
+
+msgid "The code is wrong or has expired."
+msgstr "Kod yanlış ya da süresi dolmuş."
+
+msgid "The password is wrong."
+msgstr "Şifre yanlış."
+
+msgid "The code could not be sent."
+msgstr "Kod gönderilemedi."
+
+msgid "Too many codes were sent. Try again in an hour or use another method."
+msgstr "Çok fazla kod gönderildi. Bir saat sonra yeniden deneyin ya da başka bir yöntem kullanın."
+
+msgid "The code could not be sent. Try another method or contact the site administrator."
+msgstr "Kod gönderilemedi. Başka bir yöntem deneyin ya da site yöneticisine başvurun."
+
+msgid "%1$s is your verification code for %2$s. It is valid for 10 minutes. Do not share it with anyone."
+msgstr "%2$s doğrulama kodunuz: %1$s. 10 dakika geçerlidir. Kimseyle paylaşmayın."
+
+msgid "Your verification code for %s"
+msgstr "%s doğrulama kodunuz"
+
+msgid "Your verification code"
+msgstr "Doğrulama kodunuz"
+
+msgid "The code is valid for 10 minutes. If you are not signing in right now, somebody knows your password: change it."
+msgstr "Kod 10 dakika geçerlidir. Şu anda giriş yapmıyorsanız biri şifrenizi biliyor demektir: şifrenizi değiştirin."
+
+msgid "The setup has expired. Start again."
+msgstr "Kurulumun süresi doldu. Baştan başlayın."
+
+msgid "This method is not turned on."
+msgstr "Bu yöntem açık değil."
+
+msgid "Your role requires two-step verification. Turn on another method first."
+msgstr "Rolünüz için iki faktörlü doğrulama zorunlu. Önce başka bir yöntem açın."
+
+msgid "Change your own methods on your profile."
+msgstr "Kendi yöntemlerinizi profilinizden değiştirin."
+
+msgid "Unknown device"
+msgstr "Bilinmeyen cihaz"
+
+msgid "Two-step verification is on"
+msgstr "İki faktörlü doğrulama açıldı"
+
+msgid "This method was turned on for your account: %s."
+msgstr "Hesabınızda şu yöntem açıldı: %s."
+
+msgid "A verification method was turned off"
+msgstr "Bir doğrulama yöntemi kapatıldı"
+
+msgid "This method was turned off for your account: %s."
+msgstr "Hesabınızda şu yöntem kapatıldı: %s."
+
+msgid "An administrator removed the verification methods of your account. You now sign in with only your password; turn it on again on your profile."
+msgstr "Bir yönetici hesabınızın doğrulama yöntemlerini kaldırdı. Artık yalnız şifrenizle giriş yapıyorsunuz; profilinizden yeniden açın."
+
+msgid "A backup code was used"
+msgstr "Bir yedek kod kullanıldı"
+
+msgid "Somebody signed in to your account with a backup code. Codes left: %s."
+msgstr "Hesabınıza bir yedek kodla giriş yapıldı. Kalan kod: %s."
+
+msgid "Wrong verification codes"
+msgstr "Yanlış doğrulama kodları"
+
+msgid "Your password was entered correctly, but the verification code was wrong several times. If this was not you, somebody knows your password: change it now."
+msgstr "Şifreniz doğru girildi ama doğrulama kodu birkaç kez yanlış yazıldı. Bunu siz yapmadıysanız biri şifrenizi biliyor: hemen değiştirin."
+
+msgid "[%1$s] %2$s"
+msgstr "[%1$s] %2$s"
+
+msgid "If you did not expect this, contact the site administrator."
+msgstr "Bunu beklemiyorduysanız site yöneticisine başvurun."
 
 msgid "One permission of the Roles and access table."
 msgstr "Roller ve erişim tablosundaki bir yetki."
@@ -1194,3 +1540,192 @@ msgstr "Yapılamayan kullanıcılar ve nedeni."
 
 msgid "Enter a temporary password or choose how to send the sign-in details."
 msgstr "Geçici şifre girin ya da giriş bilgilerinin nasıl gönderileceğini seçin."
+
+msgid "A way to get the code."
+msgstr "Kodu almanın bir yolu."
+
+msgid "Method key: totp, email, sms or whatsapp."
+msgstr "Yöntem anahtarı: totp, email, sms ya da whatsapp."
+
+msgid "Method name."
+msgstr "Yöntem adı."
+
+msgid "How it works."
+msgstr "Nasıl çalıştığı."
+
+msgid "People may use it."
+msgstr "Kişiler kullanabilir."
+
+msgid "It can be used now; SMS and WhatsApp need a connection."
+msgstr "Şu anda kullanılabilir; SMS ve WhatsApp bağlantı ister."
+
+msgid "Why it cannot be used; empty when it can."
+msgstr "Neden kullanılamadığı; kullanılabiliyorsa boş."
+
+msgid "Where the connection is made; empty when nothing is missing."
+msgstr "Bağlantının kurulduğu yer; eksik yoksa boş."
+
+msgid "A role and whether it requires two-step verification."
+msgstr "Bir rol ve iki faktörlü doğrulamanın o rolde zorunlu olup olmadığı."
+
+msgid "Role name."
+msgstr "Rol adı."
+
+msgid "People in the role must use it."
+msgstr "Bu roldekiler kullanmak zorunda."
+
+msgid "People with the role."
+msgstr "Bu roldeki kişi sayısı."
+
+msgid "People with the role who have it on."
+msgstr "Bu rolde olup açmış olanlar."
+
+msgid "A person with panel access."
+msgstr "Panele girebilen bir kişi."
+
+msgid "Names of the methods that are on; empty when not protected."
+msgstr "Açık yöntemlerin adları; korunmuyorsa boş."
+
+msgid "The role of the person requires it."
+msgstr "Kişinin rolünde zorunlu."
+
+msgid "When it must be set up (ISO 8601, UTC); empty when not required or already on."
+msgstr "En geç ne zaman kurulacağı (ISO 8601, UTC); zorunlu değilse ya da açıksa boş."
+
+msgid "You may reset the methods of this person."
+msgstr "Bu kişinin yöntemlerini sıfırlayabilirsiniz."
+
+msgid "Two-step verification: the settings and who is protected."
+msgstr "İki faktörlü doğrulama: ayarlar ve kimlerin korunduğu."
+
+msgid "Two-step verification is on."
+msgstr "İki faktörlü doğrulama açık."
+
+msgid "Customers may turn it on in My account."
+msgstr "Müşteriler Hesabım sayfasından açabilir."
+
+msgid "Weekly reminder in the panel for people without it."
+msgstr "Açmamış olanlara panelde haftalık hatırlatma."
+
+msgid "Days a person in a required role has before setup is forced: 0, 1, 3, 7, 14 or 30."
+msgstr "Zorunlu roldeki kişinin kurulum için kaç günü olduğu: 0, 1, 3, 7, 14 ya da 30."
+
+msgid "Days a trusted device is not asked again: 0 (off), 7, 30 or 90."
+msgstr "Güvenilen cihaza kaç gün sorulmayacağı: 0 (kapalı), 7, 30 ya da 90."
+
+msgid "Ways to get the code."
+msgstr "Kodu almanın yolları."
+
+msgid "Roles with panel access."
+msgstr "Panele girebilen roller."
+
+msgid "People with panel access (at most 200), unprotected first."
+msgstr "Panele girebilen kişiler (en çok 200), önce korunmayanlar."
+
+msgid "People with panel access."
+msgstr "Panele girebilen kişiler."
+
+msgid "People with panel access who have it on."
+msgstr "Panele girebilen ve açmış olan kişiler."
+
+msgid "Customers who turned it on."
+msgstr "Açmış olan müşteriler."
+
+msgid "The signed-in user has it on."
+msgstr "Giriş yapan kişide açık."
+
+msgid "Where the signed-in user sets up their own."
+msgstr "Giriş yapan kişinin kendi kurulum sayfası."
+
+msgid "Two-step verification settings and who is protected."
+msgstr "İki faktörlü doğrulama ayarları ve kimlerin korunduğu."
+
+msgid "Saves the two-step verification settings. Fields you leave out stay as they are."
+msgstr "İki faktörlü doğrulama ayarlarını kaydeder. Gönderilmeyen alanlar olduğu gibi kalır."
+
+msgid "Turn two-step verification on or off."
+msgstr "İki faktörlü doğrulamayı açar ya da kapatır."
+
+msgid "Days before setup is forced: 0, 1, 3, 7, 14 or 30."
+msgstr "Kurulum zorunlu olmadan önceki gün sayısı: 0, 1, 3, 7, 14 ya da 30."
+
+msgid "Keys of the methods people may use."
+msgstr "Kullanılabilecek yöntemlerin anahtarları."
+
+msgid "Keys of the roles that must use it."
+msgstr "Zorunlu olan rollerin anahtarları."
+
+msgid "The settings after the change."
+msgstr "Değişiklikten sonraki ayarlar."
+
+msgid "Removes the methods, backup codes and trusted devices of a person (lost phone)."
+msgstr "Kişinin yöntemlerini, yedek kodlarını ve güvenilen cihazlarını siler (kayıp telefon)."
+
+msgid "Change your own access and password on your profile."
+msgstr "Kendi erişiminizi ve şifrenizi profilinizden değiştirin."
+
+msgid "You can't change your own role."
+msgstr "Kendi rolünüzü değiştiremezsiniz."
+
+msgid "You are not allowed to change this user's role."
+msgstr "Bu kullanıcının rolünü değiştirme yetkiniz yok."
+
+msgid "This is the last administrator; make someone else an administrator first."
+msgstr "Bu son yönetici; önce başka birini yönetici yapın."
+
+msgid "This user's administrator access comes from elsewhere and can't be removed here."
+msgstr "Bu kullanıcının yönetici erişimi başka yerden geliyor, buradan kaldırılamaz."
+
+msgid "Organizations are added in the package that keeps them."
+msgstr "Kurumlar, onları tutan pakette eklenir."
+
+msgid "The action could not be completed."
+msgstr "İşlem yapılamadı."
+
+msgid "Another user has this e-mail address."
+msgstr "Bu e-posta adresi başka bir kullanıcıda."
+
+msgid "This username is taken."
+msgstr "Bu kullanıcı adı alınmış."
+
+msgid "This number already belongs to %s."
+msgstr "Bu numara zaten %s kişisine kayıtlı."
+
+msgid "Unknown role."
+msgstr "Bilinmeyen rol."
+
+msgid "Unknown permission: %s."
+msgstr "Bilinmeyen yetki: %s."
+
+msgid "This screen is not available."
+msgstr "Bu ekran kullanılamıyor."
+
+msgid "Enter 1 to 365 days."
+msgstr "1 ile 365 gün arası girin."
+
+msgid "Only roles added from the panel can be deleted."
+msgstr "Yalnız panelden eklenen roller silinebilir."
+
+msgid "No user with this username or email. Create the user first."
+msgstr "Bu kullanıcı adı ya da e-posta ile kayıtlı kullanıcı yok. Önce kullanıcıyı oluşturun."
+
+msgid "Administrators can't get this role; they already see everything."
+msgstr "Yöneticiye bu rol verilmez; yönetici zaten her şeyi görür."
+
+msgid "Not found."
+msgstr "Bulunamadı."
+
+msgid "Needs an SMS connection in Flux Mail."
+msgstr "Flux Mail'de bir SMS bağlantısı gerekir."
+
+msgid "Needs a WhatsApp connection in Flux Mail."
+msgstr "Flux Mail'de bir WhatsApp bağlantısı gerekir."
+
+msgid "Choose one of the offered periods."
+msgstr "Sunulan sürelerden birini seçin."
+
+msgid "Unknown method."
+msgstr "Bilinmeyen yöntem."
+
+msgid "Keep at least one working method on."
+msgstr "Çalışan en az bir yöntem açık kalsın."

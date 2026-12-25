@@ -112,6 +112,20 @@ add_action(
 				'preload'      => array( array( 'FlxRolesScreen', array( 'members' => 0 ) ) ),
 			)
 		);
+		add_users_page( __( 'Two-step verification', 'flx-roles' ), __( 'Two-step verification', 'flx-roles' ), 'manage_options', 'flx-security', 'flxr_render_page' );
+		flx_admin_screen(
+			'flx-security',
+			array(
+				'module'       => 'flxr-security',
+				'assets_dir'   => FLXA_DIR . 'assets/flux/',
+				'assets_url'   => FLXA_URL . 'assets/flux/',
+				'version'      => FLXR_VERSION,
+				'options'      => 'flxr_screen_options',
+				'container_id' => 'flxr-security-app',
+				'wrap_class'   => 'flxr-wrap',
+				'preload'      => array( array( 'FlxSecurityScreen', array() ) ),
+			)
+		);
 	}
 );
 

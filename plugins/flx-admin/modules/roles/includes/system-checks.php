@@ -99,5 +99,31 @@ function flxr_system_checks( $checks ) {
 		'action_url'   => $url,
 		'action_label' => __( 'Roles and access', 'flx-roles' ),
 	);
+	// Administrators who sign in with only a password.
+	$bare = array();
+	foreach ( get_users( array( 'role' => 'administrator', 'number' => 200 ) ) as $u ) {
+		if ( $u instanceof WP_User && ! flxr_2fa_methods_of( $u->ID ) ) {
+			$bare[] = $u->display_name;
+		}
+	}
+	$on       = flxr_2fa_on();
+	$checks[] = array(
+		'id'           => 'flxr.2fa',
+		'source'       => $src,
+		'group'        => 'Security',
+		'label'        => __( 'Two-step verification', 'flx-roles' ),
+		'status'       => ! $on || $bare ? 'warning' : 'ok',
+		'message'      => ! $on
+			? __( 'It is turned off: everyone signs in with only their password.', 'flx-roles' )
+			: ( $bare
+				? sprintf(
+					/* translators: %s: names */
+					__( 'Administrators who sign in with only their password: %s.', 'flx-roles' ),
+					implode( ', ', array_slice( $bare, 0, 10 ) ) . ( count( $bare ) > 10 ? ' …' : '' )
+				)
+				: __( 'Every administrator uses it.', 'flx-roles' ) ),
+		'action_url'   => admin_url( 'users.php?page=flx-security' ),
+		'action_label' => __( 'Two-step verification', 'flx-roles' ),
+	);
 	return $checks;
 }

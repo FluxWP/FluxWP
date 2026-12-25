@@ -46,12 +46,14 @@ defined( 'ABSPATH' ) || exit;
 		'flxr_org' => 'modules/roles/includes/services/class-flxr-dto.php',
 		'flxr_role' => 'modules/roles/includes/services/class-flxr-dto.php',
 		'flxr_roles_service' => 'modules/roles/includes/services/class-flxr-roles-service.php',
+		'flxr_two_factor_service' => 'modules/roles/includes/services/class-flxr-two-factor-service.php',
 		'flxr_user_role' => 'modules/roles/includes/services/class-flxr-dto.php',
 	);
 
 	/** @var array<string,list<string>> $hooks Hook => files that wait for it. */
 	$hooks = array(
 		'activated_plugin' => array( 'modules/roles/includes/activity.php' ),
+		'add_user_role' => array( 'modules/roles/includes/two-factor.php' ),
 		'admin_bar_menu' => array( 'includes/notices.php' ),
 		'admin_body_class' => array( 'includes/notices.php', 'includes/profile.php' ),
 		'admin_enqueue_scripts' => array( 'includes/profile.php', 'modules/roles/includes/admin.php' ),
@@ -59,18 +61,20 @@ defined( 'ABSPATH' ) || exit;
 		'admin_menu' => array( 'includes/menu.php', 'includes/notices.php', 'modules/roles/includes/admin.php' ),
 		'admin_notices' => array( 'modules/roles/legacy.php' ),
 		'admin_print_footer_scripts' => array( 'includes/page-head.php' ),
-		'after_password_reset' => array( 'modules/roles/includes/account.php', 'modules/roles/includes/activity.php' ),
+		'after_password_reset' => array( 'modules/roles/includes/account.php', 'modules/roles/includes/activity.php', 'modules/roles/includes/two-factor.php' ),
 		'all_admin_notices' => array( 'includes/notices.php' ),
 		'allow_password_reset' => array( 'modules/roles/includes/status.php' ),
-		'authenticate' => array( 'modules/roles/includes/status.php' ),
+		'application_password_did_authenticate' => array( 'modules/roles/includes/two-factor-login.php' ),
+		'authenticate' => array( 'modules/roles/includes/status.php', 'modules/roles/includes/two-factor-login.php' ),
 		'before_delete_post' => array( 'modules/roles/includes/activity.php' ),
 		'custom_menu_order' => array( 'includes/menu.php' ),
 		'deactivated_plugin' => array( 'modules/roles/includes/activity.php' ),
 		'default_hidden_meta_boxes' => array( 'includes/dashboard.php' ),
 		'delete_plugin' => array( 'modules/roles/legacy.php' ),
 		'delete_user' => array( 'modules/roles/includes/activity.php' ),
-		'edit_user_profile' => array( 'modules/roles/includes/referral.php', 'modules/roles/includes/phone.php', 'modules/roles/includes/activity.php', 'modules/roles/includes/people.php' ),
+		'edit_user_profile' => array( 'modules/roles/includes/referral.php', 'modules/roles/includes/phone.php', 'modules/roles/includes/activity.php', 'modules/roles/includes/people.php', 'modules/roles/includes/two-factor-account.php' ),
 		'edit_user_profile_update' => array( 'modules/roles/includes/phone.php', 'modules/roles/includes/activity.php', 'modules/roles/includes/people.php' ),
+		'flx_2fa_settings_changed' => array( 'modules/roles/includes/activity.php' ),
 		'flx_activity' => array( 'modules/roles/includes/activity.php' ),
 		'flx_admin_screen_route' => array( 'includes/page-head.php' ),
 		'flx_event_deleting' => array( 'modules/roles/includes/activity.php' ),
@@ -80,21 +84,26 @@ defined( 'ABSPATH' ) || exit;
 		'flx_system_checks' => array( 'includes/system-checks.php', 'modules/roles/includes/system-checks.php' ),
 		'flx_system_checks_versions' => array( 'includes/system-checks.php' ),
 		'flx_system_fixes' => array( 'includes/system-checks.php' ),
+		'flx_user_2fa_changed' => array( 'modules/roles/includes/activity.php' ),
 		'flx_user_access_changed' => array( 'modules/roles/includes/activity.php' ),
 		'flx_user_login_sent' => array( 'modules/roles/includes/activity.php' ),
 		'flx_user_password_changed' => array( 'modules/roles/includes/activity.php' ),
 		'flx_user_password_set' => array( 'modules/roles/includes/activity.php' ),
 		'flx_user_status_changed' => array( 'modules/roles/includes/activity.php' ),
-		'flxa_profile_summary' => array( 'modules/roles/includes/status.php', 'modules/roles/includes/people.php' ),
+		'flx_wc_endpoint_meta' => array( 'modules/roles/includes/two-factor-account.php' ),
+		'flx_wc_icons' => array( 'modules/roles/includes/two-factor-account.php' ),
+		'flxa_profile_summary' => array( 'modules/roles/includes/status.php', 'modules/roles/includes/people.php', 'modules/roles/includes/two-factor.php' ),
 		'flxa_profile_tabs' => array( 'modules/roles/includes/activity.php' ),
-		'flxapp_otp_allowed' => array( 'modules/roles/includes/account.php' ),
+		'flxapp_otp_allowed' => array( 'modules/roles/includes/account.php', 'modules/roles/includes/two-factor.php' ),
 		'flxapp_otp_login' => array( 'modules/roles/includes/status.php', 'modules/roles/includes/activity.php' ),
+		'flxapp_otp_second_step' => array( 'modules/roles/includes/two-factor.php' ),
 		'flxb_donation_updated' => array( 'modules/roles/includes/activity.php' ),
 		'flxb_type_saved' => array( 'modules/roles/includes/activity.php' ),
 		'flxc_staff_payment_reported' => array( 'modules/roles/includes/activity.php' ),
 		'flxcrm_contact_created' => array( 'modules/roles/includes/activity.php' ),
 		'flxcrm_contact_deleting' => array( 'modules/roles/includes/activity.php' ),
 		'flxcrm_contact_updated' => array( 'modules/roles/includes/activity.php' ),
+		'flxi_mail_logged' => array( 'modules/roles/includes/two-factor.php' ),
 		'flxk_telemetry_payload' => array( 'includes/announcements.php' ),
 		'flxk_telemetry_sent' => array( 'includes/announcements.php' ),
 		'flxp_login_passthrough_actions' => array( 'modules/roles/includes/account.php' ),
@@ -106,11 +115,13 @@ defined( 'ABSPATH' ) || exit;
 		'login_enqueue_scripts' => array( 'includes/login.php' ),
 		'login_footer' => array( 'includes/pwa.php' ),
 		'login_form_flxapp_authorize' => array( 'modules/roles/includes/account.php' ),
+		'login_form_flxr_2fa' => array( 'modules/roles/includes/two-factor-login.php' ),
+		'login_form_flxr_2fa_setup' => array( 'modules/roles/includes/two-factor-login.php' ),
 		'login_form_flxr_password' => array( 'modules/roles/includes/account.php' ),
 		'login_head' => array( 'includes/pwa.php', 'includes/favicon.php' ),
 		'login_headertext' => array( 'includes/login.php' ),
 		'login_headerurl' => array( 'includes/login.php' ),
-		'login_redirect' => array( 'modules/roles/includes/account.php' ),
+		'login_redirect' => array( 'modules/roles/includes/account.php', 'modules/roles/includes/two-factor-login.php' ),
 		'menu_order' => array( 'includes/menu.php' ),
 		'personal_options_update' => array( 'modules/roles/includes/phone.php', 'modules/roles/includes/people.php' ),
 		'pre_get_avatar_data' => array( 'includes/avatar.php' ),
@@ -118,14 +129,21 @@ defined( 'ABSPATH' ) || exit;
 		'pre_uninstall_plugin' => array( 'modules/roles/legacy.php' ),
 		'profile_update' => array( 'modules/roles/includes/account.php', 'modules/roles/includes/activity.php' ),
 		'rest_api_init' => array( 'modules/roles/includes/import.php' ),
-		'set_user_role' => array( 'modules/roles/includes/activity.php' ),
-		'show_user_profile' => array( 'modules/roles/includes/referral.php', 'modules/roles/includes/phone.php', 'modules/roles/includes/activity.php', 'modules/roles/includes/people.php' ),
+		'secure_signon_cookie' => array( 'modules/roles/includes/two-factor-login.php' ),
+		'set_user_role' => array( 'modules/roles/includes/activity.php', 'modules/roles/includes/two-factor.php' ),
+		'show_user_profile' => array( 'modules/roles/includes/referral.php', 'modules/roles/includes/phone.php', 'modules/roles/includes/activity.php', 'modules/roles/includes/people.php', 'modules/roles/includes/two-factor-account.php' ),
 		'switch_theme' => array( 'modules/roles/includes/activity.php' ),
 		'transition_post_status' => array( 'modules/roles/includes/activity.php' ),
 		'user_register' => array( 'modules/roles/includes/activity.php' ),
+		'woocommerce_account_account-security_endpoint' => array( 'modules/roles/includes/two-factor-account.php' ),
+		'woocommerce_account_menu_items' => array( 'modules/roles/includes/two-factor-account.php' ),
+		'woocommerce_before_account_navigation' => array( 'modules/roles/includes/two-factor-account.php' ),
 		'woocommerce_checkout_create_order' => array( 'modules/roles/includes/referral.php' ),
 		'woocommerce_disable_admin_bar' => array( 'modules/roles/includes/access.php' ),
+		'woocommerce_endpoint_account-security_title' => array( 'modules/roles/includes/two-factor-account.php' ),
+		'woocommerce_login_redirect' => array( 'modules/roles/includes/two-factor-login.php' ),
 		'woocommerce_prevent_admin_access' => array( 'modules/roles/includes/access.php' ),
+		'woocommerce_registration_redirect' => array( 'modules/roles/includes/two-factor-login.php' ),
 		'woocommerce_store_api_checkout_update_order_meta' => array( 'modules/roles/includes/referral.php' ),
 		'wp_after_admin_bar_render' => array( 'includes/notices.php' ),
 		'wp_ajax_flxa_ann_dismiss' => array( 'includes/announcements.php' ),
@@ -145,16 +163,19 @@ defined( 'ABSPATH' ) || exit;
 		'wp_ajax_flxa_task_create' => array( 'includes/widgets.php' ),
 		'wp_ajax_flxa_task_form' => array( 'includes/widgets.php' ),
 		'wp_ajax_flxa_widget' => array( 'includes/widgets.php' ),
+		'wp_ajax_flxr_2fa' => array( 'modules/roles/includes/two-factor-login.php' ),
+		'wp_ajax_flxr_2fa_reset' => array( 'modules/roles/includes/two-factor-account.php' ),
 		'wp_ajax_nopriv_flxa_auth' => array( 'includes/pwa.php' ),
 		'wp_ajax_nopriv_flxa_avatar_svg' => array( 'includes/avatar.php' ),
 		'wp_ajax_nopriv_flxa_manifest' => array( 'includes/pwa.php' ),
 		'wp_ajax_nopriv_flxa_offline' => array( 'includes/pwa.php' ),
 		'wp_ajax_nopriv_flxa_splash' => array( 'includes/pwa.php' ),
 		'wp_ajax_nopriv_flxa_sw' => array( 'includes/pwa.php' ),
+		'wp_ajax_nopriv_flxr_2fa' => array( 'modules/roles/includes/two-factor-login.php' ),
 		'wp_authenticate_user' => array( 'modules/roles/includes/status.php' ),
 		'wp_dashboard_setup' => array( 'includes/dashboard.php', 'includes/announcements.php' ),
 		'wp_is_application_passwords_available_for_user' => array( 'modules/roles/includes/status.php' ),
-		'wp_login' => array( 'includes/pwa.php', 'modules/roles/includes/status.php', 'modules/roles/includes/activity.php' ),
+		'wp_login' => array( 'includes/pwa.php', 'modules/roles/includes/status.php', 'modules/roles/includes/activity.php', 'modules/roles/includes/two-factor-login.php' ),
 		'wp_login_failed' => array( 'modules/roles/includes/activity.php' ),
 		'wp_logout' => array( 'modules/roles/includes/activity.php' ),
 		'wp_trash_post' => array( 'modules/roles/includes/activity.php' ),
@@ -704,6 +725,45 @@ function flxr_ref_users() {
 function flxr_order_ref_user( $order ) {
 	require_once dirname( __DIR__ ) . '/modules/roles/includes/referral.php';
 	return flxr_order_ref_user__lazy( $order );
+}
+
+/** Cards of the signed-in person (shortcode, My account); '' when they cannot use it. */
+function flxr_2fa_panel_html(): string {
+	require_once dirname( __DIR__ ) . '/modules/roles/includes/two-factor-account.php';
+	return flxr_2fa_panel_html__lazy();
+}
+
+/** A small card at the bottom of the panel for people who have no method on; "Later" hides it for a week. */
+function flxr_2fa_reminder(): void {
+	require_once dirname( __DIR__ ) . '/modules/roles/includes/two-factor-account.php';
+	flxr_2fa_reminder__lazy();
+}
+
+/** Address of a step ('verify' or 'setup'), then $to. */
+function flxr_2fa_url( string $state, string $to = '' ): string {
+	require_once dirname( __DIR__ ) . '/modules/roles/includes/two-factor-login.php';
+	return flxr_2fa_url__lazy( $state, $to );
+}
+
+/** Name of a method; '' when unknown. */
+function flxr_2fa_method_label( string $method ): string {
+	require_once dirname( __DIR__ ) . '/modules/roles/includes/two-factor.php';
+	return flxr_2fa_method_label__lazy( $method );
+}
+
+function flxr_2fa_device_trusted( int $user_id ): bool {
+	require_once dirname( __DIR__ ) . '/modules/roles/includes/two-factor.php';
+	return flxr_2fa_device_trusted__lazy( $user_id );
+}
+
+/**
+ * wp flx-2fa status | reset <user id, name or e-mail>
+ *
+ * @param list<string> $args
+ */
+function flxr_2fa_cli( array $args ): void {
+	require_once dirname( __DIR__ ) . '/modules/roles/includes/two-factor.php';
+	flxr_2fa_cli__lazy( $args );
 }
 
 /**

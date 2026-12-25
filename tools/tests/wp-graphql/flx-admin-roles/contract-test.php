@@ -19,7 +19,7 @@ foreach ( (array) json_decode( (string) file_get_contents( FLXA_DIR . 'graphql/p
 		$GLOBALS['flxr_ops'][ $m[1] ] = $doc;
 	}
 }
-flxt_same( 17, count( $GLOBALS['flxr_ops'] ), 'The Roles module ships 17 persisted operations' );
+flxt_same( 20, count( $GLOBALS['flxr_ops'] ), 'The Roles module ships 20 persisted operations' );
 
 function flxr_t_op( string $name, array $vars = array(), int $user = 0 ): array {
 	return flxt_gql( $GLOBALS['flxr_ops'][ $name ], $vars, $user );

@@ -1,5 +1,9 @@
 # Değişiklikler
 
+## 3.0.1
+
+- Gizli gönderilen SMS ve WhatsApp iletileri (doğrulama kodu, geçici şifre) kişinin zaman çizelgesine metniyle yazılmaz.
+
 ## 3.0.0
 
 - Sürüm numarası 3.0.0 oldu: bütün FluxWP eklentileri artık aynı numaradan devam ediyor. Ayarlar ve veriler aynen kalır.

@@ -489,6 +489,7 @@
     "Panel and app get changes at once.": "Le panneau et l'application obtiennent des changements à la fois.",
     "Not checked yet; shown after the next app sign-in.": "Pas encore vérifié; montré après l'inscription suivante de l'application.",
     "The realtime service is not answering; apps poll until it is back.": "Le service en temps réel ne répond pas; apps poll jusqu'à ce qu'il soit de retour.",
-    "Actions": "Actions"
+    "Actions": "Actions",
+    "This account uses two-step verification. Sign in with the browser instead of a code.": "Ce compte utilise la vérification en deux étapes. Connectez-vous avec le navigateur plutôt qu’avec un code."
   }
 }
