@@ -1,1 +1,1 @@
-FluxWP 1.0.8 keeps the logo readable across light and dark sign-in screens. If you get HTTP 500 after browser approval, update the Flux Admin plugin on your WordPress site to version 1.23.3 or newer.
+FluxWP 1.0.9 opens donation receipts (images and PDF) inside the app, matches the accent colours of the site panel in light and dark, and updates the app's core components.

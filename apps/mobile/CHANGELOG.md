@@ -1,5 +1,10 @@
 # Değişiklikler
 
+## 1.0.9
+- Bağış onayında dekont (görsel ya da PDF) tarayıcıya gitmeden uygulamanın içinde açılır. Dekont telefonda saklanmaz; açılamazsa yeniden denenebilir.
+- Vurgu renkleri site paneliyle aynı tonları kullanır; koyu temada da okunaklı kalır.
+- Expo SDK 58 düzeltme sürümleri (9 paket). Yerel kod değiştiği için bu sürümden sonraki OTA güncellemeleri 1.0.8 ve öncesine ulaşmaz.
+
 ## 1.0.8
 - Giriş ve site ekleme ekranlarında logo artık bulunduğu zeminin rengine göre değişir. Açık zeminde koyu, koyu zeminde açık renkli yazı kullanılır.
 - Tarayıcı onayından sonra profil alınırken oluşabilen HTTP 500 hatası için sitedeki Flux Admin eklentisini 1.23.3 veya sonraki sürüme güncelleyin.
