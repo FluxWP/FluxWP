@@ -397,6 +397,7 @@ if ( function_exists( 'flxapp_opt' ) ) {
 	add_filter( 'flxapp_otp_second_step', '__return_true' );
 	t_ok( 'invalid_grant' === $tok( array( 'client_id' => $client, 'grant_type' => FLXLG_Rest::GRANT_TYPE, 'grant' => $r['grant'] ) )['error'], 'izin alındıktan sonra iki adım açıldıysa belirteç yok' );
 	remove_filter( 'flxapp_otp_second_step', '__return_true' );
+	$mails = array();
 	t_rest( '/flxapp/v1/otp/start', array( 'login' => 'uye1@gmail.com', 'client_id' => $client ) );
 	t_ok( 1 === count( $mails ), 'Flux App: olağan hesaba kod gider (değişmedi)', count( $mails ) );
 }
