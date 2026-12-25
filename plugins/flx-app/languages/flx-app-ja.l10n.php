@@ -921,5 +921,6 @@ return array(
   'Panel and app get changes at once.' => 'パネルとアプリはすぐに変更されます。',
   'Not checked yet; shown after the next app sign-in.' => 'チェックイン後、次のアプリにサインインします。',
   'The realtime service is not answering; apps poll until it is back.' => 'リアルタイムサービスは応答しない。',
+  'This account uses two-step verification. Sign in with the browser instead of a code.' => 'このアカウントは2段階認証を使用しています。コードではなくブラウザーからログインしてください。',
  ),
 );

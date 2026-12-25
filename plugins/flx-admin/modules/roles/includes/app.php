@@ -32,6 +32,16 @@ add_filter(
 			'version' => FLXR_VERSION,
 			'order'   => 80,
 		);
+		$m['flxr-security'] = array(
+			'title'   => __( 'Two-step verification', 'flx-roles' ),
+			'cap'     => 'manage_options',
+			'menu'    => 'flx-security',
+			'url'     => admin_url( 'users.php?page=flx-security' ),
+			'api'     => home_url( '/graphql' ),
+			'icon'    => 'users',
+			'version' => FLXR_VERSION,
+			'order'   => 81,
+		);
 		return $m;
 	}
 );

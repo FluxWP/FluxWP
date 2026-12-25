@@ -337,3 +337,530 @@ msgstr "只有从小组中增加的作用才能删除。"
 
 msgid "Not found."
 msgstr "未找到。"
+
+msgid "Turned on a verification method"
+msgstr "开启了一种验证方式"
+
+msgid "Turned off a verification method"
+msgstr "关闭了一种验证方式"
+
+msgid "Created new backup codes"
+msgstr "创建了新的备用验证码"
+
+msgid "Two-step verification was reset"
+msgstr "两步验证已重置"
+
+msgid "Changed the two-step verification settings"
+msgstr "更改了两步验证设置"
+
+msgid "Two-step verification"
+msgstr "两步验证"
+
+msgid "It is turned off: everyone signs in with only their password."
+msgstr "已关闭：所有人仅使用密码登录。"
+
+msgid "Administrators who sign in with only their password: %s."
+msgstr "仅使用密码登录的管理员：%s。"
+
+msgid "Every administrator uses it."
+msgstr "所有管理员都在使用。"
+
+msgid "until %s"
+msgstr "至 %s"
+
+msgid "Recommended"
+msgstr "推荐"
+
+msgid "Asked first"
+msgstr "优先使用"
+
+msgid "Ask this one first"
+msgstr "优先使用此方式"
+
+msgid "Back"
+msgstr "返回"
+
+msgid "Continue"
+msgstr "继续"
+
+msgid "Done"
+msgstr "完成"
+
+msgid "Something went wrong. Try again."
+msgstr "出了点问题，请重试。"
+
+msgid "Verification code"
+msgstr "验证码"
+
+msgid "Verify"
+msgstr "验证"
+
+msgid "Turn on"
+msgstr "开启"
+
+msgid "Turn off"
+msgstr "关闭"
+
+msgid "Turn this method off?"
+msgstr "关闭此方式？"
+
+msgid "This is your only method. Without it your account is protected by your password alone."
+msgstr "这是您唯一的验证方式。关闭后，您的帐户将仅受密码保护。"
+
+msgid "Set up again"
+msgstr "重新设置"
+
+msgid "New phone? Set the app up again; the old one stops working."
+msgstr "换了新手机？请重新设置应用，旧的将停止使用。"
+
+msgid "Change number"
+msgstr "更改号码"
+
+msgid "Your account is protected"
+msgstr "您的帐户已受保护"
+
+msgid "We ask for a code when you sign in on a new device."
+msgstr "您在新设备上登录时，我们会要求输入验证码。"
+
+msgid "Your account is protected by your password only"
+msgstr "您的帐户仅受密码保护"
+
+msgid "Turn on a method: even if somebody learns your password, they cannot sign in."
+msgstr "请开启一种验证方式：即使有人知道您的密码，也无法登录。"
+
+msgid "No method can be turned on right now. Contact the site administrator."
+msgstr "目前没有可开启的验证方式。请联系网站管理员。"
+
+msgid "Install an authenticator app"
+msgstr "安装身份验证器应用"
+
+msgid "Google Authenticator, Microsoft Authenticator, 1Password, Apple Passwords or any other app works."
+msgstr "Google Authenticator、Microsoft Authenticator、1Password、Apple 密码或任何其他应用均可。"
+
+msgid "Scan the QR code"
+msgstr "扫描二维码"
+
+msgid "In the app choose to add an account and point the camera at this code."
+msgstr "在应用中选择添加帐户，然后将摄像头对准此二维码。"
+
+msgid "Enter the 6-digit code from the app"
+msgstr "输入应用中的 6 位验证码"
+
+msgid "Cannot scan it? Add the key by hand"
+msgstr "无法扫描？手动添加密钥"
+
+msgid "Setup key"
+msgstr "设置密钥"
+
+msgid "Copy setup link"
+msgstr "复制设置链接"
+
+msgid "Open in the app on this phone"
+msgstr "在此手机的应用中打开"
+
+msgid "QR code for the authenticator app"
+msgstr "用于身份验证器应用的二维码"
+
+msgid "Phone number"
+msgstr "电话号码"
+
+msgid "With the country code, for example +90 532 123 45 67."
+msgstr "请包含国家/地区代码，例如 +90 532 123 45 67。"
+
+msgid "Send code"
+msgstr "发送验证码"
+
+msgid "Send a new code"
+msgstr "重新发送验证码"
+
+msgid "New code in %s s"
+msgstr "%s 秒后可重新发送"
+
+msgid "Enter the 6-digit code we sent to %s."
+msgstr "请输入我们发送至 %s 的 6 位验证码。"
+
+msgid "Codes go to your account's address, %s."
+msgstr "验证码将发送至您的帐户邮箱 %s。"
+
+msgid "Backup codes"
+msgstr "备用验证码"
+
+msgid "For the day you do not have your phone with you."
+msgstr "供您手机不在身边时使用。"
+
+msgid "%s codes left"
+msgstr "剩余 %s 个备用验证码"
+
+msgid "Save your backup codes"
+msgstr "保存您的备用验证码"
+
+msgid "Each code signs you in once when you cannot use your method. Keep them somewhere safe; they are not shown again."
+msgstr "无法使用验证方式时，每个备用验证码可供您登录一次。请妥善保存，它们不会再次显示。"
+
+msgid "Create new codes"
+msgstr "创建新的备用验证码"
+
+msgid "You have codes that still work. If you lost the list, create new ones; the old ones stop working."
+msgstr "您仍有可用的备用验证码。如果列表已丢失，请创建新的，旧的将失效。"
+
+msgid "Download"
+msgstr "下载"
+
+msgid "I saved them"
+msgstr "我已保存"
+
+msgid "Trusted devices"
+msgstr "受信任的设备"
+
+msgid "We do not ask for a code on these devices."
+msgstr "在这些设备上，我们不会要求输入验证码。"
+
+msgid "No trusted devices. Tick \"Do not ask on this device\" when you sign in to add one."
+msgstr "没有受信任的设备。登录时勾选“在此设备上不再询问”即可添加。"
+
+msgid "This device"
+msgstr "此设备"
+
+msgid "Forget all devices"
+msgstr "移除所有设备"
+
+msgid "Confirm that it is you"
+msgstr "确认是您本人"
+
+msgid "Enter a code before changing your security settings."
+msgstr "更改安全设置前，请输入验证码。"
+
+msgid "Use a backup code"
+msgstr "使用备用验证码"
+
+msgid "Turn on JavaScript to set up two-step verification."
+msgstr "请启用 JavaScript 以设置两步验证。"
+
+msgid "If they lost their phone, reset it: their methods, backup codes and trusted devices are removed and they are signed out."
+msgstr "如果此人丢失了手机，请重置：其验证方式、备用验证码和受信任的设备将被移除，并退出登录。"
+
+msgid "This person signs in with only their password."
+msgstr "此人仅使用密码登录。"
+
+msgid "Reset two-step verification of this person?"
+msgstr "重置此人的两步验证？"
+
+msgid "Reset"
+msgstr "重置"
+
+msgid "Account security"
+msgstr "帐户安全"
+
+msgid "Two-step verification is not available for your account."
+msgstr "您的帐户无法使用两步验证。"
+
+msgid "Protect your account with a code at sign-in."
+msgstr "登录时使用验证码，保护您的帐户。"
+
+msgid "Your role requires it. Set it up by %s, or you will be asked to at your next sign-in."
+msgstr "您的角色要求使用两步验证。请在 %s 前完成设置，否则下次登录时将要求您设置。"
+
+msgid "Even if somebody learns your password, they cannot sign in without the code on your phone. It takes a minute."
+msgstr "即使有人知道您的密码，没有您手机上的验证码也无法登录。只需一分钟。"
+
+msgid "Turn on two-step verification"
+msgstr "开启两步验证"
+
+msgid "Set up now"
+msgstr "立即设置"
+
+msgid "Remind me in a week"
+msgstr "一周后提醒我"
+
+msgid "Do not ask on this device for %s day"
+msgid_plural "Do not ask on this device for %s days"
+msgstr[0] "在此设备上 %s 天内不再询问"
+
+msgid "This account uses two-step verification. Use an application password here."
+msgstr "此帐户使用两步验证。请在此处使用应用程序密码。"
+
+msgid "You have signed in."
+msgstr "您已登录。"
+
+msgid "Enter the 6-digit code shown in your authenticator app."
+msgstr "请输入身份验证器应用中显示的 6 位验证码。"
+
+msgid "Enter one of the backup codes you saved. Each code works once."
+msgstr "请输入您保存的一个备用验证码。每个备用验证码只能使用一次。"
+
+msgid "Try another way"
+msgstr "尝试其他方式"
+
+msgid "Backup code"
+msgstr "备用验证码"
+
+msgid "Sign in with another account"
+msgstr "使用其他帐户登录"
+
+msgid "Set up two-step verification"
+msgstr "设置两步验证"
+
+msgid "Protect your account"
+msgstr "保护您的帐户"
+
+msgid "Your role requires two-step verification. Choose a method to continue."
+msgstr "您的角色要求使用两步验证。请选择一种方式以继续。"
+
+msgid "The page has expired. Reload it and try again."
+msgstr "页面已过期。请重新加载后重试。"
+
+msgid "Confirm that it is you first."
+msgstr "请先确认是您本人。"
+
+msgid "This method is not available."
+msgstr "此方式不可用。"
+
+msgid "Enter a valid phone number with its country code."
+msgstr "请输入包含国家/地区代码的有效电话号码。"
+
+msgid "Too many wrong codes. Try again in %s minute."
+msgid_plural "Too many wrong codes. Try again in %s minutes."
+msgstr[0] "错误次数过多。请在 %s 分钟后重试。"
+
+msgid "Authenticator app"
+msgstr "身份验证器应用"
+
+msgid "A code from an app on your phone. Works without internet or signal."
+msgstr "由手机应用生成的验证码。无需网络或信号即可使用。"
+
+msgid "We send a code to your e-mail address at each sign-in."
+msgstr "每次登录时，我们会向您的邮箱发送验证码。"
+
+msgid "SMS"
+msgstr "短信"
+
+msgid "We send a code to your phone by text message."
+msgstr "我们会通过短信向您的手机发送验证码。"
+
+msgid "WhatsApp"
+msgstr "WhatsApp"
+
+msgid "We send a code to your WhatsApp."
+msgstr "我们会向您的 WhatsApp 发送验证码。"
+
+msgid "The code is wrong or has expired."
+msgstr "验证码错误或已过期。"
+
+msgid "The code could not be sent."
+msgstr "无法发送验证码。"
+
+msgid "Too many codes were sent. Try again in an hour or use another method."
+msgstr "验证码发送次数过多。请一小时后重试，或使用其他方式。"
+
+msgid "The code could not be sent. Try another method or contact the site administrator."
+msgstr "无法发送验证码。请尝试其他方式或联系网站管理员。"
+
+msgid "%1$s is your verification code for %2$s. It is valid for 10 minutes. Do not share it with anyone."
+msgstr "%1$s 是您在 %2$s 的验证码，10 分钟内有效。请勿告诉任何人。"
+
+msgid "Your verification code for %s"
+msgstr "您在 %s 的验证码"
+
+msgid "Your verification code"
+msgstr "您的验证码"
+
+msgid "The code is valid for 10 minutes. If you are not signing in right now, somebody knows your password: change it."
+msgstr "验证码 10 分钟内有效。如果您现在没有登录，说明有人知道您的密码，请更改密码。"
+
+msgid "The setup has expired. Start again."
+msgstr "设置已过期。请重新开始。"
+
+msgid "This method is not turned on."
+msgstr "此方式未开启。"
+
+msgid "Your role requires two-step verification. Turn on another method first."
+msgstr "您的角色要求使用两步验证。请先开启另一种方式。"
+
+msgid "Change your own methods on your profile."
+msgstr "请在您的个人资料中更改自己的验证方式。"
+
+msgid "Unknown device"
+msgstr "未知设备"
+
+msgid "Two-step verification is on"
+msgstr "两步验证已开启"
+
+msgid "This method was turned on for your account: %s."
+msgstr "您的帐户已开启此验证方式：%s。"
+
+msgid "A verification method was turned off"
+msgstr "一种验证方式已关闭"
+
+msgid "This method was turned off for your account: %s."
+msgstr "您的帐户已关闭此验证方式：%s。"
+
+msgid "An administrator removed the verification methods of your account. You now sign in with only your password; turn it on again on your profile."
+msgstr "管理员移除了您帐户的验证方式。您现在仅使用密码登录，请在个人资料中重新开启。"
+
+msgid "A backup code was used"
+msgstr "备用验证码已被使用"
+
+msgid "Somebody signed in to your account with a backup code. Codes left: %s."
+msgstr "有人使用备用验证码登录了您的帐户。剩余备用验证码：%s。"
+
+msgid "Wrong verification codes"
+msgstr "验证码错误"
+
+msgid "Your password was entered correctly, but the verification code was wrong several times. If this was not you, somebody knows your password: change it now."
+msgstr "您的密码输入正确，但验证码多次输入错误。如果不是您本人操作，说明有人知道您的密码，请立即更改。"
+
+msgid "[%1$s] %2$s"
+msgstr "[%1$s] %2$s"
+
+msgid "If you did not expect this, contact the site administrator."
+msgstr "如果这不是您预期的操作，请联系网站管理员。"
+
+msgid "A way to get the code."
+msgstr "获取验证码的一种方式。"
+
+msgid "Method key: totp, email, sms or whatsapp."
+msgstr "方式的键：totp、email、sms 或 whatsapp。"
+
+msgid "Method name."
+msgstr "方式名称。"
+
+msgid "How it works."
+msgstr "工作原理。"
+
+msgid "People may use it."
+msgstr "用户可以使用此方式。"
+
+msgid "It can be used now; SMS and WhatsApp need a connection."
+msgstr "现在可以使用；短信和 WhatsApp 需要连接。"
+
+msgid "Why it cannot be used; empty when it can."
+msgstr "无法使用的原因；可以使用时为空。"
+
+msgid "Where the connection is made; empty when nothing is missing."
+msgstr "建立连接的位置；没有缺失时为空。"
+
+msgid "A role and whether it requires two-step verification."
+msgstr "角色及其是否要求两步验证。"
+
+msgid "Role name."
+msgstr "角色名称。"
+
+msgid "People in the role must use it."
+msgstr "拥有此角色的人员必须使用。"
+
+msgid "People with the role."
+msgstr "拥有此角色的人员。"
+
+msgid "People with the role who have it on."
+msgstr "拥有此角色且已开启的人员。"
+
+msgid "A person with panel access."
+msgstr "拥有面板访问权限的人员。"
+
+msgid "Names of the methods that are on; empty when not protected."
+msgstr "已开启的方式名称；未受保护时为空。"
+
+msgid "The role of the person requires it."
+msgstr "此人的角色要求使用。"
+
+msgid "When it must be set up (ISO 8601, UTC); empty when not required or already on."
+msgstr "必须完成设置的时间（ISO 8601，UTC）；不要求或已开启时为空。"
+
+msgid "You may reset the methods of this person."
+msgstr "您可以重置此人的验证方式。"
+
+msgid "Two-step verification: the settings and who is protected."
+msgstr "两步验证：设置以及受保护的人员。"
+
+msgid "Two-step verification is on."
+msgstr "两步验证已开启。"
+
+msgid "Customers may turn it on in My account."
+msgstr "客户可以在“我的帐户”中开启。"
+
+msgid "Weekly reminder in the panel for people without it."
+msgstr "每周在面板中提醒未开启的人员。"
+
+msgid "Days a person in a required role has before setup is forced: 0, 1, 3, 7, 14 or 30."
+msgstr "要求使用的角色在强制设置前的宽限天数：0、1、3、7、14 或 30。"
+
+msgid "Days a trusted device is not asked again: 0 (off), 7, 30 or 90."
+msgstr "受信任的设备不再询问的天数：0（关闭）、7、30 或 90。"
+
+msgid "Ways to get the code."
+msgstr "获取验证码的方式。"
+
+msgid "Roles with panel access."
+msgstr "拥有面板访问权限的角色。"
+
+msgid "People with panel access (at most 200), unprotected first."
+msgstr "拥有面板访问权限的人员（最多 200 人），未受保护的排在前面。"
+
+msgid "People with panel access."
+msgstr "拥有面板访问权限的人员。"
+
+msgid "People with panel access who have it on."
+msgstr "拥有面板访问权限且已开启的人员。"
+
+msgid "Customers who turned it on."
+msgstr "已开启的客户。"
+
+msgid "The signed-in user has it on."
+msgstr "当前登录的用户已开启。"
+
+msgid "Where the signed-in user sets up their own."
+msgstr "当前登录的用户设置自己两步验证的位置。"
+
+msgid "Two-step verification settings and who is protected."
+msgstr "两步验证设置以及受保护的人员。"
+
+msgid "Saves the two-step verification settings. Fields you leave out stay as they are."
+msgstr "保存两步验证设置。省略的字段保持不变。"
+
+msgid "Turn two-step verification on or off."
+msgstr "开启或关闭两步验证。"
+
+msgid "Days before setup is forced: 0, 1, 3, 7, 14 or 30."
+msgstr "强制设置前的天数：0、1、3、7、14 或 30。"
+
+msgid "Keys of the methods people may use."
+msgstr "人员可以使用的方式的键。"
+
+msgid "Keys of the roles that must use it."
+msgstr "必须使用的角色的键。"
+
+msgid "The settings after the change."
+msgstr "更改后的设置。"
+
+msgid "Removes the methods, backup codes and trusted devices of a person (lost phone)."
+msgstr "移除某人的验证方式、备用验证码和受信任的设备（手机丢失时）。"
+
+msgid "Needs an SMS connection in Flux Mail."
+msgstr "需要在 Flux Mail 中连接短信服务。"
+
+msgid "Needs a WhatsApp connection in Flux Mail."
+msgstr "需要在 Flux Mail 中连接 WhatsApp。"
+
+msgid "Choose one of the offered periods."
+msgstr "请选择提供的时长之一。"
+
+msgid "Unknown method."
+msgstr "未知方式。"
+
+msgid "Keep at least one working method on."
+msgstr "请至少保持一种可用的方式开启。"
+
+msgid "The password is wrong."
+msgstr "密码错误。"
+
+msgid "Enter your account password. If you do not have one, sign out and sign in again."
+msgstr "请输入您的账户密码。如果没有密码，请退出后重新登录。"
+
+msgid "Password"
+msgstr "密码"
+
+msgid "Use the new address"
+msgstr "使用新地址"
+
+msgid "Your account now has another address (%s). Codes go to the old one until you confirm the new one."
+msgstr "您的账户地址已更改（%s）。在您确认新地址之前，验证码仍发送到旧地址。"

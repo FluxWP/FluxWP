@@ -1451,3 +1451,6 @@ msgstr "Pas encore vérifié; montré après l'inscription suivante de l'applica
 
 msgid "The realtime service is not answering; apps poll until it is back."
 msgstr "Le service en temps réel ne répond pas; apps poll jusqu'à ce qu'il soit de retour."
+
+msgid "This account uses two-step verification. Sign in with the browser instead of a code."
+msgstr "Ce compte utilise la vérification en deux étapes. Connectez-vous avec le navigateur plutôt qu’avec un code."

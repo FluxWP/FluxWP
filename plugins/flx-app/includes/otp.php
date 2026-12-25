@@ -341,6 +341,16 @@ function flxapp_rest_otp_verify( WP_REST_Request $req ) {
 		flxapp_otp_note_failure( $value, $uid, $key, $d, true );
 		return $bad;
 	}
+	/**
+	 * Does this account need a second step (two-step verification)? The code is one step only: they sign in with the browser.
+	 *
+	 * @param bool    $needed
+	 * @param WP_User $user
+	 */
+	if ( apply_filters( 'flxapp_otp_second_step', false, $user ) ) {
+		delete_transient( $key );
+		return new WP_Error( 'flxapp_otp_second_step', __( 'This account uses two-step verification. Sign in with the browser instead of a code.', 'flx-app' ), array( 'status' => 403 ) );
+	}
 	delete_transient( $key );
 	flxapp_otp_fail_clear( 'login|' . $value );
 	flxapp_otp_fail_clear( 'user|' . $user->ID );

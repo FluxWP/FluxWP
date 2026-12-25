@@ -303,6 +303,292 @@ add_action(
 	}
 );
 
+/* ---------- includes/two-factor.php ---------- */
+
+const FLXR_2FA_OPTION = 'flxr_2fa';     // Site policy (flxr_2fa_settings()).
+const FLXR_2FA_META   = 'flx_2fa';      // The person's methods and backup codes.
+const FLXR_2FA_WAIT   = 15 * MINUTE_IN_SECONDS; // A sign-in that never entered its code ends after this.
+
+/**
+ * Two-step verification policy of the site.
+ *
+ * @return array{enabled: bool, customers: bool, remind: bool, grace_days: int, trusted_days: int, methods: list<string>, required: array<string,int>}
+ */
+function flxr_2fa_settings(): array {
+	$s   = get_option( FLXR_2FA_OPTION, array() );
+	$s   = is_array( $s ) ? $s : array();
+	$req = array();
+	foreach ( is_array( $s['required'] ?? null ) ? $s['required'] : array() as $role => $since ) {
+		$req[ (string) $role ] = (int) $since; // Role key => Unix time it became required.
+	}
+	return array(
+		'enabled'      => (bool) ( $s['enabled'] ?? true ),
+		'customers'    => (bool) ( $s['customers'] ?? true ),
+		'remind'       => (bool) ( $s['remind'] ?? true ),
+		'grace_days'   => (int) ( $s['grace_days'] ?? 7 ),
+		'trusted_days' => (int) ( $s['trusted_days'] ?? 30 ),
+		'methods'      => array_values( array_filter( (array) ( $s['methods'] ?? array( 'totp' ) ), 'is_string' ) ),
+		'required'     => $req,
+	);
+}
+
+/** Is two-step verification on? wp-config.php: define( 'FLXR_2FA_DISABLE', true ) switches it off (recovery). */
+function flxr_2fa_on(): bool {
+	return ! ( defined( 'FLXR_2FA_DISABLE' ) && FLXR_2FA_DISABLE ) && flxr_2fa_settings()['enabled'];
+}
+
+/**
+ * Methods the person has turned on: key => details.
+ *
+ * @return array<string,array<string,mixed>>
+ */
+function flxr_2fa_methods_of( $user_id ): array {
+	$d = get_user_meta( (int) $user_id, FLXR_2FA_META, true );
+	return is_array( $d ) && is_array( $d['methods'] ?? null ) ? $d['methods'] : array();
+}
+
+/** Unix time by which the person must have it on; 0 = nothing requires it. */
+function flxr_2fa_due( WP_User $user ): int {
+	$s = flxr_2fa_settings();
+	if ( ! $s['required'] ) {
+		return 0;
+	}
+	$roles = array_map( 'strval', (array) $user->roles );
+	if ( is_multisite() && is_super_admin( $user->ID ) ) {
+		$roles[] = 'administrator';
+	}
+	$since = array_intersect_key( $s['required'], array_flip( $roles ) );
+	if ( ! $since ) {
+		return 0;
+	}
+	return max( min( $since ), (int) strtotime( $user->user_registered . ' UTC' ), (int) get_user_meta( $user->ID, 'flx_2fa_since', true ), 1 ) + $s['grace_days'] * DAY_IN_SECONDS;
+}
+
+/**
+ * What a session still has to do: '' nothing, 'verify' enter the code, 'setup' turn a method on, 'ended' the sign-in
+ * waited too long for its code.
+ *
+ * @param array<string,mixed> $session Session row (WP_Session_Tokens).
+ */
+function flxr_2fa_session_state( WP_User $user, array $session ): string {
+	if ( ! flxr_2fa_on() || ! empty( $session['flxapp'] ) ) { // Flux App's web view: the app signed in through this check already.
+		return '';
+	}
+	if ( flxr_2fa_methods_of( $user->ID ) ) {
+		$mark = $session['flx2fa'] ?? '';
+		if ( 'ok' === $mark ) {
+			return '';
+		}
+		if ( 'wait' !== $mark ) {
+			return 'verify'; // Made while the check was off, or on another site of the network.
+		}
+		return time() - (int) ( $session['login'] ?? 0 ) > FLXR_2FA_WAIT ? 'ended' : 'verify';
+	}
+	$due = flxr_2fa_due( $user );
+	return $due && time() >= $due ? 'setup' : '';
+}
+
+/**
+ * The cookie session of this request, per person. WordPress reports every cookie it accepts (auth_cookie_valid), so no
+ * cookie scheme can get around the check; when two cookies of one person disagree, the one that has to wait counts.
+ *
+ * @param int                                                $user_id Person; 0 = the one that has to wait, else the first one.
+ * @param array{id: int, token: string, state: string}|null $set     Remember this one.
+ * @param bool                                               $replace Also over a waiting one (the code was right).
+ * @return array{id: int, token: string, state: string}|null
+ */
+function flxr_2fa_session( int $user_id = 0, ?array $set = null, bool $replace = false ): ?array {
+	static $seen = array();
+	if ( null !== $set && ( $replace || '' === ( $seen[ $set['id'] ]['state'] ?? '' ) ) ) {
+		$seen[ $set['id'] ] = $set;
+	}
+	if ( $user_id ) {
+		return $seen[ $user_id ] ?? null;
+	}
+	foreach ( $seen as $row ) {
+		if ( '' !== $row['state'] ) {
+			return $row;
+		}
+	}
+	return $seen ? reset( $seen ) : null;
+}
+
+/** Did the sign-in of this request leave a session that waits for the code? */
+function flxr_2fa_fresh( ?bool $set = null ): bool {
+	static $waits = false;
+	if ( null !== $set ) {
+		$waits = $set;
+	}
+	return $waits;
+}
+
+add_action(
+	'auth_cookie_valid',
+	static function ( $cookie, $user ) {
+		if ( ! $user instanceof WP_User || ! is_array( $cookie ) ) {
+			return;
+		}
+		$token   = (string) ( $cookie['token'] ?? '' );
+		$session = WP_Session_Tokens::get_instance( $user->ID )->get( $token );
+		flxr_2fa_session(
+			0,
+			array(
+				'id'    => (int) $user->ID,
+				'token' => $token,
+				'state' => flxr_2fa_session_state( $user, is_array( $session ) ? $session : array() ),
+			)
+		);
+	},
+	10,
+	2
+);
+
+/* A session that has not passed is nobody: panel, site, REST, GraphQL and admin-ajax alike. App tokens passed at sign-in. */
+add_filter(
+	'determine_current_user',
+	static function ( $user_id ) {
+		$s = $user_id ? flxr_2fa_session( (int) $user_id ) : null;
+		if ( ! $s || '' === $s['state'] || ( function_exists( 'flxapp_current_token' ) && flxapp_current_token() ) ) {
+			return $user_id;
+		}
+		return 0;
+	},
+	25
+);
+
+/* A new session of a person with two-step verification waits for the code, whatever signed them in (form, WooCommerce, Google …). */
+add_filter(
+	'attach_session_information',
+	static function ( $info, $user_id ) {
+		$info = is_array( $info ) ? $info : array();
+		if ( ! empty( $info['flxapp'] ) || ! flxr_2fa_on() || ! flxr_2fa_methods_of( $user_id ) ) {
+			return $info;
+		}
+		$now            = flxr_2fa_session( (int) $user_id );
+		$renewed        = $now && '' === $now['state']; // Password or username change renews the cookie.
+		$info['flx2fa'] = $renewed || flxr_2fa_device_trusted( (int) $user_id ) ? 'ok' : 'wait';
+		flxr_2fa_fresh( 'wait' === $info['flx2fa'] );
+		return $info;
+	},
+	99,
+	2
+);
+
+/* WooCommerce's REST API reads and writes every user meta that is not protected: ours is. */
+add_filter(
+	'is_protected_meta',
+	static function ( $is, $key ) {
+		return $is || 0 === strpos( strtolower( trim( (string) $key ) ), FLXR_2FA_META );
+	},
+	10,
+	2
+);
+
+/** The step this browser has to finish, as an address; '' = none. */
+function flxr_2fa_pending_url( string $to = '' ): string {
+	wp_get_current_user(); // Reads the cookies.
+	$s = flxr_2fa_session();
+	return $s && in_array( $s['state'], array( 'verify', 'setup' ), true ) ? flxr_2fa_url( $s['state'], $to ) : '';
+}
+
+add_action(
+	'init',
+	static function () {
+		global $pagenow;
+		if ( ! is_admin() || wp_doing_ajax() || wp_doing_cron() || in_array( $pagenow, array( 'admin-ajax.php', 'admin-post.php', 'async-upload.php' ), true ) ) {
+			return;
+		}
+		$url = flxr_2fa_pending_url( flxr_current_url() );
+		if ( '' !== $url ) {
+			nocache_headers();
+			wp_safe_redirect( $url );
+			exit;
+		}
+	},
+	0
+);
+/* auth_redirect() trusts the cookie itself: the last door of wp-admin. */
+add_action(
+	'auth_redirect',
+	static function () {
+		$url = flxr_2fa_pending_url( flxr_current_url() );
+		$s   = flxr_2fa_session();
+		if ( '' !== $url || ( $s && 'ended' === $s['state'] ) ) {
+			nocache_headers();
+			wp_safe_redirect( '' !== $url ? $url : wp_login_url( flxr_current_url(), true ) );
+			exit;
+		}
+	}
+);
+add_action(
+	'template_redirect',
+	static function () {
+		if ( 'GET' !== ( $_SERVER['REQUEST_METHOD'] ?? 'GET' ) || wp_doing_ajax() || isset( $_GET['wc-ajax'] ) || is_feed() || is_robots() || is_favicon() ) { // phpcs:ignore WordPress.Security.NonceVerification
+			return;
+		}
+		$url = flxr_2fa_pending_url( remove_query_arg( 'flx_auth', flxr_current_url() ) );
+		if ( '' !== $url ) {
+			nocache_headers();
+			do_action( 'litespeed_control_set_nocache', 'flx-roles two-step' );
+			wp_safe_redirect( $url );
+			exit;
+		}
+	},
+	-1
+);
+
+/* My account › Account security (WooCommerce). */
+add_filter(
+	'woocommerce_get_query_vars',
+	static function ( $vars ) {
+		$vars                      = is_array( $vars ) ? $vars : array();
+		$vars['account-security'] = 'account-security';
+		return $vars;
+	}
+);
+add_action(
+	'wp_loaded',
+	static function () {
+		if ( class_exists( 'WooCommerce', false ) && '1' !== get_option( 'flxr_2fa_rewrite' ) ) {
+			update_option( 'flxr_2fa_rewrite', '1', true );
+			flush_rewrite_rules( false );
+		}
+	},
+	20
+);
+add_action(
+	'init',
+	static function () {
+		add_shortcode(
+			'flx_account_security',
+			static function () {
+				return flxr_2fa_panel_html();
+			}
+		);
+	}
+);
+
+/* Weekly reminder in the panel. */
+add_action(
+	'admin_footer',
+	static function () {
+		if ( flxr_2fa_on() && ! flxr_2fa_methods_of( get_current_user_id() ) && time() >= (int) get_user_meta( get_current_user_id(), 'flx_2fa_remind', true ) ) {
+			flxr_2fa_reminder();
+		}
+	}
+);
+
+/* Recovery on the server: wp flx-2fa reset <user>, wp flx-2fa status. */
+if ( defined( 'WP_CLI' ) && WP_CLI ) {
+	WP_CLI::add_command(
+		'flx-2fa',
+		static function ( $args ) {
+			flxr_2fa_cli( array_map( 'strval', (array) $args ) );
+		},
+		array( 'shortdesc' => 'Two-step verification: status, reset <user>' )
+	);
+}
+
 /* ---------- legacy.php ---------- */
 
 const FLXA_LEGACY_ROLES = 'flx-roles/flx-roles.php';

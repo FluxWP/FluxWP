@@ -1,5 +1,9 @@
 # Değişiklikler
 
+## 3.0.1
+
+- İki faktörlü doğrulama kullanan hesaplar uygulamaya yalnız e-posta ya da WhatsApp koduyla giremez; tarayıcıyla giriş istenir (Flux Admin 3.1.0).
+
 ## 3.0.0
 
 - Sürüm numarası 3.0.0 oldu: bütün FluxWP eklentileri artık aynı numaradan devam ediyor. Ayarlar ve veriler aynen kalır.

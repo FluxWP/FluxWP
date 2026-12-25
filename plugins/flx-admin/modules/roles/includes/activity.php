@@ -10,7 +10,7 @@
  *   do_action( 'flx_activity', 'donation_saved', array( 'object_type' => 'donation', 'object_id' => 12, 'title' => '#12', 'user_id' => 3 ) );
  * Label of an unknown action: filter `flxr_activity_label` ( $label, $action ); link: `flxr_activity_url` ( $url, $row ).
  *
- * @flx-lazy flx_activity, wp_login, flxapp_otp_login, wp_logout, wp_login_failed, after_password_reset, transition_post_status, wp_trash_post, before_delete_post, user_register, profile_update, delete_user, set_user_role, flx_user_status_changed, flx_user_access_changed, flx_user_password_set, flx_user_login_sent, flx_user_password_changed, activated_plugin, deactivated_plugin, switch_theme, flxb_donation_updated, flxb_type_saved, flxcrm_contact_created, flxcrm_contact_updated, flxcrm_contact_deleting, flx_event_saved, flx_event_deleting, flxc_staff_payment_reported, flxa_profile_tabs, show_user_profile, edit_user_profile, edit_user_profile_update
+ * @flx-lazy flx_activity, wp_login, flxapp_otp_login, wp_logout, wp_login_failed, after_password_reset, transition_post_status, wp_trash_post, before_delete_post, user_register, profile_update, delete_user, set_user_role, flx_user_status_changed, flx_user_access_changed, flx_user_password_set, flx_user_login_sent, flx_user_password_changed, flx_user_2fa_changed, flx_2fa_settings_changed, activated_plugin, deactivated_plugin, switch_theme, flxb_donation_updated, flxb_type_saved, flxcrm_contact_created, flxcrm_contact_updated, flxcrm_contact_deleting, flx_event_saved, flx_event_deleting, flxc_staff_payment_reported, flxa_profile_tabs, show_user_profile, edit_user_profile, edit_user_profile_update
  * @flx-lazy-order 29
  * @package flx-roles
  */
@@ -198,6 +198,11 @@ function flxr_activity_labels(): array {
 		'user_password_set'  => __( 'Set a temporary password', 'flx-roles' ),
 		'user_login_sent'    => __( 'Sent sign-in details', 'flx-roles' ),
 		'password_changed'   => __( 'Chose a new password', 'flx-roles' ),
+		'2fa_on'             => __( 'Turned on a verification method', 'flx-roles' ),
+		'2fa_off'            => __( 'Turned off a verification method', 'flx-roles' ),
+		'2fa_backup'         => __( 'Created new backup codes', 'flx-roles' ),
+		'2fa_reset'          => __( 'Two-step verification was reset', 'flx-roles' ),
+		'2fa_policy'         => __( 'Changed the two-step verification settings', 'flx-roles' ),
 		'plugin_activated'   => __( 'Turned on a plugin', 'flx-roles' ),
 		'plugin_deactivated' => __( 'Turned off a plugin', 'flx-roles' ),
 		'theme_switched'     => __( 'Changed the theme', 'flx-roles' ),
@@ -401,6 +406,15 @@ add_action(
 	2
 );
 add_action( 'flx_user_password_changed', static function ( $id ): void { flxr_activity_log( 'password_changed', array( 'user_id' => (int) $id ) ); } );
+add_action(
+	'flx_user_2fa_changed',
+	static function ( $id, $what, $method ): void {
+		flxr_activity_log( '2fa_' . $what, array( 'user_id' => (int) $id, 'title' => flxr_2fa_method_label( (string) $method ) ) );
+	},
+	10,
+	3
+);
+add_action( 'flx_2fa_settings_changed', static function (): void { flxr_activity_log( '2fa_policy' ); } );
 
 add_action(
 	'activated_plugin',

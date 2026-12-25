@@ -357,5 +357,6 @@
  "Applies to all your devices, also the mobile app.": "Tüm cihazlarınız için geçerlidir, mobil uygulama dahil.",
  "No notification types are available yet.": "Henüz bildirim türü yok.",
  "Could not save, try again.": "Kaydedilemedi, tekrar deneyin.",
- "Actions": "İşlemler"
+ "Actions": "İşlemler",
+ "This account uses two-step verification. Sign in with the browser instead of a code.": "Bu hesap iki faktörlü doğrulama kullanıyor. Kod yerine tarayıcıyla giriş yapın."
 }

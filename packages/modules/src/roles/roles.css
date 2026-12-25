@@ -58,3 +58,25 @@
 [dir=rtl] .flxr-matrix__group .cn-button[aria-expanded=false]>svg{transform:rotate(90deg)}
 @media (min-width:783px){.flxr-matrix__scroll th:first-child{position:sticky;inset-inline-start:0;z-index:1}.flxr-matrix__scroll thead th:first-child{z-index:3}}
 @media (max-width:782px){.flxr-matrix__scroll th{min-width:9rem}.flxr-matrix__scroll :is(th,td).flxr-matrix__role{min-width:5rem}}
+/* Two-step verification */
+.flxr-card{display:flex;align-items:flex-start;gap:12px;min-width:0}
+.flxr-card__icon{display:grid;flex:none;place-items:center;width:40px;height:40px;border-radius:var(--flux-radius-md);background:var(--flux-press);color:var(--flux-text-muted);transition:background-color .14s,color .14s}
+.flxr-card__icon[data-on]{background:var(--flux-selected);color:var(--flux-primary-text)}
+.flxr-card__icon>svg{width:20px;height:20px}
+.flxr-card__text{display:grid;flex:1;gap:3px;min-width:0;overflow-wrap:anywhere}
+.flxr-card__text strong{font-size:14.5px;font-weight:600}
+.flxr-share{display:grid;gap:8px}
+.flxr-lead{display:grid;gap:2px;margin-block-start:4px}
+.flxr-methods{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.flxr-missing{padding-block-start:12px;border-block-start:1px solid var(--flux-border)}
+.flxr-need{color:var(--flux-text-muted);font-size:13px}
+.flxr-security .flxpp-list+.cn-field{padding-block-start:16px;border-block-start:1px solid var(--flux-border)}
+.flxr-people{min-width:0;scroll-margin-block-start:80px}
+.flxr-person{display:flex;align-items:center;gap:10px;min-width:0}
+.flxr-person>.avatar{flex:none}
+.flxr-person>div{display:grid;min-width:0;overflow-wrap:anywhere}
+.flxr-person a:not(:hover){text-decoration:none}
+.flxr-state{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.flx-reui .flxr-people .flxr-end{text-align:end}
+@media (max-width:782px){.flxr-methods{grid-template-columns:minmax(0,1fr)}.flx-reui .flxr-people td.flxr-end:empty{display:none}}
+@media (prefers-reduced-motion:reduce){.flxr-card__icon{transition:none}}

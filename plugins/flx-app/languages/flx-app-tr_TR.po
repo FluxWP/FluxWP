@@ -1965,3 +1965,6 @@ msgstr "Notlar"
 
 msgid "Call"
 msgstr "Ara"
+
+msgid "This account uses two-step verification. Sign in with the browser instead of a code."
+msgstr "Bu hesap iki faktörlü doğrulama kullanıyor. Kod yerine tarayıcıyla giriş yapın."

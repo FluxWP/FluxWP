@@ -1,0 +1,13 @@
+# Two-step verification settings; only what changed is sent.
+mutation FlxTwoFactorSave($input: FlxTwoFactorSaveInput!) {
+  flxTwoFactorSave(input: $input) {
+    settings {
+      ...FlxTwoFactorFields
+    }
+    errors {
+      code
+      message
+      field
+    }
+  }
+}
