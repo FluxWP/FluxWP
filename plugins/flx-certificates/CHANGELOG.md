@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.1.0
+
+- **Metin belgesi PDF'i**: Diğer eklentiler ve ön ayarlar sözleşme, politika ya da rapor gibi metinleri sertifikaların PDF motoruyla A4 belgeye çevirebilir (`FLXS_Document::pdf()`): logo, başlıklar, listeler, bağlantılar, sayfa numarası.
+
 ## 3.0.0
 
 - Sürüm numarası 3.0.0 oldu: bütün FluxWP eklentileri artık aynı numaradan devam ediyor. Ayarlar ve veriler aynen kalır.

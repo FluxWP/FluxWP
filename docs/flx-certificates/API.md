@@ -13,3 +13,22 @@ Temporary render failures retry up to three attempts, with increasing delay; bus
 ## Maintainers
 
 Ahmet Yılmaz — [@sharkpaw](https://github.com/sharkpaw)
+
+## Metin belgesi PDF'i (3.1.0)
+
+Sertifika şablonu olmadan, başlık ve paragraflardan A4 PDF. Aynı motor ve yazı tipleri; sonuç dosya içeriğidir, saklamak çağıranın işidir.
+
+```php
+if ( class_exists( 'FLXS_Document' ) ) {
+	$pdf = FLXS_Document::pdf( array(
+		'title'    => 'Sözleşmeler',            // dosya başlığı
+		'brand'    => '',                       // üstteki ad; logoda ad yazıyorsa boş
+		'logo'     => '/tam/yol/logo.png',      // PNG ya da JPG
+		'color'    => '#2357d9',                // başlık ve bağlantı
+		'footer'   => 'Kurum · site · e-posta', // her sayfanın altı, yanında sayfa numarası
+		'sections' => array( array( 'title' => 'KVKK', 'note' => 'Sürüm 1', 'html' => '<p>…</p>', 'parts' => array( array( 'title' => 'Haklarınız', 'html' => '<p>…</p>' ) ) ) ),
+	) ); // string | WP_Error
+}
+```
+
+Her bölüm yeni sayfada başlar ve PDF yer imlerine yazılır. HTML'de yalnız `p br strong b em i ul ol li a` kalır; görsel ve stil çıkarılır. Örnek: `flx-preset-rotalingo/inc/documents.php`.
