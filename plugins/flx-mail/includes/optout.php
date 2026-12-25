@@ -188,6 +188,52 @@ function flxi_optout_sync_person( $channel, $to, $allow ) {
 	}
 }
 
+/** Adds an address to the unsubscribed list or takes it off, one request at a time. @return bool Whether the list changed. */
+function flxi_unsubscribed_change( $email, $add ) {
+	global $wpdb;
+	$email = strtolower( trim( (string) $email ) );
+	if ( ! is_email( $email ) ) {
+		return false;
+	}
+	$lock = 'flxi_unsub_' . substr( md5( DB_NAME . $wpdb->prefix ), 0, 12 );
+	$wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, 5)', $lock ) ); // phpcs:ignore WordPress.DB
+	wp_cache_delete( 'flxi_unsubscribed', 'options' ); // What another request has just written.
+	$list = flxi_unsubscribed();
+	$has  = in_array( $email, $list, true );
+	if ( $has !== (bool) $add ) {
+		$list = $add ? array_merge( $list, array( $email ) ) : array_values( array_diff( $list, array( $email ) ) );
+		update_option( 'flxi_unsubscribed', $list, false );
+	}
+	$wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $lock ) ); // phpcs:ignore WordPress.DB
+	return $has !== (bool) $add;
+}
+
+/**
+ * Ends bulk e-mails to an address: the link in an e-mail, or another package where the person withdrew the permission.
+ * The e-mail permission of the shared person (Flux CRM) is closed as well.
+ *
+ * @param string $source 'link' or the slug of the package.
+ * @return bool False when the address was on the list already.
+ */
+function flxi_unsubscribe__lazy( $email, $source = 'link' ) {
+	if ( ! flxi_unsubscribed_change( $email, true ) ) {
+		return false;
+	}
+	$email = strtolower( trim( (string) $email ) );
+	flxi_optout_sync_person( 'email', $email, false );
+	do_action( 'flxi_email_unsubscribed', $email, sanitize_key( $source ) );
+	return true;
+}
+
+/** The person gave a new permission after unsubscribing. Call it only for a permission the person has given now. */
+function flxi_resubscribe__lazy( $email, $source ) {
+	if ( ! flxi_unsubscribed_change( $email, false ) ) {
+		return false;
+	}
+	do_action( 'flxi_email_resubscribed', strtolower( trim( (string) $email ) ), sanitize_key( $source ) );
+	return true;
+}
+
 /** Çıkış listesi (yönetim ekranı). */
 function flxi_optout_list__lazy( $channel = '', $limit = 200, $search = '' ) {
 	global $wpdb;

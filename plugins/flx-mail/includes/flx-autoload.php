@@ -355,6 +355,18 @@ function flxi_unsubscribe_token( $email ) {
 	return flxi_unsubscribe_token__lazy( $email );
 }
 
+/**
+ * Removes what Flux Mail keeps about an e-mail address when its account is deleted: log, queued and sent bulk messages,
+ * opt-outs. Letters in the mailbox stay, they are correspondence.
+ *
+ * @param bool $keep_optout Keeps the address on the unsubscribed list, for people another package still knows.
+ * @return int Number of rows removed.
+ */
+function flxi_forget_address( $email, $keep_optout = false ) {
+	require_once dirname( __DIR__ ) . '/includes/campaigns.php';
+	return flxi_forget_address__lazy( $email, $keep_optout );
+}
+
 function flxi_comment_vars( $comment_id ) {
 	require_once dirname( __DIR__ ) . '/includes/core-emails.php';
 	return flxi_comment_vars__lazy( $comment_id );
@@ -597,6 +609,24 @@ function flxi_optout_match( $text ) {
 function flxi_optout_has( $channel, $to ) {
 	require_once dirname( __DIR__ ) . '/includes/optout.php';
 	return flxi_optout_has__lazy( $channel, $to );
+}
+
+/**
+ * Ends bulk e-mails to an address: the link in an e-mail, or another package where the person withdrew the permission.
+ * The e-mail permission of the shared person (Flux CRM) is closed as well.
+ *
+ * @param string $source 'link' or the slug of the package.
+ * @return bool False when the address was on the list already.
+ */
+function flxi_unsubscribe( $email, $source = 'link' ) {
+	require_once dirname( __DIR__ ) . '/includes/optout.php';
+	return flxi_unsubscribe__lazy( $email, $source );
+}
+
+/** The person gave a new permission after unsubscribing. Call it only for a permission the person has given now. */
+function flxi_resubscribe( $email, $source ) {
+	require_once dirname( __DIR__ ) . '/includes/optout.php';
+	return flxi_resubscribe__lazy( $email, $source );
 }
 
 /** Çıkış listesi (yönetim ekranı). */

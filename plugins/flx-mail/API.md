@@ -265,6 +265,24 @@ Filtreler / eylemler: `flxi_optout_has` ( `bool, $kanal, $anahtar` ), `flxi_opto
 
 Flux Mail'in gönderdiği WhatsApp mesajları `flxc_external_source` filtresiyle `flx-mail` olarak işaretlenir; Flux Chat bunları "telefondan yazıldı" sayıp asistanı susturmaz.
 
+### E-postada izin ve çıkış (3.1.0+)
+
+Kişinin iznini kendi kaydında tutan paketler (ör. üyelik formundaki ticari ileti onayı) Flux Mail ile iki yönlü eşitlenir:
+
+```php
+flxi_unsubscribe( $eposta, 'my-plugin' );      // kişi izni sizde geri aldı: toplu e-posta gitmez, CRM e-posta izni kapanır. false = zaten çıkmıştı
+flxi_resubscribe( $eposta, 'my-plugin' );      // yalnız kişi ŞİMDİ yeni bir izin verdiyse
+flxi_forget_address( $eposta, false );         // hesabı silinen kişi: kayıt, kuyruk, çıkış. true = çıkış listesinde kalsın
+```
+
+| Kanca | Değerler |
+|---|---|
+| `flxi_email_unsubscribed` (eylem) | `$eposta, $kaynak`; kaynak `link` (e-postadaki bağlantı, tek tıkla çıkma) ya da paket adı |
+| `flxi_email_resubscribed` (eylem) | `$eposta, $kaynak` |
+| `flxi_marketing_block` (filtre) | `'', $kanal, $alıcı` → neden metni. Gönderim anında sorulur; izin kuyruğa eklendikten sonra kalktıysa da mesaj gitmez, satır "atlandı" olur |
+
+`flxi_forget_address` posta kutusundaki yazışmaları silmez.
+
 ### Kara liste sayfası (1.18.0+)
 
 İletişim › Kara liste (`admin.php?page=flxi-kara-liste`, `type=block|optout`, `channel`, `s`). İki tür kayıt tek listede: Flux Chat kara listesi (tam engel, `flxc_table('blocklist')`) ve IPTAL (`flxi_optouts`). Satır: kişi adı (CRM kartı linkli), sohbet linki, tarih, nasıl eklendiği, neden, kişinin yazdığı mesaj, öncesinde giden son mesaj + kampanya.
