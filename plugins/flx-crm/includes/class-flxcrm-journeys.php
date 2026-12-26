@@ -554,13 +554,19 @@ final class FLXCRM_Journeys {
 			$why = __( 'No permission for this channel.', 'flx-crm' );
 		} elseif ( '' === (string) ( 'email' === $ch ? $c['email'] : $c['phone'] ) ) {
 			$why = 'email' === $ch ? __( 'No e-mail address.', 'flx-crm' ) : __( 'No phone number.', 'flx-crm' );
+		} elseif ( function_exists( 'flxi_marketing_stop' ) ) { // Unsubscribed, replied STOP, or another package says no (Flux Mail 3.2.0).
+			$why = flxi_marketing_stop( $ch, (string) ( 'email' === $ch ? $c['email'] : $c['phone'] ) );
 		}
 		$ok = false;
 		if ( '' === $why ) {
 			$text = self::fill( $s['text'], $c );
 			if ( 'email' === $ch ) {
 				$subject = self::fill( $s['subject'], $c );
-				$ok      = (bool) flxi_send_email( array( 'to' => (string) $c['email'], 'subject' => $subject, 'heading' => $subject, 'body' => wpautop( esc_html( $text ) ) ) );
+				$args    = array( 'to' => (string) $c['email'], 'subject' => $subject, 'heading' => $subject, 'body' => wpautop( esc_html( $text ) ) );
+				if ( function_exists( 'flxi_unsubscribe_headers' ) ) { // Flux Mail 3.2.0: a way out in every journey e-mail.
+					$args += array( 'unsubscribe_url' => flxi_unsubscribe_url( (string) $c['email'] ), 'headers' => flxi_unsubscribe_headers( (string) $c['email'] ) );
+				}
+				$ok = (bool) flxi_send_email( $args );
 			} else {
 				$r  = flxi_send_message( $ch, (string) $c['phone'], $text, array( 'source' => 'flx-crm-journey' ) );
 				$ok = ! empty( $r['ok'] );

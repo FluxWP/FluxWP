@@ -69,6 +69,27 @@ add_action(
 	}
 );
 
+/* ---------- includes/subscribers.php ---------- */
+
+add_action(
+	'init',
+	static function () {
+		if ( ! empty( $_GET['flxi_confirm'] ) && is_string( $_GET['flxi_confirm'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
+			flxi_newsletter_page( sanitize_text_field( wp_unslash( $_GET['flxi_confirm'] ) ), isset( $_GET['l'] ) && is_string( $_GET['l'] ) ? sanitize_key( $_GET['l'] ) : '' ); // phpcs:ignore WordPress.Security.NonceVerification
+		}
+	}
+);
+add_action(
+	'flx_person_updated',
+	static function ( $id, $changes ) {
+		if ( is_array( $changes ) && isset( $changes['consent_email'] ) && ! (int) $changes['consent_email'] ) {
+			flxi_newsletter_person_changed( (int) $id );
+		}
+	},
+	10,
+	2
+);
+
 /* ---------- includes/core-emails.php ---------- */
 
 $GLOBALS['flxi_comment_built'] = array();

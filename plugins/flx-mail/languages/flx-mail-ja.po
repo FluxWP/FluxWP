@@ -3046,3 +3046,75 @@ msgstr "この送信はすでに開始されています。"
 
 msgid "Layout not found."
 msgstr "レイアウトが見つかりません。"
+
+msgid "Do you want to confirm your subscription to the %s newsletter?"
+msgstr "%s のニュースレターへの登録を確定しますか？"
+
+msgid "Yes, confirm"
+msgstr "はい、確定します"
+
+msgid "You are subscribed. Thank you."
+msgstr "登録が完了しました。ありがとうございます。"
+
+msgid "This link has expired. You can fill in the form again."
+msgstr "このリンクの有効期限が切れています。フォームにもう一度ご入力ください。"
+
+msgid "Newsletter subscribers, %1$s (%2$s)"
+msgstr "ニュースレター購読者、%1$s（%2$s）"
+
+msgid "Newsletter"
+msgstr "ニュースレター"
+
+msgid "Name of the newsletter"
+msgstr "ニュースレターの名前"
+
+msgid "Newsletter: confirm the address"
+msgstr "ニュースレター: アドレスの確認"
+
+msgid "Sent when someone fills in a newsletter form. The subscription starts when they press the button."
+msgstr "ニュースレターのフォームが入力されると送信されます。ボタンを押すと購読が始まります。"
+
+msgid "Confirmation link"
+msgstr "確認用リンク"
+
+msgid "Confirm your subscription"
+msgstr "登録を確定してください"
+
+msgid "Hello {ad},"
+msgstr "{ad} 様"
+
+msgid "We received a request to subscribe this address to the {bulten} newsletter. Press the button below to finish signing up. The link works for 7 days."
+msgstr "このアドレスで {bulten} のニュースレターへの登録申し込みを受け付けました。下のボタンを押して登録を完了してください。リンクの有効期間は 7 日間です。"
+
+msgid "If you did not ask for this, you do not need to do anything. Unconfirmed sign-ups are deleted."
+msgstr "お心当たりがない場合は、何もする必要はありません。確定されない登録は削除されます。"
+
+msgid "Confirm my subscription"
+msgstr "登録を確定する"
+
+msgid "Newsletter: welcome"
+msgstr "ニュースレター: ようこそ"
+
+msgid "Sent once, after the address is confirmed."
+msgstr "アドレスの確認後に一度だけ送信されます。"
+
+msgid "You are subscribed"
+msgstr "登録が完了しました"
+
+msgid "Welcome"
+msgstr "ようこそ"
+
+msgid "Thank you for subscribing to the {bulten} newsletter."
+msgstr "{bulten} のニュースレターにご登録いただきありがとうございます。"
+
+msgid "Consent text"
+msgstr "同意文"
+
+msgid "Signed up (UTC)"
+msgstr "申込日時（UTC）"
+
+msgid "Confirmed (UTC)"
+msgstr "確定日時（UTC）"
+
+msgid "Unsubscribed (UTC)"
+msgstr "解除日時（UTC）"

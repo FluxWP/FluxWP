@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.2.0
+
+- **Çift onaylı bülten:** bir paket (ör. site ön ayarı) formunu tanımlar, Flux Mail aboneyi, gördüğü onay metnini ve sürümünü saklar, onay e-postası gönderir. Kayıt ancak kişi e-postadaki sayfada düğmeye basınca başlar; bağlantının yalnız açılması yetmez. 7 günde onaylanmayan kayıt silinir.
+- Gönder ekranında onaylı aboneler dile göre ayrı liste olarak çıkar ("Bülten aboneleri, TR"). Form tanımlayan paket yoksa hiçbir şey değişmez.
+- Bültenden daha önce çıkmış kişi yeniden kaydolup onaylayınca çıkış listesinden kalkar. Flux CRM'de e-posta izni kapatılan kişinin aboneliği de biter.
+- Bülten kaydı WordPress'in kişisel veri dışa aktarma ve silme araçlarında yer alır.
+- Diğer paketler için: `flxi_newsletter_forms` filtresi, `flxi_subscribe()`, `flxi_marketing_stop()`, `flxi_unsubscribe_headers()` (bkz. API.md).
+
 ## 3.1.0
 
 - Toplu e-postadan çıkan kişinin Flux CRM'deki e-posta izni de kapanır (WhatsApp ve SMS'te olduğu gibi).

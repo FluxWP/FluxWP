@@ -3053,3 +3053,75 @@ msgstr "Dieser Versand wurde bereits gestartet."
 
 msgid "Layout not found."
 msgstr "Layout nicht gefunden."
+
+msgid "Do you want to confirm your subscription to the %s newsletter?"
+msgstr "Möchten Sie Ihre Anmeldung zum Newsletter von %s bestätigen?"
+
+msgid "Yes, confirm"
+msgstr "Ja, bestätigen"
+
+msgid "You are subscribed. Thank you."
+msgstr "Sie sind angemeldet. Vielen Dank."
+
+msgid "This link has expired. You can fill in the form again."
+msgstr "Dieser Link ist abgelaufen. Sie können das Formular erneut ausfüllen."
+
+msgid "Newsletter subscribers, %1$s (%2$s)"
+msgstr "Newsletter-Abonnenten, %1$s (%2$s)"
+
+msgid "Newsletter"
+msgstr "Newsletter"
+
+msgid "Name of the newsletter"
+msgstr "Name des Newsletters"
+
+msgid "Newsletter: confirm the address"
+msgstr "Newsletter: Adresse bestätigen"
+
+msgid "Sent when someone fills in a newsletter form. The subscription starts when they press the button."
+msgstr "Wird gesendet, wenn jemand ein Newsletter-Formular ausfüllt. Das Abonnement beginnt, wenn die Person auf die Schaltfläche klickt."
+
+msgid "Confirmation link"
+msgstr "Bestätigungslink"
+
+msgid "Confirm your subscription"
+msgstr "Bestätigen Sie Ihre Anmeldung"
+
+msgid "Hello {ad},"
+msgstr "Hallo {ad},"
+
+msgid "We received a request to subscribe this address to the {bulten} newsletter. Press the button below to finish signing up. The link works for 7 days."
+msgstr "Wir haben eine Anmeldung dieser Adresse zum Newsletter von {bulten} erhalten. Klicken Sie auf die Schaltfläche unten, um die Anmeldung abzuschließen. Der Link ist 7 Tage gültig."
+
+msgid "If you did not ask for this, you do not need to do anything. Unconfirmed sign-ups are deleted."
+msgstr "Wenn Sie das nicht angefordert haben, müssen Sie nichts tun. Nicht bestätigte Anmeldungen werden gelöscht."
+
+msgid "Confirm my subscription"
+msgstr "Anmeldung bestätigen"
+
+msgid "Newsletter: welcome"
+msgstr "Newsletter: Willkommen"
+
+msgid "Sent once, after the address is confirmed."
+msgstr "Wird einmal gesendet, nachdem die Adresse bestätigt wurde."
+
+msgid "You are subscribed"
+msgstr "Sie sind angemeldet"
+
+msgid "Welcome"
+msgstr "Willkommen"
+
+msgid "Thank you for subscribing to the {bulten} newsletter."
+msgstr "Vielen Dank für Ihre Anmeldung zum Newsletter von {bulten}."
+
+msgid "Consent text"
+msgstr "Einwilligungstext"
+
+msgid "Signed up (UTC)"
+msgstr "Angemeldet (UTC)"
+
+msgid "Confirmed (UTC)"
+msgstr "Bestätigt (UTC)"
+
+msgid "Unsubscribed (UTC)"
+msgstr "Abgemeldet (UTC)"

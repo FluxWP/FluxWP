@@ -283,6 +283,51 @@ flxi_forget_address( $eposta, false );         // hesabı silinen kişi: kayıt,
 
 `flxi_forget_address` posta kutusundaki yazışmaları silmez.
 
+Tanıtım mesajını kendi gönderen paket (ör. CRM yolculuğu) göndermeden önce sorar, çıkış yolunu ekler (3.2.0+):
+
+```php
+$neden = flxi_marketing_stop( 'email', $eposta ); // '' = gidebilir; çıkmış, IPTAL yazmış ya da başka paket izin vermiyorsa nedeni
+flxi_send_email( array( /* … */ 'unsubscribe_url' => flxi_unsubscribe_url( $eposta ), 'headers' => flxi_unsubscribe_headers( $eposta ) ) );
+```
+
+### Çift onaylı bülten (3.2.0+)
+
+Paket formu tanımlar ve kendi tasarımıyla çizer; kayıt, onay e-postası, onay sayfası, listeler ve temizlik Flux Mail'dedir. Form tanımı yoksa kayıt kabul edilmez.
+
+```php
+add_filter( 'flxi_newsletter_forms', function ( $forms ) {
+	$forms['footer'] = array(
+		'label'   => 'Footer',
+		'version' => '2026-12',                      // onay metni değişince değiştirin; kayıtla saklanır
+		'langs'   => array(
+			'tr' => array(
+				'consent' => 'Dernek bana e-posta gönderebilir.', // kutunun yanındaki metnin aynısı
+				'title'   => 'Dernek',               // bültenin adı (boş: kurum adı)
+				'locale'  => 'tr_TR',                // e-posta ve onay sayfasının dili
+				'confirm' => '',                     // kendi şablon anahtarlarınız (flxi_email_types); boş: Flux Mail'in şablonları
+				'welcome' => '',
+			),
+		),
+	);
+	return $forms;
+} );
+```
+
+```html
+<form id="flxi-newsletter-footer" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+	<?php echo flxi_newsletter_fields( 'footer', 'tr' ); // gizli alanlar ve bot tuzağı ?>
+	<input type="email" name="email" required> <input name="name">
+	<label><input type="checkbox" name="consent" value="1" required> …</label>
+</form>
+```
+
+- Gönderimden sonra aynı sayfaya dönülür: `flxi_newsletter_result( 'footer' )` → `''`, `sent`, `bad` (adres), `consent` (kutu boş), `limit` (saatte 5), `failed` (e-posta gönderilemedi).
+- Kendi formunuzdan ya da ödeme sayfasından: `flxi_subscribe( array( 'form', 'lang', 'email', 'name', 'consent' => true ) )` → `pending`, `active`, `waiting`, `bad`, `consent`, `form`, `failed`. İlk üçünde ziyaretçiye aynı metni gösterin; yoksa form kimin abone olduğunu söyler.
+- Onay şablonunda `{ad}`, `{bulten}`, `{onay_link}`; karşılamada `{ad}`, `{bulten}` vardır. Karşılamaya çıkış bağlantısı kendiliğinden eklenir.
+- `flxi_subscriber( $eposta )` kaydı verir (`status`: `pending`, `active`, `unsubscribed`). Eylemler: `flxi_newsletter_pending`, `flxi_newsletter_confirmed` (`$eposta, $kayıt`).
+- Alıcı kaynakları: `newsletter:tr`, `newsletter:en`… yalnız e-posta.
+- Test: `wp eval-file tools/tests/mail-newsletter.php`.
+
 ### Kara liste sayfası (1.18.0+)
 
 İletişim › Kara liste (`admin.php?page=flxi-kara-liste`, `type=block|optout`, `channel`, `s`). İki tür kayıt tek listede: Flux Chat kara listesi (tam engel, `flxc_table('blocklist')`) ve IPTAL (`flxi_optouts`). Satır: kişi adı (CRM kartı linkli), sohbet linki, tarih, nasıl eklendiği, neden, kişinin yazdığı mesaj, öncesinde giden son mesaj + kampanya.

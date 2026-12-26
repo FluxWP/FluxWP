@@ -482,11 +482,7 @@ function flxi_send_queue_item( $row, $camp ) {
 			return array( 'ok' => false, 'error' => __( 'Unsubscribed.', 'flx-mail' ), 'retry' => false );
 		}
 		$unsub   = ! empty( $d['unsubscribe'] ) && flxi_setting( 'bulk_unsubscribe' ) ? flxi_unsubscribe_url( $row['recipient'] ) : '';
-		$headers = array();
-		if ( $unsub ) {
-			$headers[] = 'List-Unsubscribe: <' . $unsub . '>';
-			$headers[] = 'List-Unsubscribe-Post: List-Unsubscribe=One-Click';
-		}
+		$headers = $unsub ? flxi_unsubscribe_headers( $row['recipient'] ) : array();
 		$error = '';
 		$catch = function ( $e ) use ( &$error ) {
 			$error = $e->get_error_message();
@@ -553,9 +549,29 @@ function flxi_unsubscribe_token__lazy( $email ) {
 	return substr( hash_hmac( 'sha256', strtolower( $email ), wp_salt( 'auth' ) . 'flxi-unsub' ), 0, 20 );
 }
 
-function flxi_unsubscribe_url( $email ) {
+function flxi_unsubscribe_url__lazy( $email ) {
 	$e = rtrim( strtr( base64_encode( strtolower( $email ) ), '+/', '-_' ), '=' );
 	return add_query_arg( array( 'flxi_unsub' => $e, 'k' => flxi_unsubscribe_token( $email ) ), home_url( '/' ) );
+}
+
+/** Headers of a promotional e-mail: the mail client shows its own "unsubscribe" (RFC 8058, one click). */
+function flxi_unsubscribe_headers__lazy( $email ) {
+	return array( 'List-Unsubscribe: <' . flxi_unsubscribe_url( $email ) . '>', 'List-Unsubscribe-Post: List-Unsubscribe=One-Click' );
+}
+
+/**
+ * Why a promotional message may not go to a person, '' when it may. For packages that send promotional messages
+ * themselves; bulk messages from the Send screen ask by themselves.
+ */
+function flxi_marketing_stop__lazy( $channel, $to ) {
+	$why = (string) apply_filters( 'flxi_marketing_block', '', $channel, $to );
+	if ( '' !== $why ) {
+		return $why;
+	}
+	if ( 'email' === $channel ) {
+		return in_array( strtolower( trim( (string) $to ) ), flxi_unsubscribed(), true ) ? __( 'Unsubscribed.', 'flx-mail' ) : '';
+	}
+	return flxi_optout_has( $channel, $to ) ? __( 'Opted out of promotional messages (replied STOP): not sent', 'flx-mail' ) : '';
 }
 
 /**
@@ -571,6 +587,7 @@ function flxi_forget_address__lazy( $email, $keep_optout = false ) {
 	if ( ! is_email( $email ) ) {
 		return 0;
 	}
+	flxi_subscriber_forget( $email );
 	$q     = flxi_table( 'queue' );
 	$open  = $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT campaign_id FROM $q WHERE channel = 'email' AND recipient = %s AND status NOT IN ('sent','failed','skipped')", $email ) ); // phpcs:ignore WordPress.DB
 	$count = (int) $wpdb->query( $wpdb->prepare( "DELETE FROM $q WHERE channel = 'email' AND recipient = %s", $email ) ); // phpcs:ignore WordPress.DB
