@@ -619,6 +619,17 @@ function flxs_render_template_pdf( $template_or_id, array $vars, array $meta = a
 }
 
 /**
+ * 3.3.0: the certificate's PDF on disk, drawn now when it is not there yet ('' = the server cannot draw it).
+ * Messages attach it, and they can leave before the background job has made the files.
+ *
+ * @param array $cert Certificate row.
+ */
+function flxs_certificate_pdf_path( $cert ) {
+	require_once dirname( __DIR__ ) . '/includes/render.php';
+	return flxs_certificate_pdf_path__lazy( $cert );
+}
+
+/**
  * Sertifika sayfası / PDF linki açıldığında eksik dosyaları hemen üretir (WhatsApp/Facebook önizlemesi
  * linki ilk açtığında paylaşım görseli hazır olsun). Üst üste hata veren sertifikada 3 denemeden sonra durur.
  */

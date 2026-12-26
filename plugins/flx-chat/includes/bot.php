@@ -1807,9 +1807,10 @@ function flxc_bot_tools__lazy() {
 		if ( flxc_flxs_on() && function_exists( 'flxs_send_certificate' ) ) {
 			$list[] = $f(
 				'certificate_resend',
-				'Kişinin kendi sertifikasını yeniden gönderir: bu WhatsApp sohbetine linkiyle (varsayılan) ya da kişinin doğrulanmış/kayıtlı e-postasına. Yalnız my_records\'ta görünen sertifikalar.',
+				'Kişinin kendi sertifikasını yeniden gönderir: bu WhatsApp sohbetine linkiyle (varsayılan) ya da kişinin doğrulanmış/kayıtlı e-postasına; PDF de eklenir. Kişi sertifikalarını, belgesini ya da PDF\'ini isteyince çağır; bağış birden çok kişi adınaysa ve belirli birini istemediyse all=true. Yalnız my_records\'ta görünen sertifikalar.',
 				array(
 					'number'  => array( 'type' => 'string', 'description' => 'Sertifika no; boşsa en son sertifika' ),
+					'all'     => array( 'type' => 'boolean', 'description' => 'Son bağıştaki bütün kişilerin sertifikaları' ),
 					'channel' => array( 'type' => 'string', 'enum' => array( 'whatsapp', 'email' ) ),
 				),
 				array()
@@ -2391,7 +2392,7 @@ function flxc_bot_my_records( $chat, array $emails = array(), array $phones = ar
 		);
 	}
 	$crt = array();
-	foreach ( array_slice( $r['certificates'], 0, 10 ) as $c ) {
+	foreach ( array_slice( $r['certificates'], 0, 25 ) as $c ) {
 		if ( 'revoked' === $c['status'] ) {
 			continue;
 		}
@@ -2400,6 +2401,7 @@ function flxc_bot_my_records( $chat, array $emails = array(), array $phones = ar
 				'tarih'    => $c['date'],
 				'baslik'   => $c['title'],
 				'no'       => $c['number'],
+				'kimin'    => (string) ( $c['name'] ?? '' ),
 				'fidan'    => $c['qty'],
 				'etkinlik' => $c['event'],
 				'link'     => $c['url'],
@@ -2410,7 +2412,7 @@ function flxc_bot_my_records( $chat, array $emails = array(), array $phones = ar
 		$tip = function_exists( 'flxc_verify_on' ) && flxc_verify_on() ? ' Başka bir numara ya da e-postayla bağış yaptıysa onu sor ve verify_send ile doğrulama kodu gönder; doğrulanmadan o kaydı söyleme.' : ' Başka numarayla bağış yaptıysa o numaradan yazmasını ya da ekibe bağlanmayı öner; başka numaranın kaydını söyleme.';
 		return array( 'ok' => true, 'donations' => array(), 'certificates' => array(), 'note' => implode( ', ', array_filter( array( '' !== (string) $chat['phone'] ? 'Bu numaraya' : '', $phones ? 'doğrulanmış numaralara' : '', $emails ? 'doğrulanmış e-postalara' : '' ) ) ) . ' bağlı kayıt yok.' . $tip );
 	}
-	return array( 'ok' => true, 'donations' => $don, 'certificates' => $crt, 'emails' => $emails, 'note' => 'Bu bilgilerle kendin cevap ver; durum sorusu için ekibe aktarma. Sertifikasını yeniden isterse certificate_resend.' );
+	return array( 'ok' => true, 'donations' => $don, 'certificates' => $crt, 'emails' => $emails, 'note' => 'Bu bilgilerle kendin cevap ver; durum sorusu için ekibe aktarma. Sertifikasını yeniden isterse certificate_resend (hepsini isterse all=true).' );
 }
 
 /**
@@ -2445,6 +2447,20 @@ function flxc_bot_own_records__lazy( $chat, array $emails = array(), array $phon
 		foreach ( array( 'donations', 'certificates' ) as $k ) {
 			$r[ $k ] = array_merge( $r[ $k ], $x[ $k ] );
 		}
+	}
+	/* 3.3.0: a donation for several people: every person's certificate belongs to the donor who paid. */
+	if ( flxc_flxb_on() && flxc_flxs_on() && function_exists( 'flxs_get_certificate_by_code' ) ) {
+		$paid = array();
+		foreach ( array_slice( $r['donations'], 0, 10 ) as $d ) {
+			$row = FLXB_Donations::get( (int) ( $d['id'] ?? 0 ) );
+			foreach ( $row ? array_slice( (array) ( FLXB_Donations::meta( $row )['certificates'] ?? array() ), 0, 50 ) : array() as $code ) {
+				$c = is_string( $code ) && '' !== $code ? flxs_get_certificate_by_code( $code ) : null;
+				if ( $c ) {
+					$paid[] = array( 'of_donation' => (int) $row['id'] ) + flxc_certificate_for_js( $c );
+				}
+			}
+		}
+		$r['certificates'] = array_merge( $paid, $r['certificates'] );
 	}
 	foreach ( array( 'donations', 'certificates' ) as $k ) {
 		$seen    = array();
@@ -2719,6 +2735,12 @@ function flxc_bot_cert_resend( $chat, array $a, array &$state, array &$ctx, $san
 			return array( 'ok' => false, 'error' => 'Bu numarada kişiye ait sertifika yok. Kişinin sertifikaları: ' . implode( ', ', wp_list_pluck( $certs, 'number' ) ) );
 		}
 	}
+	$list = array( $cert );
+	if ( '' === $want && ! empty( $a['all'] ) ) {
+		$last = max( array_map( static fn( $c ): int => (int) ( $c['of_donation'] ?? 0 ), $certs ) );
+		$list = $last ? array_values( array_filter( $certs, static fn( $c ): bool => (int) ( $c['of_donation'] ?? 0 ) === $last ) ) : $certs;
+		$list = array_slice( $list, 0, 25 );
+	}
 	$now  = time();
 	$sent = array_values(
 		array_filter(
@@ -2746,8 +2768,14 @@ function flxc_bot_cert_resend( $chat, array $a, array &$state, array &$ctx, $san
 			return array( 'ok' => false, 'error' => 'Kişi e-postasına bilgilendirme istemediğini söylemişti. Linki bu sohbete gönder ya da önce e-postaya gönderilmesini isteyip istemediğini sor.' );
 		}
 		if ( ! $sandbox ) {
-			$res = flxs_send_certificate( (int) $cert['id'], array( 'email' ), array(), 'flx-chat', 0, array( 'email' => array( 'to' => $to ) ) );
-			$r   = $res['email'] ?? new WP_Error( 'x', 'Gönderilemedi.' );
+			$r = null;
+			foreach ( $list as $one ) {
+				$res = flxs_send_certificate( (int) $one['id'], array( 'email' ), array(), 'flx-chat', 0, array( 'email' => array( 'to' => $to ) ) );
+				$r   = $res['email'] ?? new WP_Error( 'x', 'Gönderilemedi.' );
+				if ( is_wp_error( $r ) ) {
+					break;
+				}
+			}
 			if ( is_wp_error( $r ) ) {
 				return array( 'ok' => false, 'error' => 'E-posta gönderilemedi (' . $r->get_error_message() . '). Linki bu sohbete gönder (channel=whatsapp).' );
 			}
@@ -2756,8 +2784,17 @@ function flxc_bot_cert_resend( $chat, array $a, array &$state, array &$ctx, $san
 			}
 		}
 	} else {
-		/* translators: 1: certificate title, 2: certificate number, 3: url */
-		$ctx['after'][] = sprintf( flxc_bot_clean_default_emoji( __( 'Your certificate 🌱 %1$s (%2$s)', 'flx-chat' ) ), $cert['title'], $cert['number'] ) . "\n" . $cert['url'];
+		foreach ( $list as $one ) {
+			/* translators: 1: certificate title, 2: certificate number, 3: url */
+			$text = sprintf( flxc_bot_clean_default_emoji( __( 'Your certificate 🌱 %1$s (%2$s)', 'flx-chat' ) ), $one['title'], $one['number'] ) . ( count( $list ) > 1 && '' !== (string) ( $one['name'] ?? '' ) ? "\n" . $one['name'] : '' ) . "\n" . $one['url'];
+			$row  = ! $sandbox && function_exists( 'flxs_certificate_pdf_path' ) ? flxs_get_certificate( (int) $one['id'] ) : null;
+			$pdf  = $row ? flxs_certificate_pdf_path( $row ) : '';
+			if ( '' !== $pdf && '' !== flxc_bot_file_path_ok( $pdf ) ) {
+				$ctx['files'][] = array( 'name' => flxs_pdf_filename( $row ), 'path' => $pdf, 'mime' => 'application/pdf', 'caption' => $text ); // 3.3.0: PDF and link in one message
+			} else {
+				$ctx['after'][] = $text;
+			}
+		}
 		$ctx['preview'] = true;
 	}
 	$sent[]             = $now;
@@ -2766,9 +2803,9 @@ function flxc_bot_cert_resend( $chat, array $a, array &$state, array &$ctx, $san
 	if ( ! $sandbox ) {
 		flxc_bot_stat_add( array( 'cert_resent' => 1 ) );
 		/* translators: 1: certificate number, 2: channel */
-		flxc_system_message( $chat, sprintf( __( 'The assistant resent certificate %1$s (%2$s).', 'flx-chat' ), $cert['number'], 'email' === $channel ? __( 'e-mail', 'flx-chat' ) : 'WhatsApp' ) );
+		flxc_system_message( $chat, sprintf( __( 'The assistant resent certificate %1$s (%2$s).', 'flx-chat' ), implode( ', ', array_column( $list, 'number' ) ), 'email' === $channel ? __( 'e-mail', 'flx-chat' ) : 'WhatsApp' ) );
 	}
-	return array( 'ok' => true, 'note' => 'email' === $channel ? 'Sertifika e-postasına gönderildi; birkaç dakika içinde ulaşır, spam klasörüne de bakmasını söyle.' : 'Sertifika linki senin mesajından sonra ayrı mesajla gidecek; linki sen yazma.' );
+	return array( 'ok' => true, 'note' => 'email' === $channel ? 'Sertifika e-postasına gönderildi; birkaç dakika içinde ulaşır, spam klasörüne de bakmasını söyle.' : ( count( $list ) > 1 ? count( $list ) . ' sertifika' : 'Sertifika' ) . ' (PDF ve link) senin mesajından sonra ayrı mesajla gidecek; linki sen yazma.' );
 }
 
 /** Bağışın güncel durumu, asistan için (ekip onayladıysa asistan bunu bilir, yetkiliye aktarmaz). */
