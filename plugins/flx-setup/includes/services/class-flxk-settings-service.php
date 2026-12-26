@@ -60,7 +60,8 @@ final class FLXK_Settings_Service {
 	 * @return array{connected:bool}|WP_Error
 	 */
 	public static function save( array $in, bool $strict = true ) {
-		$old = FLXU_Updater::settings();
+		$old  = FLXU_Updater::settings();
+		$host = strtolower( (string) wp_parse_url( FLXU_Updater::server(), PHP_URL_HOST ) );
 		$new = array(
 			'server' => FLXK_Val::str( $old['server'] ?? '' ),
 			'key'    => FLXK_Val::str( $old['key'] ?? '' ),
@@ -82,6 +83,9 @@ final class FLXK_Settings_Service {
 		} elseif ( isset( $in['key'] ) && '' !== trim( sanitize_text_field( $in['key'] ) ) ) {
 			// An empty key keeps the saved one.
 			$new['key'] = trim( sanitize_text_field( $in['key'] ) );
+		} elseif ( ! ( defined( 'FLX_UPDATE_SERVER' ) && FLX_UPDATE_SERVER ) && strtolower( (string) wp_parse_url( '' !== $new['server'] ? $new['server'] : FLXU_DEFAULT_SERVER, PHP_URL_HOST ) ) !== $host ) {
+			// The saved key belongs to the old server; the check below would hand it to the new one.
+			$new['key'] = '';
 		}
 		if ( isset( $in['auto'] ) ) {
 			$new['auto'] = $in['auto'] ? 1 : 0;

@@ -21,6 +21,9 @@ final class FLXU_Updater {
 	/** @var self|null */
 	private static $instance = null;
 
+	/** Güncellemelerden sonra yeni sürümleri sunucuya bildiren tek seferlik cron. */
+	const REPORT_HOOK = 'flxu_report_versions';
+
 	/** @var array|null İstek içi önbellek. */
 	private $catalog = null;
 
@@ -69,7 +72,9 @@ final class FLXU_Updater {
 		add_filter( 'upgrader_source_selection', array( $this, 'fix_source_dir' ), 20, 4 );
 		add_filter( 'auto_update_plugin', array( $this, 'auto_update' ), 20, 2 );
 		add_filter( 'auto_update_theme', array( $this, 'auto_update' ), 20, 2 );
+		add_action( 'requests-requests.before_redirect', array( $this, 'before_redirect' ), 10, 2 );
 		add_action( 'upgrader_process_complete', array( $this, 'after_upgrade' ), 10, 2 );
+		add_action( self::REPORT_HOOK, array( $this, 'report_versions' ) );
 		add_filter( 'flx_system_checks', array( $this, 'system_checks' ) );
 		add_filter( 'flx_system_checks_versions', array( $this, 'system_check_versions' ) );
 	}
@@ -346,9 +351,11 @@ final class FLXU_Updater {
 			$headers['X-FluxWP-Site-Key'] = $key;
 		}
 		$args = array(
-			'timeout' => 15,
-			'headers' => $headers,
-			'body'    => wp_json_encode( $this->check_body( $host ) ),
+			'timeout'     => 15,
+			// Gövdede kurulum kimliği var: sunucu adresi başka yere yönlendiriyorsa oraya gitmez.
+			'redirection' => 0,
+			'headers'     => $headers,
+			'body'        => wp_json_encode( $this->check_body( $host ) ),
 		);
 		$url     = untrailingslashit( (string) $src['url'] ) . '/v1/check';
 		$started = microtime( true );
@@ -911,7 +918,7 @@ final class FLXU_Updater {
 			'name'          => $p['name'],
 			'slug'          => $p['slug'],
 			'version'       => $p['version'],
-			'author'        => 'Örnek Vakfı',
+			'author'        => 'FluxWP',
 			'requires'      => $p['requires'],
 			'tested'        => $p['tested'],
 			'requires_php'  => $p['requires_php'],
@@ -934,13 +941,11 @@ final class FLXU_Updater {
 
 		// Sunucuya giden indirme isteklerine o sunucunun site anahtarı (anahtar yalnız kendi host'una gider).
 		if ( $host && 'api.wordpress.org' !== $host ) {
-			foreach ( FLXU_Sources::all() as $src ) {
-				if ( 'server' !== $src['type'] || FLXU_Sources::host( $src ) !== $host ) {
-					continue;
-				}
-				if ( '' !== (string) $src['key'] ) {
+			$key = self::key_for( (string) $url );
+			if ( null !== $key ) {
+				if ( '' !== $key ) {
 					$args['headers']                      = isset( $args['headers'] ) && is_array( $args['headers'] ) ? $args['headers'] : array();
-					$args['headers']['X-FluxWP-Site-Key'] = (string) $src['key'];
+					$args['headers']['X-FluxWP-Site-Key'] = $key;
 				}
 				return $args;
 			}
@@ -974,6 +979,37 @@ final class FLXU_Updater {
 			}
 		}
 		return $args;
+	}
+
+	/**
+	 * Adresin ait olduğu sunucunun site anahtarı ('' anahtarsız sunucu, null tanınmayan adres). Kaynağın kendisi
+	 * düz http değilse http adrese anahtar verilmez.
+	 */
+	private static function key_for( string $url ): ?string {
+		$host   = strtolower( (string) wp_parse_url( $url, PHP_URL_HOST ) );
+		$scheme = strtolower( (string) wp_parse_url( $url, PHP_URL_SCHEME ) );
+		foreach ( '' !== $host ? FLXU_Sources::all() : array() as $src ) {
+			if ( 'server' !== $src['type'] || FLXU_Sources::host( $src ) !== $host ) {
+				continue;
+			}
+			return 'https' === $scheme || strtolower( (string) wp_parse_url( (string) $src['url'], PHP_URL_SCHEME ) ) === $scheme ? (string) $src['key'] : '';
+		}
+		return null;
+	}
+
+	/**
+	 * WordPress yönlendirmeyi izlerken bütün başlıkları yeni adrese de gönderir. Site anahtarı yalnız ait olduğu
+	 * sunucuya gider.
+	 *
+	 * @param string $location Yeni adres.
+	 * @param array  $headers  Gönderilecek başlıklar (referansla).
+	 */
+	public function before_redirect( $location, &$headers ): void {
+		foreach ( array_keys( $headers ) as $name ) {
+			if ( 0 === strcasecmp( (string) $name, 'X-FluxWP-Site-Key' ) && (string) self::key_for( (string) $location ) !== (string) $headers[ $name ] ) {
+				unset( $headers[ $name ] );
+			}
+		}
 	}
 
 	/**
@@ -1015,10 +1051,23 @@ final class FLXU_Updater {
 	}
 
 	public function after_upgrade( $upgrader, $extra ): void {
-		// Güncelleme sonrası kurulu sürümleri sunucuya bir sonraki kontrolde bildirmek için katalog önbelleğini boşalt.
-		if ( isset( $extra['type'] ) && in_array( $extra['type'], array( 'plugin', 'theme' ), true ) ) {
+		if ( ! isset( $extra['type'] ) || ! in_array( $extra['type'], array( 'plugin', 'theme' ), true ) ) {
+			return;
+		}
+		$files = array_merge( (array) ( $extra['plugins'] ?? array() ), (array) ( $extra['plugin'] ?? array() ) );
+		if ( in_array( plugin_basename( FLXK_FILE ), $files, true ) ) {
+			// Panelin yeni sürümü katalogda başka alanlar isteyebilir.
 			delete_site_transient( self::CATALOG_TRANSIENT );
 		}
+		// Katalog kurulu sürümlere bağlı değildir, saklanır: her paketten sonra silinseydi on paketlik güncelleme
+		// kataloğu on kez indirirdi. Yeni sürümler sunucuya hepsi bitince bir kez bildirilir.
+		if ( ! wp_next_scheduled( self::REPORT_HOOK ) ) {
+			wp_schedule_single_event( time() + 3 * MINUTE_IN_SECONDS, self::REPORT_HOOK );
+		}
+	}
+
+	public function report_versions(): void {
+		$this->catalog( true );
 	}
 
 	/** "Şimdi kontrol et": katalog + WP güncelleme verisi yenilenir. */

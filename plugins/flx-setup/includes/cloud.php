@@ -344,9 +344,11 @@ final class FLXK_Cloud {
 	/** @return array|WP_Error */
 	private static function post( string $path, array $body, string $bearer = '', int $timeout = 15 ) {
 		$args = array(
-			'timeout' => $timeout,
-			'body'    => $body,
-			'headers' => array( 'Accept' => 'application/json' ),
+			'timeout'     => $timeout,
+			// The body and headers carry tokens; WordPress would resend them to wherever a redirect points.
+			'redirection' => 0,
+			'body'        => $body,
+			'headers'     => array( 'Accept' => 'application/json' ),
 		);
 		if ( '' !== $bearer ) {
 			$args['headers']['Authorization'] = 'Bearer ' . $bearer;
@@ -563,8 +565,9 @@ final class FLXK_Cloud {
 				wp_remote_get(
 					$url,
 					array(
-						'timeout' => 10,
-						'headers' => array(
+						'timeout'     => 10,
+						'redirection' => 0,
+						'headers'     => array(
 							'Accept'        => 'application/json',
 							'Authorization' => 'Bearer ' . $t,
 						),
