@@ -74,11 +74,14 @@ function flxc_rcheck_fallback_model__lazy( $not = '' ) {
 
 /** Asistan bu turda henüz bakılmamış fotoğraf/belgeleri (son 30 dk) kontrol eder. @return array|null gönderilecek cevap */
 function flxc_bot_receipt_turn__lazy( $chat ) {
-	if ( ! flxc_rcheck_on() ) {
-		return null;
-	}
+	$ai      = flxc_rcheck_on();
 	$state   = flxc_bot_state( $chat );
 	$pending = array();
+	// 3.4.0: önden ödeme ve metin dekont yalnız bağışçı sohbetinde; grupta ve personelde eskisi gibi.
+	$donor   = ! flxc_is_group_jid( (string) $chat['jid'] ) && ! ( function_exists( 'flxc_bot_role' ) && 'staff' === flxc_bot_role( $chat, $state ) );
+	if ( ! $ai && ! $donor ) {
+		return null;
+	}
 	// 1.42.0: bağış bu sohbette açılmadıysa (siteden yapıldıysa) dekont kişinin kendi bekleyen bağışıyla karşılaştırılır.
 	$own     = flxc_rcheck_own_donations( $chat, $state );
 	$state['own_donations'] = array_keys( $own );
@@ -86,12 +89,19 @@ function flxc_bot_receipt_turn__lazy( $chat ) {
 		$state['donation'] = flxc_rcheck_pick_donation( $own );
 	}
 	foreach ( flxc_recent_messages( $chat['id'], 1, 12, 30 ) as $m ) {
-		if ( 'in' !== $m['direction'] || ! in_array( $m['type'], array( 'image', 'document' ), true ) ) {
+		if ( 'in' !== $m['direction'] || ! in_array( $m['type'], array_merge( $ai ? array( 'image', 'document' ) : array(), $donor ? array( 'text' ) : array() ), true ) ) {
 			continue;
 		}
 		$meta = flxc_decode( $m['meta'] );
 		if ( isset( $meta['rcheck'] ) || (int) $m['ts'] < ( time() - 30 * MINUTE_IN_SECONDS ) * 1000 ) {
 			continue;
+		}
+		// 3.4.0: banka uygulamasından kopyalanıp yapıştırılan dekont da dekonttur (model çağrılmaz).
+		if ( 'text' === $m['type'] ) {
+			$m['_text'] = flxc_prepaid_parse( $m['body'] );
+			if ( ! $m['_text'] ) {
+				continue;
+			}
 		}
 		$pending[] = $m;
 	}
@@ -99,8 +109,9 @@ function flxc_bot_receipt_turn__lazy( $chat ) {
 		return null;
 	}
 	$best = null;
+	$pre  = array();
 	foreach ( array_slice( $pending, -2 ) as $m ) {
-		$res  = flxc_receipt_ai_check( $m, $state );
+		$res  = ! empty( $m['_text'] ) ? flxc_prepaid_text_check( $m['_text'], flxc_rcheck_expected( $state ) ) : flxc_receipt_ai_check( $m, $state );
 		$kind = array( 'match' => 'rc_match', 'mismatch' => 'rc_bad', 'not_receipt' => 'rc_not' );
 		flxc_bot_stat_add( array( 'rc' => 1 ) + ( isset( $kind[ $res['verdict'] ] ) ? array( $kind[ $res['verdict'] ] => 1 ) : array() ), isset( $res['u'] ) ? array( $res['u'] ) : array(), (int) $m['chat_id'] );
 		unset( $res['u'] );
@@ -122,6 +133,10 @@ function flxc_bot_receipt_turn__lazy( $chat ) {
 		if ( ! $best || 'not_receipt' === $best['verdict'] ) {
 			$best = $res + array( 'mid' => (int) $m['id'] );
 		}
+		// 3.4.0: kayıt açılmadan gelen ödeme; aynı dekontu yeniden göndermek de bunu değiştirmez.
+		if ( $donor && empty( $state['donation'] ) && ( 'no_donation' === $res['verdict'] || ( ! empty( $res['dup']['same'] ) && empty( $res['dup']['donation'] ) ) ) ) {
+			$pre[] = $res + array( 'mid' => (int) $m['id'] );
+		}
 	}
 	foreach ( array_slice( $pending, 0, -2 ) as $m ) {
 		$meta           = flxc_decode( $m['meta'] );
@@ -130,6 +145,22 @@ function flxc_bot_receipt_turn__lazy( $chat ) {
 	}
 	// Dekont değilse normal sohbet sürer: asistan dosyanın ne olduğunu notta görür, esprili bir dille fidana döner.
 	if ( 'not_receipt' === $best['verdict'] ) {
+		return null;
+	}
+	// 3.4.0 (Ahmet): kişi önce ödemiş. Dekont bekletilir, asistan isimleri alıp kaydı açar, dekont o kayda eklenir.
+	if ( $pre && 'mismatch' !== $best['verdict'] ) {
+		$state = flxc_bot_state( flxc_get_chat( $chat['id'] ) );
+		$had   = count( (array) ( $state['prepaid'] ?? array() ) );
+		foreach ( $pre as $x ) {
+			flxc_prepaid_add( $state, $x, (int) $x['mid'] );
+		}
+		flxc_bot_save_state( $chat['id'], $state );
+		flxc_system_message( $chat, __( 'Receipt pre-check: ', 'flx-chat' ) . flxc_rcheck_summary( $best ) );
+		if ( count( $state['prepaid'] ) > $had ) {
+			$sum = flxc_prepaid_sum( $state );
+			/* translators: %s: amount */
+			flxc_notify_team_note( $chat, $state, sprintf( __( 'A payment receipt arrived before a donation record was opened (%s). The assistant asks for the names, opens the record and adds the receipt to it.', 'flx-chat' ), $sum['known'] ? flxc_money( $sum['amount'], $sum['currency'] ) : __( 'amount could not be read', 'flx-chat' ) ) );
+		}
 		return null;
 	}
 	// 1.15.0: bilgiler uysa bile bağış yetkili onayına kalır. İleride yapay zekâ onayı bu filtreyle açılabilir.
@@ -258,6 +289,16 @@ function flxc_receipt_ai_read__lazy( array $base, $data, $mime, $name, $caption,
 		$out['verdict'] = 'not_receipt';
 		return $out;
 	}
+	return flxc_rcheck_judge__lazy( $out, $exp );
+}
+
+/**
+ * Okunan dekontun sonucu: alıcı ve IBAN bizim mi, tutar bağışa uyuyor mu.
+ *
+ * @param array $out Okunan alanlar (amount, recipient, iban…).
+ * @param array $exp Beklenen: id (0 = bağış yok), amount.
+ */
+function flxc_rcheck_judge__lazy( array $out, array $exp ) {
 	$bank           = flxc_bot_bank_account();
 	$out['iban_ok'] = flxc_rcheck_iban_ok( $out['iban'], $bank['iban'] );
 	$out['name_ok'] = flxc_rcheck_name_ok( $out['recipient'], $bank['holder'] );
@@ -353,7 +394,7 @@ function flxc_rcheck_rematch( array $res, array $own ) {
  * kişinin kendi bağışına (siteden) daha önce yüklenmiş olması yeter.
  */
 function flxc_rcheck_register( array $res, array $m, array $state ) {
-	$path = flxc_message_media_path( $m );
+	$path = 'text' === $m['type'] ? '' : flxc_message_media_path( $m );
 	$reg  = flxc_dekont_register(
 		array(
 			'payer'       => $res['payer'] ?? '',
@@ -402,7 +443,7 @@ function flxc_rcheck_register( array $res, array $m, array $state ) {
 }
 
 /** Sohbetin son bağış kaydı: beklenen tutar. */
-function flxc_rcheck_expected( array $state ) {
+function flxc_rcheck_expected__lazy( array $state ) {
 	$out = array( 'id' => 0, 'amount' => 0.0, 'currency' => 'TRY' );
 	if ( ! empty( $state['donation'] ) && flxc_flxb_on() ) {
 		$d = FLXB_Donations::get( (int) $state['donation'] );
@@ -414,7 +455,7 @@ function flxc_rcheck_expected( array $state ) {
 }
 
 /** null = görünmüyor/bilinmiyor. Maskeli IBAN'da görünen son haneler karşılaştırılır. */
-function flxc_rcheck_iban_ok( $seen, $ours ) {
+function flxc_rcheck_iban_ok__lazy( $seen, $ours ) {
 	$ours = preg_replace( '/\D/', '', (string) $ours );
 	$seen = preg_replace( '/[^0-9*]/', '', (string) $seen );
 	if ( '' === $ours || ! preg_match( '/(\d{4,})$/', $seen, $m ) ) {
@@ -443,7 +484,14 @@ function flxc_rcheck_name_ok( $seen, $ours ) {
 			}
 		}
 	}
-	return $hit / count( $a ) >= 0.5;
+	if ( $hit / count( $a ) >= 0.5 ) {
+		return true;
+	}
+	// 3.4.0: banka uzun unvanı kısaltır ("Örnek Orman" ↔ "Örnek Orman Derneği İstanbul Şubesi"): görünen en az iki kelimenin hepsi bizimse uyar.
+	$seen_words = array_filter( $b, function ( $v ) {
+		return mb_strlen( $v ) >= 3;
+	} );
+	return count( $seen_words ) >= 2 && count( array_unique( $seen_words ) ) === $hit;
 }
 
 /** Ekip için tek satır özet. */

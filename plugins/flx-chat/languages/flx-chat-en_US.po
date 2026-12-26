@@ -5910,3 +5910,42 @@ msgstr "not active"
 
 msgid "{n} sec"
 msgstr "{n} sec"
+
+msgid "Paid before the donation record was opened"
+msgstr "Paid before the donation record was opened"
+
+msgid "Donation #%1$d was opened for a payment made beforehand (%2$s). The receipt is on the record; please check the payment and approve it."
+msgstr "Donation #%1$d was opened for a payment made beforehand (%2$s). The receipt is on the record; please check the payment and approve it."
+
+msgid "amount could not be read"
+msgstr "amount could not be read"
+
+msgid "The payment is %s more than the donation."
+msgstr "The payment is %s more than the donation."
+
+msgid "The payment is %s less than the donation."
+msgstr "The payment is %s less than the donation."
+
+msgid "They asked for the certificates on %s, but that number is registered under another name."
+msgstr "They asked for the certificates on %s, but that number is registered under another name."
+
+msgid "The person's number is hidden; they asked for the certificates on %s."
+msgstr "The person's number is hidden; they asked for the certificates on %s."
+
+msgid "Your donation record is open and your receipt has been added to it. Remaining amount: *%s*."
+msgstr "Your donation record is open and your receipt has been added to it. Remaining amount: *%s*."
+
+msgid "Your donation record is open and your receipt has been added to it ✅ Our team checks the payment; once it is approved, the certificates are sent to you."
+msgstr "Your donation record is open and your receipt has been added to it ✅ Our team checks the payment; once it is approved, the certificates are sent to you."
+
+msgid "Your donation record is open and your receipt has been added to it ✅ Our team checks the payment and will let you know once it is approved."
+msgstr "Your donation record is open and your receipt has been added to it ✅ Our team checks the payment and will let you know once it is approved."
+
+msgid "WhatsApp confirmed that the hidden number of this chat is %s; it was matched automatically."
+msgstr "WhatsApp confirmed that the hidden number of this chat is %s; it was matched automatically."
+
+msgid "Receipt pre-check: "
+msgstr "Receipt pre-check: "
+
+msgid "A payment receipt arrived before a donation record was opened (%s). The assistant asks for the names, opens the record and adds the receipt to it."
+msgstr "A payment receipt arrived before a donation record was opened (%s). The assistant asks for the names, opens the record and adds the receipt to it."

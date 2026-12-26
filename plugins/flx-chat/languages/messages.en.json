@@ -1981,6 +1981,19 @@
     "in the general inbox · %s": "in the general inbox · %s",
     "merged into %1$s · %2$s": "merged into %1$s · %2$s",
     "not active": "not active",
-    "{n} sec": "{n} sec"
+    "{n} sec": "{n} sec",
+    "Paid before the donation record was opened": "Paid before the donation record was opened",
+    "Donation #%1$d was opened for a payment made beforehand (%2$s). The receipt is on the record; please check the payment and approve it.": "Donation #%1$d was opened for a payment made beforehand (%2$s). The receipt is on the record; please check the payment and approve it.",
+    "amount could not be read": "amount could not be read",
+    "The payment is %s more than the donation.": "The payment is %s more than the donation.",
+    "The payment is %s less than the donation.": "The payment is %s less than the donation.",
+    "They asked for the certificates on %s, but that number is registered under another name.": "They asked for the certificates on %s, but that number is registered under another name.",
+    "The person's number is hidden; they asked for the certificates on %s.": "The person's number is hidden; they asked for the certificates on %s.",
+    "Your donation record is open and your receipt has been added to it. Remaining amount: *%s*.": "Your donation record is open and your receipt has been added to it. Remaining amount: *%s*.",
+    "Your donation record is open and your receipt has been added to it ✅ Our team checks the payment; once it is approved, the certificates are sent to you.": "Your donation record is open and your receipt has been added to it ✅ Our team checks the payment; once it is approved, the certificates are sent to you.",
+    "Your donation record is open and your receipt has been added to it ✅ Our team checks the payment and will let you know once it is approved.": "Your donation record is open and your receipt has been added to it ✅ Our team checks the payment and will let you know once it is approved.",
+    "WhatsApp confirmed that the hidden number of this chat is %s; it was matched automatically.": "WhatsApp confirmed that the hidden number of this chat is %s; it was matched automatically.",
+    "Receipt pre-check: ": "Receipt pre-check: ",
+    "A payment receipt arrived before a donation record was opened (%s). The assistant asks for the names, opens the record and adds the receipt to it.": "A payment receipt arrived before a donation record was opened (%s). The assistant asks for the names, opens the record and adds the receipt to it."
   }
 }

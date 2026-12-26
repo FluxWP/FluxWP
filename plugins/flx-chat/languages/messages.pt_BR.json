@@ -1772,6 +1772,19 @@
     "What do you want to change?": "O que você quer mudar?",
     "You have unsaved changes": "Você tem alterações não salvas",
     "not active": "inativo",
-    "{n} sec": "{n} s"
+    "{n} sec": "{n} s",
+    "Paid before the donation record was opened": "Pago antes de abrir o registro da doação",
+    "Donation #%1$d was opened for a payment made beforehand (%2$s). The receipt is on the record; please check the payment and approve it.": "A doação #%1$d foi aberta para um pagamento feito antes (%2$s). O comprovante está no registro; confira o pagamento e aprove.",
+    "amount could not be read": "não foi possível ler o valor",
+    "The payment is %s more than the donation.": "O pagamento é %s maior que a doação.",
+    "The payment is %s less than the donation.": "O pagamento é %s menor que a doação.",
+    "They asked for the certificates on %s, but that number is registered under another name.": "Pediu os certificados em %s, mas esse número está registrado com outro nome.",
+    "The person's number is hidden; they asked for the certificates on %s.": "O número da pessoa está oculto; pediu os certificados em %s.",
+    "Your donation record is open and your receipt has been added to it. Remaining amount: *%s*.": "Sua doação foi registrada e o comprovante foi adicionado. Valor restante: *%s*.",
+    "Your donation record is open and your receipt has been added to it ✅ Our team checks the payment; once it is approved, the certificates are sent to you.": "Sua doação foi registrada e o comprovante foi adicionado ✅ Nossa equipe confere o pagamento; após a aprovação, os certificados serão enviados a você.",
+    "Your donation record is open and your receipt has been added to it ✅ Our team checks the payment and will let you know once it is approved.": "Sua doação foi registrada e o comprovante foi adicionado ✅ Nossa equipe confere o pagamento e avisará quando for aprovado.",
+    "WhatsApp confirmed that the hidden number of this chat is %s; it was matched automatically.": "O WhatsApp confirmou que o número oculto desta conversa é %s; foi vinculado automaticamente.",
+    "Receipt pre-check: ": "Pré-verificação do comprovante: ",
+    "A payment receipt arrived before a donation record was opened (%s). The assistant asks for the names, opens the record and adds the receipt to it.": "Chegou um comprovante antes de abrir a doação (%s). O assistente pede os nomes, abre o registro e adiciona o comprovante."
   }
 }

@@ -5301,3 +5301,42 @@ msgstr "не активно"
 
 msgid "{n} sec"
 msgstr "{n} с"
+
+msgid "Paid before the donation record was opened"
+msgstr "Оплачено до создания пожертвования"
+
+msgid "Donation #%1$d was opened for a payment made beforehand (%2$s). The receipt is on the record; please check the payment and approve it."
+msgstr "Создано пожертвование #%1$d по ранее сделанному платежу (%2$s). Квитанция приложена; проверьте платёж и подтвердите."
+
+msgid "amount could not be read"
+msgstr "сумму не удалось прочитать"
+
+msgid "The payment is %s more than the donation."
+msgstr "Платёж больше пожертвования на %s."
+
+msgid "The payment is %s less than the donation."
+msgstr "Платёж меньше пожертвования на %s."
+
+msgid "They asked for the certificates on %s, but that number is registered under another name."
+msgstr "Сертификаты просят отправить на %s, но этот номер записан на другое имя."
+
+msgid "The person's number is hidden; they asked for the certificates on %s."
+msgstr "Номер человека скрыт; сертификаты просят отправить на %s."
+
+msgid "Your donation record is open and your receipt has been added to it. Remaining amount: *%s*."
+msgstr "Ваше пожертвование создано, квитанция добавлена. Осталось оплатить: *%s*."
+
+msgid "Your donation record is open and your receipt has been added to it ✅ Our team checks the payment; once it is approved, the certificates are sent to you."
+msgstr "Ваше пожертвование создано, квитанция добавлена ✅ Мы проверяем платёж; после подтверждения отправим вам сертификаты."
+
+msgid "Your donation record is open and your receipt has been added to it ✅ Our team checks the payment and will let you know once it is approved."
+msgstr "Ваше пожертвование создано, квитанция добавлена ✅ Мы проверяем платёж и сообщим, когда он будет подтверждён."
+
+msgid "WhatsApp confirmed that the hidden number of this chat is %s; it was matched automatically."
+msgstr "WhatsApp подтвердил, что скрытый номер этого чата: %s; он привязан автоматически."
+
+msgid "Receipt pre-check: "
+msgstr "Предварительная проверка квитанции: "
+
+msgid "A payment receipt arrived before a donation record was opened (%s). The assistant asks for the names, opens the record and adds the receipt to it."
+msgstr "Квитанция пришла до создания пожертвования (%s). Ассистент спросит имена, создаст запись и добавит квитанцию."

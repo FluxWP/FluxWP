@@ -272,6 +272,15 @@ function flxc_bot_sandbox_turn__lazy( array $history, array $state, $template, $
 			'userText' => $fx['text'],
 		);
 	}
+	// 3.4.0: metin olarak yapıştırılan dekont, kayıt yokken: önden ödeme.
+	$lastm = $history ? end( $history ) : array();
+	$rt    = 'user' === ( $lastm['role'] ?? '' ) && empty( $state['donation'] ) ? flxc_prepaid_parse( (string) $lastm['content'] ) : null;
+	if ( $rt ) {
+		$rt = flxc_prepaid_text_check( $rt, array( 'id' => 0, 'amount' => 0.0, 'currency' => 'TRY' ) );
+		if ( 'no_donation' === $rt['verdict'] ) {
+			flxc_prepaid_add( $state, $rt, 0 );
+		}
+	}
 	// 1.52.0: gerçek hatta olduğu gibi kişinin dili son mesajlarından.
 	$ut = array();
 	foreach ( array_slice( $history, -6 ) as $m ) {
@@ -495,7 +504,9 @@ function flxc_bot_sandbox_files( array $files, array &$history, array &$state, $
 		$history[] = array( 'role' => 'user', 'content' => $text );
 	}
 	$reply = null;
-	if ( $best && 'not_receipt' !== $best['verdict'] ) {
+	if ( $best && 'no_donation' === $best['verdict'] ) {
+		flxc_prepaid_add( $state, $best, 0 ); // 3.4.0: gerçek hattaki gibi model isimleri alıp kaydı açar
+	} elseif ( $best && 'not_receipt' !== $best['verdict'] ) {
 		$reply            = flxc_rcheck_reply( $best );
 		$state['receipt'] = array( 'donation' => (int) ( $state['donation'] ?? 0 ), 'verdict' => $best['verdict'], 'at' => time() );
 	}

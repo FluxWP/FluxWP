@@ -269,6 +269,20 @@ function flxc_merge_chats__lazy( $source_id, $target_id, $user_id = 0 ) {
 				$dbot[ $bk ] = $src_meta['bot'][ $bk ];
 			}
 		}
+		// 3.4.0: konuşma gizli numaralı sohbette sürüyorduysa seçilen bağış, açılan kayıt, dekont ve doğrulamalar kaybolmaz.
+		$sbot = $src_meta['bot'];
+		if ( (int) $src['last_in_ts'] > (int) $dst['last_in_ts'] ) {
+			foreach ( array( 'order', 'order_at', 'donation', 'done_sig', 'receipt', 'prepaid', 'pay_method', 'lang', 'last_in' ) as $bk ) {
+				if ( ! empty( $sbot[ $bk ] ) ) {
+					$dbot[ $bk ] = $sbot[ $bk ];
+				}
+			}
+		}
+		foreach ( array( 'phones_ok', 'emails_ok' ) as $bk ) {
+			if ( ! empty( $sbot[ $bk ] ) ) {
+				$dbot[ $bk ] = array_values( array_unique( array_merge( (array) ( $dbot[ $bk ] ?? array() ), (array) $sbot[ $bk ] ) ) );
+			}
+		}
 		if ( $dbot ) {
 			$dst_meta['bot'] = $dbot;
 		}

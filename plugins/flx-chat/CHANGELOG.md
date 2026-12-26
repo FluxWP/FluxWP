@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.4.0
+
+- **Önce ödeyip sonra isim veren kişi için kayıt otomatik açılır.** Kişi bağış kaydı olmadan dekont gönderirse asistan IBAN'ı yeniden göndermez; isimleri alır, uygun bağışı açar ve dekontu o kayda ekler. Kayıt "Dekont onayı bekliyor" olarak düşer; siz onaylayınca sertifikalar gider. Ödenen tutar bağıştan fazla ya da eksikse asistan kişiye sorar, fark ekibe not edilir.
+- **Yazı olarak yapıştırılan dekont tanınır.** Banka uygulamasından kopyalanan FAST / EFT / havale metninden işlem no, tutar ("YALNIZ BinTL" gibi yazıyla da), alıcı ve IBAN okunur; tekrar kullanılan ya da başka hesaba yapılan ödeme yine uyarı verir.
+- **Numarası gizli kişi otomatik eşleşir.** Kişi numarasını yazınca WhatsApp'a sorulur; numara gerçekten bu kişininse sohbet numarasına bağlanır, eski sohbeti varsa birleşir. Başkasının numarasını yazan eşleşmez ve o kişinin bilgisini göremez. Flux WhatsApp API 0.2.1 gerekir.
+- Numarası bilinmeyen kişinin sertifikaları, ödeme onaylanınca bağışın açıldığı sohbete PDF ve bağlantıyla gönderilir.
+- Sohbetler birleşince seçilen bağış, açılan kayıt ve dekont bilgisi kaybolmaz.
+
 ## 3.3.0
 
 - **Kişi sertifikasını yeniden isteyince asistan PDF'i ve bağlantıyı birlikte gönderir.** Birden çok kişi adına yapılan bağışta "hepsini gönder" derse her ismin sertifikası gider; önceden yalnız ilk sertifikayı buluyordu. PDF için Flux Certificates 3.3.0 gerekir, yoksa bağlantı gider.
