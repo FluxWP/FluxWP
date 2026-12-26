@@ -55,7 +55,7 @@ final class FLXCRM_Adapter_Forms {
 				$out['phone'] = $val;
 			} elseif ( '' === $out['city'] && preg_match( '/\b(şehir|il|city)\b/u', $label ) && 'text' === $type ) {
 				$out['city'] = $val;
-			} elseif ( in_array( $type, array( 'checkbox', 'switch', 'yesNo' ), true ) && preg_match( '/(izin|onay|kvkk|bülten|newsletter|consent|subscribe)/u', $label ) && '' !== $val && ! preg_match( '/^(0|no|hayır|false)$/iu', $val ) ) {
+			} elseif ( in_array( $type, array( 'checkbox', 'switch', 'yesNo' ), true ) && '' !== $val && ! preg_match( '/^(0|no|hayır|false)$/iu', $val ) && self::is_email_consent( $label . ' ' . mb_strtolower( $val ) ) ) {
 				$out['consent'] = true;
 			}
 		}
@@ -79,6 +79,26 @@ final class FLXCRM_Adapter_Forms {
 			$out['name'] = trim( $out['name'] . ' ' . $out['surname'] );
 		}
 		return $out;
+	}
+
+	/**
+	 * Is a ticked box a permission for promotional e-mail? It has to speak of e-mail or a newsletter. A box for the privacy
+	 * notice, the terms or the processing of data is none, even when the e-mail address is mentioned in it.
+	 *
+	 * @param string $text Label and chosen option, lower case.
+	 */
+	public static function is_email_consent( $text ) {
+		if ( preg_match( '/istemi|\b(do not|don[\'’]t|no longer|never)\b/u', $text ) ) {
+			return false;
+		}
+		if ( preg_match( '/bülten|newsletter/u', $text ) ) {
+			return true;
+		}
+		if ( ! preg_match( '/e-?posta|e-?mail/u', $text ) || ! preg_match( '/izin|onay|isti?yor|kabul|abone|almak|consent|agree|allow|subscribe|receive|send me/u', $text ) ) {
+			return false;
+		}
+		return ! preg_match( '/kvkk|aydınlatma|kişisel veri|gizlilik|privacy|personal data|sözleşme|şartlar|terms/u', $text )
+			|| preg_match( '/gönder|kampanya|duyuru|haber|tanıtım|campaign|promotion|offers|news/u', $text );
 	}
 
 	public static function on_submit( $ctx ) {

@@ -1,5 +1,11 @@
 # Değişiklikler
 
+## 3.0.2
+
+- **Düzeltme:** yolculuk e-postalarında abonelikten çıkma bağlantısı ve e-posta uygulamasının "abonelikten çık" düğmesi var (Flux Mail 3.2.0 ile).
+- **Düzeltme:** toplu e-postadan çıkmış ya da IPTAL yazmış kişiye yolculuk mesajı gitmez; adım nedeniyle birlikte atlanır.
+- **Düzeltme:** Flux Forms'ta yalnız e-posta ya da bülten iznini anlatan kutu e-posta izni sayılır. KVKK, sözleşme ve genel "onaylıyorum" kutuları artık izin açmaz. Eski kayıtlar değişmez.
+
 ## 3.0.1
 
 - Gizli gönderilen SMS ve WhatsApp iletileri (doğrulama kodu, geçici şifre) kişinin zaman çizelgesine metniyle yazılmaz.
