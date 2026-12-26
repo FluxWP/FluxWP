@@ -10,6 +10,10 @@ No worker is required. An absent or expired heartbeat permits the existing WordP
 
 `flxi_unsubscribe( $email, $source )`, `flxi_resubscribe( $email, $source )`, `flxi_forget_address( $email, $keep_optout )`, the actions `flxi_email_unsubscribed` / `flxi_email_resubscribed` and the filter `flxi_marketing_block` keep an e-mail permission in step both ways. Details in [the package API](../../plugins/flx-mail/API.md). Test: `wp eval-file tools/tests/mail-permission.php`.
 
+## Newsletter with double opt-in (3.2.0)
+
+A package describes its forms with `flxi_newsletter_forms` and draws them; `flxi_subscribe()` or `admin-post.php?action=flxi_subscribe` starts a subscription, a button behind the link in the confirmation e-mail completes it. Opening the link confirms nothing, since mail scanners do that. The record keeps the consent text, its version and the dates; no IP address is stored and the key of the link is stored as a hash. `flxi_marketing_stop()` and `flxi_unsubscribe_headers()` are for packages that send promotional messages themselves. Details in [the package API](../../plugins/flx-mail/API.md). Test: `wp eval-file tools/tests/mail-newsletter.php`.
+
 ## Maintainers
 
 Ahmet Yılmaz — [@sharkpaw](https://github.com/sharkpaw)

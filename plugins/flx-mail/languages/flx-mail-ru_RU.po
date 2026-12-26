@@ -3060,3 +3060,75 @@ msgstr "Эта отправка уже запущена."
 
 msgid "Layout not found."
 msgstr "Макет не найден."
+
+msgid "Do you want to confirm your subscription to the %s newsletter?"
+msgstr "Подтвердить подписку на рассылку %s?"
+
+msgid "Yes, confirm"
+msgstr "Да, подтвердить"
+
+msgid "You are subscribed. Thank you."
+msgstr "Подписка оформлена. Спасибо."
+
+msgid "This link has expired. You can fill in the form again."
+msgstr "Срок действия ссылки истёк. Вы можете заполнить форму ещё раз."
+
+msgid "Newsletter subscribers, %1$s (%2$s)"
+msgstr "Подписчики рассылки, %1$s (%2$s)"
+
+msgid "Newsletter"
+msgstr "Рассылка"
+
+msgid "Name of the newsletter"
+msgstr "Название рассылки"
+
+msgid "Newsletter: confirm the address"
+msgstr "Рассылка: подтверждение адреса"
+
+msgid "Sent when someone fills in a newsletter form. The subscription starts when they press the button."
+msgstr "Отправляется, когда кто-то заполняет форму рассылки. Подписка начинается после нажатия кнопки."
+
+msgid "Confirmation link"
+msgstr "Ссылка для подтверждения"
+
+msgid "Confirm your subscription"
+msgstr "Подтвердите подписку"
+
+msgid "Hello {ad},"
+msgstr "Здравствуйте, {ad}!"
+
+msgid "We received a request to subscribe this address to the {bulten} newsletter. Press the button below to finish signing up. The link works for 7 days."
+msgstr "Мы получили запрос на подписку этого адреса на рассылку {bulten}. Нажмите кнопку ниже, чтобы завершить подписку. Ссылка действует 7 дней."
+
+msgid "If you did not ask for this, you do not need to do anything. Unconfirmed sign-ups are deleted."
+msgstr "Если вы этого не запрашивали, ничего делать не нужно. Неподтверждённые подписки удаляются."
+
+msgid "Confirm my subscription"
+msgstr "Подтвердить подписку"
+
+msgid "Newsletter: welcome"
+msgstr "Рассылка: приветствие"
+
+msgid "Sent once, after the address is confirmed."
+msgstr "Отправляется один раз после подтверждения адреса."
+
+msgid "You are subscribed"
+msgstr "Подписка оформлена"
+
+msgid "Welcome"
+msgstr "Добро пожаловать"
+
+msgid "Thank you for subscribing to the {bulten} newsletter."
+msgstr "Спасибо за подписку на рассылку {bulten}."
+
+msgid "Consent text"
+msgstr "Текст согласия"
+
+msgid "Signed up (UTC)"
+msgstr "Регистрация (UTC)"
+
+msgid "Confirmed (UTC)"
+msgstr "Подтверждение (UTC)"
+
+msgid "Unsubscribed (UTC)"
+msgstr "Отписка (UTC)"

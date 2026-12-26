@@ -179,6 +179,27 @@ function flxi_install_tables() {
 			UNIQUE KEY channel_recipient (channel,recipient)
 		) $c;"
 	);
+	// 3.2.0: newsletter subscribers with double opt-in (includes/subscribers.php).
+	dbDelta(
+		'CREATE TABLE ' . flxi_table( 'subscribers' ) . " (
+			id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+			email varchar(190) NOT NULL,
+			name varchar(100) NOT NULL DEFAULT '',
+			lang varchar(10) NOT NULL DEFAULT '',
+			status varchar(12) NOT NULL DEFAULT 'pending',
+			source varchar(40) NOT NULL DEFAULT '',
+			consent_text text NOT NULL,
+			consent_version varchar(40) NOT NULL DEFAULT '',
+			token_hash varchar(64) NOT NULL DEFAULT '',
+			created_at datetime NOT NULL,
+			confirmed_at datetime NULL,
+			unsubscribed_at datetime NULL,
+			PRIMARY KEY  (id),
+			UNIQUE KEY email (email),
+			KEY status_lang (status,lang),
+			KEY token_hash (token_hash)
+		) $c;"
+	);
 	flxi_mailbox_install_tables( $c );
 	update_option( 'flxi_db_version', FLXI_DB_VERSION, false );
 }

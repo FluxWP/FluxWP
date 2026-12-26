@@ -3046,3 +3046,75 @@ msgstr "此发送已开始。"
 
 msgid "Layout not found."
 msgstr "未找到布局。"
+
+msgid "Do you want to confirm your subscription to the %s newsletter?"
+msgstr "您要确认订阅 %s 的电子报吗？"
+
+msgid "Yes, confirm"
+msgstr "是的，确认"
+
+msgid "You are subscribed. Thank you."
+msgstr "订阅成功，谢谢。"
+
+msgid "This link has expired. You can fill in the form again."
+msgstr "此链接已过期。您可以重新填写表单。"
+
+msgid "Newsletter subscribers, %1$s (%2$s)"
+msgstr "电子报订阅者，%1$s（%2$s）"
+
+msgid "Newsletter"
+msgstr "电子报"
+
+msgid "Name of the newsletter"
+msgstr "电子报名称"
+
+msgid "Newsletter: confirm the address"
+msgstr "电子报：确认地址"
+
+msgid "Sent when someone fills in a newsletter form. The subscription starts when they press the button."
+msgstr "有人填写电子报表单时发送。对方点击按钮后订阅才会生效。"
+
+msgid "Confirmation link"
+msgstr "确认链接"
+
+msgid "Confirm your subscription"
+msgstr "请确认您的订阅"
+
+msgid "Hello {ad},"
+msgstr "{ad}，您好："
+
+msgid "We received a request to subscribe this address to the {bulten} newsletter. Press the button below to finish signing up. The link works for 7 days."
+msgstr "我们收到了用此地址订阅 {bulten} 电子报的请求。请点击下方按钮完成订阅。链接 7 天内有效。"
+
+msgid "If you did not ask for this, you do not need to do anything. Unconfirmed sign-ups are deleted."
+msgstr "如果这不是您本人的请求，无需任何操作。未确认的订阅会被删除。"
+
+msgid "Confirm my subscription"
+msgstr "确认订阅"
+
+msgid "Newsletter: welcome"
+msgstr "电子报：欢迎"
+
+msgid "Sent once, after the address is confirmed."
+msgstr "地址确认后发送一次。"
+
+msgid "You are subscribed"
+msgstr "订阅成功"
+
+msgid "Welcome"
+msgstr "欢迎"
+
+msgid "Thank you for subscribing to the {bulten} newsletter."
+msgstr "感谢您订阅 {bulten} 的电子报。"
+
+msgid "Consent text"
+msgstr "同意文本"
+
+msgid "Signed up (UTC)"
+msgstr "注册时间（UTC）"
+
+msgid "Confirmed (UTC)"
+msgstr "确认时间（UTC）"
+
+msgid "Unsubscribed (UTC)"
+msgstr "退订时间（UTC）"

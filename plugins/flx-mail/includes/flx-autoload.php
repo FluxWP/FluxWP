@@ -50,6 +50,8 @@ defined( 'ABSPATH' ) || exit;
 		'admin_head' => array( 'includes/admin/admin.php' ),
 		'admin_menu' => array( 'includes/admin/admin.php' ),
 		'admin_page_access_denied' => array( 'includes/admin/admin.php' ),
+		'admin_post_flxi_subscribe' => array( 'includes/subscribers.php' ),
+		'admin_post_nopriv_flxi_subscribe' => array( 'includes/subscribers.php' ),
 		'edit_user_profile' => array( 'includes/social-login.php' ),
 		'email_change_email' => array( 'includes/core-emails.php' ),
 		'flx_system_checks' => array( 'includes/wa-guard.php', 'includes/system-checks.php' ),
@@ -66,13 +68,16 @@ defined( 'ABSPATH' ) || exit;
 		'flxi_connection_deleted' => array( 'includes/providers/wacloud.php', 'includes/whatsapp.php' ),
 		'flxi_connection_saved' => array( 'includes/providers/wacloud.php' ),
 		'flxi_connection_types' => array( 'includes/providers/evolution.php', 'includes/providers/netgsm.php', 'includes/providers/wacloud.php', 'includes/wa-guard.php', 'includes/wa-crm.php' ),
-		'flxi_daily' => array( 'includes/netgsm-jobs.php', 'includes/mailbox/store.php' ),
-		'flxi_email_types' => array( 'includes/sertifika.php' ),
+		'flxi_daily' => array( 'includes/netgsm-jobs.php', 'includes/mailbox/store.php', 'includes/subscribers.php' ),
+		'flxi_email_types' => array( 'includes/sertifika.php', 'includes/subscribers.php' ),
+		'flxi_email_unsubscribed' => array( 'includes/subscribers.php' ),
 		'flxi_mail_atts' => array( 'includes/blocklist.php' ),
 		'flxi_mail_context' => array( 'includes/core-emails.php', 'includes/social-login.php' ),
 		'flxi_mail_logged' => array( 'includes/mailbox/store.php' ),
 		'flxi_mailbox_sync' => array( 'includes/mailbox/sync.php' ),
 		'flxi_netgsm_poll' => array( 'includes/netgsm-jobs.php' ),
+		'flxi_recipient_sources' => array( 'includes/subscribers.php' ),
+		'flxi_recipients_from_source' => array( 'includes/subscribers.php' ),
 		'flxi_run_queue' => array( 'includes/campaigns.php' ),
 		'flxi_template_args' => array( 'includes/sertifika.php' ),
 		'flxi_wa_sync' => array( 'includes/wa-sync.php' ),
@@ -98,6 +103,8 @@ defined( 'ABSPATH' ) || exit;
 		'wp_new_user_notification_email' => array( 'includes/core-emails.php', 'includes/social-login.php' ),
 		'wp_new_user_notification_email_admin' => array( 'includes/core-emails.php' ),
 		'wp_password_change_notification_email' => array( 'includes/core-emails.php' ),
+		'wp_privacy_personal_data_erasers' => array( 'includes/subscribers.php' ),
+		'wp_privacy_personal_data_exporters' => array( 'includes/subscribers.php' ),
 	);
 
 	/** @var list<string> $silent Files that only their callers load. */
@@ -353,6 +360,26 @@ function flxi_run_queue( $budget = 20 ) {
 function flxi_unsubscribe_token( $email ) {
 	require_once dirname( __DIR__ ) . '/includes/campaigns.php';
 	return flxi_unsubscribe_token__lazy( $email );
+}
+
+function flxi_unsubscribe_url( $email ) {
+	require_once dirname( __DIR__ ) . '/includes/campaigns.php';
+	return flxi_unsubscribe_url__lazy( $email );
+}
+
+/** Headers of a promotional e-mail: the mail client shows its own "unsubscribe" (RFC 8058, one click). */
+function flxi_unsubscribe_headers( $email ) {
+	require_once dirname( __DIR__ ) . '/includes/campaigns.php';
+	return flxi_unsubscribe_headers__lazy( $email );
+}
+
+/**
+ * Why a promotional message may not go to a person, '' when it may. For packages that send promotional messages
+ * themselves; bulk messages from the Send screen ask by themselves.
+ */
+function flxi_marketing_stop( $channel, $to ) {
+	require_once dirname( __DIR__ ) . '/includes/campaigns.php';
+	return flxi_marketing_stop__lazy( $channel, $to );
 }
 
 /**
@@ -750,6 +777,69 @@ function flxi_maybe_mark_social_user( $user_id, $trusted = false ) {
 function flxi_mark_email_verified( $user_id ) {
 	require_once dirname( __DIR__ ) . '/includes/social-login.php';
 	return flxi_mark_email_verified__lazy( $user_id );
+}
+
+/**
+ * Forms described by other packages.
+ *
+ * @return array<string,array{label:string,version:string,langs:array<string,array<string,string>>}> Key => form.
+ */
+function flxi_newsletter_forms() {
+	require_once dirname( __DIR__ ) . '/includes/subscribers.php';
+	return flxi_newsletter_forms__lazy();
+}
+
+/** The record of an address, or null. */
+function flxi_subscriber( $email ) {
+	require_once dirname( __DIR__ ) . '/includes/subscribers.php';
+	return flxi_subscriber__lazy( $email );
+}
+
+/**
+ * Starts a subscription: keeps the consent and sends the confirmation e-mail. Call it only for a box the person ticked.
+ *
+ * @param array $args form (key of flxi_newsletter_forms), lang, email, name, consent (the box was ticked).
+ * @return string pending (e-mail sent), active (subscribed already), waiting (an e-mail was sent a moment ago or too many
+ *                were sent), bad (address), consent (box not ticked), form (unknown form or language), failed (not sent).
+ *                Show the visitor the same text for pending, active and waiting, or the form tells who is subscribed.
+ */
+function flxi_subscribe( array $args ) {
+	require_once dirname( __DIR__ ) . '/includes/subscribers.php';
+	return flxi_subscribe__lazy( $args );
+}
+
+/** The page behind the link in the confirmation e-mail (includes/boot.php calls it). */
+function flxi_newsletter_page( $token, $lang ) {
+	require_once dirname( __DIR__ ) . '/includes/subscribers.php';
+	return flxi_newsletter_page__lazy( $token, $lang );
+}
+
+/** Hidden fields of a form. The package draws the visible ones: email, name (optional) and the box consent=1. */
+function flxi_newsletter_fields( $form, $lang ) {
+	require_once dirname( __DIR__ ) . '/includes/subscribers.php';
+	return flxi_newsletter_fields__lazy( $form, $lang );
+}
+
+/**
+ * Result of a form after it was sent, for the page the visitor came back to.
+ *
+ * @return string '' (not sent), sent, bad, consent, limit, failed.
+ */
+function flxi_newsletter_result( $form ) {
+	require_once dirname( __DIR__ ) . '/includes/subscribers.php';
+	return flxi_newsletter_result__lazy( $form );
+}
+
+/** The e-mail permission of the shared person was switched off (Flux CRM): the subscription ends too. */
+function flxi_newsletter_person_changed( $person_id ) {
+	require_once dirname( __DIR__ ) . '/includes/subscribers.php';
+	return flxi_newsletter_person_changed__lazy( $person_id );
+}
+
+/** Deletes the record of an address. */
+function flxi_subscriber_forget( $email ) {
+	require_once dirname( __DIR__ ) . '/includes/subscribers.php';
+	return flxi_subscriber_forget__lazy( $email );
 }
 
 /** Sistem kontrolü Flux Speed'ta mı. Öyleyse bu paketin ekranı gizlenir. */
