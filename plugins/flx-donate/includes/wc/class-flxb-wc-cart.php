@@ -869,7 +869,7 @@ final class FLXB_WC_Cart {
 		if ( ! $names && 'flxb_names' !== $key ) {
 			$names = (array) preg_split( '/\s*[,;\n]\s*/u', $value );
 		}
-		return array_values( array_filter( array_map( 'trim', array_map( 'strval', $names ) ), 'strlen' ) );
+		return array_values( array_filter( array_map( 'trim', array_map( 'strval', $names ) ), static fn( string $n ): bool => '' !== $n ) );
 	}
 
 	public static function meta_value_label( $value, $meta, $item = null ) {

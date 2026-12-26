@@ -164,21 +164,21 @@ class FLXB_WC_Pay_Contact {
 				$order->set_billing_email( $email );
 				$order->delete_meta_data( '_flxb_phone_only' );
 				/* The same guest may come back to this page (declined card): WooCommerce compares this address. */
-				if ( ! is_user_logged_in() && WC()->customer ) {
+				if ( ! is_user_logged_in() ) {
 					WC()->customer->set_billing_email( $email );
 				}
 			} elseif ( '' === $p['email'] && '' !== $phone ) {
 				$order->set_billing_email( FLXB_WC_Contact::placeholder( $phone ) );
-				$order->update_meta_data( '_flxb_phone_only', 1 );
+				$order->update_meta_data( '_flxb_phone_only', '1' );
 			}
-			$order->update_meta_data( self::META, 1 );
+			$order->update_meta_data( self::META, '1' );
 			$order->save();
 			return;
 		}
 		/* The fields were not on the page (a filter, another template): an order with a phone can still be paid. */
 		if ( '' === (string) $order->get_billing_email() && FLXB_WC_Contact::phone_ok( $order->get_billing_phone() ) ) {
 			$order->set_billing_email( FLXB_WC_Contact::placeholder( $order->get_billing_phone() ) );
-			$order->update_meta_data( '_flxb_phone_only', 1 );
+			$order->update_meta_data( '_flxb_phone_only', '1' );
 			$order->save();
 		}
 	}
