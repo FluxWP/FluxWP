@@ -131,14 +131,6 @@ function flxs_bundled_path__lazy( $file, $sub = '' ) {
 	return '';
 }
 
-/**
- * 3.2.1: paket dosyasının ziyaretçiye açık adresi. Paket klasörleri dışarıya kapalı olabilir (yalnız /assets/ altındaki
- * kopyalar açık); ekran verisi JSON içinde JSON gittiği için çıktıdaki genel adres çevirici bunları göremiyor.
- */
-function flxs_public_file_url( $url ) {
-	return function_exists( 'flx_public_assets' ) ? (string) flx_public_assets( (string) $url ) : (string) $url;
-}
-
 /** Hazır dosyanın adresi; yoksa ''. */
 function flxs_bundled_url( $file ) {
 	$name = basename( (string) $file );

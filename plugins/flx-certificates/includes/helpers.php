@@ -339,3 +339,11 @@ function flxs_valid_ref_user( $user_id ) {
 	$u = get_userdata( $user_id );
 	return ( $u && ( $u->has_cap( 'flxs_use' ) || $u->has_cap( 'flxs_manage' ) || $u->has_cap( 'flx_referans' ) ) ) ? $user_id : 0;
 }
+
+/**
+ * 3.2.1: paket dosyasının ziyaretçiye açık adresi. Paket klasörleri dışarıya kapalı olabilir (yalnız /assets/ altındaki
+ * kopyalar açık); ekran verisi JSON içinde JSON gittiği için çıktıdaki genel adres çevirici bunları göremiyor.
+ */
+function flxs_public_file_url( $url ) {
+	return function_exists( 'flx_public_assets' ) ? (string) flx_public_assets( (string) $url ) : (string) $url;
+}
