@@ -1,1 +1,1 @@
-FluxWP 1.0.9 opens donation receipts (images and PDF) inside the app, matches the accent colours of the site panel in light and dark, and updates the app's core components.
+FluxWP 1.0.10 shows the right times in lists, picks up menu and settings changes from your site within seconds, keeps your last data when you are offline, and tidies many screens: floating buttons, side menu, tabs and page backgrounds.

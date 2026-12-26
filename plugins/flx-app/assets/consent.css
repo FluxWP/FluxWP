@@ -41,7 +41,7 @@
 .flxapp-points li { margin: 0 0 4px; }
 .flxapp-points li:last-child { margin-bottom: 0; }
 .flxapp-points code { font-size: 12px; }
-.login .flxapp-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0; padding: 0; background: none; border: 0; box-shadow: none; }
+.login .flxapp-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0; padding: 0; background: none; border: 0; border-radius: 0; box-shadow: none; overflow: visible; }
 .flxapp-btn {
 	min-height: 46px; padding: 0 16px; border-radius: 12px; border: 1px solid var(--flxapp-line); background: var(--flxapp-card); color: var(--flxapp-text);
 	font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; transition: background .15s, border-color .15s;

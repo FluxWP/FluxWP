@@ -80,6 +80,7 @@ defined( 'ABSPATH' ) || exit;
 		'rest_index' => array( 'includes/bootstrap.php' ),
 		'rest_post_dispatch' => array( 'includes/oauth.php', 'includes/rest.php', 'includes/usage.php' ),
 		'rest_pre_dispatch' => array( 'includes/oauth.php' ),
+		'woocommerce_rest_prepare_shop_order_object' => array( 'includes/manifests/woo.php' ),
 		'wp_after_admin_bar_render' => array( 'includes/webpush.php' ),
 	);
 

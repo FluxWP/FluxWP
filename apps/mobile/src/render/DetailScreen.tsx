@@ -11,12 +11,14 @@ import type { DetailScreen as DetailDef, Manifest } from '@fluxwp/manifest';
 import { GlassButton } from '@/ui/Glass';
 import { Avatar, Badge, Button, Card, EmptyState, Skeleton, Text } from '@/ui/primitives';
 import { useChrome, useScrollChrome } from '@/shell/chrome';
+import { usePull } from '@/ui/usePull';
 
 export function DetailScreen({ manifest, screen, params }: { manifest: Manifest; screen: DetailDef; params: Record<string, string> }) {
   const chrome = useChrome();
   const scrollChrome = useScrollChrome();
   const scrollTop = chrome.top ? { ...scrollChrome, contentInset: { top: chrome.top, bottom: 0 }, scrollIndicatorInsets: { top: chrome.top, bottom: 0 } } : scrollChrome;
   const c = useDetailController(manifest, screen, params);
+  const pull = usePull(c.refresh);
   const { t } = useTranslation();
   const { theme } = useUnistyles();
   const nav = useNavigation();
@@ -31,7 +33,7 @@ export function DetailScreen({ manifest, screen, params }: { manifest: Manifest;
   if (c.error && !c.sections.length) return <EmptyState icon="alert" title={t('states.errorTitle')} body={t('states.errorBody')} action={{ label: t('mobile.states.retry'), onPress: () => void c.refresh() }} />;
   return (
     <View style={styles.screen}>
-      <ScrollView {...(c.footerActions.length ? scrollTop : scrollChrome)} contentContainerStyle={styles.wrap} refreshControl={<RefreshControl refreshing={c.refreshing} onRefresh={() => void c.refresh()} tintColor={theme.colors.primary} />}>
+      <ScrollView {...(c.footerActions.length ? scrollTop : scrollChrome)} contentContainerStyle={styles.wrap} refreshControl={<RefreshControl {...pull} tintColor={theme.colors.primary} />}>
         {c.header ? (
           <View style={styles.header}>
             {c.header.avatar ? <Avatar image={c.header.avatar.image} text={c.header.avatar.text} size={56} /> : null}

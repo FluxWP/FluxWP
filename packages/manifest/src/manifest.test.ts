@@ -5,7 +5,7 @@ import config from '../fixtures/config.json';
 import bundle from '../fixtures/manifest.json';
 import bootstrap from '../fixtures/bootstrap.json';
 import { CORE_MANIFEST } from './core-manifest';
-import { compile, fill, render, test as cond, timeAgo } from './expr';
+import { compile, fill, formatDate, render, test as cond, timeAgo } from './expr';
 import { formatTarget, matchRoute, parseTarget, safeAdminPath } from './target';
 import { DEFAULT_CONFIG, mergeConfig, normalizeShell } from './config';
 import { parseBootstrap, parseConfig, parseManifest, parseManifestBundle, type ParseIssue } from './schema';
@@ -23,6 +23,14 @@ describe('templates', () => {
     expect(render('#{{params.id}} {{roles|count}}', ctx)).toBe('#7 1');
     expect(render('{{ltv|money:currency}}', ctx)).toMatch(/1\.500,50/);
     expect(render('plain text', ctx)).toBe('plain text');
+  });
+
+  it('reads *_gmt fields as UTC', () => {
+    const c = { ...ctx, scope: { date_gmt: '2026-12-25T22:38:45', at: '2026-12-25T22:38:45Z', day: '2026-12-25 22:38:45' } };
+    expect(render('{{date_gmt|datetime}}', c)).toBe(render('{{at|datetime}}', c));
+    expect(render('{{date_gmt|ago}}', c)).toBe(render('{{at|ago}}', c));
+    expect(render('{{day|datetime}}', c)).toBe(formatDate(new Date(2026, 11, 25, 22, 38, 45), 'tr-TR', true));
+    expect(render('{{date_gmt}}', c)).toBe('2026-12-25T22:38:45');
   });
 
   it('keeps the type of a whole-value template', () => {
@@ -66,6 +74,9 @@ describe('targets', () => {
   it('matches manifest routes with captures, any query order', () => {
     expect(matchRoute('admin.php?page=flx-crm-contacts&id={id}', 'admin.php?id=12&page=flx-crm-contacts')).toEqual({ id: '12' });
     expect(matchRoute('admin.php?page=flx-crm', 'admin.php?page=flx-mail')).toBeNull();
+    expect(matchRoute('edit.php', 'edit.php?post_type=flx_wiki')).toBeNull();
+    expect(matchRoute('users.php', 'users.php?page=flx-roles')).toBeNull();
+    expect(matchRoute('edit.php', 'edit.php?post_status=draft&post_type=post')).toEqual({});
   });
 });
 

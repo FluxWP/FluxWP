@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.1.1
+
+- Personel mobil ve masaüstü uygulamasına ilk denemede girer: girişten sonra rolün açılış ekranı yerine uygulamaya izin sayfası açılır (iki faktörlü doğrulamada da).
+
 ## 3.1.0
 
 - **İki faktörlü doğrulama.** Şifreden sonra ikinci bir kod sorulur; şifreyi öğrenen biri hesaba giremez. Yöntemler: doğrulama uygulaması (QR kod, elle eklenecek anahtar ve kopyalanabilir bağlantı), e-posta, SMS ve WhatsApp. Varsayılan olarak yalnız doğrulama uygulaması açıktır, ötekiler Kullanıcılar › İki faktörlü doğrulama'dan açılır. SMS ve WhatsApp için Flux Mail'de bağlantı gerekir.

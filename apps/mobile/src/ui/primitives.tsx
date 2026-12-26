@@ -45,7 +45,9 @@ export function Avatar({ image, text, size = 40, square }: { image?: string; tex
   const { theme } = useUnistyles();
   const initials = (text ?? '').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toLocaleUpperCase()).join('');
   const radius = square ? theme.radius.md : size / 2;
-  if (image) return <Image source={{ uri: image }} style={{ width: size, height: size, borderRadius: radius }} contentFit="cover" transition={120} />;
+  // A picture that cannot be loaded (removed file, no connection) shows the initials, not an empty circle.
+  const [broken, setBroken] = useState('');
+  if (image && image !== broken) return <Image source={{ uri: image }} onError={() => setBroken(image)} style={{ width: size, height: size, borderRadius: radius }} contentFit="cover" transition={120} />;
   return (
     <View style={[styles.avatar, { width: size, height: size, borderRadius: radius }]}>
       <RNText style={[styles.avatarText, { fontSize: size * 0.38 }]}>{initials || '·'}</RNText>

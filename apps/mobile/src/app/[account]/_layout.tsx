@@ -1,7 +1,7 @@
 // Account scope: API client, per-account persisted cache (own MMKV instance), site theme, drawer.
-import { useEffect, useMemo } from 'react';
+import { useCallback, useEffect, useMemo } from 'react';
 import { View, useWindowDimensions } from 'react-native';
-import { Redirect, router, useLocalSearchParams } from 'expo-router';
+import { Redirect, router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { Drawer } from 'expo-router/drawer';
 import { StyleSheet, useUnistyles } from 'react-native-unistyles';
 import { useStore } from 'zustand';
@@ -15,6 +15,7 @@ import { useRenderer } from '@/render/renderer';
 import { DrawerContent } from '@/shell/DrawerContent';
 import { accountIdFromKey, accountKey } from '@/shell/routes';
 import { SimpleHeader } from '@/shell/SimpleHeader';
+import { SiteSync } from '@/shell/SiteSync';
 import { applySiteTheme } from '@/theme/unistyles';
 import { SessionExpiredNotice } from '@/shell/SessionExpiredNotice';
 
@@ -35,6 +36,7 @@ export default function AccountLayout() {
     <AccountScope account={account} renderer={renderer} app={app} store={accountStore(account.id)}>
       <SiteTheme />
       <DeviceSync />
+      <SiteSync />
       <View style={styles.frame}>
         <AccountDrawer />
         <SessionGate />
@@ -43,13 +45,20 @@ export default function AccountLayout() {
   );
 }
 
-/** The account's site theme (config.theme) replaces the Unistyles themes while this account is open. */
+/** Account whose site theme is on. While switching, the old account's screen can unmount after the new one is shown. */
+let themed = '';
+
+/** The account's site theme (config.theme) replaces the Unistyles themes while this account is in front. */
 function SiteTheme() {
+  const { id } = useAccount();
   const theme = useConfig().theme;
-  useEffect(() => {
+  useFocusEffect(useCallback(() => {
+    themed = id;
     applySiteTheme(theme);
-    return () => applySiteTheme(undefined);
-  }, [theme]);
+  }, [id, theme]));
+  useEffect(() => () => {
+    if (themed === id) applySiteTheme(undefined);
+  }, [id]);
   return null;
 }
 

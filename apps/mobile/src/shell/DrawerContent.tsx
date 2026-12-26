@@ -80,7 +80,7 @@ export function DrawerContent({ close }: { close: () => void }) {
         )}
       </ScrollView>
 
-      <Fade color={theme.colors.sidebar} edge="top" height={insets.top + HEAD + 16} />
+      <Fade color={theme.colors.sidebar} edge="top" height={insets.top + HEAD + 20} />
       <View style={[styles.head, { top: insets.top + 6 }]}>
         {query === null ? (
           <>
@@ -135,7 +135,8 @@ function Fade({ color, edge, height }: { color: string; edge: 'top' | 'bottom'; 
         <Defs>
           <LinearGradient id={id} x1="0" y1={edge === 'top' ? '0' : '1'} x2="0" y2={edge === 'top' ? '1' : '0'}>
             <Stop offset="0" stopColor={color} stopOpacity={1} />
-            <Stop offset="0.6" stopColor={color} stopOpacity={0.85} />
+            {/* Top: solid behind the site name and address, so rows do not show through the text. */}
+            <Stop offset={edge === 'top' ? 0.88 : 0.6} stopColor={color} stopOpacity={edge === 'top' ? 1 : 0.85} />
             <Stop offset="1" stopColor={color} stopOpacity={0} />
           </LinearGradient>
         </Defs>
