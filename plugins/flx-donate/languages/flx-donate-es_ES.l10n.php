@@ -3683,5 +3683,7 @@ return array(
   'Your details' => 'Sus datos',
   'First and last name' => 'Nombre y apellidos',
   'Please write your first and last name.' => 'Por favor, escriba su nombre y apellidos.',
+  'E-mail (optional)' => 'Correo electrónico (opcional)',
+  'We also send your receipt and certificate to this address.' => 'También enviamos su recibo y certificado a esta dirección.',
  ),
 );

@@ -1,5 +1,10 @@
 # Değişiklikler
 
+## 3.1.1
+
+- Ödeme sayfası yalnız siparişte eksik olanı sorar. WhatsApp'tan ya da ekipten gelen, adı ve telefonu kayıtlı bağışçı tek bir alan görür: "E-posta (isteğe bağlı)". Boş bırakıp doğrudan ödeyebilir.
+- Siparişte kayıtlı ad, telefon ve e-posta ödeme sayfasında gösterilmez: linki başkası açarsa bu bilgileri göremez.
+
 ## 3.1.0
 
 - Ödeme sayfası (personelin, WhatsApp asistanının ya da formun gönderdiği ödeme linki): en üstte "Bilgileriniz" bölümü var. Ad soyad ile e-posta ya da telefondan biri yeterlidir. E-postası olmayan siparişte kartla ödeme "Mail Boş Bırakılamaz" hatası veriyordu; düzeldi. Siparişte zaten olan bilgiler dolu gelir, eksik varsa kart bilgileri silinmeden alanın altında yazar.

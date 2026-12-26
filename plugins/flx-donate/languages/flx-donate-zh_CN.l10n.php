@@ -3683,5 +3683,7 @@ return array(
   'Your details' => '您的信息',
   'First and last name' => '姓名',
   'Please write your first and last name.' => '请填写您的姓名。',
+  'E-mail (optional)' => '电子邮件（可选）',
+  'We also send your receipt and certificate to this address.' => '我们也会将收据和证书发送到此地址。',
  ),
 );

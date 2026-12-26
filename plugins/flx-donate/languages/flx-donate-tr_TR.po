@@ -6701,3 +6701,9 @@ msgstr "Ad soyad"
 
 msgid "Please write your first and last name."
 msgstr "Lütfen adınızı ve soyadınızı yazın."
+
+msgid "E-mail (optional)"
+msgstr "E-posta (isteğe bağlı)"
+
+msgid "We also send your receipt and certificate to this address."
+msgstr "Makbuz ve sertifikanızı bu adrese de göndeririz."

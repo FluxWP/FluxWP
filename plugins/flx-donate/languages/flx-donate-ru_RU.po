@@ -6454,3 +6454,9 @@ msgstr "Имя и фамилия"
 
 msgid "Please write your first and last name."
 msgstr "Пожалуйста, укажите имя и фамилию."
+
+msgid "E-mail (optional)"
+msgstr "Эл. почта (необязательно)"
+
+msgid "We also send your receipt and certificate to this address."
+msgstr "Мы также отправим квитанцию и сертификат на этот адрес."
