@@ -1463,6 +1463,8 @@ function flxc_bot_system_prompt__lazy( $chat, array $state, $template = null ) {
 		'- Kişi kartı ([Kişi kartı] Ad · Tel: numara) gelirse bu, kartı gönderilen kişinin adı ve numarasıdır; numarayı ayrıca sorma. Kart "bu da referans / referans olarak ekle" diye geldiyse set_order refs içine ad + numara ekle (kimin adına değil, soru sorma). Bağış açıkça onun adınaysa beneficiaries içine name ve phone yaz. "Kimin adına" serbest metindir ("Peygamber Efendimiz adına" olabilir); kişi söylemedikçe beneficiaries verme, ödeyecek kişinin adı yazılır. Bir mesajla gelen kartın ne için olduğu yanındaki mesajda yazar; ikisini birlikte değerlendir. Açıklamasız tek kartın adı seçili bağışta "kimin adına" yazan adla uyuşuyorsa (ör. "Ömer Bey" ↔ Ömer Ali Bellikli) kart o kişinindir: SORMADAN set_order\'ı kartın adı ve numarasıyla yeniden çağır, yeni özet ve onay gider. Henüz kimin adına yazılmadıysa açıklamasız tek kartın sahibi hem kimin adına hem (kayıtta ad yoksa) ödeyecek kişidir: tür, adet ve niyet belliyse sormadan set_order (beneficiaries kartın adı ve numarası). Yalnız belirsizse (seçili bağışta başka bir ad var ya da ikinci bir kart geldi) ne için olduğunu tek kısa soruyla sor.',
 		'- Dua metni: kişi duaya ekleme / küçük değişiklik isterse edit_dua(mode=add, request=isteği) çağır; duayı kendin yeniden yazma, set_order\'a dua_text verme. Kişi duanın tamamını kendisi yazdıysa edit_dua(mode=replace, text=aynen). Yazım hatası gibi anlamı açık bir belirsizlikte sorma, düzeltip ekle.',
 		'- Satır başına dua (1.74.0): birden çok adette her satırın (sıra no özetteki / tablodaki numara) duası ayrı olabilir. Kişi ilk istekte bir isme farklı dua söylerse ("annem için şifa") beneficiaries içinde o isme dua_key ver. Sonradan "12. kurbanın duasını şifa yap" → edit_dua(mode=type, rows=[12], dua_key=sifa); "en alttakine annemi de ekle" → edit_dua(mode=add, rows=[son sıra no], request=…); "Ceylan Aktaş\'ınkini şöyle yaz" → o ismin sıra no\'suyla mode=replace. Satır söylenmezse tüm kayıt.',
+		'- Ödenmemiş bağış değiştirilebilir (3.1.0): kişi kayıt açıldıktan sonra "6. kişiyi de ekle", "8 fidan olsun", "Ali yerine Veli" derse "güncelleyemiyorum" deme, ekibe aktarma, önceki isimleri yeniden sorma. "Seçili bağış"taki isimleri koru, yenisini ekle ve set_order\'ı TOPLAM adetle çağır (5 fidan + 1 kişi → quantity=6, 6 isim); kişi yalnız yeni ismi eksik verdiyse onu iste. Onaylayınca create_donation(confirmed=true, update=true). Bağış ödenmişse yalnız eklenen için yeni bağış aç.',
+		'- Kişi kartla öderken e-posta / mail hatası aldığını söylerse e-postasını iste, save_details ile kaydet (doğrulatılır); kaydedilince siparişe de yazılır, ardından payment_link ile linki yeniden gönder. "Ödeme sayfasında düzeltin" deyip bırakma.',
 		'- Birden fazla adet seçilirse her adet farklı bir kişi adına olabilir; kişi farklı isimler verirse set_order beneficiaries içinde her ismi ayrı yaz (en fazla adet kadar). Kişi isterse kalanları kendi adına bırakabilir.',
 	);
 	if ( function_exists( 'flxc_pay_card_gateway' ) && '' !== flxc_pay_card_gateway() ) {
@@ -1752,6 +1754,8 @@ function flxc_bot_tools__lazy() {
 				'confirmed'     => array( 'type' => 'boolean', 'description' => 'Kişi onayladı mı' ),
 				'proxy_consent' => array( 'type' => 'boolean', 'description' => 'Vekâlet isteyen türde: kişi özetteki vekâlet metnini okuyup açıkça onayladı mı ("vekâleti verdim", "vekaleti verdim", "onaylıyorum", "kabul ediyorum", "evet", "tamam", "uygun", "I agree", "I give my proxy" vb. tüm açık onaylar kabul edilir). Kişi vekâleti şimdi vermiyorsa ("sonra", "önce eşime soracağım") false: kayıt yine açılır, vekâlet sonra give_proxy ile eklenir.' ),
 				'method'        => array( 'type' => 'string', 'enum' => array( 'card', 'havale', 'choose' ), 'description' => 'Kişi kartla mı havale/EFT ile mi ödeyecek; söylemediyse choose (ikisini de seçebileceği sayfa)' ),
+				'update'        => array( 'type' => 'boolean', 'description' => 'Kişinin bu sohbette açılmış ÖDENMEMİŞ bağışı değişiyorsa (isim / adet eklendi ya da çıkarıldı, tür değişti) true: yeni kayıt açılır, eskisi iptal edilir, yeni link gider.' ),
+				'separate'      => array( 'type' => 'boolean', 'description' => 'Ödenmemiş bağışı dururken kişi açıkça ikinci, ayrı bir bağış daha istiyorsa true.' ),
 			),
 			array( 'confirmed' )
 		),
@@ -1978,6 +1982,10 @@ function flxc_bot_tool( $name, array $a, $chat, array &$ctx ) {
 					}
 				}
 			}
+			// 3.1.0: sohbette verilen e-posta ödenmemiş siparişe de yazılır; yoksa kart sayfası "mail boş" hatası vermeye devam ediyordu.
+			if ( ! $sandbox && ! empty( $a['email'] ) && flxc_bot_order_email( $state ) ) {
+				return array( 'ok' => true, 'order_updated' => true, 'note' => 'E-posta kaydedildi ve ödenmemiş siparişe yazıldı. Kişi kartla ödemede hata aldıysa ya da ödemeye devam edecekse payment_link ile linki yeniden gönder.' );
+			}
 			return array( 'ok' => true );
 
 		case 'set_currency':
@@ -2049,6 +2057,18 @@ function flxc_bot_tool( $name, array $a, $chat, array &$ctx ) {
 			if ( $state['donation'] && flxc_bot_same_order( $state ) ) {
 				return array( 'ok' => true, 'note' => 'Bu bağış kaydı zaten oluşturuldu (#' . $state['donation'] . '). Ödeme bilgileri gönderildi.' );
 			}
+			// 3.1.0 (Ahmet): kişi ödemediği bağışı değiştirdiyse (isim, adet) ikinci bir ödenecek kayıt açık kalmaz; eskisi iptal edilir.
+			$replace = 0;
+			$open    = flxc_bot_open_donation( $state, $sandbox );
+			if ( $open['id'] && empty( $a['separate'] ) ) {
+				if ( '' !== $open['lock'] ) {
+					return array( 'ok' => false, 'error' => $open['lock'] );
+				}
+				if ( empty( $a['update'] ) ) {
+					return array( 'ok' => false, 'error' => 'Kişinin ödenmemiş #' . $open['id'] . ' kaydı var. Bu özet onun yerine geçiyorsa (isim / adet eklendi, tür ya da tutar değişti) create_donation\'ı hemen update=true ile çağır: eskisi iptal olur, yeni link gider. Kişi ayrıca ikinci bir bağış yapıyorsa separate=true. Konuşmadan belli değilse kişiye sor.' );
+				}
+				$replace = $open['id'];
+			}
 			// 1.58.0 (Ahmet): vekâlet kayıttan sonra da verilebilir. Kişi şimdi vermezse kayıt vekâletsiz açılır,
 			// asistan sonra sorar (give_proxy); personel de panelden ya da kendi sohbetinden "vekâleti aldım" der.
 			$no_proxy = ! empty( $state['order']['proxy'] ) && empty( $a['proxy_consent'] );
@@ -2056,6 +2076,7 @@ function flxc_bot_tool( $name, array $a, $chat, array &$ctx ) {
 				// Test bağışları yalnız test durumunda tutulur (flxc_bot_sandbox_donation); gerçek kayıt açılmaz.
 				$method  = flxc_pay_default_method( (string) ( $a['method'] ?? '' ) );
 				$tid     = flxc_bot_sandbox_donation( $state, $method );
+				$gone    = $replace && flxc_bot_cancel_replaced( $replace, $tid, $chat, $state, true );
 				if ( $no_proxy ) {
 					$state['tdons'][ array_key_last( $state['tdons'] ) ]['proxy_missing'] = true;
 				}
@@ -2066,7 +2087,7 @@ function flxc_bot_tool( $name, array $a, $chat, array &$ctx ) {
 				foreach ( flxc_bot_payment_messages( $state['order'], $display, $pay ) as $t ) {
 					$ctx['after'][] = $t;
 				}
-				return array( 'ok' => true, 'donation' => $tid, 'method' => $method, 'proxy' => $no_proxy ? 'missing' : '', 'note' => ( $no_proxy ? 'Kayıt VEKÂLETSİZ açıldı: kurban vekâleti verilene kadar uygulama yerine gönderilmez. Kişiye vekâleti istediği zaman bu sohbetten verebileceğini kısaca söyle; verirse give_proxy. ' : '' ) . 'Kayıt açıldı. Ödeme linki ve bilgiler senin mesajından sonra ayrı mesajlarla gidecek; sen bunları yazma.' );
+				return array( 'ok' => true, 'donation' => $tid, 'method' => $method, 'replaced' => $gone ? $replace : 0, 'proxy' => $no_proxy ? 'missing' : '', 'note' => ( $gone ? flxc_bot_replaced_note() : '' ) . ( $no_proxy ? 'Kayıt VEKÂLETSİZ açıldı: kurban vekâleti verilene kadar uygulama yerine gönderilmez. Kişiye vekâleti istediği zaman bu sohbetten verebileceğini kısaca söyle; verirse give_proxy. ' : '' ) . 'Kayıt açıldı. Ödeme linki ve bilgiler senin mesajından sonra ayrı mesajlarla gidecek; sen bunları yazma.' );
 			}
 			if ( ! flxc_flxb_on() ) {
 				return array( 'ok' => false, 'error' => 'Bağış sistemi kapalı. handoff çağır.' );
@@ -2117,6 +2138,7 @@ function flxc_bot_tool( $name, array $a, $chat, array &$ctx ) {
 			}
 			flxc_mem_save_benef( $chat, (array) $o['benef'], $display );
 			$state['done_sig'] = md5( wp_json_encode( $o ) );
+			$gone              = $replace && flxc_bot_cancel_replaced( $replace, $state['donation'], $chat, $state, false );
 			flxc_bot_stat_donation( $state['donation'] );
 			$pay = flxc_bot_pay( $state['donation'], (string) ( $a['method'] ?? '' ) );
 			$state['pay_method'] = $pay ? $pay['method'] : 'havale';
@@ -2125,7 +2147,7 @@ function flxc_bot_tool( $name, array $a, $chat, array &$ctx ) {
 				$ctx['after'][] = $t;
 			}
 			$ctx['preview'] = false;
-			return array( 'ok' => true, 'donation' => $state['donation'], 'method' => $state['pay_method'], 'proxy' => $no_proxy ? 'missing' : '', 'note' => ( $no_proxy ? 'Kayıt VEKÂLETSİZ açıldı: kurban vekâleti verilene kadar uygulama yerine gönderilmez. Kişiye vekâleti istediği zaman bu sohbetten verebileceğini kısaca söyle; verirse give_proxy. ' : '' ) . 'Kayıt açıldı. Kişinin kendi ödeme linki ve bilgiler senin mesajından sonra ayrı mesajlarla YALNIZ BU SOHBETE gidecek (başka bir numaraya gitmez; "X\'in numarasına gönderilecek" deme); sen bunları yazma. Kişi sonra yöntemi değiştirmek isterse payment_link çağır.' );
+			return array( 'ok' => true, 'donation' => $state['donation'], 'method' => $state['pay_method'], 'replaced' => $gone ? $replace : 0, 'proxy' => $no_proxy ? 'missing' : '', 'note' => ( $gone ? flxc_bot_replaced_note() : ( $replace ? 'Eski #' . $replace . ' kaydı iptal edilemedi; kişiye eski linki kullanmamasını söyle ve team_note ile ekibe bildir. ' : '' ) ) . ( $no_proxy ? 'Kayıt VEKÂLETSİZ açıldı: kurban vekâleti verilene kadar uygulama yerine gönderilmez. Kişiye vekâleti istediği zaman bu sohbetten verebileceğini kısaca söyle; verirse give_proxy. ' : '' ) . 'Kayıt açıldı. Kişinin kendi ödeme linki ve bilgiler senin mesajından sonra ayrı mesajlarla YALNIZ BU SOHBETE gidecek (başka bir numaraya gitmez; "X\'in numarasına gönderilecek" deme); sen bunları yazma. Kişi sonra yöntemi değiştirmek isterse payment_link çağır.' );
 
 		case 'payment_link':
 			if ( ! $state['donation'] ) {
@@ -2141,7 +2163,9 @@ function flxc_bot_tool( $name, array $a, $chat, array &$ctx ) {
 				if ( ! $order ) {
 					return array( 'ok' => false, 'error' => 'Bu bağışın ödeme sayfası yok (WooCommerce kapalı). Havale bilgileri daha önce gönderildi; gerekirse handoff çağır.' );
 				}
-				$pay = flxc_pay_link( $order, $method );
+				flxc_bot_order_email( $state );
+				$order = flxc_pay_order( $state['donation'] );
+				$pay   = flxc_pay_link( $order, $method );
 				if ( is_wp_error( $pay ) ) {
 					return array( 'ok' => false, 'error' => $pay->get_error_message() );
 				}
@@ -2456,6 +2480,97 @@ function flxc_bot_cancel_ask( $what, $money ) {
  * Ödenmemiş bağışı iptal eder (1.11.0). Yalnız kişinin kendi kayıtları; WooCommerce siparişi varsa sipariş
  * "İptal edildi" olur (Flux Donate kayıtları da iptale döner), yoksa bağış kaydı iptal edilir.
  */
+/**
+ * 3.1.0: the person's confirmed e-mail goes on this chat's unpaid order (card payments need one). Not when the person
+ * does not want e-mails; the payment page works without it.
+ *
+ * @return bool Is the order's e-mail now this one?
+ */
+function flxc_bot_order_email( array $state ) {
+	$email = (string) ( $state['email'] ?? '' );
+	if ( ! is_email( $email ) || 'hayır' === ( $state['email_notify'] ?? '' ) || empty( $state['donation'] ) || ! function_exists( 'flxc_pay_order' ) ) {
+		return false;
+	}
+	$order = flxc_pay_order( (int) $state['donation'] );
+	if ( ! $order || ! $order->needs_payment() ) {
+		return false;
+	}
+	if ( strtolower( (string) $order->get_billing_email() ) !== strtolower( $email ) ) {
+		$order->set_billing_email( $email );
+		$order->delete_meta_data( '_flxb_phone_only' );
+		$order->save();
+	}
+	return true;
+}
+
+/**
+ * 3.1.0: this chat's last donation while it is unpaid.
+ *
+ * @return array{id:int,lock:string} id 0 = none; lock = why it cannot be replaced (told to the assistant).
+ */
+function flxc_bot_open_donation( array $state, $sandbox ) {
+	$none = array( 'id' => 0, 'lock' => '' );
+	$id   = (int) ( $state['donation'] ?? 0 );
+	if ( ! $id ) {
+		return $none;
+	}
+	$order = null;
+	if ( $sandbox ) {
+		$st = '';
+		foreach ( (array) ( $state['tdons'] ?? array() ) as $td ) {
+			$st = (int) $td['id'] === $id ? (string) $td['status'] : $st;
+		}
+	} else {
+		$d     = flxc_flxb_on() ? FLXB_Donations::get( $id ) : null;
+		$st    = $d ? (string) $d['status'] : '';
+		$order = $d && function_exists( 'flxc_pay_order' ) ? flxc_pay_order( $id ) : null;
+	}
+	if ( 'pending' !== $st || ( $order && ! $order->has_status( array( 'pending', 'on-hold' ) ) ) ) {
+		return $none;
+	}
+	$receipt = ! empty( $state['receipt']['at'] ) && (int) ( $state['receipt']['donation'] ?? 0 ) === $id;
+	if ( $receipt || ( $order && $order->get_meta( '_flxb_receipts' ) ) ) {
+		return array( 'id' => $id, 'lock' => 'Kişinin #' . $id . ' kaydı için dekont gelmiş; o kayıt değiştirilemez. Yalnız EKLENEN isim / adet için set_order ile yeni özet hazırla, onay al ve create_donation separate=true ile ayrı kayıt aç.' );
+	}
+	return array( 'id' => $id, 'lock' => '' );
+}
+
+function flxc_bot_replaced_note() {
+	return 'Eski ödenmemiş kayıt iptal edildi, yerine bu açıldı: kişiye bağışının güncellendiğini ve yalnız yeni linkin / yeni açıklama kodunun geçerli olduğunu kısaca söyle. ';
+}
+
+/** 3.1.0: the new record is open; the unpaid one it replaces is cancelled. */
+function flxc_bot_cancel_replaced( $old, $new, $chat, array &$state, $sandbox ) {
+	if ( $sandbox ) {
+		foreach ( (array) ( $state['tdons'] ?? array() ) as $i => $td ) {
+			if ( (int) $td['id'] === (int) $old && 'pending' === $td['status'] ) {
+				$state['tdons'][ $i ]['status'] = 'canceled';
+				return true;
+			}
+		}
+		return false;
+	}
+	/* translators: 1: old donation id, 2: new donation id */
+	$note  = sprintf( __( 'Donation #%1$d was cancelled and #%2$d opened instead.', 'flx-chat' ), (int) $old, (int) $new );
+	$order = function_exists( 'flxc_pay_order' ) ? flxc_pay_order( (int) $old ) : null;
+	if ( $order ) {
+		// Paid in the meantime: both stay, the team sees it.
+		if ( ! $order->has_status( array( 'pending', 'on-hold' ) ) ) {
+			return false;
+		}
+		$order->update_status( 'cancelled', $note );
+	} else {
+		$d = FLXB_Donations::get( (int) $old );
+		if ( ! $d || 'pending' !== $d['status'] || empty( $d['uniq'] ) ) {
+			return false;
+		}
+		FLXB_Donations::set_status_by_uniq( $d['uniq'], 'canceled' );
+		FLXB_Donations::add_audit( (int) $old, 'status', array( 'note' => $note ) );
+	}
+	flxc_system_message( $chat, $note );
+	return true;
+}
+
 function flxc_bot_cancel_donation( $chat, array $a, array &$state, array &$ctx, $sandbox, $save ) {
 	$want = preg_replace( '/\D/', '', (string) ( $a['donation'] ?? '' ) );
 	$list = array(); // [ id, title, money, order_no, paid ]
