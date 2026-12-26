@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.1.2
+
+- Eklenti uyarıları sayfanın içinde bir ya da iki kez daha görünmez; yalnız sağ üstteki zilde durur. Aynı uyarı hem zilde hem kişi ve bağışçı sayfasının başlığında çıkıyordu.
+
 ## 3.1.1
 
 - Personel mobil ve masaüstü uygulamasına ilk denemede girer: girişten sonra rolün açılış ekranı yerine uygulamaya izin sayfası açılır (iki faktörlü doğrulamada da).

@@ -14,7 +14,7 @@
  * Filtreler: `flxa_notice_center` (bool, varsayılan true), `flxa_notice_settings_url` (dişlinin gideceği adres
  * Flux App penceresi yoksa).
  *
- * @flx-lazy admin_body_class, in_admin_header, wp_ajax_flxa_ntc_mute, all_admin_notices, admin_bar_menu, wp_after_admin_bar_render, admin_menu, wp_ajax_flxa_ntc_sync, wp_ajax_flxa_ntc_dismiss, flx_notify, flx_notify_clear
+ * @flx-lazy admin_body_class, in_admin_header, wp_ajax_flxa_ntc_mute, network_admin_notices, user_admin_notices, admin_notices, all_admin_notices, admin_bar_menu, wp_after_admin_bar_render, admin_menu, wp_ajax_flxa_ntc_sync, wp_ajax_flxa_ntc_dismiss, flx_notify, flx_notify_clear
  * @flx-lazy-order 5
  */
 defined( 'ABSPATH' ) || exit;
@@ -113,7 +113,7 @@ function flxa_notices_tag_sources() {
 		foreach ( $wp_filter[ $hook ]->callbacks as $prio => $list ) {
 			foreach ( $list as $key => $item ) {
 				$fn = $item['function'] ?? null;
-				if ( in_array( $fn, array( 'flxa_notices_open', 'flxa_notices_close' ), true ) || ! is_callable( $fn ) ) {
+				if ( in_array( $fn, array( 'flxa_notices_open', 'flxa_notices_close', 'flxa_notices_close_again' ), true ) || ! is_callable( $fn ) ) {
 					continue;
 				}
 				list( $slug, $name ) = flxa_notices_source( $fn );
@@ -160,13 +160,28 @@ add_action(
 );
 
 add_action( 'all_admin_notices', 'flxa_notices_close', PHP_INT_MAX );
+add_action( 'network_admin_notices', 'flxa_notices_close_again', PHP_INT_MAX );
+add_action( 'user_admin_notices', 'flxa_notices_close_again', PHP_INT_MAX );
+add_action( 'admin_notices', 'flxa_notices_close_again', PHP_INT_MAX );
 
+/*
+ * 3.1.2: some plugins run do_action( 'admin_notices' ) once more on their own; those notices used to land on the page,
+ * next to the same ones in the bell. A later run is captured by itself (open at its start, close at its end) and a
+ * notice the bell already has is dropped.
+ */
 function flxa_notices_open__lazy() {
-	if ( ! flxa_notices_on() || ! empty( $GLOBALS['flxa_ntc_open'] ) || ! empty( $GLOBALS['flxa_ntc_done'] ) ) {
+	if ( ! flxa_notices_on() || ! empty( $GLOBALS['flxa_ntc_open'] ) ) {
 		return;
 	}
 	$GLOBALS['flxa_ntc_open'] = true;
 	ob_start();
+}
+
+/** End of a later run of a notice hook. The first one ends with all_admin_notices. */
+function flxa_notices_close_again() {
+	if ( ! empty( $GLOBALS['flxa_ntc_done'] ) ) {
+		flxa_notices_close();
+	}
 }
 
 function flxa_notices_close() {
@@ -174,8 +189,11 @@ function flxa_notices_close() {
 		return;
 	}
 	$GLOBALS['flxa_ntc_open'] = false;
-	$GLOBALS['flxa_ntc_done'] = true;
 	$html                     = (string) ob_get_clean();
+	if ( ! empty( $GLOBALS['flxa_ntc_done'] ) && '' === trim( (string) preg_replace( '/<!--.*?-->/s', '', $html ) ) ) {
+		return;
+	}
+	$GLOBALS['flxa_ntc_done'] = true;
 	echo '<template id="flxa-ntc-src">' . $html . '</template>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- other plugins' own escaped notice output, moved as is.
 	// Hemen dağıtılır (ilk boyamadan önce): uyarılar zil listesine, diğer çıktı yerine. <!--flxa-src:slug|ad--> işaretleri kaynağı verir.
 	$js = <<<'JS'
@@ -187,10 +205,12 @@ function live(s){var n=d.createElement("script");for(var i=0;i<s.attributes.leng
 function fix(n){if(n.nodeType!==1)return n;if(n.tagName==="SCRIPT")return live(n);var ss=n.querySelectorAll("script");for(var i=0;i<ss.length;i++)ss[i].parentNode.replaceChild(live(ss[i]),ss[i]);return n;}
 function hid(n){return n.hidden||/(^|\s)hidden(\s|$)/.test(n.className||"")||/display\s*:\s*none/i.test(n.getAttribute("style")||"");}
 function isN(n){if(n.nodeType!==1||n.tagName==="SCRIPT"||n.tagName==="STYLE"||hid(n)||!(n.textContent||"").trim())return false;if(n.matches(S))return true;return !!n.querySelector(S)&&!n.querySelector(F);}
-var p=t.parentNode,c=0,src="",nm="";
+var p=t.parentNode,c=+d.documentElement.getAttribute("data-flxa-ntc")||0,src="",nm="",had={};
+function tx(n){return (n.textContent||"").replace(/\s+/g," ").trim();}
+if(l)Array.prototype.slice.call(l.children).forEach(function(n){had[tx(n)]=1;});
 Array.prototype.slice.call(t.content.childNodes).forEach(function(k){
  if(k.nodeType===8){var m=/^flxa-src:([a-z0-9_-]*)(?:\|(.*))?$/.exec(k.data);if(m){src=m[1];nm=m[2]||"";}return;}
- if(l&&isN(k)){k.classList.add("inline","flxa-ntc");if(src){k.setAttribute("data-flxa-src",src);k.setAttribute("data-flxa-src-name",nm);}l.appendChild(fix(k));c++;}
+ if(l&&isN(k)){if(had[tx(k)])return;had[tx(k)]=1;k.classList.add("inline","flxa-ntc");if(src){k.setAttribute("data-flxa-src",src);k.setAttribute("data-flxa-src-name",nm);}l.appendChild(fix(k));c++;}
  else if(k.nodeType===1||(k.nodeType===3&&k.textContent.trim())){p.insertBefore(fix(k),t);}
 });
 p.removeChild(t);d.documentElement.setAttribute("data-flxa-ntc",String(c));
