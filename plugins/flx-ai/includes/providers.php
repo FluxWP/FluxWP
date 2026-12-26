@@ -264,7 +264,10 @@ function flxai_openrouter_request__lazy( array $messages, array $opts, $model, $
 	}
 	if ( ! empty( $opts['tools'] ) ) {
 		$body['tools']       = array_values( $opts['tools'] );
-		$body['tool_choice'] = 'auto';
+		$body['tool_choice'] = 'none' === ( $opts['tool_choice'] ?? '' ) ? 'none' : 'auto';
+	}
+	if ( ! empty( $opts['private'] ) ) {
+		$body['provider'] = array( 'data_collection' => 'deny' ); // Only providers that do not keep or train on the content.
 	}
 	if ( ! empty( $opts['thinking'] ) ) {
 		$body['reasoning'] = array( 'effort' => (string) ( $opts['effort'] ?? 'low' ) );
@@ -276,6 +279,9 @@ function flxai_openrouter_request__lazy( array $messages, array $opts, $model, $
 		'HTTP-Referer'  => home_url( '/' ),
 		'X-Title'       => get_bloginfo( 'name' ) . ' · Flux AI',
 	);
+	if ( ! empty( $opts['private'] ) ) {
+		unset( $headers['HTTP-Referer'], $headers['X-Title'] );
+	}
 	$timeout = (int) ( $opts['timeout'] ?? 45 );
 	if ( flxai_can_stream( $opts ) ) {
 		$body['stream'] = true;
@@ -372,7 +378,7 @@ function flxai_openrouter_request__lazy( array $messages, array $opts, $model, $
 				'timeout' => $timeout,
 				'headers' => $headers,
 				'body'    => wp_json_encode( $body ),
-			)
+			) + flxai_private_args( $opts )
 		);
 		if ( is_wp_error( $r ) ) {
 			/* translators: %s: error */
@@ -673,10 +679,13 @@ function flxai_anthropic_request__lazy( array $messages, array $opts, $model ) {
 			}
 		}
 		// Düşünme çıkış token'ından yer; görünen cevap için pay bırakılır.
-		$body['max_tokens'] = min( 32000, $max + 6000 );
+		$body['max_tokens'] = min( 32000, $max + max( 0, (int) ( $opts['thinking_tokens'] ?? 6000 ) ) );
 	}
 	if ( ! empty( $opts['tools'] ) ) {
 		$body['tools'] = flxai_anthropic_tools( (array) $opts['tools'] );
+		if ( 'none' === ( $opts['tool_choice'] ?? '' ) ) {
+			$body['tool_choice'] = array( 'type' => 'none' );
+		}
 	}
 	$headers                 = flxai_anthropic_headers( $key );
 	$headers['content-type'] = 'application/json';
@@ -777,7 +786,7 @@ function flxai_anthropic_request__lazy( array $messages, array $opts, $model ) {
 				'timeout' => $timeout,
 				'headers' => $headers,
 				'body'    => wp_json_encode( $body ),
-			)
+			) + flxai_private_args( $opts )
 		);
 		if ( is_wp_error( $r ) ) {
 			/* translators: %s: error */

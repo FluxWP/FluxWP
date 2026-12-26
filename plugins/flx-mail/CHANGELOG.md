@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.1.0
+
+- Toplu e-postadan çıkan kişinin Flux CRM'deki e-posta izni de kapanır (WhatsApp ve SMS'te olduğu gibi).
+- Aynı anda çıkan iki kişiden birinin kaydı kaybolmaz.
+- Diğer paketler için: `flxi_unsubscribe()`, `flxi_resubscribe()`, `flxi_forget_address()`, `flxi_email_unsubscribed` / `flxi_email_resubscribed` eylemleri ve izni kendinde tutan paketin bir kişiyi tanıtım mesajından çıkardığı `flxi_marketing_block` filtresi.
+
 ## 3.0.0
 
 - Sürüm numarası 3.0.0 oldu: bütün FluxWP eklentileri artık aynı numaradan devam ediyor. Ayarlar ve veriler aynen kalır.

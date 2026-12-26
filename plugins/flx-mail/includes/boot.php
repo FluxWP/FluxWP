@@ -56,11 +56,7 @@ add_action(
 		}
 		$post = 'POST' === ( $_SERVER['REQUEST_METHOD'] ?? '' ); // phpcs:ignore
 		if ( $post ) {
-			$list = flxi_unsubscribed();
-			if ( ! in_array( $email, $list, true ) ) {
-				$list[] = $email;
-				update_option( 'flxi_unsubscribed', $list, false );
-			}
+			flxi_unsubscribe( $email, 'link' );
 			// Tek tıkla çıkma (RFC 8058): e-posta istemcisi gövdesiz yanıt bekler.
 			if ( isset( $_POST['List-Unsubscribe'] ) ) { // phpcs:ignore
 				status_header( 200 );

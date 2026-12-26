@@ -1,0 +1,14 @@
+/* Sign-in settings: layout only (shared layout: ../panel-parts.css, looks: @fluxwp/ui/reui). */
+.flxlgs-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:16px;align-items:start}
+.flxlgs-grid>.is-wide{grid-column:1/-1}
+.flxlgs-copy{display:flex;gap:8px;min-width:0}
+.flxlgs-copy>:first-child{flex:1 1 auto;min-width:0}
+.flxlgs-copy>button{flex:none}
+.flxlgs-steps{display:grid;gap:6px;margin:0;padding-inline-start:18px;list-style:decimal}
+.flxlgs-rows{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.flxlgs-rows li{display:flex;gap:8px;align-items:flex-start;margin:0;font-size:13px}
+.flxlgs-rows svg{flex:none;width:15px;height:15px;margin-top:2px;color:var(--flux-success)}
+.flxlgs-rows .is-bad svg{color:var(--flux-danger)}
+.flxlgs-more{display:block}
+.flxlgs-more>summary{cursor:pointer;font-weight:500}
+.flxlgs-more[open]>summary{margin-bottom:12px}

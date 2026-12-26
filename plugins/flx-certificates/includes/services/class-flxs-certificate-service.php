@@ -406,6 +406,45 @@ final class FLXS_Certificate_Service {
 	}
 
 	/**
+	 * Removes a certificate and every trace of its holder: files, messages, log entries, and the person when nothing
+	 * else uses them. For packages that erase their member's data; the caller checks the right to do so.
+	 * delete() keeps a log entry instead, so that staff see what was removed; erase() also clears one that was deleted before.
+	 */
+	public static function erase( int $id ): bool {
+		global $wpdb;
+		/** @var wpdb $wpdb */
+		$cert = flxs_get_certificate( $id );
+		if ( $cert ) {
+			$person = FLXS_Val::int( $cert['person_id'] );
+		} else {
+			$entry = $wpdb->get_var( $wpdb->prepare( "SELECT context FROM %i WHERE action = 'certificate_created' AND object_type = 'certificate' AND object_id = %d", flxs_table( 'logs' ), $id ) );
+			if ( null === $entry ) {
+				return false;
+			}
+			$context = flxs_decode( $entry );
+			$person  = is_array( $context ) ? FLXS_Val::int( $context['person_id'] ?? 0 ) : 0;
+		}
+		$messages = array_map( static fn ( $v ): int => FLXS_Val::int( $v ), $wpdb->get_col( $wpdb->prepare( 'SELECT id FROM %i WHERE certificate_id = %d', flxs_table( 'messages' ), $id ) ) );
+		if ( $cert ) {
+			flxs_delete_certificate( $id );
+		}
+		wp_clear_scheduled_hook( 'flxs_render_files', array( $id ) );
+		$wpdb->delete( flxs_table( 'messages' ), array( 'certificate_id' => $id ) );
+		$traces = array( 'certificate' => array( $id ), 'message' => $messages );
+		if ( $person && ! $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM %i WHERE person_id = %d LIMIT 1', flxs_table( 'certificates' ), $person ) ) ) {
+			flxs_delete_person( $person );
+			$traces['person'] = array( $person );
+			FLXS_Records::purge( array( FLXS_Records::TAG_PEOPLE, 'flx-certificates:person:' . $person ) );
+		}
+		foreach ( array_filter( $traces ) as $type => $ids ) {
+			foreach ( $ids as $object ) {
+				$wpdb->delete( flxs_table( 'logs' ), array( 'object_type' => $type, 'object_id' => $object ) );
+			}
+		}
+		return true;
+	}
+
+	/**
 	 * GraphQL bulk. Send-to-queue for staff without flxs_bulk; managers get the classic bulk address.
 	 *
 	 * @param int[] $ids Ids.

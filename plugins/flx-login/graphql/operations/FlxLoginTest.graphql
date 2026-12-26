@@ -1,0 +1,13 @@
+# Talks to the provider: only sent when the administrator presses the button.
+mutation FlxLoginTest($input: FlxLoginTestInput!) {
+  flxLoginTest(input: $input) {
+    settings {
+      ...FlxLoginSettingsFields
+    }
+    errors {
+      code
+      message
+      field
+    }
+  }
+}

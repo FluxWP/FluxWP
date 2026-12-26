@@ -176,7 +176,8 @@ if ( str_ends_with( (string) $path, '.php' ) && is_file( __DIR__ . $path ) ) {
 $_SERVER['SCRIPT_NAME'] = '/index.php';
 require __DIR__ . '/index.php';
 PHP
-  ( cd "$site" && PHP_CLI_SERVER_WORKERS=4 nohup php -S "127.0.0.1:$port" .router.php </dev/null >"$site/.server.log" 2>&1 & echo $! > "$site/.server.pid" )
+  # Without the JIT, which setup-php turns on: PHP 8.1's workers end with a segmentation fault now and then, and every later request fails.
+  ( cd "$site" && PHP_CLI_SERVER_WORKERS=4 nohup php -d opcache.jit=disable -d opcache.jit_buffer_size=0 -S "127.0.0.1:$port" .router.php </dev/null >"$site/.server.log" 2>&1 & echo $! > "$site/.server.pid" )
   for _ in $(seq 1 50); do
     curl -fsS -o /dev/null "$url/wp-login.php" && break
     sleep 0.2

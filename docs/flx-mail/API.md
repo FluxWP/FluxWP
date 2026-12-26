@@ -6,6 +6,10 @@ Campaign delivery now uses the [shared background worker contract](../background
 
 No worker is required. An absent or expired heartbeat permits the existing WordPress cron/request pump. The shared adapter is bundled in Flux Mail independently of other FluxWP plugins.
 
+## Permission kept by another package (3.1.0)
+
+`flxi_unsubscribe( $email, $source )`, `flxi_resubscribe( $email, $source )`, `flxi_forget_address( $email, $keep_optout )`, the actions `flxi_email_unsubscribed` / `flxi_email_resubscribed` and the filter `flxi_marketing_block` keep an e-mail permission in step both ways. Details in [the package API](../../plugins/flx-mail/API.md). Test: `wp eval-file tools/tests/mail-permission.php`.
+
 ## Maintainers
 
 Ahmet Yılmaz — [@sharkpaw](https://github.com/sharkpaw)

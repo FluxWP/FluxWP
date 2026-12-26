@@ -466,6 +466,14 @@ function flxi_send_queue_item( $row, $camp ) {
 		return array( 'ok' => false, 'error' => __( 'On the blocklist: not sent', 'flx-mail' ), 'retry' => false, 'skip' => true );
 	}
 	$kind = flxi_message_kind( $d['kind'] ?? 'marketing' );
+	/**
+	 * 3.1.0: a package that keeps the permission of its own people leaves one of them out of a promotional message,
+	 * also when the permission was withdrawn after the message was queued. Return the reason; '' lets it go.
+	 */
+	$stop = 'marketing' === $kind ? (string) apply_filters( 'flxi_marketing_block', '', $row['channel'], $row['recipient'] ) : '';
+	if ( '' !== $stop ) {
+		return array( 'ok' => false, 'error' => $stop, 'retry' => false, 'skip' => true );
+	}
 	if ( 'marketing' === $kind && 'email' !== $row['channel'] && flxi_optout_has( $row['channel'], $row['recipient'] ) ) {
 		return array( 'ok' => false, 'error' => __( 'Opted out of promotional messages (replied STOP): not sent', 'flx-mail' ), 'retry' => false, 'skip' => true );
 	}
@@ -548,6 +556,35 @@ function flxi_unsubscribe_token__lazy( $email ) {
 function flxi_unsubscribe_url( $email ) {
 	$e = rtrim( strtr( base64_encode( strtolower( $email ) ), '+/', '-_' ), '=' );
 	return add_query_arg( array( 'flxi_unsub' => $e, 'k' => flxi_unsubscribe_token( $email ) ), home_url( '/' ) );
+}
+
+/**
+ * Removes what Flux Mail keeps about an e-mail address when its account is deleted: log, queued and sent bulk messages,
+ * opt-outs. Letters in the mailbox stay, they are correspondence.
+ *
+ * @param bool $keep_optout Keeps the address on the unsubscribed list, for people another package still knows.
+ * @return int Number of rows removed.
+ */
+function flxi_forget_address__lazy( $email, $keep_optout = false ) {
+	global $wpdb;
+	$email = strtolower( trim( (string) $email ) );
+	if ( ! is_email( $email ) ) {
+		return 0;
+	}
+	$q     = flxi_table( 'queue' );
+	$open  = $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT campaign_id FROM $q WHERE channel = 'email' AND recipient = %s AND status NOT IN ('sent','failed','skipped')", $email ) ); // phpcs:ignore WordPress.DB
+	$count = (int) $wpdb->query( $wpdb->prepare( "DELETE FROM $q WHERE channel = 'email' AND recipient = %s", $email ) ); // phpcs:ignore WordPress.DB
+	// The log keeps the address as it was written: "a@b.c" or "Name <a@b.c>".
+	$count += (int) $wpdb->query( $wpdb->prepare( 'DELETE FROM ' . flxi_table( 'log' ) . " WHERE channel = 'email' AND (recipient = %s OR recipient LIKE %s)", $email, '%<' . $wpdb->esc_like( $email ) . '>%' ) ); // phpcs:ignore WordPress.DB
+	if ( ! $keep_optout ) {
+		$count += (int) $wpdb->delete( flxi_table( 'optouts' ), array( 'channel' => 'email', 'recipient' => $email ) ); // phpcs:ignore WordPress.DB
+		$count += flxi_unsubscribed_change( $email, false ) ? 1 : 0;
+		unset( $GLOBALS['flxi_optout_cache'] );
+	}
+	foreach ( $open as $cid ) { // A campaign that only waited for this address is finished now.
+		flxi_refresh_campaign( (int) $cid );
+	}
+	return $count;
 }
 
 /**

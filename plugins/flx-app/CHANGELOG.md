@@ -1,5 +1,9 @@
 # Değişiklikler
 
+## 3.1.0
+
+- Başka bir FluxWP paketi (ör. Flux Login'in Google ve Apple girişi) kendi doğruladığı kişi için uygulamaya normal erişim belirtecini verdirebilir (`flxapp_token_grant`).
+
 ## 3.0.2
 
 - Uygulamada açılan panel ekranlarında sekmeler ve düğmeler yine içeriğin üstünde durur (Ödemeler, CRM, Uygulama gibi sekmeli ekranlarda içeriğin altına düşüyordu).

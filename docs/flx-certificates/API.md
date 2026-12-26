@@ -13,3 +13,39 @@ Temporary render failures retry up to three attempts, with increasing delay; bus
 ## Maintainers
 
 Ahmet Yılmaz — [@sharkpaw](https://github.com/sharkpaw)
+
+## Metin belgesi PDF'i (3.1.0)
+
+Sertifika şablonu olmadan, başlık ve paragraflardan A4 PDF. Aynı motor ve yazı tipleri; sonuç dosya içeriğidir, saklamak çağıranın işidir.
+
+```php
+if ( class_exists( 'FLXS_Document' ) ) {
+	$pdf = FLXS_Document::pdf( array(
+		'title'    => 'Sözleşmeler',            // dosya başlığı
+		'brand'    => '',                       // üstteki ad; logoda ad yazıyorsa boş
+		'logo'     => '/tam/yol/logo.png',      // PNG ya da JPG
+		'color'    => '#2357d9',                // başlık ve bağlantı
+		'footer'   => 'Kurum · site · e-posta', // her sayfanın altı, yanında sayfa numarası
+		'sections' => array( array( 'title' => 'KVKK', 'note' => 'Sürüm 1', 'html' => '<p>…</p>', 'parts' => array( array( 'title' => 'Haklarınız', 'html' => '<p>…</p>' ) ) ) ),
+	) ); // string | WP_Error
+}
+```
+
+Her bölüm yeni sayfada başlar ve PDF yer imlerine yazılır. HTML'de yalnız `p br strong b em i ul ol li a` kalır; görsel ve stil çıkarılır. Örnek: `flx-preset-rotalingo/inc/documents.php`.
+
+## Başka bir paketin verdiği sertifika
+
+```php
+$who  = flxs_upsert_person( 'Ayşe Yılmaz', '', 'ayse@ornek.com' );                       // [ person, created, notes ] | WP_Error
+$cert = flxs_create_certificate( $template_id, $who['person']['id'], array( 'ad_soyad' => 'Ayşe Yılmaz', 'tarih' => '2026-12-25' ) );
+flxs_render_certificate_files( $cert, array( 'pdf' ) );                                   // isteğe bağlı, aynı istekte: PDF ilk tıklamada hazır olsun
+flxs_certificate_url( $cert );  add_query_arg( 'indir', 1, flxs_certificate_pdf_url( $cert ) );
+FLXS_Certificate_Service::erase( $cert['id'] );                                           // 3.2.0
+```
+
+- Aynı kişiye iki kez vermemek çağıranın işidir: kaydı kendi tablonuzda, kilit altında tutun.
+- `erase( $id )` (3.2.0): sertifikayı, dosyalarını, gönderilen mesajlarını ve bunların kayıtlarını (ad, adres, IP) siler; başka sertifikası ve başka pakette kaydı yoksa kişiyi de siler. Panelden önceden silinmiş bir sertifikanın kalan kayıtları için de çağrılabilir. Yetkiyi çağıran denetler. Paneldeki silme (`flxs_delete_certificate`) ise kayıtta iz bırakır.
+- `flxs_certificate_about` (3.2.0, filtre: `'', $cert, $template`): doğrulama sayfasında görünen düz metin cümle.
+- Hazır arka plan görseli: `flxs_bundled_dirs` ( klasör yolu => adresi ), şablonda `background: { type: 'image', source: 'bundled', file: 'ad.jpg' }`.
+
+Test: `wp eval-file tools/tests/certificate-erase.php`.

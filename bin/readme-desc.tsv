@@ -30,3 +30,4 @@ flx-headless	Siteyi GraphQL ile Next.js, Nuxt, Astro ya da başka bir ön yüze 
 flx-payment	WooCommerce için tek sanal POS (Türk bankaları, Stripe, iyzico, PayTR ve diğerleri); sitenin banka, kasa ve altın hesapları tek yerde.
 flx-migrate	Eski paket adlarıyla kaydedilmiş site verisini (ayarlar, tablolar, içerik, tema, yüklemeler) FluxWP adlarına taşır.
 flx-blocks	Blok editörü için araç seti: satır ve sütun düzenleri, gelişmiş başlık, düğme, ikon, galeri, sekme, akordeon, form ve üst menü oluşturucu.
+flx-login	Google, Apple ya da e-postaya gelen kodla giriş: WordPress giriş ekranında, WooCommerce formlarında, istediğiniz sayfada ve mobil uygulamada. Kişi hesaplarını profilinden bağlar.

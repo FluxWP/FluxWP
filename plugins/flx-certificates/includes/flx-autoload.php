@@ -33,6 +33,7 @@ defined( 'ABSPATH' ) || exit;
 	/** @var array<string,string> $classes Class (lower case) => file. */
 	$classes = array(
 		'flxs_certificate_service' => 'includes/services/class-flxs-certificate-service.php',
+		'flxs_document' => 'includes/class-flxs-document.php',
 		'flxs_event_service' => 'includes/services/class-flxs-event-service.php',
 		'flxs_log_service' => 'includes/services/class-flxs-log-service.php',
 		'flxs_media_service' => 'includes/services/class-flxs-media-service.php',

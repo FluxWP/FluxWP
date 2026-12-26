@@ -584,6 +584,23 @@ function flxapp_rest_token( WP_REST_Request $req ) {
 		return flxapp_token_pair( $client['id'], (int) $row['user_id'], $row['scope'], $row['grant_id'], (string) $row['app_id'] );
 	}
 
+	/**
+	 * Başka bir paketin doğruladığı giriş (ör. Flux Login'in Google / Apple izni). Paket izni kendisi denetler ve tek
+	 * kullanımlık yapar; belirteçleri yine burası verir.
+	 *
+	 * @param WP_User|WP_Error|null $user   Karar; null: bu grant_type tanınmıyor.
+	 * @param string                $grant  grant_type.
+	 * @param WP_REST_Request       $req    İstek.
+	 * @param array<string,mixed>   $client İstemci.
+	 */
+	$user = apply_filters( 'flxapp_token_grant', null, $grant, $req, $client );
+	if ( is_wp_error( $user ) ) {
+		return flxapp_oauth_error( 'invalid_grant', $user->get_error_code() );
+	}
+	if ( $user instanceof WP_User && $user->exists() ) {
+		return flxapp_token_pair( $client['id'], $user->ID, 'flx', strtolower( wp_generate_password( 24, false ) ), flxapp_app_id_for( $client, (string) $req->get_param( 'app_id' ) ) );
+	}
+
 	return flxapp_oauth_error( 'unsupported_grant_type' );
 }
 
