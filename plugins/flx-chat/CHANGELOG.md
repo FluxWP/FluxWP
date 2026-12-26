@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.1.0
+
+- **Ödenmemiş bağış sohbetten güncellenir.** Kişi kayıt açıldıktan sonra "6. kişiyi de ekle", "8 fidan olsun" derse asistan önceki isimleri koruyup yeni özeti hazırlar; onaylanınca eski ödenmemiş kayıt iptal olur, yeni ödeme linki gider. İki ödenecek kayıt açık kalmaz. Dekontu gelmiş ya da ödenmiş kayıt değiştirilmez, eklenen kısım için ayrı kayıt açılır.
+- Kişinin sohbette verdiği ve onayladığı e-posta ödenmemiş siparişe de yazılır. Kartla ödemede "mail boş" hatası alan kişi e-postasını yazınca aynı hatayı almaya devam ediyordu.
+
 ## 3.0.0
 
 - Sürüm numarası 3.0.0 oldu: bütün FluxWP eklentileri artık aynı numaradan devam ediyor. Ayarlar ve veriler aynen kalır.
