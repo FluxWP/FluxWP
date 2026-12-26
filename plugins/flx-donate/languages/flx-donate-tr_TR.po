@@ -6692,3 +6692,12 @@ msgstr "Bağışınızı havale panelindeki bilgilerle havale yaparak tamamlayı
 
 msgid "Donor"
 msgstr "Bağışçı"
+
+msgid "Your details"
+msgstr "Bilgileriniz"
+
+msgid "First and last name"
+msgstr "Ad soyad"
+
+msgid "Please write your first and last name."
+msgstr "Lütfen adınızı ve soyadınızı yazın."

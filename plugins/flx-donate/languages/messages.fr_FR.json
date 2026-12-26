@@ -2098,6 +2098,9 @@
     "The proxy (vekâlet) is not given yet. Items cannot go to a partner without it.": "La procuration n'est pas encore donnée. Sans elle, les éléments ne peuvent pas aller à un partenaire.",
     "The proxy is recorded on %d donation.\u0000The proxy is recorded on %d donations.": "Procuration enregistrée sur %d don.\u0000Procuration enregistrée sur %d dons.",
     "%d item has no proxy (vekâlet) yet: it stays where it is until the proxy is recorded.\u0000%d items have no proxy (vekâlet) yet: they stay where they are until the proxy is recorded.": "%d élément sans procuration : il reste en place jusqu’à son enregistrement.\u0000%d éléments sans procuration : ils restent en place jusqu'à son enregistrement.",
-    "Proxy of %d item\u0000Proxy of %d items": "Procuration de %d élément\u0000Procuration de %d éléments"
+    "Proxy of %d item\u0000Proxy of %d items": "Procuration de %d élément\u0000Procuration de %d éléments",
+    "Your details": "Vos coordonnées",
+    "First and last name": "Prénom et nom",
+    "Please write your first and last name.": "Veuillez écrire votre prénom et votre nom."
   }
 }

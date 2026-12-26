@@ -6334,3 +6334,12 @@ msgstr[0] "%d 件の委任"
 
 msgid "Add another currency"
 msgstr "別の通貨を追加"
+
+msgid "Your details"
+msgstr "お客様情報"
+
+msgid "First and last name"
+msgstr "氏名"
+
+msgid "Please write your first and last name."
+msgstr "氏名を入力してください。"

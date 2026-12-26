@@ -2098,6 +2098,9 @@
     "The proxy (vekâlet) is not given yet. Items cannot go to a partner without it.": "尚未授予委托。没有委托，记录无法发送给合作方。",
     "The proxy is recorded on %d donation.\u0000The proxy is recorded on %d donations.": "已为 %d 笔捐赠记录委托。",
     "%d item has no proxy (vekâlet) yet: it stays where it is until the proxy is recorded.\u0000%d items have no proxy (vekâlet) yet: they stay where they are until the proxy is recorded.": "%d 条记录尚无委托：记录委托前保持原位。",
-    "Proxy of %d item\u0000Proxy of %d items": "%d 条记录的委托"
+    "Proxy of %d item\u0000Proxy of %d items": "%d 条记录的委托",
+    "Your details": "您的信息",
+    "First and last name": "姓名",
+    "Please write your first and last name.": "请填写您的姓名。"
   }
 }

@@ -2096,6 +2096,9 @@
     "The proxy (vekâlet) is not given yet. Items cannot go to a partner without it.": "The proxy (vekâlet) is not given yet. Items cannot go to a partner without it.",
     "The proxy is recorded on %d donation.\u0000The proxy is recorded on %d donations.": "The proxy is recorded on %d donation.\u0000The proxy is recorded on %d donations.",
     "%d item has no proxy (vekâlet) yet: it stays where it is until the proxy is recorded.\u0000%d items have no proxy (vekâlet) yet: they stay where they are until the proxy is recorded.": "%d item has no proxy (vekâlet) yet: it stays where it is until the proxy is recorded.\u0000%d items have no proxy (vekâlet) yet: they stay where they are until the proxy is recorded.",
-    "Proxy of %d item\u0000Proxy of %d items": "Proxy of %d item\u0000Proxy of %d items"
+    "Proxy of %d item\u0000Proxy of %d items": "Proxy of %d item\u0000Proxy of %d items",
+    "Your details": "Your details",
+    "First and last name": "First and last name",
+    "Please write your first and last name.": "Please write your first and last name."
   }
 }

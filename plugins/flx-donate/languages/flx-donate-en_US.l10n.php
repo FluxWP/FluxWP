@@ -3567,5 +3567,8 @@ return array(
   '%d item has no proxy (vekâlet) yet: it stays where it is until the proxy is recorded.' . chr(0) . '%d items have no proxy (vekâlet) yet: they stay where they are until the proxy is recorded.' => '%d item has no proxy (vekâlet) yet: it stays where it is until the proxy is recorded.' . chr(0) . '%d items have no proxy (vekâlet) yet: they stay where they are until the proxy is recorded.',
   'Proxy of %d item' . chr(0) . 'Proxy of %d items' => 'Proxy of %d item' . chr(0) . 'Proxy of %d items',
   'Add another currency' => 'Add another currency',
+  'Your details' => 'Your details',
+  'First and last name' => 'First and last name',
+  'Please write your first and last name.' => 'Please write your first and last name.',
  ),
 );

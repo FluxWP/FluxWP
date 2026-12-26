@@ -6391,3 +6391,12 @@ msgstr[1] "Poder de %d registros"
 
 msgid "Add another currency"
 msgstr "Añadir otra moneda"
+
+msgid "Your details"
+msgstr "Sus datos"
+
+msgid "First and last name"
+msgstr "Nombre y apellidos"
+
+msgid "Please write your first and last name."
+msgstr "Por favor, escriba su nombre y apellidos."

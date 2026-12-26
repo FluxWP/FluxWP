@@ -2096,6 +2096,9 @@
     "The proxy (vekâlet) is not given yet. Items cannot go to a partner without it.": "لم يُعطَ التوكيل بعد. لا يمكن إرسال السجلات إلى شريك بدونه.",
     "The proxy is recorded on %d donation.\u0000The proxy is recorded on %d donations.": "سُجّل التوكيل على %d تبرعات.\u0000سُجّل التوكيل على %d تبرعات.\u0000سُجّل التوكيل على %d تبرعات.\u0000سُجّل التوكيل على %d تبرعات.\u0000سُجّل التوكيل على %d تبرعات.\u0000سُجّل التوكيل على %d تبرعات.",
     "%d item has no proxy (vekâlet) yet: it stays where it is until the proxy is recorded.\u0000%d items have no proxy (vekâlet) yet: they stay where they are until the proxy is recorded.": "%d سجلات بلا توكيل: تبقى مكانها حتى يُسجَّل التوكيل.\u0000%d سجلات بلا توكيل: تبقى مكانها حتى يُسجَّل التوكيل.\u0000%d سجلات بلا توكيل: تبقى مكانها حتى يُسجَّل التوكيل.\u0000%d سجلات بلا توكيل: تبقى مكانها حتى يُسجَّل التوكيل.\u0000%d سجلات بلا توكيل: تبقى مكانها حتى يُسجَّل التوكيل.\u0000%d سجلات بلا توكيل: تبقى مكانها حتى يُسجَّل التوكيل.",
-    "Proxy of %d item\u0000Proxy of %d items": "توكيل %d سجلات\u0000توكيل %d سجلات\u0000توكيل %d سجلات\u0000توكيل %d سجلات\u0000توكيل %d سجلات\u0000توكيل %d سجلات"
+    "Proxy of %d item\u0000Proxy of %d items": "توكيل %d سجلات\u0000توكيل %d سجلات\u0000توكيل %d سجلات\u0000توكيل %d سجلات\u0000توكيل %d سجلات\u0000توكيل %d سجلات",
+    "Your details": "بياناتك",
+    "First and last name": "الاسم الكامل",
+    "Please write your first and last name.": "يرجى كتابة اسمك الكامل."
   }
 }

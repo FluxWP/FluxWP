@@ -35,8 +35,8 @@ final class FLXB_WC_Cart {
 		add_filter( 'woocommerce_get_item_data', array( __CLASS__, 'item_data' ), 10, 2 );
 		add_filter( 'woocommerce_cart_item_name', array( __CLASS__, 'cart_item_name' ), 10, 2 );
 		add_action( 'woocommerce_checkout_create_order_line_item', array( __CLASS__, 'order_line' ), 10, 3 );
-		add_filter( 'woocommerce_order_item_display_meta_key', array( __CLASS__, 'meta_key_label' ), 10, 2 );
-		add_filter( 'woocommerce_order_item_display_meta_value', array( __CLASS__, 'meta_value_label' ), 10, 2 );
+		add_filter( 'woocommerce_order_item_display_meta_key', array( __CLASS__, 'meta_key_label' ), 10, 3 );
+		add_filter( 'woocommerce_order_item_display_meta_value', array( __CLASS__, 'meta_value_label' ), 10, 3 );
 		add_filter( 'woocommerce_hidden_order_itemmeta', array( __CLASS__, 'hidden_meta' ) );
 		add_filter( 'woocommerce_payment_complete_order_status', array( __CLASS__, 'complete_status' ), 10, 3 );
 		add_filter( 'woocommerce_get_country_locale', array( __CLASS__, 'locale' ), 50 );
@@ -820,7 +820,14 @@ final class FLXB_WC_Cart {
 		}
 	}
 
-	public static function meta_key_label( $key, $meta ) {
+	public static function meta_key_label( $key, $meta, $item = null ) {
+		/* 3.1.0: "one per share" is for shares (proxy types); names on saplings and other gifts read "On behalf of". */
+		if ( 'flxb_names' === $meta->key && $item instanceof WC_Order_Item ) {
+			$t = FLXB_Types::get( (int) $item->get_meta( '_flxb_type_id' ) );
+			if ( $t && ! FLXB_Types::requires_proxy( $t ) ) {
+				return __( 'On behalf of', 'flx-donate' );
+			}
+		}
 		$map = array(
 			'flxb_fidan'     => __( 'Saplings', 'flx-donate' ),
 			'flxb_units'      => __( 'Quantity', 'flx-donate' ),
@@ -840,8 +847,46 @@ final class FLXB_WC_Cart {
 		return $map[ $meta->key ] ?? $key;
 	}
 
-	public static function meta_value_label( $value, $meta ) {
+	/**
+	 * 3.1.0: the names behind a names line of an order item, one by one. Orders opened from Flux Chat before 3.1.0
+	 * kept three names and "…"; the rest is read from the donation's records when it has them.
+	 *
+	 * @return string[]
+	 */
+	public static function item_names( $item, $key, $value ) {
+		$line  = $item instanceof WC_Order_Item ? $item->get_meta( '_flxb' ) : array();
+		$line  = is_array( $line ) ? $line : array();
+		$value = trim( (string) $value );
+		$names = array();
+		if ( 'flxb_names' === $key ) {
+			$names = (array) ( $line['beneficiaries'] ?? array() );
+		} elseif ( 'flxb_people' === $key ) {
+			$names = array_column( array_filter( (array) ( $line['people'] ?? array() ), 'is_array' ), 'name' );
+		} elseif ( preg_match( '/(…|\.\.\.)$/u', $value ) && $item instanceof WC_Order_Item && (int) $item->get_meta( '_flxb_donation_id' ) ) {
+			$names = array_column( FLXB_Items::for_donation( (int) $item->get_meta( '_flxb_donation_id' ) ), 'beneficiary_name' );
+			$names = count( array_filter( $names ) ) > 3 ? $names : array();
+		}
+		if ( ! $names && 'flxb_names' !== $key ) {
+			$names = (array) preg_split( '/\s*[,;\n]\s*/u', $value );
+		}
+		return array_values( array_filter( array_map( 'trim', array_map( 'strval', $names ) ), 'strlen' ) );
+	}
+
+	public static function meta_value_label( $value, $meta, $item = null ) {
 		switch ( $meta->key ) {
+			case 'flxb_names':
+			case 'flxb_on_behalf':
+			case 'flxb_people':
+				/* 3.1.0: several names under each other (a line break each, so plain text e-mails keep them apart too). */
+				$names = self::item_names( $item, $meta->key, $meta->value );
+				if ( count( $names ) < 2 ) {
+					return $value;
+				}
+				$rows = array();
+				foreach ( $names as $i => $n ) {
+					$rows[] = esc_html( number_format_i18n( $i + 1 ) . '. ' . $n );
+				}
+				return '<span class="flxb-names">' . implode( "<br />\n", $rows ) . '</span>';
 			case 'flxb_cert':
 				return esc_html( self::cert_label( $meta->value ) );
 			case 'flxb_fidan':

@@ -1,5 +1,11 @@
 # Değişiklikler
 
+## 3.1.0
+
+- Ödeme sayfası (personelin, WhatsApp asistanının ya da formun gönderdiği ödeme linki): en üstte "Bilgileriniz" bölümü var. Ad soyad ile e-posta ya da telefondan biri yeterlidir. E-postası olmayan siparişte kartla ödeme "Mail Boş Bırakılamaz" hatası veriyordu; düzeldi. Siparişte zaten olan bilgiler dolu gelir, eksik varsa kart bilgileri silinmeden alanın altında yazar.
+- Ödeme sayfasında, siparişte ve e-postalarda adına bağış yapılan kişiler alt alta ve eksiksiz görünür. Telefonda özet tam genişlikte okunur.
+- Flux Chat'ten ve ekipten açılan siparişlerde 3'ten fazla isim "…" ile kesiliyor, sertifikalar da bu listeden hazırlanıyordu; artık bütün isimler kaydedilir.
+
 ## 3.0.0
 
 - Sürüm numarası 3.0.0 oldu: bütün FluxWP eklentileri artık aynı numaradan devam ediyor. Ayarlar ve veriler aynen kalır.

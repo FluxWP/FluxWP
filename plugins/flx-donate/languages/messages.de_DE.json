@@ -2098,6 +2098,9 @@
     "The proxy (vekâlet) is not given yet. Items cannot go to a partner without it.": "Die Vollmacht ist noch nicht erteilt. Ohne sie gehen keine Einträge an einen Partner.",
     "The proxy is recorded on %d donation.\u0000The proxy is recorded on %d donations.": "Vollmacht bei %d Spende erfasst.\u0000Vollmacht bei %d Spenden erfasst.",
     "%d item has no proxy (vekâlet) yet: it stays where it is until the proxy is recorded.\u0000%d items have no proxy (vekâlet) yet: they stay where they are until the proxy is recorded.": "%d Eintrag ohne Vollmacht: Er bleibt, bis die Vollmacht erfasst ist.\u0000%d Einträge ohne Vollmacht: Sie bleiben, bis die Vollmacht erfasst ist.",
-    "Proxy of %d item\u0000Proxy of %d items": "Vollmacht für %d Eintrag\u0000Vollmacht für %d Einträge"
+    "Proxy of %d item\u0000Proxy of %d items": "Vollmacht für %d Eintrag\u0000Vollmacht für %d Einträge",
+    "Your details": "Ihre Angaben",
+    "First and last name": "Vor- und Nachname",
+    "Please write your first and last name.": "Bitte geben Sie Ihren Vor- und Nachnamen an."
   }
 }

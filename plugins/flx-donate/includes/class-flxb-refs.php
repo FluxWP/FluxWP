@@ -351,7 +351,7 @@ final class FLXB_Refs {
 						'cert'          => 'online' === $cert ? 'online' : '',
 						'name'          => $names ? $names[0] : $name,
 						'for_other'     => (bool) $names,
-						'ben_name'      => $names ? implode( ', ', array_slice( $names, 0, 3 ) ) . ( count( $names ) > 3 ? ' …' : '' ) : '',
+						'ben_name'      => implode( ', ', $names ),
 						'beneficiaries' => $names,
 					),
 				),

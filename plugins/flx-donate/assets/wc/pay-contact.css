@@ -1,0 +1,28 @@
+/* Flux Donate 3.1.0 · order payment page: contact fields above the summary, names under each other. GPL v2 or later. */
+.flxb-pc { margin: 0 0 1.5rem; padding: 1.1rem 1.25rem 1.2rem; border: 1.5px solid var(--flx-line, #D9DEE5); border-radius: var(--flx-radius, 16px); background: var(--flx-surface, #fff); }
+.flxb-pc .flxb-pc__title { margin: 0 0 .9rem; font-size: 1.15rem; line-height: 1.3; }
+.flxb-pc__row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
+.flxb-pc__name { grid-column: 1 / -1; }
+.flxb-pc__help { margin: .75rem 0 0; font-size: .9rem; line-height: 1.45; color: var(--flx-text, #475569); }
+
+.woocommerce-order-pay #order_review .shop_table td { vertical-align: top; }
+.woocommerce-order-pay #order_review .wc-item-meta { margin: .5rem 0 0; padding: 0; list-style: none; }
+.woocommerce-order-pay #order_review .wc-item-meta li { margin: .35rem 0 0; padding: 0; }
+.woocommerce-order-pay #order_review .wc-item-meta li p { display: inline; margin: 0; }
+.woocommerce-order-pay #order_review .wc-item-meta .wc-item-meta-label { float: none; margin: 0; }
+.woocommerce-order-pay #order_review .flxb-names { display: block; margin: .2rem 0 0; line-height: 1.65; overflow-wrap: anywhere; }
+
+@media (max-width: 600px) {
+	.flxb-pc { padding: 1rem; }
+	.flxb-pc__row { grid-template-columns: minmax(0, 1fr); }
+	/* The summary as lines: title, quantity and price on one line, the details and names under it in full width. */
+	.woocommerce-order-pay #order_review .shop_table, .woocommerce-order-pay #order_review .shop_table tbody, .woocommerce-order-pay #order_review .shop_table tfoot { display: block; width: 100%; }
+	.woocommerce-order-pay #order_review .shop_table thead { display: none; }
+	.woocommerce-order-pay #order_review .shop_table tr { display: grid; gap: 0 .9rem; align-items: baseline; padding: .8rem 1rem; }
+	.woocommerce-order-pay #order_review .shop_table tbody tr { grid-template-columns: minmax(0, 1fr) auto auto; }
+	.woocommerce-order-pay #order_review .shop_table tfoot tr { grid-template-columns: auto minmax(0, 1fr); border-top: 1px solid var(--flx-line, #D9DEE5); background: var(--flx-mint-soft, #F3F4F6); }
+	.woocommerce-order-pay #order_review .shop_table tr :is(th, td) { display: block; width: auto; padding: 0; border: 0; background: none; }
+	.woocommerce-order-pay #order_review .shop_table tbody .product-name { display: contents; }
+	.woocommerce-order-pay #order_review .shop_table .wc-item-meta { grid-column: 1 / -1; grid-row: 2; }
+	.woocommerce-order-pay #order_review .shop_table tfoot td { text-align: end; }
+}

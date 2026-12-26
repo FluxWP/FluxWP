@@ -6445,3 +6445,12 @@ msgstr[2] "Доверенность для %d записей"
 
 msgid "Add another currency"
 msgstr "Добавить другую валюту"
+
+msgid "Your details"
+msgstr "Ваши данные"
+
+msgid "First and last name"
+msgstr "Имя и фамилия"
+
+msgid "Please write your first and last name."
+msgstr "Пожалуйста, укажите имя и фамилию."

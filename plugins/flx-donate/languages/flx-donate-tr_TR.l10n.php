@@ -3842,5 +3842,8 @@ return array(
   'Flux Donate needs Flux Payment for its payment ledger, accounts and receipts.' => 'Flux Donate için Flux Payment gerekir (ödeme defteri, hesaplar ve dekontlar orada tutulur).',
   'Activate Flux Payment' => 'Flux Payment\'ı etkinleştir',
   'Install Flux Payment' => 'Flux Payment\'ı kur',
+  'Your details' => 'Bilgileriniz',
+  'First and last name' => 'Ad soyad',
+  'Please write your first and last name.' => 'Lütfen adınızı ve soyadınızı yazın.',
  ),
 );

@@ -3680,5 +3680,8 @@ return array(
   '%d item has no proxy (vekâlet) yet: it stays where it is until the proxy is recorded.' . chr(0) . '%d items have no proxy (vekâlet) yet: they stay where they are until the proxy is recorded.' => '%d registro sem procuração: fica onde está até ela ser registrada.' . chr(0) . '%d registros sem procuração: ficam onde estão até ela ser registrada.',
   'Proxy of %d item' . chr(0) . 'Proxy of %d items' => 'Procuração de %d registro' . chr(0) . 'Procuração de %d registros',
   'Add another currency' => 'Adicionar outra moeda',
+  'Your details' => 'Seus dados',
+  'First and last name' => 'Nome e sobrenome',
+  'Please write your first and last name.' => 'Por favor, escreva seu nome e sobrenome.',
  ),
 );

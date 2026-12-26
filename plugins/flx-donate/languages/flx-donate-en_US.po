@@ -6050,3 +6050,12 @@ msgstr[1] "Proxy of %d items"
 
 msgid "Add another currency"
 msgstr "Add another currency"
+
+msgid "Your details"
+msgstr "Your details"
+
+msgid "First and last name"
+msgstr "First and last name"
+
+msgid "Please write your first and last name."
+msgstr "Please write your first and last name."

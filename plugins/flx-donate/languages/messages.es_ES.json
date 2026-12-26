@@ -2098,6 +2098,9 @@
     "The proxy (vekâlet) is not given yet. Items cannot go to a partner without it.": "El poder aún no se ha dado. Sin él los registros no pueden ir a un socio.",
     "The proxy is recorded on %d donation.\u0000The proxy is recorded on %d donations.": "Poder registrado en %d donación.\u0000Poder registrado en %d donaciones.",
     "%d item has no proxy (vekâlet) yet: it stays where it is until the proxy is recorded.\u0000%d items have no proxy (vekâlet) yet: they stay where they are until the proxy is recorded.": "%d registro sin poder: se queda donde está hasta registrarlo.\u0000%d registros sin poder: se quedan donde están hasta registrarlo.",
-    "Proxy of %d item\u0000Proxy of %d items": "Poder de %d registro\u0000Poder de %d registros"
+    "Proxy of %d item\u0000Proxy of %d items": "Poder de %d registro\u0000Poder de %d registros",
+    "Your details": "Sus datos",
+    "First and last name": "Nombre y apellidos",
+    "Please write your first and last name.": "Por favor, escriba su nombre y apellidos."
   }
 }

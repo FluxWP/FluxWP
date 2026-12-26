@@ -3679,5 +3679,8 @@ return array(
   '%d item has no proxy (vekâlet) yet: it stays where it is until the proxy is recorded.' . chr(0) . '%d items have no proxy (vekâlet) yet: they stay where they are until the proxy is recorded.' => '%d 件は委任がありません。委任が記録されるまでそのまま残ります。',
   'Proxy of %d item' . chr(0) . 'Proxy of %d items' => '%d 件の委任',
   'Add another currency' => '別の通貨を追加',
+  'Your details' => 'お客様情報',
+  'First and last name' => '氏名',
+  'Please write your first and last name.' => '氏名を入力してください。',
  ),
 );

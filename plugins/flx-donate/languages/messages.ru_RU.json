@@ -2098,6 +2098,9 @@
     "The proxy (vekâlet) is not given yet. Items cannot go to a partner without it.": "Доверенность ещё не дана. Без неё записи нельзя передать партнёру.",
     "The proxy is recorded on %d donation.\u0000The proxy is recorded on %d donations.": "Доверенность записана для %d пожертвований.\u0000Доверенность записана для %d пожертвований.\u0000Доверенность записана для %d пожертвований.",
     "%d item has no proxy (vekâlet) yet: it stays where it is until the proxy is recorded.\u0000%d items have no proxy (vekâlet) yet: they stay where they are until the proxy is recorded.": "%d записей без доверенности: остаются на месте, пока она не записана.\u0000%d записей без доверенности: остаются на месте, пока она не записана.\u0000%d записей без доверенности: остаются на месте, пока она не записана.",
-    "Proxy of %d item\u0000Proxy of %d items": "Доверенность для %d записей\u0000Доверенность для %d записей\u0000Доверенность для %d записей"
+    "Proxy of %d item\u0000Proxy of %d items": "Доверенность для %d записей\u0000Доверенность для %d записей\u0000Доверенность для %d записей",
+    "Your details": "Ваши данные",
+    "First and last name": "Имя и фамилия",
+    "Please write your first and last name.": "Пожалуйста, укажите имя и фамилию."
   }
 }
