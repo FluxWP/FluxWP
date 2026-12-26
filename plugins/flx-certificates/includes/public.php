@@ -308,12 +308,12 @@ function flxs_renderer_config__lazy() {
 	return array(
 		'fonts'    => $fonts,
 		'nosubset' => $nosubset,
-		'worker'   => FLXS_URL . 'assets/vendor/pdf.worker.min.js',
+		'worker'   => flxs_public_file_url( FLXS_URL . 'assets/vendor/pdf.worker.min.js' ),
 		'libs'     => array(
-			'pdfLib'  => add_query_arg( 'ver', '1.17.1', FLXS_URL . 'assets/vendor/pdf-lib.min.js' ),
-			'fontkit' => add_query_arg( 'ver', '1.1.1', FLXS_URL . 'assets/vendor/fontkit.umd.min.js' ),
-			'qrcode'  => add_query_arg( 'ver', '1.4.4', FLXS_URL . 'assets/vendor/qrcode.js' ),
-			'pdfjs'   => add_query_arg( 'ver', '3.11.174', FLXS_URL . 'assets/vendor/pdf.min.js' ),
+			'pdfLib'  => flxs_public_file_url( add_query_arg( 'ver', '1.17.1', FLXS_URL . 'assets/vendor/pdf-lib.min.js' ) ),
+			'fontkit' => flxs_public_file_url( add_query_arg( 'ver', '1.1.1', FLXS_URL . 'assets/vendor/fontkit.umd.min.js' ) ),
+			'qrcode'  => flxs_public_file_url( add_query_arg( 'ver', '1.4.4', FLXS_URL . 'assets/vendor/qrcode.js' ) ),
+			'pdfjs'   => flxs_public_file_url( add_query_arg( 'ver', '3.11.174', FLXS_URL . 'assets/vendor/pdf.min.js' ) ),
 		),
 		/* translators: %s: missing library names */
 		'i18n'     => array( 'libs' => __( 'The PDF library could not be loaded (%s). Reload the page and try again.', 'flx-certificates' ) ),

@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.2.1
+
+- Paket klasörleri dışarıya kapalı sitelerde sertifika düzenlerken "Dosya yüklenemedi (403)" hatası düzeldi: hazır şablonun PDF'i ve yazı tipleri açık adresinden yüklenir; önizleme ve PDF yeniden oluşur.
+
 ## 3.2.0
 
 - Diğer paketler için `FLXS_Certificate_Service::erase()`: hesabını silen kişinin sertifikası dosyaları, mesajları ve kayıtlarıyla birlikte silinir; kişiyi başka bir şey kullanmıyorsa kişi de silinir.
