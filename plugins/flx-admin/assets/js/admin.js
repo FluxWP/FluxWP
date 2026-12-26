@@ -789,6 +789,19 @@
 		}
 		paint();
 		peek();
+		/* 3.1.2: a copy of a notice that is already in the bell (another plugin printed or moved it) leaves the page. */
+		function copies() {
+			var have = {};
+			all().forEach(function (n) { have[text(n)] = 1; });
+			$$('#wpbody-content .notice, #wpbody-content div.error, #wpbody-content div.updated, #wpbody-content .update-nag').forEach(function (n) {
+				if (list.contains(n) || n.closest('.flxa-ntc') || n.querySelector('input:not([type=hidden]), select, textarea')) return;
+				var t = text(n);
+				if (t && have[t]) drop(n);
+			});
+		}
+		copies();
+		window.addEventListener('load', copies);
+		d.addEventListener('flx-screens:navigate', function () { setTimeout(copies, 300); });
 		// Başarı uyarısı ("Ayarlar kaydedildi") kaydedenin gözü önünde kalsın: kısa toast.
 		var ok = items().filter(function (n) { return n.matches('.notice-success, div.updated') && seen().indexOf(hash(text(n))) < 0; })[0];
 		if (ok && !pageBox) toast(text(ok).slice(0, 140));

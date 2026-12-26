@@ -28,7 +28,7 @@ add_action(
 /* ---------- includes/notices.php ---------- */
 
 /* Yakalama: core önce network_/user_/admin_notices, sonra all_admin_notices çalıştırır. */
-foreach ( array( 'network_admin_notices', 'user_admin_notices', 'admin_notices' ) as $flxa_hook ) {
+foreach ( array( 'network_admin_notices', 'user_admin_notices', 'admin_notices', 'all_admin_notices' ) as $flxa_hook ) {
 	add_action( $flxa_hook, 'flxa_notices_open', PHP_INT_MIN );
 }
 
