@@ -38,7 +38,7 @@ function flxs_builtin_fonts__lazy() {
 function flxs_fonts__lazy() {
 	$out = array();
 	foreach ( flxs_builtin_fonts() as $id => $f ) {
-		$out[ $id ] = array( 'label' => $f[0], 'url' => FLXS_URL . 'assets/fonts/' . $f[1], 'subset' => $f[2] ?? true );
+		$out[ $id ] = array( 'label' => $f[0], 'url' => flxs_public_file_url( FLXS_URL . 'assets/fonts/' . $f[1] ), 'subset' => $f[2] ?? true );
 	}
 	foreach ( (array) get_option( 'flxs_custom_fonts', array() ) as $f ) {
 		$url = wp_get_attachment_url( (int) $f['attachment_id'] );
@@ -131,12 +131,20 @@ function flxs_bundled_path__lazy( $file, $sub = '' ) {
 	return '';
 }
 
+/**
+ * 3.2.1: paket dosyasının ziyaretçiye açık adresi. Paket klasörleri dışarıya kapalı olabilir (yalnız /assets/ altındaki
+ * kopyalar açık); ekran verisi JSON içinde JSON gittiği için çıktıdaki genel adres çevirici bunları göremiyor.
+ */
+function flxs_public_file_url( $url ) {
+	return function_exists( 'flx_public_assets' ) ? (string) flx_public_assets( (string) $url ) : (string) $url;
+}
+
 /** Hazır dosyanın adresi; yoksa ''. */
 function flxs_bundled_url( $file ) {
 	$name = basename( (string) $file );
 	foreach ( flxs_bundled_dirs() as $dir => $url ) {
 		if ( '' !== $name && file_exists( trailingslashit( $dir ) . $name ) ) {
-			return trailingslashit( $url ) . $name;
+			return flxs_public_file_url( trailingslashit( $url ) . $name );
 		}
 	}
 	return '';
