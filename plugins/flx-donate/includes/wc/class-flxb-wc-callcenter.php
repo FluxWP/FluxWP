@@ -231,7 +231,9 @@ class FLXB_WC_Callcenter {
 							'units'       => max( 1, (int) $row['quantity'] ),
 							'amount'      => (float) $row['amount'],
 							'for_other'   => (bool) $names,
-							'ben_name'    => $names ? implode( ', ', array_slice( $names, 0, 3 ) ) . ( count( $names ) > 3 ? ' …' : '' ) : '',
+							/* 3.1.0: every name (it kept the first three and "…", also on the certificates). */
+							'ben_name'    => implode( ', ', array_unique( $names ) ),
+							'beneficiaries' => count( array_unique( $names ) ) > 1 && count( $names ) <= max( 1, (int) $row['quantity'] ) ? $names : array(),
 							'donation_id' => (int) $id,
 							'cert'        => $cert,
 						),

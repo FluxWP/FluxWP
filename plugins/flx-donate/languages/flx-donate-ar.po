@@ -6601,3 +6601,12 @@ msgstr[5] "توكيل %d سجلات"
 
 msgid "Add another currency"
 msgstr "إضافة عملة أخرى"
+
+msgid "Your details"
+msgstr "بياناتك"
+
+msgid "First and last name"
+msgstr "الاسم الكامل"
+
+msgid "Please write your first and last name."
+msgstr "يرجى كتابة اسمك الكامل."

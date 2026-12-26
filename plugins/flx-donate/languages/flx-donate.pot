@@ -6140,3 +6140,12 @@ msgstr ""
 
 msgid "Install Flux Payment"
 msgstr ""
+
+msgid "Your details"
+msgstr ""
+
+msgid "First and last name"
+msgstr ""
+
+msgid "Please write your first and last name."
+msgstr ""

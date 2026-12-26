@@ -3680,5 +3680,8 @@ return array(
   '%d item has no proxy (vekâlet) yet: it stays where it is until the proxy is recorded.' . chr(0) . '%d items have no proxy (vekâlet) yet: they stay where they are until the proxy is recorded.' => '%d Eintrag ohne Vollmacht: Er bleibt, bis die Vollmacht erfasst ist.' . chr(0) . '%d Einträge ohne Vollmacht: Sie bleiben, bis die Vollmacht erfasst ist.',
   'Proxy of %d item' . chr(0) . 'Proxy of %d items' => 'Vollmacht für %d Eintrag' . chr(0) . 'Vollmacht für %d Einträge',
   'Add another currency' => 'Weitere Währung hinzufügen',
+  'Your details' => 'Ihre Angaben',
+  'First and last name' => 'Vor- und Nachname',
+  'Please write your first and last name.' => 'Bitte geben Sie Ihren Vor- und Nachnamen an.',
  ),
 );

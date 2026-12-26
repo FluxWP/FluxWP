@@ -57,7 +57,7 @@ class FLXB_WC_Contact {
 		return self::is_placeholder( $e ) ? '' : $e;
 	}
 
-	private static function phone_ok( $phone ) {
+	public static function phone_ok( $phone ) {
 		return strlen( preg_replace( '/\D+/', '', (string) $phone ) ) >= 10;
 	}
 

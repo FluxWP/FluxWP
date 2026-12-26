@@ -197,6 +197,12 @@ final class FLXB_WC_Certificates {
 		$single = trim( (string) ( $line['ben_name'] ?? '' ) );
 		$single = '' !== $single ? $single : trim( (string) $item->get_meta( 'flxb_cert_name' ) );
 		$names  = ! empty( $line['beneficiaries'] ) && is_array( $line['beneficiaries'] ) ? array_values( array_filter( array_map( 'trim', array_map( 'strval', $line['beneficiaries'] ) ) ) ) : array();
+		/* 3.1.0: orders opened from Flux Chat before 3.1.0 kept three names and "…": never print the "…". */
+		if ( ! $names && preg_match( '/\s*…$/u', $single ) ) {
+			$all    = FLXB_WC_Cart::item_names( $item, 'flxb_on_behalf', $single );
+			$names  = count( $all ) > 3 ? $all : array();
+			$single = trim( (string) preg_replace( '/\s*…$/u', '', $single ) );
+		}
 		if ( ! $names && $total > 1 && '' !== $single && preg_match( '/[,;\n]/u', $single ) ) {
 			$names = array_values( array_filter( array_map( 'trim', preg_split( '/\s*(?:[,;\n]|\s+ve\s+|\s+and\s+)\s*/u', $single ) ) ) );
 		}
