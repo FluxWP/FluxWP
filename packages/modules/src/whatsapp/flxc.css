@@ -488,3 +488,18 @@
 @media (prefers-reduced-motion:reduce){
   #flxc-app *,#flxc-app ::before{animation:none!important;transition:none!important}
 }
+
+/* ⋮ menu windows (ChatTools) */
+#flxc-app .flxc-tool-n{margin:0;font-size:13.5px;line-height:1.5;color:var(--muted-foreground)}
+#flxc-app .flxc-tool-l{list-style:none;margin:0;padding:0;display:grid;gap:8px;max-height:min(46vh,420px);overflow:auto}
+#flxc-app .flxc-tool-l>li{display:grid;gap:6px;padding:10px 12px;border:1px solid var(--border);border-radius:10px}
+#flxc-app .flxc-tool-l>li.is-empty{border-style:dashed;color:var(--muted-foreground);font-size:13.5px}
+#flxc-app .flxc-tool-l p{margin:0;font-size:13.5px;line-height:1.5;white-space:pre-line;overflow-wrap:anywhere}
+#flxc-app .flxc-tool-l small{color:var(--muted-foreground);font-size:12px}
+#flxc-app .flxc-tool-t{display:flex;flex-wrap:wrap;gap:2px 10px;justify-content:space-between;align-items:baseline;overflow-wrap:anywhere}
+#flxc-app .flxc-tool-a{display:flex;flex-wrap:wrap;gap:6px}
+#flxc-app .flxc-tool-f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0;padding-top:12px;border-top:1px solid var(--border)}
+#flxc-app .flxc-tool-f .flxc-tool-a{grid-column:1/-1}
+#flxc-app .flxc-tool-use{font-variant-numeric:tabular-nums}
+#flxc-app .flxc-tool-use :is(th,td):not(:first-child){text-align:end}
+@media (max-width:520px){#flxc-app .flxc-tool-f{grid-template-columns:minmax(0,1fr)}}

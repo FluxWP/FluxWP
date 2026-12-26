@@ -402,6 +402,12 @@ export class WaEngine {
     });
   }
 
+  /** The history was cleared on the server: read the messages again. */
+  reload(id: number) {
+    this.patchMsgs(id, emptyMsgs);
+    void this.loadOlder(id);
+  }
+
   async loadOlder(id: number) {
     const cur = this.s.msgs[id];
     if (cur?.loading || (cur?.loaded && !cur.more)) return;

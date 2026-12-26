@@ -8,6 +8,7 @@ import { useHost } from '../host';
 import { useOpener } from '../opener';
 import { WaEngine, type WaState } from './engine';
 import { Bubble, REACTS, statusLabel, type BubbleActions } from './Bubble';
+import { ChatTool, chatToolItems, unblockChat, type Tool } from './ChatTools';
 import { Composer } from './Composer';
 import { InfoPanel } from './InfoPanel';
 import { EmojiPicker, NewChat, emoRecent } from './extras';
@@ -60,13 +61,26 @@ function WhatsApp({ engine }: { engine: WaEngine }) {
   const [info, setInfo] = useState(false);
   const [chips, setChips] = useState(() => store('chips') !== '0');
   const [nc, setNc] = useState<{ phone?: string; name?: string } | null>(null);
+  const [tool, setTool] = useState<Tool | null>(null);
   const [lb, setLb] = useState<Lb | null>(null);
   const [inject, setInject] = useState<{ chat: number; text: string; n: number } | null>(null);
   const focusComposer = useRef(false);
   const { menu, popover, closeMenu, node: menuNode } = useMenuHost();
   const { toast: show, toasts } = useToasts();
   const toast = useCallback((msg: string, kind?: 'err') => show(msg, kind ? 'error' : { duration: 2400 }), [show]);
-  const ui = useMemo(() => ({ root, menu, popover, closeMenu, toast }), [root, menu, popover, closeMenu, toast]);
+  const manage = useWa(engine, (s) => !!s.boot?.me.manage);
+  const { client } = host;
+  const chatTools = useCallback(
+    (c: FlxcChat) =>
+      chatToolItems(c, manage, L, setTool, (x) =>
+        void unblockChat(client, engine, x).then(
+          () => toast(L('Kara listeden çıkarıldı')),
+          (e: Error) => toast(e.message, 'err'),
+        ),
+      ),
+    [manage, L, client, engine, toast],
+  );
+  const ui = useMemo(() => ({ root, menu, popover, closeMenu, toast, chatTools }), [root, menu, popover, closeMenu, toast, chatTools]);
 
   useEffect(() => {
     const dark = theme === 'dark' || (theme === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
@@ -116,6 +130,7 @@ function WhatsApp({ engine }: { engine: WaEngine }) {
           setChips={(v) => (setChips(v), store('chips', v ? '1' : '0'))}
           onNew={(phone) => setNc({ phone })}
           openInfo={(id) => (openChat(id), setInfo(true))}
+          openTool={setTool}
         />
         <main className={'flxc-main' + (active ? ' has-chat' : '')}>
           {active ? (
@@ -164,6 +179,7 @@ function WhatsApp({ engine }: { engine: WaEngine }) {
         {toasts}
         {menuNode}
         {nc && <NewChat engine={engine} prefill={nc.phone} prefName={nc.name} onClose={() => setNc(null)} onOpen={(id) => (setNc(null), openChat(id))} toast={toast} />}
+        {tool && <ChatTool key={tool.kind + (tool.chat?.id ?? 0)} tool={tool} engine={engine} onClose={() => setTool(null)} onCleared={(id) => engine.reload(id)} />}
         {lb && <Lightbox lb={lb} chatTitle={active ? (engine.s.chats[active]?.title ?? '') : ''} onClose={() => setLb(null)} />}
       </div>
     </UiCtx.Provider>
@@ -273,6 +289,7 @@ function Side({
   setChips,
   onNew,
   openInfo,
+  openTool,
 }: {
   engine: WaEngine;
   settingsUrl: string;
@@ -282,6 +299,7 @@ function Side({
   setChips: (v: boolean) => void;
   onNew: (phone?: string) => void;
   openInfo: (id: number) => void;
+  openTool: (t: Tool) => void;
 }) {
   const { L } = useL();
   const host = useHost();
@@ -343,6 +361,10 @@ function Side({
       typeof Notification !== 'undefined' && Notification.permission !== 'granted'
         ? { icon: 'bell', label: L('Masaüstü bildirimlerini aç'), fn: () => void Notification.requestPermission().then((p) => ui.toast(p === 'granted' ? L('Bildirimler açıldı') : L('Bildirim izni verilmedi'))) }
         : null,
+      me?.manage ? { icon: 'alarm', label: L('Hatırlatıcılar'), fn: () => openTool({ kind: 'reminders' }) } : null,
+      me?.manage ? { icon: 'block', label: L('Kara liste'), fn: () => openTool({ kind: 'blocklist' }) } : null,
+      me?.manage && host.mode === 'wp' ? { icon: 'bot', label: L('Yapay zekâ asistanı ve hafıza'), fn: () => host.openUrl(host.adminUrl + 'admin.php?page=flx-chat-asistan') } : null,
+      me?.manage && host.mode === 'wp' ? { icon: 'clock', label: L('Otomatik yanıtlar'), fn: () => host.openUrl(settingsUrl + '&tab=otomatik') } : null,
       me?.manage && host.mode === 'wp' ? { icon: 'gear', label: L('Ayarlar'), fn: () => host.openUrl(settingsUrl) } : null,
       host.mode === 'wp' && host.adminUrl ? { icon: 'exit', label: L('WordPress paneline dön'), fn: () => host.openUrl(host.adminUrl!) } : null,
     ]);
@@ -526,7 +548,7 @@ function ChatRow({ engine, c, openInfo }: { engine: WaEngine; c: FlxcChat; openI
   } else prev = c.phoneFmt;
   const ag = c.assigned ? agents.find((a) => a.id === c.assigned)?.name : '';
   const rowRef = useRef<HTMLDivElement>(null);
-  const menu = (anchor: HTMLElement) => ui.menu(anchor, chatMenuItems(engine, c, L, meId, openInfo, ui.toast));
+  const menu = (anchor: HTMLElement) => ui.menu(anchor, [...chatMenuItems(engine, c, L, meId, openInfo, ui.toast), ...ui.chatTools(c)]);
   const press = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   return (
     <div
@@ -845,7 +867,7 @@ function Conversation({
 
   // Dar alanda (üstteki yönetim barıyla çakışmasın) asistan/ata/kapat düğmeleri ⋮ menüsüne taşınır.
   const moreMenu = (anchor: HTMLElement) => {
-    const base = chatMenuItems(engine, c, L, meId, () => setInfo(true), ui.toast);
+    const base = [...chatMenuItems(engine, c, L, meId, () => setInfo(true), ui.toast), ...ui.chatTools(c)];
     if (!compactHead) return ui.menu(anchor, base);
     const extra: Parameters<typeof ui.menu>[1] = [];
     if (boot?.bot && c.bot && !c.group)
