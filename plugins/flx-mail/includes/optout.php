@@ -195,7 +195,7 @@ function flxi_unsubscribed_change( $email, $add ) {
 	if ( ! is_email( $email ) ) {
 		return false;
 	}
-	$lock = 'flxi_unsub_' . substr( md5( DB_NAME . $wpdb->prefix ), 0, 12 );
+	$lock = 'flxi_unsub_' . substr( md5( $wpdb->dbname . $wpdb->prefix ), 0, 12 );
 	$wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, 5)', $lock ) ); // phpcs:ignore WordPress.DB
 	wp_cache_delete( 'flxi_unsubscribed', 'options' ); // What another request has just written.
 	$list = flxi_unsubscribed();

@@ -417,26 +417,29 @@ final class FLXS_Certificate_Service {
 		if ( $cert ) {
 			$person = FLXS_Val::int( $cert['person_id'] );
 		} else {
-			$entry = $wpdb->get_var( $wpdb->prepare( 'SELECT context FROM ' . flxs_table( 'logs' ) . " WHERE action = 'certificate_created' AND object_type = 'certificate' AND object_id = %d", $id ) ); // phpcs:ignore WordPress.DB.PreparedSQL
+			$entry = $wpdb->get_var( $wpdb->prepare( "SELECT context FROM %i WHERE action = 'certificate_created' AND object_type = 'certificate' AND object_id = %d", flxs_table( 'logs' ), $id ) );
 			if ( null === $entry ) {
 				return false;
 			}
-			$person = FLXS_Val::int( flxs_decode( $entry )['person_id'] ?? 0 );
+			$context = flxs_decode( $entry );
+			$person  = is_array( $context ) ? FLXS_Val::int( $context['person_id'] ?? 0 ) : 0;
 		}
-		$messages = array_map( static fn ( $v ): int => FLXS_Val::int( $v ), $wpdb->get_col( $wpdb->prepare( 'SELECT id FROM ' . flxs_table( 'messages' ) . ' WHERE certificate_id = %d', $id ) ) ); // phpcs:ignore WordPress.DB.PreparedSQL
+		$messages = array_map( static fn ( $v ): int => FLXS_Val::int( $v ), $wpdb->get_col( $wpdb->prepare( 'SELECT id FROM %i WHERE certificate_id = %d', flxs_table( 'messages' ), $id ) ) );
 		if ( $cert ) {
 			flxs_delete_certificate( $id );
 		}
 		wp_clear_scheduled_hook( 'flxs_render_files', array( $id ) );
 		$wpdb->delete( flxs_table( 'messages' ), array( 'certificate_id' => $id ) );
 		$traces = array( 'certificate' => array( $id ), 'message' => $messages );
-		if ( $person && ! $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM ' . flxs_table( 'certificates' ) . ' WHERE person_id = %d LIMIT 1', $person ) ) ) { // phpcs:ignore WordPress.DB.PreparedSQL
+		if ( $person && ! $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM %i WHERE person_id = %d LIMIT 1', flxs_table( 'certificates' ), $person ) ) ) {
 			flxs_delete_person( $person );
 			$traces['person'] = array( $person );
 			FLXS_Records::purge( array( FLXS_Records::TAG_PEOPLE, 'flx-certificates:person:' . $person ) );
 		}
 		foreach ( array_filter( $traces ) as $type => $ids ) {
-			$wpdb->query( $wpdb->prepare( 'DELETE FROM ' . flxs_table( 'logs' ) . ' WHERE object_type = %s AND object_id IN (' . implode( ',', $ids ) . ')', $type ) ); // phpcs:ignore WordPress.DB.PreparedSQL
+			foreach ( $ids as $object ) {
+				$wpdb->delete( flxs_table( 'logs' ), array( 'object_type' => $type, 'object_id' => $object ) );
+			}
 		}
 		return true;
 	}
