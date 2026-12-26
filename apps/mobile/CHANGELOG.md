@@ -1,5 +1,8 @@
 # Değişiklikler
 
+## 1.0.11
+- Yan menü açıkken arka planı, sağdaki ekranın yuvarlak köşelerine kadar kesintisiz uzanır; üst ve alt köşedeki düz kenarlı gri parça kalktı.
+
 ## 1.0.10
 - Listelerdeki saatler telefonun saat dilimine göre doğru yazar; Türkiye'de 3 saat geri görünüyordu.
 - Sitede menü, ayar ya da eklenti değişince uygulama birkaç saniye içinde yenilenir; önceden 5 dakikaya kadar eski menü görünebiliyordu.
