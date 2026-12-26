@@ -34,7 +34,7 @@
     },
     "apps/mobile": {
       "name": "@fluxwp/mobile",
-      "version": "1.0.10",
+      "version": "1.0.11",
       "dependencies": {
         "@expo/ui": "~58.2.1",
         "@fluxwp/core": "workspace:*",
