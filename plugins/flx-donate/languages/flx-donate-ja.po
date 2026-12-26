@@ -6349,3 +6349,60 @@ msgstr "メールアドレス（任意）"
 
 msgid "We also send your receipt and certificate to this address."
 msgstr "領収書と証明書をこのアドレスにもお送りします。"
+
+msgid "Complete your donation"
+msgstr "寄付を完了する"
+
+msgid "Secured by %s"
+msgstr "%s による安全な決済"
+
+msgid "%s each"
+msgstr "1つあたり %s"
+
+msgid "A separate certificate is made for each name."
+msgstr "お名前ごとに証明書を発行します。"
+
+msgid "× %s pcs"
+msgstr "× %s"
+
+msgid "Your donation was updated"
+msgstr "ご寄付の内容が更新されました"
+
+msgid "This link belongs to the earlier version. Continue with the updated donation below."
+msgstr "このリンクは以前の内容のものです。下の更新後のご寄付からお進みください。"
+
+msgid "This link belongs to the earlier version. You can see the updated donation below."
+msgstr "このリンクは以前の内容のものです。更新後のご寄付は下でご覧いただけます。"
+
+msgid "View the donation"
+msgstr "寄付を見る"
+
+msgid "Please write the company title."
+msgstr "会社名を入力してください。"
+
+msgid "Please check the tax number: 10 digits, or the 11-digit ID number of a sole trader."
+msgstr "税番号をご確認ください（10桁、個人事業主は11桁の身分証番号）。"
+
+msgid "Please write the tax office."
+msgstr "税務署を入力してください。"
+
+msgid "Who is the receipt for?"
+msgstr "領収書の宛名"
+
+msgid "Individual"
+msgstr "個人"
+
+msgid "Company"
+msgstr "法人"
+
+msgid "Company title"
+msgstr "会社名"
+
+msgid "Tax number"
+msgstr "税番号"
+
+msgid "Tax office"
+msgstr "税務署"
+
+msgid "Receipt / invoice for a company: %1$s · Tax number: %2$s · Tax office: %3$s"
+msgstr "法人宛ての領収書・請求書：%1$s · 税番号：%2$s · 税務署：%3$s"

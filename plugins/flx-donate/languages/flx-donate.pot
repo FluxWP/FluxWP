@@ -6155,3 +6155,83 @@ msgstr ""
 
 msgid "We also send your receipt and certificate to this address."
 msgstr ""
+
+#: includes/wc/class-flxb-wc-pay-page.php
+msgid "Complete your donation"
+msgstr ""
+
+#: includes/wc/class-flxb-wc-pay-page.php
+#, php-format
+msgid "Secured by %s"
+msgstr ""
+
+#: includes/wc/class-flxb-wc-pay-page.php
+#, php-format
+msgid "%s each"
+msgstr ""
+
+#: includes/wc/class-flxb-wc-pay-page.php
+msgid "A separate certificate is made for each name."
+msgstr ""
+
+#: includes/wc/class-flxb-wc-pay-page.php
+#, php-format
+msgid "× %s pcs"
+msgstr ""
+
+#: includes/wc/class-flxb-wc-pay-page.php
+msgid "Your donation was updated"
+msgstr ""
+
+#: includes/wc/class-flxb-wc-pay-page.php
+msgid "This link belongs to the earlier version. Continue with the updated donation below."
+msgstr ""
+
+#: includes/wc/class-flxb-wc-pay-page.php
+msgid "This link belongs to the earlier version. You can see the updated donation below."
+msgstr ""
+
+#: includes/wc/class-flxb-wc-pay-page.php
+msgid "View the donation"
+msgstr ""
+
+#: includes/wc/class-flxb-wc-pay-contact.php
+msgid "Please write the company title."
+msgstr ""
+
+#: includes/wc/class-flxb-wc-pay-contact.php
+msgid "Please check the tax number: 10 digits, or the 11-digit ID number of a sole trader."
+msgstr ""
+
+#: includes/wc/class-flxb-wc-pay-contact.php
+msgid "Please write the tax office."
+msgstr ""
+
+#: includes/wc/class-flxb-wc-pay-contact.php
+msgid "Who is the receipt for?"
+msgstr ""
+
+#: includes/wc/class-flxb-wc-pay-contact.php
+msgid "Individual"
+msgstr ""
+
+#: includes/wc/class-flxb-wc-pay-contact.php
+msgid "Company"
+msgstr ""
+
+#: includes/wc/class-flxb-wc-pay-contact.php
+msgid "Company title"
+msgstr ""
+
+#: includes/wc/class-flxb-wc-pay-contact.php
+msgid "Tax number"
+msgstr ""
+
+#: includes/wc/class-flxb-wc-pay-contact.php
+msgid "Tax office"
+msgstr ""
+
+#: includes/wc/class-flxb-wc-pay-contact.php
+#, php-format
+msgid "Receipt / invoice for a company: %1$s · Tax number: %2$s · Tax office: %3$s"
+msgstr ""

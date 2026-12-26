@@ -2102,6 +2102,25 @@
     "First and last name": "氏名",
     "Please write your first and last name.": "氏名を入力してください。",
     "E-mail (optional)": "メールアドレス（任意）",
-    "We also send your receipt and certificate to this address.": "領収書と証明書をこのアドレスにもお送りします。"
+    "We also send your receipt and certificate to this address.": "領収書と証明書をこのアドレスにもお送りします。",
+    "Complete your donation": "寄付を完了する",
+    "Secured by %s": "%s による安全な決済",
+    "%s each": "1つあたり %s",
+    "A separate certificate is made for each name.": "お名前ごとに証明書を発行します。",
+    "× %s pcs": "× %s",
+    "Your donation was updated": "ご寄付の内容が更新されました",
+    "This link belongs to the earlier version. Continue with the updated donation below.": "このリンクは以前の内容のものです。下の更新後のご寄付からお進みください。",
+    "This link belongs to the earlier version. You can see the updated donation below.": "このリンクは以前の内容のものです。更新後のご寄付は下でご覧いただけます。",
+    "View the donation": "寄付を見る",
+    "Please write the company title.": "会社名を入力してください。",
+    "Please check the tax number: 10 digits, or the 11-digit ID number of a sole trader.": "税番号をご確認ください（10桁、個人事業主は11桁の身分証番号）。",
+    "Please write the tax office.": "税務署を入力してください。",
+    "Who is the receipt for?": "領収書の宛名",
+    "Individual": "個人",
+    "Company": "法人",
+    "Company title": "会社名",
+    "Tax number": "税番号",
+    "Tax office": "税務署",
+    "Receipt / invoice for a company: %1$s · Tax number: %2$s · Tax office: %3$s": "法人宛ての領収書・請求書：%1$s · 税番号：%2$s · 税務署：%3$s"
   }
 }

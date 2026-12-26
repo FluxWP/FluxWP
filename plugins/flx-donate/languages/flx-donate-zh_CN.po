@@ -6352,3 +6352,60 @@ msgstr "电子邮件（可选）"
 
 msgid "We also send your receipt and certificate to this address."
 msgstr "我们也会将收据和证书发送到此地址。"
+
+msgid "Complete your donation"
+msgstr "完成您的捐款"
+
+msgid "Secured by %s"
+msgstr "由 %s 提供安全保障"
+
+msgid "%s each"
+msgstr "每份 %s"
+
+msgid "A separate certificate is made for each name."
+msgstr "每个姓名都会单独出具证书。"
+
+msgid "× %s pcs"
+msgstr "× %s 份"
+
+msgid "Your donation was updated"
+msgstr "您的捐款已更新"
+
+msgid "This link belongs to the earlier version. Continue with the updated donation below."
+msgstr "此链接属于旧版本。请继续使用下方更新后的捐款。"
+
+msgid "This link belongs to the earlier version. You can see the updated donation below."
+msgstr "此链接属于旧版本。您可以在下方查看更新后的捐款。"
+
+msgid "View the donation"
+msgstr "查看捐款"
+
+msgid "Please write the company title."
+msgstr "请填写公司名称。"
+
+msgid "Please check the tax number: 10 digits, or the 11-digit ID number of a sole trader."
+msgstr "请检查税号：10 位数字，或个体经营者的 11 位身份证号。"
+
+msgid "Please write the tax office."
+msgstr "请填写税务局。"
+
+msgid "Who is the receipt for?"
+msgstr "收据开给谁？"
+
+msgid "Individual"
+msgstr "个人"
+
+msgid "Company"
+msgstr "公司"
+
+msgid "Company title"
+msgstr "公司名称"
+
+msgid "Tax number"
+msgstr "税号"
+
+msgid "Tax office"
+msgstr "税务局"
+
+msgid "Receipt / invoice for a company: %1$s · Tax number: %2$s · Tax office: %3$s"
+msgstr "公司收据/发票：%1$s · 税号：%2$s · 税务局：%3$s"

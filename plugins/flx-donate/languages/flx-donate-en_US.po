@@ -6065,3 +6065,60 @@ msgstr "E-mail (optional)"
 
 msgid "We also send your receipt and certificate to this address."
 msgstr "We also send your receipt and certificate to this address."
+
+msgid "Complete your donation"
+msgstr "Complete your donation"
+
+msgid "Secured by %s"
+msgstr "Secured by %s"
+
+msgid "%s each"
+msgstr "%s each"
+
+msgid "A separate certificate is made for each name."
+msgstr "A separate certificate is made for each name."
+
+msgid "× %s pcs"
+msgstr "× %s pcs"
+
+msgid "Your donation was updated"
+msgstr "Your donation was updated"
+
+msgid "This link belongs to the earlier version. Continue with the updated donation below."
+msgstr "This link belongs to the earlier version. Continue with the updated donation below."
+
+msgid "This link belongs to the earlier version. You can see the updated donation below."
+msgstr "This link belongs to the earlier version. You can see the updated donation below."
+
+msgid "View the donation"
+msgstr "View the donation"
+
+msgid "Please write the company title."
+msgstr "Please write the company title."
+
+msgid "Please check the tax number: 10 digits, or the 11-digit ID number of a sole trader."
+msgstr "Please check the tax number: 10 digits, or the 11-digit ID number of a sole trader."
+
+msgid "Please write the tax office."
+msgstr "Please write the tax office."
+
+msgid "Who is the receipt for?"
+msgstr "Who is the receipt for?"
+
+msgid "Individual"
+msgstr "Individual"
+
+msgid "Company"
+msgstr "Company"
+
+msgid "Company title"
+msgstr "Company title"
+
+msgid "Tax number"
+msgstr "Tax number"
+
+msgid "Tax office"
+msgstr "Tax office"
+
+msgid "Receipt / invoice for a company: %1$s · Tax number: %2$s · Tax office: %3$s"
+msgstr "Receipt / invoice for a company: %1$s · Tax number: %2$s · Tax office: %3$s"

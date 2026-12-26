@@ -71,8 +71,13 @@ final class FLXB_WC_Result {
 		return wc_price( (float) $amount, array( 'currency' => $order->get_currency() ) );
 	}
 
-	/** The status card. */
-	public static function card( WC_Order $order, $split = false ) {
+	/**
+	 * The status card.
+	 *
+	 * @param bool $split  Beside the transfer panel.
+	 * @param bool $public 3.2.0: on the payment link: without the donor's contact details and the account button.
+	 */
+	public static function card( WC_Order $order, $split = false, $public = false ) {
 		$st = self::state( $order );
 		if ( 'other' === $st || ( 'transfer' === $st && ! $split ) ) {
 			return '';
@@ -117,7 +122,7 @@ final class FLXB_WC_Result {
 		);
 
 		$donor = trim( (string) preg_replace( '#\s*<br\s*/?>\s*#i', ' · ', (string) $order->get_formatted_billing_address() ) );
-		$donor = trim( wp_strip_all_tags( $donor ), ' ·' );
+		$donor = $public ? '' : trim( wp_strip_all_tags( $donor ), ' ·' );
 
 		$acts = '';
 		if ( 'failed' === $st || ( 'waiting' === $st && $order->has_status( 'pending' ) && $order->needs_payment() ) ) {
@@ -126,7 +131,7 @@ final class FLXB_WC_Result {
 		if ( 'cancelled' === $st || 'failed' === $st ) {
 			$acts .= '<a class="flxwb-btn' . ( 'cancelled' === $st ? ' flxwb-btn--primary' : '' ) . '" href="' . esc_url( home_url( '/' ) ) . '">' . esc_html__( 'Make a new donation', 'flx-donate' ) . '</a>';
 		}
-		if ( is_user_logged_in() ) {
+		if ( ! $public && is_user_logged_in() ) {
 			$acts .= '<a class="flxwb-btn" href="' . esc_url( wc_get_page_permalink( 'myaccount' ) ) . '">' . esc_html__( 'My account', 'flx-donate' ) . '</a>';
 		}
 
@@ -167,12 +172,12 @@ final class FLXB_WC_Result {
 	 * Transfer state, wide screens: the thank-you card on the left and the transfer panel on the
 	 * right (it scrolls on its own); one column on small screens. Empty for any other state.
 	 */
-	public static function split( WC_Order $order ) {
+	public static function split( WC_Order $order, $public = false ) {
 		if ( 'transfer' !== self::state( $order ) ) {
 			return '';
 		}
 		$GLOBALS['flxb_ty_done'] = true; // the panel is drawn here, not again by the thank-you hooks
-		return '<div class="flxwb-ty"><div class="flxwb-ty__main">' . self::card( $order, true ) . '</div><aside class="flxwb-ty__side" aria-label="' . esc_attr__( 'Bank transfer details', 'flx-donate' ) . '">' . FLXB_WC_Havale::panel( $order, 'split' ) . '</aside></div>';
+		return '<div class="flxwb-ty"><div class="flxwb-ty__main">' . self::card( $order, true, $public ) . '</div><aside class="flxwb-ty__side" aria-label="' . esc_attr__( 'Bank transfer details', 'flx-donate' ) . '">' . FLXB_WC_Havale::panel( $order, 'split' ) . '</aside></div>';
 	}
 
 	/** Block page: the card instead of WooCommerce's status block (transfer / other states keep it). */

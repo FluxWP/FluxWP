@@ -2103,6 +2103,25 @@
     "First and last name": "Nome e sobrenome",
     "Please write your first and last name.": "Por favor, escreva seu nome e sobrenome.",
     "E-mail (optional)": "E-mail (opcional)",
-    "We also send your receipt and certificate to this address.": "Também enviamos seu recibo e certificado para este endereço."
+    "We also send your receipt and certificate to this address.": "Também enviamos seu recibo e certificado para este endereço.",
+    "Complete your donation": "Conclua sua doação",
+    "Secured by %s": "Protegido por %s",
+    "%s each": "%s cada",
+    "A separate certificate is made for each name.": "Um certificado separado é emitido para cada nome.",
+    "× %s pcs": "× %s un.",
+    "Your donation was updated": "Sua doação foi atualizada",
+    "This link belongs to the earlier version. Continue with the updated donation below.": "Este link pertence à versão anterior. Continue com a doação atualizada abaixo.",
+    "This link belongs to the earlier version. You can see the updated donation below.": "Este link pertence à versão anterior. Você pode ver a doação atualizada abaixo.",
+    "View the donation": "Ver a doação",
+    "Please write the company title.": "Informe a razão social.",
+    "Please check the tax number: 10 digits, or the 11-digit ID number of a sole trader.": "Verifique o número fiscal: 10 dígitos ou o número de identidade de 11 dígitos de um empresário individual.",
+    "Please write the tax office.": "Informe a repartição fiscal.",
+    "Who is the receipt for?": "Em nome de quem é o recibo?",
+    "Individual": "Pessoa física",
+    "Company": "Empresa",
+    "Company title": "Razão social",
+    "Tax number": "Número fiscal",
+    "Tax office": "Repartição fiscal",
+    "Receipt / invoice for a company: %1$s · Tax number: %2$s · Tax office: %3$s": "Recibo / fatura para uma empresa: %1$s · Número fiscal: %2$s · Repartição fiscal: %3$s"
   }
 }
