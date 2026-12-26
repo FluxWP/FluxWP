@@ -12,6 +12,7 @@ foreach ( array( 'flxk_state', 'flxk_history', 'flxk_patches', 'flxk_settings', 
 }
 wp_clear_scheduled_hook( 'flxk_telemetry_send' );
 wp_clear_scheduled_hook( 'flxk_cloud_keepalive' );
+wp_clear_scheduled_hook( 'flxu_report_versions' );
 delete_option( 'flxk_cloud_lk' );
 delete_site_option( 'flxk_cloud_card_days' );
 delete_metadata( 'user', 0, 'flxk_cloud_card_hidden', '', true );
