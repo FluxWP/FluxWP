@@ -130,7 +130,7 @@ add_filter(
 				array( 'key' => 'delay', 'label' => __( 'Delay between messages in bulk send (sec)', 'flx-mail' ), 'type' => 'number', 'default' => 'whatsapp' === $ch ? 4 : 0 ),
 			);
 			if ( 'whatsapp' === $ch ) {
-				$fields[] = array( 'key' => 'send_pdf', 'label' => __( 'Also send the PDF as a document', 'flx-mail' ), 'type' => 'checkbox', 'default' => 0 );
+				$fields[] = array( 'key' => 'send_pdf', 'label' => __( 'Also send the PDF as a document', 'flx-mail' ), 'type' => 'checkbox', 'default' => 1 );
 			}
 			$types[ 'flxi_' . $ch ] = array(
 				'label'   => 'whatsapp' === $ch ? __( 'WhatsApp · Flux Mail', 'flx-mail' ) : __( 'SMS · Flux Mail', 'flx-mail' ),
@@ -150,11 +150,15 @@ function flxi_flxs_message_send( $config, $msg, $provider = array() ) {
 	$channel = $provider['channel'] ?? ( 'flxi_sms' === ( $provider['type'] ?? '' ) ? 'sms' : 'whatsapp' );
 	$media   = '';
 	$file    = '';
-	if ( 'whatsapp' === $channel && ! empty( $config['send_pdf'] ) && ! empty( $msg['certificate_id'] ) ) {
+	/* 3.2.0: on unless it was switched off; the PDF is made here when it is not ready yet (Flux Certificates 3.3.0). */
+	if ( 'whatsapp' === $channel && ( ! isset( $config['send_pdf'] ) || $config['send_pdf'] ) && ! empty( $msg['certificate_id'] ) ) {
 		$cert = flxs_get_certificate( $msg['certificate_id'] );
+		if ( $cert && function_exists( 'flxs_certificate_pdf_path' ) && '' !== flxs_certificate_pdf_path( $cert ) ) {
+			$cert = flxs_get_certificate( $msg['certificate_id'] );
+		}
 		if ( $cert && $cert['pdf_file'] ) {
 			$media = flxs_certificate_file_url( $cert, 'pdf' );
-			$file  = sanitize_file_name( $cert['number'] . '.pdf' );
+			$file  = function_exists( 'flxs_pdf_filename' ) ? flxs_pdf_filename( $cert ) : sanitize_file_name( $cert['number'] . '.pdf' );
 		}
 	}
 	return flxi_send_message(
@@ -218,9 +222,11 @@ function flxi_flxs_email_send( $config, $msg, $provider = array() ) {
 		$vars['konu']       = (string) $msg['subject'];
 		$vars['mesaj_html'] = flxi_text_to_html( $text );
 		$image              = flxi_certificate_image( $cert );
+		$pdf                = function_exists( 'flxs_certificate_pdf_path' ) ? flxs_certificate_pdf_path( $cert ) : ''; // 3.2.0
 		$ok                 = flxi_send_email(
 			array(
 				'to'         => $to,
+				'attachments' => '' !== $pdf ? array( flxs_pdf_filename( $cert ) => $pdf ) : array(),
 				'template'   => 'flx-certificates/certificate',
 				'vars'       => $vars,
 				'image'      => $image,

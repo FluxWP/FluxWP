@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.3.0
+
+- **Kişi sertifikasını yeniden isteyince asistan PDF'i ve bağlantıyı birlikte gönderir.** Birden çok kişi adına yapılan bağışta "hepsini gönder" derse her ismin sertifikası gider; önceden yalnız ilk sertifikayı buluyordu. PDF için Flux Certificates 3.3.0 gerekir, yoksa bağlantı gider.
+
 ## 3.2.1
 
 - Sohbetten güncellenen bağışın eski ödeme linki kişiyi güncel bağışa götürür (Flux Donate 3.2.0 ile).

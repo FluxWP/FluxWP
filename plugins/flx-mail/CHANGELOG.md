@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.2.0
+
+- **Sertifikalar bağlantının yanında PDF olarak da gider:** WhatsApp'ta belge, e-postada ek. PDF henüz üretilmediyse gönderirken üretilir (Flux Certificates 3.3.0 ile). WhatsApp'ta istemeyen, Sertifikalar › Sağlayıcılar'da "PDF'i belge olarak da gönder" kutusunu kapatır.
+
 ## 3.1.0
 
 - Toplu e-postadan çıkan kişinin Flux CRM'deki e-posta izni de kapanır (WhatsApp ve SMS'te olduğu gibi).

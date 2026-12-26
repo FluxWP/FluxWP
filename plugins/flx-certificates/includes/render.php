@@ -131,6 +131,51 @@ function flxs_render_template_pdf__lazy( $template_or_id, array $vars, array $me
 	}
 }
 
+/**
+ * 3.3.0: the certificate's PDF on disk, drawn now when it is not there yet ('' = the server cannot draw it).
+ * Messages attach it, and they can leave before the background job has made the files.
+ *
+ * @param array $cert Certificate row.
+ */
+function flxs_certificate_pdf_path__lazy( $cert ) {
+	$path = flxs_certificate_file_path( $cert, 'pdf' );
+	if ( '' !== $path && is_readable( $path ) ) {
+		return $path;
+	}
+	if ( empty( $cert['id'] ) || ! flxs_render_available() ) {
+		return '';
+	}
+	$lock  = 'certificate-files-' . (int) $cert['id'];
+	$token = '';
+	for ( $i = 0; $i < 6 && ! $token; $i++ ) { // Another request may be drawing it at this moment.
+		if ( $i ) {
+			sleep( 1 );
+		}
+		$token = flx_background_lock( $lock, 180 );
+	}
+	if ( ! $token ) {
+		return '';
+	}
+	try {
+		$cert = flxs_get_certificate( (int) $cert['id'] );
+		$path = $cert ? flxs_certificate_file_path( $cert, 'pdf' ) : '';
+		if ( $cert && ( '' === $path || ! is_readable( $path ) ) ) {
+			$r = flxs_render_certificate_files_now( $cert, array( 'pdf' ) );
+			if ( is_wp_error( $r ) ) {
+				throw new RuntimeException( $r->get_error_message() );
+			}
+			$cert = flxs_get_certificate( (int) $cert['id'] );
+			$path = $cert ? flxs_certificate_file_path( $cert, 'pdf' ) : '';
+		}
+	} catch ( \Throwable $e ) {
+		flxs_log( 'files_render_failed', 'certificate', $cert ? $cert['id'] : 0, $cert ? $cert['number'] : '', array( 'error' => $e->getMessage() ) );
+		$path = '';
+	} finally {
+		flx_background_unlock( $lock, $token );
+	}
+	return '' !== $path && is_readable( $path ) ? $path : '';
+}
+
 function flxs_render_certificate_files_now( $cert, $types ) {
 	$template = flxs_get_template( $cert['template_id'] );
 	if ( ! $template ) {

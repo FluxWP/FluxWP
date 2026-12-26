@@ -109,10 +109,15 @@ function flxs_email_send( $config, $msg, $provider = array() ) {
 	if ( ! is_email( $to ) ) {
 		return array( 'ok' => false, 'error' => 'Geçersiz e-posta: ' . $msg['recipient'], 'retry' => false );
 	}
-	$link = '';
+	$link  = '';
+	$files = array();
 	if ( ! empty( $msg['certificate_id'] ) ) {
 		$c    = flxs_get_certificate( $msg['certificate_id'] );
 		$link = $c ? flxs_certificate_url( $c ) : '';
+		$pdf  = $c ? flxs_certificate_pdf_path( $c ) : '';
+		if ( '' !== $pdf ) {
+			$files[ flxs_pdf_filename( $c ) ] = $pdf; // 3.3.0
+		}
 	}
 	$html    = flxs_email_html( $msg['subject'], (string) $msg['body'], $link );
 	$headers = array( 'Content-Type: text/html; charset=UTF-8' );
@@ -162,7 +167,7 @@ function flxs_email_send( $config, $msg, $provider = array() ) {
 	add_filter( 'wp_mail_from', $f_email, PHP_INT_MAX );
 	add_filter( 'wp_mail_from_name', $f_name, PHP_INT_MAX );
 
-	$ok = wp_mail( $to, $msg['subject'], $html, $headers );
+	$ok = wp_mail( $to, $msg['subject'], $html, $headers, $files );
 
 	remove_action( 'wp_mail_failed', $on_fail );
 	remove_action( 'phpmailer_init', $limit, PHP_INT_MAX );

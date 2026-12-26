@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.3.0
+
+- Sertifika e-postasına PDF de eklenir (bağlantı yine durur). PDF henüz hazır değilse gönderim sırasında sunucuda üretilir; sunucu üretemiyorsa yalnız bağlantı gider. WhatsApp'ta PDF için Flux Mail 3.2.0 gerekir.
+- Diğer paketler için: `flxs_certificate_pdf_path( $cert )`.
+
 ## 3.2.1
 
 - Paket klasörleri dışarıya kapalı sitelerde sertifika düzenlerken "Dosya yüklenemedi (403)" hatası düzeldi: hazır şablonun PDF'i ve yazı tipleri açık adresinden yüklenir; önizleme ve PDF yeniden oluşur.
