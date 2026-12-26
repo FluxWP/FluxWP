@@ -849,7 +849,8 @@ final class FLXB_WC_Cart {
 
 	/**
 	 * 3.1.0: the names behind a names line of an order item, one by one. Orders opened from Flux Chat before 3.1.0
-	 * kept three names and "…"; the rest is read from the donation's records when it has them.
+	 * kept three names and "…"; the rest is read from the donation (its records, or the people
+	 * list the chat keeps with it).
 	 *
 	 * @return string[]
 	 */
@@ -863,8 +864,14 @@ final class FLXB_WC_Cart {
 		} elseif ( 'flxb_people' === $key ) {
 			$names = array_column( array_filter( (array) ( $line['people'] ?? array() ), 'is_array' ), 'name' );
 		} elseif ( preg_match( '/(…|\.\.\.)$/u', $value ) && $item instanceof WC_Order_Item && (int) $item->get_meta( '_flxb_donation_id' ) ) {
-			$names = array_column( FLXB_Items::for_donation( (int) $item->get_meta( '_flxb_donation_id' ) ), 'beneficiary_name' );
-			$names = count( array_filter( $names ) ) > 3 ? $names : array();
+			$did   = (int) $item->get_meta( '_flxb_donation_id' );
+			$names = array_filter( array_column( FLXB_Items::for_donation( $did ), 'beneficiary_name' ) );
+			if ( count( $names ) <= 3 ) {
+				$row   = FLXB_Donations::get( $did );
+				$meta  = $row ? FLXB_Donations::meta( $row ) : array();
+				$names = array_filter( array_column( array_filter( (array) ( $meta['beneficiary_contacts'] ?? array() ), 'is_array' ), 'name' ) );
+			}
+			$names = count( $names ) > 3 ? $names : array();
 		}
 		if ( ! $names && 'flxb_names' !== $key ) {
 			$names = (array) preg_split( '/\s*[,;\n]\s*/u', $value );

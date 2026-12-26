@@ -395,10 +395,24 @@ final class FLXB_WC_Certificates {
 			$channels = array_values( array_diff( $channels, array( 'sms' ) ) );
 		}
 		$source = 'flxb_order_' . $order->get_id();
-		$res    = flxs_send_certificate( (int) $cert['id'], $channels, array(), $source );
+		$res    = (array) flxs_send_certificate( (int) $cert['id'], $channels, array(), $source );
+		/* 3.1.2: a person without a phone / e-mail of their own: the certificate goes to the contacts given for the line,
+		   else to the donor (it was made but never sent). */
+		$donor = trim( $order->get_billing_first_name() . ' ' . $order->get_billing_last_name() );
+		foreach ( $res as $ch => $r ) {
+			if ( ! is_wp_error( $r ) || 'flxs_no_contact' !== $r->get_error_code() ) {
+				continue;
+			}
+			$own = (string) ( $line[ 'email' === $ch ? 'ben_email' : 'ben_phone' ] ?? '' );
+			$to  = '' !== $own ? $own : (string) ( 'email' === $ch ? $demail : $dphone );
+			if ( '' !== $to ) {
+				$one        = (array) flxs_send_certificate( (int) $cert['id'], array( $ch ), array(), $source, 0, array( $ch => array( 'to' => $to, 'to_name' => $donor ) ) );
+				$res[ $ch ] = $one[ $ch ] ?? $r;
+			}
+		}
 		$ok     = array();
 		$err    = array();
-		foreach ( (array) $res as $ch => $r ) {
+		foreach ( $res as $ch => $r ) {
 			$label = function_exists( 'flxs_channel_label' ) ? flxs_channel_label( $ch ) : $ch;
 			if ( is_wp_error( $r ) ) {
 				$err[] = $label . ': ' . $r->get_error_message();
@@ -409,7 +423,6 @@ final class FLXB_WC_Certificates {
 		/* "Send me a copy too": the donor's own contacts, when they differ from the recipient's. */
 		$copies = array();
 		if ( ! empty( $line['send_me'] ) && ( ! empty( $line['ben_phone'] ) || ! empty( $line['ben_email'] ) ) ) {
-			$donor = trim( $order->get_billing_first_name() . ' ' . $order->get_billing_last_name() );
 			foreach ( $channels as $ch ) {
 				$to   = 'email' === $ch ? $demail : $dphone;
 				$same = 'email' === $ch ? strtolower( (string) ( $line['ben_email'] ?? '' ) ) === strtolower( $to ) : flxb_normalize_phone( (string) ( $line['ben_phone'] ?? '' ) ) === flxb_normalize_phone( $to );

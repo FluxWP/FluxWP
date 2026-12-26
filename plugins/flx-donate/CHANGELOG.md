@@ -1,5 +1,10 @@
 # Değişiklikler
 
+## 3.1.2
+
+- Birden çok kişi adına yapılan bağışta her sertifika gönderilir: kendi telefonu ya da e-postası olmayan kişinin sertifikası ödeyene gider. Önceden hazırlanıyor ama "Kişinin telefonu yok" denip gönderilmiyordu.
+- 3.1.0'dan önce sohbetten açılmış, isim listesi "…" ile kesilmiş siparişlerde tam liste bağış kaydından okunur. Bağış sayfasındaki "Sertifikaları yeniden oluştur" eksik kişilerin sertifikasını da çıkarır.
+
 ## 3.1.1
 
 - Ödeme sayfası yalnız siparişte eksik olanı sorar. WhatsApp'tan ya da ekipten gelen, adı ve telefonu kayıtlı bağışçı tek bir alan görür: "E-posta (isteğe bağlı)". Boş bırakıp doğrudan ödeyebilir.
