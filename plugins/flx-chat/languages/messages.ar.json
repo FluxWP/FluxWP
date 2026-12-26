@@ -1772,6 +1772,19 @@
     "What do you want to change?": "ماذا تريد أن تغيّر؟",
     "You have unsaved changes": "لديك تغييرات غير محفوظة",
     "not active": "غير نشط",
-    "{n} sec": "{n} ث"
+    "{n} sec": "{n} ث",
+    "Paid before the donation record was opened": "دُفع قبل فتح سجل التبرع",
+    "Donation #%1$d was opened for a payment made beforehand (%2$s). The receipt is on the record; please check the payment and approve it.": "فُتح التبرع #%1$d لدفعة تمت مسبقًا (%2$s). الإيصال مرفق بالسجل؛ يرجى التحقق من الدفعة والموافقة عليها.",
+    "amount could not be read": "تعذّرت قراءة المبلغ",
+    "The payment is %s more than the donation.": "الدفعة أكثر من التبرع بمقدار %s.",
+    "The payment is %s less than the donation.": "الدفعة أقل من التبرع بمقدار %s.",
+    "They asked for the certificates on %s, but that number is registered under another name.": "طُلب إرسال الشهادات إلى %s، لكن هذا الرقم مسجل باسم آخر.",
+    "The person's number is hidden; they asked for the certificates on %s.": "رقم الشخص مخفي؛ طلب إرسال الشهادات إلى %s.",
+    "Your donation record is open and your receipt has been added to it. Remaining amount: *%s*.": "فُتح سجل تبرعك وأُضيف إيصالك إليه. المبلغ المتبقي: *%s*.",
+    "Your donation record is open and your receipt has been added to it ✅ Our team checks the payment; once it is approved, the certificates are sent to you.": "فُتح سجل تبرعك وأُضيف إيصالك إليه ✅ يتحقق فريقنا من الدفعة، وبعد الموافقة تُرسل الشهادات إليك.",
+    "Your donation record is open and your receipt has been added to it ✅ Our team checks the payment and will let you know once it is approved.": "فُتح سجل تبرعك وأُضيف إيصالك إليه ✅ يتحقق فريقنا من الدفعة وسيخبرك عند الموافقة.",
+    "WhatsApp confirmed that the hidden number of this chat is %s; it was matched automatically.": "أكد واتساب أن الرقم المخفي لهذه المحادثة هو %s؛ وتمت مطابقته تلقائيًا.",
+    "Receipt pre-check: ": "الفحص الأولي للإيصال: ",
+    "A payment receipt arrived before a donation record was opened (%s). The assistant asks for the names, opens the record and adds the receipt to it.": "وصل إيصال دفع قبل فتح سجل التبرع (%s). يطلب المساعد الأسماء ويفتح السجل ويضيف الإيصال إليه."
   }
 }

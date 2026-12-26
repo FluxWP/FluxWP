@@ -245,7 +245,7 @@ function flxc_evo_profile_picture( $conn, $number ) {
 }
 
 /**
- * Numaralar WhatsApp'ta var mı? @return array number => array(exists, jid)
+ * Numaralar WhatsApp'ta var mı? @return array number => array(exists, jid, lid); lid: gizli kimlik, sunucu vermezse boş
  */
 function flxc_evo_check_numbers( $conn, array $numbers ) {
 	$r   = flxc_evo( $conn, 'POST', '/chat/whatsappNumbers/{instance}', array( 'numbers' => array_values( $numbers ) ), 15 );
@@ -261,6 +261,7 @@ function flxc_evo_check_numbers( $conn, array $numbers ) {
 		$out[ $num ] = array(
 			'exists' => ! empty( $row['exists'] ),
 			'jid'    => (string) ( $row['jid'] ?? '' ),
+			'lid'    => (string) ( $row['lid'] ?? '' ),
 		);
 	}
 	return $out;

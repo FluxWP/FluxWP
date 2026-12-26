@@ -54,7 +54,7 @@ defined( 'ABSPATH' ) || exit;
 		'flx_system_checks' => array( 'includes/system-checks.php' ),
 		'flxapp_modules' => array( 'includes/app.php' ),
 		'flxb_donation_recorded' => array( 'includes/staff.php' ),
-		'flxb_donation_updated' => array( 'includes/staff.php' ),
+		'flxb_donation_updated' => array( 'includes/staff.php', 'includes/prepaid.php' ),
 		'flxb_wc_certificates_issued' => array( 'includes/beneficiary.php' ),
 		'flxc_ai_providers' => array( 'includes/ai.php' ),
 		'flxc_auto_reply_text' => array( 'includes/bot.php', 'includes/optout.php' ),
@@ -72,6 +72,7 @@ defined( 'ABSPATH' ) || exit;
 		'flxc_message_received' => array( 'includes/automation.php', 'includes/bot.php', 'includes/mirror.php', 'includes/optout.php', 'includes/staff-disappearing.php' ),
 		'flxc_message_sent' => array( 'includes/bot.php', 'includes/bot-close.php', 'includes/mirror.php' ),
 		'flxc_mirror_chat' => array( 'includes/staff.php' ),
+		'flxc_prepaid_deliver' => array( 'includes/prepaid.php' ),
 		'flxc_rem_tick' => array( 'includes/jobs.php' ),
 		'flxc_reports_tick' => array( 'includes/reports.php' ),
 		'flxc_rewebhook' => array( 'includes/line-health.php' ),
@@ -1207,6 +1208,16 @@ function flxc_bot_complete( array $messages, $chat, array &$ctx, $tick = null ) 
 }
 
 /**
+ * Alıcı adı ve IBAN'ı (4'lü gruplu) turun sonuna sistem mesajı olarak ekler; turda bir kez.
+ *
+ * @return bool eklendi mi
+ */
+function flxc_bot_bank_after( array &$ctx ) {
+	require_once dirname( __DIR__ ) . '/includes/bot.php';
+	return flxc_bot_bank_after__lazy( $ctx );
+}
+
+/**
  * 1.20.0: modelin cevabı gönderilmeden önce son süzgeç. Devir, kara liste ve onay sorusu turunda metin sunucudan gider;
  * "(Boş)", "Boş cevap" gibi talimatı yazıya döken satırlar atılır.
  */
@@ -2139,6 +2150,105 @@ function flxc_bot_order_table_svgs( array $o, array $state = array() ) {
 	return flxc_bot_order_table_svgs__lazy( $o, $state );
 }
 
+/**
+ * Yazı bir banka dekontuysa bilgileri. Kural sıkıdır: işlem / referans no ŞART, yanında tutar, IBAN ya da alıcı olmalı.
+ * "IBAN'ınız nedir", "havale yaptım" gibi cümleler dekont sayılmaz.
+ *
+ * @return array{amount:?float,currency:string,date:string,recipient:string,iban:string,payer:string,dekont_no:string}|null
+ */
+function flxc_prepaid_parse( $text ) {
+	require_once dirname( __DIR__ ) . '/includes/prepaid.php';
+	return flxc_prepaid_parse__lazy( $text );
+}
+
+/** Yapıştırılan dekontu bağışla karşılaştırır; fotoğraf dekontunun (flxc_receipt_ai_check) aynısı, model çağırmadan. */
+function flxc_prepaid_text_check( array $r, array $exp ) {
+	require_once dirname( __DIR__ ) . '/includes/prepaid.php';
+	return flxc_prepaid_text_check__lazy( $r, $exp );
+}
+
+/** Bağış kaydı bekleyen dekontu sohbet durumuna yazar (aynı mesaj / aynı dekont bir kez). */
+function flxc_prepaid_add( array &$state, array $res, $message_id ) {
+	require_once dirname( __DIR__ ) . '/includes/prepaid.php';
+	return flxc_prepaid_add__lazy( $state, $res, $message_id );
+}
+
+/**
+ * Kaydı bekleyen ödemelerin toplamı (son 30 gün).
+ *
+ * @return array{amount:float,currency:string,n:int,known:bool} known=false: tutarı okunamayan dekont var
+ */
+function flxc_prepaid_sum( array $state ) {
+	require_once dirname( __DIR__ ) . '/includes/prepaid.php';
+	return flxc_prepaid_sum__lazy( $state );
+}
+
+/** "Bilinenler" satırı: asistan ne yapacağını her turda görür. Ödeme yoksa boş. */
+function flxc_prepaid_known( array $state ) {
+	require_once dirname( __DIR__ ) . '/includes/prepaid.php';
+	return flxc_prepaid_known__lazy( $state );
+}
+
+/** set_order cevabına ek not; önden ödeme yoksa boş. */
+function flxc_prepaid_order_note( array $state ) {
+	require_once dirname( __DIR__ ) . '/includes/prepaid.php';
+	return flxc_prepaid_order_note__lazy( $state );
+}
+
+/** create_donation öncesi: eksik ödemede kişi kararını söylemeden kayıt açılmaz. @return string hata ya da boş */
+function flxc_prepaid_block( array $state, array $a ) {
+	require_once dirname( __DIR__ ) . '/includes/prepaid.php';
+	return flxc_prepaid_block__lazy( $state, $a );
+}
+
+/**
+ * Kayıt açıldı: bekleyen dekontlar kayda eklenir, durum "dekont onayı bekliyor" olur, ekibe not gider.
+ * Kişiye ödeme linki / IBAN yerine kısa bilgi gider; eksik ödemede kalan tutar ve IBAN.
+ */
+function flxc_prepaid_attach( $chat, array &$state, $donation_id, array &$ctx, $sandbox ) {
+	require_once dirname( __DIR__ ) . '/includes/prepaid.php';
+	return flxc_prepaid_attach__lazy( $chat, $state, $donation_id, $ctx, $sandbox );
+}
+
+/**
+ * Bağış kaydına yazılacak telefon: görünen numara, gizliyse kişinin verdiği. Gizli kimlik telefon sanılmaz.
+ * Verilen numara başka adla kayıtlı bir bağışçınınsa yazılmaz: o kişinin adı ödeme sayfasında görünürdü. Numara
+ * WhatsApp'ça doğrulanırsa (flxc_prepaid_match_number) kayda sonradan eklenir; doğrulanmazsa ekip notta görür.
+ */
+function flxc_prepaid_phone( $chat, array $state, $name ) {
+	require_once dirname( __DIR__ ) . '/includes/prepaid.php';
+	return flxc_prepaid_phone__lazy( $chat, $state, $name );
+}
+
+/** Kaydın notu: numarası gizli kişinin yazdığı numara ekibe hep görünür. */
+function flxc_prepaid_record_note( $chat, array $state ) {
+	require_once dirname( __DIR__ ) . '/includes/prepaid.php';
+	return flxc_prepaid_record_note__lazy( $chat, $state );
+}
+
+/** save_details phone. @return array{ok:bool,note?:string,error?:string} */
+function flxc_prepaid_save_phone( $chat, array &$state, $raw, $sandbox ) {
+	require_once dirname( __DIR__ ) . '/includes/prepaid.php';
+	return flxc_prepaid_save_phone__lazy( $chat, $state, $raw, $sandbox );
+}
+
+/** "Bilinenler" satırı: gizli numara. */
+function flxc_prepaid_phone_known( $chat, array $state ) {
+	require_once dirname( __DIR__ ) . '/includes/prepaid.php';
+	return flxc_prepaid_phone_known__lazy( $chat, $state );
+}
+
+/**
+ * Tur bittikten sonra: gizli numaralı sohbeti gerçek numarasına bağlar (o numarayla sohbet varsa birleşir).
+ * Kanıt WhatsApp'tan gelir: numaranın @lid karşılığı bu sohbetin @lid'i ile aynıysa. Kod istemez, kişiye sorulmaz.
+ *
+ * @return int sohbet kimliği (birleştiyse kalan sohbet)
+ */
+function flxc_prepaid_match_number( $chat_id ) {
+	require_once dirname( __DIR__ ) . '/includes/prepaid.php';
+	return flxc_prepaid_match_number__lazy( $chat_id );
+}
+
 function flxc_rcheck_on() {
 	require_once dirname( __DIR__ ) . '/includes/receipt-ai.php';
 	return flxc_rcheck_on__lazy();
@@ -2176,6 +2286,17 @@ function flxc_receipt_ai_read( array $base, $data, $mime, $name, $caption, array
 }
 
 /**
+ * Okunan dekontun sonucu: alıcı ve IBAN bizim mi, tutar bağışa uyuyor mu.
+ *
+ * @param array $out Okunan alanlar (amount, recipient, iban…).
+ * @param array $exp Beklenen: id (0 = bağış yok), amount.
+ */
+function flxc_rcheck_judge( array $out, array $exp ) {
+	require_once dirname( __DIR__ ) . '/includes/receipt-ai.php';
+	return flxc_rcheck_judge__lazy( $out, $exp );
+}
+
+/**
  * 1.42.0: kişinin kendi bağışları (yazdığı numara, kodla doğrulanmış numara/e-posta, bu sohbette açılan).
  * Canlıda görülen hata: kişi bağışı siteden yapıp dekontu oradan yükledi, sonra aynı dekontu WhatsApp'tan da gönderdi;
  * sohbette bağış kaydı olmadığı için dekont "başka kayıt için kullanılmış" sayıldı ve beklenen tutar boş kaldı.
@@ -2185,6 +2306,18 @@ function flxc_receipt_ai_read( array $base, $data, $mime, $name, $caption, array
 function flxc_rcheck_own_donations( $chat, array $state ) {
 	require_once dirname( __DIR__ ) . '/includes/receipt-ai.php';
 	return flxc_rcheck_own_donations__lazy( $chat, $state );
+}
+
+/** Sohbetin son bağış kaydı: beklenen tutar. */
+function flxc_rcheck_expected( array $state ) {
+	require_once dirname( __DIR__ ) . '/includes/receipt-ai.php';
+	return flxc_rcheck_expected__lazy( $state );
+}
+
+/** null = görünmüyor/bilinmiyor. Maskeli IBAN'da görünen son haneler karşılaştırılır. */
+function flxc_rcheck_iban_ok( $seen, $ours ) {
+	require_once dirname( __DIR__ ) . '/includes/receipt-ai.php';
+	return flxc_rcheck_iban_ok__lazy( $seen, $ours );
 }
 
 /** Ekip için tek satır özet. */

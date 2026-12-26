@@ -5301,3 +5301,42 @@ msgstr "未启用"
 
 msgid "{n} sec"
 msgstr "{n} 秒"
+
+msgid "Paid before the donation record was opened"
+msgstr "在建立捐款记录之前已付款"
+
+msgid "Donation #%1$d was opened for a payment made beforehand (%2$s). The receipt is on the record; please check the payment and approve it."
+msgstr "已为预先付款（%2$s）建立捐款 #%1$d。回单已附在记录中，请核对付款并批准。"
+
+msgid "amount could not be read"
+msgstr "无法读取金额"
+
+msgid "The payment is %s more than the donation."
+msgstr "付款比捐款多 %s。"
+
+msgid "The payment is %s less than the donation."
+msgstr "付款比捐款少 %s。"
+
+msgid "They asked for the certificates on %s, but that number is registered under another name."
+msgstr "对方要求将证书发送到 %s，但该号码登记在另一个姓名下。"
+
+msgid "The person's number is hidden; they asked for the certificates on %s."
+msgstr "对方号码已隐藏；要求将证书发送到 %s。"
+
+msgid "Your donation record is open and your receipt has been added to it. Remaining amount: *%s*."
+msgstr "您的捐款记录已建立，回单已添加。剩余金额：*%s*。"
+
+msgid "Your donation record is open and your receipt has been added to it ✅ Our team checks the payment; once it is approved, the certificates are sent to you."
+msgstr "您的捐款记录已建立，回单已添加 ✅ 我们的团队正在核对付款，批准后将把证书发送给您。"
+
+msgid "Your donation record is open and your receipt has been added to it ✅ Our team checks the payment and will let you know once it is approved."
+msgstr "您的捐款记录已建立，回单已添加 ✅ 我们的团队正在核对付款，批准后会通知您。"
+
+msgid "WhatsApp confirmed that the hidden number of this chat is %s; it was matched automatically."
+msgstr "WhatsApp 确认此聊天的隐藏号码为 %s，已自动匹配。"
+
+msgid "Receipt pre-check: "
+msgstr "回单预检："
+
+msgid "A payment receipt arrived before a donation record was opened (%s). The assistant asks for the names, opens the record and adds the receipt to it."
+msgstr "在建立捐款记录之前收到了付款回单（%s）。助手会询问姓名、建立记录并附上回单。"

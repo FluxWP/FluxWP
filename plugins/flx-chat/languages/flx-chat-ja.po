@@ -5301,3 +5301,42 @@ msgstr "無効"
 
 msgid "{n} sec"
 msgstr "{n} 秒"
+
+msgid "Paid before the donation record was opened"
+msgstr "寄付記録の作成前に支払い済み"
+
+msgid "Donation #%1$d was opened for a payment made beforehand (%2$s). The receipt is on the record; please check the payment and approve it."
+msgstr "事前の支払い（%2$s）のため、寄付 #%1$d を作成しました。明細は記録にあります。支払いを確認して承認してください。"
+
+msgid "amount could not be read"
+msgstr "金額を読み取れませんでした"
+
+msgid "The payment is %s more than the donation."
+msgstr "支払いは寄付額より %s 多いです。"
+
+msgid "The payment is %s less than the donation."
+msgstr "支払いは寄付額より %s 少ないです。"
+
+msgid "They asked for the certificates on %s, but that number is registered under another name."
+msgstr "証明書は %s へ希望ですが、この番号は別の名前で登録されています。"
+
+msgid "The person's number is hidden; they asked for the certificates on %s."
+msgstr "相手の番号は非表示です。証明書は %s へ希望しています。"
+
+msgid "Your donation record is open and your receipt has been added to it. Remaining amount: *%s*."
+msgstr "ご寄付の記録を作成し、明細を追加しました。残額：*%s*"
+
+msgid "Your donation record is open and your receipt has been added to it ✅ Our team checks the payment; once it is approved, the certificates are sent to you."
+msgstr "ご寄付の記録を作成し、明細を追加しました ✅ 担当者が支払いを確認し、承認後に証明書をお送りします。"
+
+msgid "Your donation record is open and your receipt has been added to it ✅ Our team checks the payment and will let you know once it is approved."
+msgstr "ご寄付の記録を作成し、明細を追加しました ✅ 担当者が支払いを確認し、承認後にお知らせします。"
+
+msgid "WhatsApp confirmed that the hidden number of this chat is %s; it was matched automatically."
+msgstr "WhatsApp により、このチャットの非表示番号は %s と確認され、自動で紐付けられました。"
+
+msgid "Receipt pre-check: "
+msgstr "明細の事前確認："
+
+msgid "A payment receipt arrived before a donation record was opened (%s). The assistant asks for the names, opens the record and adds the receipt to it."
+msgstr "寄付記録の作成前に支払い明細が届きました（%s）。アシスタントがお名前を伺い、記録を作成して明細を追加します。"

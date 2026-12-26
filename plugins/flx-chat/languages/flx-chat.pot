@@ -6756,3 +6756,63 @@ msgstr ""
 
 msgid "{n} sec"
 msgstr ""
+
+#: includes/prepaid.php
+msgid "Paid before the donation record was opened"
+msgstr ""
+
+#: includes/prepaid.php
+#, php-format
+msgid "Donation #%1$d was opened for a payment made beforehand (%2$s). The receipt is on the record; please check the payment and approve it."
+msgstr ""
+
+#: includes/prepaid.php
+msgid "amount could not be read"
+msgstr ""
+
+#: includes/prepaid.php
+#, php-format
+msgid "The payment is %s more than the donation."
+msgstr ""
+
+#: includes/prepaid.php
+#, php-format
+msgid "The payment is %s less than the donation."
+msgstr ""
+
+#: includes/prepaid.php
+#, php-format
+msgid "They asked for the certificates on %s, but that number is registered under another name."
+msgstr ""
+
+#: includes/prepaid.php
+#, php-format
+msgid "The person's number is hidden; they asked for the certificates on %s."
+msgstr ""
+
+#: includes/prepaid.php
+#, php-format
+msgid "Your donation record is open and your receipt has been added to it. Remaining amount: *%s*."
+msgstr ""
+
+#: includes/prepaid.php
+msgid "Your donation record is open and your receipt has been added to it ✅ Our team checks the payment; once it is approved, the certificates are sent to you."
+msgstr ""
+
+#: includes/prepaid.php
+msgid "Your donation record is open and your receipt has been added to it ✅ Our team checks the payment and will let you know once it is approved."
+msgstr ""
+
+#: includes/prepaid.php
+#, php-format
+msgid "WhatsApp confirmed that the hidden number of this chat is %s; it was matched automatically."
+msgstr ""
+
+#: includes/prepaid.php
+msgid "Receipt pre-check: "
+msgstr ""
+
+#: includes/prepaid.php
+#, php-format
+msgid "A payment receipt arrived before a donation record was opened (%s). The assistant asks for the names, opens the record and adds the receipt to it."
+msgstr ""

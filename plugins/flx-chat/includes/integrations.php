@@ -975,7 +975,9 @@ function flxc_receipt_url( $message_id ) {
 function flxc_attach_receipt__lazy( $message_id, $kind, $ref_id, $mark_paid = false, $note = '' ) {
 	global $wpdb;
 	$m = flxc_get_message( $message_id );
-	if ( ! $m || ! in_array( $m['type'], array( 'image', 'document' ), true ) ) {
+	// 3.4.0: metin olarak yapıştırılan dekont da eklenir; bağlantısı sohbeti açar.
+	$text = $m && 'text' === $m['type'] && ! empty( flxc_decode( $m['meta'] )['rcheck']['text'] );
+	if ( ! $m || ( ! $text && ! in_array( $m['type'], array( 'image', 'document' ), true ) ) ) {
 		return new WP_Error( 'flxc_receipt', __( 'Only a photo or a document can be matched as a receipt.', 'flx-chat' ), array( 'status' => 400 ) );
 	}
 	$kind = 'certificate' === $kind ? 'certificate' : 'donation';
@@ -993,7 +995,9 @@ function flxc_attach_receipt__lazy( $message_id, $kind, $ref_id, $mark_paid = fa
 		$label = (string) $c['number'];
 	}
 	// Dosya yerelde olsun (sonradan Evolution'dan silinse de kayıtta kalsın).
-	flxc_message_media_path( $m );
+	if ( ! $text ) {
+		flxc_message_media_path( $m );
+	}
 	$exists = $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM ' . flxc_table( 'receipts' ) . ' WHERE message_id = %d AND kind = %s AND ref_id = %d', $m['id'], $kind, $ref_id ) ); // phpcs:ignore
 	if ( ! $exists ) {
 		$wpdb->insert(
@@ -1112,6 +1116,10 @@ function flxc_receipt_download() {
 	$linked = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . flxc_table( 'receipts' ) . ' WHERE message_id = %d', $id ) ); // phpcs:ignore
 	if ( ! $linked && ! flxc_can_use() ) {
 		wp_die( esc_html__( 'You are not allowed to view this file.', 'flx-chat' ), '', array( 'response' => 403 ) );
+	}
+	if ( 'text' === $m['type'] ) {
+		wp_safe_redirect( admin_url( 'admin.php?page=flx-chat&chat=' . (int) $m['chat_id'] ) );
+		exit;
 	}
 	$path = flxc_message_media_path( $m );
 	if ( is_wp_error( $path ) ) {

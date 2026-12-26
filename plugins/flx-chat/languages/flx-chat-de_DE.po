@@ -5301,3 +5301,42 @@ msgstr "nicht aktiv"
 
 msgid "{n} sec"
 msgstr "{n} Sek."
+
+msgid "Paid before the donation record was opened"
+msgstr "Vor dem Anlegen der Spende bezahlt"
+
+msgid "Donation #%1$d was opened for a payment made beforehand (%2$s). The receipt is on the record; please check the payment and approve it."
+msgstr "Für eine vorab geleistete Zahlung (%2$s) wurde die Spende #%1$d angelegt. Der Beleg liegt bei; bitte prüfen und freigeben."
+
+msgid "amount could not be read"
+msgstr "Betrag nicht lesbar"
+
+msgid "The payment is %s more than the donation."
+msgstr "Die Zahlung ist %s höher als die Spende."
+
+msgid "The payment is %s less than the donation."
+msgstr "Die Zahlung ist %s niedriger als die Spende."
+
+msgid "They asked for the certificates on %s, but that number is registered under another name."
+msgstr "Die Urkunden sollen an %s gehen, diese Nummer ist aber unter einem anderen Namen registriert."
+
+msgid "The person's number is hidden; they asked for the certificates on %s."
+msgstr "Die Nummer der Person ist verborgen; die Urkunden sollen an %s gehen."
+
+msgid "Your donation record is open and your receipt has been added to it. Remaining amount: *%s*."
+msgstr "Ihre Spende ist angelegt und Ihr Beleg wurde hinzugefügt. Restbetrag: *%s*."
+
+msgid "Your donation record is open and your receipt has been added to it ✅ Our team checks the payment; once it is approved, the certificates are sent to you."
+msgstr "Ihre Spende ist angelegt und Ihr Beleg wurde hinzugefügt ✅ Unser Team prüft die Zahlung; nach der Freigabe erhalten Sie die Urkunden."
+
+msgid "Your donation record is open and your receipt has been added to it ✅ Our team checks the payment and will let you know once it is approved."
+msgstr "Ihre Spende ist angelegt und Ihr Beleg wurde hinzugefügt ✅ Unser Team prüft die Zahlung und meldet sich nach der Freigabe."
+
+msgid "WhatsApp confirmed that the hidden number of this chat is %s; it was matched automatically."
+msgstr "WhatsApp hat bestätigt, dass die verborgene Nummer dieses Chats %s ist; sie wurde automatisch zugeordnet."
+
+msgid "Receipt pre-check: "
+msgstr "Beleg-Vorprüfung: "
+
+msgid "A payment receipt arrived before a donation record was opened (%s). The assistant asks for the names, opens the record and adds the receipt to it."
+msgstr "Ein Zahlungsbeleg kam, bevor eine Spende angelegt war (%s). Der Assistent fragt nach den Namen, legt die Spende an und fügt den Beleg hinzu."

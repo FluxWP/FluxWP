@@ -5301,3 +5301,42 @@ msgstr "no activo"
 
 msgid "{n} sec"
 msgstr "{n} s"
+
+msgid "Paid before the donation record was opened"
+msgstr "Pagado antes de abrir el registro de donación"
+
+msgid "Donation #%1$d was opened for a payment made beforehand (%2$s). The receipt is on the record; please check the payment and approve it."
+msgstr "Se abrió la donación #%1$d por un pago hecho antes (%2$s). El recibo está en el registro; revise el pago y apruébelo."
+
+msgid "amount could not be read"
+msgstr "no se pudo leer el importe"
+
+msgid "The payment is %s more than the donation."
+msgstr "El pago supera la donación en %s."
+
+msgid "The payment is %s less than the donation."
+msgstr "El pago es %s menor que la donación."
+
+msgid "They asked for the certificates on %s, but that number is registered under another name."
+msgstr "Pidió los certificados en %s, pero ese número está registrado con otro nombre."
+
+msgid "The person's number is hidden; they asked for the certificates on %s."
+msgstr "El número de la persona está oculto; pidió los certificados en %s."
+
+msgid "Your donation record is open and your receipt has been added to it. Remaining amount: *%s*."
+msgstr "Su donación está registrada y su recibo se ha añadido. Importe pendiente: *%s*."
+
+msgid "Your donation record is open and your receipt has been added to it ✅ Our team checks the payment; once it is approved, the certificates are sent to you."
+msgstr "Su donación está registrada y su recibo se ha añadido ✅ Nuestro equipo revisa el pago; cuando se apruebe, le enviaremos los certificados."
+
+msgid "Your donation record is open and your receipt has been added to it ✅ Our team checks the payment and will let you know once it is approved."
+msgstr "Su donación está registrada y su recibo se ha añadido ✅ Nuestro equipo revisa el pago y le avisará cuando se apruebe."
+
+msgid "WhatsApp confirmed that the hidden number of this chat is %s; it was matched automatically."
+msgstr "WhatsApp confirmó que el número oculto de este chat es %s; se vinculó automáticamente."
+
+msgid "Receipt pre-check: "
+msgstr "Revisión previa del recibo: "
+
+msgid "A payment receipt arrived before a donation record was opened (%s). The assistant asks for the names, opens the record and adds the receipt to it."
+msgstr "Llegó un recibo de pago antes de abrir la donación (%s). El asistente pide los nombres, abre el registro y añade el recibo."

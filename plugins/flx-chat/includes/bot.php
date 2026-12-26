@@ -462,6 +462,7 @@ function flxc_bot_run__lazy( $chat_id ) {
 			return;
 		}
 	}
+	flxc_prepaid_match_number( (int) $chat_id ); // 3.4.0: numarası gizli kişi, WhatsApp doğrularsa numarasıyla eşleşir
 	// Cevap bitti: sırada bekleyen kişi varsa hemen, yoksa bekleyen özetler başlar.
 	if ( function_exists( 'flxc_jobs_has_queued_reply' ) && flxc_jobs_has_queued_reply() ) {
 		flxc_jobs_pump( false );
@@ -1232,6 +1233,9 @@ function flxc_bot_is_stall( $text, array $ctx ) {
 function flxc_bot_asks_iban( array $messages ) {
 	for ( $i = count( $messages ) - 1; $i >= 0; $i-- ) {
 		if ( 'user' === ( $messages[ $i ]['role'] ?? '' ) && is_string( $messages[ $i ]['content'] ?? null ) && 0 !== strpos( (string) $messages[ $i ]['content'], '[Sistem notu' ) ) {
+			if ( flxc_prepaid_parse( $messages[ $i ]['content'] ) ) {
+				return false; // 3.4.0: yapıştırılan dekontta IBAN yazar; kişi IBAN sormuyor, ödemiş.
+			}
 			$t = flxc_bot_lower( (string) $messages[ $i ]['content'] );
 			return (bool) preg_match( '/(^|[^a-zçğıöşü])[iı]ban|hesap (numara|no|bilgi)|havale bilgi|eft bilgi|banka bilgi|hesab[ıi]n[ıi]z/u', $t );
 		}
@@ -1244,7 +1248,7 @@ function flxc_bot_asks_iban( array $messages ) {
  *
  * @return bool eklendi mi
  */
-function flxc_bot_bank_after( array &$ctx ) {
+function flxc_bot_bank_after__lazy( array &$ctx ) {
 	if ( ! empty( $ctx['bank_sent'] ) ) {
 		return true;
 	}
@@ -1402,7 +1406,8 @@ function flxc_bot_system_prompt__lazy( $chat, array $state, $template = null ) {
 	if ( $state['donation'] ) {
 		$known[] = 'Bağış durumu (şu an, kayıttan): ' . flxc_bot_donation_status_text( (int) $state['donation'], $state );
 	}
-	$pw = flxc_bot_proxy_waiting( $state );
+	$known = array_merge( $known, array_filter( array( flxc_prepaid_known( $state ), flxc_prepaid_phone_known( $chat, $state ) ) ) ); // 3.4.0
+	$pw    = flxc_bot_proxy_waiting( $state );
 	if ( $pw ) {
 		$known[] = 'Kurban vekâleti EKSİK: #' . implode( ', #', $pw ) . ' (kayıt vekâletsiz açıldı). Kişinin sorusunu cevapladıktan sonra uygun anda, bir kez, vekâleti vermek isteyip istemediğini sor: give_proxy(confirmed=false) metni gönderir; kabul ederse give_proxy(confirmed=true). Israr etme.';
 	}
@@ -1572,6 +1577,8 @@ function flxc_bot_messages( $chat ) {
 			if ( ! empty( $rcm['rcheck']['verdict'] ) && 'skipped' !== $rcm['rcheck']['verdict'] ) {
 				$text .= ' (' . __( 'automatic receipt check', 'flx-chat' ) . ': ' . flxc_rcheck_summary( $rcm['rcheck'] ) . ')';
 			}
+		} elseif ( 'user' === $role && false !== strpos( (string) $m['meta'], '"rcheck"' ) ) {
+			$text .= ' (' . __( 'automatic receipt check', 'flx-chat' ) . ': ' . flxc_rcheck_summary( flxc_decode( $m['meta'] )['rcheck'] ) . ')';
 		}
 		if ( 'out' === $m['direction'] ) {
 			$text = flxc_bot_mask_urls( $text );
@@ -1708,6 +1715,7 @@ function flxc_bot_tools__lazy() {
 				'name'      => array( 'type' => 'string', 'description' => 'Kişinin istediği hitap, olduğu gibi (ör. Ahmet, Ayşe Hanım, Patron)' ),
 				'full_name' => array( 'type' => 'string', 'description' => 'Ad soyad (bağış kaydı ve sertifikada yazar)' ),
 				'email'     => array( 'type' => 'string', 'description' => 'E-posta; ilk çağrıda kaydedilmez, kişiye doğrulatılır (need_confirm)' ),
+				'phone'     => array( 'type' => 'string', 'description' => 'Yalnız kişinin numarası bize görünmüyorsa: sertifikaların gönderilmesini istediği telefon ("bu numaraya gönderin")' ),
 				'no_name'      => array( 'type' => 'boolean' ),
 				'confirmed'    => array( 'type' => 'boolean', 'description' => 'Kişi e-posta adresinin doğru olduğunu onayladıktan sonra true' ),
 				'correct_name' => array( 'type' => 'boolean', 'description' => 'Kişi KENDİ adının kayıtta yanlış/eksik olduğunu açıkça söyleyip düzelttiyse true (ör. "adım Ayşe değil Ayşegül", "soyadım yanlış yazılmış"). Başkası adına bağışta verilen isimler için ASLA kullanma.' ),
@@ -1756,6 +1764,7 @@ function flxc_bot_tools__lazy() {
 				'method'        => array( 'type' => 'string', 'enum' => array( 'card', 'havale', 'choose' ), 'description' => 'Kişi kartla mı havale/EFT ile mi ödeyecek; söylemediyse choose (ikisini de seçebileceği sayfa)' ),
 				'update'        => array( 'type' => 'boolean', 'description' => 'Kişinin bu sohbette açılmış ÖDENMEMİŞ bağışı değişiyorsa (isim / adet eklendi ya da çıkarıldı, tür değişti) true: yeni kayıt açılır, eskisi iptal edilir, yeni link gider.' ),
 				'separate'      => array( 'type' => 'boolean', 'description' => 'Ödenmemiş bağışı dururken kişi açıkça ikinci, ayrı bir bağış daha istiyorsa true.' ),
+				'pay_rest'      => array( 'type' => 'boolean', 'description' => 'Kişi önden ödemiş ama ödemesi bu bağıştan az: kalanı ayrıca göndereceğini söylediyse true.' ),
 			),
 			array( 'confirmed' )
 		),
@@ -1956,6 +1965,14 @@ function flxc_bot_tool( $name, array $a, $chat, array &$ctx ) {
 					return array( 'ok' => false, 'error' => 'Ad soyad anlaşılamadı; kişiden adını ve soyadını yazmasını kibarca iste.' );
 				}
 			}
+			$phone_r = array();
+			if ( ! empty( $a['phone'] ) ) {
+				$phone_r = flxc_prepaid_save_phone( $chat, $state, $a['phone'], $sandbox );
+				if ( empty( $phone_r['ok'] ) ) {
+					$save( $state );
+					return $phone_r;
+				}
+			}
 			if ( ! empty( $a['email'] ) ) {
 				$email = sanitize_email( (string) $a['email'] );
 				if ( ! is_email( $email ) ) {
@@ -1987,7 +2004,7 @@ function flxc_bot_tool( $name, array $a, $chat, array &$ctx ) {
 			if ( ! $sandbox && ! empty( $a['email'] ) && flxc_bot_order_email( $state ) ) {
 				return array( 'ok' => true, 'order_updated' => true, 'note' => 'E-posta kaydedildi ve ödenmemiş siparişe yazıldı. Kişi kartla ödemede hata aldıysa ya da ödemeye devam edecekse payment_link ile linki yeniden gönder.' );
 			}
-			return array( 'ok' => true );
+			return $phone_r ? $phone_r : array( 'ok' => true );
 
 		case 'set_currency':
 			return flxc_bot_cur_tool( $a, $chat, $state, $sandbox, $save );
@@ -2038,11 +2055,12 @@ function flxc_bot_tool( $name, array $a, $chat, array &$ctx ) {
 				$sum_state['full'] = flxc_bot_payer_display( $chat );
 			}
 			flxc_bot_queue_order_summary( $ctx, $o, $sum_state );
+			$pre_note = flxc_prepaid_order_note( $state );
 			return array(
 				'ok'      => true,
 				'sent'    => 'summary_after',
 				'summary' => flxc_bot_order_brief( $o, $sum_state ),
-				'note'    => 'Tam özet, dua metni ve vekâlet metni sistem tarafından bu mesajın hemen ardından gönderilecek; bunları tekrar yazma. Yalnız tek kısa cümleyle özeti sunduğunu (ve isterse dua/bilgi değiştirebileceğini) belirt.',
+				'note'    => ( '' !== $pre_note ? $pre_note . ' ' : '' ) . 'Tam özet, dua metni ve vekâlet metni sistem tarafından bu mesajın hemen ardından gönderilecek; bunları tekrar yazma. Yalnız tek kısa cümleyle özeti sunduğunu (ve isterse dua/bilgi değiştirebileceğini) belirt.',
 			);
 
 		case 'create_donation':
@@ -2057,6 +2075,12 @@ function flxc_bot_tool( $name, array $a, $chat, array &$ctx ) {
 			}
 			if ( $state['donation'] && flxc_bot_same_order( $state ) ) {
 				return array( 'ok' => true, 'note' => 'Bu bağış kaydı zaten oluşturuldu (#' . $state['donation'] . '). Ödeme bilgileri gönderildi.' );
+			}
+			// 3.4.0: önden ödenen tutar bu bağışa yetmiyorsa kişi kararını söylemeden kayıt açılmaz.
+			$prepaid = flxc_prepaid_sum( $state )['n'] > 0;
+			$block   = $prepaid ? flxc_prepaid_block( $state, $a ) : '';
+			if ( '' !== $block ) {
+				return array( 'ok' => false, 'error' => $block );
 			}
 			// 3.1.0 (Ahmet): kişi ödemediği bağışı değiştirdiyse (isim, adet) ikinci bir ödenecek kayıt açık kalmaz; eskisi iptal edilir.
 			$replace = 0;
@@ -2084,6 +2108,11 @@ function flxc_bot_tool( $name, array $a, $chat, array &$ctx ) {
 				$display = '' !== $state['full'] ? $state['full'] : __( 'Test', 'flx-chat' );
 				$pay     = flxc_bot_sandbox_pay( $tid, $method );
 				$state['pay_method'] = $method;
+				if ( $prepaid ) {
+					$pnote = flxc_prepaid_attach( $chat, $state, $tid, $ctx, true );
+					$save( $state );
+					return array( 'ok' => true, 'donation' => $tid, 'proxy' => $no_proxy ? 'missing' : '', 'note' => $pnote );
+				}
 				$save( $state );
 				foreach ( flxc_bot_payment_messages( $state['order'], $display, $pay ) as $t ) {
 					$ctx['after'][] = $t;
@@ -2112,13 +2141,14 @@ function flxc_bot_tool( $name, array $a, $chat, array &$ctx ) {
 					'status'               => 'pending',
 					'method'               => 'bank_transfer',
 					'name'                 => $display,
+					'phone'                => flxc_prepaid_phone( $chat, $state, $display ), // 3.4.0: numara gizliyse kişinin verdiği
 					// "E-postama bilgi gelmesin" diyenin e-postası kayda yazılmaz.
 					'email'                => 'hayır' === ( $state['email_notify'] ?? '' ) ? '' : $state['email'],
 					'beneficiaries'        => implode( "\n", $names ),
 					'beneficiary_contacts' => $contacts,
 					'ref_contacts'         => (array) ( $o['refs'] ?? array() ),
 					'dua_rows'             => ! empty( $o['row_duas'] ) ? flxc_bot_order_rows( $o, array( 'full' => $display ) ) : array(),
-					'note'                 => __( 'Created with the WhatsApp assistant.', 'flx-chat' ),
+					'note'                 => flxc_prepaid_record_note( $chat, $state ),
 					'user_id'              => 0,
 					'source_detail'        => 'flx-chat-bot',
 					'proxy_consent'        => ! empty( $state['order']['proxy'] ) && ! empty( $a['proxy_consent'] ),
@@ -2141,8 +2171,13 @@ function flxc_bot_tool( $name, array $a, $chat, array &$ctx ) {
 			$state['done_sig'] = md5( wp_json_encode( $o ) );
 			$gone              = $replace && flxc_bot_cancel_replaced( $replace, $state['donation'], $chat, $state, false );
 			flxc_bot_stat_donation( $state['donation'] );
-			$pay = flxc_bot_pay( $state['donation'], (string) ( $a['method'] ?? '' ) );
+			$pay = flxc_bot_pay( $state['donation'], $prepaid ? 'havale' : (string) ( $a['method'] ?? '' ) );
 			$state['pay_method'] = $pay ? $pay['method'] : 'havale';
+			if ( $prepaid ) {
+				$pnote = flxc_prepaid_attach( $chat, $state, $state['donation'], $ctx, false );
+				$save( $state );
+				return array( 'ok' => true, 'donation' => $state['donation'], 'proxy' => $no_proxy ? 'missing' : '', 'note' => $pnote );
+			}
 			$save( $state );
 			foreach ( flxc_bot_payment_messages( $o, $display, $pay ) as $t ) {
 				$ctx['after'][] = $t;
@@ -2255,6 +2290,10 @@ function flxc_bot_tool( $name, array $a, $chat, array &$ctx ) {
 		case 'payment_info':
 			// 1.25.0: IBAN sunucudan ayrı mesajlarla gider (model "bakıyorum" deyip göndermeyi unutmasın).
 			$r = flxc_bot_info_tool( $name, $a );
+			if ( flxc_prepaid_sum( $state )['n'] ) {
+				$r['note'] = 'Kişi ÖNDEN ÖDEMİŞ, dekontu elimizde: IBAN gönderilmedi. Ödeme isteme; kaydı açmak için eksik bilgiyi iste.';
+				return $r;
+			}
 			if ( flxc_bot_bank_after( $ctx ) ) {
 				$r['note'] = 'Alıcı adı ve IBAN senin mesajından sonra sistemce ayrı mesajlarla gönderilecek. IBAN\'ı sen yazma; tek kısa cümle yeter (ör. "Havale bilgilerimiz aşağıda"). ' . ( $r['note'] ?? '' );
 			}
@@ -2828,6 +2867,9 @@ function flxc_bot_donation_status_text( $id, array $state ) {
 		case 'completed':
 			return 'ONAYLANDI, ödeme alındı. Kişi sorarsa bağışının onaylandığını söyle ve teşekkür et; yetkiliye aktarma.';
 		case 'pending':
+			if ( ! empty( $state['receipt']['short'] ) && (int) ( $state['receipt']['donation'] ?? 0 ) === (int) $id ) {
+				return 'Dekont alındı ama ödeme bağış tutarından az; kalan tutar bekleniyor. Kalanın dekontu gelince ekip onaylar.';
+			}
 			if ( ! empty( $state['receipt']['at'] ) && (int) ( $state['receipt']['donation'] ?? 0 ) === (int) $id && 'match' !== ( $state['receipt']['verdict'] ?? 'match' ) ) {
 				// 1.23.0: tutmayan dekonttan sonra "dekontunuz ulaştı, onaylanacak" denmesin.
 				return 'Ödeme bekleniyor. Gelen dekont bu bağışla uyuşmadı (tutar, alıcı ya da IBAN tutmuyor); ekip ayrıca bakacak. "Dekontunuz ulaştı" ya da "onaylanacak" deme; doğru dekontu gönderebileceğini söyle.';
