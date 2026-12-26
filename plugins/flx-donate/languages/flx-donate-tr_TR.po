@@ -6707,3 +6707,60 @@ msgstr "E-posta (isteğe bağlı)"
 
 msgid "We also send your receipt and certificate to this address."
 msgstr "Makbuz ve sertifikanızı bu adrese de göndeririz."
+
+msgid "Complete your donation"
+msgstr "Bağışınızı tamamlayın"
+
+msgid "Secured by %s"
+msgstr "%s güvencesiyle"
+
+msgid "%s each"
+msgstr "Tanesi %s"
+
+msgid "A separate certificate is made for each name."
+msgstr "Her isim için ayrı sertifika düzenlenir."
+
+msgid "× %s pcs"
+msgstr "× %s adet"
+
+msgid "Your donation was updated"
+msgstr "Bağışınız güncellendi"
+
+msgid "This link belongs to the earlier version. Continue with the updated donation below."
+msgstr "Bu bağlantı önceki haline ait. Aşağıdaki güncel bağışla devam edin."
+
+msgid "This link belongs to the earlier version. You can see the updated donation below."
+msgstr "Bu bağlantı önceki haline ait. Güncel bağışı aşağıda görebilirsiniz."
+
+msgid "View the donation"
+msgstr "Bağışı görüntüle"
+
+msgid "Please write the company title."
+msgstr "Lütfen firma unvanını yazın."
+
+msgid "Please check the tax number: 10 digits, or the 11-digit ID number of a sole trader."
+msgstr "Vergi numarasını kontrol edin: 10 haneli VKN ya da şahıs firmasında 11 haneli T.C. kimlik no."
+
+msgid "Please write the tax office."
+msgstr "Lütfen vergi dairesini yazın."
+
+msgid "Who is the receipt for?"
+msgstr "Makbuz kimin adına?"
+
+msgid "Individual"
+msgstr "Bireysel"
+
+msgid "Company"
+msgstr "Kurumsal"
+
+msgid "Company title"
+msgstr "Firma unvanı"
+
+msgid "Tax number"
+msgstr "Vergi no (VKN)"
+
+msgid "Tax office"
+msgstr "Vergi dairesi"
+
+msgid "Receipt / invoice for a company: %1$s · Tax number: %2$s · Tax office: %3$s"
+msgstr "Makbuz / fatura firma adına: %1$s · VKN: %2$s · Vergi dairesi: %3$s"

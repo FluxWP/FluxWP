@@ -2174,6 +2174,25 @@
     "First and last name": "Ad soyad",
     "Please write your first and last name.": "Lütfen adınızı ve soyadınızı yazın.",
     "E-mail (optional)": "E-posta (isteğe bağlı)",
-    "We also send your receipt and certificate to this address.": "Makbuz ve sertifikanızı bu adrese de göndeririz."
+    "We also send your receipt and certificate to this address.": "Makbuz ve sertifikanızı bu adrese de göndeririz.",
+    "Complete your donation": "Bağışınızı tamamlayın",
+    "Secured by %s": "%s güvencesiyle",
+    "%s each": "Tanesi %s",
+    "A separate certificate is made for each name.": "Her isim için ayrı sertifika düzenlenir.",
+    "× %s pcs": "× %s adet",
+    "Your donation was updated": "Bağışınız güncellendi",
+    "This link belongs to the earlier version. Continue with the updated donation below.": "Bu bağlantı önceki haline ait. Aşağıdaki güncel bağışla devam edin.",
+    "This link belongs to the earlier version. You can see the updated donation below.": "Bu bağlantı önceki haline ait. Güncel bağışı aşağıda görebilirsiniz.",
+    "View the donation": "Bağışı görüntüle",
+    "Please write the company title.": "Lütfen firma unvanını yazın.",
+    "Please check the tax number: 10 digits, or the 11-digit ID number of a sole trader.": "Vergi numarasını kontrol edin: 10 haneli VKN ya da şahıs firmasında 11 haneli T.C. kimlik no.",
+    "Please write the tax office.": "Lütfen vergi dairesini yazın.",
+    "Who is the receipt for?": "Makbuz kimin adına?",
+    "Individual": "Bireysel",
+    "Company": "Kurumsal",
+    "Company title": "Firma unvanı",
+    "Tax number": "Vergi no (VKN)",
+    "Tax office": "Vergi dairesi",
+    "Receipt / invoice for a company: %1$s · Tax number: %2$s · Tax office: %3$s": "Makbuz / fatura firma adına: %1$s · VKN: %2$s · Vergi dairesi: %3$s"
   }
 }

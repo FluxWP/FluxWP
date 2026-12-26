@@ -2103,6 +2103,25 @@
     "First and last name": "Имя и фамилия",
     "Please write your first and last name.": "Пожалуйста, укажите имя и фамилию.",
     "E-mail (optional)": "Эл. почта (необязательно)",
-    "We also send your receipt and certificate to this address.": "Мы также отправим квитанцию и сертификат на этот адрес."
+    "We also send your receipt and certificate to this address.": "Мы также отправим квитанцию и сертификат на этот адрес.",
+    "Complete your donation": "Завершите пожертвование",
+    "Secured by %s": "Под защитой %s",
+    "%s each": "%s за штуку",
+    "A separate certificate is made for each name.": "На каждое имя оформляется отдельный сертификат.",
+    "× %s pcs": "× %s шт.",
+    "Your donation was updated": "Ваше пожертвование обновлено",
+    "This link belongs to the earlier version. Continue with the updated donation below.": "Эта ссылка относится к прежней версии. Продолжите с обновлённым пожертвованием ниже.",
+    "This link belongs to the earlier version. You can see the updated donation below.": "Эта ссылка относится к прежней версии. Обновлённое пожертвование показано ниже.",
+    "View the donation": "Посмотреть пожертвование",
+    "Please write the company title.": "Укажите название компании.",
+    "Please check the tax number: 10 digits, or the 11-digit ID number of a sole trader.": "Проверьте налоговый номер: 10 цифр или 11-значный номер удостоверения предпринимателя.",
+    "Please write the tax office.": "Укажите налоговую инспекцию.",
+    "Who is the receipt for?": "На кого оформить квитанцию?",
+    "Individual": "Частное лицо",
+    "Company": "Компания",
+    "Company title": "Название компании",
+    "Tax number": "Налоговый номер",
+    "Tax office": "Налоговая инспекция",
+    "Receipt / invoice for a company: %1$s · Tax number: %2$s · Tax office: %3$s": "Квитанция / счёт на компанию: %1$s · Налоговый номер: %2$s · Налоговая инспекция: %3$s"
   }
 }

@@ -6460,3 +6460,60 @@ msgstr "Эл. почта (необязательно)"
 
 msgid "We also send your receipt and certificate to this address."
 msgstr "Мы также отправим квитанцию и сертификат на этот адрес."
+
+msgid "Complete your donation"
+msgstr "Завершите пожертвование"
+
+msgid "Secured by %s"
+msgstr "Под защитой %s"
+
+msgid "%s each"
+msgstr "%s за штуку"
+
+msgid "A separate certificate is made for each name."
+msgstr "На каждое имя оформляется отдельный сертификат."
+
+msgid "× %s pcs"
+msgstr "× %s шт."
+
+msgid "Your donation was updated"
+msgstr "Ваше пожертвование обновлено"
+
+msgid "This link belongs to the earlier version. Continue with the updated donation below."
+msgstr "Эта ссылка относится к прежней версии. Продолжите с обновлённым пожертвованием ниже."
+
+msgid "This link belongs to the earlier version. You can see the updated donation below."
+msgstr "Эта ссылка относится к прежней версии. Обновлённое пожертвование показано ниже."
+
+msgid "View the donation"
+msgstr "Посмотреть пожертвование"
+
+msgid "Please write the company title."
+msgstr "Укажите название компании."
+
+msgid "Please check the tax number: 10 digits, or the 11-digit ID number of a sole trader."
+msgstr "Проверьте налоговый номер: 10 цифр или 11-значный номер удостоверения предпринимателя."
+
+msgid "Please write the tax office."
+msgstr "Укажите налоговую инспекцию."
+
+msgid "Who is the receipt for?"
+msgstr "На кого оформить квитанцию?"
+
+msgid "Individual"
+msgstr "Частное лицо"
+
+msgid "Company"
+msgstr "Компания"
+
+msgid "Company title"
+msgstr "Название компании"
+
+msgid "Tax number"
+msgstr "Налоговый номер"
+
+msgid "Tax office"
+msgstr "Налоговая инспекция"
+
+msgid "Receipt / invoice for a company: %1$s · Tax number: %2$s · Tax office: %3$s"
+msgstr "Квитанция / счёт на компанию: %1$s · Налоговый номер: %2$s · Налоговая инспекция: %3$s"

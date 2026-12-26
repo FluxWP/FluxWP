@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.2.1
+
+- Sohbetten güncellenen bağışın eski ödeme linki kişiyi güncel bağışa götürür (Flux Donate 3.2.0 ile).
+
 ## 3.2.0
 
 - **Sohbet ⋮ menüsü yeniden tam.** Yeni ekrana geçişte kaybolanlar geri geldi: Asistan kullanımı (günlük sınırı sıfırla), Kişi hafızası (ekle, düzenle, sil, şimdi özetle), Hatırlatıcılar (durdur, yeniden başlat, sil), Kara liste, Sohbeti dışa aktar, Sohbet geçmişini temizle.

@@ -1,5 +1,11 @@
 # Değişiklikler
 
+## 3.2.0
+
+- **Ödeme sayfası yenilendi.** Sayfa ortalı ve iki sütun: solda "Bilgileriniz" ve "Ödeme", sağda toplam tutar ile adına bağış yapılan kişiler ("× 1 adet"). Telefonda tek sütun. Düğmede tutar yazar ("900 ₺ öde"), altta ödemeyi alan kuruluş görünür ("EsnekPOS güvencesiyle").
+- **Kurumsal bağış:** "Kurumsal" seçen kişi firma unvanı, vergi no (VKN ya da şahıs firmasında T.C. kimlik no) ve vergi dairesi yazar. Numara hane kontrolünden geçer. Bilgiler siparişe ve sipariş notuna kaydedilir, ödeme sayfasında bir daha gösterilmez. Türkiye'deki mağazalarda görünür (süzgeç: `flxb_wc_pay_company`).
+- **Ödenecek bir şey kalmadıysa düz uyarı yerine durum sayfası:** ödenmiş bağışta teşekkür ve sertifikalar (bağlantı ve PDF), iptal edilende yeni bağış düğmesi, havale bekleyende IBAN ve dekont yükleme. Sohbetten güncellenen bağışın eski linki yenisine götürür (Flux Chat 3.2.1 ile). Kişinin iletişim bilgisi bu sayfalarda yazmaz.
+
 ## 3.1.2
 
 - Birden çok kişi adına yapılan bağışta her sertifika gönderilir: kendi telefonu ya da e-postası olmayan kişinin sertifikası ödeyene gider. Önceden hazırlanıyor ama "Kişinin telefonu yok" denip gönderilmiyordu.

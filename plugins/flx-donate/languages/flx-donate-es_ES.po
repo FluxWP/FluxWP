@@ -6406,3 +6406,60 @@ msgstr "Correo electrónico (opcional)"
 
 msgid "We also send your receipt and certificate to this address."
 msgstr "También enviamos su recibo y certificado a esta dirección."
+
+msgid "Complete your donation"
+msgstr "Complete su donación"
+
+msgid "Secured by %s"
+msgstr "Protegido por %s"
+
+msgid "%s each"
+msgstr "%s cada uno"
+
+msgid "A separate certificate is made for each name."
+msgstr "Se emite un certificado aparte para cada nombre."
+
+msgid "× %s pcs"
+msgstr "× %s ud."
+
+msgid "Your donation was updated"
+msgstr "Su donación se ha actualizado"
+
+msgid "This link belongs to the earlier version. Continue with the updated donation below."
+msgstr "Este enlace pertenece a la versión anterior. Continúe con la donación actualizada a continuación."
+
+msgid "This link belongs to the earlier version. You can see the updated donation below."
+msgstr "Este enlace pertenece a la versión anterior. Puede ver la donación actualizada a continuación."
+
+msgid "View the donation"
+msgstr "Ver la donación"
+
+msgid "Please write the company title."
+msgstr "Escriba la razón social."
+
+msgid "Please check the tax number: 10 digits, or the 11-digit ID number of a sole trader."
+msgstr "Revise el número fiscal: 10 dígitos, o el número de identidad de 11 dígitos de un autónomo."
+
+msgid "Please write the tax office."
+msgstr "Escriba la oficina fiscal."
+
+msgid "Who is the receipt for?"
+msgstr "¿A nombre de quién es el recibo?"
+
+msgid "Individual"
+msgstr "Particular"
+
+msgid "Company"
+msgstr "Empresa"
+
+msgid "Company title"
+msgstr "Razón social"
+
+msgid "Tax number"
+msgstr "Número fiscal"
+
+msgid "Tax office"
+msgstr "Oficina fiscal"
+
+msgid "Receipt / invoice for a company: %1$s · Tax number: %2$s · Tax office: %3$s"
+msgstr "Recibo / factura para una empresa: %1$s · Número fiscal: %2$s · Oficina fiscal: %3$s"

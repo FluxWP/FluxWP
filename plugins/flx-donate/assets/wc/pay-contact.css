@@ -5,6 +5,17 @@
 .flxb-pc__wide { grid-column: 1 / -1; }
 .flxb-pc__help { margin: .75rem 0 0; font-size: .9rem; line-height: 1.45; color: var(--flx-text, #475569); }
 
+
+/* 3.2.0: individual / company */
+.flxb-pc .flxb-pc__kind { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; min-width: 0; margin: 0 0 12px; padding: 4px; border: 0; border-radius: 12px; background: color-mix(in srgb, var(--flx-primary, #1F2937) 8%, var(--flx-surface, #fff)); }
+.flxb-pc__kind label { position: relative; display: block; margin: 0; cursor: pointer; }
+.flxb-pc__kind input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.flxb-pc__kind span { display: grid; place-items: center; min-height: 44px; padding: 6px 10px; border-radius: 9px; font-weight: 700; color: var(--flx-text, #475569); }
+.flxb-pc__kind input:checked + span { background: var(--flx-surface, #fff); color: var(--flx-primary, #1F2937); box-shadow: 0 1px 3px rgba(0, 0, 0, .14); }
+.flxb-pc__kind input:focus-visible + span { outline: 2px solid var(--flx-primary, #1F2937); outline-offset: 2px; }
+.flxb-pc__company { margin-bottom: 12px; }
+.flxb-pc__company[hidden] { display: none; }
+
 .woocommerce-order-pay #order_review .shop_table td { vertical-align: top; }
 .woocommerce-order-pay #order_review .wc-item-meta { margin: .5rem 0 0; padding: 0; list-style: none; }
 .woocommerce-order-pay #order_review .wc-item-meta li { margin: .35rem 0 0; padding: 0; }
@@ -14,7 +25,7 @@
 
 @media (max-width: 600px) {
 	.flxb-pc { padding: 1rem; }
-	.flxb-pc__row { grid-template-columns: minmax(0, 1fr); }
+	.flxb-pc__row:not(.flxb-pc__company) { grid-template-columns: minmax(0, 1fr); }
 	/* The summary as lines: title, quantity and price on one line, the details and names under it in full width. */
 	.woocommerce-order-pay #order_review .shop_table, .woocommerce-order-pay #order_review .shop_table tbody, .woocommerce-order-pay #order_review .shop_table tfoot { display: block; width: 100%; }
 	.woocommerce-order-pay #order_review .shop_table thead { display: none; }
@@ -25,4 +36,95 @@
 	.woocommerce-order-pay #order_review .shop_table tbody .product-name { display: contents; }
 	.woocommerce-order-pay #order_review .shop_table .wc-item-meta { grid-column: 1 / -1; grid-row: 2; }
 	.woocommerce-order-pay #order_review .shop_table tfoot td { text-align: end; }
+}
+
+/* ---------- 3.2.0: the payment page of a donation (FLXB_WC_Pay_Page): two centred columns, one on phones ---------- */
+.flxb-pay { --p: var(--flx-primary, #1F2937); --p-word: var(--p); --line: var(--flx-line, #D9DEE5); --ink: var(--flx-ink, #111827); --text: var(--flx-text, #475569); --bg: var(--flx-surface, #fff); --r: var(--flx-radius, 16px); display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 380px); grid-template-rows: auto auto 1fr auto; column-gap: 28px; align-items: start; width: 100%; max-width: 1080px; margin-inline: auto; counter-reset: flxb-step; color: var(--text); }
+.flxb-pay *, .flxb-pay *::before { box-sizing: border-box; }
+.flxb-pay > * { grid-column: 1; min-width: 0; }
+.flxb-pay > .flxb-pay__head { grid-column: 1 / -1; grid-row: 1; margin: 0 0 24px; }
+.flxb-pay > .flxb-pay__sum { grid-column: 2; grid-row: 2 / span 2; }
+.flxb-pay > .flxb-pc { grid-row: 2; }
+.flxb-pay > #order_review { grid-row: 3; }
+.flxb-pay > .flxb-pay__by { grid-column: 1 / -1; grid-row: 4; }
+.flxb-pay .flxb-pay__title { margin: 0; font-size: clamp(1.55rem, 3vw, 2rem); line-height: 1.2; color: var(--ink); }
+.flxb-pay .flxb-pay__h { display: flex; align-items: center; gap: 10px; margin: 0 0 16px; padding: 0; font-size: 1.15rem; line-height: 1.3; color: var(--ink); }
+.flxb-pay .flxb-pay__h::before { counter-increment: flxb-step; content: counter(flxb-step); flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--p); color: #fff; font-size: .875rem; font-weight: 700; }
+.flxb-pay > .flxb-pc, .flxb-pay > #order_review { margin: 0 0 18px; padding: 24px; border: 1px solid var(--line); border-radius: calc(var(--r) + 2px); background: var(--bg); }
+
+.flxb-pay__sum { overflow: hidden; margin: 0 0 18px; border: 1px solid var(--line); border-radius: calc(var(--r) + 2px); background: var(--bg); }
+.flxb-pay .flxb-pay__total { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 0; padding: 20px 24px; background: var(--p); color: #fff; }
+.flxb-pay .flxb-pay__total strong { font-size: 2rem; line-height: 1.1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; color: inherit; }
+.flxb-pay__line { padding: 18px 24px; }
+.flxb-pay__line + .flxb-pay__line { border-top: 1px solid var(--line); }
+.flxb-pay .flxb-pay__what { display: flex; justify-content: space-between; gap: 12px; margin: 0; font-size: 1.1rem; line-height: 1.35; color: var(--ink); }
+.flxb-pay .flxb-pay__sub { margin: 4px 0 0; font-size: .92rem; line-height: 1.45; }
+.flxb-pay .flxb-pay__names { list-style: none; counter-reset: flxb-n; margin: 14px 0 0; padding: 0; border-top: 1px solid var(--line); }
+.flxb-pay .flxb-pay__names li { counter-increment: flxb-n; display: flex; align-items: center; gap: 10px; margin: 0; padding: 9px 0; border-bottom: 1px solid color-mix(in srgb, var(--line) 60%, transparent); font-weight: 600; line-height: 1.35; color: var(--ink); }
+.flxb-pay .flxb-pay__names li:last-child { padding-bottom: 0; border-bottom: 0; }
+.flxb-pay .flxb-pay__names li::before { content: counter(flxb-n); flex: none; display: grid; place-items: center; min-width: 24px; height: 24px; border-radius: 12px; background: color-mix(in srgb, var(--p) 10%, var(--bg)); color: var(--p-word); font-size: .78rem; font-weight: 700; }
+.flxb-pay .flxb-pay__names span { min-width: 0; overflow-wrap: anywhere; }
+.flxb-pay .flxb-pay__names em { margin-inline-start: auto; flex: none; font-style: normal; font-weight: 600; font-size: .9rem; color: var(--text); }
+.flxb-pay .flxb-pay__rows { margin: 0; padding: 14px 24px; border-top: 1px solid var(--line); }
+.flxb-pay .flxb-pay__rows div { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; }
+.flxb-pay .flxb-pay__rows :is(dt, dd) { margin: 0; }
+
+.flxb-pay #order_review > .shop_table { display: none; }
+.flxb-pay #payment { margin: 0; padding: 0; border: 0; border-radius: 0; background: none; }
+.flxb-pay #payment ul.payment_methods { display: grid; gap: 10px; margin: 0; padding: 0 !important; border: 0 !important; list-style: none; }
+.flxb-pay #payment ul.payment_methods li.wc_payment_method { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 !important; padding: 14px 16px !important; border: 1.5px solid var(--line); border-radius: 12px; background: none; line-height: 1.35; }
+.flxb-pay #payment ul.payment_methods li.wc_payment_method::before, .flxb-pay #payment ul.payment_methods li.wc_payment_method::after { content: none; display: none; }
+.flxb-pay #payment ul.payment_methods li.wc_payment_method:has(> input:checked) { border-color: var(--p); background: color-mix(in srgb, var(--p) 4%, var(--bg)); }
+.flxb-pay #payment ul.payment_methods li.wc_payment_method > input.input-radio { flex: none; width: 20px; height: 20px; margin: 0 !important; accent-color: var(--p); }
+.flxb-pay #payment ul.payment_methods li.wc_payment_method > label { display: inline !important; flex: 1; margin: 0 !important; padding: 0; font-size: 1rem; font-weight: 700; color: var(--ink); cursor: pointer; }
+.flxb-pay #payment ul.payment_methods li.wc_payment_method > .payment_box { flex-basis: 100%; margin: 4px 0 0 !important; padding: 14px 0 0 !important; border-top: 1px solid var(--line); border-radius: 0; background: none !important; color: inherit; }
+.flxb-pay #payment ul.payment_methods li.wc_payment_method > .payment_box::before { display: none !important; }
+.flxb-pay #payment .payment_box fieldset { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0; padding: 0; border: 0; }
+.flxb-pay #payment .payment_box fieldset > * { grid-column: 1 / -1; width: auto; margin: 0 !important; }
+.flxb-pay #payment .payment_box fieldset > .form-row { float: none; padding: 0 !important; }
+.flxb-pay #payment .payment_box fieldset > :is(.form-row-first, .form-row-last) { grid-column: auto; }
+.flxb-pay #payment .payment_box fieldset > .clear { display: none; }
+.flxb-pay #payment .payment_box fieldset .form-row > label { display: block; margin: 0 0 6px; font-size: .88rem; font-weight: 600; line-height: 1.35; color: var(--text); }
+.flxb-pay #payment .payment_box fieldset .form-row :is(input.input-text, select) { width: 100%; min-height: 52px; padding: 12px 14px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--ink); font-size: 1rem; }
+.flxb-pay #payment .payment_box fieldset .form-row :is(input.input-text, select):focus { outline: none; border-color: var(--p); box-shadow: 0 0 0 3px color-mix(in srgb, var(--p) 16%, transparent); }
+.flxb-pay #payment div.form-row { margin: 0; padding: 18px 0 0 !important; }
+.flxb-pay #payment #place_order { position: static; transform: none; float: none; display: flex; align-items: center; justify-content: center; gap: 10px; width: 100% !important; min-height: 58px; margin: 18px 0 0 !important; border-radius: 14px; font-size: 1.1rem; font-weight: 700; }
+.flxb-pay #payment #place_order::before { content: ""; flex: none; width: 1.15em; height: 1.15em; background: currentColor; -webkit-mask: var(--flxb-lock) center / contain no-repeat; mask: var(--flxb-lock) center / contain no-repeat; }
+.flxb-pay { --flxb-lock: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4.5' y='10.5' width='15' height='10' rx='2.5'/%3E%3Cpath d='M8 10.5V7.5a4 4 0 0 1 8 0v3'/%3E%3C/svg%3E"); }
+.flxb-pay .flxb-pay__by { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 8px 0 0; font-weight: 600; line-height: 1.4; }
+.flxb-pay .flxb-pay__by svg { flex: none; width: 20px; height: 20px; color: var(--p-word); }
+body.flxb-paypage .woocommerce > :is(.flxb-pay, .woocommerce-notices-wrapper, .flxb-done) { grid-column: 1 / -1; }
+/* The theme keeps the pay button at the bottom of the screen; here it is inside the card. */
+body.flxb-paypage.woocommerce-order-pay { padding-bottom: 0; }
+body.flxb-paypage.woocommerce-order-pay::after { content: none; }
+@media (prefers-color-scheme: dark) {
+	body.flx-dark .flxb-pay { --p-word: var(--flx-d-link, var(--p)); }
+	body.flx-dark .flxb-pc__kind input:checked + span { color: var(--flx-d-link, var(--flx-primary)); }
+}
+
+/* Nothing to pay: the status card and the certificates */
+body.flxb-paypage .flxb-done.woocommerce { display: grid !important; grid-template-columns: minmax(0, 1fr) !important; gap: 24px; max-width: 760px !important; margin-inline: auto !important; }
+.flxb-done > * { grid-column: 1; min-width: 0; margin-block: 0; }
+body.flxb-paypage .flxb-done.woocommerce:has(> .flxwb-ty) { max-width: 1080px !important; }
+.flxb-done > .flxwb-result .flxwb-result__head { flex-direction: column; align-items: center; text-align: center; gap: 16px; }
+.flxb-done > .flxwb-result .flxwb-result__icon { width: 72px; height: 72px; }
+.flxb-done > .flxwb-result .flxwb-result__icon .flxwb-ic { width: 36px; height: 36px; }
+.flxb-done > .flxwb-result .flxwb-result__title { font-size: clamp(1.5rem, 3.4vw, 2rem); }
+.flxb-done > .flxwb-result .flxwb-result__acts { justify-content: center; }
+
+@media (max-width: 860px) {
+	.flxb-pay { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+	.flxb-pay > :is(.flxb-pay__head, .flxb-pay__sum, .flxb-pc, #order_review, .flxb-pay__by) { grid-column: 1; grid-row: auto; }
+	.flxb-pay > .flxb-pay__head { margin-bottom: 16px; }
+	.flxb-pay > .flxb-pc, .flxb-pay > #order_review { padding: 18px 16px; margin-bottom: 14px; }
+	.flxb-pay__sum { margin-bottom: 14px; }
+	.flxb-pay .flxb-pay__total { padding: 16px; }
+	.flxb-pay__line, .flxb-pay .flxb-pay__rows { padding: 16px; }
+	.flxb-pay #payment ul.payment_methods li.wc_payment_method { padding: 14px 12px !important; }
+}
+@media (min-width: 700px) {
+	body.flxb-paypage .flxb-done.woocommerce:has(.flxwb-cert ~ .flxwb-cert) { max-width: 960px !important; }
+	.flxb-done > .flxwb-certs:has(.flxwb-cert ~ .flxwb-cert) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+	.flxb-done > .flxwb-certs:has(.flxwb-cert ~ .flxwb-cert) > * { margin: 0; }
+	.flxb-done > .flxwb-certs > .flxwb-certs__title { grid-column: 1 / -1; }
 }

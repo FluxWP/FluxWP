@@ -2103,6 +2103,25 @@
     "First and last name": "Prénom et nom",
     "Please write your first and last name.": "Veuillez écrire votre prénom et votre nom.",
     "E-mail (optional)": "E-mail (facultatif)",
-    "We also send your receipt and certificate to this address.": "Nous envoyons aussi votre reçu et votre certificat à cette adresse."
+    "We also send your receipt and certificate to this address.": "Nous envoyons aussi votre reçu et votre certificat à cette adresse.",
+    "Complete your donation": "Finalisez votre don",
+    "Secured by %s": "Sécurisé par %s",
+    "%s each": "%s l’unité",
+    "A separate certificate is made for each name.": "Un certificat distinct est établi pour chaque nom.",
+    "× %s pcs": "× %s",
+    "Your donation was updated": "Votre don a été mis à jour",
+    "This link belongs to the earlier version. Continue with the updated donation below.": "Ce lien correspond à la version précédente. Continuez avec le don mis à jour ci-dessous.",
+    "This link belongs to the earlier version. You can see the updated donation below.": "Ce lien correspond à la version précédente. Vous pouvez voir le don mis à jour ci-dessous.",
+    "View the donation": "Voir le don",
+    "Please write the company title.": "Veuillez indiquer la raison sociale.",
+    "Please check the tax number: 10 digits, or the 11-digit ID number of a sole trader.": "Vérifiez le numéro fiscal : 10 chiffres, ou le numéro d’identité à 11 chiffres d’un entrepreneur individuel.",
+    "Please write the tax office.": "Veuillez indiquer le centre des impôts.",
+    "Who is the receipt for?": "À quel nom est le reçu ?",
+    "Individual": "Particulier",
+    "Company": "Entreprise",
+    "Company title": "Raison sociale",
+    "Tax number": "Numéro fiscal",
+    "Tax office": "Centre des impôts",
+    "Receipt / invoice for a company: %1$s · Tax number: %2$s · Tax office: %3$s": "Reçu / facture pour une entreprise : %1$s · Numéro fiscal : %2$s · Centre des impôts : %3$s"
   }
 }

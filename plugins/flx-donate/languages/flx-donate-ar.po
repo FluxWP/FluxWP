@@ -6616,3 +6616,60 @@ msgstr "البريد الإلكتروني (اختياري)"
 
 msgid "We also send your receipt and certificate to this address."
 msgstr "نرسل الإيصال والشهادة أيضًا إلى هذا العنوان."
+
+msgid "Complete your donation"
+msgstr "أكمل تبرعك"
+
+msgid "Secured by %s"
+msgstr "مؤمَّن بواسطة %s"
+
+msgid "%s each"
+msgstr "%s للواحدة"
+
+msgid "A separate certificate is made for each name."
+msgstr "تصدر شهادة منفصلة لكل اسم."
+
+msgid "× %s pcs"
+msgstr "× %s"
+
+msgid "Your donation was updated"
+msgstr "تم تحديث تبرعك"
+
+msgid "This link belongs to the earlier version. Continue with the updated donation below."
+msgstr "هذا الرابط يخص النسخة السابقة. تابع بالتبرع المحدَّث أدناه."
+
+msgid "This link belongs to the earlier version. You can see the updated donation below."
+msgstr "هذا الرابط يخص النسخة السابقة. يمكنك رؤية التبرع المحدَّث أدناه."
+
+msgid "View the donation"
+msgstr "عرض التبرع"
+
+msgid "Please write the company title."
+msgstr "يرجى كتابة اسم الشركة."
+
+msgid "Please check the tax number: 10 digits, or the 11-digit ID number of a sole trader."
+msgstr "يرجى التحقق من الرقم الضريبي: 10 أرقام، أو رقم الهوية المكوَّن من 11 رقمًا لصاحب المؤسسة الفردية."
+
+msgid "Please write the tax office."
+msgstr "يرجى كتابة مكتب الضرائب."
+
+msgid "Who is the receipt for?"
+msgstr "باسم من الإيصال؟"
+
+msgid "Individual"
+msgstr "فرد"
+
+msgid "Company"
+msgstr "شركة"
+
+msgid "Company title"
+msgstr "اسم الشركة"
+
+msgid "Tax number"
+msgstr "الرقم الضريبي"
+
+msgid "Tax office"
+msgstr "مكتب الضرائب"
+
+msgid "Receipt / invoice for a company: %1$s · Tax number: %2$s · Tax office: %3$s"
+msgstr "إيصال / فاتورة لشركة: %1$s · الرقم الضريبي: %2$s · مكتب الضرائب: %3$s"

@@ -6406,3 +6406,60 @@ msgstr "E-Mail (optional)"
 
 msgid "We also send your receipt and certificate to this address."
 msgstr "Wir senden Ihre Quittung und Urkunde auch an diese Adresse."
+
+msgid "Complete your donation"
+msgstr "Schließen Sie Ihre Spende ab"
+
+msgid "Secured by %s"
+msgstr "Gesichert durch %s"
+
+msgid "%s each"
+msgstr "je %s"
+
+msgid "A separate certificate is made for each name."
+msgstr "Für jeden Namen wird eine eigene Urkunde ausgestellt."
+
+msgid "× %s pcs"
+msgstr "× %s Stk."
+
+msgid "Your donation was updated"
+msgstr "Ihre Spende wurde aktualisiert"
+
+msgid "This link belongs to the earlier version. Continue with the updated donation below."
+msgstr "Dieser Link gehört zur früheren Fassung. Fahren Sie unten mit der aktualisierten Spende fort."
+
+msgid "This link belongs to the earlier version. You can see the updated donation below."
+msgstr "Dieser Link gehört zur früheren Fassung. Die aktualisierte Spende sehen Sie unten."
+
+msgid "View the donation"
+msgstr "Spende ansehen"
+
+msgid "Please write the company title."
+msgstr "Bitte geben Sie den Firmennamen ein."
+
+msgid "Please check the tax number: 10 digits, or the 11-digit ID number of a sole trader."
+msgstr "Bitte prüfen Sie die Steuernummer: 10 Ziffern oder die 11-stellige Ausweisnummer bei Einzelunternehmen."
+
+msgid "Please write the tax office."
+msgstr "Bitte geben Sie das Finanzamt ein."
+
+msgid "Who is the receipt for?"
+msgstr "Für wen ist die Quittung?"
+
+msgid "Individual"
+msgstr "Privatperson"
+
+msgid "Company"
+msgstr "Unternehmen"
+
+msgid "Company title"
+msgstr "Firmenname"
+
+msgid "Tax number"
+msgstr "Steuernummer"
+
+msgid "Tax office"
+msgstr "Finanzamt"
+
+msgid "Receipt / invoice for a company: %1$s · Tax number: %2$s · Tax office: %3$s"
+msgstr "Quittung / Rechnung für ein Unternehmen: %1$s · Steuernummer: %2$s · Finanzamt: %3$s"

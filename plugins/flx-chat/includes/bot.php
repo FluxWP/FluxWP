@@ -2558,6 +2558,10 @@ function flxc_bot_cancel_replaced( $old, $new, $chat, array &$state, $sandbox ) 
 		if ( ! $order->has_status( array( 'pending', 'on-hold' ) ) ) {
 			return false;
 		}
+		$next = flxc_pay_order( (int) $new );
+		if ( $next ) {
+			$order->update_meta_data( '_flxb_replaced_by', $next->get_id() ); // 3.2.1: the old payment link leads to the new one (Flux Donate 3.2.0)
+		}
 		$order->update_status( 'cancelled', $note );
 	} else {
 		$d = FLXB_Donations::get( (int) $old );
