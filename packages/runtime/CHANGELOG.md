@@ -1,5 +1,9 @@
 # @fluxwp/runtime
 
+## 0.4.6
+- The persisted cache keeps every query that has data. A failed refresh (no connection) no longer drops the saved config, menu and lists.
+- `edit.php`, `users.php` and other plain admin pages in manifest routes no longer claim another page, post type or taxonomy on the same file (@fluxwp/manifest 0.2.2, which also reads `*_gmt` dates as UTC).
+
 ## 0.4.5
 - `WaEngine` (REST, mobile inbox) takes `realtime?: RealtimeFeed`: a `chat.` signal syncs at once (a signal during a sync queues one more), polling falls to the 120 s safety net while connected and returns to normal as soon as the socket drops. Without the option nothing changes.
 

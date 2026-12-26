@@ -1,1 +1,1 @@
-FluxWP 1.0.8 keeps the logo readable across light and dark sign-in screens. If you get HTTP 500 after browser approval, update the Flux Admin plugin on your WordPress site to version 1.23.3 or newer.
+FluxWP 1.0.10 shows the right times in lists, picks up menu and settings changes from your site within seconds, keeps your last data when you are offline, and tidies many screens: floating buttons, side menu, tabs and page backgrounds.

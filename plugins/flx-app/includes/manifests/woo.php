@@ -3,7 +3,7 @@
  * WooCommerce manifesti (`woo`): siparişler (liste, detay, durum, not), ürünler (fiyat/stok hızlı düzen), müşteriler.
  * WooCommerce REST (`wc/v3`) üzerinden; HPOS'tan bağımsız. Yalnız WooCommerce etkinse kaydolur.
  *
- * @flx-lazy flxapp_manifest
+ * @flx-lazy flxapp_manifest, woocommerce_rest_prepare_shop_order_object
  * @flx-lazy-order 18
  */
 
@@ -18,6 +18,19 @@ add_filter(
 		return $m;
 	},
 	6,
+	2
+);
+
+// Sipariş durumunun okunur adı ("processing" yerine "Hazırlanıyor"); yalnız uygulamanın isteklerine eklenir.
+add_filter(
+	'woocommerce_rest_prepare_shop_order_object',
+	function ( $res, $order ) {
+		if ( $res instanceof WP_REST_Response && $order instanceof WC_Order && '' !== flxapp_request_platform() ) {
+			$res->data['status_label'] = wc_get_order_status_name( $order->get_status() );
+		}
+		return $res;
+	},
+	10,
 	2
 );
 
@@ -95,7 +108,7 @@ function flxapp_woo_manifest() {
 				'columns' => array(
 					array( 'label' => __( 'Order', 'flx-app' ), 'value' => '#{{number}}' ),
 					array( 'label' => __( 'Customer', 'flx-app' ), 'value' => '{{billing.first_name}} {{billing.last_name}}', 'width' => 2 ),
-					array( 'label' => __( 'Status', 'flx-app' ), 'value' => '{{status}}' ),
+					array( 'label' => __( 'Status', 'flx-app' ), 'value' => '{{status_label|default:status}}' ),
 					array( 'label' => __( 'Date', 'flx-app' ), 'value' => '{{date_created_gmt|ago}}' ),
 					array( 'label' => __( 'Amount', 'flx-app' ), 'value' => '{{total|money:currency}}', 'align' => 'end' ),
 				),
@@ -127,7 +140,7 @@ function flxapp_woo_manifest() {
 						'type'  => 'stats',
 						'items' => array(
 							array( 'label' => __( 'Amount', 'flx-app' ), 'value' => '{{total|money:currency}}' ),
-							array( 'label' => __( 'Status', 'flx-app' ), 'value' => '{{status}}' ),
+							array( 'label' => __( 'Status', 'flx-app' ), 'value' => '{{status_label|default:status}}' ),
 							array( 'label' => __( 'Payment', 'flx-app' ), 'value' => '{{payment_method_title|default:\'—\'}}' ),
 						),
 					),

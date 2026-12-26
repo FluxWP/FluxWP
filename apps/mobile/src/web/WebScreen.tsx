@@ -40,6 +40,8 @@ export function WebScreen({ path, title, note }: { path: string; title?: string;
   const [pageTitle, setPageTitle] = useState(title ?? '');
   const retried = useRef(false);
   const demo = account.siteUrl === DEMO_SITE;
+  /** The page's own background, so the areas around it (top bar, behind the tab bar) continue the same surface. */
+  const [pageBg, setPageBg] = useState<string | null>(null);
   const session = useMemo(() => new WebSessionManager(account, api, (config.features?.web_session ?? true) && (me?.web_session ?? true)), [account, api, config.features?.web_session, me?.web_session]);
   const ua = embedUserAgent({ version: APP_VERSION, surface: 'mobile', brand: brand.slug, os: Platform.OS });
 
@@ -91,7 +93,7 @@ export function WebScreen({ path, title, note }: { path: string; title?: string;
   if (failed) return <EmptyState icon="alert" title={t('mobile.web.error')} body={reason || undefined} action={{ label: t('mobile.web.reload'), onPress: () => (retried.current = false, void load()) }} />;
   if (!src) return <Skeleton variant="page" rows={4} />;
   return (
-    <ChromeFrame style={styles.screen} bottom={bottom}>
+    <ChromeFrame style={[styles.screen, { backgroundColor: pageBg ?? theme.colors.bg }]} bottom={bottom}>
       {note || demo ? <Text variant="caption" style={styles.note}>{demo ? t('mobile.web.demo') : note}</Text> : null}
       <WebView
         ref={ref}
@@ -107,7 +109,10 @@ export function WebScreen({ path, title, note }: { path: string; title?: string;
         setSupportMultipleWindows={false}
         originWhitelist={['https://*', 'http://*', 'about:*']}
         onShouldStartLoadWithRequest={onRequest}
+        injectedJavaScript={PAGE_BG}
         onMessage={(e: WebViewMessageEvent) => {
+          const bg = pageBackground(e.nativeEvent.data);
+          if (bg) return setPageBg(bg);
           const m = parseBridgeMessage(e.nativeEvent.data);
           if (m?.type === 'title') setPageTitle(m.title);
           else if (m?.type === 'toast') renderer.ui.toast(m.text, m.tone);
@@ -129,10 +134,28 @@ export function WebScreen({ path, title, note }: { path: string; title?: string;
         }}
         startInLoadingState
         renderLoading={() => <View style={styles.loading}><Skeleton variant="page" rows={4} /></View>}
-        style={{ backgroundColor: theme.colors.bg }}
+        style={{ backgroundColor: pageBg ?? theme.colors.bg }}
       />
     </ChromeFrame>
   );
+}
+
+/** Sends the page's painted background as "flx-bg:r,g,b" (a canvas turns every CSS colour space into sRGB bytes). */
+const PAGE_BG = `(function () {
+  try {
+    var c = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+    var els = [document.body, document.documentElement];
+    for (var i = 0; i < els.length; i++) {
+      c.clearRect(0, 0, 1, 1); c.fillStyle = 'rgba(0,0,0,0)'; c.fillStyle = getComputedStyle(els[i]).backgroundColor; c.fillRect(0, 0, 1, 1);
+      var d = c.getImageData(0, 0, 1, 1).data;
+      if (d[3] === 255) { window.ReactNativeWebView.postMessage('flx-bg:' + d[0] + ',' + d[1] + ',' + d[2]); break; }
+    }
+  } catch (e) {}
+})(); true;`;
+
+function pageBackground(data: string): string | null {
+  const m = /^flx-bg:(\d{1,3}),(\d{1,3}),(\d{1,3})$/.exec(data);
+  return m ? `rgb(${m[1]}, ${m[2]}, ${m[3]})` : null;
 }
 
 /** NSURLErrorCancelled (-999), WebKit "frame load interrupted" (102), Chromium ERR_ABORTED (-3). */

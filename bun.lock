@@ -34,7 +34,7 @@
     },
     "apps/mobile": {
       "name": "@fluxwp/mobile",
-      "version": "1.0.8",
+      "version": "1.0.10",
       "dependencies": {
         "@expo/ui": "~58.2.1",
         "@fluxwp/core": "workspace:*",
@@ -162,7 +162,7 @@
     },
     "packages/manifest": {
       "name": "@fluxwp/manifest",
-      "version": "0.2.1",
+      "version": "0.2.2",
       "dependencies": {
         "@fluxwp/core": "workspace:*",
         "@fluxwp/tokens": "workspace:*",
@@ -273,7 +273,7 @@
     },
     "packages/runtime": {
       "name": "@fluxwp/runtime",
-      "version": "0.4.5",
+      "version": "0.4.6",
       "dependencies": {
         "@fluxwp/core": "workspace:*",
         "@fluxwp/manifest": "workspace:*",

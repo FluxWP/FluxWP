@@ -12,6 +12,7 @@ import { Avatar, Button, EmptyState, IconButton, Skeleton, Text } from '@/ui/pri
 import { useScreenTitle } from '../kit';
 import { ChromeFrame } from '@/shell/chrome';
 import { ReceiptPdf } from './ReceiptPdf';
+import { usePull } from '@/ui/usePull';
 
 // A receipt lives only while its detail view is mounted. Keep bytes out of persistent query caches.
 function Receipt({ receipt }: { receipt: ReviewReceipt }) {
@@ -72,6 +73,7 @@ export default function ReviewScreen(_props: { params: Record<string, string> })
   const review = bagisReview(api);
   const key = ['flxb', account.id, 'pending'] as const;
   const q = useQuery({ queryKey: key, queryFn: () => review.pending(), refetchInterval: 15_000 });
+  const pull = usePull(q.refetch);
   const [id, setId] = useState<number | null>(null);
   const items = q.data?.items ?? [];
   const sel = items.find((i) => i.id === id) ?? null;
@@ -153,8 +155,7 @@ export default function ReviewScreen(_props: { params: Record<string, string> })
         keyExtractor={(item) => String(item.id)}
         renderItem={({ item }) => <Row item={item} onPress={() => setId(item.id)} />}
         ListEmptyComponent={<EmptyState icon="heart" title={t('mobile.screens.review.empty')} body={t('mobile.screens.review.emptyBody')} />}
-        refreshing={q.isRefetching}
-        onRefresh={() => void q.refetch()}
+        {...pull}
       />
       <View style={{ height: theme.space[2] }} />
     </ChromeFrame>

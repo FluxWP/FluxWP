@@ -309,6 +309,13 @@ flxt_ok( ! get_option( 'flxa_legacy_roles_parked' ), 'legacy delete: nothing lef
 FLXR_Roles_Service::delete_role( $lrole_key );
 wp_delete_user( $lu );
 
+// Sign-in from the app returns to its consent page, not to the role's landing screen; two-step verification keeps the target.
+$app_to = add_query_arg( array( 'action' => 'flxapp_authorize', 'client_id' => 'flx-mobil' ), wp_login_url() );
+$staff  = new WP_User( (int) wp_insert_user( array( 'user_login' => 'flxr_app_' . wp_rand(), 'user_email' => 'flxr_app_' . wp_rand() . '@example.com', 'user_pass' => 'secret-pass', 'role' => 'flx_personel' ) ) );
+flxt_same( $app_to, apply_filters( 'login_redirect', $app_to, $app_to, $staff ), 'app sign-in: staff reach the consent page' );
+flxt_ok( $app_to !== apply_filters( 'login_redirect', admin_url(), wp_login_url() . '?x=action%3Dflxapp_authorize', $staff ), 'app sign-in: only the login page action counts' );
+wp_delete_user( $staff->ID );
+
 // Clean up.
 FLXR_Roles_Service::save( array(), 30 );
 FLXR_Roles_Service::reset_role( 'flx_personel' );

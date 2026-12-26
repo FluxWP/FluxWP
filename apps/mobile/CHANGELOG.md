@@ -1,5 +1,21 @@
 # Değişiklikler
 
+## 1.0.10
+- Listelerdeki saatler telefonun saat dilimine göre doğru yazar; Türkiye'de 3 saat geri görünüyordu.
+- Sitede menü, ayar ya da eklenti değişince uygulama birkaç saniye içinde yenilenir; önceden 5 dakikaya kadar eski menü görünebiliyordu.
+- Bağlantı kesilince kayıtlı menü, tema ve listeler silinmez; uygulama son bilgilerle açılır.
+- Wiki ve başka eklentilerin içerik türleri kendi sayfasını açar; önceden Yazılar ekranı açılıyordu.
+- Ana ekran, listeler ve detaylar en baştan açılır; arka plandaki yenileme sayfayı aşağı kaydırmaz.
+- Ekle (+) düğmesi sekme çubuğunun üstünde durur. Panel ekranlarının zemini sekme çubuğunun arkasında da sürer.
+- Yan menüde satırlar site adının altından görünmez; her paketin kendi simgesi vardır. Site logosu yüklenemezse baş harfler görünür.
+- Site ekleme penceresinin üstündeki gereksiz boşluk kaldırıldı.
+- İkinci hesap eklenince menü düğmesi yerinde kalır; hesaplar arasında geçince her site kendi renkleriyle açılır.
+
+## 1.0.9
+- Bağış onayında dekont (görsel ya da PDF) tarayıcıya gitmeden uygulamanın içinde açılır. Dekont telefonda saklanmaz; açılamazsa yeniden denenebilir.
+- Vurgu renkleri site paneliyle aynı tonları kullanır; koyu temada da okunaklı kalır.
+- Expo SDK 58 düzeltme sürümleri (9 paket). Yerel kod değiştiği için bu sürümden sonraki OTA güncellemeleri 1.0.8 ve öncesine ulaşmaz.
+
 ## 1.0.8
 - Giriş ve site ekleme ekranlarında logo artık bulunduğu zeminin rengine göre değişir. Açık zeminde koyu, koyu zeminde açık renkli yazı kullanılır.
 - Tarayıcı onayından sonra profil alınırken oluşabilen HTTP 500 hatası için sitedeki Flux Admin eklentisini 1.23.3 veya sonraki sürüme güncelleyin.

@@ -8,6 +8,7 @@ import type { FlxgComment, FlxgTask, FlxgTaskDetail } from '@fluxwp/core';
 import { Icon } from '@/ui/Icon';
 import { flxgGraphQL } from '@fluxwp/graphql/flx-tasks';
 import { FlxgEngine, parseChecklist, realtimeFeed, toggleChecklistItem, useAccount, useApi, useEngineVersion, useRenderer } from '@fluxwp/runtime';
+import { useFloatBottom } from '@/shell/chrome';
 import { KeyboardView } from '@/ui/KeyboardView';
 import { overlays } from '@/ui/overlays';
 import { Avatar, Button, EmptyState, IconButton, Skeleton, Text } from '@/ui/primitives';
@@ -64,6 +65,7 @@ export default function TasksScreen(_props: { params: Record<string, string> }) 
     return e;
   }, [api, ports]);
   const ver = useEngineVersion(engine);
+  const floatBottom = useFloatBottom();
   const [openSub, setOpenSub] = useState<Record<number, boolean>>({});
   const [q, setQ] = useState('');
   const [detail, setDetail] = useState<FlxgTaskDetail | null>(null);
@@ -306,7 +308,7 @@ export default function TasksScreen(_props: { params: Record<string, string> }) 
         </ScrollView>
       )}
       {canAdd ? (
-        <Pressable accessibilityRole="button" accessibilityLabel={t('mobile.screens.tasks.add')} onPress={() => void addIn()} style={styles.fab}>
+        <Pressable accessibilityRole="button" accessibilityLabel={t('mobile.screens.tasks.add')} onPress={() => void addIn()} style={[styles.fab, { bottom: floatBottom }]}>
           <Icon name="plus" size={26} color={theme.colors.onPrimary} />
         </Pressable>
       ) : null}

@@ -14,6 +14,7 @@ import { KeyboardView } from '@/ui/KeyboardView';
 import { Button, EmptyState, IconButton, Skeleton, Spinner, Text } from '@/ui/primitives';
 import { Icon } from '@/ui/Icon';
 import { overlays, type MenuItem } from '@/ui/overlays';
+import { usePull } from '@/ui/usePull';
 import { SearchField, useScreenTitle } from '../kit';
 
 interface ChatRow { id: number; title: string; status: string; archived?: number; task?: string; snippet?: string }
@@ -49,7 +50,8 @@ export default function AiScreen(_props: { params: Record<string, string> }) {
     queryFn: () => api<ChatList>('flx-ai/v1/chats', { query: { archived: 1, q: query || undefined, limit: 50 } }),
     enabled: showArchived,
   });
-  const refreshLists = () => void qc.invalidateQueries({ queryKey: ['flxai', account.id, 'chats'] });
+  const refreshLists = () => qc.invalidateQueries({ queryKey: ['flxai', account.id, 'chats'] });
+  const pull = usePull(refreshLists);
   // 0 = a new chat that is not saved yet.
   const [openId, setOpenId] = useState<number>(0);
   const [listOpen, setListOpen] = useState(false);
@@ -138,7 +140,7 @@ export default function AiScreen(_props: { params: Record<string, string> }) {
       } else {
         await api(`flx-ai/v1/chats/${c.id}`, { method: 'POST', body: { archived: id === 'archive' ? 1 : 0 } });
       }
-      refreshLists();
+      void refreshLists();
     } catch (e) {
       renderer.ui.toast(e instanceof Error ? e.message : String(e), 'error');
     }
@@ -175,8 +177,7 @@ export default function AiScreen(_props: { params: Record<string, string> }) {
             data={items}
             keyExtractor={(i) => i.key}
             getItemType={(i) => i.kind}
-            onRefresh={refreshLists}
-            refreshing={list.isRefetching && !list.isPending}
+            {...pull}
             renderItem={({ item }) => {
               if (item.kind === 'head') {
                 return item.toggle ? (
@@ -209,7 +210,7 @@ export default function AiScreen(_props: { params: Record<string, string> }) {
   return (
     <KeyboardView testID="screen-ai" style={styles.fill} chrome>
       <View style={styles.head}>
-        <IconButton testID="ai-chats" icon="list-view" label={t('mobile.screens.ai.chats')} onPress={() => (refreshLists(), setListOpen(true))} />
+        <IconButton testID="ai-chats" icon="list-view" label={t('mobile.screens.ai.chats')} onPress={() => (void refreshLists(), setListOpen(true))} />
         <Text variant="label" numberOfLines={1} style={styles.flex}>{chat?.title || t('mobile.screens.ai.new')}</Text>
         {streaming || chat?.status === 'running' ? <IconButton icon="x" label={t('mobile.screens.ai.stop')} onPress={() => void stop()} /> : null}
         {openId ? <IconButton icon="plus" label={t('mobile.screens.ai.new')} onPress={newChat} /> : null}

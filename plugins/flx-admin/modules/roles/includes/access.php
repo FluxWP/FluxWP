@@ -87,6 +87,10 @@ function flxr_user_can_home( $user, $key ) {
 
 /** Girişten sonra rolün açılış ekranı. Kancası boot.php'de: aynı önceliği kullanan Flux Chat'ten önce sıraya girmeli, son söz onun. */
 function flxr_login_redirect__lazy( $to, $requested, $user ) {
+	// Uygulamadan giriş (wp-login.php?action=flxapp_…): izin sayfası açılmalı, yoksa uygulama girişi tamamlayamaz.
+	if ( $user instanceof WP_User && preg_match( '#/wp-login\.php\?(?:[^\#]*&)?action=flxapp_#', (string) $requested ) ) {
+		return $requested;
+	}
 	if ( ! $user instanceof WP_User || ! flxr_user_role( $user ) ) {
 		return $to;
 	}

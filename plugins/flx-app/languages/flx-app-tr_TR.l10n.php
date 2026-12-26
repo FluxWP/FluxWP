@@ -619,7 +619,7 @@ return array(
   'View order' => 'Siparişi gör',
   'PDF' => 'PDF',
   'Store' => 'Mağaza',
-  'Orders' => 'Siparişleri',
+  'Orders' => 'Siparişler',
   'Order' => 'Sipariş',
   'Customer' => 'Müşteri',
   'Order number, name or email' => 'Sipariş no, ad ya da e-posta',
