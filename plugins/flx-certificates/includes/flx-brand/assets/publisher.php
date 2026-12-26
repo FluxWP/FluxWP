@@ -348,17 +348,36 @@ final class FLX_Asset_Publisher {
 		return $this->write( $name, null, $path ) ? $name : null;
 	}
 
+	/**
+	 * The web server must be able to enter the public folder. wp_mkdir_p() copies the mode of the parent folder, and on
+	 * cPanel that is 0750 with the web server's group, which a new folder does not get: every copy answered 404.
+	 */
+	public static function folder( $dir ) {
+		if ( ! is_dir( $dir ) && ! @mkdir( $dir, 0755, true ) && ! is_dir( $dir ) ) {
+			return false;
+		}
+		$mode = @fileperms( $dir );
+		if ( $mode && 0055 !== ( $mode & 0055 ) ) {
+			@chmod( $dir, ( $mode & 07777 ) | 0055 );
+			clearstatcache( true, $dir );
+		}
+		return true;
+	}
+
 	/** Publish atomically, including when two PHP workers build the same page. */
 	private function write( $name, $data, $source = null ) {
 		$dest = $this->dir . '/' . $name;
 		if ( is_file( $dest ) ) {
 			return true;
 		}
-		if ( ! is_dir( $this->dir ) && ! @mkdir( $this->dir, 0755, true ) && ! is_dir( $this->dir ) ) {
+		if ( ! self::folder( $this->dir ) ) {
 			return false;
 		}
 		$tmp = $this->dir . '/.flx-' . bin2hex( random_bytes( 12 ) );
 		$ok  = $source ? @copy( $source, $tmp ) : strlen( $data ) === @file_put_contents( $tmp, $data );
+		if ( $ok ) {
+			@chmod( $tmp, 0644 ); // Some hosts let PHP write files only their owner can read.
+		}
 		if ( $ok && @rename( $tmp, $dest ) ) {
 			return true;
 		}
