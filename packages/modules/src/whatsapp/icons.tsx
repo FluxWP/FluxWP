@@ -1,13 +1,13 @@
 // Chat icons by name (lucide, as on every other screen) and WhatsApp's own delivery ticks.
 import type { FlxcStatus } from '@fluxwp/core';
 import {
-  ArrowLeft, Award, Ban, Bell, Bot, Check, ChevronDown, CircleCheck, Clock, Copy, Download, ExternalLink, File as FileIcon, Gift, Image as ImageIcon,
+  AlarmClock, ArrowLeft, Award, Ban, Bell, Bot, Brain, Check, ChevronDown, CircleCheck, Clock, Copy, Download, ExternalLink, File as FileIcon, Gift, Image as ImageIcon,
   Link2, Lock, LogOut, MapPin, MessageCircle, MessageSquarePlus, Mic, Moon, MoreVertical, Pause, Pencil, Phone, Pin, Play, Plus, Reply, RotateCcw,
   Search, SendHorizontal, Settings, Smile, Sparkles, StickyNote, Tag, Trash2, TriangleAlert, User, UserPlus, Video, X, Zap, type LucideIcon,
 } from 'lucide-react';
 
 const ICONS = {
-  ai: Sparkles, assign: UserPlus, back: ArrowLeft, bell: Bell, block: Ban, bolt: Zap, bot: Bot, cert: Award, check: Check, clock: Clock, close: X,
+  ai: Sparkles, alarm: AlarmClock, memory: Brain, assign: UserPlus, back: ArrowLeft, bell: Bell, block: Ban, bolt: Zap, bot: Bot, cert: Award, check: Check, clock: Clock, close: X,
   copy: Copy, doc: FileIcon, done: CircleCheck, down: ChevronDown, download: Download, edit: Pencil, emoji: Smile, exit: LogOut, gear: Settings,
   gift: Gift, image: ImageIcon, label: Tag, link: Link2, loc: MapPin, lock: Lock, mic: Mic, moon: Moon, more: MoreVertical, newchat: MessageSquarePlus,
   note: StickyNote, open: ExternalLink, pause: Pause, person: User, phone: Phone, pin: Pin, play: Play, plus: Plus, reopen: RotateCcw, reply: Reply,

@@ -1,4 +1,5 @@
 // Çağrı Merkezi'nin sohbetlere özgü ortak davranışları: dil, avatar, menü, pencere, biçim.
+import type { FlxcChat } from '@fluxwp/core';
 import {
   Button, Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
   Popover, PopoverAnchor, PopoverContent,
@@ -110,8 +111,10 @@ interface Ui {
   popover: (anchor: HTMLElement, box: ReactNode) => void;
   closeMenu: () => void;
   toast: (msg: string, kind?: 'err') => void;
+  /** The rest of a chat's ⋮ menu (ChatTools). */
+  chatTools: (c: FlxcChat) => (MenuItem | null)[];
 }
-export const UiCtx = createContext<Ui>({ root: null, menu: () => undefined, popover: () => undefined, closeMenu: () => undefined, toast: () => undefined });
+export const UiCtx = createContext<Ui>({ root: null, menu: () => undefined, popover: () => undefined, closeMenu: () => undefined, toast: () => undefined, chatTools: () => [] });
 export const useUi = () => useContext(UiCtx);
 
 /** One menu for the whole chat: a row, a bubble and a button all open it; no closed menu per row. */

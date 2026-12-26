@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.2.0
+
+- **Sohbet ⋮ menüsü yeniden tam.** Yeni ekrana geçişte kaybolanlar geri geldi: Asistan kullanımı (günlük sınırı sıfırla), Kişi hafızası (ekle, düzenle, sil, şimdi özetle), Hatırlatıcılar (durdur, yeniden başlat, sil), Kara liste, Sohbeti dışa aktar, Sohbet geçmişini temizle.
+- Sohbet listesinin ⋮ menüsünde tüm hatırlatıcılar, kara liste, yapay zekâ asistanı ve otomatik yanıtlar için kısayollar var.
+
 ## 3.1.0
 
 - **Ödenmemiş bağış sohbetten güncellenir.** Kişi kayıt açıldıktan sonra "6. kişiyi de ekle", "8 fidan olsun" derse asistan önceki isimleri koruyup yeni özeti hazırlar; onaylanınca eski ödenmemiş kayıt iptal olur, yeni ödeme linki gider. İki ödenecek kayıt açık kalmaz. Dekontu gelmiş ya da ödenmiş kayıt değiştirilmez, eklenen kısım için ayrı kayıt açılır.
