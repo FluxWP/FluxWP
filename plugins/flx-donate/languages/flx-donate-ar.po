@@ -6610,3 +6610,9 @@ msgstr "الاسم الكامل"
 
 msgid "Please write your first and last name."
 msgstr "يرجى كتابة اسمك الكامل."
+
+msgid "E-mail (optional)"
+msgstr "البريد الإلكتروني (اختياري)"
+
+msgid "We also send your receipt and certificate to this address."
+msgstr "نرسل الإيصال والشهادة أيضًا إلى هذا العنوان."

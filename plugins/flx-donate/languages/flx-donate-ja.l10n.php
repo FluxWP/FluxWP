@@ -3682,5 +3682,7 @@ return array(
   'Your details' => 'お客様情報',
   'First and last name' => '氏名',
   'Please write your first and last name.' => '氏名を入力してください。',
+  'E-mail (optional)' => 'メールアドレス（任意）',
+  'We also send your receipt and certificate to this address.' => '領収書と証明書をこのアドレスにもお送りします。',
  ),
 );

@@ -3681,5 +3681,7 @@ return array(
   'Your details' => 'بياناتك',
   'First and last name' => 'الاسم الكامل',
   'Please write your first and last name.' => 'يرجى كتابة اسمك الكامل.',
+  'E-mail (optional)' => 'البريد الإلكتروني (اختياري)',
+  'We also send your receipt and certificate to this address.' => 'نرسل الإيصال والشهادة أيضًا إلى هذا العنوان.',
  ),
 );

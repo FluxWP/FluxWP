@@ -2099,6 +2099,8 @@
     "Proxy of %d item\u0000Proxy of %d items": "توكيل %d سجلات\u0000توكيل %d سجلات\u0000توكيل %d سجلات\u0000توكيل %d سجلات\u0000توكيل %d سجلات\u0000توكيل %d سجلات",
     "Your details": "بياناتك",
     "First and last name": "الاسم الكامل",
-    "Please write your first and last name.": "يرجى كتابة اسمك الكامل."
+    "Please write your first and last name.": "يرجى كتابة اسمك الكامل.",
+    "E-mail (optional)": "البريد الإلكتروني (اختياري)",
+    "We also send your receipt and certificate to this address.": "نرسل الإيصال والشهادة أيضًا إلى هذا العنوان."
   }
 }

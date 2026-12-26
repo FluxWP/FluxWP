@@ -6400,3 +6400,9 @@ msgstr "Prénom et nom"
 
 msgid "Please write your first and last name."
 msgstr "Veuillez écrire votre prénom et votre nom."
+
+msgid "E-mail (optional)"
+msgstr "E-mail (facultatif)"
+
+msgid "We also send your receipt and certificate to this address."
+msgstr "Nous envoyons aussi votre reçu et votre certificat à cette adresse."

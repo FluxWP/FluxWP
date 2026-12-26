@@ -3570,5 +3570,7 @@ return array(
   'Your details' => 'Your details',
   'First and last name' => 'First and last name',
   'Please write your first and last name.' => 'Please write your first and last name.',
+  'E-mail (optional)' => 'E-mail (optional)',
+  'We also send your receipt and certificate to this address.' => 'We also send your receipt and certificate to this address.',
  ),
 );

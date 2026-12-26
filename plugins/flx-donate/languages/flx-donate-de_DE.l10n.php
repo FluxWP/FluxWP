@@ -3683,5 +3683,7 @@ return array(
   'Your details' => 'Ihre Angaben',
   'First and last name' => 'Vor- und Nachname',
   'Please write your first and last name.' => 'Bitte geben Sie Ihren Vor- und Nachnamen an.',
+  'E-mail (optional)' => 'E-Mail (optional)',
+  'We also send your receipt and certificate to this address.' => 'Wir senden Ihre Quittung und Urkunde auch an diese Adresse.',
  ),
 );

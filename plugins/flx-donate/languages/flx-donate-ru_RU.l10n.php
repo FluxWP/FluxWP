@@ -3683,5 +3683,7 @@ return array(
   'Your details' => 'Ваши данные',
   'First and last name' => 'Имя и фамилия',
   'Please write your first and last name.' => 'Пожалуйста, укажите имя и фамилию.',
+  'E-mail (optional)' => 'Эл. почта (необязательно)',
+  'We also send your receipt and certificate to this address.' => 'Мы также отправим квитанцию и сертификат на этот адрес.',
  ),
 );

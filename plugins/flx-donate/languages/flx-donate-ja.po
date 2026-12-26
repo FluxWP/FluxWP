@@ -6343,3 +6343,9 @@ msgstr "氏名"
 
 msgid "Please write your first and last name."
 msgstr "氏名を入力してください。"
+
+msgid "E-mail (optional)"
+msgstr "メールアドレス（任意）"
+
+msgid "We also send your receipt and certificate to this address."
+msgstr "領収書と証明書をこのアドレスにもお送りします。"

@@ -3845,5 +3845,7 @@ return array(
   'Your details' => 'Bilgileriniz',
   'First and last name' => 'Ad soyad',
   'Please write your first and last name.' => 'Lütfen adınızı ve soyadınızı yazın.',
+  'E-mail (optional)' => 'E-posta (isteğe bağlı)',
+  'We also send your receipt and certificate to this address.' => 'Makbuz ve sertifikanızı bu adrese de göndeririz.',
  ),
 );
