@@ -15,7 +15,7 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
- * @phpstan-type FlxbListFilter array{search: string, from: string, to: string, status: string, type: string, type_id: string, form_id: string, donor_id: string, ref_user_id: string}
+ * @phpstan-type FlxbListFilter array{search: string, from: string, to: string, status: string, type: string, type_id: string, form_id: string, donor_id: string, ref_user_id: string, newest: bool}
  * @phpstan-type FlxbListRow array<string,mixed>
  * @phpstan-type FlxbChoice array{value: string, label: string}
  */
@@ -91,7 +91,7 @@ final class FLXB_Admin_Donations_Service {
 	/**
 	 * GraphQL filter input → the classic list filter (same keys as FLXB_Page_Donations::filters()).
 	 *
-	 * @param array<string,mixed> $in search, from, to, status, kind, donationTypeId, formId, donorId, referralId.
+	 * @param array<string,mixed> $in search, from, to, status, kind, donationTypeId, formId, donorId, referralId, newestFirst.
 	 * @return FlxbListFilter
 	 */
 	public static function filter( array $in ): array {
@@ -113,6 +113,7 @@ final class FLXB_Admin_Donations_Service {
 			'form_id'     => $num( $in['formId'] ?? null ),
 			'donor_id'    => $num( $in['donorId'] ?? null ),
 			'ref_user_id' => $num( $in['referralId'] ?? null ),
+			'newest'      => ! empty( $in['newestFirst'] ),
 		);
 	}
 
@@ -155,7 +156,7 @@ final class FLXB_Admin_Donations_Service {
 					'per_page'   => max( 1, $limit ),
 					'offset'     => max( 0, $offset ),
 					'group'      => true,
-					'open_first' => true,
+					'open_first' => ! $f['newest'], // 3.3.0: the dashboard lists by date only
 				)
 			)
 		);

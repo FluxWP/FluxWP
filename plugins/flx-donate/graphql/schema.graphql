@@ -1061,6 +1061,8 @@ input FlxDonationListFilter {
   from: String
   """One-time or recurring."""
   kind: FlxDonationKind
+  """By date only; open gifts are not moved to the top."""
+  newestFirst: Boolean
   """
   Referral user id; 0 = no referral. Ignored for staff who see only their own referrals.
   """

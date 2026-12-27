@@ -12,6 +12,7 @@
 /* Pages in two columns */
 .flxdn-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:16px}
 .flxdn-grid.is-wide{grid-template-columns:minmax(0,2fr) minmax(280px,1fr)}
+.flxdn-full{grid-column:1/-1}
 .flxdn-sticky{position:sticky;inset-block-end:0;z-index:2;padding-block:10px;background:var(--flux-bg)}
 .flxdn-side,.flxdn-grid>.flxdn-sticky{position:sticky;inset-block:48px auto;padding:0;background:none}
 .flxdn-dates>label{display:flex;align-items:center;gap:6px}
