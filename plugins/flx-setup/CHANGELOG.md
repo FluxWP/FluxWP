@@ -1,5 +1,9 @@
 # Değişiklikler
 
+## 3.0.1
+
+- Site klasörünü dışarıya kapalı tutan sunucularda (cPanel'de yaygın) kurulumdan sonra panel ve site stilsiz açılıyor, "Bu ekran yüklenemedi" yazıyordu. Stil, betik ve görsellerin durduğu `/assets` klasörü artık web sunucusunun okuyabileceği izinle açılır; önceden kapalı açılmış klasör de kendiliğinden düzelir.
+
 ## 3.0.0
 
 - Sürüm numarası 3.0.0 oldu: bütün FluxWP eklentileri artık aynı numaradan devam ediyor. Ayarlar ve veriler aynen kalır.
