@@ -31,7 +31,7 @@ function flx_public_assets( $text ) {
 		}
 		// The web server checks these private markers before blocking direct legacy URLs.
 		$directory = ABSPATH . 'assets';
-		if ( ! is_dir( $directory ) && ! wp_mkdir_p( $directory ) ) {
+		if ( ! FLX_Asset_Publisher::folder( $directory ) ) {
 			return $text;
 		}
 		foreach ( $roots as $root ) {

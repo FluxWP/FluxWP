@@ -48,6 +48,13 @@ try {
 	$src = "$base/preset/assets/sample.png";
 	$url = $pub->rewrite( "$src?ver=1.2" );
 	asset_check( preg_match( '~^' . $dst . '/[0-9a-f]{32}\.png$~D', $url ), 'Opaque subdirectory URL, no version' );
+	$mode = static function ( $path ) { clearstatcache(); return fileperms( $path ) & 0777; };
+	asset_check( 0755 === $mode( "$dir/published" ) && 0644 === $mode( "$dir/published/" . basename( $url ) ), 'The web server can read the public copies' );
+	$mask = umask( 0077 );
+	mkdir( "$dir/closed", 0750 );
+	asset_check( FLX_Asset_Publisher::folder( "$dir/closed" ) && 0755 === $mode( "$dir/closed" ), 'A closed public folder is opened' );
+	asset_check( FLX_Asset_Publisher::folder( "$dir/fresh" ) && 0755 === $mode( "$dir/fresh" ), 'A new public folder is open whatever the umask' );
+	umask( $mask );
 	asset_check( $png === $read( $url ) && $image === file_get_contents( "$pkg/preset/assets/sample.png" ), 'Remove metadata from the copy only' );
 	asset_check( $make()->rewrite( "$src?v=2" ) === $url && $make( 'another site' )->rewrite( $src ) !== $url, 'Stable per site, independent of version' );
 	asset_check( $pub->rewrite( json_encode( array( $src ) ) ) === json_encode( array( $url ) ), 'JSON slash escaping' );
