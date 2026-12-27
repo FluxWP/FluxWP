@@ -6463,3 +6463,12 @@ msgstr "Centre des impôts"
 
 msgid "Receipt / invoice for a company: %1$s · Tax number: %2$s · Tax office: %3$s"
 msgstr "Reçu / facture pour une entreprise : %1$s · Numéro fiscal : %2$s · Centre des impôts : %3$s"
+
+msgid "Your support encourages us to do more. Thank you sincerely for your donation."
+msgstr "Votre soutien nous encourage à faire davantage. Merci sincèrement pour votre don."
+
+msgid "Official document"
+msgstr "Document officiel"
+
+msgid "Donation no."
+msgstr "N° de don"

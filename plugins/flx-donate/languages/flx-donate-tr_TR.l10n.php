@@ -3,6 +3,8 @@ return array(
  'language' => 'tr_TR',
  'plural-forms' => 'nplurals=2; plural=(n != 1);',
  'messages' => array(
+'Your support encourages us to do more. Thank you sincerely for your donation.' => 'Desteğiniz bizi daha çok çalışmaya teşvik ediyor. Bağışınız için gönülden teşekkür ederiz.',
+'Official document' => 'Resmî belge',
   'Complete your donation' => 'Bağışınızı tamamlayın',
   'Secured by %s' => '%s güvencesiyle',
   '%s each' => 'Tanesi %s',

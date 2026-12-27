@@ -839,3 +839,180 @@ msgstr "Schlüssel werden mit den WordPress-Salzen verschlüsselt. Wenn sich die
 
 msgid "The check could not run: %s"
 msgstr "Die Prüfung konnte nicht ausgeführt werden: %s"
+
+msgid "Makbuz"
+msgstr "Quittung"
+
+msgid "Makbuz, ödeme alınınca hazır olur."
+msgstr "Die Quittung ist fertig, sobald die Zahlung eingegangen ist."
+
+msgid "Gönderildi: %s"
+msgstr "Gesendet: %s"
+
+msgid "Henüz gönderilmedi."
+msgstr "Noch nicht gesendet."
+
+msgid "İşlem yapılamadı. Lütfen yeniden deneyin."
+msgstr "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut."
+
+msgid "Görüntüle"
+msgstr "Ansehen"
+
+msgid "Gönder"
+msgstr "Senden"
+
+msgid "Linki kopyala"
+msgstr "Link kopieren"
+
+msgid "Kopyalandı"
+msgstr "Kopiert"
+
+msgid "Resmî belge"
+msgstr "Amtlicher Beleg"
+
+msgid "Kaldır"
+msgstr "Entfernen"
+
+msgid "Resmî belge kaldırılsın mı?"
+msgstr "Amtlichen Beleg entfernen?"
+
+msgid "Dışarıda kesilen resmî makbuz ya da fatura. Ödeyen, makbuz sayfasından indirir."
+msgstr "Ein anderswo erstellter amtlicher Beleg oder eine Rechnung. Wird auf der Quittungsseite heruntergeladen."
+
+msgid "Belge yükle"
+msgstr "Dokument hochladen"
+
+msgid "Belge eklendi."
+msgstr "Dokument hinzugefügt."
+
+msgid "Belge kaldırıldı."
+msgstr "Dokument entfernt."
+
+msgid "Gönderilemedi: %s"
+msgstr "Konnte nicht gesendet werden: %s"
+
+msgid "Gönderilmedi: ayarlarda kanal seçili değil ya da kişinin o kanal için iletişim bilgisi yok."
+msgstr "Nicht gesendet: In den Einstellungen ist kein Kanal gewählt oder es fehlt der passende Kontakt."
+
+msgid "İade edilen"
+msgstr "Erstattet"
+
+msgid "%1$s ve %2$s kişi daha"
+msgstr "%1$s und %2$s weitere"
+
+msgid "Adına: %s"
+msgstr "Im Namen von: %s"
+
+msgid "Ödeme"
+msgstr "Zahlung"
+
+msgid "Adet"
+msgstr "Anzahl"
+
+msgid "Birim fiyat"
+msgstr "Einzelpreis"
+
+msgid "Yalnız %s"
+msgstr "Nur %s"
+
+msgid "Toplam"
+msgstr "Summe"
+
+msgid "Doğrulamak için okutun"
+msgstr "Zum Prüfen scannen"
+
+msgid "Ödemeniz için teşekkür ederiz."
+msgstr "Vielen Dank für Ihre Zahlung."
+
+msgid "Bu makbuz, ödemenizin bize ulaştığını gösterir. Resmî belge yerine geçmez; banka dekontunuzu da saklayınız."
+msgstr "Diese Quittung zeigt, dass Ihre Zahlung bei uns eingegangen ist. Sie ersetzt keinen amtlichen Beleg; bitte bewahren Sie auch Ihren Bankbeleg auf."
+
+msgid "Ödeme makbuzu"
+msgstr "Zahlungsquittung"
+
+msgid "Ödeyen"
+msgstr "Zahler"
+
+msgid "Dosya yüklenemedi. Lütfen yeniden deneyin."
+msgstr "Die Datei konnte nicht hochgeladen werden. Bitte versuchen Sie es erneut."
+
+msgid "Yalnız PDF, JPG veya PNG dosyası eklenebilir."
+msgstr "Es können nur PDF-, JPG- oder PNG-Dateien hinzugefügt werden."
+
+msgid "Dosya kaydedilemedi."
+msgstr "Die Datei konnte nicht gespeichert werden."
+
+msgid "Ödemenizin resmî belgesi hazır."
+msgstr "Der amtliche Beleg zu Ihrer Zahlung ist fertig."
+
+msgid "%1$s hazır (%2$s)."
+msgstr "%1$s ist fertig (%2$s)."
+
+msgid "Sayın %s,"
+msgstr "Guten Tag %s,"
+
+msgid "E-posta"
+msgstr "E-Mail"
+
+msgid "%1$s gönderildi: %2$s."
+msgstr "%1$s gesendet: %2$s."
+
+msgid "%1$s gönderilemedi: %2$s."
+msgstr "%1$s konnte nicht gesendet werden: %2$s."
+
+msgid "Ödeyenin adı"
+msgstr "Name des Zahlers"
+
+msgid "Belgenin adı"
+msgstr "Name des Dokuments"
+
+msgid "Makbuz no"
+msgstr "Quittungsnr."
+
+msgid "Makbuz sayfası"
+msgstr "Quittungsseite"
+
+msgid "Ödeme onaylanınca makbuzun PDF'iyle gider (Ödemeler › Makbuz)."
+msgstr "Geht nach der Zahlungsbestätigung mit dem Quittungs-PDF raus (Zahlungen › Quittung)."
+
+msgid "Teşekkür ederiz. {makbuz_no} numaralı makbuzunuz ektedir."
+msgstr "Vielen Dank. Ihre Quittung {makbuz_no} ist beigefügt."
+
+msgid "Ekip ödemeye resmî makbuz ya da fatura ekleyince gider."
+msgstr "Geht raus, wenn das Team den hinzugefügten amtlichen Beleg oder die Rechnung sendet."
+
+msgid "Ödemenizin resmî belgesi ektedir."
+msgstr "Der amtliche Beleg zu Ihrer Zahlung ist beigefügt."
+
+msgid "Makbuz bulunamadı."
+msgstr "Quittung nicht gefunden."
+
+msgid "Bu ödeme iade edildi."
+msgstr "Diese Zahlung wurde erstattet."
+
+msgid "Bu belge artık burada değil."
+msgstr "Das Dokument ist nicht mehr hier."
+
+msgid "Örnek kalem"
+msgstr "Beispielposten"
+
+msgid "PDF indir"
+msgstr "PDF herunterladen"
+
+msgid "Yazdır"
+msgstr "Drucken"
+
+msgid "Sipariş no"
+msgstr "Bestellnr."
+
+msgid "Açıklama"
+msgstr "Beschreibung"
+
+msgid "Tutar"
+msgstr "Betrag"
+
+msgid "Havale / EFT"
+msgstr "Banküberweisung"
+
+msgid "Bunu yapmaya yetkiniz yok."
+msgstr "Sie dürfen das nicht tun."

@@ -1,0 +1,6 @@
+mutation FlxPaymentSlipSave($input: FlxPaymentSlipSaveInput!) {
+  flxPaymentSlipSave(input: $input) {
+    settings { ...FlxPaymentSlipFields }
+    errors { code message field }
+  }
+}

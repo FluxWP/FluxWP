@@ -6409,3 +6409,12 @@ msgstr "税务局"
 
 msgid "Receipt / invoice for a company: %1$s · Tax number: %2$s · Tax office: %3$s"
 msgstr "公司收据/发票：%1$s · 税号：%2$s · 税务局：%3$s"
+
+msgid "Your support encourages us to do more. Thank you sincerely for your donation."
+msgstr "您的支持激励我们做得更多。衷心感谢您的捐款。"
+
+msgid "Official document"
+msgstr "正式凭证"
+
+msgid "Donation no."
+msgstr "捐款编号"

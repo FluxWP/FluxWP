@@ -2122,6 +2122,9 @@
     "Company title": "Raison sociale",
     "Tax number": "Numéro fiscal",
     "Tax office": "Centre des impôts",
-    "Receipt / invoice for a company: %1$s · Tax number: %2$s · Tax office: %3$s": "Reçu / facture pour une entreprise : %1$s · Numéro fiscal : %2$s · Centre des impôts : %3$s"
+    "Receipt / invoice for a company: %1$s · Tax number: %2$s · Tax office: %3$s": "Reçu / facture pour une entreprise : %1$s · Numéro fiscal : %2$s · Centre des impôts : %3$s",
+    "Your support encourages us to do more. Thank you sincerely for your donation.": "Votre soutien nous encourage à faire davantage. Merci sincèrement pour votre don.",
+    "Official document": "Document officiel",
+    "Donation no.": "N° de don"
   }
 }

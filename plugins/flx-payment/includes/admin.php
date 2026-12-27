@@ -86,6 +86,7 @@ final class FLXPOS_Admin {
 				'methods'  => __( 'Ödeme yöntemleri', 'flx-payment' ),
 				'pos'      => __( 'POS hesapları', 'flx-payment' ),
 				'txns'     => __( 'İşlemler', 'flx-payment' ),
+				'slip'     => __( 'Makbuz', 'flx-payment' ),
 				'settings' => __( 'Ayarlar', 'flx-payment' ),
 			);
 		}

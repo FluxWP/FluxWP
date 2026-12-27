@@ -3,6 +3,9 @@ return array(
  'language' => 'fr_FR',
  'plural-forms' => 'nplurals=2; plural=(n > 1);',
  'messages' => array(
+'Your support encourages us to do more. Thank you sincerely for your donation.' => 'Votre soutien nous encourage à faire davantage. Merci sincèrement pour votre don.',
+'Official document' => 'Document officiel',
+'Donation no.' => 'N° de don',
   'Complete your donation' => 'Finalisez votre don',
   'Secured by %s' => 'Sécurisé par %s',
   '%s each' => '%s l’unité',

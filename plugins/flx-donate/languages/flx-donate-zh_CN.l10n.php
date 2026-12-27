@@ -3,6 +3,9 @@ return array(
  'language' => 'zh_CN',
  'plural-forms' => 'nplurals=1; plural=0;',
  'messages' => array(
+'Your support encourages us to do more. Thank you sincerely for your donation.' => '您的支持激励我们做得更多。衷心感谢您的捐款。',
+'Official document' => '正式凭证',
+'Donation no.' => '捐款编号',
   'Complete your donation' => '完成您的捐款',
   'Secured by %s' => '由 %s 提供安全保障',
   '%s each' => '每份 %s',

@@ -2122,6 +2122,9 @@
     "Company title": "Razón social",
     "Tax number": "Número fiscal",
     "Tax office": "Oficina fiscal",
-    "Receipt / invoice for a company: %1$s · Tax number: %2$s · Tax office: %3$s": "Recibo / factura para una empresa: %1$s · Número fiscal: %2$s · Oficina fiscal: %3$s"
+    "Receipt / invoice for a company: %1$s · Tax number: %2$s · Tax office: %3$s": "Recibo / factura para una empresa: %1$s · Número fiscal: %2$s · Oficina fiscal: %3$s",
+    "Your support encourages us to do more. Thank you sincerely for your donation.": "Su apoyo nos anima a hacer más. Le agradecemos de corazón su donación.",
+    "Official document": "Documento oficial",
+    "Donation no.": "N.º de donación"
   }
 }

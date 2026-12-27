@@ -842,3 +842,180 @@ msgstr "Anahtarlar WordPress tuzlarıyla şifreli. wp-config.php tuzları deği�
 
 msgid "The check could not run: %s"
 msgstr "Denetim çalışmadı: %s"
+
+msgid "Makbuz"
+msgstr "Makbuz"
+
+msgid "Makbuz, ödeme alınınca hazır olur."
+msgstr "Makbuz, ödeme alınınca hazır olur."
+
+msgid "Gönderildi: %s"
+msgstr "Gönderildi: %s"
+
+msgid "Henüz gönderilmedi."
+msgstr "Henüz gönderilmedi."
+
+msgid "İşlem yapılamadı. Lütfen yeniden deneyin."
+msgstr "İşlem yapılamadı. Lütfen yeniden deneyin."
+
+msgid "Görüntüle"
+msgstr "Görüntüle"
+
+msgid "Gönder"
+msgstr "Gönder"
+
+msgid "Linki kopyala"
+msgstr "Linki kopyala"
+
+msgid "Kopyalandı"
+msgstr "Kopyalandı"
+
+msgid "Resmî belge"
+msgstr "Resmî belge"
+
+msgid "Kaldır"
+msgstr "Kaldır"
+
+msgid "Resmî belge kaldırılsın mı?"
+msgstr "Resmî belge kaldırılsın mı?"
+
+msgid "Dışarıda kesilen resmî makbuz ya da fatura. Ödeyen, makbuz sayfasından indirir."
+msgstr "Dışarıda kesilen resmî makbuz ya da fatura. Ödeyen, makbuz sayfasından indirir."
+
+msgid "Belge yükle"
+msgstr "Belge yükle"
+
+msgid "Belge eklendi."
+msgstr "Belge eklendi."
+
+msgid "Belge kaldırıldı."
+msgstr "Belge kaldırıldı."
+
+msgid "Gönderilemedi: %s"
+msgstr "Gönderilemedi: %s"
+
+msgid "Gönderilmedi: ayarlarda kanal seçili değil ya da kişinin o kanal için iletişim bilgisi yok."
+msgstr "Gönderilmedi: ayarlarda kanal seçili değil ya da kişinin o kanal için iletişim bilgisi yok."
+
+msgid "İade edilen"
+msgstr "İade edilen"
+
+msgid "%1$s ve %2$s kişi daha"
+msgstr "%1$s ve %2$s kişi daha"
+
+msgid "Adına: %s"
+msgstr "Adına: %s"
+
+msgid "Ödeme"
+msgstr "Ödeme"
+
+msgid "Adet"
+msgstr "Adet"
+
+msgid "Birim fiyat"
+msgstr "Birim fiyat"
+
+msgid "Yalnız %s"
+msgstr "Yalnız %s"
+
+msgid "Toplam"
+msgstr "Toplam"
+
+msgid "Doğrulamak için okutun"
+msgstr "Doğrulamak için okutun"
+
+msgid "Ödemeniz için teşekkür ederiz."
+msgstr "Ödemeniz için teşekkür ederiz."
+
+msgid "Bu makbuz, ödemenizin bize ulaştığını gösterir. Resmî belge yerine geçmez; banka dekontunuzu da saklayınız."
+msgstr "Bu makbuz, ödemenizin bize ulaştığını gösterir. Resmî belge yerine geçmez; banka dekontunuzu da saklayınız."
+
+msgid "Ödeme makbuzu"
+msgstr "Ödeme makbuzu"
+
+msgid "Ödeyen"
+msgstr "Ödeyen"
+
+msgid "Dosya yüklenemedi. Lütfen yeniden deneyin."
+msgstr "Dosya yüklenemedi. Lütfen yeniden deneyin."
+
+msgid "Yalnız PDF, JPG veya PNG dosyası eklenebilir."
+msgstr "Yalnız PDF, JPG veya PNG dosyası eklenebilir."
+
+msgid "Dosya kaydedilemedi."
+msgstr "Dosya kaydedilemedi."
+
+msgid "Ödemenizin resmî belgesi hazır."
+msgstr "Ödemenizin resmî belgesi hazır."
+
+msgid "%1$s hazır (%2$s)."
+msgstr "%1$s hazır (%2$s)."
+
+msgid "Sayın %s,"
+msgstr "Sayın %s,"
+
+msgid "E-posta"
+msgstr "E-posta"
+
+msgid "%1$s gönderildi: %2$s."
+msgstr "%1$s gönderildi: %2$s."
+
+msgid "%1$s gönderilemedi: %2$s."
+msgstr "%1$s gönderilemedi: %2$s."
+
+msgid "Ödeyenin adı"
+msgstr "Ödeyenin adı"
+
+msgid "Belgenin adı"
+msgstr "Belgenin adı"
+
+msgid "Makbuz no"
+msgstr "Makbuz no"
+
+msgid "Makbuz sayfası"
+msgstr "Makbuz sayfası"
+
+msgid "Ödeme onaylanınca makbuzun PDF'iyle gider (Ödemeler › Makbuz)."
+msgstr "Ödeme onaylanınca makbuzun PDF'iyle gider (Ödemeler › Makbuz)."
+
+msgid "Teşekkür ederiz. {makbuz_no} numaralı makbuzunuz ektedir."
+msgstr "Teşekkür ederiz. {makbuz_no} numaralı makbuzunuz ektedir."
+
+msgid "Ekip ödemeye resmî makbuz ya da fatura ekleyince gider."
+msgstr "Ekip ödemeye resmî makbuz ya da fatura ekleyince gider."
+
+msgid "Ödemenizin resmî belgesi ektedir."
+msgstr "Ödemenizin resmî belgesi ektedir."
+
+msgid "Makbuz bulunamadı."
+msgstr "Makbuz bulunamadı."
+
+msgid "Bu ödeme iade edildi."
+msgstr "Bu ödeme iade edildi."
+
+msgid "Bu belge artık burada değil."
+msgstr "Bu belge artık burada değil."
+
+msgid "Örnek kalem"
+msgstr "Örnek kalem"
+
+msgid "PDF indir"
+msgstr "PDF indir"
+
+msgid "Yazdır"
+msgstr "Yazdır"
+
+msgid "Sipariş no"
+msgstr "Sipariş no"
+
+msgid "Açıklama"
+msgstr "Açıklama"
+
+msgid "Tutar"
+msgstr "Tutar"
+
+msgid "Havale / EFT"
+msgstr "Havale / EFT"
+
+msgid "Bunu yapmaya yetkiniz yok."
+msgstr "Bunu yapmaya yetkiniz yok."

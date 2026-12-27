@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Flux Donate
  * Description:       Donations on WooCommerce: donation types and sapling packages sold as hidden products, cart and checkout (any WooCommerce payment method, e.g. Flux POS; bank transfer with receipt upload), monthly donations, online and printed certificates, donors, campaigns and a donation dashboard. Includes Flux WooCommerce Bağış.
- * Version:           3.3.0
+ * Version:           3.4.0
  * Requires at least: 6.4
  * Requires PHP:      8.1
  * Requires Plugins:  woocommerce, flx-crm, flx-graphql, flx-payment
@@ -29,7 +29,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 require_once __DIR__ . '/languages/locale-loader.php'; // Native locale fallback; no Flux Lang dependency.
 require_once __DIR__ . '/includes/flx-brand/loader.php'; // FluxWP signature (tools/brand).
 
-define( 'FLXB_VERSION', '3.3.0' );
+define( 'FLXB_VERSION', '3.4.0' );
 define( 'FLXB_FILE', __FILE__ );
 define( 'FLXB_DIR', plugin_dir_path( __FILE__ ) );
 define( 'FLXB_URL', plugin_dir_url( __FILE__ ) );
@@ -145,6 +145,12 @@ add_action(
 		);
 	}
 );
+
+/* 3.4.0: donations on Flux Payment's receipt ("makbuz"). */
+add_filter( 'flxpay_slip_subject', array( 'FLXB_Slip', 'subject' ), 10, 3 );
+add_filter( 'flxpay_slip_can', array( 'FLXB_Slip', 'can' ), 10, 2 );
+add_filter( 'flxb_detail_boxes', array( 'FLXB_Slip', 'boxes' ), 5, 2 );
+add_action( 'flxb_donation_deleted', array( 'FLXB_Slip', 'forget' ) );
 
 add_action( 'plugins_loaded', array( 'FLXB_Install', 'maybe_upgrade' ), 5 );
 add_action( 'plugins_loaded', array( 'FLXB_Install', 'purge_on_update' ), 6 );

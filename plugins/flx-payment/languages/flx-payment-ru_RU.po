@@ -843,3 +843,180 @@ msgstr "Ключи зашифрованы с солями WordPress. если с
 
 msgid "The check could not run: %s"
 msgstr "Проверка не могла быть выполнена: %s"
+
+msgid "Makbuz"
+msgstr "Квитанция"
+
+msgid "Makbuz, ödeme alınınca hazır olur."
+msgstr "Квитанция будет готова после получения платежа."
+
+msgid "Gönderildi: %s"
+msgstr "Отправлено: %s"
+
+msgid "Henüz gönderilmedi."
+msgstr "Ещё не отправлено."
+
+msgid "İşlem yapılamadı. Lütfen yeniden deneyin."
+msgstr "Что-то пошло не так. Попробуйте ещё раз."
+
+msgid "Görüntüle"
+msgstr "Посмотреть"
+
+msgid "Gönder"
+msgstr "Отправить"
+
+msgid "Linki kopyala"
+msgstr "Копировать ссылку"
+
+msgid "Kopyalandı"
+msgstr "Скопировано"
+
+msgid "Resmî belge"
+msgstr "Официальный документ"
+
+msgid "Kaldır"
+msgstr "Удалить"
+
+msgid "Resmî belge kaldırılsın mı?"
+msgstr "Удалить официальный документ?"
+
+msgid "Dışarıda kesilen resmî makbuz ya da fatura. Ödeyen, makbuz sayfasından indirir."
+msgstr "Официальный документ или счёт, оформленный в другом месте. Его скачивают на странице квитанции."
+
+msgid "Belge yükle"
+msgstr "Загрузить документ"
+
+msgid "Belge eklendi."
+msgstr "Документ добавлен."
+
+msgid "Belge kaldırıldı."
+msgstr "Документ удалён."
+
+msgid "Gönderilemedi: %s"
+msgstr "Не удалось отправить: %s"
+
+msgid "Gönderilmedi: ayarlarda kanal seçili değil ya da kişinin o kanal için iletişim bilgisi yok."
+msgstr "Не отправлено: в настройках не выбран канал или нет подходящего контакта."
+
+msgid "İade edilen"
+msgstr "Возвращено"
+
+msgid "%1$s ve %2$s kişi daha"
+msgstr "%1$s и ещё %2$s"
+
+msgid "Adına: %s"
+msgstr "От имени: %s"
+
+msgid "Ödeme"
+msgstr "Оплата"
+
+msgid "Adet"
+msgstr "Кол-во"
+
+msgid "Birim fiyat"
+msgstr "Цена"
+
+msgid "Yalnız %s"
+msgstr "Только %s"
+
+msgid "Toplam"
+msgstr "Итого"
+
+msgid "Doğrulamak için okutun"
+msgstr "Сканируйте для проверки"
+
+msgid "Ödemeniz için teşekkür ederiz."
+msgstr "Благодарим за оплату."
+
+msgid "Bu makbuz, ödemenizin bize ulaştığını gösterir. Resmî belge yerine geçmez; banka dekontunuzu da saklayınız."
+msgstr "Эта квитанция подтверждает, что ваш платёж получен. Она не заменяет официальный документ; сохраните также банковскую квитанцию."
+
+msgid "Ödeme makbuzu"
+msgstr "Квитанция об оплате"
+
+msgid "Ödeyen"
+msgstr "Плательщик"
+
+msgid "Dosya yüklenemedi. Lütfen yeniden deneyin."
+msgstr "Не удалось загрузить файл. Попробуйте ещё раз."
+
+msgid "Yalnız PDF, JPG veya PNG dosyası eklenebilir."
+msgstr "Можно добавить только файлы PDF, JPG или PNG."
+
+msgid "Dosya kaydedilemedi."
+msgstr "Не удалось сохранить файл."
+
+msgid "Ödemenizin resmî belgesi hazır."
+msgstr "Официальный документ о вашем платеже готов."
+
+msgid "%1$s hazır (%2$s)."
+msgstr "%1$s: готово (%2$s)."
+
+msgid "Sayın %s,"
+msgstr "Здравствуйте, %s!"
+
+msgid "E-posta"
+msgstr "E-mail"
+
+msgid "%1$s gönderildi: %2$s."
+msgstr "%1$s — отправлено: %2$s."
+
+msgid "%1$s gönderilemedi: %2$s."
+msgstr "%1$s — не удалось отправить: %2$s."
+
+msgid "Ödeyenin adı"
+msgstr "Имя плательщика"
+
+msgid "Belgenin adı"
+msgstr "Название документа"
+
+msgid "Makbuz no"
+msgstr "№ квитанции"
+
+msgid "Makbuz sayfası"
+msgstr "Страница квитанции"
+
+msgid "Ödeme onaylanınca makbuzun PDF'iyle gider (Ödemeler › Makbuz)."
+msgstr "Отправляется с PDF квитанции после подтверждения оплаты (Платежи › Квитанция)."
+
+msgid "Teşekkür ederiz. {makbuz_no} numaralı makbuzunuz ektedir."
+msgstr "Спасибо. Ваша квитанция {makbuz_no} во вложении."
+
+msgid "Ekip ödemeye resmî makbuz ya da fatura ekleyince gider."
+msgstr "Отправляется, когда сотрудник отправляет добавленный официальный документ или счёт."
+
+msgid "Ödemenizin resmî belgesi ektedir."
+msgstr "Официальный документ о вашем платеже во вложении."
+
+msgid "Makbuz bulunamadı."
+msgstr "Квитанция не найдена."
+
+msgid "Bu ödeme iade edildi."
+msgstr "Этот платёж возвращён."
+
+msgid "Bu belge artık burada değil."
+msgstr "Документа здесь больше нет."
+
+msgid "Örnek kalem"
+msgstr "Пример позиции"
+
+msgid "PDF indir"
+msgstr "Скачать PDF"
+
+msgid "Yazdır"
+msgstr "Печать"
+
+msgid "Sipariş no"
+msgstr "№ заказа"
+
+msgid "Açıklama"
+msgstr "Описание"
+
+msgid "Tutar"
+msgstr "Сумма"
+
+msgid "Havale / EFT"
+msgstr "Банковский перевод"
+
+msgid "Bunu yapmaya yetkiniz yok."
+msgstr "У вас нет прав на это."

@@ -2122,6 +2122,9 @@
     "Company title": "公司名称",
     "Tax number": "税号",
     "Tax office": "税务局",
-    "Receipt / invoice for a company: %1$s · Tax number: %2$s · Tax office: %3$s": "公司收据/发票：%1$s · 税号：%2$s · 税务局：%3$s"
+    "Receipt / invoice for a company: %1$s · Tax number: %2$s · Tax office: %3$s": "公司收据/发票：%1$s · 税号：%2$s · 税务局：%3$s",
+    "Your support encourages us to do more. Thank you sincerely for your donation.": "您的支持激励我们做得更多。衷心感谢您的捐款。",
+    "Official document": "正式凭证",
+    "Donation no.": "捐款编号"
   }
 }

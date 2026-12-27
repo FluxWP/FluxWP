@@ -1,0 +1,4 @@
+# Payments › Receipt: the settings of the receipt made for paid payments.
+query FlxPaymentSlip {
+  flxPaymentSlip { ...FlxPaymentSlipFields }
+}

@@ -2193,6 +2193,8 @@
     "Company title": "Firma unvanı",
     "Tax number": "Vergi no (VKN)",
     "Tax office": "Vergi dairesi",
-    "Receipt / invoice for a company: %1$s · Tax number: %2$s · Tax office: %3$s": "Makbuz / fatura firma adına: %1$s · VKN: %2$s · Vergi dairesi: %3$s"
+    "Receipt / invoice for a company: %1$s · Tax number: %2$s · Tax office: %3$s": "Makbuz / fatura firma adına: %1$s · VKN: %2$s · Vergi dairesi: %3$s",
+    "Your support encourages us to do more. Thank you sincerely for your donation.": "Desteğiniz bizi daha çok çalışmaya teşvik ediyor. Bağışınız için gönülden teşekkür ederiz.",
+    "Official document": "Resmî belge"
   }
 }

@@ -158,7 +158,7 @@ final class FLXB_Admin_Detail_Service {
 	/**
 	 * @param array<string,mixed> $d Donation.
 	 */
-	private static function method_label( array $d, ?WC_Order $order = null ): string {
+	public static function method_label( array $d, ?WC_Order $order = null ): string {
 		$order = $order ?? self::order( $d );
 		$title = $order ? $order->get_payment_method_title() : '';
 		// WooCommerce saves the checkout language. Translate only our gateway's uncustomised default.
@@ -207,6 +207,7 @@ final class FLXB_Admin_Detail_Service {
 		$state  = self::arr( flxb_donation_state( $d ) );
 		$paid   = in_array( $d['status'], FLXB_Donations::PAID, true );
 		$order  = self::order( $d );
+		$slip   = FLXB_Slip::url( $d ); // 3.4.0: Flux Payment's receipt; the old print page while it is off.
 		return array(
 			'databaseId'  => $id,
 			/* translators: %s: amount */
@@ -218,7 +219,7 @@ final class FLXB_Admin_Detail_Service {
 			'kindLabel'   => self::s( flxb_type_label( self::s( $d['type'] ?? '' ) ) ),
 			'multi'       => $multi,
 			'trashed'     => 'trash' === ( $d['status'] ?? '' ),
-			'receiptUrl'  => $paid ? add_query_arg( array( 'action' => 'flxb_receipt', 'id' => $id, '_wpnonce' => wp_create_nonce( 'flxb_receipt_' . $id ) ), admin_url( 'admin-post.php' ) ) : '',
+			'receiptUrl'  => '' !== $slip ? $slip : ( $paid ? add_query_arg( array( 'action' => 'flxb_receipt', 'id' => $id, '_wpnonce' => wp_create_nonce( 'flxb_receipt_' . $id ) ), admin_url( 'admin-post.php' ) ) : '' ),
 			'listUrl'     => FLXB_Admin_Url::page( 'flxb-donations' ),
 			'hero'        => self::hero( $d, $donor, $camp ),
 			'approval'    => self::approval( $d, $sibs, $donor ),

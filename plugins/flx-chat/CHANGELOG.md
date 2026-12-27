@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.5.0
+
+- Numarası bilinmeyen kişinin bağış makbuzu da, sertifikalarıyla birlikte bağışın açıldığı sohbete PDF olarak gider (Flux Payment 3.1.0 ve Flux Donate 3.4.0 ile, makbuz açıksa).
+
 ## 3.4.0
 
 - **Önce ödeyip sonra isim veren kişi için kayıt otomatik açılır.** Kişi bağış kaydı olmadan dekont gönderirse asistan IBAN'ı yeniden göndermez; isimleri alır, uygun bağışı açar ve dekontu o kayda ekler. Kayıt "Dekont onayı bekliyor" olarak düşer; siz onaylayınca sertifikalar gider. Ödenen tutar bağıştan fazla ya da eksikse asistan kişiye sorar, fark ekibe not edilir.

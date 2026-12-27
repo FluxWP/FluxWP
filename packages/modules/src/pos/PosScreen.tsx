@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { createGraphQLClient } from '@fluxwp/graphql';
 import { FlxGraphQLProvider, useFlxQuery } from '@fluxwp/graphql/react';
 import { Screen, ScreenHeadProvider, useScreenHead } from '@fluxwp/ui';
-import { ArrowLeftRight, Combine, CreditCard, FileCheck, Landmark, Receipt, Settings, Wallet } from 'lucide-react';
+import { ArrowLeftRight, Combine, CreditCard, FileCheck, Landmark, Receipt, ScrollText, Settings, Wallet } from 'lucide-react';
 import { FlxPaymentAccounts } from '@fluxwp/graphql/operations';
 import posIcon from '../../../../plugins/flx-payment/assets/icon.svg?inline';
 import { useHost } from '../host';
@@ -17,13 +17,14 @@ import { ReceiptsTab } from './ReceiptsTab';
 import { translator } from './i18n';
 import { MethodsTab } from './MethodsTab';
 import { SettingsTab } from './SettingsTab';
+import { SlipTab } from './SlipTab';
 import { TxnsTab } from './TxnsTab';
 import type { Notice, TabProps } from './types';
 import './pos.css';
 
-const TABS = ['accounts', 'moves', 'match', 'receipts', 'methods', 'pos', 'txns', 'settings'] as const;
+const TABS = ['accounts', 'moves', 'match', 'receipts', 'methods', 'pos', 'txns', 'slip', 'settings'] as const;
 type Tab = (typeof TABS)[number];
-const POS_TABS: readonly Tab[] = ['methods', 'pos', 'txns', 'settings'];
+const POS_TABS: readonly Tab[] = ['methods', 'pos', 'txns', 'slip', 'settings'];
 const VIEWS: Record<Tab, { icon: typeof Wallet; View: ComponentType<TabProps> }> = {
   accounts: { icon: Wallet, View: LedgerTab },
   moves: { icon: ArrowLeftRight, View: MovesTab },
@@ -32,6 +33,7 @@ const VIEWS: Record<Tab, { icon: typeof Wallet; View: ComponentType<TabProps> }>
   methods: { icon: CreditCard, View: MethodsTab },
   pos: { icon: Landmark, View: AccountsTab },
   txns: { icon: Receipt, View: TxnsTab },
+  slip: { icon: ScrollText, View: SlipTab },
   settings: { icon: Settings, View: SettingsTab },
 };
 const isTab = (id: string): id is Tab => TABS.some((x) => x === id);
@@ -76,6 +78,7 @@ function Pos() {
     methods: t('Payment methods'),
     pos: t('POS accounts'),
     txns: t('Card transactions'),
+    slip: t('Payment receipt'),
     settings: t('Settings'),
   };
   const { View } = VIEWS[tab];

@@ -841,3 +841,180 @@ msgstr "キーは暗号化されます。 WordPress salts.wp-config.php の塩�
 
 msgid "The check could not run: %s"
 msgstr "チェックは実行できませんでした。 %s"
+
+msgid "Makbuz"
+msgstr "領収書"
+
+msgid "Makbuz, ödeme alınınca hazır olur."
+msgstr "領収書はお支払いの確認後にご覧いただけます。"
+
+msgid "Gönderildi: %s"
+msgstr "送信済み：%s"
+
+msgid "Henüz gönderilmedi."
+msgstr "まだ送信されていません。"
+
+msgid "İşlem yapılamadı. Lütfen yeniden deneyin."
+msgstr "問題が発生しました。もう一度お試しください。"
+
+msgid "Görüntüle"
+msgstr "見る"
+
+msgid "Gönder"
+msgstr "送信"
+
+msgid "Linki kopyala"
+msgstr "リンクをコピー"
+
+msgid "Kopyalandı"
+msgstr "コピーしました"
+
+msgid "Resmî belge"
+msgstr "公式書類"
+
+msgid "Kaldır"
+msgstr "削除"
+
+msgid "Resmî belge kaldırılsın mı?"
+msgstr "公式書類を削除しますか？"
+
+msgid "Dışarıda kesilen resmî makbuz ya da fatura. Ödeyen, makbuz sayfasından indirir."
+msgstr "別の場所で発行した公的な領収書や請求書です。領収書ページからダウンロードできます。"
+
+msgid "Belge yükle"
+msgstr "書類をアップロード"
+
+msgid "Belge eklendi."
+msgstr "書類を追加しました。"
+
+msgid "Belge kaldırıldı."
+msgstr "書類を削除しました。"
+
+msgid "Gönderilemedi: %s"
+msgstr "送信できませんでした：%s"
+
+msgid "Gönderilmedi: ayarlarda kanal seçili değil ya da kişinin o kanal için iletişim bilgisi yok."
+msgstr "送信されませんでした。設定で送信方法が選ばれていないか、連絡先がありません。"
+
+msgid "İade edilen"
+msgstr "返金済み"
+
+msgid "%1$s ve %2$s kişi daha"
+msgstr "%1$s ほか%2$s名"
+
+msgid "Adına: %s"
+msgstr "お名前：%s"
+
+msgid "Ödeme"
+msgstr "お支払い"
+
+msgid "Adet"
+msgstr "数量"
+
+msgid "Birim fiyat"
+msgstr "単価"
+
+msgid "Yalnız %s"
+msgstr "金%s"
+
+msgid "Toplam"
+msgstr "合計"
+
+msgid "Doğrulamak için okutun"
+msgstr "読み取って確認"
+
+msgid "Ödemeniz için teşekkür ederiz."
+msgstr "お支払いありがとうございます。"
+
+msgid "Bu makbuz, ödemenizin bize ulaştığını gösterir. Resmî belge yerine geçmez; banka dekontunuzu da saklayınız."
+msgstr "この領収書はお支払いが届いたことを示すものです。公的な書類の代わりにはなりません。銀行の控えも保管してください。"
+
+msgid "Ödeme makbuzu"
+msgstr "お支払い領収書"
+
+msgid "Ödeyen"
+msgstr "お支払い者"
+
+msgid "Dosya yüklenemedi. Lütfen yeniden deneyin."
+msgstr "ファイルをアップロードできませんでした。もう一度お試しください。"
+
+msgid "Yalnız PDF, JPG veya PNG dosyası eklenebilir."
+msgstr "追加できるのは PDF、JPG、PNG ファイルのみです。"
+
+msgid "Dosya kaydedilemedi."
+msgstr "ファイルを保存できませんでした。"
+
+msgid "Ödemenizin resmî belgesi hazır."
+msgstr "お支払いの公式書類の準備ができました。"
+
+msgid "%1$s hazır (%2$s)."
+msgstr "%1$sの準備ができました（%2$s）。"
+
+msgid "Sayın %s,"
+msgstr "%s 様"
+
+msgid "E-posta"
+msgstr "メール"
+
+msgid "%1$s gönderildi: %2$s."
+msgstr "%1$sを送信しました：%2$s。"
+
+msgid "%1$s gönderilemedi: %2$s."
+msgstr "%1$sを送信できませんでした：%2$s。"
+
+msgid "Ödeyenin adı"
+msgstr "お支払い者の名前"
+
+msgid "Belgenin adı"
+msgstr "書類の名前"
+
+msgid "Makbuz no"
+msgstr "領収書番号"
+
+msgid "Makbuz sayfası"
+msgstr "領収書ページ"
+
+msgid "Ödeme onaylanınca makbuzun PDF'iyle gider (Ödemeler › Makbuz)."
+msgstr "支払い確認後、領収書PDFを添えて送信されます（支払い › 領収書）。"
+
+msgid "Teşekkür ederiz. {makbuz_no} numaralı makbuzunuz ektedir."
+msgstr "ありがとうございます。領収書 {makbuz_no} を添付いたします。"
+
+msgid "Ekip ödemeye resmî makbuz ya da fatura ekleyince gider."
+msgstr "スタッフが支払いに追加した公的な領収書や請求書を送るときに送信されます。"
+
+msgid "Ödemenizin resmî belgesi ektedir."
+msgstr "お支払いの公式書類を添付いたします。"
+
+msgid "Makbuz bulunamadı."
+msgstr "領収書が見つかりません。"
+
+msgid "Bu ödeme iade edildi."
+msgstr "このお支払いは返金されました。"
+
+msgid "Bu belge artık burada değil."
+msgstr "この書類はもうありません。"
+
+msgid "Örnek kalem"
+msgstr "サンプル項目"
+
+msgid "PDF indir"
+msgstr "PDFをダウンロード"
+
+msgid "Yazdır"
+msgstr "印刷"
+
+msgid "Sipariş no"
+msgstr "注文番号"
+
+msgid "Açıklama"
+msgstr "内容"
+
+msgid "Tutar"
+msgstr "金額"
+
+msgid "Havale / EFT"
+msgstr "銀行振込"
+
+msgid "Bunu yapmaya yetkiniz yok."
+msgstr "この操作を行う権限がありません。"

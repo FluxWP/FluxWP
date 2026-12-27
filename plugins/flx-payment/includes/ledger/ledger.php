@@ -71,7 +71,7 @@ function flxpay_fold( $s ) {
 
 final class FLXPAY_Ledger {
 
-	const DB_VERSION = '1.3.0';
+	const DB_VERSION = '1.4.0';
 	const DB_OPTION  = 'flxpay_db';
 	const CAP_VIEW   = 'flx_ledger_view';
 	const CAP_MANAGE = 'flx_ledger_manage';
@@ -96,6 +96,7 @@ final class FLXPAY_Ledger {
 		dbDelta( FLXPAY_Moves::schema( $wpdb->get_charset_collate() ) );
 		dbDelta( FLXPAY_Receipts::schema( $wpdb->get_charset_collate() ) );
 		dbDelta( FLXPAY_Match::schema( $wpdb->get_charset_collate() ) );
+		dbDelta( FLXPAY_Slip::schema( $wpdb->get_charset_collate() ) );
 		update_option( self::DB_OPTION, self::DB_VERSION, true );
 		if ( '' === $v ) {
 			self::grant_caps();
@@ -199,3 +200,31 @@ add_action( 'flxpay_match_accepted', array( 'FLXPAY_Match', 'accept_order' ), 5,
 add_action( 'flxpay_account_saved', array( 'FLXPAY_Ledger_Service', 'purge' ) );
 add_action( 'flxpay_account_deleted', array( 'FLXPAY_Ledger_Service', 'purge' ) );
 add_action( 'flx_ai_register', array( 'FLXPAY_Ledger', 'ai' ) );
+
+/* 3.1.0: the receipt ("makbuz") of a payment (includes/slip). */
+foreach ( array( 'woocommerce_payment_complete', 'woocommerce_order_status_processing', 'woocommerce_order_status_completed' ) as $hook ) {
+	add_action( $hook, array( 'FLXPAY_Slip', 'on_paid' ), 40 );
+}
+add_action( 'flxpay_slip_send', array( 'FLXPAY_Slip', 'auto' ) );
+add_action( 'woocommerce_thankyou', array( 'FLXPAY_Slip', 'thankyou' ), 20 );
+add_filter( 'woocommerce_my_account_my_orders_actions', array( 'FLXPAY_Slip', 'account_action' ), 20, 2 );
+add_filter( 'flxi_email_types', array( 'FLXPAY_Slip', 'email_types' ) );
+add_action( 'rest_api_init', array( 'FLXPAY_Slip_Box', 'routes' ) );
+add_action( 'add_meta_boxes', array( 'FLXPAY_Slip_Box', 'meta_box' ), 30 );
+add_action( 'admin_post_flxpay_slip_sample', array( 'FLXPAY_Slip', 'sample' ) );
+add_action(
+	'woocommerce_before_delete_order',
+	static function ( $order_id ) {
+		FLXPAY_Slip::forget( 'order', (int) $order_id );
+	}
+);
+add_action(
+	'wp_loaded',
+	static function () {
+		$uri = isset( $_SERVER['REQUEST_URI'] ) ? (string) $_SERVER['REQUEST_URI'] : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- only searched
+		if ( isset( $_GET['flxpay_slip'] ) || preg_match( '~/(?:makbuz|payment-receipt)/[a-f0-9]{24}~', $uri ) ) { // phpcs:ignore WordPress.Security.NonceVerification
+			FLXPAY_Slip::serve();
+		}
+	},
+	1
+);

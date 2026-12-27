@@ -1,5 +1,12 @@
 # Flux Payment
 
+## 3.1.0
+
+- **Makbuz (yeni):** alınan her ödeme için numaralı makbuz (MB-2026-00001). Ödeyen kişi linkten açar, PDF indirir; karekodu aynı sayfaya gider. Kurum adı, açık renk logo ve renkler siteden kendiliğinden gelir (kurum profili ya da tema). Ödemeler › Makbuz'dan açılır, kapalı gelir.
+- Ödeme onaylanınca makbuz WhatsApp ve e-postayla bir kez kendiliğinden gider; sipariş ekranındaki Makbuz kutusundan yeniden gönderilir ya da linki kopyalanır. Flux Donate kuruluysa yalnız bağışlara çıkar, ürün siparişleri ayrıca açılır.
+- **Resmî belge eklenir:** dışarıda kesilen alındı belgesi ya da fatura (PDF, JPG, PNG) aynı kutudan yüklenir, ödeyen makbuz sayfasından indirir. Makbuz bilgi amaçlıdır, resmî belge yerine geçmez; altında yazar.
+- Kendi tasarımı olan site: sayfa için temada `flx-payment/makbuz.php`, PDF için `flxpay_slip_pdf`, yazılar için `flxpay_slip_data` süzgeci. Başka eklentiler kendi ödemesini `flxpay_slip_subject` ile verir. PDF için Flux Certificates gerekir; yoksa sayfa yazdırılır.
+
 ## 3.0.0
 
 - Sürüm numarası 3.0.0 oldu: bütün FluxWP eklentileri artık aynı numaradan devam ediyor. Ayarlar ve veriler aynen kalır.

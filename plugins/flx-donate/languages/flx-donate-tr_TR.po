@@ -6764,3 +6764,12 @@ msgstr "Vergi dairesi"
 
 msgid "Receipt / invoice for a company: %1$s · Tax number: %2$s · Tax office: %3$s"
 msgstr "Makbuz / fatura firma adına: %1$s · VKN: %2$s · Vergi dairesi: %3$s"
+
+msgid "Your support encourages us to do more. Thank you sincerely for your donation."
+msgstr "Desteğiniz bizi daha çok çalışmaya teşvik ediyor. Bağışınız için gönülden teşekkür ederiz."
+
+msgid "Official document"
+msgstr "Resmî belge"
+
+msgid "Donation no."
+msgstr "Bağış no"

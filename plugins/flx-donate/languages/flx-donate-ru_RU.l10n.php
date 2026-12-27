@@ -3,6 +3,9 @@ return array(
  'language' => 'ru_RU',
  'plural-forms' => 'nplurals=3; plural=(n%10==1&&n%100!=11?0:n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?1:2);',
  'messages' => array(
+'Your support encourages us to do more. Thank you sincerely for your donation.' => 'Ваша поддержка вдохновляет нас делать больше. Сердечно благодарим за пожертвование.',
+'Official document' => 'Официальный документ',
+'Donation no.' => '№ пожертвования',
   'Complete your donation' => 'Завершите пожертвование',
   'Secured by %s' => 'Под защитой %s',
   '%s each' => '%s за штуку',

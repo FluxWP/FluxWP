@@ -6406,3 +6406,12 @@ msgstr "税務署"
 
 msgid "Receipt / invoice for a company: %1$s · Tax number: %2$s · Tax office: %3$s"
 msgstr "法人宛ての領収書・請求書：%1$s · 税番号：%2$s · 税務署：%3$s"
+
+msgid "Your support encourages us to do more. Thank you sincerely for your donation."
+msgstr "皆さまのご支援が私たちの励みになります。ご寄付に心より感謝申し上げます。"
+
+msgid "Official document"
+msgstr "公式書類"
+
+msgid "Donation no."
+msgstr "寄付番号"
