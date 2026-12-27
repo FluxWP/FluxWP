@@ -87,6 +87,7 @@ defined( 'ABSPATH' ) || exit;
 		'flxb_reports' => 'includes/class-flxb-reports.php',
 		'flxb_rest' => 'includes/class-flxb-rest.php',
 		'flxb_shortcode' => 'includes/class-flxb-shortcode.php',
+		'flxb_slip' => 'includes/class-flxb-slip.php',
 		'flxb_stats' => 'includes/class-flxb-stats.php',
 		'flxb_subscriptions' => 'includes/class-flxb-subscriptions.php',
 		'flxb_system_checks' => 'includes/class-flxb-system-checks.php',

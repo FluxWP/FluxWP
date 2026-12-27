@@ -24,3 +24,6 @@ fragment FlxPosTxnRow on FlxPosTxn {
   refunded { ...FlxPosMoney }
   created { ...FlxPosWhen }
 }
+fragment FlxPaymentSlipFields on FlxPaymentSlipSettings {
+  on orders donations whatsapp email prefix color colorHolder accent accentHolder signer signerTitle thanks note noteHolder orgName pdf sampleUrl
+}

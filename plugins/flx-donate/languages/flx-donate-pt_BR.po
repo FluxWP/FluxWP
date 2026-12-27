@@ -6463,3 +6463,12 @@ msgstr "Repartição fiscal"
 
 msgid "Receipt / invoice for a company: %1$s · Tax number: %2$s · Tax office: %3$s"
 msgstr "Recibo / fatura para uma empresa: %1$s · Número fiscal: %2$s · Repartição fiscal: %3$s"
+
+msgid "Your support encourages us to do more. Thank you sincerely for your donation."
+msgstr "Seu apoio nos incentiva a fazer mais. Agradecemos de coração a sua doação."
+
+msgid "Official document"
+msgstr "Documento oficial"
+
+msgid "Donation no."
+msgstr "N.º da doação"

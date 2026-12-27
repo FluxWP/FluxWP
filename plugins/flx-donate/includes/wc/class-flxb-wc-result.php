@@ -131,6 +131,9 @@ final class FLXB_WC_Result {
 		if ( 'cancelled' === $st || 'failed' === $st ) {
 			$acts .= '<a class="flxwb-btn' . ( 'cancelled' === $st ? ' flxwb-btn--primary' : '' ) . '" href="' . esc_url( home_url( '/' ) ) . '">' . esc_html__( 'Make a new donation', 'flx-donate' ) . '</a>';
 		}
+		if ( 'paid' === $st ) {
+			$acts .= FLXB_Slip::buttons( $order ); // 3.4.0
+		}
 		if ( ! $public && is_user_logged_in() ) {
 			$acts .= '<a class="flxwb-btn" href="' . esc_url( wc_get_page_permalink( 'myaccount' ) ) . '">' . esc_html__( 'My account', 'flx-donate' ) . '</a>';
 		}

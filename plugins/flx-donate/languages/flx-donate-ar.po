@@ -6673,3 +6673,12 @@ msgstr "مكتب الضرائب"
 
 msgid "Receipt / invoice for a company: %1$s · Tax number: %2$s · Tax office: %3$s"
 msgstr "إيصال / فاتورة لشركة: %1$s · الرقم الضريبي: %2$s · مكتب الضرائب: %3$s"
+
+msgid "Your support encourages us to do more. Thank you sincerely for your donation."
+msgstr "دعمكم يشجعنا على بذل المزيد. نشكركم من القلب على تبرعكم."
+
+msgid "Official document"
+msgstr "المستند الرسمي"
+
+msgid "Donation no."
+msgstr "رقم التبرع"

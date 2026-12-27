@@ -6463,3 +6463,12 @@ msgstr "Finanzamt"
 
 msgid "Receipt / invoice for a company: %1$s · Tax number: %2$s · Tax office: %3$s"
 msgstr "Quittung / Rechnung für ein Unternehmen: %1$s · Steuernummer: %2$s · Finanzamt: %3$s"
+
+msgid "Your support encourages us to do more. Thank you sincerely for your donation."
+msgstr "Ihre Unterstützung spornt uns an. Herzlichen Dank für Ihre Spende."
+
+msgid "Official document"
+msgstr "Amtlicher Beleg"
+
+msgid "Donation no."
+msgstr "Spendennr."

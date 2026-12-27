@@ -6122,3 +6122,12 @@ msgstr "Tax office"
 
 msgid "Receipt / invoice for a company: %1$s · Tax number: %2$s · Tax office: %3$s"
 msgstr "Receipt / invoice for a company: %1$s · Tax number: %2$s · Tax office: %3$s"
+
+msgid "Your support encourages us to do more. Thank you sincerely for your donation."
+msgstr "Your support encourages us to do more. Thank you sincerely for your donation."
+
+msgid "Official document"
+msgstr "Official document"
+
+msgid "Donation no."
+msgstr "Donation no."

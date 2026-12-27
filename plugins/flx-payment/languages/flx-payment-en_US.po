@@ -2501,3 +2501,237 @@ msgstr "Error code %s"
 
 msgid "Ödeme onaylanmadı."
 msgstr "The payment was not approved."
+
+msgid "Makbuz"
+msgstr "Receipt"
+
+msgid "Makbuz, ödeme alınınca hazır olur."
+msgstr "The receipt is ready once the payment is received."
+
+msgid "Gönderildi: %s"
+msgstr "Sent: %s"
+
+msgid "Henüz gönderilmedi."
+msgstr "Not sent yet."
+
+msgid "İşlem yapılamadı. Lütfen yeniden deneyin."
+msgstr "Something went wrong. Please try again."
+
+msgid "Görüntüle"
+msgstr "View"
+
+msgid "Gönder"
+msgstr "Send"
+
+msgid "Linki kopyala"
+msgstr "Copy link"
+
+msgid "Kopyalandı"
+msgstr "Copied"
+
+msgid "Resmî belge"
+msgstr "Official document"
+
+msgid "Kaldır"
+msgstr "Remove"
+
+msgid "Resmî belge kaldırılsın mı?"
+msgstr "Remove the official document?"
+
+msgid "Dışarıda kesilen resmî makbuz ya da fatura. Ödeyen, makbuz sayfasından indirir."
+msgstr "An official receipt or invoice made elsewhere. The payer downloads it from the receipt page."
+
+msgid "Belge yükle"
+msgstr "Upload document"
+
+msgid "Belge eklendi."
+msgstr "Document added."
+
+msgid "Belge kaldırıldı."
+msgstr "Document removed."
+
+msgid "Gönderilemedi: %s"
+msgstr "Could not be sent: %s"
+
+msgid "Gönderilmedi: ayarlarda kanal seçili değil ya da kişinin o kanal için iletişim bilgisi yok."
+msgstr "Not sent: no channel is chosen in the settings, or the person has no contact for it."
+
+msgid "İade edilen"
+msgstr "Refunded"
+
+msgid "%1$s ve %2$s kişi daha"
+msgstr "%1$s and %2$s more"
+
+msgid "Adına: %s"
+msgstr "In the name of: %s"
+
+msgid "Ödeme"
+msgstr "Payment"
+
+msgid "Adet"
+msgstr "Quantity"
+
+msgid "Birim fiyat"
+msgstr "Unit price"
+
+msgid "Yalnız %s"
+msgstr "Only %s"
+
+msgid "Toplam"
+msgstr "Total"
+
+msgid "Doğrulamak için okutun"
+msgstr "Scan to verify"
+
+msgid "Ödemeniz için teşekkür ederiz."
+msgstr "Thank you for your payment."
+
+msgid "Bu makbuz, ödemenizin bize ulaştığını gösterir. Resmî belge yerine geçmez; banka dekontunuzu da saklayınız."
+msgstr "This receipt shows that your payment has reached us. It does not replace an official document; please also keep your bank receipt."
+
+msgid "Ödeme makbuzu"
+msgstr "Payment receipt"
+
+msgid "Ödeyen"
+msgstr "Paid by"
+
+msgid "Dosya yüklenemedi. Lütfen yeniden deneyin."
+msgstr "The file could not be uploaded. Please try again."
+
+msgid "Yalnız PDF, JPG veya PNG dosyası eklenebilir."
+msgstr "Only PDF, JPG or PNG files can be added."
+
+msgid "Dosya kaydedilemedi."
+msgstr "The file could not be saved."
+
+msgid "Ödemenizin resmî belgesi hazır."
+msgstr "The official document of your payment is ready."
+
+msgid "%1$s hazır (%2$s)."
+msgstr "%1$s is ready (%2$s)."
+
+msgid "Sayın %s,"
+msgstr "Dear %s,"
+
+msgid "E-posta"
+msgstr "E-mail"
+
+msgid "%1$s gönderildi: %2$s."
+msgstr "%1$s sent: %2$s."
+
+msgid "%1$s gönderilemedi: %2$s."
+msgstr "%1$s could not be sent: %2$s."
+
+msgid "Ödeyenin adı"
+msgstr "Name of the payer"
+
+msgid "Belgenin adı"
+msgstr "Name of the document"
+
+msgid "Makbuz no"
+msgstr "Receipt no."
+
+msgid "Makbuz sayfası"
+msgstr "Receipt page"
+
+msgid "Ödeme onaylanınca makbuzun PDF'iyle gider (Ödemeler › Makbuz)."
+msgstr "Sent with the receipt PDF when the payment is confirmed (Payments › Receipt)."
+
+msgid "Teşekkür ederiz. {makbuz_no} numaralı makbuzunuz ektedir."
+msgstr "Thank you. Your receipt {makbuz_no} is attached."
+
+msgid "Ekip ödemeye resmî makbuz ya da fatura ekleyince gider."
+msgstr "Sent when staff send the official receipt or invoice added to the payment."
+
+msgid "Ödemenizin resmî belgesi ektedir."
+msgstr "The official document of your payment is attached."
+
+msgid "Makbuz bulunamadı."
+msgstr "Receipt not found."
+
+msgid "Bu ödeme iade edildi."
+msgstr "This payment was refunded."
+
+msgid "Bu belge artık burada değil."
+msgstr "The document is no longer here."
+
+msgid "Örnek kalem"
+msgstr "Sample item"
+
+msgid "PDF indir"
+msgstr "Download PDF"
+
+msgid "Yazdır"
+msgstr "Print"
+
+msgid "Sipariş no"
+msgstr "Order no."
+
+msgid "Açıklama"
+msgstr "Description"
+
+msgid "Havale / EFT"
+msgstr "Bank transfer"
+
+msgid "Settings of the receipt (\"makbuz\") made for paid payments."
+msgstr "Settings of the receipt (\"makbuz\") made for paid payments."
+
+msgid "Receipts are made and sent."
+msgstr "Receipts are made and sent."
+
+msgid "Product orders get one too, not only donations."
+msgstr "Product orders get one too, not only donations."
+
+msgid "Flux Donate is active, so the choice above makes sense."
+msgstr "Flux Donate is active, so the choice above makes sense."
+
+msgid "Goes out by WhatsApp."
+msgstr "Goes out by WhatsApp."
+
+msgid "Goes out by e-mail."
+msgstr "Goes out by e-mail."
+
+msgid "Letters before the number."
+msgstr "Letters before the number."
+
+msgid "Header colour; empty uses the site's dark colour."
+msgstr "Header colour; empty uses the site's dark colour."
+
+msgid "Header colour in use."
+msgstr "Header colour in use."
+
+msgid "Name at the bottom; empty uses the organisation."
+msgstr "Name at the bottom; empty uses the organisation."
+
+msgid "Title under the name."
+msgstr "Title under the name."
+
+msgid "Thank-you text; empty uses the default."
+msgstr "Thank-you text; empty uses the default."
+
+msgid "Small text at the bottom; empty uses the default."
+msgstr "Small text at the bottom; empty uses the default."
+
+msgid "Default of the small text."
+msgstr "Default of the small text."
+
+msgid "Organisation name on the receipt."
+msgstr "Organisation name on the receipt."
+
+msgid "The site can make the PDF (Flux Certificates is active)."
+msgstr "The site can make the PDF (Flux Certificates is active)."
+
+msgid "Sample receipt with the saved settings (signed link)."
+msgstr "Sample receipt with the saved settings (signed link)."
+
+msgid "Settings of the receipt."
+msgstr "Settings of the receipt."
+
+msgid "Changes the settings of the receipt. Fields left out stay as they are."
+msgstr "Changes the settings of the receipt. Fields left out stay as they are."
+
+msgid "Second colour; empty uses the site's accent colour."
+msgstr "Second colour; empty uses the site's accent colour."
+
+msgid "Second colour in use."
+msgstr "Second colour in use."

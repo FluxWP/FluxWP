@@ -2499,3 +2499,279 @@ msgstr ""
 
 msgid "Ödeme onaylanmadı."
 msgstr ""
+
+msgid "Makbuz"
+msgstr ""
+
+msgid "Makbuz, ödeme alınınca hazır olur."
+msgstr ""
+
+#, php-format
+msgid "Gönderildi: %s"
+msgstr ""
+
+msgid "Henüz gönderilmedi."
+msgstr ""
+
+msgid "İşlem yapılamadı. Lütfen yeniden deneyin."
+msgstr ""
+
+msgid "Görüntüle"
+msgstr ""
+
+msgid "Gönder"
+msgstr ""
+
+msgid "Linki kopyala"
+msgstr ""
+
+msgid "Kopyalandı"
+msgstr ""
+
+msgid "Resmî belge"
+msgstr ""
+
+msgid "Kaldır"
+msgstr ""
+
+msgid "Resmî belge kaldırılsın mı?"
+msgstr ""
+
+msgid "Dışarıda kesilen resmî makbuz ya da fatura. Ödeyen, makbuz sayfasından indirir."
+msgstr ""
+
+msgid "Belge yükle"
+msgstr ""
+
+msgid "Belge eklendi."
+msgstr ""
+
+msgid "Belge kaldırıldı."
+msgstr ""
+
+#, php-format
+msgid "Gönderilemedi: %s"
+msgstr ""
+
+msgid "Gönderilmedi: ayarlarda kanal seçili değil ya da kişinin o kanal için iletişim bilgisi yok."
+msgstr ""
+
+msgid "İade edilen"
+msgstr ""
+
+#, php-format
+msgid "%1$s ve %2$s kişi daha"
+msgstr ""
+
+#, php-format
+msgid "Adına: %s"
+msgstr ""
+
+msgid "Ödeme"
+msgstr ""
+
+msgid "Adet"
+msgstr ""
+
+msgid "Birim fiyat"
+msgstr ""
+
+#, php-format
+msgid "Yalnız %s"
+msgstr ""
+
+msgid "Toplam"
+msgstr ""
+
+msgid "Doğrulamak için okutun"
+msgstr ""
+
+msgid "Ödemeniz için teşekkür ederiz."
+msgstr ""
+
+msgid "Bu makbuz, ödemenizin bize ulaştığını gösterir. Resmî belge yerine geçmez; banka dekontunuzu da saklayınız."
+msgstr ""
+
+msgid "Ödeme makbuzu"
+msgstr ""
+
+msgid "Ödeyen"
+msgstr ""
+
+msgid "Dosya yüklenemedi. Lütfen yeniden deneyin."
+msgstr ""
+
+msgid "Yalnız PDF, JPG veya PNG dosyası eklenebilir."
+msgstr ""
+
+msgid "Dosya kaydedilemedi."
+msgstr ""
+
+msgid "Ödemenizin resmî belgesi hazır."
+msgstr ""
+
+#, php-format
+msgid "%1$s hazır (%2$s)."
+msgstr ""
+
+#, php-format
+msgid "Sayın %s,"
+msgstr ""
+
+msgid "E-posta"
+msgstr ""
+
+#, php-format
+msgid "%1$s gönderildi: %2$s."
+msgstr ""
+
+#, php-format
+msgid "%1$s gönderilemedi: %2$s."
+msgstr ""
+
+msgid "Ödeyenin adı"
+msgstr ""
+
+msgid "Belgenin adı"
+msgstr ""
+
+msgid "Makbuz no"
+msgstr ""
+
+msgid "Makbuz sayfası"
+msgstr ""
+
+msgid "Ödeme onaylanınca makbuzun PDF'iyle gider (Ödemeler › Makbuz)."
+msgstr ""
+
+msgid "Teşekkür ederiz. {makbuz_no} numaralı makbuzunuz ektedir."
+msgstr ""
+
+msgid "Ekip ödemeye resmî makbuz ya da fatura ekleyince gider."
+msgstr ""
+
+msgid "Ödemenizin resmî belgesi ektedir."
+msgstr ""
+
+msgid "Makbuz bulunamadı."
+msgstr ""
+
+msgid "Bu ödeme iade edildi."
+msgstr ""
+
+msgid "Bu belge artık burada değil."
+msgstr ""
+
+msgid "Örnek kalem"
+msgstr ""
+
+msgid "PDF indir"
+msgstr ""
+
+msgid "Yazdır"
+msgstr ""
+
+msgid "Sipariş no"
+msgstr ""
+
+msgid "Açıklama"
+msgstr ""
+
+msgid "Havale / EFT"
+msgstr ""
+
+msgid "Settings of the receipt (\"makbuz\") made for paid payments."
+msgstr ""
+
+msgid "Receipts are made and sent."
+msgstr ""
+
+msgid "Product orders get one too, not only donations."
+msgstr ""
+
+msgid "Flux Donate is active, so the choice above makes sense."
+msgstr ""
+
+msgid "Goes out by WhatsApp."
+msgstr ""
+
+msgid "Goes out by e-mail."
+msgstr ""
+
+msgid "Letters before the number."
+msgstr ""
+
+msgid "Header colour; empty uses the site's dark colour."
+msgstr ""
+
+msgid "Header colour in use."
+msgstr ""
+
+msgid "Name at the bottom; empty uses the organisation."
+msgstr ""
+
+msgid "Title under the name."
+msgstr ""
+
+msgid "Thank-you text; empty uses the default."
+msgstr ""
+
+msgid "Small text at the bottom; empty uses the default."
+msgstr ""
+
+msgid "Default of the small text."
+msgstr ""
+
+msgid "Organisation name on the receipt."
+msgstr ""
+
+msgid "The site can make the PDF (Flux Certificates is active)."
+msgstr ""
+
+msgid "Sample receipt with the saved settings (signed link)."
+msgstr ""
+
+msgid "Settings of the receipt."
+msgstr ""
+
+msgid "Changes the settings of the receipt. Fields left out stay as they are."
+msgstr ""
+
+msgid "Receipts are made and sent."
+msgstr ""
+
+msgid "Product orders get one too, not only donations."
+msgstr ""
+
+msgid "Goes out by WhatsApp."
+msgstr ""
+
+msgid "Goes out by e-mail."
+msgstr ""
+
+msgid "Letters before the number."
+msgstr ""
+
+msgid "Header colour; empty uses the site's dark colour."
+msgstr ""
+
+msgid "Name at the bottom; empty uses the organisation."
+msgstr ""
+
+msgid "Title under the name."
+msgstr ""
+
+msgid "Thank-you text; empty uses the default."
+msgstr ""
+
+msgid "Small text at the bottom; empty uses the default."
+msgstr ""
+
+msgid "Second colour; empty uses the site's accent colour."
+msgstr ""
+
+msgid "Second colour in use."
+msgstr ""
+
+msgid "Second colour; empty uses the site's accent colour."
+msgstr ""

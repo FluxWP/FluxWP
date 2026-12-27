@@ -617,6 +617,90 @@ type FlxPaymentReceipts {
   total: Int!
 }
 
+"""Input for the flxPaymentSlipSave mutation."""
+input FlxPaymentSlipSaveInput {
+  """Second colour; empty uses the site's accent colour."""
+  accent: String
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Header colour; empty uses the site's dark colour."""
+  color: String
+  """Goes out by e-mail."""
+  email: Boolean
+  """Small text at the bottom; empty uses the default."""
+  note: String
+  """Receipts are made and sent."""
+  on: Boolean
+  """Product orders get one too, not only donations."""
+  orders: Boolean
+  """Letters before the number."""
+  prefix: String
+  """Name at the bottom; empty uses the organisation."""
+  signer: String
+  """Title under the name."""
+  signerTitle: String
+  """Thank-you text; empty uses the default."""
+  thanks: String
+  """Goes out by WhatsApp."""
+  whatsapp: Boolean
+}
+
+"""The payload for the flxPaymentSlipSave mutation."""
+type FlxPaymentSlipSavePayload {
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """Settings after the change."""
+  settings: FlxPaymentSlipSettings!
+}
+
+"""Settings of the receipt (&quot;makbuz&quot;) made for paid payments."""
+type FlxPaymentSlipSettings {
+  """Second colour; empty uses the site&#039;s accent colour."""
+  accent: String!
+  """Second colour in use."""
+  accentHolder: String!
+  """Header colour; empty uses the site&#039;s dark colour."""
+  color: String!
+  """Header colour in use."""
+  colorHolder: String!
+  """Flux Donate is active, so the choice above makes sense."""
+  donations: Boolean!
+  """Goes out by e-mail."""
+  email: Boolean!
+  """Small text at the bottom; empty uses the default."""
+  note: String!
+  """Default of the small text."""
+  noteHolder: String!
+  """Receipts are made and sent."""
+  on: Boolean!
+  """Product orders get one too, not only donations."""
+  orders: Boolean!
+  """Organisation name on the receipt."""
+  orgName: String!
+  """The site can make the PDF (Flux Certificates is active)."""
+  pdf: Boolean!
+  """Letters before the number."""
+  prefix: String!
+  """Sample receipt with the saved settings (signed link)."""
+  sampleUrl: String!
+  """Name at the bottom; empty uses the organisation."""
+  signer: String!
+  """Title under the name."""
+  signerTitle: String!
+  """Thank-you text; empty uses the default."""
+  thanks: String!
+  """Goes out by WhatsApp."""
+  whatsapp: Boolean!
+}
+
 """Input for the flxPaymentStatementImport mutation."""
 input FlxPaymentStatementImportInput {
   """Account of the statement; empty = the IBAN in the file."""
@@ -1304,6 +1388,11 @@ extend type RootMutation {
     """Input for the flxPaymentMoveVoid mutation"""
     input: FlxPaymentMoveVoidInput!
   ): FlxPaymentMoveVoidPayload
+  """Changes the settings of the receipt. Fields left out stay as they are."""
+  flxPaymentSlipSave(
+    """Input for the flxPaymentSlipSave mutation"""
+    input: FlxPaymentSlipSaveInput!
+  ): FlxPaymentSlipSavePayload
   """
   Reads a bank statement (xls, xlsx, CSV) and checks every line; with apply, writes the new lines as moves of the account.
   """
@@ -1400,6 +1489,8 @@ extend type RootQuery {
     """Only this source."""
     source: String
   ): FlxPaymentReceipts!
+  """Settings of the receipt."""
+  flxPaymentSlip: FlxPaymentSlipSettings!
   """Saved POS accounts. Secret keys are never returned."""
   flxPosAccounts: [FlxPosAccount!]!
   """

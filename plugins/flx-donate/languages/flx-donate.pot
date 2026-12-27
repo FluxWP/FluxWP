@@ -6235,3 +6235,15 @@ msgstr ""
 #, php-format
 msgid "Receipt / invoice for a company: %1$s · Tax number: %2$s · Tax office: %3$s"
 msgstr ""
+
+#: includes/class-flxb-slip.php
+msgid "Your support encourages us to do more. Thank you sincerely for your donation."
+msgstr ""
+
+#: includes/class-flxb-slip.php
+msgid "Official document"
+msgstr ""
+
+#: includes/class-flxb-slip.php
+msgid "Donation no."
+msgstr ""

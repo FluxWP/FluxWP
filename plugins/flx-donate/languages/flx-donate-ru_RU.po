@@ -6517,3 +6517,12 @@ msgstr "Налоговая инспекция"
 
 msgid "Receipt / invoice for a company: %1$s · Tax number: %2$s · Tax office: %3$s"
 msgstr "Квитанция / счёт на компанию: %1$s · Налоговый номер: %2$s · Налоговая инспекция: %3$s"
+
+msgid "Your support encourages us to do more. Thank you sincerely for your donation."
+msgstr "Ваша поддержка вдохновляет нас делать больше. Сердечно благодарим за пожертвование."
+
+msgid "Official document"
+msgstr "Официальный документ"
+
+msgid "Donation no."
+msgstr "№ пожертвования"

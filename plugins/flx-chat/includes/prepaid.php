@@ -543,6 +543,8 @@ function flxc_prepaid_deliver( $donation_id, $try = 1 ) {
 	if ( ! $certs ) {
 		if ( (int) $try < 5 ) {
 			wp_schedule_single_event( time() + 2 * MINUTE_IN_SECONDS, 'flxc_prepaid_deliver', array( (int) $donation_id, (int) $try + 1 ) );
+		} else {
+			flxc_prepaid_slip( $chat, (array) $d ); // No certificate for this donation: the receipt still goes.
 		}
 		return;
 	}
@@ -556,4 +558,21 @@ function flxc_prepaid_deliver( $donation_id, $try = 1 ) {
 		$msg += '' !== $pdf ? array( 'type' => 'document', 'file' => $pdf, 'mime' => 'application/pdf', 'name' => flxs_pdf_filename( $row ) ) : array( 'type' => 'text' );
 		flxc_send( $chat, $msg );
 	}
+	flxc_prepaid_slip( $chat, (array) $d );
+}
+
+/** The donation receipt (Flux Payment 3.1.0, Flux Donate 3.4.0) into the chat of a donor without a phone, once. */
+function flxc_prepaid_slip( $chat, array $d ) {
+	$slip = class_exists( 'FLXPAY_Slip' ) && class_exists( 'FLXB_Slip' ) ? FLXB_Slip::of( $d ) : null;
+	if ( ! $slip || '' !== $slip['sent_at'] || ! in_array( 'whatsapp', FLXPAY_Slip::settings()['channels'], true ) ) {
+		return;
+	}
+	$m = FLXPAY_Slip::message( $slip );
+	if ( ! $m ) {
+		return;
+	}
+	FLXPAY_Slip::mark_sent( $slip ); // First: two runs must not send twice.
+	$msg  = array( 'body' => $m['text'], 'source' => 'bot', 'user_id' => 0, 'delay' => 900 );
+	$msg += '' !== $m['file'] ? array( 'type' => 'document', 'file' => $m['file'], 'mime' => 'application/pdf', 'name' => $m['file_name'] ) : array( 'type' => 'text' );
+	flxc_send( $chat, $msg );
 }

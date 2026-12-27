@@ -3,6 +3,9 @@ return array(
  'language' => 'ar',
  'plural-forms' => 'nplurals=6; plural=(n==0?0:n==1?1:n==2?2:n%100>=3&&n%100<=10?3:n%100>=11&&n%100<=99?4:5);',
  'messages' => array(
+'Your support encourages us to do more. Thank you sincerely for your donation.' => 'دعمكم يشجعنا على بذل المزيد. نشكركم من القلب على تبرعكم.',
+'Official document' => 'المستند الرسمي',
+'Donation no.' => 'رقم التبرع',
   'Complete your donation' => 'أكمل تبرعك',
   'Secured by %s' => 'مؤمَّن بواسطة %s',
   '%s each' => '%s للواحدة',

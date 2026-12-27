@@ -2120,6 +2120,9 @@
     "Company title": "اسم الشركة",
     "Tax number": "الرقم الضريبي",
     "Tax office": "مكتب الضرائب",
-    "Receipt / invoice for a company: %1$s · Tax number: %2$s · Tax office: %3$s": "إيصال / فاتورة لشركة: %1$s · الرقم الضريبي: %2$s · مكتب الضرائب: %3$s"
+    "Receipt / invoice for a company: %1$s · Tax number: %2$s · Tax office: %3$s": "إيصال / فاتورة لشركة: %1$s · الرقم الضريبي: %2$s · مكتب الضرائب: %3$s",
+    "Your support encourages us to do more. Thank you sincerely for your donation.": "دعمكم يشجعنا على بذل المزيد. نشكركم من القلب على تبرعكم.",
+    "Official document": "المستند الرسمي",
+    "Donation no.": "رقم التبرع"
   }
 }

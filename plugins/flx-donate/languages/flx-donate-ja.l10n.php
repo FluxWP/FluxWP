@@ -3,6 +3,9 @@ return array(
  'language' => 'ja',
  'plural-forms' => 'nplurals=1; plural=0;',
  'messages' => array(
+'Your support encourages us to do more. Thank you sincerely for your donation.' => '皆さまのご支援が私たちの励みになります。ご寄付に心より感謝申し上げます。',
+'Official document' => '公式書類',
+'Donation no.' => '寄付番号',
   'Complete your donation' => '寄付を完了する',
   'Secured by %s' => '%s による安全な決済',
   '%s each' => '1つあたり %s',

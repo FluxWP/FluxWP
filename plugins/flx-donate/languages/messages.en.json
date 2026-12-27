@@ -2120,6 +2120,9 @@
     "Company title": "Company title",
     "Tax number": "Tax number",
     "Tax office": "Tax office",
-    "Receipt / invoice for a company: %1$s · Tax number: %2$s · Tax office: %3$s": "Receipt / invoice for a company: %1$s · Tax number: %2$s · Tax office: %3$s"
+    "Receipt / invoice for a company: %1$s · Tax number: %2$s · Tax office: %3$s": "Receipt / invoice for a company: %1$s · Tax number: %2$s · Tax office: %3$s",
+    "Your support encourages us to do more. Thank you sincerely for your donation.": "Your support encourages us to do more. Thank you sincerely for your donation.",
+    "Official document": "Official document",
+    "Donation no.": "Donation no."
   }
 }

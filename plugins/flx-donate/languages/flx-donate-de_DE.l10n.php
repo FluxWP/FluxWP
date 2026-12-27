@@ -3,6 +3,9 @@ return array(
  'language' => 'de_DE',
  'plural-forms' => 'nplurals=2; plural=(n != 1);',
  'messages' => array(
+'Your support encourages us to do more. Thank you sincerely for your donation.' => 'Ihre Unterstützung spornt uns an. Herzlichen Dank für Ihre Spende.',
+'Official document' => 'Amtlicher Beleg',
+'Donation no.' => 'Spendennr.',
   'Complete your donation' => 'Schließen Sie Ihre Spende ab',
   'Secured by %s' => 'Gesichert durch %s',
   '%s each' => 'je %s',

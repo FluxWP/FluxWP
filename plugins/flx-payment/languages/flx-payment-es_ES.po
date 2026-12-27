@@ -839,3 +839,180 @@ msgstr "Las claves están encriptadas con las sales WordPress. Si las sales wp-c
 
 msgid "The check could not run: %s"
 msgstr "El cheque no pudo ejecutarse: %s"
+
+msgid "Makbuz"
+msgstr "Recibo"
+
+msgid "Makbuz, ödeme alınınca hazır olur."
+msgstr "El recibo estará listo cuando se reciba el pago."
+
+msgid "Gönderildi: %s"
+msgstr "Enviado: %s"
+
+msgid "Henüz gönderilmedi."
+msgstr "Aún no enviado."
+
+msgid "İşlem yapılamadı. Lütfen yeniden deneyin."
+msgstr "Algo ha fallado. Inténtelo de nuevo."
+
+msgid "Görüntüle"
+msgstr "Ver"
+
+msgid "Gönder"
+msgstr "Enviar"
+
+msgid "Linki kopyala"
+msgstr "Copiar enlace"
+
+msgid "Kopyalandı"
+msgstr "Copiado"
+
+msgid "Resmî belge"
+msgstr "Documento oficial"
+
+msgid "Kaldır"
+msgstr "Quitar"
+
+msgid "Resmî belge kaldırılsın mı?"
+msgstr "¿Quitar el documento oficial?"
+
+msgid "Dışarıda kesilen resmî makbuz ya da fatura. Ödeyen, makbuz sayfasından indirir."
+msgstr "Un recibo oficial o factura hechos en otro lugar. Se descarga en la página del recibo."
+
+msgid "Belge yükle"
+msgstr "Subir documento"
+
+msgid "Belge eklendi."
+msgstr "Documento añadido."
+
+msgid "Belge kaldırıldı."
+msgstr "Documento quitado."
+
+msgid "Gönderilemedi: %s"
+msgstr "No se pudo enviar: %s"
+
+msgid "Gönderilmedi: ayarlarda kanal seçili değil ya da kişinin o kanal için iletişim bilgisi yok."
+msgstr "No enviado: no hay canal elegido en los ajustes o la persona no tiene contacto para él."
+
+msgid "İade edilen"
+msgstr "Reembolsado"
+
+msgid "%1$s ve %2$s kişi daha"
+msgstr "%1$s y %2$s más"
+
+msgid "Adına: %s"
+msgstr "A nombre de: %s"
+
+msgid "Ödeme"
+msgstr "Pago"
+
+msgid "Adet"
+msgstr "Cantidad"
+
+msgid "Birim fiyat"
+msgstr "Precio unitario"
+
+msgid "Yalnız %s"
+msgstr "Solo %s"
+
+msgid "Toplam"
+msgstr "Total"
+
+msgid "Doğrulamak için okutun"
+msgstr "Escanee para verificar"
+
+msgid "Ödemeniz için teşekkür ederiz."
+msgstr "Gracias por su pago."
+
+msgid "Bu makbuz, ödemenizin bize ulaştığını gösterir. Resmî belge yerine geçmez; banka dekontunuzu da saklayınız."
+msgstr "Este recibo muestra que hemos recibido su pago. No sustituye a un documento oficial; conserve también su justificante bancario."
+
+msgid "Ödeme makbuzu"
+msgstr "Recibo de pago"
+
+msgid "Ödeyen"
+msgstr "Pagador"
+
+msgid "Dosya yüklenemedi. Lütfen yeniden deneyin."
+msgstr "No se pudo subir el archivo. Inténtelo de nuevo."
+
+msgid "Yalnız PDF, JPG veya PNG dosyası eklenebilir."
+msgstr "Solo se pueden añadir archivos PDF, JPG o PNG."
+
+msgid "Dosya kaydedilemedi."
+msgstr "No se pudo guardar el archivo."
+
+msgid "Ödemenizin resmî belgesi hazır."
+msgstr "El documento oficial de su pago está listo."
+
+msgid "%1$s hazır (%2$s)."
+msgstr "%1$s: listo (%2$s)."
+
+msgid "Sayın %s,"
+msgstr "Estimado/a %s:"
+
+msgid "E-posta"
+msgstr "Correo electrónico"
+
+msgid "%1$s gönderildi: %2$s."
+msgstr "%1$s enviado: %2$s."
+
+msgid "%1$s gönderilemedi: %2$s."
+msgstr "%1$s no se pudo enviar: %2$s."
+
+msgid "Ödeyenin adı"
+msgstr "Nombre del pagador"
+
+msgid "Belgenin adı"
+msgstr "Nombre del documento"
+
+msgid "Makbuz no"
+msgstr "N.º de recibo"
+
+msgid "Makbuz sayfası"
+msgstr "Página del recibo"
+
+msgid "Ödeme onaylanınca makbuzun PDF'iyle gider (Ödemeler › Makbuz)."
+msgstr "Se envía con el PDF del recibo al confirmarse el pago (Pagos › Recibo)."
+
+msgid "Teşekkür ederiz. {makbuz_no} numaralı makbuzunuz ektedir."
+msgstr "Gracias. Su recibo {makbuz_no} está adjunto."
+
+msgid "Ekip ödemeye resmî makbuz ya da fatura ekleyince gider."
+msgstr "Se envía cuando el equipo envía el recibo oficial o la factura añadidos al pago."
+
+msgid "Ödemenizin resmî belgesi ektedir."
+msgstr "El documento oficial de su pago está adjunto."
+
+msgid "Makbuz bulunamadı."
+msgstr "Recibo no encontrado."
+
+msgid "Bu ödeme iade edildi."
+msgstr "Este pago fue reembolsado."
+
+msgid "Bu belge artık burada değil."
+msgstr "El documento ya no está aquí."
+
+msgid "Örnek kalem"
+msgstr "Concepto de ejemplo"
+
+msgid "PDF indir"
+msgstr "Descargar PDF"
+
+msgid "Yazdır"
+msgstr "Imprimir"
+
+msgid "Sipariş no"
+msgstr "N.º de pedido"
+
+msgid "Açıklama"
+msgstr "Descripción"
+
+msgid "Tutar"
+msgstr "Importe"
+
+msgid "Havale / EFT"
+msgstr "Transferencia bancaria"
+
+msgid "Bunu yapmaya yetkiniz yok."
+msgstr "No tiene permiso para hacer esto."

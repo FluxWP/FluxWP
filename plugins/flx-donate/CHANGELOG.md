@@ -1,5 +1,10 @@
 # Değişiklikler
 
+## 3.4.0
+
+- **Bağış makbuzu:** Flux Payment 3.1.0'ın makbuzu bağışlarda çalışır (Ödemeler › Makbuz'dan açılır). Makbuzda bağış türü, adet, adına bağış yapılan kişiler ve kurumsal bağışta firma unvanı ile vergi bilgileri yazar. Ödeme onaylanınca kendiliğinden gider.
+- Teşekkür kartında ve ödenmiş bağışın linkinde "Bağış makbuzu" düğmesi, varsa resmî belgenin düğmesi. Bağış sayfasında makbuz kutusu: gönder, linki kopyala, resmî belge ekle. "Makbuzu yazdır" da yeni makbuzu açar.
+
 ## 3.3.0
 
 - Bağış paneli: **"Son bağışlar"** listesi. Seçili dönemden bağımsız son 8 bağış, durumuyla birlikte görünür; satıra basınca bağış sayfadan ayrılmadan yandan açılır. Türe ve forma göre dağılım sağında durur.

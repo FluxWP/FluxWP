@@ -842,3 +842,180 @@ msgstr "Les clés sont cryptées avec les sels WordPress. Si les sels wp-config.
 
 msgid "The check could not run: %s"
 msgstr "Le chèque ne pouvait pas fonctionner: %s"
+
+msgid "Makbuz"
+msgstr "Reçu"
+
+msgid "Makbuz, ödeme alınınca hazır olur."
+msgstr "Le reçu sera prêt dès réception du paiement."
+
+msgid "Gönderildi: %s"
+msgstr "Envoyé : %s"
+
+msgid "Henüz gönderilmedi."
+msgstr "Pas encore envoyé."
+
+msgid "İşlem yapılamadı. Lütfen yeniden deneyin."
+msgstr "Une erreur est survenue. Veuillez réessayer."
+
+msgid "Görüntüle"
+msgstr "Voir"
+
+msgid "Gönder"
+msgstr "Envoyer"
+
+msgid "Linki kopyala"
+msgstr "Copier le lien"
+
+msgid "Kopyalandı"
+msgstr "Copié"
+
+msgid "Resmî belge"
+msgstr "Document officiel"
+
+msgid "Kaldır"
+msgstr "Retirer"
+
+msgid "Resmî belge kaldırılsın mı?"
+msgstr "Retirer le document officiel ?"
+
+msgid "Dışarıda kesilen resmî makbuz ya da fatura. Ödeyen, makbuz sayfasından indirir."
+msgstr "Un reçu officiel ou une facture établi ailleurs. Il se télécharge sur la page du reçu."
+
+msgid "Belge yükle"
+msgstr "Téléverser un document"
+
+msgid "Belge eklendi."
+msgstr "Document ajouté."
+
+msgid "Belge kaldırıldı."
+msgstr "Document retiré."
+
+msgid "Gönderilemedi: %s"
+msgstr "Envoi impossible : %s"
+
+msgid "Gönderilmedi: ayarlarda kanal seçili değil ya da kişinin o kanal için iletişim bilgisi yok."
+msgstr "Non envoyé : aucun canal n’est choisi dans les réglages ou la personne n’a pas de contact pour celui-ci."
+
+msgid "İade edilen"
+msgstr "Remboursé"
+
+msgid "%1$s ve %2$s kişi daha"
+msgstr "%1$s et %2$s autres"
+
+msgid "Adına: %s"
+msgstr "Au nom de : %s"
+
+msgid "Ödeme"
+msgstr "Paiement"
+
+msgid "Adet"
+msgstr "Quantité"
+
+msgid "Birim fiyat"
+msgstr "Prix unitaire"
+
+msgid "Yalnız %s"
+msgstr "Seulement %s"
+
+msgid "Toplam"
+msgstr "Total"
+
+msgid "Doğrulamak için okutun"
+msgstr "Scannez pour vérifier"
+
+msgid "Ödemeniz için teşekkür ederiz."
+msgstr "Merci pour votre paiement."
+
+msgid "Bu makbuz, ödemenizin bize ulaştığını gösterir. Resmî belge yerine geçmez; banka dekontunuzu da saklayınız."
+msgstr "Ce reçu indique que votre paiement nous est parvenu. Il ne remplace pas un document officiel ; conservez également votre justificatif bancaire."
+
+msgid "Ödeme makbuzu"
+msgstr "Reçu de paiement"
+
+msgid "Ödeyen"
+msgstr "Payeur"
+
+msgid "Dosya yüklenemedi. Lütfen yeniden deneyin."
+msgstr "Le fichier n’a pas pu être téléversé. Veuillez réessayer."
+
+msgid "Yalnız PDF, JPG veya PNG dosyası eklenebilir."
+msgstr "Seuls les fichiers PDF, JPG ou PNG peuvent être ajoutés."
+
+msgid "Dosya kaydedilemedi."
+msgstr "Le fichier n’a pas pu être enregistré."
+
+msgid "Ödemenizin resmî belgesi hazır."
+msgstr "Le document officiel de votre paiement est prêt."
+
+msgid "%1$s hazır (%2$s)."
+msgstr "%1$s : prêt (%2$s)."
+
+msgid "Sayın %s,"
+msgstr "Bonjour %s,"
+
+msgid "E-posta"
+msgstr "E-mail"
+
+msgid "%1$s gönderildi: %2$s."
+msgstr "%1$s envoyé : %2$s."
+
+msgid "%1$s gönderilemedi: %2$s."
+msgstr "%1$s n’a pas pu être envoyé : %2$s."
+
+msgid "Ödeyenin adı"
+msgstr "Nom du payeur"
+
+msgid "Belgenin adı"
+msgstr "Nom du document"
+
+msgid "Makbuz no"
+msgstr "N° de reçu"
+
+msgid "Makbuz sayfası"
+msgstr "Page du reçu"
+
+msgid "Ödeme onaylanınca makbuzun PDF'iyle gider (Ödemeler › Makbuz)."
+msgstr "Envoyé avec le PDF du reçu à la confirmation du paiement (Paiements › Reçu)."
+
+msgid "Teşekkür ederiz. {makbuz_no} numaralı makbuzunuz ektedir."
+msgstr "Merci. Votre reçu {makbuz_no} est joint."
+
+msgid "Ekip ödemeye resmî makbuz ya da fatura ekleyince gider."
+msgstr "Envoyé lorsque l’équipe envoie le reçu officiel ou la facture ajouté au paiement."
+
+msgid "Ödemenizin resmî belgesi ektedir."
+msgstr "Le document officiel de votre paiement est joint."
+
+msgid "Makbuz bulunamadı."
+msgstr "Reçu introuvable."
+
+msgid "Bu ödeme iade edildi."
+msgstr "Ce paiement a été remboursé."
+
+msgid "Bu belge artık burada değil."
+msgstr "Le document n’est plus ici."
+
+msgid "Örnek kalem"
+msgstr "Exemple d’article"
+
+msgid "PDF indir"
+msgstr "Télécharger le PDF"
+
+msgid "Yazdır"
+msgstr "Imprimer"
+
+msgid "Sipariş no"
+msgstr "N° de commande"
+
+msgid "Açıklama"
+msgstr "Description"
+
+msgid "Tutar"
+msgstr "Montant"
+
+msgid "Havale / EFT"
+msgstr "Virement bancaire"
+
+msgid "Bunu yapmaya yetkiniz yok."
+msgstr "Vous n’êtes pas autorisé à faire cela."

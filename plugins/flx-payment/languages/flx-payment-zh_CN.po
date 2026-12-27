@@ -841,3 +841,180 @@ msgstr "关键与《京都议定书》 WordPress 盐类:如果conf类盐类的�
 
 msgid "The check could not run: %s"
 msgstr "检查无法进行:%s"
+
+msgid "Makbuz"
+msgstr "收据"
+
+msgid "Makbuz, ödeme alınınca hazır olur."
+msgstr "收到付款后即可查看收据。"
+
+msgid "Gönderildi: %s"
+msgstr "已发送：%s"
+
+msgid "Henüz gönderilmedi."
+msgstr "尚未发送。"
+
+msgid "İşlem yapılamadı. Lütfen yeniden deneyin."
+msgstr "出错了，请重试。"
+
+msgid "Görüntüle"
+msgstr "查看"
+
+msgid "Gönder"
+msgstr "发送"
+
+msgid "Linki kopyala"
+msgstr "复制链接"
+
+msgid "Kopyalandı"
+msgstr "已复制"
+
+msgid "Resmî belge"
+msgstr "正式凭证"
+
+msgid "Kaldır"
+msgstr "移除"
+
+msgid "Resmî belge kaldırılsın mı?"
+msgstr "移除正式凭证？"
+
+msgid "Dışarıda kesilen resmî makbuz ya da fatura. Ödeyen, makbuz sayfasından indirir."
+msgstr "在别处开具的正式收据或发票。付款人可在收据页面下载。"
+
+msgid "Belge yükle"
+msgstr "上传文件"
+
+msgid "Belge eklendi."
+msgstr "文件已添加。"
+
+msgid "Belge kaldırıldı."
+msgstr "文件已移除。"
+
+msgid "Gönderilemedi: %s"
+msgstr "无法发送：%s"
+
+msgid "Gönderilmedi: ayarlarda kanal seçili değil ya da kişinin o kanal için iletişim bilgisi yok."
+msgstr "未发送：设置中未选择渠道，或此人没有对应的联系方式。"
+
+msgid "İade edilen"
+msgstr "已退款"
+
+msgid "%1$s ve %2$s kişi daha"
+msgstr "%1$s 等另外 %2$s 人"
+
+msgid "Adına: %s"
+msgstr "以此名义：%s"
+
+msgid "Ödeme"
+msgstr "付款"
+
+msgid "Adet"
+msgstr "数量"
+
+msgid "Birim fiyat"
+msgstr "单价"
+
+msgid "Yalnız %s"
+msgstr "仅 %s"
+
+msgid "Toplam"
+msgstr "合计"
+
+msgid "Doğrulamak için okutun"
+msgstr "扫码验证"
+
+msgid "Ödemeniz için teşekkür ederiz."
+msgstr "感谢您的付款。"
+
+msgid "Bu makbuz, ödemenizin bize ulaştığını gösterir. Resmî belge yerine geçmez; banka dekontunuzu da saklayınız."
+msgstr "本收据表明您的付款已送达我们。它不能代替正式凭证，请同时保留银行回单。"
+
+msgid "Ödeme makbuzu"
+msgstr "付款收据"
+
+msgid "Ödeyen"
+msgstr "付款人"
+
+msgid "Dosya yüklenemedi. Lütfen yeniden deneyin."
+msgstr "文件无法上传，请重试。"
+
+msgid "Yalnız PDF, JPG veya PNG dosyası eklenebilir."
+msgstr "只能添加 PDF、JPG 或 PNG 文件。"
+
+msgid "Dosya kaydedilemedi."
+msgstr "文件无法保存。"
+
+msgid "Ödemenizin resmî belgesi hazır."
+msgstr "您的付款正式凭证已准备好。"
+
+msgid "%1$s hazır (%2$s)."
+msgstr "%1$s已准备好（%2$s）。"
+
+msgid "Sayın %s,"
+msgstr "尊敬的 %s："
+
+msgid "E-posta"
+msgstr "电子邮件"
+
+msgid "%1$s gönderildi: %2$s."
+msgstr "%1$s已发送：%2$s。"
+
+msgid "%1$s gönderilemedi: %2$s."
+msgstr "%1$s无法发送：%2$s。"
+
+msgid "Ödeyenin adı"
+msgstr "付款人姓名"
+
+msgid "Belgenin adı"
+msgstr "文件名称"
+
+msgid "Makbuz no"
+msgstr "收据编号"
+
+msgid "Makbuz sayfası"
+msgstr "收据页面"
+
+msgid "Ödeme onaylanınca makbuzun PDF'iyle gider (Ödemeler › Makbuz)."
+msgstr "确认付款后连同收据 PDF 发送（付款 › 收据）。"
+
+msgid "Teşekkür ederiz. {makbuz_no} numaralı makbuzunuz ektedir."
+msgstr "谢谢。您的收据 {makbuz_no} 见附件。"
+
+msgid "Ekip ödemeye resmî makbuz ya da fatura ekleyince gider."
+msgstr "工作人员发送付款所附的正式收据或发票时发送。"
+
+msgid "Ödemenizin resmî belgesi ektedir."
+msgstr "您的付款正式凭证见附件。"
+
+msgid "Makbuz bulunamadı."
+msgstr "未找到收据。"
+
+msgid "Bu ödeme iade edildi."
+msgstr "此付款已退款。"
+
+msgid "Bu belge artık burada değil."
+msgstr "该文件已不在此处。"
+
+msgid "Örnek kalem"
+msgstr "示例项目"
+
+msgid "PDF indir"
+msgstr "下载 PDF"
+
+msgid "Yazdır"
+msgstr "打印"
+
+msgid "Sipariş no"
+msgstr "订单号"
+
+msgid "Açıklama"
+msgstr "说明"
+
+msgid "Tutar"
+msgstr "金额"
+
+msgid "Havale / EFT"
+msgstr "银行转账"
+
+msgid "Bunu yapmaya yetkiniz yok."
+msgstr "您无权执行此操作。"

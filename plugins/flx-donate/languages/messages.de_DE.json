@@ -2122,6 +2122,9 @@
     "Company title": "Firmenname",
     "Tax number": "Steuernummer",
     "Tax office": "Finanzamt",
-    "Receipt / invoice for a company: %1$s · Tax number: %2$s · Tax office: %3$s": "Quittung / Rechnung für ein Unternehmen: %1$s · Steuernummer: %2$s · Finanzamt: %3$s"
+    "Receipt / invoice for a company: %1$s · Tax number: %2$s · Tax office: %3$s": "Quittung / Rechnung für ein Unternehmen: %1$s · Steuernummer: %2$s · Finanzamt: %3$s",
+    "Your support encourages us to do more. Thank you sincerely for your donation.": "Ihre Unterstützung spornt uns an. Herzlichen Dank für Ihre Spende.",
+    "Official document": "Amtlicher Beleg",
+    "Donation no.": "Spendennr."
   }
 }

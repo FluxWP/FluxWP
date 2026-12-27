@@ -828,3 +828,180 @@ msgstr "المفاتيح مشفرة بملح WordPress، إذا تغيرت أم�
 
 msgid "The check could not run: %s"
 msgstr "لم يكن الشيك قادراً على الركض: %s"
+
+msgid "Makbuz"
+msgstr "الإيصال"
+
+msgid "Makbuz, ödeme alınınca hazır olur."
+msgstr "يصبح الإيصال جاهزًا عند استلام الدفعة."
+
+msgid "Gönderildi: %s"
+msgstr "أُرسل: %s"
+
+msgid "Henüz gönderilmedi."
+msgstr "لم يُرسل بعد."
+
+msgid "İşlem yapılamadı. Lütfen yeniden deneyin."
+msgstr "حدث خطأ ما. يرجى المحاولة مرة أخرى."
+
+msgid "Görüntüle"
+msgstr "عرض"
+
+msgid "Gönder"
+msgstr "إرسال"
+
+msgid "Linki kopyala"
+msgstr "نسخ الرابط"
+
+msgid "Kopyalandı"
+msgstr "تم النسخ"
+
+msgid "Resmî belge"
+msgstr "المستند الرسمي"
+
+msgid "Kaldır"
+msgstr "إزالة"
+
+msgid "Resmî belge kaldırılsın mı?"
+msgstr "هل تريد إزالة المستند الرسمي؟"
+
+msgid "Dışarıda kesilen resmî makbuz ya da fatura. Ödeyen, makbuz sayfasından indirir."
+msgstr "إيصال رسمي أو فاتورة صادرة من مكان آخر. يُنزَّل من صفحة الإيصال."
+
+msgid "Belge yükle"
+msgstr "رفع مستند"
+
+msgid "Belge eklendi."
+msgstr "تمت إضافة المستند."
+
+msgid "Belge kaldırıldı."
+msgstr "تمت إزالة المستند."
+
+msgid "Gönderilemedi: %s"
+msgstr "تعذر الإرسال: %s"
+
+msgid "Gönderilmedi: ayarlarda kanal seçili değil ya da kişinin o kanal için iletişim bilgisi yok."
+msgstr "لم يُرسل: لم يتم اختيار قناة في الإعدادات أو لا توجد وسيلة اتصال مناسبة."
+
+msgid "İade edilen"
+msgstr "المبلغ المسترد"
+
+msgid "%1$s ve %2$s kişi daha"
+msgstr "%1$s و%2$s آخرون"
+
+msgid "Adına: %s"
+msgstr "باسم: %s"
+
+msgid "Ödeme"
+msgstr "الدفع"
+
+msgid "Adet"
+msgstr "الكمية"
+
+msgid "Birim fiyat"
+msgstr "سعر الوحدة"
+
+msgid "Yalnız %s"
+msgstr "فقط %s"
+
+msgid "Toplam"
+msgstr "الإجمالي"
+
+msgid "Doğrulamak için okutun"
+msgstr "امسح للتحقق"
+
+msgid "Ödemeniz için teşekkür ederiz."
+msgstr "شكرًا على دفعتكم."
+
+msgid "Bu makbuz, ödemenizin bize ulaştığını gösterir. Resmî belge yerine geçmez; banka dekontunuzu da saklayınız."
+msgstr "يوضح هذا الإيصال أن دفعتكم قد وصلتنا. وهو لا يحل محل مستند رسمي، لذا يرجى الاحتفاظ بإيصال البنك أيضًا."
+
+msgid "Ödeme makbuzu"
+msgstr "إيصال الدفع"
+
+msgid "Ödeyen"
+msgstr "الدافع"
+
+msgid "Dosya yüklenemedi. Lütfen yeniden deneyin."
+msgstr "تعذر رفع الملف. يرجى المحاولة مرة أخرى."
+
+msgid "Yalnız PDF, JPG veya PNG dosyası eklenebilir."
+msgstr "يمكن إضافة ملفات PDF أو JPG أو PNG فقط."
+
+msgid "Dosya kaydedilemedi."
+msgstr "تعذر حفظ الملف."
+
+msgid "Ödemenizin resmî belgesi hazır."
+msgstr "المستند الرسمي لدفعتكم جاهز."
+
+msgid "%1$s hazır (%2$s)."
+msgstr "%1$s جاهز (%2$s)."
+
+msgid "Sayın %s,"
+msgstr "السيد/السيدة %s،"
+
+msgid "E-posta"
+msgstr "البريد الإلكتروني"
+
+msgid "%1$s gönderildi: %2$s."
+msgstr "تم إرسال %1$s: %2$s."
+
+msgid "%1$s gönderilemedi: %2$s."
+msgstr "تعذر إرسال %1$s: %2$s."
+
+msgid "Ödeyenin adı"
+msgstr "اسم الدافع"
+
+msgid "Belgenin adı"
+msgstr "اسم المستند"
+
+msgid "Makbuz no"
+msgstr "رقم الإيصال"
+
+msgid "Makbuz sayfası"
+msgstr "صفحة الإيصال"
+
+msgid "Ödeme onaylanınca makbuzun PDF'iyle gider (Ödemeler › Makbuz)."
+msgstr "يُرسل مع ملف PDF للإيصال عند تأكيد الدفع (المدفوعات › الإيصال)."
+
+msgid "Teşekkür ederiz. {makbuz_no} numaralı makbuzunuz ektedir."
+msgstr "شكرًا لكم. إيصالكم {makbuz_no} مرفق."
+
+msgid "Ekip ödemeye resmî makbuz ya da fatura ekleyince gider."
+msgstr "يُرسل عندما يرسل الفريق الإيصال الرسمي أو الفاتورة المضافة إلى الدفعة."
+
+msgid "Ödemenizin resmî belgesi ektedir."
+msgstr "المستند الرسمي لدفعتكم مرفق."
+
+msgid "Makbuz bulunamadı."
+msgstr "لم يتم العثور على الإيصال."
+
+msgid "Bu ödeme iade edildi."
+msgstr "تم رد هذه الدفعة."
+
+msgid "Bu belge artık burada değil."
+msgstr "لم يعد المستند موجودًا هنا."
+
+msgid "Örnek kalem"
+msgstr "بند تجريبي"
+
+msgid "PDF indir"
+msgstr "تنزيل PDF"
+
+msgid "Yazdır"
+msgstr "طباعة"
+
+msgid "Sipariş no"
+msgstr "رقم الطلب"
+
+msgid "Açıklama"
+msgstr "الوصف"
+
+msgid "Tutar"
+msgstr "المبلغ"
+
+msgid "Havale / EFT"
+msgstr "تحويل بنكي"
+
+msgid "Bunu yapmaya yetkiniz yok."
+msgstr "غير مسموح لك بذلك."

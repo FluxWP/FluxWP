@@ -2121,6 +2121,9 @@
     "Company title": "会社名",
     "Tax number": "税番号",
     "Tax office": "税務署",
-    "Receipt / invoice for a company: %1$s · Tax number: %2$s · Tax office: %3$s": "法人宛ての領収書・請求書：%1$s · 税番号：%2$s · 税務署：%3$s"
+    "Receipt / invoice for a company: %1$s · Tax number: %2$s · Tax office: %3$s": "法人宛ての領収書・請求書：%1$s · 税番号：%2$s · 税務署：%3$s",
+    "Your support encourages us to do more. Thank you sincerely for your donation.": "皆さまのご支援が私たちの励みになります。ご寄付に心より感謝申し上げます。",
+    "Official document": "公式書類",
+    "Donation no.": "寄付番号"
   }
 }
