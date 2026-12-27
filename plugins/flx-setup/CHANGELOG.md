@@ -1,5 +1,12 @@
 # Değişiklikler
 
+## 3.0.1
+
+- **Güvenlik:** site anahtarı yalnız kendi güncelleme sunucusuna gider. Sunucu isteği başka bir adrese yönlendirirse WordPress anahtarı o adrese de gönderiyordu; artık göndermez. Güncelleme kontrolü ve FluxWP hesabı istekleri başka yere yönlendirilmeyi hiç izlemez. Anahtar şifresiz (http) adrese de gönderilmez.
+- **Güvenlik:** Ayarlar'da sunucu adresi değişince eski sunucunun anahtarı silinir. Eskiden kayıtlı kalıyor ve hemen yeni sunucuya gönderiliyordu. Yeni sunucunun anahtarını adresle birlikte girin.
+- **Daha hızlı güncelleme:** birden çok paket güncellenirken paket listesi her paketten sonra yeniden indirilmez. Yeni sürümler sunucuya iş bitince bir kez bildirilir.
+- Paket ayrıntı penceresinde geliştirici adı FluxWP olarak görünür.
+
 ## 3.0.0
 
 - Sürüm numarası 3.0.0 oldu: bütün FluxWP eklentileri artık aynı numaradan devam ediyor. Ayarlar ve veriler aynen kalır.
