@@ -96,7 +96,10 @@ final class FLXB_Slip {
 		$company = trim( (string) $order->get_billing_company() );
 		if ( '' !== $tax && '' !== $company ) {
 			$s['donor'] = $company;
-			$s['under'] = array_values( array_filter( array( __( 'Tax number', 'flx-donate' ) . ': ' . $tax, '' !== $office ? __( 'Tax office', 'flx-donate' ) . ': ' . $office : '' ) ) );
+			$s['under'] = array( __( 'Tax number', 'flx-donate' ) . ': ' . $tax );
+			if ( '' !== $office ) {
+				$s['under'][] = __( 'Tax office', 'flx-donate' ) . ': ' . $office;
+			}
 		}
 		list( $phone, $email ) = FLXB_WC_Certificates::donor_contacts( $order );
 		$s['contact']          = array( 'name' => (string) $s['contact']['name'], 'phone' => (string) flxb_normalize_phone( $phone ), 'email' => (string) $email );
@@ -186,8 +189,8 @@ final class FLXB_Slip {
 	/**
 	 * Filter flxb_detail_boxes: the receipt box of a donation without an order (an order's box comes with the order's boxes).
 	 *
-	 * @param mixed               $boxes Boxes.
-	 * @param array<string,mixed> $d     Donation.
+	 * @param mixed $boxes Boxes.
+	 * @param mixed $d     Donation.
 	 * @return array<mixed>
 	 */
 	public static function boxes( $boxes, $d ): array {

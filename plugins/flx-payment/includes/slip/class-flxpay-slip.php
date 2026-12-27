@@ -657,7 +657,7 @@ final class FLXPAY_Slip {
 	private static function whatsapp( array $m ): ?bool {
 		if ( function_exists( 'flxi_send_message' ) && function_exists( 'flxi_get_channel_connection' ) && flxi_get_channel_connection( 'whatsapp' ) ) {
 			$r = flxi_send_message( 'whatsapp', $m['phone'], $m['text'], array_filter( array( 'source' => 'flxpay_makbuz', 'media' => $m['file_url'], 'file_name' => '' !== $m['file_url'] ? $m['file_name'] : '' ) ) );
-			return is_array( $r ) ? ! empty( $r['ok'] ) : (bool) $r;
+			return ! empty( $r['ok'] );
 		}
 		if ( function_exists( 'flxs_enqueue' ) && function_exists( 'flxs_resolve_provider' ) && flxs_resolve_provider( 'whatsapp' ) ) {
 			$r = flxs_enqueue( array( 'channel' => 'whatsapp', 'recipient' => $m['phone'], 'recipient_name' => $m['name'], 'body' => $m['text'], 'source' => 'flxpay_makbuz' ) );

@@ -67,7 +67,7 @@ flx_gql_query(
 	array(
 		'type'        => 'FlxPaymentSlipSettings!',
 		'description' => __( 'Settings of the receipt.', 'flx-payment' ),
-		'cap'         => static fn(): bool => FLXPOS_Admin::can_pos(),
+		'cap'         => static fn(): bool => (bool) FLXPOS_Admin::can_pos(),
 		'resolve'     => static fn(): array => flxpay_gql_slip(),
 	)
 );
@@ -76,7 +76,7 @@ flx_gql_mutation(
 	'flxPaymentSlipSave',
 	array(
 		'description' => __( 'Changes the settings of the receipt. Fields left out stay as they are.', 'flx-payment' ),
-		'cap'         => static fn(): bool => FLXPOS_Admin::can_pos(),
+		'cap'         => static fn(): bool => (bool) FLXPOS_Admin::can_pos(),
 		'input'       => array(
 			'on'          => array( 'type' => 'Boolean', 'description' => __( 'Receipts are made and sent.', 'flx-payment' ) ),
 			'orders'      => array( 'type' => 'Boolean', 'description' => __( 'Product orders get one too, not only donations.', 'flx-payment' ) ),
