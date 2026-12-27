@@ -1,5 +1,9 @@
 # Değişiklikler
 
+## 3.3.0
+
+- Bağış paneli: **"Son bağışlar"** listesi. Seçili dönemden bağımsız son 8 bağış, durumuyla birlikte görünür; satıra basınca bağış sayfadan ayrılmadan yandan açılır. Türe ve forma göre dağılım sağında durur.
+
 ## 3.2.0
 
 - **Ödeme sayfası yenilendi.** Sayfa ortalı ve iki sütun: solda "Bilgileriniz" ve "Ödeme", sağda toplam tutar ile adına bağış yapılan kişiler ("× 1 adet"). Telefonda tek sütun. Düğmede tutar yazar ("900 ₺ öde"), altta ödemeyi alan kuruluş görünür ("EsnekPOS güvencesiyle").

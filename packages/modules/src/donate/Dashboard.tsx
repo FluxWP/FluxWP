@@ -1,10 +1,10 @@
 // Donation dashboard: period (7 / 30 / 90 days or custom), KPIs, donations per day (stacked SVG columns
-// with a tooltip), one-time vs recurring, by donation type, by form, top donors. Same layout as the
+// with a tooltip), one-time vs recurring, the newest donations (3.3.0), by donation type, by form, top donors. Same layout as the
 // classic page; the data comes ready from FlxDonateDashboard (PHP preloads the 30 day view).
 import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { keepPreviousData } from '@tanstack/react-query';
 import { useFlxQuery } from '@fluxwp/graphql/react';
-import { FlxDonateDashboard } from '@fluxwp/graphql/operations';
+import { FlxDonateDashboard, FlxDonateDonations } from '@fluxwp/graphql/operations';
 import type { FlxDonateDashboardQuery, FlxDonationRange } from '@fluxwp/graphql/types';
 import { DatePicker, Loading, Screen } from '@fluxwp/ui';
 import { Button, Progress, Segmented, Stat, StatGroup, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@fluxwp/ui/reui';
@@ -12,6 +12,8 @@ import { HeartHandshake } from 'lucide-react';
 import { Chart } from '../deferred';
 import { useHost } from '../host';
 import { EmptyBox, Section } from '../parts';
+import { DonationSheet, type DonationTarget } from './Detail';
+import { GiftTable } from './Donations';
 import { Failed, Go, Ico, percent, useDonate } from './shared';
 
 type D = FlxDonateDashboardQuery['flxDonationDashboard'];
@@ -223,13 +225,16 @@ function Body({ d, fmt, c1, c2 }: { d: D; fmt: Fmt; c1: string; c2: string }) {
           <Split a={d.oneTime} b={d.recurring} fmt={fmt} c1={c1} c2={c2} gifts={gifts} />
         </Section>
       </div>
-      <div className="flxdn-grid">
-        <Section title={t('By donation type')}>
-          <Bars rows={d.byType} fmt={fmt} gifts={gifts} link={(r) => listLink('dtype', r.id)} />
-        </Section>
-        <Section title={t('By form')}>
-          <Bars rows={d.byForm} fmt={fmt} gifts={gifts} link={(r) => listLink('form', r.id)} />
-        </Section>
+      <div className={'flxdn-grid' + (d.canList ? ' is-wide' : '')}>
+        {d.canList ? <Recent listUrl={d.listUrl} /> : null}
+        <div className={d.canList ? 'flxpt-stack' : 'flxdn-grid flxdn-full'}>
+          <Section title={t('By donation type')}>
+            <Bars rows={d.byType} fmt={fmt} gifts={gifts} link={(r) => listLink('dtype', r.id)} />
+          </Section>
+          <Section title={t('By form')}>
+            <Bars rows={d.byForm} fmt={fmt} gifts={gifts} link={(r) => listLink('form', r.id)} />
+          </Section>
+        </div>
       </div>
       <Section title={t('Top donors')}>
         {d.topDonors.length ? (
@@ -268,6 +273,34 @@ function Body({ d, fmt, c1, c2 }: { d: D; fmt: Fmt; c1: string; c2: string }) {
           <p className="flxpt-muted">{t('No donations in this period.')}</p>
         )}
       </Section>
+    </>
+  );
+}
+
+/** The newest donations, whatever the period; a row opens the donation beside the dashboard. */
+function Recent({ listUrl }: { listUrl: string }) {
+  const { t } = useDonate();
+  const [target, setTarget] = useState<DonationTarget | null>(null);
+  const q = useFlxQuery(FlxDonateDonations, { first: 8, filter: { newestFirst: true } });
+  const rows = q.data?.flxDonationList.nodes;
+  if (!rows) {
+    return <Section title={t('Recent donations')}>{q.isError ? <Failed retry={() => void q.refetch()} /> : <Loading />}</Section>;
+  }
+  return (
+    <>
+      <GiftTable
+        id="flxdn-recent"
+        brief
+        rows={rows}
+        onInspect={setTarget}
+        header={
+          <>
+            <h2 className="flxpt-head">{t('Recent donations')}</h2>
+            <Go href={listUrl}>{t('All donations')}</Go>
+          </>
+        }
+      />
+      {target ? <DonationSheet target={target} onClose={() => setTarget(null)} /> : null}
     </>
   );
 }

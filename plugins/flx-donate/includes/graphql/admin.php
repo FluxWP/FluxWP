@@ -151,6 +151,10 @@ flx_gql_input(
 				'type'        => 'Int',
 				'description' => __( 'Referral user id; 0 = no referral. Ignored for staff who see only their own referrals.', 'flx-donate' ),
 			),
+			'newestFirst'    => array(
+				'type'        => 'Boolean',
+				'description' => __( 'By date only; open gifts are not moved to the top.', 'flx-donate' ),
+			),
 		),
 	)
 );

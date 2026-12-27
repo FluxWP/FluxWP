@@ -370,9 +370,9 @@ function Awaiting({ items, onShow, onInspect }: { items: Info['awaiting']; onSho
   );
 }
 
-/** The gift table; `compact` (donor card) keeps date, amount, type, status and donation type, as the classic card. */
+/** The gift table; `compact` (donor card) keeps date, amount, type, status and donation type, as the classic card; `brief` (dashboard) leaves out the type and the actions. */
 type GiftTableProps = Partial<Pick<DataTableProps<Row>, 'busy' | 'status' | 'header' | 'toolbar' | 'searchActive' | 'filtersActive' | 'selection' | 'pagination'>>;
-export function GiftTable({ id, rows, showRef = false, compact = false, onInspect, ...table }: { id: string; rows: Row[]; showRef?: boolean; compact?: boolean; onInspect?: Inspect } & GiftTableProps) {
+export function GiftTable({ id, rows, showRef = false, compact = false, brief = false, onInspect, ...table }: { id: string; rows: Row[]; showRef?: boolean; compact?: boolean; brief?: boolean; onInspect?: Inspect } & GiftTableProps) {
   const { t, open } = useDonate();
   const link = (r: Row, text: ReactNode) => (
     <a href={r.url} aria-haspopup={onInspect ? 'dialog' : undefined} onClick={(e) => onInspect && inspectLink(e, r, onInspect)}>
@@ -433,7 +433,8 @@ export function GiftTable({ id, rows, showRef = false, compact = false, onInspec
     { id: 'status', label: t('Status'), render: (r) => <Pill tone={r.tone}>{r.statusLabel}</Pill> },
     { id: 'where', label: t('Donation type / form'), render: (r) => r.where || '—' },
   ];
-  if (!compact) {
+  if (brief) columns.splice(columns.findIndex((c) => c.id === 'type'), 1);
+  if (!compact && !brief) {
     if (showRef) {
       columns.push({
         id: 'ref',
